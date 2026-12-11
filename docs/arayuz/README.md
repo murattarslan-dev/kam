@@ -13,6 +13,7 @@
 - Hikaye diyalog kutusu: isim plakası + replik + ikilem seçenek butonları; üstte Geç / Otomatik.
 - Önceki "düz vektör / çizgi film" stil seçimi **geçersiz** (Murat maketleri hayalinden uzak buldu).
 - Görseller yapay zekâ destekli (Nano Banana) üretilir, yönetimi bizde.
+- **Parça üretim ilkesi (karar, Murat 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları **kodla** çizilir (TR + EN için görsele yazı gömülmez); çerçeveler 9-slice, butonlar durum setiyle, ikonlar, kart çerçeveleri (Gök/Yer/Kaos), portreler (karakter sayfası referansıyla) ve arayüzsüz arka planlar **görsel** olur. Nano Banana şeffaf zemin vermediği için düz #00FF00 zemin + arka plan silme.
 
 ## Referans görseller
 
@@ -39,7 +40,6 @@ Murat'ın Nano Banana ile ürettiği beş ekran (`referans/`). Tam ekran görsel
 | [promptlar/nano-banana-promptlari.md](promptlar/nano-banana-promptlari.md) | Ortak stil bloğu + savaş ekranı ve dünya haritası promptları. |
 | [promptlar/arayuz-parcalari.md](promptlar/arayuz-parcalari.md) | Neyi kodun, neyi görselin çizeceği; parça listesi ve parça başı promptlar. |
 
-- **Parça üretim ilkesi (karar, Murat 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları **kodla** çizilir (TR + EN için görsele yazı gömülmez); çerçeveler 9-slice, butonlar durum setiyle, ikonlar, kart çerçeveleri (Gök/Yer/Kaos), portreler (karakter sayfası referansıyla) ve arayüzsüz arka planlar **görsel** olur. Nano Banana şeffaf zemin vermediği için düz #00FF00 zemin + arka plan silme.
 ## Açık
 
 - Gündemin kalanı: renk ve tipografinin kesinleşmesi, ana ekran/menü akışı, savaş ekranı, kahraman kartı, hikaye/harita ekranı ayrıntıları.
