@@ -1,0 +1,128 @@
+# Kararlar özeti
+
+Murat'ın 8–11 Aralık 2026 arasında verdiği tüm tasarım ve mimari kararların tek yerde, konu konu özeti. Ayrıntılar bağlantılı belgelerde.
+
+**Okuma kuralı:** Çelişkide en yeni karar geçerlidir. Hikayede otorite [`hikaye/hikaye-v2.md`](hikaye/hikaye-v2.md). "Açık" diye işaretlenenler henüz karara bağlanmadı; "öneri" diye işaretlenenler onay bekliyor.
+
+## 1. Oyunun özü
+
+- Türk mitolojisi temalı, sıra tabanlı kahraman savaşı oyunu. Oyuncu bir kam; mitolojik kahramanları geliştirip Töz'ler ve tanrı mucizeleriyle savaştırır.
+- Üç kardeş tengri ve takımları: **Gök = Ülgen**, **Yer = Kayra Han**, **Kaos = Erlik**.
+- **Kartlar = kahramanlar**; deste yok. Mucizeler tanrıdan gelir: savaş öncesi seçilen tanrı 3 sabit mucize verir.
+- **Kam yalnızca hikayede** yer alır; savaşta eylemi yok.
+- Savaş **tamamen sıra tabanlı**; eşzamanlı gizli hamle yok.
+- Oyun **p2w olmayacak** (ilke).
+
+## 2. Platform, dil, iş modeli
+
+- **Yalnızca mobil** (Android, iOS). Web yalnızca test için.
+- **Türkçe + İngilizce** baştan; seslendirme de iki dilde. Hedef yayın tarihi yok; acele yok, gereksiz mühendislik de yok.
+- **İş modeli:** ücretsiz + kahraman satışı (sabit içerikli paketler, çekiliş/gacha yok) + bölüm arası geçiş reklamları + ödüllü reklamlar.
+- **Çevrimiçi oyun.** Tam sürümde çevrimdışı oyun yok.
+- **Demo istisnası (11 Aralık):** demo aynı uygulamanın içinde; hesapsız açılır, Önsöz + S1 B1 + bota karşı birkaç savaş çevrimdışı oynanır, ilerleme telefonda tutulur; devam etmek için giriş istenir ve ilerleme hesaba taşınır. (Apple ayrı demo uygulamalarını kabul etmiyor.)
+
+## 3. Hikaye (v2)
+
+Ayrıntı: [`hikaye/hikaye-v2.md`](hikaye/hikaye-v2.md), örnek anlatı: [`hikaye/ornek-anlati.md`](hikaye/ornek-anlati.md), özet: [`hikaye/README.md`](hikaye/README.md).
+
+- **Tek son.** İkilemler yolculuğu ve ilişkileri değiştirir, sonu değiştirmez.
+- **Yapı:** Önsöz (3 sahne) + 3 sezon × 10 bölüm; bölüm başına 3–5 sahne, en az biri savaş. Sıra sabit: **Doğu (Ülgen, öfke) → Batı (Erlik, sürüklenme) → Güney (Kayra, kibir)**.
+- **Sabit ekip:** Tepegöz, Gökbörü, Arçura, Semruk (3. sezonda bir süre dağılır). Diğer kahramanlar yalnızca o savaşta müttefik.
+- **Gökbörü = Mergen**; bu hiç söylenmez, anlaşılır. Baskını Mergen yönlendirdi. Finalde Gökbörü ölür.
+- **Tengri sınavları = ikilemler.** Kusurlu seçilen ikilem yeniden gelir. 3 kez geçilemeyen sınavın mucizeleri kalıcı kazanılmaz; bu kural yalnızca 1. sezonda. Erlik ve Kayra mucizeleri herkese kalıcı.
+- Her sezon finalinde mucizeler o savaşta herkese geçici verilir.
+- **Kusurlu seçimin bedeli:** o kahramanla bağın zayıflaması (kahraman savaşta zaman zaman söz dinlemez). Ana akış değişmez.
+- **Kahraman edinimi:** finalden sonra kahramanlar dünyaya savrulur; 18 kahramanın her biri yan hikayeyle kazanılır.
+- **Umay oynanamaz** (Kayra'ya hizmet eder). Gök'e **Talay Han** eklendi.
+- **Durum (11 Aralık):** 30 bölümün sahne iskeleti tamam; sırada sahne metinleri (S1 B1'den). Murat çoğu sahneyi kendisi kuruyor; taslaklar onaysız yazılmaz.
+
+**Geçersiz eski hikaye kararları:** 4 son (Kayra/Ülgen/Erlik adına ya da üçüne meydan okuma), 22 bölümlük kahraman hikayesi yapısı, harita pinleri ve yön seçimi, garanti 5 kahraman, "en az 5 kahramanla biter", tengri karşılaşma sonuçları (lütuf/görev/lanet), meydan okuma sonu Kut mucizeleri (Arınma, Üç Dünyanın Dengesi, Taht Hakkı), büyükbabanın ruhu, sevgili karakteri.
+
+**Açık:** enerji sistemi (eski karar: sahne başı 1 enerji, 3 saatte 1 dolar ya da reklam, tavan 5) v2'de yeniden onaylanmadı.
+
+## 4. Kahramanlar
+
+Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
+
+**18 temel kahraman** (6 element × 3), her biri 3 kademe = 54 kademe. Hedef: her takımda 1 Lider, 2 Savaşçı, 2 Destek, 1 Savunma. **Açık:** 9 Aralık değişikliğiyle (Od Ana yerine Yalçuk, Savaşçı) Kaos'ta 3 Savaşçı (Al Karısı, Semruk, Yalçuk) ve 1 Destek (Itbarak) kaldı; bu kurala uymuyor.
+
+| Takım | Element | Kahramanlar |
+| --- | --- | --- |
+| Yer | Orman | Bozkurt/Gökbörü (Lider), Şahmeran, Arçura |
+| Yer | Toprak | Tepegöz, Dağ Hanı, Taş Golem |
+| Gök | Rüzgar | Merküt (Lider), Tulpar, Hüma |
+| Gök | Su | Abra, Talay Han (Destek), Yutpa (Savunma) |
+| Kaos | Karanlık | Yelbegen (Lider), Al Karısı, Itbarak (Destek) |
+| Kaos | Ateş | Semruk, Yalçuk (Savaşçı), Kambar (Savunma) |
+
+- Kahraman adları yaratık türüdür; aynı adla birden fazla yaratık olabilir. Hortlak artık düşman sürüsü.
+- Element → takım: Kaos = ateş + karanlık, Yer = orman (dağ) + bozkır, Gök = rüzgar + su.
+- **Seviye:** kademe başına 10, en fazla 30; seviye başı statlara +%2.
+- **Evrim:** 2. kademe ×1,6, 3. kademe ×3,2 (1. kademeye göre). Koşullar: seviye tavanı + kam seviyesi kapısı (20 → 2. kademe, 50 → 3. kademe) + kahramana özel görevler.
+- **Töz ve tamga:** kahraman başına 3 Töz, kademe başına 1 tamga. 1. tamga edinimde, 2. ve 3. evrimle. Tamgası açılmamış Töz'ü motor reddeder.
+- **Kam seviyesi** 1–100.
+- **Paketler** her zaman 1. kademe verir, yalnızca kahramanı almayı sağlar; gelişim yalnızca oynayarak.
+- **Bağ = uyum (11 Aralık):** kahraman başına 0–100 puan, oyuncuya açık sayı olarak görünür. Artar: savaşa katılmak, kazanmak, kahramanın yan hikayesi, antrenman. Düşer: yedekte kalmak, hiç savaşa götürülmemek. **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Hangi kahramanın hangi mizaçta olduğu kahramanlar hazırlanırken belirlenecek. Söz dinlememe şansı puan <30'da başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
+- **PvP eşleşmesi** kam seviyesine göre. Dostluk maçı ve etkinlik turnuvası oyuna etki etmez. Turnuva: 8/16/32 kişi, tek eleme, ganimet kahraman (kalıcı değil).
+- **Açık:** 2. ve 3. kademe adları; kahraman XP kaynağı; bağ başlangıç değeri ve seçim başı etki (öneri: 50 başlangıç, seçim başı ±15); eski uyum yüzdeleri (kahraman %60, element %30) ile 0–100 bağ puanının birleşimi; ganimet kahramanın uyum kaybı (öneri −%0,3).
+
+## 5. Savaş kuralları
+
+Ayrıntı: [`savas/kural-tablosu.md`](savas/kural-tablosu.md), [`savas/sade-algoritma.md`](savas/sade-algoritma.md).
+
+- Her taraf 5 kahraman (3 saha + 2 yedek). Sırası gelen tarafın sahadaki her canlı kahramanı birer eylem yapar.
+- **Töz eylem sayılmaz** (Kut sınırlar). **Takas** giren kahramanın eylemini harcar.
+- **Kut:** takımın ortak havuzu; sıra başı sahadaki her canlı +1, öldürme +2. Töz ve mucizeler aynı havuzdan.
+- **Hasar:** Saldırı − Savunma, en az 1.
+- **Takım üçgeni:** Gök > Yer > Kaos; avantaj ×1,25, dezavantaj ×0,8. Element matrisi kaldırıldı. Arena alt gruba (eski element) göre çarpan verir + arena başına bir pasif saha kuralı.
+- **Sinerji:** sahadaki 3 kahraman aynı takımdansa tüm statlar +%10.
+- Buff süreleri etkilenen kahramanın kendi sıra başında azalır; DoT/HoT o anda işler.
+- **Kazanma:** sahadaki 3 kahraman ölünce kayıp. **Tur sınırı** 25; can kaybı yüzdesi karşılaştırılır, fark 20 puanın altındaysa berabere.
+- Erdem/kusur kahramanın kendi takımına işler:
+  - **Erlik/Kaos:** Ölüme meydan okur (bir kez 1 canla atlatır) / Kana bulanır.
+  - **Ülgen/Gök:** Strateji (Töz 1 Kut ucuz) / Hafife alır.
+  - **Kayra/Yer:** Tevazu (Erlik mucizeleri ve Kaos Töz'lerine yarı etki) / İnat (canlıyken takasla çıkmaz).
+- **Mucizeler** (Kut / bekleme): Ayrıntı [`tanrilar/erdem-kusur-mucizeler.md`](tanrilar/erdem-kusur-mucizeler.md).
+  - Erlik: Kargaşa 8/5, Ölüm Çağrısı 7/5, Kan Bedeli 4/3
+  - Ülgen: Yıldırım 5/3, Ak Örtü 5/4, Yazgı Bükümü 10/savaşta bir kez (tek diriltme)
+  - Kayra: Toprağın Koruması 4/3, Yarık 6/5, Toprak Ana'nın Kucağı 10/savaşta bir kez
+- **Motor:** tek Etki yapısı, 5 kanca (stat, izin, sıra başı, hasar, ölüm), tek olay kuyruğu. Tüm buff/debuff/erdem/mucizeler kodda **tek katalog dosyasında**; panelden buff eklenmez, koşul dili yok. Hasar sırası: gelen çarpanlar → yansıtma → emme → kalkan → can.
+- **Senaryolu hikaye savaşları (11 Aralık):** YAML'da savaş başına bot hedef önceliği, özel bitiş koşulu, sabit tetikleyici→eylem listesi (tur N / can %X altı / kahraman öldü → bot takası, savaş içi replik, takviye).
+
+## 6. Teknik mimari
+
+Ayrıntı: [`teknik-mimari.md`](teknik-mimari.md), [`savas/veri-modeli-ve-mimari.md`](savas/veri-modeli-ve-mimari.md).
+
+- Flutter + **Supabase** (Auth, Postgres, Realtime). Firebase ve Realtime Database planı iptal.
+- **Savaş motoru telefonda**, saf ve deterministik Dart. PvP'de iki cihaz da hesaplar (lockstep); hamleyi yapan yalnızca hamlesini gönderir. Postgres RPC motoru kararı iptal.
+- Her hamlede hamleyi yapan cihaz snapshot + hamleyi tek yazımda sunucuya kaydeder (beklenen hamle no kontrolü).
+- **Maç sonu sunucu doğrulaması yok** (bilinen risk, ileride eklenebilir).
+- Sinyal: hamle başına tek Supabase Broadcast; P2P ancak kota %70'e yaklaşırsa.
+- PvP Realtime odalarında; izleyiciler herkese açık canlı maç listesinden girer. Yeniden bağlanmada ek süre yok, 60 sn sıra saati işler, üst üste 2 sıra kaçıran çekilmiş sayılır.
+- Medya uygulamada; büyük paketler Play Asset Delivery / iOS indirmeli paketler.
+- Kahraman statik verisi uygulamada; sunucuda yalnızca XP/seviye/kademe/sahiplik.
+
+## 7. Hikayenin oyuna aktarımı
+
+Ayrıntı: [`hikaye-aktarimi.md`](hikaye-aktarimi.md).
+
+- Hikaye verisi repoda **YAML**, bölüm başına bir dosya.
+- Sahne = arka plan + konuşan karakter portresi + alttan diyalog kutusu; kritik anlarda kısa Rive, büyük anlarda video.
+- İkilem seçimi kesin; anında sunucuya yazılır.
+- ~10 tam animasyon video; tüm replikler seslendirilir (karakter başına sabit yapay zekâ sesi, TR + EN).
+- İlk uçtan uca deneme: Önsöz + S1 B1 "Yemin" (geçici görseller). Kod için ayrıca onay bekleniyor.
+
+## 8. Görsel, animasyon, arayüz
+
+Ayrıntı: [`arayuz/README.md`](arayuz/README.md).
+
+- Animasyon **Flutter + Rive**; ara sahneler tam animasyon video.
+- Görsel ve videolar **yapay zekâ destekli** üretilir, yönetimi bizde.
+- **Görsel stil (11 Aralık):** koyu, boyalı, destansı 2D illüstrasyon. Eskimiş deri, bronz, oyma kemik çerçeveler; Orhun runik yazıları, kilim şeritleri, tamga ikonları bolca. Font: altın, kazınmış serif başlık + okunaklı fildişi sans metin.
+- Ana sayfa alt menüsü: Hikaye, Kahramanlar, Savaş, Tanrılar.
+- **Açık:** referans görsellerin parçalara (frame) ayrılması ve parça üretim ilkesi (öneri: yazı/sayı/bar kodla, çerçeve/buton/ikon/portre görsel); para birimleri; görevler/etkinlik ekranları; savaş gücü göstergesi.
+
+## 9. Çalışma kuralları
+
+- Murat şimdilik yalnızca karar veriyor; uygulama koduna ve PR'lara onaysız dokunulmaz. Bu `docs/` klasörü açık istisnadır (yalnızca belge).
+- Murat kararları tek tek, karar kartıyla görmek istiyor.
