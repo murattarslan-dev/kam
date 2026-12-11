@@ -2,7 +2,7 @@
 
 > **Kaynak:** [https://claude.ai/artifact/WwYB7xgnedFq6du2DvFYf2](https://claude.ai/artifact/WwYB7xgnedFq6du2DvFYf2) · 11 Aralık 2026'daki hali, repoya aktarıldı.
 >
-> Savaş kurallarının onaylı tablosu (v1). **Güncellik:** belgede geçen "RPC motoru" ve "statlar sunucuda okunur" ifadeleri eskidir; güncel karar motorun telefonda, saf ve deterministik Dart olarak çalışmasıdır (bkz. `veri-modeli-ve-mimari.md`, `../kararlar.md`). Bölüm 11'deki uyum kuralları, 11 Aralık'ta alınan "bağ = uyum (0–100 puan, mizaç)" kararıyla yeniden ele alınacak (açık).
+> Savaş kurallarının onaylı tablosu (v1). **Güncellik:** belgede geçen "RPC motoru" ve "statlar sunucuda okunur" ifadeleri eskidir; güncel karar motorun telefonda, saf ve deterministik Dart olarak çalışmasıdır (bkz. `veri-modeli-ve-mimari.md`, `../kararlar.md`). Uyum ile hikayedeki "bağ" aynı mekaniktir; 11 Aralık'ta uyuma 0–100 puan ve mizaç eklendi (bkz. `../kararlar.md` bölüm 4, `../hikaye-aktarimi.md`).
 
 8 Aralık 2026 · Murat'ın kararlarıyla kesinleşti. Yeni RPC motoru ve test senaryoları bu tabloya göre yazılacak.
 

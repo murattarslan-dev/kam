@@ -6,7 +6,7 @@
 
 ## 1. Veri formatı
 
-- Hikaye verisi repoda **kendi YAML dosyalarımızda**, bölüm başına bir dosya: sahne türü, replikler, ikilem, bağ etkisi, savaş tanımı. (Yarn ya da Supabase paneli seçilmedi.)
+- Hikaye verisi repoda **kendi YAML dosyalarımızda**, bölüm başına bir dosya: sahne türü, replikler, ikilem, uyum etkisi, savaş tanımı. (Yarn ya da Supabase paneli seçilmedi.)
 - Öneri: replik başına TR + EN metin ve ses kimliği aynı YAML satırında.
 
 ## 2. Sahne gösterimi
@@ -14,14 +14,14 @@
 - Arka plan + konuşan karakter portresi + alttan diyalog kutusu.
 - Kritik anlarda kısa Rive animasyonu, büyük anlarda video.
 
-## 3. Bağ (uyum) ve ikilemler
+## 3. Uyum ve ikilemler
 
-- **Bağ = uyum:** aynı mekanik. Kahraman başına 0–100 **sayı puanı**, eşiklere göre etki. Oyuncuya açık sayı/bar olarak görünür.
+- **Uyum** (hikayede "bağ" da denir; ikisi aynı şeydir, tek mekanik). Kahraman başına 0–100 **sayı puanı**, eşiklere göre etki. Oyuncuya açık sayı/bar olarak görünür.
 - Artar: savaşa katılmak, kazanmak (daha çok), kahramanın kendi yan hikaye ağacı, antrenman. Düşer: savaşa götürülüp yedekte kalmak, hiç savaşa götürülmemek (daha çok).
 - **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Kahramanlar hazırlanırken atanacak.
 - **Söz dinlememe:** puan 30'un altına inince başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
 - **İkilem seçimi kesin:** anında sunucuya yazılır. Bölüm tekrar izlenebilir ama puan ve sınav durumu değişmez.
-- Öneri (onay bekliyor): başlangıç 50, <30 zayıf, >70 güçlü, seçim başı ±15; ikilem seçimleri de bağı etkiler; yüksek bağ stat bonusu verir; kullanılmayan kahramanın düşüşüne taban.
+- Öneri (onay bekliyor): başlangıç 50, <30 zayıf, >70 güçlü, seçim başı ±15; ikilem seçimleri de uyumu etkiler; yüksek uyum stat bonusu verir; kullanılmayan kahramanın düşüşüne taban.
 
 ## 4. Sahneden savaşa geçiş
 

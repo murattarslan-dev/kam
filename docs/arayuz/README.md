@@ -25,7 +25,7 @@ Murat'ın Nano Banana ile ürettiği beş ekran (`referans/`). Tam ekran görsel
 **Görsellerdeki içerik stil değildir;** kurallarımıza uydurulacak:
 
 - Yıldız / "Mitik" nadirlik yok; 3 evrim kademesi var.
-- "Kut Bağı 8/10" değil, bağ 0–100 puan + mizaç.
+- "Kut Bağı 8/10" değil, uyum 0–100 puan + mizaç.
 - Süreler "sn" değil, tur cinsinden.
 - Tepegöz bizim ekipte; Erlik adına konuşan bir düşman değil.
 - Savaş ekranındaki takım üçgeni eski kuraldan ("Kaos > Gök"); güncel kural Gök > Yer > Kaos.

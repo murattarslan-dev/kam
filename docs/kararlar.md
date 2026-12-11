@@ -31,7 +31,7 @@ Ayrıntı: [`hikaye/hikaye-v2.md`](hikaye/hikaye-v2.md), örnek anlatı: [`hikay
 - **Gökbörü = Mergen**; bu hiç söylenmez, anlaşılır. Baskını Mergen yönlendirdi. Finalde Gökbörü ölür.
 - **Tengri sınavları = ikilemler.** Kusurlu seçilen ikilem yeniden gelir. 3 kez geçilemeyen sınavın mucizeleri kalıcı kazanılmaz; bu kural yalnızca 1. sezonda. Erlik ve Kayra mucizeleri herkese kalıcı.
 - Her sezon finalinde mucizeler o savaşta herkese geçici verilir.
-- **Kusurlu seçimin bedeli:** o kahramanla bağın zayıflaması (kahraman savaşta zaman zaman söz dinlemez). Ana akış değişmez.
+- **Kusurlu seçimin bedeli:** o kahramanla uyumun düşmesi (kahraman savaşta zaman zaman söz dinlemez). Ana akış değişmez.
 - **Kahraman edinimi:** finalden sonra kahramanlar dünyaya savrulur; 18 kahramanın her biri yan hikayeyle kazanılır.
 - **Umay oynanamaz** (Kayra'ya hizmet eder). Gök'e **Talay Han** eklendi.
 - **Durum (11 Aralık):** 30 bölümün sahne iskeleti tamam; sırada sahne metinleri (S1 B1'den). Murat çoğu sahneyi kendisi kuruyor; taslaklar onaysız yazılmaz.
@@ -62,9 +62,9 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Töz ve tamga:** kahraman başına 3 Töz, kademe başına 1 tamga. 1. tamga edinimde, 2. ve 3. evrimle. Tamgası açılmamış Töz'ü motor reddeder.
 - **Kam seviyesi** 1–100.
 - **Paketler** her zaman 1. kademe verir, yalnızca kahramanı almayı sağlar; gelişim yalnızca oynayarak.
-- **Bağ = uyum (11 Aralık):** kahraman başına 0–100 puan, oyuncuya açık sayı olarak görünür. Artar: savaşa katılmak, kazanmak, kahramanın yan hikayesi, antrenman. Düşer: yedekte kalmak, hiç savaşa götürülmemek. **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Hangi kahramanın hangi mizaçta olduğu kahramanlar hazırlanırken belirlenecek. Söz dinlememe şansı puan <30'da başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
+- **Uyum (hikayede "bağ" da denir; ikisi aynı şeydir, tek mekanik):** kahraman başına 0–100 puan, oyuncuya açık sayı olarak görünür. Artar: savaşa katılmak, kazanmak, kahramanın yan hikayesi, antrenman. Düşer: yedekte kalmak, hiç savaşa götürülmemek. **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Hangi kahramanın hangi mizaçta olduğu kahramanlar hazırlanırken belirlenecek. Söz dinlememe şansı puan <30'da başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
 - **PvP eşleşmesi** kam seviyesine göre. Dostluk maçı ve etkinlik turnuvası oyuna etki etmez. Turnuva: 8/16/32 kişi, tek eleme, ganimet kahraman (kalıcı değil).
-- **Açık:** 2. ve 3. kademe adları; kahraman XP kaynağı; bağ başlangıç değeri ve seçim başı etki (öneri: 50 başlangıç, seçim başı ±15); eski uyum yüzdeleri (kahraman %60, element %30) ile 0–100 bağ puanının birleşimi; ganimet kahramanın uyum kaybı (öneri −%0,3).
+- **Açık:** 2. ve 3. kademe adları; kahraman XP kaynağı; uyum başlangıç değeri ve seçim başı etki (öneri: 50 başlangıç, seçim başı ±15); ganimet kahramanın uyum kaybı (öneri −%0,3).
 
 ## 5. Savaş kuralları
 

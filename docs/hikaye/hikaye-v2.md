@@ -2,7 +2,7 @@
 
 > **Kaynak:** [https://claude.ai/artifact/X9dRy5kPf61ykgWWLixsWG](https://claude.ai/artifact/X9dRy5kPf61ykgWWLixsWG) · 11 Aralık 2026'daki hali, repoya aktarıldı.
 >
-> Hikayenin **otoriter** belgesi. Karar günlüğü (#1–#90) dahil, olduğu gibi aktarıldı. Hikayeyle ilgili bir çelişkide bu belge ve günlükteki en yeni karar geçerlidir.
+> Hikayenin **otoriter** belgesi. Karar günlüğü (#1–#90) dahil, olduğu gibi aktarıldı. Hikayeyle ilgili bir çelişkide bu belge ve günlükteki en yeni karar geçerlidir. Belgede geçen "bağ", oyundaki **uyum** mekaniğinin kendisidir; ikisi aynı şeydir.
 
 Dec 10, 2026 · Murat
 
