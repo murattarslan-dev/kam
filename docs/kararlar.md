@@ -77,7 +77,8 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Ekipman (Murat, 11 Aralık):** her kahramanda 3 yuva: silah, zırh, tılsım. Silah ve zırh stat yüzdesi verir; tılsım küçük bir pasif özel etki taşır (ör. ilk sırada +1 Kut). Her tılsım etkisi savaş motorunun etki kataloğuna kayıt olarak girer. Ekipman materyalle üretilir.
 - **Araştırma ağacı (Murat, 11 Aralık):** kamın hesap geneli tek ağacı; düğümlerin çoğu kolaylık ve açılım (antrenman yuvaları, ekipman tarifleri, tılsımlar, mucize şarjını kısaltma), bazı düğümler tüm kahramanlara küçük stat verir (toplam öneri: en fazla +%10). Ekipmandan farklı materyaller ister.
 - **Materyaller (Murat, 11 Aralık):** 6 element materyali (orman, toprak, rüzgar, su, karanlık, ateş; o elementin kahramanının ekipmanı için) + araştırma materyali + nadir materyal = 8 tür. Kaynak (varsayım): savaş ve hikaye ödülleri; kristalle yalnızca dönemsel etkinlik satışı.
-- **Açık:** materyal adları ve düşme oranları; ekipman stat değerleri ve tılsım listesi; araştırma ağacının düğümleri ve stat tavanı; oyunda kazanılan ikinci bir para olup olmayacağı.
+- **Açık:** materyal adları ve düşme oranları; ekipman stat değerleri ve tılsım listesi; araştırma ağacının düğümleri ve stat tavanı.
+- **İkinci para yok (Murat, 11 Aralık):** oyunda kazanılanlar materyal, XP ve uyum; ama hikaye ve başarımlar az miktarda kristal ödül verir, böylece ödeme yapmayan oyuncu da kozmetik alabilir.
 - **Not:** "p2w olmayacak, gelişim yalnızca oynayarak" ilkesi bu kararla yumuşadı: kristalle XP her zaman, materyal dönemsel olarak satılır. Kam seviyesi kapıları (2. kademe için 20, 3. için 50) ve evrim görevleri satın alınamaz.
 
 ## 5. Savaş kuralları
