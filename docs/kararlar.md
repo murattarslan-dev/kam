@@ -70,6 +70,14 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Uyum başlangıcı (Murat, 11 Aralık):** her kahraman 50 puanla başlar; ikilem seçimi uyumu ±15 değiştirir.
 - **Ganimet uyum kaybı (Murat, 11 Aralık):** turnuvada ganimet giden kahramanın sahibiyle uyumu, başka kamla çıktığı her maçta −2 puan düşer.
 
+## 4a. Ekonomi ve yeni gelişim mekanikleri (Murat, 11 Aralık)
+
+- **Kristal:** gerçek parayla alınan premium para. Kristalle "tp" (açık: ne olduğu soruldu), kozmetik ve materyal alınabilir.
+- **Antrenman:** süreyle ilerler (uyumu da artırır).
+- **Ekipman** ve **araştırma ağacı:** her biri farklı materyaller ister.
+- **Açık:** "tp"nin ne olduğu; materyal türleri ve nereden kazanıldıkları; antrenmanın süresi ve kazandırdıkları; ekipman yuvaları ve etkileri; araştırma ağacının dalları; oyunda kazanılan ikinci bir para olup olmayacağı.
+- **Açık (çelişki):** kristalle materyal satışı, "oyun p2w olmayacak; paket yalnızca kahramanı verir, gelişim yalnızca oynayarak" ilkesiyle çelişebilir. Materyaller ekipman ve araştırma yoluyla gücü artırıyorsa, parayla güç alınmış olur.
+
 ## 5. Savaş kuralları
 
 Ayrıntı: [`savas/kural-tablosu.md`](savas/kural-tablosu.md), [`savas/sade-algoritma.md`](savas/sade-algoritma.md).
@@ -125,7 +133,7 @@ Ayrıntı: [`arayuz/README.md`](arayuz/README.md).
 - **Görsel stil (11 Aralık):** koyu, boyalı, destansı 2D illüstrasyon. Eskimiş deri, bronz, oyma kemik çerçeveler; Orhun runik yazıları, kilim şeritleri, tamga ikonları bolca. Font: altın, kazınmış serif başlık + okunaklı fildişi sans metin.
 - Ana sayfa alt menüsü: Hikaye, Kahramanlar, Savaş, Tanrılar.
 - **Parça üretim ilkesi (Murat, 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları kodla çizilir; çerçeveler (9-slice), butonlar (durum setiyle), ikonlar, kart çerçeveleri, portreler ve arayüzsüz arka planlar yazısız görsel olarak üretilir. Referans ekranlar bu ilkeyle parçalara ayrılır.
-- **Açık:** para birimleri; görevler/etkinlik ekranları; savaş gücü göstergesi.
+- **Açık:** görevler/etkinlik ekranları; savaş gücü göstergesi.
 
 ## 9. Çalışma kuralları
 
