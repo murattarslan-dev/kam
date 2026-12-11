@@ -73,9 +73,9 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 ## 4a. Ekonomi ve yeni gelişim mekanikleri (Murat, 11 Aralık)
 
 - **Kristal:** gerçek parayla alınan premium para. Kristalle XP, kozmetik ve materyal alınabilir. **Materyal satışı yalnızca dönemsel** açılır (ör. etkinliklerde).
-- **Antrenman:** süreyle ilerler (uyumu da artırır).
+- **Antrenman (Murat, 11 Aralık):** kahraman birkaç saat antrenmana gider, o sürede savaşa alınamaz; dönünce XP ve uyum kazanır. Aynı anda 1 yuva; araştırma ağacıyla artar. Süre ve kazanç değerleri açık.
 - **Ekipman** ve **araştırma ağacı:** her biri farklı materyaller ister.
-- **Açık:** materyal türleri ve nereden kazanıldıkları; antrenmanın süresi ve kazandırdıkları; ekipman yuvaları ve etkileri; araştırma ağacının dalları; oyunda kazanılan ikinci bir para olup olmayacağı.
+- **Açık:** materyal türleri ve nereden kazanıldıkları; ekipman yuvaları ve etkileri; araştırma ağacının dalları; oyunda kazanılan ikinci bir para olup olmayacağı.
 - **Not:** "p2w olmayacak, gelişim yalnızca oynayarak" ilkesi bu kararla yumuşadı: kristalle XP her zaman, materyal dönemsel olarak satılır. Kam seviyesi kapıları (2. kademe için 20, 3. için 50) ve evrim görevleri satın alınamaz.
 
 ## 5. Savaş kuralları
