@@ -21,7 +21,7 @@
 - **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Kahramanlar hazırlanırken atanacak.
 - **Söz dinlememe:** puan 30'un altına inince başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
 - **İkilem seçimi kesin:** anında sunucuya yazılır. Bölüm tekrar izlenebilir ama puan ve sınav durumu değişmez.
-- Öneri (onay bekliyor): başlangıç 50, <30 zayıf, >70 güçlü, seçim başı ±15; ikilem seçimleri de uyumu etkiler; yüksek uyum stat bonusu verir; kullanılmayan kahramanın düşüşüne taban.
+- Karar (Murat, 11 Aralık): başlangıç 50, ikilem seçimi ±15. Öneri (onay bekliyor): <30 zayıf, >70 güçlü; yüksek uyum stat bonusu verir; kullanılmayan kahramanın düşüşüne taban.
 
 ## 4. Sahneden savaşa geçiş
 
