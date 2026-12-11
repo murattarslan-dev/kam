@@ -68,7 +68,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Kademe adları (Murat, 11 Aralık):** 2. ve 3. kademe adları her kahraman tasarlanırken (görsel, Töz'ler ve mizaçla birlikte) tek tek belirlenir.
 - **Kahraman XP'si (Murat, 11 Aralık):** savaş sonucuna göre sabit XP (kazanınca daha çok); sahada savaşan kahraman tam, yedekte kalan yarı alır.
 - **Uyum başlangıcı (Murat, 11 Aralık):** her kahraman 50 puanla başlar; ikilem seçimi uyumu ±15 değiştirir.
-- **Açık:** ganimet kahramanın uyum kaybı (öneri −%0,3).
+- **Ganimet uyum kaybı (Murat, 11 Aralık):** turnuvada ganimet giden kahramanın sahibiyle uyumu, başka kamla çıktığı her maçta −2 puan düşer.
 
 ## 5. Savaş kuralları
 
