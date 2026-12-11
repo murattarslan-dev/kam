@@ -134,7 +134,7 @@ Ayrıntı: [`arayuz/README.md`](arayuz/README.md).
 - Ana sayfa alt menüsü: Hikaye, Kahramanlar, Savaş, Tanrılar.
 - **Parça üretim ilkesi (Murat, 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları kodla çizilir; çerçeveler (9-slice), butonlar (durum setiyle), ikonlar, kart çerçeveleri, portreler ve arayüzsüz arka planlar yazısız görsel olarak üretilir. Referans ekranlar bu ilkeyle parçalara ayrılır.
 - **Görevler ve Etkinlik (Murat, 11 Aralık):** ilk sürümde yok; menüde yer almaz, sonra eklenir.
-- **Açık:** savaş gücü göstergesi.
+- **Savaş gücü (Murat, 11 Aralık):** her kahramanın statlarından tek bir güç sayısı hesaplanır ve kartta görünür; kamın toplam gücü üst çubukta durur (referans görseldeki gibi). Hesaplama formülü açık.
 
 ## 9. Çalışma kuralları
 
