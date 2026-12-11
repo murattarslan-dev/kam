@@ -98,6 +98,7 @@ Ayrıntı: [`savas/kural-tablosu.md`](savas/kural-tablosu.md), [`savas/sade-algo
   - Erlik: Kargaşa 8/5, Ölüm Çağrısı 7/5, Kan Bedeli 4/3
   - Ülgen: Yıldırım 5/3, Ak Örtü 5/4, Yazgı Bükümü 10/savaşta bir kez (tek diriltme)
   - Kayra: Toprağın Koruması 4/3, Yarık 6/5, Toprak Ana'nın Kucağı 10/savaşta bir kez
+- **Mucize şarjı (Murat, 11 Aralık):** kazanılan mucizeler savaşlar arasında şarj olur; oyuncu aynı mucizeyi art arda maçlarda kullanamaz (kullanılan mucize bir sonraki maçta kapalıdır). **Açık:** savaş içi tur beklemesi ve tekrar kullanım kalkıyor mu (her mucize savaşta bir kez mi); Kut maliyeti kalıyor mu; hikaye, bot ve PvP savaşlarının hepsinde mi geçerli; şarj kaç maç sürer.
 - **Motor:** tek Etki yapısı, 5 kanca (stat, izin, sıra başı, hasar, ölüm), tek olay kuyruğu. Tüm buff/debuff/erdem/mucizeler kodda **tek katalog dosyasında**; panelden buff eklenmez, koşul dili yok. Hasar sırası: gelen çarpanlar → yansıtma → emme → kalkan → can.
 - **Senaryolu hikaye savaşları (11 Aralık):** YAML'da savaş başına bot hedef önceliği, özel bitiş koşulu, sabit tetikleyici→eylem listesi (tur N / can %X altı / kahraman öldü → bot takası, savaş içi replik, takviye).
 
