@@ -38,7 +38,7 @@ Ayrıntı: [`hikaye/hikaye-v2.md`](hikaye/hikaye-v2.md), örnek anlatı: [`hikay
 
 **Geçersiz eski hikaye kararları:** 4 son (Kayra/Ülgen/Erlik adına ya da üçüne meydan okuma), 22 bölümlük kahraman hikayesi yapısı, harita pinleri ve yön seçimi, garanti 5 kahraman, "en az 5 kahramanla biter", tengri karşılaşma sonuçları (lütuf/görev/lanet), meydan okuma sonu Kut mucizeleri (Arınma, Üç Dünyanın Dengesi, Taht Hakkı), büyükbabanın ruhu, sevgili karakteri.
 
-**Açık:** enerji sistemi (eski karar: sahne başı 1 enerji, 3 saatte 1 dolar ya da reklam, tavan 5) v2'de yeniden onaylanmadı.
+**Enerji (Murat, 11 Aralık):** her bölüm 1 enerji harcar; enerji 3 saatte 1 dolar ya da ödüllü reklamla kazanılır; tavan 5. (Eski "sahne başı 1 enerji" kuralının yerini alır.)
 
 ## 4. Kahramanlar
 
