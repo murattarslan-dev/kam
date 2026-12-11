@@ -41,6 +41,6 @@ Murat'ın Nano Banana ile ürettiği beş ekran (`referans/`). Tam ekran görsel
 
 ## Açık
 
-- **Parça üretim ilkesi (öneri, onay bekliyor):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları **kodla** çizilir (TR + EN için görsele yazı gömülmez); çerçeveler 9-slice, butonlar durum setiyle, ikonlar, kart çerçeveleri (Gök/Yer/Kaos), portreler (karakter sayfası referansıyla) ve arayüzsüz arka planlar **görsel** olur. Nano Banana şeffaf zemin vermediği için düz #00FF00 zemin + arka plan silme.
+- **Parça üretim ilkesi (karar, Murat 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları **kodla** çizilir (TR + EN için görsele yazı gömülmez); çerçeveler 9-slice, butonlar durum setiyle, ikonlar, kart çerçeveleri (Gök/Yer/Kaos), portreler (karakter sayfası referansıyla) ve arayüzsüz arka planlar **görsel** olur. Nano Banana şeffaf zemin vermediği için düz #00FF00 zemin + arka plan silme.
 - Gündemin kalanı: renk ve tipografinin kesinleşmesi, ana ekran/menü akışı, savaş ekranı, kahraman kartı, hikaye/harita ekranı ayrıntıları.
 - Mevcut kodda tema yok; ekranlar sabit koyu tonlar ve 'monospace'/'Serif' fontlar kullanıyor.

@@ -124,7 +124,8 @@ Ayrıntı: [`arayuz/README.md`](arayuz/README.md).
 - Görsel ve videolar **yapay zekâ destekli** üretilir, yönetimi bizde.
 - **Görsel stil (11 Aralık):** koyu, boyalı, destansı 2D illüstrasyon. Eskimiş deri, bronz, oyma kemik çerçeveler; Orhun runik yazıları, kilim şeritleri, tamga ikonları bolca. Font: altın, kazınmış serif başlık + okunaklı fildişi sans metin.
 - Ana sayfa alt menüsü: Hikaye, Kahramanlar, Savaş, Tanrılar.
-- **Açık:** referans görsellerin parçalara (frame) ayrılması ve parça üretim ilkesi (öneri: yazı/sayı/bar kodla, çerçeve/buton/ikon/portre görsel); para birimleri; görevler/etkinlik ekranları; savaş gücü göstergesi.
+- **Parça üretim ilkesi (Murat, 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları kodla çizilir; çerçeveler (9-slice), butonlar (durum setiyle), ikonlar, kart çerçeveleri, portreler ve arayüzsüz arka planlar yazısız görsel olarak üretilir. Referans ekranlar bu ilkeyle parçalara ayrılır.
+- **Açık:** para birimleri; görevler/etkinlik ekranları; savaş gücü göstergesi.
 
 ## 9. Çalışma kuralları
 
