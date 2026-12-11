@@ -44,7 +44,7 @@ Ayrıntı: [`hikaye/hikaye-v2.md`](hikaye/hikaye-v2.md), örnek anlatı: [`hikay
 
 Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 
-**18 temel kahraman** (6 element × 3), her biri 3 kademe = 54 kademe. Hedef: her takımda 1 Lider, 2 Savaşçı, 2 Destek, 1 Savunma. **Açık:** 9 Aralık değişikliğiyle (Od Ana yerine Yalçuk, Savaşçı) Kaos'ta 3 Savaşçı (Al Karısı, Semruk, Yalçuk) ve 1 Destek (Itbarak) kaldı; bu kurala uymuyor.
+**18 temel kahraman** (6 element × 3), her biri 3 kademe = 54 kademe. Her takımda 1 Lider, 2 Savaşçı, 2 Destek, 1 Savunma.
 
 | Takım | Element | Kahramanlar |
 | --- | --- | --- |
@@ -52,9 +52,10 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 | Yer | Toprak | Tepegöz, Dağ Hanı, Taş Golem |
 | Gök | Rüzgar | Merküt (Lider), Tulpar, Hüma |
 | Gök | Su | Abra, Talay Han (Destek), Yutpa (Savunma) |
-| Kaos | Karanlık | Yelbegen (Lider), Al Karısı, Itbarak (Destek) |
+| Kaos | Karanlık | Yelbegen (Lider), Al Karısı (Destek), Itbarak (Destek) |
 | Kaos | Ateş | Semruk, Yalçuk (Savaşçı), Kambar (Savunma) |
 
+- Kaos rolleri (Murat, 11 Aralık): Al Karısı Destek'e geçti; Kaos = Yelbegen (Lider), Semruk ve Yalçuk (Savaşçı), Al Karısı ve Itbarak (Destek), Kambar (Savunma).
 - Kahraman adları yaratık türüdür; aynı adla birden fazla yaratık olabilir. Hortlak artık düşman sürüsü.
 - Element → takım: Kaos = ateş + karanlık, Yer = orman (dağ) + bozkır, Gök = rüzgar + su.
 - **Seviye:** kademe başına 10, en fazla 30; seviye başı statlara +%2.
