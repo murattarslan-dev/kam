@@ -32,3 +32,8 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 ## Kademe geçişi (onaylandı)
 
 - 5 yıldız + kahramanın o kademede olması + Yada Taşı: 2. kademeye 1, 3. kademeye 3.
+
+## Ekipman seviyesi (onaylandı)
+
+- 1. seviye 5 materyal, her seviye bir öncekinin %10 fazlası; üst sınır yok.
+- Toplam: seviye 30'a ≈820, 50'ye ≈5800 materyal; seviye 50 tek başına ≈530.
