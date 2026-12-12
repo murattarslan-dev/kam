@@ -23,3 +23,14 @@ Kalıp (Murat, 12 Aralık 2026): **ad + unvan**; ad her kademede tanınır, unva
 | Hüma | Hüma | Altın Kanatlı Hüma | Devlet Kuşu Hüma |
 | Tulpar | Tulpar | Kanatlı Tulpar | Gök Tulpar |
 | Talay Han | Talay Han | Dalga Sürücü Talay Han | Yedi Denizin Hanı |
+
+## Kaos (onaylandı)
+
+| Kahraman | 1. kademe | 2. kademe | 3. kademe |
+| --- | --- | --- | --- |
+| Yelbegen | Yelbegen | Kara Yelbegen | Korkunun Hükümdarı Yelbegen |
+| Semruk | Semruk | Alev Tüylü Semruk | Küllerden Doğan Semruk |
+| Al Karısı | Al Karısı | Gece Gezen Al Karısı | Kâbusların Anası |
+| Yalçuk | Yalçuk | Kor Kılıçlı Yalçuk | Tamu Bekçisi Yalçuk |
+| Itbarak | Itbarak | Kara Dualı Itbarak | Kaos Rahibi Itbarak |
+| Kambar | Kambar | Demir Zırhlı Kambar | Ocak Bekçisi Kambar |
