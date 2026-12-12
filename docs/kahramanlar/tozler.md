@@ -57,3 +57,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Toprak Kut'u** (2 Kut): seçilen dosta 2 sıra savunma +%25.
 2. **Çığ** (4 Kut): tüm düşmanlara saldırı ×0,4; en yüksek saldırılı düşman bir sonraki sırasında eylem yapamaz.
 3. **Dağ Pınarı** (pasif): her sıra başında canı en düşük dost azami canının %4'ü kadar iyileşir.
+
+## Taş Golem (Yer, Toprak, Savunma) — onaylandı (yeni)
+
+1. **Gövde Kalkanı** (3 Kut): 2 sıra alay eder; savunması +%30.
+2. **Ağırlık Çöküşü** (4 Kut): düşmanlar 1 sıra takas yapamaz; 2 sıra saldırıları −%20.
+3. **Taş Beden** (pasif): tek vuruşta azami canının %15'inden fazlasını kaybetmez (mucizeler dahil).
