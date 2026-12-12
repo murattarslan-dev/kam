@@ -39,3 +39,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Yutan Ağız** (3 Kut): rakibin bir sonraki sırasında seçilen dosta gelen tüm saldırılar Yutpa'ya gider; Yutpa'nın savunması o sıra +%30.
 2. **Denizi Temizler** (3 Kut): sahadaki tüm sıra başı hasar etkileri (zehir, yanma) iki taraf için silinir; Yutpa azami canının %20'si kadar iyileşir.
 3. **Dalgakıran** (pasif): Yutpa'ya vuran her düşman, Yutpa'nın savunmasının %15'i kadar hasar alır.
+
+## Tulpar (Gök, Rüzgar, Savaşçı) — onaylandı
+
+1. **Gök Nalları** (4 Kut): tüm düşmanlara saldırı ×0,5; 1 sıra savunma −%15.
+2. **Yas Öfkesi** (3 Kut): yalnızca sahada ölmüş bir dost varken; Tulpar 2 sıra saldırı +%40 ve bu sürede takasla çıkarılamaz.
+3. **Kanat Siperi** (pasif): yanındaki dostlara her sıra gelen ilk vuruş %30 azalır.
