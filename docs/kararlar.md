@@ -63,7 +63,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Töz ve tamga:** kahraman başına 3 Töz, kademe başına 1 tamga. 1. tamga edinimde, 2. ve 3. evrimle. Tamgası açılmamış Töz'ü motor reddeder.
 - **Kam seviyesi** 1–100.
 - **Paketler** her zaman 1. kademe verir, yalnızca kahramanı almayı sağlar; gelişim yalnızca oynayarak.
-- **Uyum (hikayede "bağ" da denir; ikisi aynı şeydir, tek mekanik):** kahraman başına 0–100 puan, oyuncuya açık sayı olarak görünür. Artar: savaşa katılmak, kazanmak, kahramanın yan hikayesi, antrenman. Düşer: yedekte kalmak, hiç savaşa götürülmemek. **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Hangi kahramanın hangi mizaçta olduğu kahramanlar hazırlanırken belirlenecek. Söz dinlememe şansı puan <30'da başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
+- **Uyum (hikayede "bağ" da denir; ikisi aynı şeydir, tek mekanik):** kahraman başına 0–100 puan, oyuncuya açık sayı olarak görünür. Artar: savaşa katılmak, kazanmak, kahramanın yan hikayesi, antrenman. Düşer: yedekte kalmak, hiç savaşa götürülmemek. **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Dağılım aşağıda (12 Aralık). Söz dinlememe şansı puan <30'da başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
 - **PvP eşleşmesi** kam seviyesine göre. Dostluk maçı ve etkinlik turnuvası oyuna etki etmez. Turnuva: 8/16/32 kişi, tek eleme, ganimet kahraman (kalıcı değil).
 - **Kahraman şablonu (12 Aralık'tan itibaren):** [`kahramanlar/sablon.md`](kahramanlar/sablon.md). **3. Töz pasif** (Murat, 12 Aralık): 3. kademede açılır, hep açık, Kut harcamaz; 1. ve 2. Töz Kut'la kullanılır.
 - **Hiçbir Töz Kut kazandırmaz** (Murat, 12 Aralık).
@@ -71,6 +71,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
   - **S:** Bozkurt, Merküt, Yelbegen · **A:** Taş Golem, Abra, Semruk · **B:** Tepegöz, Şahmeran, Hüma, Yutpa, Al Karısı, Yalçuk · **C:** Dağ Hanı, Arçura, Tulpar, Talay Han, Itbarak, Kambar.
 - **Rol bantları (Murat, 12 Aralık):** geniş bantlar (can / saldırı / savunma): Lider 890-1010 / 105-117 / 60-93, Savaşçı 580-860 / 115-135 / 40-60, Destek 825-925 / 91-103 / 32-48, Savunma 850-1050 / 80-96 / 83-95. Bantlar B sınıfı içindir; sınıf çarpanı üstüne uygulanır. (Güncel değerler statlar.md'de; savunmalar sonradan düşürüldü.)
 - **Temel statlar (Murat, 12 Aralık):** sınıf çarpanı C ×0,8 / B ×1 / A ×1,25 / S ×1,5 (önceki 0,9/1/1,1/1,2'nin yerine); savunmalar saldırıların belirgin altında, tanklar canla dayanır (kilitlenme olmasın). Tablo: [`kahramanlar/statlar.md`](kahramanlar/statlar.md). Rol bantları satırındaki sayılar bu tabloyla geçersizleşti.
+- **Mizaç (Murat, 12 Aralık):** Sadık: Bozkurt, Tepegöz, Yutpa, Hüma, Semruk. Dengeli: Merküt, Yelbegen, Abra, Taş Golem, Arçura, Talay Han, Itbarak, Kambar. Asi: Şahmeran, Tulpar, Dağ Hanı, Al Karısı, Yalçuk.
 - **Töz'ler (12 Aralık'tan itibaren, kahraman kahraman):** [`kahramanlar/tozler.md`](kahramanlar/tozler.md).
 - **Kademe adları (Murat, 11 Aralık):** 2. ve 3. kademe adları her kahraman tasarlanırken (görsel, Töz'ler ve mizaçla birlikte) tek tek belirlenir.
 - **Kahraman XP'si (Murat, 11 Aralık):** savaş sonucuna göre sabit XP (kazanınca daha çok); sahada savaşan kahraman tam, yedekte kalan yarı alır.
