@@ -107,3 +107,13 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Hiddet** (2 Kut): 2 sıra saldırı +%30, savunma −%20.
 2. **Tamu Kılıcı** (5 Kut): saldırı ×2,5, hedefin savunması yok sayılır.
 3. **Öfke Ateşi** (pasif): kaybettiği her %10 can için saldırı +%5.
+
+## Kambar (Kaos, Ateş, Savunma) — onaylandı (yeni)
+
+1. **Kızgın Zırh** (3 Kut): seçilen dosta 2 sıra savunma +%30.
+2. **Köz Bastırma** (4 Kut): Kambar 2 sıra alay eder; en güçlü düşmanın saldırısı 2 sıra −%30.
+3. **Demir Ocak** (pasif): Kambar'a vuran düşman 1 sıra yanar (sıra başı azami canın %3'ü).
+
+---
+
+18 kahramanın Töz'leri tamamlandı (12 Aralık 2026). Değerler oyun testinde ayarlanır.
