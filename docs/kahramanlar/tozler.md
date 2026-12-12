@@ -9,3 +9,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Tek Göz Darbesi** (5 Kut): saldırı ×1,5; hedef bir sonraki sırasında eylem yapamaz.
 2. **Kaya Savuruşu** (4 Kut): tüm düşmanlara saldırı ×0,6; Tepegöz'ün savunması 2 sıra +%20.
 3. **Ölene Dek** (pasif): sahadaki dostlara gelen her vuruşun %20'sini üstlenir; bu payı kendi savunmasıyla azaltır.
+
+## Arçura (Yer, Orman, Destek) — onaylandı
+
+1. **Arıtan Otlar** (3 Kut): seçilen dostun tüm olumsuz etkileri silinir, azami canının %15'i iyileşir.
+2. **Sis Sureti** (4 Kut): rakibin en güçlü (en yüksek saldırılı) kahramanının saldırı ve savunmasını 2 tur alır; can Arçura'nın kalır, Töz kopyalanmaz.
+3. **Kut Nefesi** (pasif): sahadaki dostların saldırısı hep +%8.
