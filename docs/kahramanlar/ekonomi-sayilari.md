@@ -12,3 +12,10 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 | **Zırh** | %50 savunma, %50 saldırı | %60 savunma, %40 can | %100 savunma |
 
 Örnek: 5 yıldızlı dengeli silah (+%10) saldırıya +%6, cana +%4 verir.
+
+## Savaştan element materyali (onaylandı)
+
+- Galibiyet: rakip kadrodaki 5 kahramanın her biri kendi elementinden 1 (toplam 5).
+- Yenilgi: 1.
+- PvP galibiyeti ×2 (10).
+- Hikaye bölümü sonu ayrıca 10.
