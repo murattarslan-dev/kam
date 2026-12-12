@@ -41,3 +41,12 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 ## Ekipman düşmesi (onaylandı)
 
 - Her galibiyette %10 şansla bir 1. kademe eşya (rakip elementinden, yuva ve çeşit rastgele). Araştırma düğümü bunu artırır (varsayım: %15).
+
+## Araştırma maliyeti (onaylandı)
+
+- k. araştırma (daldan bağımsız) = 5 × 1,15^(k−1) Bitig. 10. araştırma ≈18, 30. ≈290; ağın tamamı ≈2200 Bitig.
+- Bitig gelirleri (varsayım): galibiyet 1, hikaye bölümü 5, yan hikaye 10, başarımlar toplam ≈100. Ağı bitirmek ≈1750 galibiyet; bilinçli olarak çok uzun soluklu.
+
+## Açık
+
+- Araştırma ağının çizimi (komşuluklar), arayüz tasarımıyla birlikte.

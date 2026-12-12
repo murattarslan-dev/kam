@@ -85,7 +85,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Materyal adları (Murat, 12 Aralık):** Orman = Ak Kayın Kabuğu, Toprak = Kara Demir, Rüzgar = Kartal Tüyü, Su = Deniz Sedefi, Karanlık = Kara Kemik, Ateş = Ocak Közü; araştırma = Bitig Parçası; nadir = Yada Taşı.
 - **Materyal kaynakları (Murat, 12 Aralık):** element materyali kazanılan savaşta **yenilen rakibin elementinden** düşer. Bitig Parçası her galibiyette az (1), hikaye bölümü, yan hikaye ve başarımlarda daha çok. Yada Taşı **yalnızca büyük anlardan** gelir (sezon finali, yan hikaye sonu, büyük başarım, turnuva ilk üç); şansla düşmez. Miktarlar ekipman maliyetleriyle birlikte belirlenecek.
 - **Ekonomi sayıları** (12 Aralık'tan itibaren tek tek): [`kahramanlar/ekonomi-sayilari.md`](kahramanlar/ekonomi-sayilari.md).
-- **Açık:** materyal miktarları ve ekipman maliyetleri; araştırma ağının çizimi ve Bitig maliyet eğrisi.
+- **Açık:** araştırma ağının çizimi (komşuluklar). Diğer ekonomi sayıları 12 Aralık'ta verildi.
 - **İkinci para yok (Murat, 11 Aralık):** oyunda kazanılanlar materyal, XP ve uyum; ama hikaye ve başarımlar az miktarda kristal ödül verir, böylece ödeme yapmayan oyuncu da kozmetik alabilir.
 - **Not:** "p2w olmayacak, gelişim yalnızca oynayarak" ilkesi bu kararla yumuşadı: kristalle XP her zaman, materyal dönemsel olarak satılır. Kam seviyesi kapıları (2. kademe için 20, 3. için 50) ve evrim görevleri satın alınamaz.
 
