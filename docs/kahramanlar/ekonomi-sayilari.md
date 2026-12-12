@@ -23,3 +23,8 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 ## Üretim (onaylandı)
 
 - 1. kademe eşya üretimi: 20 element materyali (o eşyanın elementinden).
+
+## Yıldız birleştirme (onaylandı)
+
+- n. yıldız için n kopya, kopyalar her zaman 1. kademe aynı eşya.
+- Kademeyle katlanır: 1. kademede 1-2-3-4-5 (15), 2. kademede ×2 (30), 3. kademede ×3 (45). Toplam 90 kopya ≈ 1800 materyal.
