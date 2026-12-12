@@ -73,7 +73,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 ## 4a. Ekonomi ve yeni gelişim mekanikleri (Murat, 11 Aralık)
 
 - **Kristal:** gerçek parayla alınan premium para. Kristalle XP, kozmetik ve materyal alınabilir. **Materyal satışı yalnızca dönemsel** açılır (ör. etkinliklerde).
-- **Antrenman (Murat, 11 Aralık):** kahraman birkaç saat antrenmana gider, o sürede savaşa alınamaz; dönünce XP ve uyum kazanır. Aynı anda 1 yuva; araştırma ağacıyla artar. Süre ve kazanç değerleri açık.
+- **Antrenman (Murat, 11 Aralık):** kahraman birkaç saat antrenmana gider, o sürede savaşa alınamaz; dönünce XP ve uyum kazanır. Aynı anda 1 yuva; araştırma ağacıyla artar. **Süre (Murat, 12 Aralık):** 2, 4 ya da 8 saat; XP yaklaşık 2, 4 ve 7 galibiyet kadar, uyum +2, +3, +5 (değerler testte ayarlanır).
 - **Ekipman (Murat, 11 Aralık):** her kahramanda 3 yuva: silah, zırh, tılsım. Silah ve zırh stat yüzdesi verir; tılsım küçük bir pasif özel etki taşır (ör. ilk sırada +1 Kut). Her tılsım etkisi savaş motorunun etki kataloğuna kayıt olarak girer. Ekipman materyalle üretilir.
 - **Ekipman gelişimi (Murat, 12 Aralık):** silah ve zırhın 3 kademesi var, her kademede 5 yıldız. **Birebir aynı eşyayla** birleştirince yıldız artar; her yıldız bir öncekinden pahalı. 5 yıldızdan sonra üst kademeye geçmek için kahramanın da o kademede olması şart. Materyalle **seviye** artar; seviyede **üst sınır yok** (Murat: power fantasy), maliyet her seviyede bir öncekinin ~%10 fazlası (doğal fren). Seviye başı +%0,2, yıldız başı +%2 (15 yıldız = +%30).
 - **Tılsımlar (Murat, 12 Aralık):** sabit etkili; yıldız/seviye yok, yeni tılsımlar araştırma ağacıyla açılır. Başlangıç listesi 12 tılsım (taslak): [`kahramanlar/tilsimlar.md`](kahramanlar/tilsimlar.md).
