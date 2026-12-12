@@ -83,3 +83,9 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Yatıştırma** (3 Kut): tüm düşmanların olumlu etkileri silinir.
 2. **Liman** (4 Kut): sahadaki dostlara 2 sıra, Talay Han'ın savunmasının 2 katı kadar hasar emen kalkan.
 3. **Deniz Hanı** (pasif): sahadaki dostların aldığı Töz hasarı −%20.
+
+## Yelbegen (Kaos, Karanlık, Lider) — onaylandı (yeni)
+
+1. **Dehşet** (3 Kut): seçilen düşman 1 sıra Töz kullanamaz ve takas yapamaz.
+2. **Yutma** (5 Kut): canı %20'nin altındaki seçilen düşman ölür, Yelbegen azami canının %25'i kadar iyileşir; değilse saldırı ×1,5.
+3. **Korku Hükümdarı** (pasif): sahadaki düşmanların savunması −%10.
