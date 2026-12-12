@@ -12,3 +12,14 @@ Kalıp (Murat, 12 Aralık 2026): **ad + unvan**; ad her kademede tanınır, unva
 | Şahmeran | Şahmeran | Bilge Şahmeran | Yılanların Şahı |
 | Dağ Hanı | Dağ Hanı | Kar Taçlı Dağ Hanı | Ulu Dağların Hanı |
 | Arçura | Arçura | Sis Kılıklı Arçura | Ormanın Gözü Arçura |
+
+## Gök (onaylandı)
+
+| Kahraman | 1. kademe | 2. kademe | 3. kademe |
+| --- | --- | --- | --- |
+| Merküt | Merküt | Yıldırım Kanatlı Merküt | Göklerin Efendisi Merküt |
+| Abra | Abra | Derinlerin Abra'sı | Denizlerin Ejderi Abra |
+| Yutpa | Yutpa | Dev Yutpa | Denizleri Arıtan Yutpa |
+| Hüma | Hüma | Altın Kanatlı Hüma | Devlet Kuşu Hüma |
+| Tulpar | Tulpar | Kanatlı Tulpar | Gök Tulpar |
+| Talay Han | Talay Han | Dalga Sürücü Talay Han | Yedi Denizin Hanı |
