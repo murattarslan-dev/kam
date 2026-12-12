@@ -37,3 +37,7 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 
 - 1. seviye 5 materyal, her seviye bir öncekinin %10 fazlası; üst sınır yok.
 - Toplam: seviye 30'a ≈820, 50'ye ≈5800 materyal; seviye 50 tek başına ≈530.
+
+## Ekipman düşmesi (onaylandı)
+
+- Her galibiyette %10 şansla bir 1. kademe eşya (rakip elementinden, yuva ve çeşit rastgele). Araştırma düğümü bunu artırır (varsayım: %15).
