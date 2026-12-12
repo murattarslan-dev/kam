@@ -77,3 +77,9 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Umut Tüyü** (3 Kut): canı en düşük dost azami canının %25'i kadar iyileşir.
 2. **Hüma'nın Gölgesi** (5 Kut): seçilen dostun tüm statları 2 sıra +%30.
 3. **Ölümsüz Kuş** (pasif): Hüma ölünce sahadaki dostlar azami canlarının %20'si kadar iyileşir.
+
+## Talay Han (Gök, Su, Destek) — onaylandı (yeni)
+
+1. **Yatıştırma** (3 Kut): tüm düşmanların olumlu etkileri silinir.
+2. **Liman** (4 Kut): sahadaki dostlara 2 sıra, Talay Han'ın savunmasının 2 katı kadar hasar emen kalkan.
+3. **Deniz Hanı** (pasif): sahadaki dostların aldığı Töz hasarı −%20.
