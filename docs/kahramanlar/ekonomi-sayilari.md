@@ -1,0 +1,14 @@
+# Ekonomi sayıları
+
+Murat'ın 12 Aralık 2026'dan itibaren tek tek verdiği sayılar. Hepsi oyun testinde ayarlanabilir.
+
+## Eşya stat dağılımı (onaylandı)
+
+Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla statlara bölünür.
+
+| | Saldırıcı | Dengeli | Dayanıklı |
+| --- | --- | --- | --- |
+| **Silah** | %100 saldırı | %60 saldırı, %40 can | %40 saldırı, %60 savunma |
+| **Zırh** | %50 savunma, %50 saldırı | %60 savunma, %40 can | %100 savunma |
+
+Örnek: 5 yıldızlı dengeli silah (+%10) saldırıya +%6, cana +%4 verir.
