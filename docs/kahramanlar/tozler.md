@@ -71,3 +71,9 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Gök Kurdu** (3 Kut): seçilen dost rakibin bir sonraki sırasında hasar almaz.
 2. **Ergenekon** (4 Kut): yedekten bir kahraman anında takasla girer ve o sıra eylem yapabilir; sahadaki dostlar 1 sıra saldırı +%20.
 3. **İz Sürücü** (pasif): her sıra başında canı en düşük düşman işaretlenir; tüm dostlar ona +%20 hasar verir.
+
+## Hüma (Gök, Rüzgar, Destek) — onaylandı (yeni)
+
+1. **Umut Tüyü** (3 Kut): canı en düşük dost azami canının %25'i kadar iyileşir.
+2. **Hüma'nın Gölgesi** (5 Kut): seçilen dostun tüm statları 2 sıra +%30.
+3. **Ölümsüz Kuş** (pasif): Hüma ölünce sahadaki dostlar azami canlarının %20'si kadar iyileşir.
