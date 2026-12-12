@@ -65,6 +65,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Paketler** her zaman 1. kademe verir, yalnızca kahramanı almayı sağlar; gelişim yalnızca oynayarak.
 - **Uyum (hikayede "bağ" da denir; ikisi aynı şeydir, tek mekanik):** kahraman başına 0–100 puan, oyuncuya açık sayı olarak görünür. Artar: savaşa katılmak, kazanmak, kahramanın yan hikayesi, antrenman. Düşer: yedekte kalmak, hiç savaşa götürülmemek. **Mizaç:** sadık (30'un altına inmez, yavaş düşer), dengeli, asi (hızlı düşer, sıfıra iner). Hangi kahramanın hangi mizaçta olduğu kahramanlar hazırlanırken belirlenecek. Söz dinlememe şansı puan <30'da başlar (~%5), 0'da ~%35; savaş tohumundan deterministik çekilir.
 - **PvP eşleşmesi** kam seviyesine göre. Dostluk maçı ve etkinlik turnuvası oyuna etki etmez. Turnuva: 8/16/32 kişi, tek eleme, ganimet kahraman (kalıcı değil).
+- **Kahraman şablonu (12 Aralık'tan itibaren):** [`kahramanlar/sablon.md`](kahramanlar/sablon.md). **3. Töz pasif** (Murat, 12 Aralık): 3. kademede açılır, hep açık, Kut harcamaz; 1. ve 2. Töz Kut'la kullanılır.
 - **Kademe adları (Murat, 11 Aralık):** 2. ve 3. kademe adları her kahraman tasarlanırken (görsel, Töz'ler ve mizaçla birlikte) tek tek belirlenir.
 - **Kahraman XP'si (Murat, 11 Aralık):** savaş sonucuna göre sabit XP (kazanınca daha çok); sahada savaşan kahraman tam, yedekte kalan yarı alır.
 - **Uyum başlangıcı (Murat, 11 Aralık):** her kahraman 50 puanla başlar; ikilem seçimi uyumu ±15 değiştirir.
