@@ -1,0 +1,11 @@
+# Kahraman Töz'leri
+
+Murat 12 Aralık 2026'dan itibaren kahraman kahraman karar veriyor. Eski hikaye sürümündeki Töz'ler başlangıç alındı; tur beklemeleri kalktı (her Töz savaşta kahraman başına bir kez), 3. Töz pasif.
+
+Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
+
+## Tepegöz (Yer, Toprak, Savaşçı) — onaylandı
+
+1. **Tek Göz Darbesi** (5 Kut): saldırı ×1,5; hedef bir sonraki sırasında eylem yapamaz.
+2. **Kaya Savuruşu** (4 Kut): tüm düşmanlara saldırı ×0,6; Tepegöz'ün savunması 2 sıra +%20.
+3. **Ölene Dek** (pasif): sahadaki dostlara gelen her vuruşun %20'sini üstlenir; bu payı kendi savunmasıyla azaltır.
