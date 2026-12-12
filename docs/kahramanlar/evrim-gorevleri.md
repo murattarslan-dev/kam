@@ -11,3 +11,14 @@ Murat 12 Aralık 2026'da karara bağladı. Her evrimde (1→2, 2→3) iki görev
 ## Özel görevler
 
 1→2 görevi kahramanın 1. Töz'üyle, 2→3 görevi 2. Töz'üyle ilgilidir (o kademede açık olanlar).
+
+### Yer (onaylandı)
+
+| Kahraman | 1→2 | 2→3 |
+| --- | --- | --- |
+| Bozkurt | Gök Kurdu ile korunan dost o sırayı 20 kez sağ atlatsın | Ergenekon'la sahaya giren kahraman aynı sırada 10 düşman öldürsün |
+| Taş Golem | Gövde Kalkanı'nın alayı sürerken toplam 5000 hasar üstlen | Ağırlık Çöküşü sürerken 10 düşman öldürülsün |
+| Tepegöz | Tek Göz Darbesi ile 15 düşman öldür | Kaya Savuruşu ile 30 kez üç düşmana birden vur |
+| Şahmeran | Kan Şifası ile toplam 5000 can iyileştir | Bin Yılın Gözü ile 15 saldırıyı boşa çıkar |
+| Dağ Hanı | Toprak Kut'u verilen dost o sırayı 20 kez sağ atlatsın | Çığ ile 15 düşmanın eylemini engelle |
+| Arçura | Arıtan Otlar ile 30 olumsuz etki sil | Sis Sureti ile S sınıfı bir düşmanın kılığındayken 10 savaş kazan |
