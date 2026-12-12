@@ -89,3 +89,9 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Dehşet** (3 Kut): seçilen düşman 1 sıra Töz kullanamaz ve takas yapamaz.
 2. **Yutma** (5 Kut): canı %20'nin altındaki seçilen düşman ölür, Yelbegen azami canının %25'i kadar iyileşir; değilse saldırı ×1,5.
 3. **Korku Hükümdarı** (pasif): sahadaki düşmanların savunması −%10.
+
+## Al Karısı (Kaos, Karanlık, Destek) — onaylandı (yeni; Musallat Murat'ın fikri)
+
+1. **Can Çalma** (3 Kut): seçilen düşmandan azami canının %12'sini çalar, canı en düşük dosta verir.
+2. **Musallat** (6 Kut): seçilen düşman kahraman 1 sıra Al Karısı'nın tarafına geçer: o sıra bizim için bir eylem yapar (Töz kullanamaz), rakibin bir sonraki sırasında rakibin alan hasarlarını da yer; sonra sahibine döner. Al Karısı ölürse hemen döner. Ölürse sahibinin kaybı sayılır; **+2 Kut normal kuralla** öldüren vuruşun sahibine gider (rakip kendi kahramanını öldürürse kendisi alır).
+3. **Kara Ninni** (pasif): düşmanların iyileşmeleri −%30.
