@@ -63,3 +63,11 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Gövde Kalkanı** (3 Kut): 2 sıra alay eder; savunması +%30.
 2. **Ağırlık Çöküşü** (4 Kut): düşmanlar 1 sıra takas yapamaz; 2 sıra saldırıları −%20.
 3. **Taş Beden** (pasif): tek vuruşta azami canının %15'inden fazlasını kaybetmez (mucizeler dahil).
+
+## Bozkurt / Gökbörü hattı (Yer, Orman, Lider) — onaylandı (yeni)
+
+Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
+
+1. **Gök Kurdu** (3 Kut): seçilen dost rakibin bir sonraki sırasında hasar almaz.
+2. **Ergenekon** (4 Kut): yedekten bir kahraman anında takasla girer ve o sıra eylem yapabilir; sahadaki dostlar 1 sıra saldırı +%20.
+3. **İz Sürücü** (pasif): her sıra başında canı en düşük düşman işaretlenir; tüm dostlar ona +%20 hasar verir.
