@@ -27,3 +27,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Göklerin Efendisi** (3 Kut): bu sıra sahaya giren (takasla ya da yeni) düşmana saldırı ×2, diğerlerine ×1.
 2. **Kafes Bekçisi** (3 Kut): seçilen dosta 2 sıra, Merküt'ün saldırısı kadar hasar emen kalkan.
 3. **Ruh Yolu** (pasif): ölen her dostun saldırısının %25'ini savaş sonuna dek kalıcı olarak alır.
+
+## Abra (Gök, Su, Savaşçı) — onaylandı
+
+1. **Söndüren Dalga** (4 Kut): sahadaki düşmanlar 2 tur Töz kullanamaz (susturma).
+2. **Girdap** (5 Kut): seçilen düşmanın canı %25'in altındaysa ölür; değilse canının %25'ini kaybeder ve 1 tur susturulur.
+3. **Kaçış Yok** (pasif): Abra'nın vurduğu düşman 1 sıra takasla çıkamaz.
