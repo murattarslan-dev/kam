@@ -33,3 +33,14 @@ Murat 12 Aralık 2026'da karara bağladı. Her evrimde (1→2, 2→3) iki görev
 | Hüma | Umut Tüyü ile toplam 4000 can iyileştir | Hüma'nın Gölgesi sürerken o dost 15 düşman öldürsün |
 | Tulpar | Gök Nalları ile 20 kez üç düşmana birden vur | Yas Öfkesi sürerken 10 düşman öldür |
 | Talay Han | Yatıştırma ile 30 olumlu etki sil | Deniz Sisi sırasında rakip 15 kez boşa (ölü karta) vursun |
+
+### Kaos (onaylandı)
+
+| Kahraman | 1→2 | 2→3 |
+| --- | --- | --- |
+| Yelbegen | Dehşet altındaki 15 düşmanı öldür | Yutma ile 10 düşmanı yut |
+| Semruk | Bin Ocak yanmasıyla toplam 5000 hasar ver | Alev Fırtınası ile tek seferde iki düşman öldür, 5 kez |
+| Al Karısı | Can Çalma ile toplam 3000 can çal | Musallat edilen kahraman kendi takımından 5 kahraman öldürsün |
+| Yalçuk | Hiddet sürerken 15 düşman öldür | Tamu Kılıcı ile 10 düşmanı tek vuruşta öldür |
+| Itbarak | Can Aktarımı ile toplam 3000 can aktar | Kara Dua sürerken dostlar 20 düşman öldürsün |
+| Kambar | Kızgın Zırh verilen dost o sırayı 20 kez sağ atlatsın | Köz Bastırma'nın alayı sürerken toplam 5000 hasar üstlen |
