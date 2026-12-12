@@ -67,6 +67,9 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **PvP eşleşmesi** kam seviyesine göre. Dostluk maçı ve etkinlik turnuvası oyuna etki etmez. Turnuva: 8/16/32 kişi, tek eleme, ganimet kahraman (kalıcı değil).
 - **Kahraman şablonu (12 Aralık'tan itibaren):** [`kahramanlar/sablon.md`](kahramanlar/sablon.md). **3. Töz pasif** (Murat, 12 Aralık): 3. kademede açılır, hep açık, Kut harcamaz; 1. ve 2. Töz Kut'la kullanılır.
 - **Hiçbir Töz Kut kazandırmaz** (Murat, 12 Aralık).
+- **Kahraman sınıfları (Murat, 12 Aralık):** S/A/B/C. Sınıf hem gücü (stat bütçesi C ×0,9, B ×1,0, A ×1,1, S ×1,2) hem edinim zorluğunu (yan hikaye zorluğu, paket fiyatı) etkiler ve kartta görünür. Her takımda 1 S (lider), 1 A (sağ kol, S'nin olmadığı elementten), 2 B, 2 C; her element 1 B + 1 C alır.
+  - **S:** Bozkurt, Merküt, Yelbegen · **A:** Taş Golem, Abra, Semruk · **B:** Tepegöz, Şahmeran, Hüma, Yutpa, Al Karısı, Yalçuk · **C:** Dağ Hanı, Arçura, Tulpar, Talay Han, Itbarak, Kambar.
+- **Rol bantları (Murat, 12 Aralık):** geniş bantlar (can / saldırı / savunma): Lider 890-1010 / 105-117 / 60-93, Savaşçı 580-860 / 115-135 / 40-60, Destek 825-925 / 91-103 / 32-48, Savunma 850-1050 / 80-96 / 83-95. Bantlar B sınıfı içindir; sınıf çarpanı üstüne uygulanır.
 - **Töz'ler (12 Aralık'tan itibaren, kahraman kahraman):** [`kahramanlar/tozler.md`](kahramanlar/tozler.md).
 - **Kademe adları (Murat, 11 Aralık):** 2. ve 3. kademe adları her kahraman tasarlanırken (görsel, Töz'ler ve mizaçla birlikte) tek tek belirlenir.
 - **Kahraman XP'si (Murat, 11 Aralık):** savaş sonucuna göre sabit XP (kazanınca daha çok); sahada savaşan kahraman tam, yedekte kalan yarı alır.
