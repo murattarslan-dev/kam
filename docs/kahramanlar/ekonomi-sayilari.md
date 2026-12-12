@@ -19,3 +19,7 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 - Yenilgi: 1.
 - PvP galibiyeti ×2 (10).
 - Hikaye bölümü sonu ayrıca 10.
+
+## Üretim (onaylandı)
+
+- 1. kademe eşya üretimi: 20 element materyali (o eşyanın elementinden).
