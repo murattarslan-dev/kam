@@ -33,3 +33,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Söndüren Dalga** (4 Kut): sahadaki düşmanlar 2 tur Töz kullanamaz (susturma).
 2. **Girdap** (5 Kut): seçilen düşmanın canı %25'in altındaysa ölür; değilse canının %25'ini kaybeder ve 1 tur susturulur.
 3. **Kaçış Yok** (pasif): Abra'nın vurduğu düşman 1 sıra takasla çıkamaz.
+
+## Yutpa (Gök, Su, Savunma) — onaylandı
+
+1. **Yutan Ağız** (3 Kut): rakibin bir sonraki sırasında seçilen dosta gelen tüm saldırılar Yutpa'ya gider; Yutpa'nın savunması o sıra +%30.
+2. **Denizi Temizler** (3 Kut): sahadaki tüm sıra başı hasar etkileri (zehir, yanma) iki taraf için silinir; Yutpa azami canının %20'si kadar iyileşir.
+3. **Dalgakıran** (pasif): Yutpa'ya vuran her düşman, Yutpa'nın savunmasının %15'i kadar hasar alır.
