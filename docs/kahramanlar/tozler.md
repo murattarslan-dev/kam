@@ -101,3 +101,9 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Can Aktarımı** (2 Kut): kendi canının %15'ini feda eder, seçilen dost bunun 1,5 katı iyileşir.
 2. **Kara Dua** (4 Kut): sahadaki tüm dostlara 2 sıra saldırı +%20.
 3. **Kaos Rahibi** (pasif): Kaos dostlarının Töz hasarı +%15.
+
+## Yalçuk (Kaos, Ateş, Savaşçı) — onaylandı (yeni)
+
+1. **Hiddet** (2 Kut): 2 sıra saldırı +%30, savunma −%20.
+2. **Tamu Kılıcı** (5 Kut): saldırı ×2,5, hedefin savunması yok sayılır.
+3. **Öfke Ateşi** (pasif): kaybettiği her %10 can için saldırı +%5.
