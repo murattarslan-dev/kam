@@ -74,6 +74,7 @@ Ayrıntı: [`kahramanlar/gelisim-ve-tamga.md`](kahramanlar/gelisim-ve-tamga.md).
 - **Mizaç (Murat, 12 Aralık):** Sadık: Bozkurt, Tepegöz, Yutpa, Hüma, Semruk. Dengeli: Merküt, Yelbegen, Abra, Taş Golem, Arçura, Talay Han, Itbarak, Kambar. Asi: Şahmeran, Tulpar, Dağ Hanı, Al Karısı, Yalçuk.
 - **Savaş içi evrim (Murat'ın fikri, 12 Aralık):** kahraman savaşa her zaman **1. kademe statlarıyla** girer; sahip olduğu kademenin **tüm Töz'leri baştan açıktır**. Savaş içinde Kut harcayarak sahip olduğu kademeye kadar üst kademe statlarına geçer. Oyuncu savaşa ek başlangıç Kut'uyla başlar (Murat'ın örneği +5). Maliyetler ve etkileşimler açık.
 - **Töz'ler (12 Aralık'tan itibaren, kahraman kahraman):** [`kahramanlar/tozler.md`](kahramanlar/tozler.md).
+- **Kademe adları (12 Aralık):** kalıp ad + unvan; liste [`kahramanlar/kademe-adlari.md`](kahramanlar/kademe-adlari.md).
 - **Kademe adları (Murat, 11 Aralık):** 2. ve 3. kademe adları her kahraman tasarlanırken (görsel, Töz'ler ve mizaçla birlikte) tek tek belirlenir.
 - **Kahraman XP'si (Murat, 11 Aralık):** savaş sonucuna göre sabit XP (kazanınca daha çok); sahada savaşan kahraman tam, yedekte kalan yarı alır.
 - **Uyum başlangıcı (Murat, 11 Aralık):** her kahraman 50 puanla başlar; ikilem seçimi uyumu ±15 değiştirir.
