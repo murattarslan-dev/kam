@@ -95,3 +95,9 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 1. **Can Çalma** (3 Kut): seçilen düşmandan azami canının %12'sini çalar, canı en düşük dosta verir.
 2. **Musallat** (6 Kut): seçilen düşman kahraman 1 sıra Al Karısı'nın tarafına geçer: o sıra bizim için bir eylem yapar (Töz kullanamaz), rakibin bir sonraki sırasında rakibin alan hasarlarını da yer; sonra sahibine döner. Al Karısı ölürse hemen döner. Ölürse sahibinin kaybı sayılır; **+2 Kut normal kuralla** öldüren vuruşun sahibine gider (rakip kendi kahramanını öldürürse kendisi alır).
 3. **Kara Ninni** (pasif): düşmanların iyileşmeleri −%30.
+
+## Itbarak (Kaos, Karanlık, Destek) — onaylandı (yeni)
+
+1. **Can Aktarımı** (2 Kut): kendi canının %15'ini feda eder, seçilen dost bunun 1,5 katı iyileşir.
+2. **Kara Dua** (4 Kut): sahadaki tüm dostlara 2 sıra saldırı +%20.
+3. **Kaos Rahibi** (pasif): Kaos dostlarının Töz hasarı +%15.
