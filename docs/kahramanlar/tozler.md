@@ -45,3 +45,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Gök Nalları** (4 Kut): tüm düşmanlara saldırı ×0,5; 1 sıra savunma −%15.
 2. **Yas Öfkesi** (3 Kut): yalnızca sahada ölmüş bir dost varken; Tulpar 2 sıra saldırı +%40 ve bu sürede takasla çıkarılamaz.
 3. **Kanat Siperi** (pasif): yanındaki dostlara her sıra gelen ilk vuruş %30 azalır.
+
+## Semruk (Kaos, Ateş, Savaşçı) — onaylandı
+
+1. **Bin Ocak** (4 Kut): tüm düşmanlara 3 sıra yanma (sıra başı azami canın %7'si); dostlara zarar yok.
+2. **Alev Fırtınası** (5 Kut): kendi takımı dahil sahadaki her kahramana saldırı ×3 hasar.
+3. **Küllerden Doğuş** (pasif): savaşta bir kez ölünce %30 canla dirilir. Erlik erdemi (Ölüme meydan okur) önce işler; ikinci ölümde Küllerden Doğuş devreye girer.
