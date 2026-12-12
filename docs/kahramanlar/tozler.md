@@ -81,7 +81,7 @@ Kural (Murat, 12 Aralık): **hiçbir Töz Kut kazandırmaz.**
 ## Talay Han (Gök, Su, Destek) — onaylandı (yeni)
 
 1. **Yatıştırma** (3 Kut): tüm düşmanların olumlu etkileri silinir.
-2. **Liman** (4 Kut): sahadaki dostlara 2 sıra, Talay Han'ın savunmasının 2 katı kadar hasar emen kalkan.
+2. **Deniz Sisi** (4 Kut, Murat'ın fikri; Liman'ın yerine): rakibin bir sonraki sırasında bizim sahadaki kartlarımız ters döner ve yerleri karışır; ölü kartlar da aralarında kalır. Rakip tek hedefli saldırı ve Töz'lerde kör seçer, ölü karta vurursa eylem boşa gider. Alan hasarı ve mucizeler etkilenmez; bu sırada Alay yok sayılır; bot rastgele seçer.
 3. **Deniz Hanı** (pasif): sahadaki dostların aldığı Töz hasarı −%20.
 
 ## Yelbegen (Kaos, Karanlık, Lider) — onaylandı (yeni)
