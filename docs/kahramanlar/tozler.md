@@ -51,3 +51,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Bin Ocak** (4 Kut): tüm düşmanlara 3 sıra yanma (sıra başı azami canın %7'si); dostlara zarar yok.
 2. **Alev Fırtınası** (5 Kut): kendi takımı dahil sahadaki her kahramana saldırı ×3 hasar.
 3. **Küllerden Doğuş** (pasif): savaşta bir kez ölünce %30 canla dirilir. Erlik erdemi (Ölüme meydan okur) önce işler; ikinci ölümde Küllerden Doğuş devreye girer.
+
+## Dağ Hanı (Yer, Toprak, Destek) — onaylandı (yeni)
+
+1. **Toprak Kut'u** (2 Kut): seçilen dosta 2 sıra savunma +%25.
+2. **Çığ** (4 Kut): tüm düşmanlara saldırı ×0,4; en yüksek saldırılı düşman bir sonraki sırasında eylem yapamaz.
+3. **Dağ Pınarı** (pasif): her sıra başında canı en düşük dost azami canının %4'ü kadar iyileşir.
