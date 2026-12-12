@@ -145,7 +145,7 @@ Ayrıntı: [`arayuz/README.md`](arayuz/README.md).
 - Ana sayfa alt menüsü: Hikaye, Kahramanlar, Savaş, Tanrılar.
 - **Parça üretim ilkesi (Murat, 11 Aralık):** yazı, sayı, bar dolgusu, Orhun yazısı ve harita yolları kodla çizilir; çerçeveler (9-slice), butonlar (durum setiyle), ikonlar, kart çerçeveleri, portreler ve arayüzsüz arka planlar yazısız görsel olarak üretilir. Referans ekranlar bu ilkeyle parçalara ayrılır.
 - **Görevler ve Etkinlik (Murat, 11 Aralık):** ilk sürümde yok; menüde yer almaz, sonra eklenir.
-- **Savaş gücü (Murat, 11 Aralık):** her kahramanın statlarından tek bir güç sayısı hesaplanır ve kartta görünür; kamın toplam gücü üst çubukta durur (referans görseldeki gibi). Formül (Murat, 11 Aralık): kahraman gücü = tüm çarpanlar dahil son can, saldırı ve savunmanın ağırlıklı toplamı + açık Töz ve tılsım başına sabit puan; kam gücü = en güçlü 5 kahramanın toplamı. Ağırlıklar açık.
+- **Savaş gücü (Murat, 11 Aralık):** her kahramanın statlarından tek bir güç sayısı hesaplanır ve kartta görünür; kamın toplam gücü üst çubukta durur (referans görseldeki gibi). Formül (Murat, 11 Aralık): kahraman gücü = tüm çarpanlar dahil son can, saldırı ve savunmanın ağırlıklı toplamı + açık Töz ve tılsım başına sabit puan; kam gücü = en güçlü 5 kahramanın toplamı. **Ağırlıklar (Murat, 12 Aralık):** güç = can ÷ 10 + saldırı + savunma × 1,5 + açık Töz başına 20 + tılsım başına 15 (savunma, düz çıkarmalı hasarda daha değerli olduğu için ağır). Örnek: Tepegöz 282, Bozkurt 352.
 
 ## 9. Çalışma kuralları
 
