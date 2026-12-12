@@ -28,3 +28,7 @@ Eşyanın tüm bonusu (yıldız başı +%2, seviye başı +%0,2) bu oranlarla st
 
 - n. yıldız için n kopya, kopyalar her zaman 1. kademe aynı eşya.
 - Kademeyle katlanır: 1. kademede 1-2-3-4-5 (15), 2. kademede ×2 (30), 3. kademede ×3 (45). Toplam 90 kopya ≈ 1800 materyal.
+
+## Kademe geçişi (onaylandı)
+
+- 5 yıldız + kahramanın o kademede olması + Yada Taşı: 2. kademeye 1, 3. kademeye 3.
