@@ -21,3 +21,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Kan Şifası** (2 Kut): azami canının %10'unu feda eder, seçilen dost azami canının %30'u kadar iyileşir.
 2. **Bin Yılın Gözü** (4 Kut): rakibin bir sonraki sırasında yapılan ilk saldırı (hedef kim olursa olsun) boşa gider; mucizeler etkilenmez.
 3. **Zehirli Isırık** (pasif): her saldırısı hedefe 2 sıra, sıra başı azami canın %3'ü kadar zehir verir.
+
+## Merküt (Gök, Rüzgar, Lider) — onaylandı
+
+1. **Göklerin Efendisi** (3 Kut): bu sıra sahaya giren (takasla ya da yeni) düşmana saldırı ×2, diğerlerine ×1.
+2. **Kafes Bekçisi** (3 Kut): seçilen dosta 2 sıra, Merküt'ün saldırısı kadar hasar emen kalkan.
+3. **Ruh Yolu** (pasif): ölen her dostun saldırısının %25'ini savaş sonuna dek kalıcı olarak alır.
