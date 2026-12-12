@@ -15,3 +15,9 @@ Açılış: 1. Töz edinimde, 2. Töz 2. kademede, 3. (pasif) 3. kademede.
 1. **Arıtan Otlar** (3 Kut): seçilen dostun tüm olumsuz etkileri silinir, azami canının %15'i iyileşir.
 2. **Sis Sureti** (4 Kut): rakibin en güçlü (en yüksek saldırılı) kahramanının saldırı ve savunmasını 2 tur alır; can Arçura'nın kalır, Töz kopyalanmaz.
 3. **Kut Nefesi** (pasif): sahadaki dostların saldırısı hep +%8.
+
+## Şahmeran (Yer, Orman, Savaşçı) — onaylandı
+
+1. **Kan Şifası** (2 Kut): azami canının %10'unu feda eder, seçilen dost azami canının %30'u kadar iyileşir.
+2. **Bin Yılın Gözü** (4 Kut): rakibin bir sonraki sırasında yapılan ilk saldırı (hedef kim olursa olsun) boşa gider; mucizeler etkilenmez.
+3. **Zehirli Isırık** (pasif): her saldırısı hedefe 2 sıra, sıra başı azami canın %3'ü kadar zehir verir.
