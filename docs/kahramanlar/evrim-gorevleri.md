@@ -22,3 +22,14 @@ Murat 12 Aralık 2026'da karara bağladı. Her evrimde (1→2, 2→3) iki görev
 | Şahmeran | Kan Şifası ile toplam 5000 can iyileştir | Bin Yılın Gözü ile 15 saldırıyı boşa çıkar |
 | Dağ Hanı | Toprak Kut'u verilen dost o sırayı 20 kez sağ atlatsın | Çığ ile 15 düşmanın eylemini engelle |
 | Arçura | Arıtan Otlar ile 30 olumsuz etki sil | Sis Sureti ile S sınıfı bir düşmanın kılığındayken 10 savaş kazan |
+
+### Gök (onaylandı)
+
+| Kahraman | 1→2 | 2→3 |
+| --- | --- | --- |
+| Merküt | Göklerin Efendisi ile 15 düşman öldür | Kafes Bekçisi kalkanıyla toplam 4000 hasar em |
+| Abra | Söndüren Dalga ile toplam 40 düşman sustur | Girdap ile 10 düşmanı anında öldür |
+| Yutpa | Yutan Ağız ile toplam 4000 hasar üstlen | Denizi Temizler ile 30 zehir/yanma etkisi sil |
+| Hüma | Umut Tüyü ile toplam 4000 can iyileştir | Hüma'nın Gölgesi sürerken o dost 15 düşman öldürsün |
+| Tulpar | Gök Nalları ile 20 kez üç düşmana birden vur | Yas Öfkesi sürerken 10 düşman öldür |
+| Talay Han | Yatıştırma ile 30 olumlu etki sil | Deniz Sisi sırasında rakip 15 kez boşa (ölü karta) vursun |
