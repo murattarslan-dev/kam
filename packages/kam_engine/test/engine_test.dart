@@ -190,6 +190,67 @@ void main() {
     });
   });
 
+  group('Börü Yüreği', () {
+    Battle guarded() {
+      final b = battle(
+        aField: [
+          unit(Roster.bozkurt, ownedTier: 3),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 5,
+      );
+      b.setKut(Side.a, 15);
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      b.must(const Pass(Side.a));
+      return b;
+    }
+
+    test('düşmanlar yalnız Bozkurt\'a saldırabilir', () {
+      final b = guarded();
+      final r = b.apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'));
+      expect(r.rejection?.code, RejectionCode.mustTargetTaunt);
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'))
+            .accepted,
+        isTrue,
+      );
+    });
+
+    test('hasar yarıya iner, yarısı vurana yansır', () {
+      final b = guarded();
+      final bozkurt = b.u('a0');
+      final plain = b.damageOf(b.u('b0'), bozkurt);
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'));
+      final hits = r.events.whereType<DamageDealt>().toList();
+      final dealt = hits.firstWhere((h) => h.targetId == 'a0');
+      expect(dealt.miss, isFalse);
+      if (!dealt.crit) expect(dealt.amount, plain);
+      final back = hits.firstWhere((h) => h.targetId == 'b0');
+      expect(back.cause, 'yansima');
+      expect(back.amount, (dealt.amount * 0.5).floor());
+      expect(b.u('b0').hp, b.u('b0').maxHp - back.amount);
+    });
+
+    test('rakibin 2 sırasından sonra biter', () {
+      final b = guarded();
+      b.must(const Pass(Side.b));
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      b.must(const Pass(Side.a));
+      expect(b.u('a0').statuses, isEmpty);
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'))
+            .accepted,
+        isTrue,
+      );
+    });
+  });
+
   group('Sıra', () {
     test('her kahraman sırada bir kez saldırır', () {
       final b = battle(seed: 3);

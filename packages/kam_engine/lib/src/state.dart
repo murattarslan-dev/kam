@@ -42,6 +42,14 @@ enum StatusKind {
 
   /// Saldıramaz, Töz kullanamaz, sahadan çekilemez (Kök Bağı).
   rooted,
+
+  /// Düşmanlar saldırı ve Töz'le yalnız bu kahramanı hedefleyebilir
+  /// (Börü Yüreği, olumlu).
+  taunt,
+
+  /// Vuran düşman verdiği hasarın [Status.value] oranında hasar alır
+  /// (Börü Yüreği, olumlu).
+  reflect,
 }
 
 class Status {
@@ -76,7 +84,10 @@ class Status {
   final Side sourceSide;
 
   bool get isPositive =>
-      kind == StatusKind.attackBuff || kind == StatusKind.damageReduction;
+      kind == StatusKind.attackBuff ||
+      kind == StatusKind.damageReduction ||
+      kind == StatusKind.taunt ||
+      kind == StatusKind.reflect;
 
   Status copy() => Status(
     kind: kind,
@@ -85,10 +96,12 @@ class Status {
     tickOn: tickOn,
     source: source,
     sourceSide: sourceSide,
+    lowHpValue: lowHpValue,
+    lowHpThreshold: lowHpThreshold,
   );
 
   String canonical() =>
-      '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}';
+      '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}:$lowHpValue:$lowHpThreshold';
 }
 
 /// Taraf düzeyindeki etkiler (bir tarafın tümünü etkiler).

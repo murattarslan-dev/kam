@@ -116,6 +116,23 @@ class TozTeamAttackBuff extends TozEffect {
   final int sira;
 }
 
+/// Töz'ü kullanan kahraman rakibin sonraki [enemySira] sırası boyunca
+/// aldığı hasarı [reduction] oranında azaltır, vuranlara hasarın [reflect]
+/// oranını yansıtır; [taunt] ise düşmanlar yalnız onu hedefleyebilir.
+class TozSelfGuard extends TozEffect {
+  const TozSelfGuard({
+    required this.reduction,
+    required this.reflect,
+    required this.enemySira,
+    this.taunt = false,
+  });
+
+  final double reduction;
+  final double reflect;
+  final int enemySira;
+  final bool taunt;
+}
+
 /// Töz'ü kullanan kahraman en yüksek canının [percent] oranında iyileşir.
 class TozSelfHeal extends TozEffect {
   const TozSelfHeal({required this.percent});
