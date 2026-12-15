@@ -1,0 +1,409 @@
+/// Savaşın değişen hâli. Motor bu nesneleri yerinde değiştirir; geri sarma ve
+/// karşılaştırma için [BattleState.copy] ve [BattleState.hash] kullanılır.
+library;
+
+import 'miracles.dart';
+import 'model.dart';
+import 'rng.dart';
+import 'rules.dart';
+
+enum Side {
+  a,
+  b;
+
+  Side get other => this == Side.a ? Side.b : Side.a;
+}
+
+enum BattleMode {
+  /// Ana hikaye: mucize şarjı işler, senaryolu olaylar olabilir.
+  story,
+
+  /// Yan hikaye: ana hikaye gibi.
+  sideStory,
+
+  /// PvP: şarj işler, sıra süresi vardır.
+  pvp,
+
+  /// Dostluk maçı: her mucize maçta bir kez, şarja dokunmaz.
+  friendly,
+
+  /// Turnuva: dostluk gibi.
+  tournament;
+
+  bool get usesCharge => this == story || this == sideStory || this == pvp;
+}
+
+enum StatusKind {
+  /// Saldırıya yüzde ekler (olumlu).
+  attackBuff,
+
+  /// Alınan hasarı yüzde azaltır (Ak Örtü, olumlu).
+  damageReduction,
+
+  /// Saldıramaz, Töz kullanamaz, sahadan çekilemez (Kök Bağı).
+  rooted,
+}
+
+class Status {
+  Status({
+    required this.kind,
+    required this.value,
+    required this.ticksLeft,
+    required this.tickOn,
+    required this.source,
+    required this.sourceSide,
+  });
+
+  final StatusKind kind;
+  final double value;
+
+  /// Hangi tarafın sırası bittiğinde bir azalır.
+  int ticksLeft;
+  final Side tickOn;
+
+  /// Etkiyi doğuran Töz ya da mucizenin kimliği (arayüz "neden" göstermek
+  /// için kullanır).
+  final String source;
+  final Side sourceSide;
+
+  bool get isPositive =>
+      kind == StatusKind.attackBuff || kind == StatusKind.damageReduction;
+
+  Status copy() => Status(
+    kind: kind,
+    value: value,
+    ticksLeft: ticksLeft,
+    tickOn: tickOn,
+    source: source,
+    sourceSide: sourceSide,
+  );
+
+  String canonical() =>
+      '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}';
+}
+
+/// Taraf düzeyindeki etkiler (bir tarafın tümünü etkiler).
+enum SideEffectKind {
+  /// Bu taraf Töz kullanamaz (Susturan Toprak).
+  tozLock,
+
+  /// Bu tarafın kullandığı ilk mucize boşa düşer (Toprak Mührü).
+  sealed,
+}
+
+class SideEffect {
+  SideEffect({
+    required this.kind,
+    required this.ticksLeft,
+    required this.source,
+  });
+
+  final SideEffectKind kind;
+  int ticksLeft;
+  final String source;
+
+  SideEffect copy() =>
+      SideEffect(kind: kind, ticksLeft: ticksLeft, source: source);
+
+  String canonical() => '${kind.index}:$ticksLeft:$source';
+}
+
+enum UnitLocation { field, bench, withdrawn, dead }
+
+class Unit {
+  Unit({
+    required this.id,
+    required this.def,
+    required this.side,
+    required this.ownedTier,
+    required this.tier,
+    required this.baseStats,
+    required this.hp,
+    required this.location,
+    this.slot,
+  });
+
+  final String id;
+  final HeroDef def;
+  final Side side;
+
+  /// Oyuncunun sahip olduğu en yüksek kademe; savaşta en fazla buraya evrilir.
+  final int ownedTier;
+
+  int tier;
+
+  /// Seviye ve ekipman dahil, 1. kademe statları.
+  final Stats baseStats;
+
+  int hp;
+  UnitLocation location;
+  int? slot;
+
+  /// Kan Bedeli'nden gelen kalıcı saldırı artışı.
+  int flatAttackBonus = 0;
+
+  final List<Status> statuses = [];
+
+  /// Töz bekleme süreleri: [toz1, toz2].
+  final List<int> tozCooldowns = [0, 0];
+
+  bool attackedThisSira = false;
+
+  /// Bu sırada sahaya sürüldüyse sıra numarası (Yer: Ağırkanlı).
+  int? deployedOnSira;
+
+  /// Kan Bedeli'nde kurban edildiyse savaştan 1 canla çıkar.
+  bool sacrificed = false;
+
+  Stats get stats => baseStats.scaled(_pow(Rules.tierStatGrowth, tier - 1));
+
+  int get maxHp => stats.hp;
+
+  bool get isAlive => location != UnitLocation.dead;
+
+  bool get onField => location == UnitLocation.field;
+
+  double get hpRatio => maxHp == 0 ? 0 : hp / maxHp;
+
+  bool get isRooted => statuses.any((s) => s.kind == StatusKind.rooted);
+
+  Status? statusOf(StatusKind kind) {
+    for (final s in statuses) {
+      if (s.kind == kind) return s;
+    }
+    return null;
+  }
+
+  Unit copy() {
+    final u =
+        Unit(
+            id: id,
+            def: def,
+            side: side,
+            ownedTier: ownedTier,
+            tier: tier,
+            baseStats: baseStats,
+            hp: hp,
+            location: location,
+            slot: slot,
+          )
+          ..flatAttackBonus = flatAttackBonus
+          ..attackedThisSira = attackedThisSira
+          ..deployedOnSira = deployedOnSira
+          ..sacrificed = sacrificed;
+    u.statuses.addAll(statuses.map((s) => s.copy()));
+    u.tozCooldowns
+      ..[0] = tozCooldowns[0]
+      ..[1] = tozCooldowns[1];
+    return u;
+  }
+
+  String canonical() => [
+    id,
+    tier,
+    hp,
+    location.index,
+    slot ?? -1,
+    flatAttackBonus,
+    attackedThisSira ? 1 : 0,
+    deployedOnSira ?? -1,
+    sacrificed ? 1 : 0,
+    tozCooldowns.join(','),
+    statuses.map((s) => s.canonical()).join(';'),
+  ].join('|');
+
+  static double _pow(double base, int exp) {
+    var r = 1.0;
+    for (var i = 0; i < exp; i++) {
+      r *= base;
+    }
+    return r;
+  }
+}
+
+class SideState {
+  SideState({required this.side, required this.units, required this.kut});
+
+  final Side side;
+  final List<Unit> units;
+  int kut;
+
+  /// Bu savaşta kullanılabilecek mucizeler.
+  final Set<MiracleId> availableMiracles = {};
+
+  /// Bu savaşta kullanılan mucizeler ve kullanıldıkları tur.
+  final Map<MiracleId, int> usedMiracles = {};
+
+  final List<SideEffect> effects = [];
+
+  /// Kargaşa bedeli: kahraman pasifleri savaş sonuna dek söner.
+  bool passivesSuppressed = false;
+
+  int consecutiveTimeouts = 0;
+
+  Iterable<Unit> get field => units.where((u) => u.onField);
+
+  Iterable<Unit> get bench =>
+      units.where((u) => u.location == UnitLocation.bench);
+
+  Unit? atSlot(int slot) {
+    for (final u in units) {
+      if (u.onField && u.slot == slot) return u;
+    }
+    return null;
+  }
+
+  bool hasEffect(SideEffectKind kind) => effects.any((e) => e.kind == kind);
+
+  SideEffect? effectOf(SideEffectKind kind) {
+    for (final e in effects) {
+      if (e.kind == kind) return e;
+    }
+    return null;
+  }
+
+  SideState copy() {
+    final s =
+        SideState(
+            side: side,
+            units: units.map((u) => u.copy()).toList(),
+            kut: kut,
+          )
+          ..passivesSuppressed = passivesSuppressed
+          ..consecutiveTimeouts = consecutiveTimeouts;
+    s.availableMiracles.addAll(availableMiracles);
+    s.usedMiracles.addAll(usedMiracles);
+    s.effects.addAll(effects.map((e) => e.copy()));
+    return s;
+  }
+
+  String canonical() => [
+    side.index,
+    kut,
+    passivesSuppressed ? 1 : 0,
+    consecutiveTimeouts,
+    (availableMiracles.map((m) => m.index).toList()..sort()).join(','),
+    (usedMiracles.entries.map((e) => '${e.key.index}@${e.value}').toList()
+          ..sort())
+        .join(','),
+    effects.map((e) => e.canonical()).join(';'),
+    units.map((u) => u.canonical()).join('/'),
+  ].join('#');
+}
+
+enum OutcomeReason {
+  /// Rakibin sahasında canlı kahraman kalmadı.
+  fieldCleared,
+
+  /// 25 tur bitti, can yüzdeleriyle karar verildi.
+  roundLimit,
+
+  /// Üst üste sıra kaçırıldı.
+  timeout,
+
+  /// Senaryo savaşı bitirdi.
+  scenario,
+}
+
+class BattleOutcome {
+  const BattleOutcome({required this.winner, required this.reason});
+
+  /// Berabere ise null.
+  final Side? winner;
+  final OutcomeReason reason;
+
+  bool get isDraw => winner == null;
+
+  @override
+  String toString() => 'BattleOutcome(winner: $winner, reason: $reason)';
+}
+
+class BattleState {
+  BattleState({
+    required this.mode,
+    required this.sides,
+    required this.firstSide,
+    required this.rng,
+  }) : current = firstSide;
+
+  final BattleMode mode;
+  final Map<Side, SideState> sides;
+  final Side firstSide;
+  final BattleRng rng;
+
+  Side current;
+
+  /// 1'den başlar; iki taraf da oynayınca bir artar.
+  int round = 1;
+
+  /// Savaş boyunca oynanan sıra sayısı (1'den başlar).
+  int sira = 1;
+
+  BattleOutcome? outcome;
+
+  /// Yazgı Bükümü için: her sıra başında tarafın kopyası. Anahtar: sıra no.
+  final Map<int, SideState> snapshots = {};
+
+  /// Tetiklenmiş senaryo olaylarının kimlikleri.
+  final Set<String> firedScenarioEvents = {};
+
+  SideState get active => sides[current]!;
+
+  SideState get opponent => sides[current.other]!;
+
+  SideState sideOf(Side s) => sides[s]!;
+
+  bool get isOver => outcome != null;
+
+  Unit? unitById(String id) {
+    for (final s in sides.values) {
+      for (final u in s.units) {
+        if (u.id == id) return u;
+      }
+    }
+    return null;
+  }
+
+  BattleState copy() {
+    final st =
+        BattleState(
+            mode: mode,
+            sides: {for (final e in sides.entries) e.key: e.value.copy()},
+            firstSide: firstSide,
+            rng: rng.copy(),
+          )
+          ..current = current
+          ..round = round
+          ..sira = sira
+          ..outcome = outcome;
+    st.snapshots.addAll({
+      for (final e in snapshots.entries) e.key: e.value.copy(),
+    });
+    st.firedScenarioEvents.addAll(firedScenarioEvents);
+    return st;
+  }
+
+  String canonical() => [
+    mode.index,
+    current.index,
+    round,
+    sira,
+    rng.state,
+    outcome == null
+        ? '-'
+        : '${outcome!.winner?.index ?? -1}:${outcome!.reason.index}',
+    sides[Side.a]!.canonical(),
+    sides[Side.b]!.canonical(),
+  ].join('\n');
+
+  /// PvP'de iki cihazın aynı hâlde olduğunu doğrulamak için kısa özet
+  /// (FNV-1a, 32 bit).
+  int get hash {
+    var h = 0x811C9DC5;
+    for (final c in canonical().codeUnits) {
+      h ^= c;
+      h = BattleRng.mul32(h, 0x01000193);
+    }
+    return h;
+  }
+}

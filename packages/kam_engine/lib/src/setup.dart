@@ -1,0 +1,134 @@
+/// Savaş kurulumu ve senaryolu olaylar.
+library;
+
+import 'miracles.dart';
+import 'model.dart';
+import 'state.dart';
+
+class UnitSetup {
+  const UnitSetup({
+    required this.def,
+    this.ownedTier = 1,
+    this.baseStats,
+    this.hpRatio = 1.0,
+    this.id,
+  });
+
+  final HeroDef def;
+
+  /// Sahip olunan en yüksek kademe. Kahraman savaşa 1. kademeyle girer.
+  final int ownedTier;
+
+  /// Seviye ve ekipman dahil 1. kademe statları. Verilmezse şablonunki.
+  final Stats? baseStats;
+
+  /// Savaşa giriş canı, en yüksek cana oranla (savaşlar arası taşınan can).
+  final double hpRatio;
+
+  /// Verilmezse taraf ve sıraya göre üretilir (a0, a1, ...).
+  final String? id;
+}
+
+class SideSetup {
+  const SideSetup({
+    required this.field,
+    this.bench = const [],
+    this.miracles = const {},
+  });
+
+  /// En fazla 3.
+  final List<UnitSetup> field;
+
+  /// En fazla 2.
+  final List<UnitSetup> bench;
+
+  /// Bu savaşta kullanılabilecek mucizeler: hikayede açılmış ve şarjı dolu
+  /// olanlar; dostluk ve turnuvada açılmış olanların hepsi.
+  final Set<MiracleId> miracles;
+}
+
+class BattleSetup {
+  const BattleSetup({
+    required this.mode,
+    required this.seed,
+    required this.firstSide,
+    required this.a,
+    required this.b,
+    this.scenario = const [],
+  });
+
+  final BattleMode mode;
+  final int seed;
+  final Side firstSide;
+  final SideSetup a;
+  final SideSetup b;
+  final List<ScenarioEvent> scenario;
+}
+
+/// Hikaye savaşına yazılan sürpriz: koşul gerçekleşince sonuçlar bir kez
+/// uygulanır.
+class ScenarioEvent {
+  const ScenarioEvent({
+    required this.id,
+    required this.when,
+    required this.then,
+  });
+
+  final String id;
+  final ScenarioCondition when;
+  final List<ScenarioOutcome> then;
+}
+
+sealed class ScenarioCondition {
+  const ScenarioCondition();
+}
+
+/// Tur [round]'a gelindi.
+class RoundReached extends ScenarioCondition {
+  const RoundReached(this.round);
+
+  final int round;
+}
+
+/// Kahramanın canı [ratio] oranının altına düştü.
+class UnitHpBelow extends ScenarioCondition {
+  const UnitHpBelow(this.unitId, this.ratio);
+
+  final String unitId;
+  final double ratio;
+}
+
+/// Kahraman öldü.
+class UnitIsDead extends ScenarioCondition {
+  const UnitIsDead(this.unitId);
+
+  final String unitId;
+}
+
+sealed class ScenarioOutcome {
+  const ScenarioOutcome();
+}
+
+/// Savaşın ortasında kahraman iner. [slot] boşsa oraya, değilse ilk boş
+/// yuvaya, o da yoksa yedeğe.
+class SpawnUnit extends ScenarioOutcome {
+  const SpawnUnit(this.side, this.unit, {this.slot});
+
+  final Side side;
+  final UnitSetup unit;
+  final int? slot;
+}
+
+/// Savaşı bitirir. [winner] null ise berabere.
+class EndBattle extends ScenarioOutcome {
+  const EndBattle({this.winner});
+
+  final Side? winner;
+}
+
+/// Arayüzün göstereceği diyalog anahtarı.
+class ShowDialogue extends ScenarioOutcome {
+  const ShowDialogue(this.key);
+
+  final String key;
+}
