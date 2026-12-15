@@ -40,8 +40,9 @@ günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
 
 ## Kurallarda belgede açık kalan, motorda varsayılanlar
 
-- Töz kullanmak kahramanın o sıradaki saldırı hakkını harcar.
-- Yer'in Ağırkanlı kusuru Töz'ü de engeller (sahaya sürüldüğü sıra).
+- Töz saldırı hakkını harcamaz (Murat): oyuncu Töz'den sonra aynı sırada
+  saldırabilir. Her Töz kendi bekleme süresiyle sınırlı.
+- Yer'in Ağırkanlı kusuru yalnız saldırıyı engeller, Töz'ü değil.
 - Evrim yalnız sahadaki kahramana yapılır.
 - Kargaşa bedeli kahraman pasiflerini söndürür; takım erdem ve kusurları sürer.
 - Ak Örtü rakibin 3 sırası boyunca sürer.

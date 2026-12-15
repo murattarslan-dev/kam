@@ -232,7 +232,9 @@ void main() {
       );
       b.must(const Evolve(Side.a, unitId: 'a0'));
       b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
-      // Tek kahraman eylemini yaptı, yedek yok: sıra kendiliğinden geçer.
+      // Töz saldırı hakkını harcamaz: aynı sırada saldırabilir.
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      // Tek kahraman saldırdı, yedek yok: sıra kendiliğinden geçer.
       expect(b.state.current, Side.b);
       b.must(const Pass(Side.b));
       for (var i = 0; i < 2; i++) {

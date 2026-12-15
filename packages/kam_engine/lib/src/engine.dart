@@ -150,9 +150,7 @@ class Battle {
       state.sideOf(action.side).consecutiveTimeouts = 0;
     }
     _afterAction();
-    if (!state.isOver &&
-        (action is Attack || action is UseToz) &&
-        !_canStillAct(state.active)) {
+    if (!state.isOver && action is Attack && !_canStillAct(state.active)) {
       _endSira();
     }
     return ActionResult.accepted(List.unmodifiable(_events));
@@ -206,8 +204,15 @@ class Battle {
     if (toz == null || u.tier < neededTier) {
       return const Rejection(RejectionCode.tozNotUnlocked);
     }
-    final blocked = _actBlock(u);
-    if (blocked != null) return blocked;
+    // Töz saldırı hakkını harcamaz: saldırıdan önce ya da sonra kullanılabilir.
+    final rooted = u.statusOf(StatusKind.rooted);
+    if (rooted != null) {
+      return Rejection(
+        RejectionCode.locked,
+        source: rooted.source,
+        sourceSide: rooted.sourceSide,
+      );
+    }
     final lock = state.active.effectOf(SideEffectKind.tozLock);
     if (lock != null) {
       return Rejection(
@@ -238,7 +243,6 @@ class Battle {
 
     _spendKut(t.side, cost);
     u.tozCooldowns[t.index - 1] = toz.cooldown;
-    u.attackedThisSira = true;
     _events.add(TozUsed(u.id, toz.id));
     for (final effect in toz.effects) {
       switch (effect) {
@@ -912,7 +916,7 @@ class Battle {
     return u;
   }
 
-  /// Saldırı ve Töz için ortak engeller.
+  /// Saldırı engelleri.
   Rejection? _actBlock(Unit u) {
     if (u.attackedThisSira) return const Rejection(RejectionCode.alreadyActed);
     if (_justDeployedYer(u)) {
