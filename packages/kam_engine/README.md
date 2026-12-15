@@ -1,0 +1,53 @@
+# kam_engine
+
+Kam: Kut'un Doğuşu savaş motoru. Saf ve deterministik Dart; Flutter'a, saate,
+ağa ya da `dart:math` rastgeleliğine bağlı değil. Aynı kurulum (`BattleSetup`)
+ve aynı hamle dizisi her cihazda aynı sonucu verir. PvP'de iki telefon da
+savaşı hesaplar, hamleyi yapan yalnızca hamlesini gönderir; `state.hash` iki
+cihazın aynı hâlde olduğunu doğrulamak için kullanılır.
+
+Kurallar: "Kam savaş kuralları v3" belgesi. Sayılar `lib/src/rules.dart` ve
+`lib/src/miracles.dart` içinde.
+
+```sh
+dart pub get
+dart test
+```
+
+## Kullanım
+
+```dart
+final battle = Battle.start(BattleSetup(
+  mode: BattleMode.story,
+  seed: 1234,
+  firstSide: Side.a,
+  a: SideSetup(field: [UnitSetup(def: Roster.bozkurt, ownedTier: 3)]),
+  b: SideSetup(field: [...]),
+));
+final result = battle.apply(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+if (!result.accepted) {
+  // result.rejection.code; kilitlerde result.rejection.source engelleyen
+  // Töz ya da mucizeyi söyler (titreşim + ses, sonra kaynağı göster).
+}
+for (final event in result.events) {
+  // Arayüz olayları sırayla oynatır.
+}
+```
+
+Savaş bitince `BattleReport.from(battle.state)` kahramanların çıkış canlarını
+ve kullanılan mucizeleri verir; `chargeAfterBattle` mucize şarjlarını
+günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
+
+## Kurallarda belgede açık kalan, motorda varsayılanlar
+
+- Töz saldırı hakkını harcamaz (Murat): oyuncu Töz'den sonra aynı sırada
+  saldırabilir. Her Töz kendi bekleme süresiyle sınırlı.
+- Yer'in Ağırkanlı kusuru yalnız saldırıyı engeller, Töz'ü değil.
+- Evrim yalnız sahadaki kahramana yapılır.
+- Kargaşa bedeli kahraman pasiflerini söndürür; takım erdem ve kusurları sürer.
+- Ak Örtü rakibin 3 sırası boyunca sürer.
+- Yazgı Bükümü canı, yeri ve etkileri geri sarar; kademe, Kut, Töz beklemeleri
+  ve mucizeler geri sarılmaz. Dirilenler o sıra saldıramaz.
+- Bir mucize savaşta bir kez kullanılır.
+- Senaryo olayı sahaya kahraman indirir, diyalog gösterir ya da savaşı bitirir;
+  sahadaki-boşaldı kontrolünden önce çalışır.

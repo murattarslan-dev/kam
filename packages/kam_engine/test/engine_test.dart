@@ -1,0 +1,378 @@
+import 'package:kam_engine/kam_engine.dart';
+import 'package:test/test.dart';
+
+import 'helpers.dart';
+
+void main() {
+  group('Kut', () {
+    test('savaş 5 Kut ile başlar, sıra başında +1, ikinci başlayan +1', () {
+      final b = battle();
+      expect(b.state.sideOf(Side.a).kut, 6);
+      b.must(const Pass(Side.a));
+      expect(b.state.sideOf(Side.b).kut, 7);
+    });
+
+    test('tavan 15', () {
+      final b = battle();
+      b.setKut(Side.a, 15);
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      expect(b.state.sideOf(Side.a).kut, 15);
+    });
+
+    test('öldürme +2 Kut, kenara çekmek rakibe Kut vermez', () {
+      final b = battle(
+        bField: [unit(hero('hb0'), hpRatio: 0.01), unit(hero('hb1'))],
+        bBench: [unit(hero('hb2'))],
+        seed: 8,
+      );
+      final before = b.state.sideOf(Side.a).kut;
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      expect(b.u('b0').isAlive, isFalse);
+      expect(b.state.sideOf(Side.a).kut, before + Rules.kutPerKill);
+
+      b.must(const Pass(Side.a));
+      final aKut = b.state.sideOf(Side.a).kut;
+      b.must(const Swap(Side.b, fieldUnitId: 'b1', benchUnitId: 'b2'));
+      expect(b.state.sideOf(Side.a).kut, aKut);
+    });
+  });
+
+  group('Hasar', () {
+    test('formül: saldırı × 100/(100+savunma) × element', () {
+      final b = battle(
+        aField: [unit(hero('x', element: HeroElement.sub))],
+        bField: [unit(hero('y', element: HeroElement.od))],
+      );
+      final x = b.u('a0');
+      final y = b.u('b0');
+      expect(b.damageOf(x, y), (100 * 100 / 130 * 1.5).floor());
+      expect(b.damageOf(y, x), (100 * 100 / 130 * 0.5).floor());
+    });
+
+    test('üstünlük döngüsü tam ve her element bir kez yener', () {
+      expect(elementBeats.keys.toSet(), HeroElement.values.toSet());
+      expect(elementBeats.values.toSet(), HeroElement.values.toSet());
+    });
+
+    test('Yer tevazu: alınan hasar %15 az', () {
+      final b = battle(
+        aField: [unit(hero('x'))],
+        bField: [unit(hero('y', team: Team.yer))],
+      );
+      expect(
+        b.damageOf(b.u('a0'), b.u('b0')),
+        (100 * 100 / 130 * 0.85).floor(),
+      );
+    });
+
+    test('Gök kibir: canı düşük saldırgana karşı savunma %25 düşer', () {
+      final b = battle(
+        aField: [unit(hero('x', team: Team.kaos), hpRatio: 0.6)],
+        bField: [unit(hero('y', team: Team.gok))],
+      );
+      // Kaos canı %50 üstünde, gözü kara yok.
+      expect(
+        b.damageOf(b.u('a0'), b.u('b0')),
+        (100 * 100 / (100 + 30 * 0.75)).floor(),
+      );
+    });
+
+    test('Kaos gözü kara: canı yarının altında saldırı +%25', () {
+      final b = battle(
+        aField: [unit(hero('x', team: Team.kaos), hpRatio: 0.4)],
+        bField: [unit(hero('y', team: Team.kaos), hpRatio: 0.4)],
+      );
+      expect(b.effectiveAttack(b.u('a0')), 125);
+    });
+
+    test('besleme: Yel dostu sahadayken Od +%20', () {
+      final b = battle(
+        aField: [
+          unit(hero('x', element: HeroElement.od)),
+          unit(hero('w', element: HeroElement.yel)),
+        ],
+      );
+      expect(b.effectiveAttack(b.u('a0')), closeTo(120, 1e-9));
+      expect(b.effectiveAttack(b.u('a1')), 100);
+    });
+
+    test('Bozkurt Kurt Yoldaşlığı: dostlar +%10, canı %30 altı +%25', () {
+      final b = battle(
+        aField: [
+          unit(Roster.bozkurt),
+          unit(hero('x', element: HeroElement.sub)),
+          unit(hero('y', element: HeroElement.sub), hpRatio: 0.2),
+        ],
+      );
+      expect(b.effectiveAttack(b.u('a1')), closeTo(110, 1e-9));
+      expect(b.effectiveAttack(b.u('a2')), closeTo(125, 1e-9));
+      // Bozkurt kendine işlemez.
+      expect(b.effectiveAttack(b.u('a0')), 105);
+    });
+  });
+
+  group('Sıra', () {
+    test('her kahraman sırada bir kez saldırır', () {
+      final b = battle(seed: 3);
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      final r = b.apply(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
+      expect(r.rejection?.code, RejectionCode.alreadyActed);
+    });
+
+    test('saldıracak kimse kalmayınca sıra rakibe geçer', () {
+      final b = battle(seed: 3);
+      for (final id in ['a0', 'a1', 'a2']) {
+        b.must(Attack(Side.a, attackerId: id, targetId: 'b0'));
+      }
+      expect(b.state.current, Side.b);
+    });
+
+    test('takas sıra harcamaz, giren hemen saldırır, çekilen geri dönemez', () {
+      final b = battle(aBench: [unit(hero('ya')), unit(hero('yb'))], seed: 5);
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      b.must(const Swap(Side.a, fieldUnitId: 'a0', benchUnitId: 'a3'));
+      b.must(const Attack(Side.a, attackerId: 'a3', targetId: 'b0'));
+      expect(b.u('a0').location, UnitLocation.withdrawn);
+      // Çekilen kahraman canını korur.
+      expect(b.u('a0').hp, 1000);
+      final r = b.apply(const Deploy(Side.a, benchUnitId: 'a0', slot: 0));
+      expect(r.rejection?.code, RejectionCode.notOnBench);
+    });
+
+    test('Yer Ağırkanlı: sahaya sürüldüğü sıra saldıramaz', () {
+      final b = battle(aBench: [unit(hero('ya', team: Team.yer))]);
+      b.must(const Swap(Side.a, fieldUnitId: 'a0', benchUnitId: 'a3'));
+      final r = b.apply(const Attack(Side.a, attackerId: 'a3', targetId: 'b0'));
+      expect(r.rejection?.code, RejectionCode.justDeployed);
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      b.must(const Attack(Side.a, attackerId: 'a3', targetId: 'b0'));
+    });
+
+    test('sahada canlı kalmayan kaybeder, yedekte kahraman olsa bile', () {
+      final b = battle(
+        bField: [unit(hero('hb0'), hpRatio: 0.01)],
+        bBench: [unit(hero('hb1'))],
+        seed: 11,
+      );
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      expect(b.state.outcome?.winner, Side.a);
+      expect(b.state.outcome?.reason, OutcomeReason.fieldCleared);
+    });
+
+    test('25 tur sonunda can yüzdesi farkı 5 puandan azsa berabere', () {
+      final b = battle();
+      for (var i = 0; i < Rules.maxRounds; i++) {
+        b.must(const Pass(Side.a));
+        if (b.state.isOver) break;
+        b.must(const Pass(Side.b));
+      }
+      expect(b.state.isOver, isTrue);
+      expect(b.state.outcome!.isDraw, isTrue);
+      expect(b.state.round, Rules.maxRounds);
+    });
+
+    test('25 tur sonunda yüksek can yüzdesi kazanır', () {
+      final b = battle(bField: [unit(hero('hb0'), hpRatio: 0.5)]);
+      while (!b.state.isOver) {
+        b.must(Pass(b.state.current));
+      }
+      expect(b.state.outcome!.winner, Side.a);
+      expect(b.state.outcome!.reason, OutcomeReason.roundLimit);
+    });
+
+    test('üst üste iki sıra kaçıran çekilmiş sayılır', () {
+      final b = battle();
+      b.must(const SiraTimeout(Side.a));
+      b.must(const Pass(Side.b));
+      b.must(const SiraTimeout(Side.a));
+      expect(b.state.outcome?.winner, Side.b);
+      expect(b.state.outcome?.reason, OutcomeReason.timeout);
+    });
+  });
+
+  group('Evrim ve Töz', () {
+    final strike = TozDef(
+      id: 'vurus',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: const [TozDamage(multiplier: 2)],
+    );
+
+    test(
+      'evrim Kut harcar, can oranını korur, sahip olunan kademeyi aşmaz',
+      () {
+        final b = battle(aField: [unit(hero('x'), ownedTier: 2, hpRatio: 0.6)]);
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+        final x = b.u('a0');
+        expect(x.tier, 2);
+        expect(x.maxHp, 1300);
+        expect(x.hp, 780);
+        expect(b.state.sideOf(Side.a).kut, 6 - 3);
+        expect(
+          b.apply(const Evolve(Side.a, unitId: 'a0')).rejection?.code,
+          RejectionCode.maxTier,
+        );
+      },
+    );
+
+    test('Töz 1 ikinci kademede açılır, bekleme süresi işler', () {
+      final b = battle(
+        aField: [unit(hero('x', team: Team.kaos, toz1: strike), ownedTier: 2)],
+        bField: [unit(hero('y', hp: 5000)), unit(hero('z'))],
+      );
+      expect(
+        b
+            .apply(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'))
+            .rejection
+            ?.code,
+        RejectionCode.tozNotUnlocked,
+      );
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      // Töz saldırı hakkını harcamaz: aynı sırada saldırabilir.
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      // Tek kahraman saldırdı, yedek yok: sıra kendiliğinden geçer.
+      expect(b.state.current, Side.b);
+      b.must(const Pass(Side.b));
+      for (var i = 0; i < 2; i++) {
+        b.setKut(Side.a, 10);
+        expect(
+          b
+              .apply(
+                const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'),
+              )
+              .rejection
+              ?.code,
+          RejectionCode.onCooldown,
+        );
+        b.must(const Pass(Side.a));
+        b.must(const Pass(Side.b));
+      }
+      b.setKut(Side.a, 10);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+    });
+
+    test('Gök bilgelik: Töz 1 Kut ucuz', () {
+      final b = battle(
+        aField: [unit(hero('x', team: Team.gok, toz1: strike), ownedTier: 2)],
+        bField: [unit(hero('y', hp: 5000)), unit(hero('z'))],
+      );
+      b.setKut(Side.a, 10);
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      expect(b.state.sideOf(Side.a).kut, 10 - 3 - 2);
+    });
+  });
+
+  group('Belirlenimcilik', () {
+    test('aynı tohum ve hamleler aynı hâli verir', () {
+      List<BattleAction> moves() => const [
+        Attack(Side.a, attackerId: 'a0', targetId: 'b0'),
+        Attack(Side.a, attackerId: 'a1', targetId: 'b0'),
+        Pass(Side.a),
+        Attack(Side.b, attackerId: 'b1', targetId: 'a2'),
+        Pass(Side.b),
+      ];
+      BattleSetup setup() => BattleSetup(
+        mode: BattleMode.pvp,
+        seed: 1234,
+        firstSide: Side.a,
+        a: SideSetup(field: [for (var i = 0; i < 3; i++) unit(hero('a$i'))]),
+        b: SideSetup(field: [for (var i = 0; i < 3; i++) unit(hero('b$i'))]),
+      );
+      final x = Battle.replay(setup(), moves());
+      final y = Battle.replay(setup(), moves());
+      expect(x.state.hash, y.state.hash);
+      expect(x.state.canonical(), y.state.canonical());
+    });
+
+    test('kopya aynı özeti verir', () {
+      final b = battle();
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      expect(b.state.copy().hash, b.state.hash);
+    });
+
+    test('rng bilinen diziyi üretir', () {
+      final r1 = BattleRng(1);
+      final r2 = BattleRng(1);
+      final x = List.generate(50, (_) => r1.nextInt(1000));
+      final y = List.generate(50, (_) => r2.nextInt(1000));
+      expect(x, y);
+      expect(x.toSet().length, greaterThan(30));
+    });
+  });
+
+  group('Senaryo', () {
+    test('dostun canı eşiğin altına düşünce kahraman iner', () {
+      final b = battle(
+        aField: [unit(hero('huma', hp: 2000), hpRatio: 0.35)],
+        bField: [unit(hero('it', atk: 400))],
+        first: Side.b,
+        seed: 9,
+        scenario: [
+          ScenarioEvent(
+            id: 'kurtYetisir',
+            when: const UnitHpBelow('a0', 0.30),
+            then: [
+              SpawnUnit(
+                Side.a,
+                UnitSetup(def: Roster.bozkurt, id: 'borü'),
+                slot: 1,
+              ),
+              const ShowDialogue('kokboru_geliyor'),
+            ],
+          ),
+        ],
+      );
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'));
+      expect(b.u('borü').onField, isTrue);
+      expect(
+        r.events.whereType<ScenarioFired>().single.dialogue,
+        'kokboru_geliyor',
+      );
+    });
+
+    test('senaryo savaşı bitirebilir (kazanılamaz savaş)', () {
+      final b = battle(
+        scenario: [
+          const ScenarioEvent(
+            id: 'kacis',
+            when: RoundReached(3),
+            then: [EndBattle(winner: Side.b)],
+          ),
+        ],
+      );
+      while (!b.state.isOver) {
+        b.must(Pass(b.state.current));
+      }
+      expect(b.state.outcome!.reason, OutcomeReason.scenario);
+      expect(b.state.round, 3);
+    });
+  });
+
+  group('Şarj', () {
+    test('Kargaşa 40 tur: kullanıldıktan 3 tur sonra biterse 37 kalır', () {
+      final after = chargeAfterBattle(
+        mode: BattleMode.story,
+        before: const {MiracleId.akSu: 10},
+        used: const {MiracleId.kargasa: 5},
+        roundsPlayed: 8,
+      );
+      expect(after[MiracleId.kargasa], 37);
+      expect(after[MiracleId.akSu], 2);
+    });
+
+    test('dostluk maçında şarj değişmez', () {
+      final after = chargeAfterBattle(
+        mode: BattleMode.friendly,
+        before: const {MiracleId.akSu: 10},
+        used: const {MiracleId.kargasa: 5},
+        roundsPlayed: 8,
+      );
+      expect(after, {MiracleId.akSu: 10});
+    });
+  });
+}
