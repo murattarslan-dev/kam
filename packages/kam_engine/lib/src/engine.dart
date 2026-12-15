@@ -188,7 +188,16 @@ class Battle {
       }
     }
     u.attackedThisSira = true;
-    _hit(u, actual, redirected: redirected);
+    var multiplier = 1.0;
+    if (u.bonusAttackPending) {
+      u.bonusAttackPending = false;
+      u.bonusAttacksThisSira += 1;
+      final p = u.def.passive;
+      if (p != null && p.kind == PassiveKind.extraAttackOnKill) {
+        multiplier += p.valuesFor(u.tier)[0];
+      }
+    }
+    _hit(u, actual, redirected: redirected, multiplier: multiplier);
     return null;
   }
 
@@ -262,6 +271,8 @@ class Battle {
               Status(
                 kind: StatusKind.attackBuff,
                 value: b.percent,
+                lowHpValue: b.lowHpPercent,
+                lowHpThreshold: b.lowHpThreshold,
                 ticksLeft: b.sira,
                 tickOn: t.side,
                 source: toz.id,
@@ -675,8 +686,21 @@ class Battle {
       _kill(target);
       if (grantsKut && target.side != attacker.side) {
         _gainKut(attacker.side, Rules.kutPerKill);
+        _onKill(attacker);
       }
     }
+  }
+
+  /// Dişine Kan Değen: öldüren kahraman o sırada yeniden saldırabilir.
+  void _onKill(Unit killer) {
+    final p = killer.def.passive;
+    if (p == null || p.kind != PassiveKind.extraAttackOnKill) return;
+    if (state.sideOf(killer.side).passivesSuppressed) return;
+    if (killer.side != state.current || !killer.onField) return;
+    final chain = p.valuesFor(killer.tier)[1] >= 1;
+    if (!chain && killer.bonusAttacksThisSira > 0) return;
+    killer.attackedThisSira = false;
+    killer.bonusAttackPending = true;
   }
 
   /// Rastgelelik olmadan hasar hesabı (arayüz önizlemesi için de kullanılır).
@@ -708,7 +732,7 @@ class Battle {
     final base = u.stats.attack + u.flatAttackBonus;
     var pct = 0.0;
     for (final s in u.statuses) {
-      if (s.kind == StatusKind.attackBuff) pct += s.value;
+      if (s.kind == StatusKind.attackBuff) pct += s.valueFor(u.hpRatio);
     }
     if (u.def.team == Team.kaos && u.hpRatio < Rules.kaosLowHpThreshold) {
       pct += Rules.kaosGozuKaraBonus;
@@ -723,6 +747,8 @@ class Battle {
           case PassiveKind.allyAttackAura:
             final v = p.valuesFor(ally.tier);
             pct += u.hpRatio < p.threshold ? v[1] : v[0];
+          case PassiveKind.extraAttackOnKill:
+            break;
         }
       }
     }
@@ -754,6 +780,8 @@ class Battle {
     _gainKut(state.current, Rules.kutPerSira);
     for (final u in side.units) {
       u.attackedThisSira = false;
+      u.bonusAttackPending = false;
+      u.bonusAttacksThisSira = 0;
       for (var i = 0; i < u.tozCooldowns.length; i++) {
         if (u.tozCooldowns[i] > 0) u.tozCooldowns[i] -= 1;
       }

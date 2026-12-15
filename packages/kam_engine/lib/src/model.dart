@@ -53,6 +53,11 @@ enum PassiveKind {
   /// Kahraman sahadayken diğer dostların saldırısı artar; canı eşiğin
   /// altındaki dosta daha çok (Bozkurt: Kurt Yoldaşlığı).
   allyAttackAura,
+
+  /// Düşman öldürünce o sırada bir saldırı hakkı daha (Bozkurt: Dişine Kan
+  /// Değen). Değerler: [ek saldırının hasar artışı, zincir (1 = her
+  /// öldürmede yeniden, 0 = sırada bir kez)].
+  extraAttackOnKill,
 }
 
 class PassiveDef {
@@ -67,7 +72,8 @@ class PassiveDef {
   final PassiveKind kind;
 
   /// Kademe başına değerler (index 0 = 1. kademe). Türüne göre yorumlanır:
-  /// allyAttackAura için [tüm dostlar, eşiğin altındaki dost].
+  /// allyAttackAura için [tüm dostlar, eşiğin altındaki dost];
+  /// extraAttackOnKill için [ek saldırı hasar artışı, zincir].
   final List<List<double>> valuesByTier;
 
   /// Can oranı eşiği (0-1).
@@ -95,9 +101,18 @@ class TozDamage extends TozEffect {
 /// Sahadaki tüm dostlara (kendisi dahil) saldırı yüzdesi, [sira] kendi sırası
 /// boyunca.
 class TozTeamAttackBuff extends TozEffect {
-  const TozTeamAttackBuff({required this.percent, required this.sira});
+  const TozTeamAttackBuff({
+    required this.percent,
+    required this.sira,
+    this.lowHpPercent,
+    this.lowHpThreshold = 0,
+  });
 
   final double percent;
+
+  /// Canı [lowHpThreshold] oranının altındaki dosta bunun yerine bu oran.
+  final double? lowHpPercent;
+  final double lowHpThreshold;
   final int sira;
 }
 

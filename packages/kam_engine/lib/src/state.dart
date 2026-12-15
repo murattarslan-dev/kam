@@ -52,10 +52,19 @@ class Status {
     required this.tickOn,
     required this.source,
     required this.sourceSide,
+    this.lowHpValue,
+    this.lowHpThreshold = 0,
   });
 
   final StatusKind kind;
   final double value;
+
+  /// Canı [lowHpThreshold] altındaki kahramanda [value] yerine bu değer.
+  final double? lowHpValue;
+  final double lowHpThreshold;
+
+  double valueFor(double hpRatio) =>
+      lowHpValue != null && hpRatio < lowHpThreshold ? lowHpValue! : value;
 
   /// Hangi tarafın sırası bittiğinde bir azalır.
   int ticksLeft;
@@ -149,6 +158,12 @@ class Unit {
 
   bool attackedThisSira = false;
 
+  /// Dişine Kan Değen: öldürmeden gelen ek saldırı bekliyor.
+  bool bonusAttackPending = false;
+
+  /// Bu sıra kullanılan ek saldırı sayısı.
+  int bonusAttacksThisSira = 0;
+
   /// Bu sırada sahaya sürüldüyse sıra numarası (Yer: Ağırkanlı).
   int? deployedOnSira;
 
@@ -189,6 +204,8 @@ class Unit {
           )
           ..flatAttackBonus = flatAttackBonus
           ..attackedThisSira = attackedThisSira
+          ..bonusAttackPending = bonusAttackPending
+          ..bonusAttacksThisSira = bonusAttacksThisSira
           ..deployedOnSira = deployedOnSira
           ..sacrificed = sacrificed;
     u.statuses.addAll(statuses.map((s) => s.copy()));
