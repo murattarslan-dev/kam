@@ -81,7 +81,7 @@ void main() {
       expect(b.state.sideOf(Side.a).kut, kutBefore - 12);
       expect(b.u('a1').statuses, isEmpty);
       expect(b.state.sideOf(Side.a).passivesSuppressed, isTrue);
-      // Bozkurt'un pasifi artık işlemez.
+      // Önder aurası artık işlemez.
       expect(b.effectiveAttack(b.u('a1')), 100);
     });
 

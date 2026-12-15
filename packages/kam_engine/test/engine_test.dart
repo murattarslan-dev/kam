@@ -97,18 +97,93 @@ void main() {
       expect(b.effectiveAttack(b.u('a1')), 100);
     });
 
-    test('Bozkurt Kurt Yoldaşlığı: dostlar +%10, canı %30 altı +%25', () {
+    test('önder aurası: dostlar +%10, canı %30 altı +%25', () {
       final b = battle(
         aField: [
-          unit(Roster.bozkurt),
+          unit(hero('onder', passive: auraPassive)),
           unit(hero('x', element: HeroElement.sub)),
           unit(hero('y', element: HeroElement.sub), hpRatio: 0.2),
         ],
       );
       expect(b.effectiveAttack(b.u('a1')), closeTo(110, 1e-9));
       expect(b.effectiveAttack(b.u('a2')), closeTo(125, 1e-9));
-      // Bozkurt kendine işlemez.
-      expect(b.effectiveAttack(b.u('a0')), 105);
+      // Aura sahibine işlemez.
+      expect(b.effectiveAttack(b.u('a0')), 100);
+    });
+  });
+
+  group('Bozkurt', () {
+    Battle wolf({int ownedTier = 1, int seed = 8}) => battle(
+      aField: [unit(Roster.bozkurt, ownedTier: ownedTier)],
+      bField: [
+        unit(hero('y0'), hpRatio: 0.01),
+        unit(hero('y1'), hpRatio: 0.01),
+        unit(hero('y2'), hpRatio: 0.01),
+      ],
+      seed: seed,
+    );
+
+    test('Dişine Kan Değen: öldürünce sırada bir kez daha saldırır', () {
+      final b = wolf();
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      expect(b.u('b0').isAlive, isFalse);
+      expect(b.state.current, Side.a);
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
+      expect(b.u('b1').isAlive, isFalse);
+      // 1. kademede zincir yok: üçüncü saldırı yok, sıra geçti.
+      expect(b.state.current, Side.b);
+    });
+
+    test('3. kademede her öldürmede yeniden saldırır', () {
+      final b = wolf(ownedTier: 3, seed: 8);
+      b.setKut(Side.a, 15);
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      for (final t in ['b0', 'b1', 'b2']) {
+        if (b.state.isOver) break;
+        b.must(Attack(Side.a, attackerId: 'a0', targetId: t));
+      }
+      expect(b.state.outcome?.winner, Side.a);
+    });
+
+    test('2. kademede ek saldırı %20 sert vurur', () {
+      final b = battle(
+        aField: [unit(Roster.bozkurt, ownedTier: 2)],
+        bField: [unit(hero('y0'), hpRatio: 0.01), unit(hero('y1', hp: 100000))],
+        seed: 8,
+      );
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
+      final hit = r.events.whereType<DamageDealt>().single;
+      final plain = b.damageOf(b.u('a0'), b.u('b1'));
+      final expected = b.damageOf(
+        b.u('a0'),
+        b.u('b1'),
+        multiplier: 1.2,
+        crit: hit.crit,
+      );
+      expect(hit.amount, expected);
+      expect(hit.amount, greaterThan(plain));
+    });
+
+    test('Uluma: dostlar 2 sıra +%20, canı %30 altındaki +%40', () {
+      final b = battle(
+        aField: [
+          unit(Roster.bozkurt, ownedTier: 2),
+          unit(hero('x', element: HeroElement.sub)),
+          unit(hero('y', element: HeroElement.sub), hpRatio: 0.2),
+        ],
+      );
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      expect(b.effectiveAttack(b.u('a1')), closeTo(120, 1e-9));
+      expect(b.effectiveAttack(b.u('a2')), closeTo(140, 1e-9));
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      expect(b.effectiveAttack(b.u('a1')), closeTo(120, 1e-9));
+      b.must(const Pass(Side.a));
+      expect(b.effectiveAttack(b.u('a1')), 100);
     });
   });
 

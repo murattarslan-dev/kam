@@ -71,3 +71,15 @@ extension BattleTestX on Battle {
 
   void setKut(Side s, int kut) => state.sideOf(s).kut = kut;
 }
+
+/// Dostlara saldırı aurası veren örnek pasif (önder kahramanlar için).
+const auraPassive = PassiveDef(
+  id: 'aura',
+  kind: PassiveKind.allyAttackAura,
+  threshold: 0.30,
+  valuesByTier: [
+    [0.10, 0.25],
+    [0.15, 0.30],
+    [0.20, 0.40],
+  ],
+);
