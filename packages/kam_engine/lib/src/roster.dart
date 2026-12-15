@@ -28,12 +28,8 @@ abstract final class Roster {
       cooldown: 3,
       target: TozTarget.none,
       effects: [
-        TozTeamAttackBuff(
-          percent: 0.20,
-          sira: 2,
-          lowHpPercent: 0.40,
-          lowHpThreshold: 0.30,
-        ),
+        TozTeamAttackBuff(percent: 0.20, sira: 2),
+        TozSelfHeal(percent: 0.20),
       ],
     ),
   );

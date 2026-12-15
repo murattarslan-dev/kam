@@ -167,18 +167,21 @@ void main() {
       expect(hit.amount, greaterThan(plain));
     });
 
-    test('Uluma: dostlar 2 sıra +%20, canı %30 altındaki +%40', () {
+    test('Uluma: dostlar 2 sıra +%20, Bozkurt %20 iyileşir', () {
       final b = battle(
         aField: [
-          unit(Roster.bozkurt, ownedTier: 2),
+          unit(Roster.bozkurt, ownedTier: 2, hpRatio: 0.2),
           unit(hero('x', element: HeroElement.sub)),
           unit(hero('y', element: HeroElement.sub), hpRatio: 0.2),
         ],
       );
       b.must(const Evolve(Side.a, unitId: 'a0'));
+      final before = b.u('a0').hp;
       b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      expect(b.u('a0').hp - before, (b.u('a0').maxHp * 0.2).round());
+      expect(b.u('a2').hp, b.u('a2').maxHp * 0.2);
       expect(b.effectiveAttack(b.u('a1')), closeTo(120, 1e-9));
-      expect(b.effectiveAttack(b.u('a2')), closeTo(140, 1e-9));
+      expect(b.effectiveAttack(b.u('a2')), closeTo(120, 1e-9));
       b.must(const Pass(Side.a));
       b.must(const Pass(Side.b));
       expect(b.effectiveAttack(b.u('a1')), closeTo(120, 1e-9));
