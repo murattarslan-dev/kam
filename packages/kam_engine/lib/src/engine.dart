@@ -281,6 +281,8 @@ class Battle {
             );
             _events.add(StatusApplied(ally.id, StatusKind.attackBuff, toz.id));
           }
+        case TozSelfHeal h:
+          _heal(u, (u.maxHp * h.percent).round());
         case TozTeamHeal h:
           for (final ally in _sortedField(t.side)) {
             _heal(ally, (ally.maxHp * h.percent).round());

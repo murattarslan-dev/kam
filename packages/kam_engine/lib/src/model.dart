@@ -116,6 +116,13 @@ class TozTeamAttackBuff extends TozEffect {
   final int sira;
 }
 
+/// Töz'ü kullanan kahraman en yüksek canının [percent] oranında iyileşir.
+class TozSelfHeal extends TozEffect {
+  const TozSelfHeal({required this.percent});
+
+  final double percent;
+}
+
 /// Sahadaki tüm dostlar en yüksek canlarının [percent] oranında iyileşir.
 class TozTeamHeal extends TozEffect {
   const TozTeamHeal({required this.percent});
