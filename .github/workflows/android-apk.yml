@@ -20,6 +20,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Projenin Gradle 8.12 / AGP 8.9 ayarlarıyla uyumlu sürüm.
+          flutter-version: 3.35.7
           cache: true
 
       - name: Install dependencies
