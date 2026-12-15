@@ -97,6 +97,9 @@ enum RejectionCode {
   /// Yer kahramanı sahaya sürüldüğü sıra saldıramaz (Ağırkanlı).
   justDeployed,
   invalidTarget,
+
+  /// Rakipte saldırıları üstüne çeken bir kahraman var (Börü Yüreği).
+  mustTargetTaunt,
   notEnoughKut,
   onCooldown,
   tozNotUnlocked,

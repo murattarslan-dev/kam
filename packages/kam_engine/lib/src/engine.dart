@@ -177,6 +177,9 @@ class Battle {
     if (target == null || target.side == a.side || !target.onField) {
       return const Rejection(RejectionCode.invalidTarget);
     }
+    if (!_tauntAllows(target)) {
+      return const Rejection(RejectionCode.mustTargetTaunt);
+    }
 
     var actual = target;
     var redirected = false;
@@ -243,6 +246,9 @@ class Battle {
       if (target == null || target.side == t.side || !target.onField) {
         return const Rejection(RejectionCode.invalidTarget);
       }
+      if (!_tauntAllows(target)) {
+        return const Rejection(RejectionCode.mustTargetTaunt);
+      }
     } else if (toz.target == TozTarget.ally) {
       target = state.unitById(t.targetId ?? '');
       if (target == null || target.side != t.side || !target.onField) {
@@ -280,6 +286,25 @@ class Battle {
               ),
             );
             _events.add(StatusApplied(ally.id, StatusKind.attackBuff, toz.id));
+          }
+        case TozSelfGuard g:
+          final kinds = [
+            (StatusKind.damageReduction, g.reduction),
+            (StatusKind.reflect, g.reflect),
+            if (g.taunt) (StatusKind.taunt, 1.0),
+          ];
+          for (final (kind, value) in kinds) {
+            u.statuses.add(
+              Status(
+                kind: kind,
+                value: value,
+                ticksLeft: g.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+              ),
+            );
+            _events.add(StatusApplied(u.id, kind, toz.id));
           }
         case TozSelfHeal h:
           _heal(u, (u.maxHp * h.percent).round());
@@ -691,6 +716,43 @@ class Battle {
         _onKill(attacker);
       }
     }
+    _reflect(attacker, target, amount);
+  }
+
+  /// Börü Yüreği: vuran düşman verdiği hasarın bir kısmını kendisi alır.
+  /// Yansıyan hasar yeniden yansımaz; öldürürse Kut yansıtan tarafa gider.
+  void _reflect(Unit attacker, Unit target, int amount) {
+    if (target.side == attacker.side || !attacker.isAlive) return;
+    var ratio = 0.0;
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.reflect && s.value > ratio) ratio = s.value;
+    }
+    if (ratio == 0) return;
+    final back = (amount * ratio).floor().clamp(1, 1 << 30);
+    attacker.hp = (attacker.hp - back).clamp(0, attacker.maxHp);
+    _events.add(
+      DamageDealt(
+        sourceId: target.id,
+        targetId: attacker.id,
+        amount: back,
+        crit: false,
+        miss: false,
+        cause: 'yansima',
+      ),
+    );
+    if (attacker.hp == 0) {
+      _kill(attacker);
+      _gainKut(target.side, Rules.kutPerKill);
+    }
+  }
+
+  /// Rakipte saldırıyı üstüne çeken canlı bir kahraman varsa yalnız o
+  /// hedeflenebilir.
+  bool _tauntAllows(Unit target) {
+    final taunters = _sortedField(
+      target.side,
+    ).where((x) => x.statusOf(StatusKind.taunt) != null);
+    return taunters.isEmpty || taunters.any((x) => x.id == target.id);
   }
 
   /// Dişine Kan Değen: öldüren kahraman o sırada yeniden saldırabilir.
