@@ -26,10 +26,10 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release -t lib/sandbox/main.dart
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kam-demo-apk
+          name: kam-motor-testi-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
