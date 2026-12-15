@@ -1,0 +1,286 @@
+/// Oyuncunun yapabileceği hamleler ve motorun döndürdüğü olaylar.
+library;
+
+import 'miracles.dart';
+import 'state.dart';
+
+/// Bir hamle. PvP'de yalnızca hamleler gönderilir, iki cihaz da uygular.
+sealed class BattleAction {
+  const BattleAction(this.side);
+
+  final Side side;
+}
+
+class Attack extends BattleAction {
+  const Attack(super.side, {required this.attackerId, required this.targetId});
+
+  final String attackerId;
+  final String targetId;
+}
+
+class UseToz extends BattleAction {
+  const UseToz(
+    super.side, {
+    required this.unitId,
+    required this.index,
+    this.targetId,
+  });
+
+  final String unitId;
+
+  /// 1 ya da 2.
+  final int index;
+  final String? targetId;
+}
+
+class Evolve extends BattleAction {
+  const Evolve(super.side, {required this.unitId});
+
+  final String unitId;
+}
+
+/// Sahadaki kahramanı çekip yerine yedekten birini sürer. Çekilen kahraman bu
+/// savaşta bir daha sahaya giremez. Sıra harcamaz.
+class Swap extends BattleAction {
+  const Swap(
+    super.side, {
+    required this.fieldUnitId,
+    required this.benchUnitId,
+  });
+
+  final String fieldUnitId;
+  final String benchUnitId;
+}
+
+/// Yedekteki kahramanı boş bir yuvaya sürer.
+class Deploy extends BattleAction {
+  const Deploy(super.side, {required this.benchUnitId, required this.slot});
+
+  final String benchUnitId;
+  final int slot;
+}
+
+/// Sahadaki kahramanı yerine kimseyi sürmeden çeker.
+class Withdraw extends BattleAction {
+  const Withdraw(super.side, {required this.unitId});
+
+  final String unitId;
+}
+
+class CastMiracle extends BattleAction {
+  const CastMiracle(super.side, {required this.miracle, this.targetId});
+
+  final MiracleId miracle;
+  final String? targetId;
+}
+
+/// Oyuncu sırasını bitirir.
+class Pass extends BattleAction {
+  const Pass(super.side);
+}
+
+/// Sıra süresi doldu (PvP). Dışarıdan, sıra saati tarafından gönderilir.
+class SiraTimeout extends BattleAction {
+  const SiraTimeout(super.side);
+}
+
+enum RejectionCode {
+  battleOver,
+  notYourTurn,
+  unknownUnit,
+  notOnField,
+  notOnBench,
+  slotOccupied,
+  invalidSlot,
+  alreadyActed,
+
+  /// Yer kahramanı sahaya sürüldüğü sıra saldıramaz (Ağırkanlı).
+  justDeployed,
+  invalidTarget,
+  notEnoughKut,
+  onCooldown,
+  tozNotUnlocked,
+  maxTier,
+  miracleUnavailable,
+  miracleAlreadyUsed,
+  needsTwoEnemies,
+  needsAnotherAlly,
+  wouldEmptyField,
+
+  /// Rakibin bir etkisi engelliyor. Arayüz önce göstermez; oyuncu deneyince
+  /// titreşimle reddeder, sonra [Rejection.source]'u gösterir.
+  locked,
+}
+
+class Rejection {
+  const Rejection(this.code, {this.source, this.sourceSide});
+
+  final RejectionCode code;
+
+  /// [RejectionCode.locked] için engelleyen Töz ya da mucizenin kimliği.
+  final String? source;
+  final Side? sourceSide;
+
+  @override
+  String toString() =>
+      'Rejection($code${source == null ? '' : ', source: $source'})';
+}
+
+/// Arayüzün oynatacağı olaylar, oluş sırasıyla.
+sealed class BattleEvent {
+  const BattleEvent();
+}
+
+class SiraStarted extends BattleEvent {
+  const SiraStarted(this.side, this.sira, this.round);
+
+  final Side side;
+  final int sira;
+  final int round;
+}
+
+class DamageDealt extends BattleEvent {
+  const DamageDealt({
+    required this.sourceId,
+    required this.targetId,
+    required this.amount,
+    required this.crit,
+    required this.miss,
+    this.redirected = false,
+    this.cause,
+  });
+
+  final String sourceId;
+  final String targetId;
+  final int amount;
+  final bool crit;
+  final bool miss;
+
+  /// Öfke körlüğüyle kendi dostuna vurdu.
+  final bool redirected;
+
+  /// Töz ya da mucize kimliği; düz saldırıda null.
+  final String? cause;
+}
+
+class UnitDied extends BattleEvent {
+  const UnitDied(this.unitId, {this.sacrificed = false});
+
+  final String unitId;
+  final bool sacrificed;
+}
+
+class UnitHealed extends BattleEvent {
+  const UnitHealed(this.unitId, this.amount);
+
+  final String unitId;
+  final int amount;
+}
+
+class HpLost extends BattleEvent {
+  const HpLost(this.unitId, this.amount, this.cause);
+
+  final String unitId;
+  final int amount;
+  final String cause;
+}
+
+class KutChanged extends BattleEvent {
+  const KutChanged(this.side, this.kut, this.delta);
+
+  final Side side;
+  final int kut;
+  final int delta;
+}
+
+class UnitEvolved extends BattleEvent {
+  const UnitEvolved(this.unitId, this.tier);
+
+  final String unitId;
+  final int tier;
+}
+
+class UnitDeployed extends BattleEvent {
+  const UnitDeployed(this.unitId, this.slot);
+
+  final String unitId;
+  final int slot;
+}
+
+class UnitWithdrawn extends BattleEvent {
+  const UnitWithdrawn(this.unitId);
+
+  final String unitId;
+}
+
+class TozUsed extends BattleEvent {
+  const TozUsed(this.unitId, this.tozId);
+
+  final String unitId;
+  final String tozId;
+}
+
+class MiracleCast extends BattleEvent {
+  const MiracleCast(this.side, this.miracle, {this.sealedBy});
+
+  final Side side;
+  final MiracleId miracle;
+
+  /// Toprak Mührü'ne çarptıysa mührün kaynağı; mucize boşa düştü.
+  final String? sealedBy;
+
+  bool get wasSealed => sealedBy != null;
+}
+
+class StatusApplied extends BattleEvent {
+  const StatusApplied(this.unitId, this.kind, this.source);
+
+  final String unitId;
+  final StatusKind kind;
+  final String source;
+}
+
+class SideEffectApplied extends BattleEvent {
+  const SideEffectApplied(this.side, this.kind, this.source);
+
+  final Side side;
+  final SideEffectKind kind;
+  final String source;
+}
+
+class BuffsWiped extends BattleEvent {
+  const BuffsWiped(this.side);
+
+  final Side side;
+}
+
+class SideRewound extends BattleEvent {
+  const SideRewound(this.side, this.toSira);
+
+  final Side side;
+  final int toSira;
+}
+
+class ScenarioFired extends BattleEvent {
+  const ScenarioFired(this.eventId, {this.dialogue});
+
+  final String eventId;
+  final String? dialogue;
+}
+
+class BattleEnded extends BattleEvent {
+  const BattleEnded(this.outcome);
+
+  final BattleOutcome outcome;
+}
+
+class ActionResult {
+  const ActionResult.accepted(this.events) : rejection = null;
+
+  const ActionResult.rejected(Rejection this.rejection) : events = const [];
+
+  final List<BattleEvent> events;
+  final Rejection? rejection;
+
+  bool get accepted => rejection == null;
+}

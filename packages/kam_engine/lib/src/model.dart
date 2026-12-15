@@ -1,0 +1,157 @@
+/// Savaşın değişmeyen tanımları: takımlar, elementler, kahraman şablonları,
+/// pasifler ve Töz'ler.
+library;
+
+/// Takım kahramanın kişiliğini (erdem ve kusur) belirler, hasar çarpanı vermez.
+enum Team { gok, yer, kaos }
+
+/// Elementler hasar üstünlüğünü ve sinerjiyi belirler.
+enum HeroElement { od, sub, toprak, agac, temur, yel }
+
+enum Role { onder, vurucu, kalkan, yardimci }
+
+/// Üstünlük döngüsü: Sub → Od → Temür → Ağaç → Toprak → Yel → Sub.
+const Map<HeroElement, HeroElement> elementBeats = {
+  HeroElement.sub: HeroElement.od,
+  HeroElement.od: HeroElement.temur,
+  HeroElement.temur: HeroElement.agac,
+  HeroElement.agac: HeroElement.toprak,
+  HeroElement.toprak: HeroElement.yel,
+  HeroElement.yel: HeroElement.sub,
+};
+
+/// Besleme döngüsü: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel.
+/// Besleyen dost sahadayken beslenen daha güçlü vurur.
+const Map<HeroElement, HeroElement> elementFeeds = {
+  HeroElement.yel: HeroElement.od,
+  HeroElement.od: HeroElement.toprak,
+  HeroElement.toprak: HeroElement.temur,
+  HeroElement.temur: HeroElement.sub,
+  HeroElement.sub: HeroElement.agac,
+  HeroElement.agac: HeroElement.yel,
+};
+
+class Stats {
+  const Stats({required this.hp, required this.attack, required this.defense});
+
+  final int hp;
+  final int attack;
+  final int defense;
+
+  Stats scaled(double factor) => Stats(
+    hp: (hp * factor).round(),
+    attack: (attack * factor).round(),
+    defense: (defense * factor).round(),
+  );
+
+  @override
+  String toString() => 'Stats(hp: $hp, atk: $attack, def: $defense)';
+}
+
+/// Pasifin türü. Yeni pasifler hikayeleriyle birlikte eklenir.
+enum PassiveKind {
+  /// Kahraman sahadayken diğer dostların saldırısı artar; canı eşiğin
+  /// altındaki dosta daha çok (Bozkurt: Kurt Yoldaşlığı).
+  allyAttackAura,
+}
+
+class PassiveDef {
+  const PassiveDef({
+    required this.id,
+    required this.kind,
+    required this.valuesByTier,
+    this.threshold = 0,
+  });
+
+  final String id;
+  final PassiveKind kind;
+
+  /// Kademe başına değerler (index 0 = 1. kademe). Türüne göre yorumlanır:
+  /// allyAttackAura için [tüm dostlar, eşiğin altındaki dost].
+  final List<List<double>> valuesByTier;
+
+  /// Can oranı eşiği (0-1).
+  final double threshold;
+
+  List<double> valuesFor(int tier) =>
+      valuesByTier[(tier - 1).clamp(0, valuesByTier.length - 1)];
+}
+
+enum TozTarget { none, enemy, ally }
+
+/// Töz'ün tek bir etkisi.
+sealed class TozEffect {
+  const TozEffect();
+}
+
+/// Seçilen düşmana saldırının [multiplier] katı hasar.
+class TozDamage extends TozEffect {
+  const TozDamage({required this.multiplier, this.ignoreDefense = false});
+
+  final double multiplier;
+  final bool ignoreDefense;
+}
+
+/// Sahadaki tüm dostlara (kendisi dahil) saldırı yüzdesi, [sira] kendi sırası
+/// boyunca.
+class TozTeamAttackBuff extends TozEffect {
+  const TozTeamAttackBuff({required this.percent, required this.sira});
+
+  final double percent;
+  final int sira;
+}
+
+/// Sahadaki tüm dostlar en yüksek canlarının [percent] oranında iyileşir.
+class TozTeamHeal extends TozEffect {
+  const TozTeamHeal({required this.percent});
+
+  final double percent;
+}
+
+class TozDef {
+  const TozDef({
+    required this.id,
+    required this.kutCost,
+    required this.cooldown,
+    required this.target,
+    required this.effects,
+  });
+
+  final String id;
+  final int kutCost;
+
+  /// Kullanıldıktan sonra kaç kendi sırası beklenir.
+  final int cooldown;
+  final TozTarget target;
+  final List<TozEffect> effects;
+}
+
+class HeroDef {
+  const HeroDef({
+    required this.id,
+    required this.team,
+    required this.element,
+    required this.role,
+    required this.baseStats,
+    this.passive,
+    this.toz1,
+    this.toz2,
+  });
+
+  final String id;
+  final Team team;
+  final HeroElement element;
+  final Role role;
+
+  /// 1. kademe, seviye 1 statları.
+  final Stats baseStats;
+
+  /// 1. kademede açılır, her kademede güçlenir.
+  final PassiveDef? passive;
+
+  /// 2. kademede açılır.
+  final TozDef? toz1;
+
+  /// 3. kademede açılır.
+  final TozDef? toz2;
+}

@@ -1,0 +1,43 @@
+/// Savaş kurallarının sayıları. Denge testlerinden sonra burada ayarlanır.
+/// Kaynak: "Kam savaş kuralları v3" belgesi.
+abstract final class Rules {
+  static const fieldSlots = 3;
+  static const benchSize = 2;
+
+  static const maxRounds = 25;
+
+  /// Can yüzdeleri farkı bundan azsa berabere (yüzde puanı).
+  static const drawMarginPercent = 5.0;
+
+  static const startingKut = 5;
+  static const secondPlayerBonusKut = 1;
+  static const kutPerSira = 1;
+  static const kutPerKill = 2;
+  static const kutCap = 15;
+
+  static const evolveCostTier2 = 3;
+  static const evolveCostTier3 = 5;
+  static const tierStatGrowth = 1.3;
+
+  static const baseCritChance = 0.03;
+  static const baseMissChance = 0.03;
+  static const critMultiplier = 1.5;
+
+  static const elementStrong = 1.5;
+  static const elementWeak = 0.5;
+  static const elementFeedBonus = 0.20;
+
+  /// Üst üste bu kadar sıra süreden kaçıran çekilmiş sayılır.
+  static const timeoutsToForfeit = 2;
+
+  // Takım erdem ve kusurları.
+  static const kaosLowHpThreshold = 0.5;
+  static const kaosGozuKaraBonus = 0.25;
+  static const kaosOfkeChance = 0.10;
+  static const yerTevazuReduction = 0.15;
+  static const gokBilgelikDiscount = 1;
+  static const gokKibirDefensePenalty = 0.25;
+
+  static int evolveCost(int toTier) =>
+      toTier == 2 ? evolveCostTier2 : evolveCostTier3;
+}

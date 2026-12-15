@@ -1,0 +1,998 @@
+/// Savaş motoru: hamleleri doğrular ve uygular.
+///
+/// Aynı kurulum ve aynı hamle dizisi her cihazda aynı sonucu verir. Motorun
+/// içinde saat, ağ ya da `dart:math` rastgeleliği yoktur.
+library;
+
+import 'actions.dart';
+import 'miracles.dart';
+import 'model.dart';
+import 'rng.dart';
+import 'rules.dart';
+import 'setup.dart';
+import 'state.dart';
+
+class Battle {
+  Battle._(this.state, this.scenario);
+
+  /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
+  factory Battle.start(BattleSetup setup) {
+    _validateSide(setup.a);
+    _validateSide(setup.b);
+    final sides = {
+      Side.a: _buildSide(Side.a, setup.a),
+      Side.b: _buildSide(Side.b, setup.b),
+    };
+    sides[setup.firstSide.other]!.kut += Rules.secondPlayerBonusKut;
+    final state = BattleState(
+      mode: setup.mode,
+      sides: sides,
+      firstSide: setup.firstSide,
+      rng: BattleRng(setup.seed),
+    );
+    final battle = Battle._(state, setup.scenario);
+    battle.openingEvents = battle._startSira();
+    return battle;
+  }
+
+  /// Kurulumu ve hamle günlüğünü baştan oynatır (PvP'de yeniden bağlanma,
+  /// kayıt doğrulama).
+  factory Battle.replay(BattleSetup setup, Iterable<BattleAction> actions) {
+    final battle = Battle.start(setup);
+    for (final action in actions) {
+      final result = battle.apply(action);
+      if (!result.accepted) {
+        throw StateError('Günlükte geçersiz hamle: ${result.rejection}');
+      }
+    }
+    return battle;
+  }
+
+  final BattleState state;
+  final List<ScenarioEvent> scenario;
+
+  /// İlk sıranın açılış olayları.
+  List<BattleEvent> openingEvents = const [];
+
+  List<BattleEvent> _events = [];
+
+  // ---------------------------------------------------------------------
+  // Kurulum
+
+  static void _validateSide(SideSetup s) {
+    if (s.field.isEmpty || s.field.length > Rules.fieldSlots) {
+      throw ArgumentError('Sahada 1-${Rules.fieldSlots} kahraman olmalı');
+    }
+    if (s.bench.length > Rules.benchSize) {
+      throw ArgumentError('Yedekte en fazla ${Rules.benchSize} kahraman olur');
+    }
+  }
+
+  static SideState _buildSide(Side side, SideSetup setup) {
+    final units = <Unit>[];
+    var i = 0;
+    for (final (index, u) in setup.field.indexed) {
+      units.add(
+        _buildUnit(
+          side,
+          u,
+          u.id ?? '${side.name}${i++}',
+          UnitLocation.field,
+          index,
+        ),
+      );
+    }
+    for (final u in setup.bench) {
+      units.add(
+        _buildUnit(
+          side,
+          u,
+          u.id ?? '${side.name}${i++}',
+          UnitLocation.bench,
+          null,
+        ),
+      );
+    }
+    final s = SideState(side: side, units: units, kut: Rules.startingKut);
+    s.availableMiracles.addAll(setup.miracles);
+    return s;
+  }
+
+  static Unit _buildUnit(
+    Side side,
+    UnitSetup u,
+    String id,
+    UnitLocation loc,
+    int? slot,
+  ) {
+    final unit = Unit(
+      id: id,
+      def: u.def,
+      side: side,
+      ownedTier: u.ownedTier.clamp(1, 3),
+      tier: 1,
+      baseStats: u.baseStats ?? u.def.baseStats,
+      hp: 0,
+      location: loc,
+      slot: slot,
+    );
+    unit.hp = (unit.maxHp * u.hpRatio.clamp(0.0, 1.0)).round().clamp(
+      1,
+      unit.maxHp,
+    );
+    return unit;
+  }
+
+  // ---------------------------------------------------------------------
+  // Hamle uygulama
+
+  ActionResult apply(BattleAction action) {
+    if (state.isOver) {
+      return const ActionResult.rejected(Rejection(RejectionCode.battleOver));
+    }
+    if (action.side != state.current) {
+      return const ActionResult.rejected(Rejection(RejectionCode.notYourTurn));
+    }
+    _events = [];
+    final rejection = switch (action) {
+      Attack a => _attack(a),
+      UseToz t => _useToz(t),
+      Evolve e => _evolve(e),
+      Swap s => _swap(s),
+      Deploy d => _deploy(d),
+      Withdraw w => _withdraw(w),
+      CastMiracle m => _castMiracle(m),
+      Pass _ => _pass(),
+      SiraTimeout _ => _timeout(),
+    };
+    if (rejection != null) return ActionResult.rejected(rejection);
+    if (action is! SiraTimeout) {
+      state.sideOf(action.side).consecutiveTimeouts = 0;
+    }
+    _afterAction();
+    if (!state.isOver &&
+        (action is Attack || action is UseToz) &&
+        !_canStillAct(state.active)) {
+      _endSira();
+    }
+    return ActionResult.accepted(List.unmodifiable(_events));
+  }
+
+  /// Arayüz için: bu kahraman şu an saldırabilir mi? Gizli kilitleri
+  /// (Kök Bağı) hesaba katmaz; onlar ancak denenince ortaya çıkar.
+  bool canAttackVisible(String unitId) {
+    final u = state.unitById(unitId);
+    return u != null &&
+        u.side == state.current &&
+        u.onField &&
+        !u.attackedThisSira &&
+        !_justDeployedYer(u);
+  }
+
+  Rejection? _attack(Attack a) {
+    final attacker = _ownFieldUnit(a.side, a.attackerId);
+    if (attacker is Rejection) return attacker;
+    final u = attacker as Unit;
+    final blocked = _actBlock(u);
+    if (blocked != null) return blocked;
+    final target = state.unitById(a.targetId);
+    if (target == null || target.side == a.side || !target.onField) {
+      return const Rejection(RejectionCode.invalidTarget);
+    }
+
+    var actual = target;
+    var redirected = false;
+    if (u.def.team == Team.kaos && u.hpRatio < Rules.kaosLowHpThreshold) {
+      final allies = _sortedField(a.side).where((x) => x.id != u.id).toList();
+      if (allies.isNotEmpty && state.rng.chance(Rules.kaosOfkeChance)) {
+        actual = allies[state.rng.nextInt(allies.length)];
+        redirected = true;
+      }
+    }
+    u.attackedThisSira = true;
+    _hit(u, actual, redirected: redirected);
+    return null;
+  }
+
+  Rejection? _useToz(UseToz t) {
+    final found = _ownFieldUnit(t.side, t.unitId);
+    if (found is Rejection) return found;
+    final u = found as Unit;
+    if (t.index != 1 && t.index != 2) {
+      return const Rejection(RejectionCode.tozNotUnlocked);
+    }
+    final toz = t.index == 1 ? u.def.toz1 : u.def.toz2;
+    final neededTier = t.index + 1;
+    if (toz == null || u.tier < neededTier) {
+      return const Rejection(RejectionCode.tozNotUnlocked);
+    }
+    final blocked = _actBlock(u);
+    if (blocked != null) return blocked;
+    final lock = state.active.effectOf(SideEffectKind.tozLock);
+    if (lock != null) {
+      return Rejection(
+        RejectionCode.locked,
+        source: lock.source,
+        sourceSide: state.current.other,
+      );
+    }
+    if (u.tozCooldowns[t.index - 1] > 0) {
+      return const Rejection(RejectionCode.onCooldown);
+    }
+    final cost = _tozCost(u, toz);
+    if (state.active.kut < cost) {
+      return const Rejection(RejectionCode.notEnoughKut);
+    }
+    Unit? target;
+    if (toz.target == TozTarget.enemy) {
+      target = state.unitById(t.targetId ?? '');
+      if (target == null || target.side == t.side || !target.onField) {
+        return const Rejection(RejectionCode.invalidTarget);
+      }
+    } else if (toz.target == TozTarget.ally) {
+      target = state.unitById(t.targetId ?? '');
+      if (target == null || target.side != t.side || !target.onField) {
+        return const Rejection(RejectionCode.invalidTarget);
+      }
+    }
+
+    _spendKut(t.side, cost);
+    u.tozCooldowns[t.index - 1] = toz.cooldown;
+    u.attackedThisSira = true;
+    _events.add(TozUsed(u.id, toz.id));
+    for (final effect in toz.effects) {
+      switch (effect) {
+        case TozDamage d:
+          if (target != null && target.isAlive) {
+            _hit(
+              u,
+              target,
+              multiplier: d.multiplier,
+              ignoreDefense: d.ignoreDefense,
+              cause: toz.id,
+            );
+          }
+        case TozTeamAttackBuff b:
+          for (final ally in _sortedField(t.side)) {
+            ally.statuses.add(
+              Status(
+                kind: StatusKind.attackBuff,
+                value: b.percent,
+                ticksLeft: b.sira,
+                tickOn: t.side,
+                source: toz.id,
+                sourceSide: t.side,
+              ),
+            );
+            _events.add(StatusApplied(ally.id, StatusKind.attackBuff, toz.id));
+          }
+        case TozTeamHeal h:
+          for (final ally in _sortedField(t.side)) {
+            _heal(ally, (ally.maxHp * h.percent).round());
+          }
+      }
+    }
+    return null;
+  }
+
+  Rejection? _evolve(Evolve e) {
+    final found = _ownFieldUnit(e.side, e.unitId);
+    if (found is Rejection) return found;
+    final u = found as Unit;
+    if (u.tier >= u.ownedTier || u.tier >= 3) {
+      return const Rejection(RejectionCode.maxTier);
+    }
+    final cost = Rules.evolveCost(u.tier + 1);
+    if (state.active.kut < cost) {
+      return const Rejection(RejectionCode.notEnoughKut);
+    }
+    _spendKut(e.side, cost);
+    final ratio = u.hpRatio;
+    u.tier += 1;
+    u.hp = (u.maxHp * ratio).round().clamp(1, u.maxHp);
+    _events.add(UnitEvolved(u.id, u.tier));
+    return null;
+  }
+
+  Rejection? _swap(Swap s) {
+    final found = _ownFieldUnit(s.side, s.fieldUnitId);
+    if (found is Rejection) return found;
+    final out = found as Unit;
+    final incoming = state.unitById(s.benchUnitId);
+    if (incoming == null ||
+        incoming.side != s.side ||
+        incoming.location != UnitLocation.bench) {
+      return const Rejection(RejectionCode.notOnBench);
+    }
+    final rooted = out.statusOf(StatusKind.rooted);
+    if (rooted != null) {
+      return Rejection(
+        RejectionCode.locked,
+        source: rooted.source,
+        sourceSide: rooted.sourceSide,
+      );
+    }
+    final slot = out.slot!;
+    _withdrawUnit(out);
+    _deployUnit(incoming, slot);
+    return null;
+  }
+
+  Rejection? _deploy(Deploy d) {
+    final incoming = state.unitById(d.benchUnitId);
+    if (incoming == null ||
+        incoming.side != d.side ||
+        incoming.location != UnitLocation.bench) {
+      return const Rejection(RejectionCode.notOnBench);
+    }
+    if (d.slot < 0 || d.slot >= Rules.fieldSlots) {
+      return const Rejection(RejectionCode.invalidSlot);
+    }
+    if (state.active.atSlot(d.slot) != null) {
+      return const Rejection(RejectionCode.slotOccupied);
+    }
+    _deployUnit(incoming, d.slot);
+    return null;
+  }
+
+  Rejection? _withdraw(Withdraw w) {
+    final found = _ownFieldUnit(w.side, w.unitId);
+    if (found is Rejection) return found;
+    final u = found as Unit;
+    final rooted = u.statusOf(StatusKind.rooted);
+    if (rooted != null) {
+      return Rejection(
+        RejectionCode.locked,
+        source: rooted.source,
+        sourceSide: rooted.sourceSide,
+      );
+    }
+    if (state.active.field.length <= 1) {
+      return const Rejection(RejectionCode.wouldEmptyField);
+    }
+    _withdrawUnit(u);
+    return null;
+  }
+
+  Rejection? _pass() {
+    _endSira();
+    return null;
+  }
+
+  Rejection? _timeout() {
+    final side = state.active;
+    side.consecutiveTimeouts += 1;
+    if (side.consecutiveTimeouts >= Rules.timeoutsToForfeit) {
+      _finish(
+        BattleOutcome(
+          winner: state.current.other,
+          reason: OutcomeReason.timeout,
+        ),
+      );
+    } else {
+      _endSira();
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------
+  // Mucizeler
+
+  Rejection? _castMiracle(CastMiracle m) {
+    final side = state.active;
+    final def = miracleDefs[m.miracle]!;
+    if (!side.availableMiracles.contains(m.miracle)) {
+      return const Rejection(RejectionCode.miracleUnavailable);
+    }
+    if (side.usedMiracles.containsKey(m.miracle)) {
+      return const Rejection(RejectionCode.miracleAlreadyUsed);
+    }
+    if (side.kut < def.kutCost) {
+      return const Rejection(RejectionCode.notEnoughKut);
+    }
+
+    final enemies = _sortedField(state.current.other).toList();
+    final allies = _sortedField(state.current).toList();
+    Unit? target;
+    switch (def.target) {
+      case MiracleTarget.enemyUnit:
+        target = state.unitById(m.targetId ?? '');
+        if (target == null || target.side == state.current || !target.onField) {
+          return const Rejection(RejectionCode.invalidTarget);
+        }
+      case MiracleTarget.ownUnit:
+        target = state.unitById(m.targetId ?? '');
+        if (target == null || target.side != state.current || !target.onField) {
+          return const Rejection(RejectionCode.invalidTarget);
+        }
+      case MiracleTarget.none:
+        break;
+    }
+    if (m.miracle == MiracleId.kargasa && enemies.length < 2) {
+      return const Rejection(RejectionCode.needsTwoEnemies);
+    }
+    if (m.miracle == MiracleId.kanBedeli && allies.length < 2) {
+      return const Rejection(RejectionCode.needsAnotherAlly);
+    }
+
+    _spendKut(state.current, def.kutCost);
+    side.usedMiracles[m.miracle] = state.round;
+
+    final seal = side.effectOf(SideEffectKind.sealed);
+    if (seal != null) {
+      side.effects.remove(seal);
+      _events.add(MiracleCast(state.current, m.miracle, sealedBy: seal.source));
+      _payBedelOnly(m.miracle, target);
+      return null;
+    }
+
+    _events.add(MiracleCast(state.current, m.miracle));
+    final id = m.miracle.name;
+    switch (m.miracle) {
+      case MiracleId.kargasa:
+        _kargasa();
+        _kargasaBedel();
+      case MiracleId.olumCagrisi:
+        final victims = enemies
+            .where((e) => e.hpRatio < MiracleRules.olumCagrisiThreshold)
+            .toList();
+        for (final v in victims) {
+          _kill(v);
+          _gainKut(state.current, Rules.kutPerKill);
+        }
+        _olumCagrisiBedel(victims.length);
+      case MiracleId.kanBedeli:
+        final victim = target!;
+        final blood = victim.hp;
+        final attackGift =
+            (victim.stats.attack * MiracleRules.kanBedeliAttackShare).round();
+        victim.sacrificed = true;
+        _kill(victim, sacrificed: true);
+        final others = _sortedField(state.current).toList();
+        if (others.isNotEmpty) {
+          final share = blood ~/ others.length;
+          for (final o in others) {
+            _heal(o, share);
+            o.flatAttackBonus += attackGift;
+          }
+        }
+      case MiracleId.akSu:
+        for (final a in allies) {
+          _heal(a, (a.maxHp * MiracleRules.akSuHeal).round());
+          a.statuses.removeWhere((s) => !s.isPositive);
+        }
+      case MiracleId.akOrtu:
+        for (final a in allies) {
+          a.statuses.add(
+            Status(
+              kind: StatusKind.damageReduction,
+              value: MiracleRules.akOrtuReduction,
+              ticksLeft: MiracleRules.akOrtuSira,
+              tickOn: state.current.other,
+              source: id,
+              sourceSide: state.current,
+            ),
+          );
+          _events.add(StatusApplied(a.id, StatusKind.damageReduction, id));
+        }
+      case MiracleId.yazgiBukumu:
+        _rewind(state.current);
+      case MiracleId.toprakMuhru:
+        _addSideEffect(
+          state.current.other,
+          SideEffectKind.sealed,
+          MiracleRules.toprakMuhruRounds,
+          id,
+        );
+      case MiracleId.susturanToprak:
+        _addSideEffect(
+          state.current.other,
+          SideEffectKind.tozLock,
+          MiracleRules.susturanToprakRounds,
+          id,
+        );
+      case MiracleId.kokBagi:
+        target!.statuses.add(
+          Status(
+            kind: StatusKind.rooted,
+            value: 1,
+            ticksLeft: MiracleRules.kokBagiRounds,
+            tickOn: target.side,
+            source: id,
+            sourceSide: state.current,
+          ),
+        );
+        _events.add(StatusApplied(target.id, StatusKind.rooted, id));
+    }
+    return null;
+  }
+
+  /// Rakibin sahasındaki kahramanlar biri kalana dek birbirine saldırır.
+  void _kargasa() {
+    final enemySide = state.current.other;
+    var guard = 0;
+    while (_sortedField(enemySide).length >= 2 && guard++ < 1000) {
+      final order = _sortedField(enemySide).toList();
+      _shuffle(order);
+      for (final attacker in order) {
+        if (!attacker.isAlive) continue;
+        final others = _sortedField(
+          enemySide,
+        ).where((x) => x.id != attacker.id).toList();
+        if (others.isEmpty) break;
+        final target = others[state.rng.nextInt(others.length)];
+        _hit(attacker, target, cause: MiracleId.kargasa.name, grantsKut: false);
+      }
+    }
+  }
+
+  /// Kargaşa'nın bedeli: kendi takımında olumlu geçici etkiler silinir,
+  /// kahraman pasifleri savaş sonuna dek söner.
+  void _kargasaBedel() {
+    final side = state.active;
+    for (final u in side.units) {
+      u.statuses.removeWhere((s) => s.isPositive);
+    }
+    side.passivesSuppressed = true;
+    _events.add(BuffsWiped(state.current));
+  }
+
+  void _olumCagrisiBedel(int kills) {
+    if (kills == 0) return;
+    for (final a in _sortedField(state.current)) {
+      final loss = (a.maxHp * MiracleRules.olumCagrisiCostPerKill * kills)
+          .round();
+      final newHp = (a.hp - loss).clamp(1, a.maxHp);
+      final lost = a.hp - newHp;
+      a.hp = newHp;
+      if (lost > 0) {
+        _events.add(HpLost(a.id, lost, MiracleId.olumCagrisi.name));
+      }
+    }
+  }
+
+  /// Mühüre çarpan mucize: etki yok, bedel yine ödenir.
+  void _payBedelOnly(MiracleId id, Unit? target) {
+    switch (id) {
+      case MiracleId.kargasa:
+        _kargasaBedel();
+      case MiracleId.kanBedeli:
+        target!.sacrificed = true;
+        _kill(target, sacrificed: true);
+      default:
+        break;
+    }
+  }
+
+  /// Yazgı Bükümü: kendi takımı 3 tur önceki hâline döner, ölüler dirilir.
+  /// Kademe, Kut, Töz beklemeleri ve mucizeler geri sarılmaz.
+  void _rewind(Side side) {
+    final current = state.sideOf(side);
+    final mySiras =
+        state.snapshots.keys
+            .where((s) => state.snapshots[s]!.side == side)
+            .toList()
+          ..sort();
+    final wanted = state.sira - 2 * MiracleRules.yazgiBukumuRounds;
+    final key = mySiras.lastWhere(
+      (s) => s <= wanted,
+      orElse: () => mySiras.first,
+    );
+    final snap = state.snapshots[key]!;
+
+    final restored = <Unit>[];
+    for (final old in snap.units) {
+      final u = current.units.firstWhere((x) => x.id == old.id);
+      final wasDead = !u.isAlive;
+      u.location = old.location;
+      u.slot = old.slot;
+      u.sacrificed = old.sacrificed;
+      u.statuses
+        ..clear()
+        ..addAll(old.statuses.map((s) => s.copy()));
+      u.hp = u.isAlive ? (u.maxHp * old.hpRatio).round().clamp(1, u.maxHp) : 0;
+      if (wasDead && u.isAlive) u.attackedThisSira = true;
+      restored.add(u);
+    }
+    // Senaryoyla sonradan gelen kahramanlar anlık görüntüde yoktur; aynı
+    // yuvaya düşen olursa geri dönen kahraman yedeğe geçer.
+    for (final u in restored.where((x) => x.onField)) {
+      final clash = current.units.any(
+        (o) =>
+            o.id != u.id &&
+            o.onField &&
+            o.slot == u.slot &&
+            !restored.contains(o),
+      );
+      if (clash) {
+        u.location = UnitLocation.bench;
+        u.slot = null;
+      }
+    }
+    _events.add(SideRewound(side, key));
+  }
+
+  void _addSideEffect(Side on, SideEffectKind kind, int ticks, String source) {
+    final s = state.sideOf(on);
+    s.effects.removeWhere((e) => e.kind == kind);
+    s.effects.add(SideEffect(kind: kind, ticksLeft: ticks, source: source));
+    _events.add(SideEffectApplied(on, kind, source));
+  }
+
+  // ---------------------------------------------------------------------
+  // Hasar
+
+  /// Bir vuruşu çözer: ıska, kritik, hasar, ölüm ve öldürme Kut'u.
+  void _hit(
+    Unit attacker,
+    Unit target, {
+    double multiplier = 1,
+    bool ignoreDefense = false,
+    bool redirected = false,
+    String? cause,
+    bool grantsKut = true,
+  }) {
+    final miss = state.rng.chance(Rules.baseMissChance);
+    if (miss) {
+      _events.add(
+        DamageDealt(
+          sourceId: attacker.id,
+          targetId: target.id,
+          amount: 0,
+          crit: false,
+          miss: true,
+          redirected: redirected,
+          cause: cause,
+        ),
+      );
+      return;
+    }
+    final crit = state.rng.chance(Rules.baseCritChance);
+    final amount = damageOf(
+      attacker,
+      target,
+      multiplier: multiplier,
+      ignoreDefense: ignoreDefense,
+      crit: crit,
+    );
+    target.hp = (target.hp - amount).clamp(0, target.maxHp);
+    _events.add(
+      DamageDealt(
+        sourceId: attacker.id,
+        targetId: target.id,
+        amount: amount,
+        crit: crit,
+        miss: false,
+        redirected: redirected,
+        cause: cause,
+      ),
+    );
+    if (target.hp == 0) {
+      _kill(target);
+      if (grantsKut && target.side != attacker.side) {
+        _gainKut(attacker.side, Rules.kutPerKill);
+      }
+    }
+  }
+
+  /// Rastgelelik olmadan hasar hesabı (arayüz önizlemesi için de kullanılır).
+  int damageOf(
+    Unit attacker,
+    Unit target, {
+    double multiplier = 1,
+    bool ignoreDefense = false,
+    bool crit = false,
+  }) {
+    var dmg = effectiveAttack(attacker) * multiplier;
+    if (!ignoreDefense) {
+      dmg *= 100 / (100 + effectiveDefense(target, attacker));
+    }
+    dmg *= elementMultiplier(attacker.def.element, target.def.element);
+    if (crit) dmg *= Rules.critMultiplier;
+    if (target.def.team == Team.yer) dmg *= 1 - Rules.yerTevazuReduction;
+    var reduction = 0.0;
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.damageReduction && s.value > reduction) {
+        reduction = s.value;
+      }
+    }
+    dmg *= 1 - reduction;
+    return dmg.floor().clamp(1, 1 << 30);
+  }
+
+  double effectiveAttack(Unit u) {
+    final base = u.stats.attack + u.flatAttackBonus;
+    var pct = 0.0;
+    for (final s in u.statuses) {
+      if (s.kind == StatusKind.attackBuff) pct += s.value;
+    }
+    if (u.def.team == Team.kaos && u.hpRatio < Rules.kaosLowHpThreshold) {
+      pct += Rules.kaosGozuKaraBonus;
+    }
+    final side = state.sideOf(u.side);
+    final allies = _sortedField(u.side).where((x) => x.id != u.id);
+    if (!side.passivesSuppressed) {
+      for (final ally in allies) {
+        final p = ally.def.passive;
+        if (p == null) continue;
+        switch (p.kind) {
+          case PassiveKind.allyAttackAura:
+            final v = p.valuesFor(ally.tier);
+            pct += u.hpRatio < p.threshold ? v[1] : v[0];
+        }
+      }
+    }
+    if (allies.any((a) => elementFeeds[a.def.element] == u.def.element)) {
+      pct += Rules.elementFeedBonus;
+    }
+    return base * (1 + pct);
+  }
+
+  double effectiveDefense(Unit target, Unit attacker) {
+    var def = target.stats.defense.toDouble();
+    if (target.def.team == Team.gok && attacker.hp < target.hp) {
+      def *= 1 - Rules.gokKibirDefensePenalty;
+    }
+    return def;
+  }
+
+  static double elementMultiplier(HeroElement attacker, HeroElement defender) {
+    if (elementBeats[attacker] == defender) return Rules.elementStrong;
+    if (elementBeats[defender] == attacker) return Rules.elementWeak;
+    return 1;
+  }
+
+  // ---------------------------------------------------------------------
+  // Sıra akışı
+
+  List<BattleEvent> _startSira() {
+    final side = state.active;
+    _gainKut(state.current, Rules.kutPerSira);
+    for (final u in side.units) {
+      u.attackedThisSira = false;
+      for (var i = 0; i < u.tozCooldowns.length; i++) {
+        if (u.tozCooldowns[i] > 0) u.tozCooldowns[i] -= 1;
+      }
+    }
+    state.snapshots[state.sira] = side.copy();
+    _events.insert(0, SiraStarted(state.current, state.sira, state.round));
+    _afterAction();
+    return List.unmodifiable(_events);
+  }
+
+  void _endSira() {
+    final ending = state.current;
+    for (final s in state.sides.values) {
+      for (final u in s.units) {
+        for (final st in u.statuses) {
+          if (st.tickOn == ending) st.ticksLeft -= 1;
+        }
+        u.statuses.removeWhere((st) => st.ticksLeft <= 0);
+      }
+    }
+    final endingSide = state.sideOf(ending);
+    for (final e in endingSide.effects) {
+      e.ticksLeft -= 1;
+    }
+    endingSide.effects.removeWhere((e) => e.ticksLeft <= 0);
+
+    if (ending != state.firstSide) {
+      if (state.round >= Rules.maxRounds) {
+        _finish(_judgeByHp());
+        return;
+      }
+      state.round += 1;
+    }
+    state.sira += 1;
+    state.current = ending.other;
+    _startSira();
+  }
+
+  BattleOutcome _judgeByHp() {
+    double pct(Side s) {
+      final f = _sortedField(s).toList();
+      final max = f.fold<int>(0, (a, u) => a + u.maxHp);
+      final hp = f.fold<int>(0, (a, u) => a + u.hp);
+      return max == 0 ? 0 : hp * 100 / max;
+    }
+
+    final a = pct(Side.a);
+    final b = pct(Side.b);
+    if ((a - b).abs() < Rules.drawMarginPercent) {
+      return const BattleOutcome(
+        winner: null,
+        reason: OutcomeReason.roundLimit,
+      );
+    }
+    return BattleOutcome(
+      winner: a > b ? Side.a : Side.b,
+      reason: OutcomeReason.roundLimit,
+    );
+  }
+
+  void _afterAction() {
+    if (state.isOver) return;
+    _runScenario();
+    if (state.isOver) return;
+    final aEmpty = state.sideOf(Side.a).field.isEmpty;
+    final bEmpty = state.sideOf(Side.b).field.isEmpty;
+    if (aEmpty || bEmpty) {
+      _finish(
+        BattleOutcome(
+          winner: aEmpty && bEmpty ? null : (aEmpty ? Side.b : Side.a),
+          reason: OutcomeReason.fieldCleared,
+        ),
+      );
+    }
+  }
+
+  void _runScenario() {
+    for (final ev in scenario) {
+      if (state.isOver) return;
+      if (state.firedScenarioEvents.contains(ev.id)) continue;
+      if (!_conditionMet(ev.when)) continue;
+      state.firedScenarioEvents.add(ev.id);
+      String? dialogue;
+      for (final out in ev.then) {
+        switch (out) {
+          case ShowDialogue d:
+            dialogue = d.key;
+          case SpawnUnit s:
+            _spawn(s);
+          case EndBattle e:
+            _events.add(ScenarioFired(ev.id, dialogue: dialogue));
+            _finish(
+              BattleOutcome(winner: e.winner, reason: OutcomeReason.scenario),
+            );
+            return;
+        }
+      }
+      _events.add(ScenarioFired(ev.id, dialogue: dialogue));
+    }
+  }
+
+  bool _conditionMet(ScenarioCondition c) => switch (c) {
+    RoundReached r => state.round >= r.round,
+    UnitHpBelow h => () {
+      final u = state.unitById(h.unitId);
+      return u != null && u.isAlive && u.hpRatio < h.ratio;
+    }(),
+    UnitIsDead d => () {
+      final u = state.unitById(d.unitId);
+      return u != null && !u.isAlive;
+    }(),
+  };
+
+  void _spawn(SpawnUnit s) {
+    final side = state.sideOf(s.side);
+    final id = s.unit.id ?? '${s.side.name}${side.units.length}';
+    int? slot;
+    if (s.slot != null && side.atSlot(s.slot!) == null) {
+      slot = s.slot;
+    } else {
+      for (var i = 0; i < Rules.fieldSlots; i++) {
+        if (side.atSlot(i) == null) {
+          slot = i;
+          break;
+        }
+      }
+    }
+    final unit = _buildUnit(
+      s.side,
+      s.unit,
+      id,
+      slot == null ? UnitLocation.bench : UnitLocation.field,
+      slot,
+    );
+    side.units.add(unit);
+    if (slot != null) _events.add(UnitDeployed(unit.id, slot));
+  }
+
+  void _finish(BattleOutcome outcome) {
+    state.outcome = outcome;
+    _events.add(BattleEnded(outcome));
+  }
+
+  // ---------------------------------------------------------------------
+  // Yardımcılar
+
+  /// Sahadaki canlı kahramanlar, yuva sırasıyla (deterministik sıra).
+  Iterable<Unit> _sortedField(Side side) {
+    final list = state.sideOf(side).field.toList()
+      ..sort((a, b) => a.slot!.compareTo(b.slot!));
+    return list;
+  }
+
+  Object _ownFieldUnit(Side side, String id) {
+    final u = state.unitById(id);
+    if (u == null || u.side != side) {
+      return const Rejection(RejectionCode.unknownUnit);
+    }
+    if (!u.onField) return const Rejection(RejectionCode.notOnField);
+    return u;
+  }
+
+  /// Saldırı ve Töz için ortak engeller.
+  Rejection? _actBlock(Unit u) {
+    if (u.attackedThisSira) return const Rejection(RejectionCode.alreadyActed);
+    if (_justDeployedYer(u)) {
+      return const Rejection(RejectionCode.justDeployed);
+    }
+    final rooted = u.statusOf(StatusKind.rooted);
+    if (rooted != null) {
+      return Rejection(
+        RejectionCode.locked,
+        source: rooted.source,
+        sourceSide: rooted.sourceSide,
+      );
+    }
+    return null;
+  }
+
+  bool _justDeployedYer(Unit u) =>
+      u.def.team == Team.yer && u.deployedOnSira == state.sira;
+
+  bool _canStillAct(SideState side) {
+    final anyAttacker = side.field.any(
+      (u) => !u.attackedThisSira && !u.isRooted && !_justDeployedYer(u),
+    );
+    final anyFreeSlotOrBench = side.bench.isNotEmpty;
+    return anyAttacker || anyFreeSlotOrBench;
+  }
+
+  int _tozCost(Unit u, TozDef toz) {
+    var cost = toz.kutCost;
+    if (u.def.team == Team.gok) cost -= Rules.gokBilgelikDiscount;
+    return cost < 1 ? 1 : cost;
+  }
+
+  void _withdrawUnit(Unit u) {
+    u.location = UnitLocation.withdrawn;
+    u.slot = null;
+    _events.add(UnitWithdrawn(u.id));
+  }
+
+  void _deployUnit(Unit u, int slot) {
+    u.location = UnitLocation.field;
+    u.slot = slot;
+    u.deployedOnSira = state.sira;
+    u.attackedThisSira = false;
+    _events.add(UnitDeployed(u.id, slot));
+  }
+
+  void _kill(Unit u, {bool sacrificed = false}) {
+    u.hp = 0;
+    u.location = UnitLocation.dead;
+    u.slot = null;
+    u.statuses.clear();
+    _events.add(UnitDied(u.id, sacrificed: sacrificed));
+  }
+
+  void _heal(Unit u, int amount) {
+    final before = u.hp;
+    u.hp = (u.hp + amount).clamp(0, u.maxHp);
+    if (u.hp > before) _events.add(UnitHealed(u.id, u.hp - before));
+  }
+
+  void _gainKut(Side side, int amount) {
+    final s = state.sideOf(side);
+    final before = s.kut;
+    s.kut = (s.kut + amount).clamp(0, Rules.kutCap);
+    if (s.kut != before) _events.add(KutChanged(side, s.kut, s.kut - before));
+  }
+
+  void _spendKut(Side side, int amount) {
+    final s = state.sideOf(side);
+    s.kut -= amount;
+    _events.add(KutChanged(side, s.kut, -amount));
+  }
+
+  void _shuffle(List<Unit> list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      final j = state.rng.nextInt(i + 1);
+      final t = list[i];
+      list[i] = list[j];
+      list[j] = t;
+    }
+  }
+}
