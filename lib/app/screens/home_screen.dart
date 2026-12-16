@@ -758,7 +758,7 @@ class _SideButton extends StatelessWidget {
                       child: SlotIcon(
                         asset,
                         icon,
-                        size: size * 0.5,
+                        size: size * 0.58,
                         color: KamColors.gold,
                       ),
                     ),
@@ -819,7 +819,7 @@ class _ChatStrip extends StatelessWidget {
               const SlotIcon(
                 UiAsset.iconChat,
                 Icons.forum,
-                size: 20,
+                size: 28,
                 color: KamColors.gold,
               ),
               const SizedBox(width: 8),
