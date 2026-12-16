@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 /// sunucunun saati bir kez alınır, sonrasında geçen süre telefonun
 /// değiştirilemeyen monoton sayacıyla (Stopwatch) eklenir. Can dolumu,
 /// antrenman bitişi gibi zamana bağlı değerler [now] ile hesaplanır.
+const bool _isWeb = bool.fromEnvironment('dart.library.js_interop');
+
 class ServerClock {
   final Future<DateTime> Function() _fetchServerTime;
   final Stopwatch _sinceSync = Stopwatch();
@@ -28,6 +30,9 @@ class ServerClock {
       );
       final date = res.headers['date'];
       if (date == null) {
+        // Tarayıcı, CORS kuralı gereği Date başlığını uygulamaya göstermez.
+        // Web sürümü yalnız test için; orada cihaz saatiyle devam edilir.
+        if (_isWeb) return DateTime.now().toUtc();
         throw StateError('Sunucu yanıtında Date başlığı yok');
       }
       return parseHttpDate(date);
@@ -57,11 +62,22 @@ class ServerClock {
 /// RFC 7231 tarih başlığını (ör. "Tue, 15 Dec 2026 13:30:00 GMT") çözer.
 DateTime parseHttpDate(String value) {
   const months = {
-    'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
-    'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12,
+    'Jan': 1,
+    'Feb': 2,
+    'Mar': 3,
+    'Apr': 4,
+    'May': 5,
+    'Jun': 6,
+    'Jul': 7,
+    'Aug': 8,
+    'Sep': 9,
+    'Oct': 10,
+    'Nov': 11,
+    'Dec': 12,
   };
-  final m = RegExp(r'(\d{1,2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2})')
-      .firstMatch(value);
+  final m = RegExp(
+    r'(\d{1,2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2})',
+  ).firstMatch(value);
   final month = m == null ? null : months[m.group(2)];
   if (m == null || month == null) {
     throw FormatException('Geçersiz tarih başlığı', value);

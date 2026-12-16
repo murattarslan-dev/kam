@@ -19,9 +19,9 @@ class ProviderCredential {
   });
 
   OAuthProvider get oauthProvider => switch (provider) {
-        LinkProvider.google => OAuthProvider.google,
-        LinkProvider.apple => OAuthProvider.apple,
-      };
+    LinkProvider.google => OAuthProvider.google,
+    LinkProvider.apple => OAuthProvider.apple,
+  };
 }
 
 /// Bağlama denemesinin sonucu.
