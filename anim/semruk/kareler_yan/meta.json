@@ -1,0 +1,35 @@
+{
+  "boyut": 256,
+  "fps": 12,
+  "zemin_noktasi": [
+    104.0,
+    208.0
+  ],
+  "hareketler": {
+    "bekleme": {
+      "kare": 24,
+      "dongu": true,
+      "sayfa": "bekleme/sheet.png"
+    },
+    "saldiri": {
+      "kare": 20,
+      "dongu": false,
+      "sayfa": "saldiri/sheet.png",
+      "vurus_karesi": 10,
+      "agiz_noktasi": [
+        193.3,
+        101.5
+      ]
+    },
+    "darbe": {
+      "kare": 10,
+      "dongu": false,
+      "sayfa": "darbe/sheet.png"
+    },
+    "olum": {
+      "kare": 24,
+      "dongu": false,
+      "sayfa": "olum/sheet.png"
+    }
+  }
+}
