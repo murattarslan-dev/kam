@@ -300,7 +300,7 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                     initialValue: _faction,
                     decoration: const InputDecoration(
                       labelText: 'Takım (faction)',
-                      helperText: 'Kaos / Yer / Gök vs.',
+                      helperText: 'Yeraltı / Yer / Gök vs.',
                     ),
                     onSaved: (v) => _faction = (v ?? '').trim(),
                   ),

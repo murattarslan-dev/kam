@@ -9,13 +9,13 @@ import 'heroes.dart';
 String teamName(Team t) => switch (t) {
   Team.gok => 'Gök',
   Team.yer => 'Yer',
-  Team.kaos => 'Kaos',
+  Team.yeralti => 'Yeraltı',
 };
 
 Color teamColor(Team t) => switch (t) {
   Team.gok => const Color(0xFF4A90C2),
   Team.yer => const Color(0xFF8DA24A),
-  Team.kaos => const Color(0xFFC0392B),
+  Team.yeralti => const Color(0xFFC0392B),
 };
 
 String elementName(HeroElement e) => switch (e) {

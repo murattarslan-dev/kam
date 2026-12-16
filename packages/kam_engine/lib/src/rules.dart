@@ -43,9 +43,9 @@ abstract final class Rules {
   static const timeoutsToForfeit = 2;
 
   // Takım erdem ve kusurları.
-  static const kaosLowHpThreshold = 0.5;
-  static const kaosGozuKaraBonus = 0.25;
-  static const kaosOfkeChance = 0.10;
+  static const yeraltiLowHpThreshold = 0.5;
+  static const yeraltiGozuKaraBonus = 0.25;
+  static const yeraltiOfkeChance = 0.10;
   static const yerTevazuReduction = 0.15;
   static const gokBilgelikDiscount = 1;
   static const gokKibirDefensePenalty = 0.25;

@@ -68,20 +68,20 @@ void main() {
 
     test('Gök kibir: canı düşük saldırgana karşı savunma %25 düşer', () {
       final b = battle(
-        aField: [unit(hero('x', team: Team.kaos), hpRatio: 0.6)],
+        aField: [unit(hero('x', team: Team.yeralti), hpRatio: 0.6)],
         bField: [unit(hero('y', team: Team.gok))],
       );
-      // Kaos canı %50 üstünde, gözü kara yok.
+      // Yeraltı canı %50 üstünde, gözü kara yok.
       expect(
         b.damageOf(b.u('a0'), b.u('b0')),
         (100 * 100 / (100 + 30 * 0.75)).floor(),
       );
     });
 
-    test('Kaos gözü kara: canı yarının altında saldırı +%25', () {
+    test('Yeraltı gözü kara: canı yarının altında saldırı +%25', () {
       final b = battle(
-        aField: [unit(hero('x', team: Team.kaos), hpRatio: 0.4)],
-        bField: [unit(hero('y', team: Team.kaos), hpRatio: 0.4)],
+        aField: [unit(hero('x', team: Team.yeralti), hpRatio: 0.4)],
+        bField: [unit(hero('y', team: Team.yeralti), hpRatio: 0.4)],
       );
       expect(b.effectiveAttack(b.u('a0')), 125);
     });
@@ -442,7 +442,9 @@ void main() {
 
     test('Töz 1 ikinci kademede açılır, bekleme süresi işler', () {
       final b = battle(
-        aField: [unit(hero('x', team: Team.kaos, toz1: strike), ownedTier: 2)],
+        aField: [
+          unit(hero('x', team: Team.yeralti, toz1: strike), ownedTier: 2),
+        ],
         bField: [unit(hero('y', hp: 5000)), unit(hero('z'))],
       );
       expect(

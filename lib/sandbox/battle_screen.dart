@@ -410,7 +410,7 @@ class _BattleScreenState extends State<BattleScreen> {
               const SizedBox(height: 6),
               Text(
                 'Takım: ${switch (u.def.team) {
-                  Team.kaos => 'Gözü kara (can <%50 saldırı +%25) / Öfke körlüğü (can <%50 iken %10 dosta vurur)',
+                  Team.yeralti => 'Gözü kara (can <%50 saldırı +%25) / Öfke körlüğü (can <%50 iken %10 dosta vurur)',
                   Team.yer => 'Tevazu (alınan hasar −%15) / Ağırkanlı (sürüldüğü sıra saldıramaz)',
                   Team.gok => 'Bilgelik (Töz 1 Kut ucuz) / Kibir (canı düşük düşman vurunca savunma −%25)',
                 }}',

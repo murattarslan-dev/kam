@@ -189,9 +189,9 @@ class Battle {
 
     var actual = target;
     var redirected = false;
-    if (u.def.team == Team.kaos && u.hpRatio < Rules.kaosLowHpThreshold) {
+    if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
       final allies = _sortedField(a.side).where((x) => x.id != u.id).toList();
-      if (allies.isNotEmpty && state.rng.chance(Rules.kaosOfkeChance)) {
+      if (allies.isNotEmpty && state.rng.chance(Rules.yeraltiOfkeChance)) {
         actual = allies[state.rng.nextInt(allies.length)];
         redirected = true;
       }
@@ -808,8 +808,8 @@ class Battle {
     for (final s in u.statuses) {
       if (s.kind == StatusKind.attackBuff) pct += s.valueFor(u.hpRatio);
     }
-    if (u.def.team == Team.kaos && u.hpRatio < Rules.kaosLowHpThreshold) {
-      pct += Rules.kaosGozuKaraBonus;
+    if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
+      pct += Rules.yeraltiGozuKaraBonus;
     }
     final side = state.sideOf(u.side);
     final allies = _sortedField(u.side).where((x) => x.id != u.id);
