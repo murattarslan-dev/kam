@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../audio/music.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -19,12 +20,16 @@ class StoryPlayer extends StatefulWidget {
   final ChapterScript script;
 
   static Future<bool> open(BuildContext context, ChapterScript script) async {
-    final done = await Navigator.of(context).push<bool>(
-      PageRouteBuilder<bool>(
-        transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, _, _) => StoryPlayer(script: script),
-        transitionsBuilder: (_, a, _, child) =>
-            FadeTransition(opacity: a, child: child),
+    // Ana menü müziği hikaye boyunca susar; hikaye müzikleri gelince
+    // sahneye göre kendi parçası çalacak.
+    final done = await Music.instance.whileSuspended(
+      () => Navigator.of(context).push<bool>(
+        PageRouteBuilder<bool>(
+          transitionDuration: const Duration(milliseconds: 500),
+          pageBuilder: (_, _, _) => StoryPlayer(script: script),
+          transitionsBuilder: (_, a, _, child) =>
+              FadeTransition(opacity: a, child: child),
+        ),
       ),
     );
     return done ?? false;

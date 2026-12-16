@@ -379,6 +379,12 @@ abstract class L {
   /// **'Devam et'**
   String get continueStory;
 
+  /// No description provided for @musicHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müzik'**
+  String get musicHeader;
+
   /// No description provided for @settingsTitle.
   ///
   /// In tr, this message translates to:

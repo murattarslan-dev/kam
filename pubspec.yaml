@@ -46,6 +46,7 @@ dependencies:
     sdk: flutter
   intl: any
   shared_preferences: ^2.3.0
+  just_audio: ^0.10.5
   supabase_flutter: ^2.18.0
   kam_account:
     path: packages/kam_account
@@ -79,6 +80,7 @@ flutter:
   assets:
     - assets/elements/
     - assets/ui/
+    - assets/audio/music/
     - assets/story/
     - assets/fonts/OFL-Cinzel.txt
     - assets/fonts/OFL-Noto.txt

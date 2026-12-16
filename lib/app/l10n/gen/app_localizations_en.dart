@@ -154,6 +154,9 @@ class LEn extends L {
   String get continueStory => 'Continue';
 
   @override
+  String get musicHeader => 'Music';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
