@@ -190,11 +190,11 @@ class _BattleScreenState extends State<BattleScreen> {
         _apply(CastMiracle(me, miracle: _pendingMiracle!, targetId: u.id));
         return;
       }
-      if (_mode == _Mode.swap && u.location == UnitLocation.bench) {
+      if (_mode == _Mode.swap && u.deployable) {
         _apply(Swap(me, fieldUnitId: _selected!, benchUnitId: u.id));
         return;
       }
-      if (u.location == UnitLocation.bench) {
+      if (u.deployable) {
         final slot = _firstEmptySlot(me);
         if (slot == null) {
           _snack('Önce sahadan birini seçip "Takas" de.');
@@ -470,12 +470,13 @@ class _BattleScreenState extends State<BattleScreen> {
   Widget _sideBar(Side side) {
     final st = _s.sideOf(side);
     final active = _s.current == side && !_s.isOver;
-    final bench = st.bench.toList();
+    // Yedektekiler + dinlenmesini bitirip geri dönebilecek olanlar.
+    final bench = st.deployable.toList();
     final lost = st.units
         .where(
           (u) =>
               u.location == UnitLocation.dead ||
-              u.location == UnitLocation.withdrawn,
+              (u.location == UnitLocation.withdrawn && !u.deployable),
         )
         .length;
     return Container(
@@ -709,7 +710,7 @@ class _BattleScreenState extends State<BattleScreen> {
                   ),
                   btn(
                     'Takas',
-                    enabled && _s.sideOf(_s.current).bench.isNotEmpty
+                    enabled && _s.sideOf(_s.current).deployable.isNotEmpty
                         ? () => setState(() => _mode = _Mode.swap)
                         : null,
                     icon: Icons.swap_vert,

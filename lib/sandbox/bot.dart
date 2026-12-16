@@ -25,7 +25,7 @@ class SandboxBot {
     }
 
     // 1. Boş yuvaya yedek sür.
-    for (final b in me.bench) {
+    for (final b in me.deployable) {
       for (var slot = 0; slot < Rules.fieldSlots; slot++) {
         if (me.atSlot(slot) == null) {
           final a = pick('deploy${b.id}', Deploy(side, benchUnitId: b.id, slot: slot));
