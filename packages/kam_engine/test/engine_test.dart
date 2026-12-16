@@ -251,6 +251,46 @@ void main() {
     });
   });
 
+  group('Centilmenlik', () {
+    bool critOn(int seed, {Side? gentleman}) {
+      final b = battle(seed: seed, gentleman: gentleman);
+      b.must(const Pass(Side.a));
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'));
+      return r.events.whereType<DamageDealt>().first.crit;
+    }
+
+    test('sırayı veren tarafın kritik şansı %5 (aynı tohumda üst küme)', () {
+      var base = 0, gent = 0;
+      for (var seed = 1; seed <= 2000; seed++) {
+        final c0 = critOn(seed);
+        final c1 = critOn(seed, gentleman: Side.b);
+        if (c0) expect(c1, isTrue, reason: 'tohum $seed');
+        base += c0 ? 1 : 0;
+        gent += c1 ? 1 : 0;
+      }
+      expect(gent, greaterThan(base));
+      expect(gent / 2000, closeTo(0.05 * 0.97, 0.015));
+    });
+
+    test('rakibin şansı değişmez, sırayı veren ilk başlayamaz', () {
+      for (var seed = 1; seed <= 200; seed++) {
+        final b0 = battle(seed: seed);
+        final b1 = battle(seed: seed, gentleman: Side.b);
+        final r0 = b0.must(
+          const Attack(Side.a, attackerId: 'a0', targetId: 'b0'),
+        );
+        final r1 = b1.must(
+          const Attack(Side.a, attackerId: 'a0', targetId: 'b0'),
+        );
+        expect(
+          r1.events.whereType<DamageDealt>().first.crit,
+          r0.events.whereType<DamageDealt>().first.crit,
+        );
+      }
+      expect(() => battle(gentleman: Side.a), throwsArgumentError);
+    });
+  });
+
   group('Sıra', () {
     test('her kahraman sırada bir kez saldırır', () {
       final b = battle(seed: 3);

@@ -13,12 +13,15 @@ import 'setup.dart';
 import 'state.dart';
 
 class Battle {
-  Battle._(this.state, this.scenario);
+  Battle._(this.state, this.scenario, this.gentleman);
 
   /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
   factory Battle.start(BattleSetup setup) {
     _validateSide(setup.a);
     _validateSide(setup.b);
+    if (setup.gentleman != null && setup.gentleman == setup.firstSide) {
+      throw ArgumentError('Sırayı rakibe veren taraf ilk başlayamaz.');
+    }
     final sides = {
       Side.a: _buildSide(Side.a, setup.a),
       Side.b: _buildSide(Side.b, setup.b),
@@ -30,7 +33,7 @@ class Battle {
       firstSide: setup.firstSide,
       rng: BattleRng(setup.seed),
     );
-    final battle = Battle._(state, setup.scenario);
+    final battle = Battle._(state, setup.scenario, setup.gentleman);
     battle.openingEvents = battle._startSira();
     return battle;
   }
@@ -50,6 +53,9 @@ class Battle {
 
   final BattleState state;
   final List<ScenarioEvent> scenario;
+
+  /// Sırayı rakibe veren taraf (PvP centilmenliği); gizli kritik bonusu alır.
+  final Side? gentleman;
 
   /// İlk sıranın açılış olayları.
   List<BattleEvent> openingEvents = const [];
@@ -689,7 +695,11 @@ class Battle {
       );
       return;
     }
-    final crit = state.rng.chance(Rules.baseCritChance);
+    final crit = state.rng.chance(
+      attacker.side == gentleman
+          ? Rules.gentlemanCritChance
+          : Rules.baseCritChance,
+    );
     final amount = damageOf(
       attacker,
       target,

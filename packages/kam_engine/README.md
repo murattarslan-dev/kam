@@ -51,3 +51,7 @@ günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
 - Bir mucize savaşta bir kez kullanılır.
 - Senaryo olayı sahaya kahraman indirir, diyalog gösterir ya da savaşı bitirir;
   sahadaki-boşaldı kontrolünden önce çalışır.
+- PvP centilmenliği (Murat): ilk sırayı kimin alacağı motor dışında çözülür;
+  "Sırayı rakibe ver" butonuna ilk basan `BattleSetup.gentleman` olur, rakip
+  başlar. Sırayı veren savaş boyu %5 kritik şansı alır (ıska %3 kalır) ve
+  ikinci başlayan olarak +1 Kut'u da alır.

@@ -20,6 +20,9 @@ abstract final class Rules {
   static const tierStatGrowth = 1.3;
 
   static const baseCritChance = 0.03;
+
+  /// Sırayı rakibe veren tarafın gizli kritik şansı (ıska aynı kalır).
+  static const gentlemanCritChance = 0.05;
   static const baseMissChance = 0.03;
   static const critMultiplier = 1.5;
 
