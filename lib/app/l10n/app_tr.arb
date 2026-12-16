@@ -61,5 +61,98 @@
   "navFriends": "Arkadaşlar",
   "navInventory": "Envanter",
   "chatEmpty": "Henüz mesaj yok. Sohbete katılmak için dokun.",
-  "navMail": "Posta"
+  "navMail": "Posta",
+  "chP1": "Buzlu nehir",
+  "chP2": "Orman",
+  "chP3": "Ateş başı",
+  "chP4": "Yanan köy",
+  "chP5": "Yuğ",
+  "ch1_1": "Kapı kapı",
+  "ch1_2": "Asiler",
+  "ch1_3": "And",
+  "ch1_4": "Gizli bağ",
+  "ch1_5": "Albastı",
+  "ch1_6": "Kara büyü",
+  "ch1_7": "Bozkurdun dönüşü",
+  "ch1_8": "Tamag",
+  "ch1_9": "Erlik",
+  "ch2_1": "Açık kapı",
+  "ch2_2": "Bağı öğretmek",
+  "ch2_3": "Kötü ruhlar, kötü insanlar",
+  "ch2_4": "Avcı",
+  "ch2_5": "Aybüke",
+  "ch2_6": "Tarkan ve Kartal Ana",
+  "ch2_7": "Ülgen",
+  "ch2_8": "Final",
+  "ch2_9": "Babanın kapısı",
+  "ch3_1": "Töre",
+  "ch3_2": "Yenilgi",
+  "ch3_3": "Kayra",
+  "ch3_4": "Kargaşa",
+  "ch3_5": "Son",
+  "bookPrologue": "Önsöz",
+  "book1": "Birinci kitap",
+  "book2": "İkinci kitap",
+  "book3": "Üçüncü kitap",
+  "prologueShort": "Ö",
+  "sideStoryOf": "{hero} yan hikayesi",
+  "@sideStoryOf": {
+    "placeholders": {
+      "hero": {
+        "type": "String"
+      }
+    }
+  },
+  "heroBozkurt": "Bozkurt",
+  "playChapter": "Oyna",
+  "replayChapter": "Yeniden oyna",
+  "storyComingSoon": "Hikaye ekranı yakında.",
+  "chapterDone": "Tamamlandı",
+  "debugTitle": "Test aracı",
+  "debugHint": "Yalnız test derlemesinde. Haritaya uzun basınca açılır.",
+  "debugChaptersDone": "Geçilen bölüm: {done} / {total}",
+  "@debugChaptersDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "debugNext": "Sıradaki: {chapter}",
+  "@debugNext": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "debugAllDone": "Hikaye bitti",
+  "debugSideLocked": "Çıpa bölümü geçilmedi",
+  "debugReset": "Sıfırla",
+  "debugAll": "Hepsi",
+  "sideEpisode": "{done}/{total}. bölüm",
+  "debugSideEpisodes": "Geçilen yan bölüm: {done} / {total}",
+  "@sideEpisode": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@debugSideEpisodes": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }
