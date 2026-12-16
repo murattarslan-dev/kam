@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import 'battle_screen.dart';
+import 'editor.dart';
 import 'heroes.dart';
 import 'texts.dart';
 
@@ -48,11 +49,11 @@ class _SetupScreenState extends State<SetupScreen> {
     SideSetup build(List<String> ids) => SideSetup(
       field: [
         for (final id in ids.take(3))
-          UnitSetup(def: heroById[id]!.def, ownedTier: _tier),
+          UnitSetup(def: currentDef(id), ownedTier: _tier),
       ],
       bench: [
         for (final id in ids.skip(3))
-          UnitSetup(def: heroById[id]!.def, ownedTier: _tier),
+          UnitSetup(def: currentDef(id), ownedTier: _tier),
       ],
       miracles: MiracleId.values.toSet(),
     );
@@ -114,7 +115,7 @@ class _SetupScreenState extends State<SetupScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Text(
-              'İlk 3 seçilen sahaya, sonraki 2 yedeğe girer. '
+              'İlk 3 seçilen sahaya, sonraki 2 yedeğe girer. Uzun bas: kahramanı düzenle. '
               '${_editing == Side.b && _opponent == Opponent.bot ? 'Boş bırakırsan rakip rastgele seçilir.' : ''}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -134,8 +135,14 @@ class _SetupScreenState extends State<SetupScreen> {
                 final order = _current.indexOf(h.def.id);
                 return _HeroPickCard(
                   hero: h,
+                  def: currentDef(h.def.id),
+                  edited: heroDefOverrides.containsKey(h.def.id),
                   order: order,
                   onTap: () => _toggle(h.def.id),
+                  onLongPress: () async {
+                    await editTemplate(context, h.def.id);
+                    if (mounted) setState(() {});
+                  },
                 );
               },
             ),
@@ -210,20 +217,27 @@ class _SetupScreenState extends State<SetupScreen> {
 class _HeroPickCard extends StatelessWidget {
   const _HeroPickCard({
     required this.hero,
+    required this.def,
+    required this.edited,
     required this.order,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final SandboxHero hero;
+  final HeroDef def;
+  final bool edited;
   final int order;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final d = hero.def;
+    final d = def;
     final selected = order >= 0;
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(10),
       child: Container(
         decoration: BoxDecoration(
@@ -281,6 +295,12 @@ class _HeroPickCard extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            if (edited)
+              const Positioned(
+                left: 0,
+                bottom: 0,
+                child: Icon(Icons.edit, size: 13, color: Colors.amber),
               ),
             if (hero.placeholder)
               const Positioned(

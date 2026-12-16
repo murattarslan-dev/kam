@@ -143,3 +143,9 @@ final List<SandboxHero> sandboxHeroes = [
 final Map<String, SandboxHero> heroById = {
   for (final h in sandboxHeroes) h.def.id: h,
 };
+
+/// Test ekranında düzenlenen şablonlar (yalnız uygulama açıkken saklanır).
+final Map<String, HeroDef> heroDefOverrides = {};
+
+/// Kahramanın şu anki şablonu: düzenlendiyse düzenlenmiş hali.
+HeroDef currentDef(String id) => heroDefOverrides[id] ?? heroById[id]!.def;

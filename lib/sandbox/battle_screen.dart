@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import 'bot.dart';
+import 'calc.dart';
+import 'editor.dart';
 import 'heroes.dart';
 import 'setup_screen.dart';
 import 'texts.dart';
@@ -322,6 +324,25 @@ class _BattleScreenState extends State<BattleScreen> {
     }
   }
 
+  Future<void> _editUnit(Unit u) async {
+    final note = await editUnit(context, _s, u);
+    if (note == null || !mounted) return;
+    setState(() {
+      _log.add(note);
+      _flash.clear();
+      if (_selected == u.id && !(_s.unitById(u.id)?.onField ?? false)) {
+        _selected = null;
+        _mode = _Mode.none;
+      }
+    });
+  }
+
+  Future<void> _editSide(Side side) async {
+    final note = await editSide(context, _s, side);
+    if (note == null || !mounted) return;
+    setState(() => _log.add(note));
+  }
+
   void _showDetails(Unit u) {
     final h = heroById[u.def.id];
     showModalBottomSheet<void>(
@@ -333,10 +354,24 @@ class _BattleScreenState extends State<BattleScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${h?.name ?? u.def.id} · ${tierRoman[u.tier - 1]}. kademe '
-                '(sahip: ${tierRoman[u.ownedTier - 1]})',
-                style: Theme.of(ctx).textTheme.titleLarge,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${h?.name ?? u.def.id} · ${tierRoman[u.tier - 1]}. kademe '
+                      '(sahip: ${tierRoman[u.ownedTier - 1]})',
+                      style: Theme.of(ctx).textTheme.titleLarge,
+                    ),
+                  ),
+                  FilledButton.tonalIcon(
+                    icon: const Icon(Icons.tune, size: 16),
+                    label: const Text('Düzenle'),
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _editUnit(u);
+                    },
+                  ),
+                ],
               ),
               Text(
                 '${teamName(u.def.team)} · ${elementName(u.def.element)} · '
@@ -404,6 +439,11 @@ class _BattleScreenState extends State<BattleScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Hesaplar',
+            icon: const Icon(Icons.calculate),
+            onPressed: () => showCalc(context, _battle),
+          ),
+          IconButton(
             tooltip: 'Yeniden başlat',
             icon: const Icon(Icons.restart_alt),
             onPressed: () => setState(_restart),
@@ -449,7 +489,22 @@ class _BattleScreenState extends State<BattleScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          _KutBadge(st.kut),
+          InkWell(
+            onTap: () => _editSide(side),
+            child: _KutBadge(st.kut),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: Text(
+              () {
+                final f = st.field.toList();
+                final max = f.fold<int>(0, (a, u) => a + u.maxHp);
+                final hp = f.fold<int>(0, (a, u) => a + u.hp);
+                return max == 0 ? '%0' : '%${(hp * 100 / max).toStringAsFixed(0)}';
+              }(),
+              style: const TextStyle(fontSize: 11, color: Colors.white54),
+            ),
+          ),
           for (final e in st.effects)
             Padding(
               padding: const EdgeInsets.only(left: 4),
@@ -585,7 +640,7 @@ class _BattleScreenState extends State<BattleScreen> {
     } else if (mine) {
       hint = 'Saldırmak için düşmana dokun. Uzun bas: ayrıntı.';
     } else {
-      hint = 'Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür.';
+      hint = "Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür. Kut'a dokun: tarafı düzenle. Uzun bas: kahramanı düzenle.";
     }
     Widget btn(String label, VoidCallback? onPressed, {IconData? icon}) =>
         Padding(
