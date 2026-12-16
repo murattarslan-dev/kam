@@ -11,7 +11,7 @@ EL = math.radians(35)
 def ekran(dx, dy):           # dünya (x,y) -> ekran pikseli farkı
     return dx * PPU, -dy * PPU * math.sin(EL)
 cache = {}
-KLASOR = {'bozkurt': '/home/user/w', 'semruk': '/home/user/s'}
+KLASOR = {'bozkurt': '/home/user/w', 'semruk': '/home/user/s', 'alkarisi': '/home/user/a'}
 import json
 META = {(t, y): json.load(open(f'{KLASOR[t]}/iso{y}/meta.json')) for t in KLASOR for y in (72, 252)}
 def kare(tur, yon, ad, k):
@@ -75,8 +75,10 @@ U = (math.cos(math.radians(72)), math.sin(math.radians(72)))
 V = (-U[1], U[0])
 def yer(a, b):
     return a * U[0] + b * V[0], a * U[1] + b * V[1]
-biz = [Kahraman('B1', *yer(-3.0, 0), 72, 0), Kahraman('B2', *yer(-4.7, -1.4), 72, 8, 'semruk'), Kahraman('B3', *yer(-4.5, 1.25), 72, 16)]
-onlar = [Kahraman('R1', *yer(3.0, 0), 252, 4), Kahraman('R2', *yer(4.5, 1.25), 252, 12), Kahraman('R3', *yer(4.5, -1.25), 252, 20)]
+biz = [Kahraman('B1', *yer(-2.7, 0), 72, 0), Kahraman('B2', *yer(-5.0, -1.5), 72, 8, 'semruk'),
+       Kahraman('B3', *yer(-4.6, 1.5), 72, 16, 'alkarisi')]
+onlar = [Kahraman('R1', *yer(2.7, 0), 252, 4), Kahraman('R2', *yer(5.0, 1.5), 252, 12, 'semruk'),
+         Kahraman('R3', *yer(4.6, -1.5), 252, 20, 'alkarisi')]
 herkes = biz + onlar
 olaylar = []      # (kare, fonksiyon)
 yazi = {'metin': '', 'alt': ''}
@@ -94,11 +96,12 @@ def topu(r, renk):
     im[..., 0], im[..., 1], im[..., 2] = renk
     im[..., 3] = (a * 255).astype(np.uint8)
     return Image.fromarray(im)
-TOP_DIS = topu(50, (255, 110, 20))
-TOP_IC = topu(24, (255, 235, 150))
-KIV = topu(6, (255, 180, 60))
+RENK = {'ates': ((255, 110, 20), (255, 235, 150), (255, 180, 60)),
+        'lanet': ((200, 20, 60), (255, 170, 190), (230, 60, 110))}
+TOPLAR = {k: (topu(50, v[0]), topu(24, v[1]), topu(6, v[2])) for k, v in RENK.items()}
 def ates_ciz(img):
     for a in ATESLER:
+        TOP_DIS, TOP_IC, _ = TOPLAR[a[6]]
         x, y = a[0], a[1]
         for i in range(5):       # iz
             tx, ty = x - a[2] * i * 0.35, y - a[3] * i * 0.35
@@ -107,17 +110,18 @@ def ates_ciz(img):
             img.alpha_composite(t, (int(tx - t.width / 2), int(ty - t.height / 2)))
         img.alpha_composite(TOP_IC, (int(x - 24), int(y - 24)))
     for k in KIVILCIM:
+        KIV = TOPLAR[k[5]][2]
         img.alpha_composite(KIV if k[4] > 3 else KIV.resize((8, 8)), (int(k[0] - 6), int(k[1] - 6)))
 def ates_adim():
     for a in list(ATESLER):
         a[0] += a[2]; a[1] += a[3]; a[4] -= 1
         if random.random() < 0.6:
-            KIVILCIM.append([a[0], a[1], random.uniform(-3, 3), random.uniform(-4, 1), random.randint(4, 8)])
+            KIVILCIM.append([a[0], a[1], random.uniform(-3, 3), random.uniform(-4, 1), random.randint(4, 8), a[6]])
         if a[4] <= 0:
             ATESLER.remove(a)
             for _ in range(26):
                 aci = random.uniform(0, 2 * math.pi); h = random.uniform(3, 11)
-                KIVILCIM.append([a[0], a[1], h * math.cos(aci), h * math.sin(aci) * 0.7 - 2, random.randint(6, 12)])
+                KIVILCIM.append([a[0], a[1], h * math.cos(aci), h * math.sin(aci) * 0.7 - 2, random.randint(6, 12), a[6]])
             if a[5] is not None:
                 a[5]()
     for k in list(KIVILCIM):
@@ -222,7 +226,7 @@ def saldiri(bas, A, T, metin, alt, darbe_olum=False, iska=False):
     ekle(f, lambda: (setattr(A, 'yon', A.evyon), A.oynat('bekleme')))
     return f + 6
 
-def ates(bas, A, T, metin, alt, olum=False):
+def ates(bas, A, T, metin, alt, olum=False, iska=False):
     """A yerinden ateş püskürtür; ateş topları hedefe uçar, ilki değince T darbe alır."""
     f = bas
     ekle(f, lambda: yazi.update(metin=metin, alt=alt))
@@ -230,31 +234,38 @@ def ates(bas, A, T, metin, alt, olum=False):
     m = META[(A.tur, A.yon)]['hareketler']['saldiri']
     vk = m['vurus_karesi']
     ax, ay = m['agiz_noktasi']
-    for j in range(4):           # 4 alev topu art arda
+    tur = 'lanet' if A.tur == 'alkarisi' else 'ates'
+    adet = 2 if A.tur == 'alkarisi' else 4
+    for j in range(adet):
         def firlat(j=j):
             sx, sy = dunya_ekran(A.x, A.y)
             x0, y0 = sx - ZX * S + ax * S, sy - ZY * S + ay * S
             tx, ty = dunya_ekran(T.x, T.y)
             ty -= 70
             n = 9
-            vurdu = (lambda: (T.oynat('olum' if olum else 'darbe'), sarsinti.update(n=4))) if j == 0 else None
-            ATESLER.append([x0, y0, (tx - x0) / n, (ty - y0) / n, n, vurdu])
+            if iska:
+                vurdu = (lambda: yazi.update(alt='Ak Örtü saldırıyı yuttu: ıska!')) if j == 0 else None
+            else:
+                vurdu = (lambda: (T.oynat('olum' if olum else 'darbe'), sarsinti.update(n=4))) if j == 0 else None
+            ATESLER.append([x0, y0, (tx - x0) / n, (ty - y0) / n, n, vurdu, tur])
         ekle(f + vk - 1 + j * 2, firlat)
     return f + 30
 
 f = 14
-f = saldiri(f, biz[0], onlar[0], 'Bozkurt saldırıyor', 'koşar, ısırır; rakip vuruş anında sarsılır')
-f = ates(f, biz[1], onlar[1], 'Semruk ateş püskürtüyor', 'yerinden saldırır, alev hedefe uçar')
-f = saldiri(f, onlar[1], biz[0], 'Rakip karşılık veriyor', 'aynı hat, ters yön')
+f = saldiri(f, biz[0], onlar[1], 'Bozkurt saldırıyor', 'koşar, ısırır; rakip vuruş anında sarsılır')
+f = ates(f, biz[1], onlar[2], 'Semruk ateş püskürtüyor', 'yerinden saldırır, alev hedefe uçar')
+f = ates(f, biz[2], onlar[0], 'Al Karısı lanet fırlatıyor', 'elindeki kızıl ateşi savurur')
+f = saldiri(f, onlar[0], biz[2], 'Rakip Bozkurt', 'karşı taraftan aynı saldırı')
+f = ates(f, onlar[1], biz[0], 'Rakip Semruk', 'önden görünüşüyle ateş')
 ekle(f, lambda: yazi.update(metin='Mucize: Ak Örtü', alt='beyaz sis bizim tarafı örter'))
 for i in range(16):
     ekle(f + i, (lambda i: lambda: sis.update(g=(i + 1) / 16))(i))
 f += 24
-f = saldiri(f, onlar[2], biz[1], 'Ak Örtü altında', 'rakibin saldırısı sise dalar', iska=True)
+f = ates(f, onlar[2], biz[1], 'Ak Örtü altında', "rakip Al Karısı'nın laneti sise dalar", iska=True)
 for i in range(12):
     ekle(f + i, (lambda i: lambda: sis.update(g=1 - (i + 1) / 12))(i))
 f += 14
-f = ates(f, biz[1], onlar[0], 'Son darbe: Semruk', 'rakip alevler içinde düşer', olum=True)
+f = ates(f, biz[1], onlar[0], 'Son darbe: Semruk', 'rakip Bozkurt alevler içinde düşer', olum=True)
 toplam = f + 18
 for fr in range(toplam):
     for fn in (zaman[fr] if fr < len(zaman) else []):

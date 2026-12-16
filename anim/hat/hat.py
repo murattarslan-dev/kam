@@ -35,7 +35,8 @@ def argumanlar():
     p.add_argument("--bas", default="oto", help="oto|+x|-x|+y|-y")
     p.add_argument("--boyut", type=int, default=256)
     p.add_argument("--fps", type=int, default=12)
-    p.add_argument("--tur", default="dortayak", help="dortayak (Bozkurt) | kanatli (Semruk: iki ayaklı, kanatlı)")
+    p.add_argument("--tur", default="dortayak", help="dortayak (Bozkurt) | kanatli (Semruk) | insan (Al Karısı)")
+    p.add_argument("--parlak", type=float, default=1.0, help="koyu renkli kahramanlar için parlaklık çarpanı")
     p.add_argument("--aci", default="yan", help="yan | capraz (savaş alanı: yukarıdan, çapraz)")
     p.add_argument("--yon", type=float, default=45, help="capraz açıda kahramanın ekrandaki yönü (derece): 45 sağ üst (bizim taraf), 225 sol alt (rakip)")
     p.add_argument("--yalniz", help="virgülle hareket adları (deneme için)")
@@ -184,7 +185,7 @@ def normallestir(o, tur="dortayak"):
     bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
     mn = Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb)))
     mx = Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
-    olcek = 2.0 / max(mx.x - mn.x, 1e-6) if tur == "dortayak" else 2.2 / max(mx.z - mn.z, 1e-6)
+    olcek = 2.0 / max(mx.x - mn.x, 1e-6) if tur == "dortayak" else (2.2 if tur == "kanatli" else 2.0) / max(mx.z - mn.z, 1e-6)
     o.location -= Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))
     bpy.ops.object.transform_apply(location=True)
     o.scale = (olcek,) * 3
@@ -321,8 +322,10 @@ def poz(arm, kare, egim, konum=(0, 0), yuvarlan=0.0):
         pb.rotation_mode = "QUATERNION"
         aci = egim.get(pb.name, 0.0)
         ters = pb.bone.matrix_local.to_3x3().inverted()
-        if isinstance(aci, tuple):  # (yan düzlemde eğim, ileri eksen etrafında dönüş: kanat kaldırma)
+        if isinstance(aci, tuple):  # (yan düzlemde eğim, ileri eksen etrafında kaldırma, dikey eksen etrafında savurma)
             q = Quaternion(ters @ Vector((1, 0, 0)), math.radians(aci[1])) @ Quaternion(ters @ YAN, math.radians(aci[0]))
+            if len(aci) > 2:
+                q = Quaternion(ters @ Vector((0, 0, 1)), math.radians(aci[2])) @ q
         else:
             q = Quaternion(ters @ YAN, math.radians(aci))
         if pb.name == "kok" and yuvarlan:
@@ -537,9 +540,129 @@ def hareket_yaz_kanatli(arm, ad, n, H=1.0):
     return act
 
 
+# ---------------------------------------------------------------- insan biçimli tür
+
+HAREKETLER_INSAN = {
+    "bekleme": (24, True),
+    "saldiri": (20, False),   # elindeki ateşi fırlatır; ateş ayrı efekt olarak hedefe uçar
+    "darbe": (10, False),
+    "olum": (24, False),
+}
+VURUS_KARESI_INSAN = {"saldiri": 10}
+
+
+def iskelet_kur_insan(model, mn, mx):
+    """Model +X'e bakar; kollar ±Y yönünde, ellerin yeri modelden bulunur."""
+    import numpy as np
+    n = len(model.data.vertices)
+    P = np.empty(n * 3)
+    model.data.vertices.foreach_get("co", P)
+    P = P.reshape(n, 3)
+    H = mx.z - mn.z
+    Wy = mx.y - mn.y
+    orta = P[np.abs(P[:, 1]) < 0.1 * Wy]
+    xg = float(np.median(orta[:, 0]))
+    alt = P[P[:, 2] < mn.z + 0.06 * H]
+    ayakL = alt[alt[:, 1] > 0].mean(0)
+    ayakR = alt[alt[:, 1] <= 0].mean(0)
+    kol_bant = P[(P[:, 2] > mn.z + 0.42 * H) & (P[:, 2] < mn.z + 0.75 * H)]
+    elL = kol_bant[np.argmax(kol_bant[:, 1])]
+    elR = kol_bant[np.argmin(kol_bant[:, 1])]
+
+    def Z(f):
+        return mn.z + f * H
+
+    bpy.ops.object.armature_add(location=(0, 0, 0))
+    arm = bpy.context.object
+    arm.name = "iskelet"
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.data.edit_bones
+    eb.remove(eb[0])
+
+    def kemik(ad, a, b, ebeveyn=None, bagli=False):
+        k = eb.new(ad)
+        k.head = Vector(a)
+        k.tail = Vector(b)
+        if ebeveyn:
+            k.parent = eb[ebeveyn]
+            k.use_connect = bagli
+        return k
+
+    kemik("kok", (xg, 0, Z(0)), (xg, 0, Z(0.1)))
+    kemik("kalca", (xg, 0, Z(0.48)), (xg, 0, Z(0.58)), "kok")
+    kemik("govde", (xg, 0, Z(0.58)), (xg, 0, Z(0.7)), "kalca", True)
+    kemik("gogus", (xg, 0, Z(0.7)), (xg, 0, Z(0.8)), "govde", True)
+    kemik("boyun", (xg, 0, Z(0.8)), (xg, 0, Z(0.86)), "gogus", True)
+    kemik("kafa", (xg, 0, Z(0.86)), (xg, 0, Z(1.0)), "boyun", True)
+    for t, sg, el, ayak in (("L", 1, elL, ayakL), ("R", -1, elR, ayakR)):
+        omuz = (xg, sg * 0.1 * Wy, Z(0.78))
+        dirsek = ((omuz[0] + el[0]) / 2, (omuz[1] + el[1]) / 2, (omuz[2] + el[2]) / 2 - 0.05)
+        kemik(f"kol_ust_{t}", omuz, dirsek, "gogus")
+        kemik(f"kol_alt_{t}", dirsek, tuple(el), f"kol_ust_{t}", True)
+        kalca = (xg, ayak[1] * 0.7, Z(0.48))
+        diz = ((xg + ayak[0]) / 2 + 0.04, ayak[1] * 0.85, Z(0.25))
+        kemik(f"bacak_ust_{t}", kalca, diz, "kalca")
+        kemik(f"bacak_alt_{t}", diz, (ayak[0], ayak[1], Z(0.03)), f"bacak_ust_{t}", True)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    arm["H"] = H
+    arm["atis_kemigi"] = "kol_alt_L"
+    agirlik_ver(model, arm)
+    return arm
+
+
+def hareket_yaz_insan(arm, ad, n, H=1.0):
+    arm.animation_data_create()
+    act = bpy.data.actions.new(ad)
+    arm.animation_data.action = act
+    if ad == "bekleme":  # sinsi salınım
+        for k in range(1, n + 2, 2):
+            t = 2 * math.pi * (k - 1) / n
+            s = math.sin(t)
+            d = {"govde": 3 * s, "gogus": (2 * s, 3 * math.sin(t + 1)), "kafa": (4 * math.sin(t + 0.6), -4 * s),
+                 "kol_ust_L": (0, 6 * s, 4 * s), "kol_ust_R": (0, -5 * s, -3 * s)}
+            poz(arm, k, d, (0, 0.012 * H * (s - 1)))
+    elif ad == "saldiri":  # ateşli eli geriye çek, öne savur, ateşi fırlat
+        anahtar = [
+            (1, {}, (0, 0)),
+            (6, {"govde": (8, 0, 25), "gogus": (6, 0, 15), "kafa": (-6, 0, -20),
+                 "kol_ust_L": (0, 35, 55), "kol_alt_L": (0, 10, 30), "kol_ust_R": (0, -10, 20),
+                 "bacak_ust_L": -10, "bacak_ust_R": 12}, (-0.06, -0.03)),
+            (10, {"govde": (-12, 0, -25), "gogus": (-8, 0, -15), "kafa": (6, 0, 10),
+                  "kol_ust_L": (45, 10, -35), "kol_alt_L": (15, 0, 0), "kol_ust_R": (0, -15, -25),
+                  "bacak_ust_L": 18, "bacak_ust_R": -14}, (0.12, -0.04)),
+            (14, {"govde": (-8, 0, -18), "gogus": (-5, 0, -10), "kol_ust_L": (35, 8, -30), "kol_alt_L": (10, 0, 0),
+                  "bacak_ust_L": 14, "bacak_ust_R": -10}, (0.1, -0.03)),
+            (20, {}, (0, 0)),
+        ]
+        for k, d, konum in anahtar:
+            poz(arm, k, d, konum)
+    elif ad == "darbe":
+        for k, g in ((1, 0), (3, 1), (6, 0.55), (10, 0)):
+            d = {"govde": 10 * g, "gogus": 8 * g, "kafa": 18 * g,
+                 "kol_ust_L": (0, 30 * g, 25 * g), "kol_ust_R": (0, -30 * g, -25 * g)}
+            poz(arm, k, d, (-0.15 * g, 0))
+    elif ad == "olum":  # dizlerinin üstüne çöker, öne kapanır
+        anahtar = [
+            (1, {}, (0, 0)),
+            (6, {"govde": 12, "gogus": 8, "kafa": 20, "kol_ust_L": (0, 30, 20), "kol_ust_R": (0, -30, -20)}, (-0.05, 0)),
+            (13, {"govde": -10, "gogus": -12, "kafa": -15, "bacak_ust_L": 80, "bacak_ust_R": 80,
+                  "bacak_alt_L": -120, "bacak_alt_R": -120, "kol_ust_L": (0, -40, 0), "kol_ust_R": (0, 40, 0)},
+             (0.05, -0.2 * H)),
+            (19, {"kok": -60, "govde": -15, "gogus": -10, "kafa": -10, "bacak_ust_L": 85, "bacak_ust_R": 85,
+                  "bacak_alt_L": -125, "bacak_alt_R": -125, "kol_ust_L": (0, -60, -30), "kol_ust_R": (0, 60, 30)},
+             (0.2, -0.12 * H)),
+            (24, {"kok": -72, "govde": -15, "gogus": -10, "kafa": -10, "bacak_ust_L": 85, "bacak_ust_R": 85,
+                  "bacak_alt_L": -125, "bacak_alt_R": -125, "kol_ust_L": (0, -65, -30), "kol_ust_R": (0, 65, 30)},
+             (0.25, -0.1 * H)),
+        ]
+        for k, d, konum in anahtar:
+            poz(arm, k, d, konum)
+    return act
+
+
 # ---------------------------------------------------------------- görünüm
 
-def cel_malzeme(model):
+def cel_malzeme(model, parlak=1.0):
     """Cycles'ta ışıktan bağımsız cel gölgeleme: normal·ışık -> sabit renk rampası -> emisyon.
     Örnekleme düşük kalır, CPU'da hızlı render olur."""
     isik = Vector((0.45, -0.55, 0.7)).normalized()
@@ -602,6 +725,7 @@ def cel_malzeme(model):
         nt.links.new(kenar.outputs["Color"], topla.inputs[7])
 
         em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = parlak
         nt.links.new(topla.outputs[2], em.inputs["Color"])
         nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
 
@@ -655,9 +779,11 @@ def render_hepsi(arm, cikti, boyut, fps, yalniz, tur="dortayak"):
     z = world_to_camera_view(sc, sc.camera, Vector((0, 0, 0)))
     meta = {"boyut": boyut, "fps": fps, "zemin_noktasi": [round(z.x * boyut, 1), round((1 - z.y) * boyut, 1)],
             "hareketler": {}}
-    hareketler = HAREKETLER if tur == "dortayak" else HAREKETLER_KANATLI
-    vurus = VURUS_KARESI if tur == "dortayak" else VURUS_KARESI_KANATLI
-    yaz = hareket_yaz if tur == "dortayak" else hareket_yaz_kanatli
+    hareketler, vurus, yaz = {
+        "dortayak": (HAREKETLER, VURUS_KARESI, hareket_yaz),
+        "kanatli": (HAREKETLER_KANATLI, VURUS_KARESI_KANATLI, hareket_yaz_kanatli),
+        "insan": (HAREKETLER_INSAN, VURUS_KARESI_INSAN, hareket_yaz_insan),
+    }[tur]
     for ad, (n, dongu) in hareketler.items():
         if yalniz and ad not in yalniz:
             continue
@@ -677,7 +803,7 @@ def render_hepsi(arm, cikti, boyut, fps, yalniz, tur="dortayak"):
             meta["hareketler"][ad]["vurus_karesi"] = vurus[ad]
             sc.frame_set(vurus[ad])
             bpy.context.view_layer.update()
-            agiz = arm.matrix_world @ arm.pose.bones["kafa"].tail
+            agiz = arm.matrix_world @ arm.pose.bones[arm.get("atis_kemigi", "kafa")].tail
             z = world_to_camera_view(sc, sc.camera, agiz)
             meta["hareketler"][ad]["agiz_noktasi"] = [round(z.x * boyut, 1), round((1 - z.y) * boyut, 1)]
         sayfa_yap(dosyalar, os.path.join(klasor, "sheet.png"))
@@ -709,8 +835,8 @@ def main():
     sahneyi_temizle()
     model = glb_yukle(a.glb, a.bas) if a.glb else yer_tutucu_kurt()
     mn, mx = normallestir(model, a.tur)
-    arm = iskelet_kur(model, mn, mx) if a.tur == "dortayak" else iskelet_kur_kanatli(model, mn, mx)
-    cel_malzeme(model)
+    arm = {"dortayak": iskelet_kur, "kanatli": iskelet_kur_kanatli, "insan": iskelet_kur_insan}[a.tur](model, mn, mx)
+    cel_malzeme(model, a.parlak)
     if a.aci == "capraz":
         # ekranda yukarı = dünya +Y; yön 45 => sağ üst. Model +X'e bakıyor.
         arm.rotation_euler[2] = math.radians(a.yon)
