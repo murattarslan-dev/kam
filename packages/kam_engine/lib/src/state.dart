@@ -183,6 +183,19 @@ class Unit {
   /// Kan Bedeli'nde kurban edildiyse savaştan 1 canla çıkar.
   bool sacrificed = false;
 
+  /// Kenara çekildiği sıra (bir sırada en fazla bir kenara çekme).
+  int? withdrawnOnSira;
+
+  /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
+  /// yeniden sahaya sürülebilir.
+  int restedSira = 0;
+
+  /// Yedekten ya da dinlenmesini bitirmiş olarak kenardan sahaya sürülebilir.
+  bool get deployable =>
+      location == UnitLocation.bench ||
+      (location == UnitLocation.withdrawn &&
+          restedSira >= Rules.restSiraToReturn);
+
   Stats get stats => baseStats.scaled(_pow(Rules.tierStatGrowth, tier - 1));
 
   int get maxHp => stats.hp;
@@ -220,7 +233,9 @@ class Unit {
           ..bonusAttackPending = bonusAttackPending
           ..bonusAttacksThisSira = bonusAttacksThisSira
           ..deployedOnSira = deployedOnSira
-          ..sacrificed = sacrificed;
+          ..sacrificed = sacrificed
+          ..withdrawnOnSira = withdrawnOnSira
+          ..restedSira = restedSira;
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -238,6 +253,8 @@ class Unit {
     attackedThisSira ? 1 : 0,
     deployedOnSira ?? -1,
     sacrificed ? 1 : 0,
+    withdrawnOnSira ?? -1,
+    restedSira,
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');
@@ -275,6 +292,9 @@ class SideState {
 
   Iterable<Unit> get bench =>
       units.where((u) => u.location == UnitLocation.bench);
+
+  /// Şu an sahaya sürülebilecekler: yedek + dinlenmesini bitirenler.
+  Iterable<Unit> get deployable => units.where((u) => u.deployable);
 
   Unit? atSlot(int slot) {
     for (final u in units) {
