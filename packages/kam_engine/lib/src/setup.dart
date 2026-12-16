@@ -55,11 +55,17 @@ class BattleSetup {
     required this.a,
     required this.b,
     this.scenario = const [],
+    this.gentleman,
   });
 
   final BattleMode mode;
   final int seed;
   final Side firstSide;
+
+  /// PvP centilmenliği: başlarken "Sırayı rakibe ver" butonuna ilk basan
+  /// taraf. Rakip başlar; bu tarafın kritik şansı savaş boyu gizlice artar
+  /// (Rules.gentlemanCritChance). Varsa [firstSide]'ın rakibi olmalıdır.
+  final Side? gentleman;
   final SideSetup a;
   final SideSetup b;
   final List<ScenarioEvent> scenario;

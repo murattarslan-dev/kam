@@ -36,6 +36,7 @@ Battle battle({
   int seed = 42,
   BattleMode mode = BattleMode.story,
   List<ScenarioEvent> scenario = const [],
+  Side? gentleman,
 }) {
   List<UnitSetup> neutral(String p) => [
     for (var i = 0; i < 3; i++) unit(hero('$p$i')),
@@ -45,6 +46,7 @@ Battle battle({
       mode: mode,
       seed: seed,
       firstSide: first,
+      gentleman: gentleman,
       a: SideSetup(
         field: aField ?? neutral('ha'),
         bench: aBench,
