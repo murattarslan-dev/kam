@@ -84,4 +84,13 @@ jobs:
           else
             gh release create test-apk --prerelease --title "Test APK" --notes "$notes" --target "$GITHUB_SHA"
           fi
-          gh release upload test-apk kam.apk --clobber
+          # Önce geçici adla yükle, sonra eskisini silip yeniden adlandır:
+          # dosyanın indirilemediği an birkaç saniyeye iner.
+          cp kam.apk kam-yeni.apk
+          gh release upload test-apk kam-yeni.apk --clobber
+          api="repos/${GITHUB_REPOSITORY}/releases"
+          rid=$(gh api "$api/tags/test-apk" --jq .id)
+          old=$(gh api "$api/$rid/assets" --jq '.[]|select(.name=="kam.apk")|.id')
+          new=$(gh api "$api/$rid/assets" --jq '.[]|select(.name=="kam-yeni.apk")|.id')
+          [ -n "$old" ] && gh api -X DELETE "$api/assets/$old"
+          gh api -X PATCH "$api/assets/$new" -f name=kam.apk >/dev/null
