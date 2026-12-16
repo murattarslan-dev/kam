@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'l10n/gen/app_localizations.dart';
+import 'screens/splash_screen.dart';
+import 'session.dart';
+import 'theme.dart';
+
+class KamApp extends StatelessWidget {
+  const KamApp({super.key, required this.session});
+
+  final AppSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScope(
+      session: session,
+      child: ListenableBuilder(
+        listenable: session,
+        builder: (context, _) => MaterialApp(
+          onGenerateTitle: (context) => L.of(context).appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: buildKamTheme(),
+          locale: session.locale,
+          supportedLocales: L.supportedLocales,
+          localizationsDelegates: const [
+            L.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          // Telefon dili Türkçe değilse İngilizce.
+          localeResolutionCallback: (device, supported) =>
+              device?.languageCode == 'tr' ? const Locale('tr') : const Locale('en'),
+          home: const SplashScreen(),
+        ),
+      ),
+    );
+  }
+}
