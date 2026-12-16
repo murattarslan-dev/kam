@@ -34,21 +34,38 @@ class HomeScreen extends StatelessWidget {
               children: [
                 const _TopBar(),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    // Arka plan görseli karakterleri zaten içeriyorsa
-                    // yer tutucu siluet çizilmez.
-                    child: AssetOr(
-                      UiAsset.homeCharacter,
-                      fit: BoxFit.contain,
-                      fallback: UiAssets.instance.has(UiAsset.homeBackgroundS1)
-                          ? const SizedBox.expand()
-                          : SizedBox.expand(
-                              child: CustomPaint(
-                                painter: _CharacterPlaceholder(),
-                              ),
-                            ),
-                    ),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          // Arka plan görseli karakterleri zaten içeriyorsa
+                          // yer tutucu siluet çizilmez.
+                          child: AssetOr(
+                            UiAsset.homeCharacter,
+                            fit: BoxFit.contain,
+                            fallback:
+                                UiAssets.instance.has(UiAsset.homeBackgroundS1)
+                                ? const SizedBox.expand()
+                                : SizedBox.expand(
+                                    child: CustomPaint(
+                                      painter: _CharacterPlaceholder(),
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const Positioned(
+                        left: 6,
+                        top: 10,
+                        child: _SideColumn([_Side.events, _Side.leaderboard]),
+                      ),
+                      const Positioned(
+                        right: 6,
+                        top: 10,
+                        child: _SideColumn([_Side.chat, _Side.friends]),
+                      ),
+                    ],
                   ),
                 ),
                 Container(
@@ -70,7 +87,31 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-enum _Section { story, heroes, battle, miracles }
+enum _Section { story, heroes, battle, market, miracles }
+
+/// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve Sıralama,
+/// sağda Sohbet ve Arkadaşlar. Hepsi şimdilik "yakında".
+enum _Side { events, leaderboard, chat, friends }
+
+(String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
+  _Side.events => (l.navEvents, UiAsset.iconEvents, Icons.event),
+  _Side.leaderboard => (
+    l.navLeaderboard,
+    UiAsset.iconLeaderboard,
+    Icons.leaderboard,
+  ),
+  _Side.chat => (l.navChat, UiAsset.iconChat, Icons.forum),
+  _Side.friends => (l.navFriends, UiAsset.iconFriends, Icons.groups),
+};
+
+void _openSide(BuildContext context, _Side side) {
+  final (title, asset, icon) = _sideInfo(L.of(context), side);
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ComingSoonScreen(title: title, asset: asset, icon: icon),
+    ),
+  );
+}
 
 void _open(BuildContext context, _Section section) {
   final l = L.of(context);
@@ -100,6 +141,7 @@ void _open(BuildContext context, _Section section) {
     UiAsset.iconBattle,
     Icons.local_fire_department,
   ),
+  _Section.market => (l.navMarket, UiAsset.iconMarket, Icons.storefront),
   _Section.miracles => (
     l.navMiracles,
     UiAsset.iconMiracles,
@@ -408,13 +450,15 @@ class _BottomMenu extends StatelessWidget {
           children: [
             for (final s in _Section.values)
               Expanded(
-                child: Builder(
-                  builder: (context) {
+                child: LayoutBuilder(
+                  builder: (context, box) {
                     final (title, asset, icon) = _sectionInfo(l, s);
+                    // 5 sekme dar ekranda sığsın diye kare kutuya göre küçülür.
                     return _MenuTab(
                       title: title,
                       asset: asset,
                       icon: icon,
+                      tile: (box.maxWidth - 6).clamp(36.0, 54.0),
                       onTap: () => _open(context, s),
                     );
                   },
@@ -437,12 +481,14 @@ class _MenuTab extends StatefulWidget {
     required this.asset,
     required this.icon,
     required this.onTap,
+    this.tile = 52,
   });
 
   final String title;
   final UiAsset asset;
   final IconData icon;
   final VoidCallback onTap;
+  final double tile;
 
   @override
   State<_MenuTab> createState() => _MenuTabState();
@@ -467,7 +513,7 @@ class _MenuTabState extends State<_MenuTab> {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox.square(
-                dimension: 52,
+                dimension: widget.tile,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -622,4 +668,122 @@ class _CharacterPlaceholder extends CustomPainter {
 
   @override
   bool shouldRepaint(_CharacterPlaceholder oldDelegate) => false;
+}
+
+class _SideColumn extends StatelessWidget {
+  const _SideColumn(this.items);
+
+  final List<_Side> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final compact = MediaQuery.sizeOf(context).width < 380;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final s in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Builder(
+              builder: (context) {
+                final (title, asset, icon) = _sideInfo(l, s);
+                return _SideButton(
+                  title: title,
+                  asset: asset,
+                  icon: icon,
+                  size: compact ? 42 : 48,
+                  onTap: () => _openSide(context, s),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SideButton extends StatelessWidget {
+  const _SideButton({
+    required this.title,
+    required this.asset,
+    required this.icon,
+    required this.size,
+    required this.onTap,
+  });
+
+  final String title;
+  final UiAsset asset;
+  final IconData icon;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: title,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: size + 18,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: size,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AssetOr(
+                      UiAsset.sideButton,
+                      fit: BoxFit.contain,
+                      fallback: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const RadialGradient(
+                            colors: [
+                              KamColors.leatherLight,
+                              KamColors.leatherDeep,
+                            ],
+                          ),
+                          border: Border.all(color: KamColors.bronze, width: 2),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x99000000), blurRadius: 6),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: SlotIcon(
+                        asset,
+                        icon,
+                        size: size * 0.5,
+                        color: KamColors.gold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: KamColors.bone,
+                    shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

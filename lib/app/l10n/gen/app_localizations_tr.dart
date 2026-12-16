@@ -174,4 +174,19 @@ class LTr extends L {
   @override
   String get errorSignInDisabled =>
       'Hesap açılamadı: sunucuda misafir girişi kapalı.';
+
+  @override
+  String get navMarket => 'Pazar';
+
+  @override
+  String get navEvents => 'Etkinlikler';
+
+  @override
+  String get navLeaderboard => 'Sıralama';
+
+  @override
+  String get navChat => 'Sohbet';
+
+  @override
+  String get navFriends => 'Arkadaşlar';
 }
