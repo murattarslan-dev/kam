@@ -51,6 +51,12 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
 
   Size _viewport = Size.zero;
   Size _map = Size.zero;
+
+  /// Üst çubukla alt kısım (Devam et, sohbet şeridi, alt menü) arasındaki
+  /// açık bölge; pinler bunun dışında çubukların arkasında kalır.
+  Rect? _visible;
+
+  /// Kenar oklarının durduğu bölge (açık bölge eksi kenar ikonları payı).
   Rect? _area;
 
   @override
@@ -91,13 +97,24 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
     return Size(w, w * 4 / 3);
   }
 
+  Rect get _open => _visible ?? Offset.zero & _viewport;
+
+  /// Harita, kenarları açık bölgenin kenarına gelene kadar kayabilir; böylece
+  /// en üstteki ya da en alttaki pin de çubukların arkasından çıkar.
+  EdgeInsets get _margin => EdgeInsets.fromLTRB(
+    0,
+    _open.top,
+    0,
+    math.max(0, _viewport.height - _open.bottom),
+  );
+
   Matrix4 _matrixCentering(Offset rel) {
-    final area = _area ?? Offset.zero & _viewport;
+    final open = _open;
     final p = Offset(rel.dx * _map.width, rel.dy * _map.height);
-    final tx = (area.center.dx - p.dx).clamp(_viewport.width - _map.width, 0.0);
-    final ty = (area.center.dy - p.dy).clamp(
-      _viewport.height - _map.height,
-      0.0,
+    final tx = (open.center.dx - p.dx).clamp(_viewport.width - _map.width, 0.0);
+    final double ty = (open.center.dy - p.dy).clamp(
+      math.min(open.bottom - _map.height, open.top),
+      open.top,
     );
     return Matrix4.translationValues(tx, ty, 0);
   }
@@ -125,9 +142,18 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
       final o = me.globalToLocal(other.localToGlobal(Offset.zero));
       r = o & other.size;
     }
-    r = r == null ? null : widget.indicatorPadding.deflateRect(r);
-    if (r != null && (r.width < 80 || r.height < 80)) r = null;
-    if (r != _area) setState(() => _area = r);
+    final visible = r;
+    var area = r == null ? null : widget.indicatorPadding.deflateRect(r);
+    if (area != null && (area.width < 80 || area.height < 80)) area = visible;
+    if (visible != _visible || area != _area) {
+      final first = _visible == null && visible != null;
+      setState(() {
+        _visible = visible;
+        _area = area;
+      });
+      // İlk ölçümde sıradaki bölüm açık bölgenin ortasına gelsin.
+      if (first) _centerOn(_focusTarget);
+    }
   }
 
   Offset get _focusTarget => _progress.current?.pos ?? const Offset(0.5, 0.5);
@@ -154,7 +180,7 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
               scaleEnabled: false,
               minScale: 1,
               maxScale: 1,
-              boundaryMargin: EdgeInsets.zero,
+              boundaryMargin: _margin,
               onInteractionStart: (_) => _pan.stop(),
               child: GestureDetector(
                 onLongPress: kamDebugTools
@@ -173,7 +199,8 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
                 builder: (context, _) => _EdgeIndicators(
                   matrix: _controller.value,
                   map: _map,
-                  area: _area ?? Offset.zero & _viewport,
+                  visible: _open,
+                  area: _area ?? _open,
                   progress: _progress,
                   onTap: (rel) => _centerOn(rel, animate: true),
                 ),
@@ -530,6 +557,7 @@ class _EdgeIndicators extends StatelessWidget {
   const _EdgeIndicators({
     required this.matrix,
     required this.map,
+    required this.visible,
     required this.area,
     required this.progress,
     required this.onTap,
@@ -537,6 +565,11 @@ class _EdgeIndicators extends StatelessWidget {
 
   final Matrix4 matrix;
   final Size map;
+
+  /// Pinin görünür sayıldığı bölge (çubukların arası).
+  final Rect visible;
+
+  /// Okların durduğu bölge.
   final Rect area;
   final StoryProgress progress;
   final ValueChanged<Offset> onTap;
@@ -573,7 +606,8 @@ class _EdgeIndicators extends StatelessWidget {
         matrix,
         Offset(rel.dx * map.width, rel.dy * map.height),
       );
-      if (area.deflate(8).contains(p)) continue;
+      // Pin çubukların arkasındaysa da ekranda sayılmaz, ok çıkar.
+      if (visible.deflate(18).contains(p)) continue;
       final c = box.center;
       final d = p - c;
       final kx = d.dx == 0 ? double.infinity : (box.width / 2) / d.dx.abs();
