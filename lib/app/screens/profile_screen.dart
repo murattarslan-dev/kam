@@ -109,7 +109,7 @@ class _BigAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!UiAssets.instance.has(UiAsset.avatarFrameLarge)) {
-      return KamAvatar(name: name, size: 120);
+      return KamAvatar(name: name, size: 140);
     }
     return SizedBox.square(
       dimension: 150,

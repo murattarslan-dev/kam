@@ -7,6 +7,7 @@ import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'profile_screen.dart';
 import 'settings_sheet.dart';
@@ -35,12 +36,18 @@ class HomeScreen extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
+                    // Arka plan görseli karakterleri zaten içeriyorsa
+                    // yer tutucu siluet çizilmez.
                     child: AssetOr(
                       UiAsset.homeCharacter,
                       fit: BoxFit.contain,
-                      fallback: SizedBox.expand(
-                        child: CustomPaint(painter: _CharacterPlaceholder()),
-                      ),
+                      fallback: UiAssets.instance.has(UiAsset.homeBackgroundS1)
+                          ? const SizedBox.expand()
+                          : SizedBox.expand(
+                              child: CustomPaint(
+                                painter: _CharacterPlaceholder(),
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -109,8 +116,13 @@ class _TopBar extends StatelessWidget {
     final l = L.of(context);
     // Dar ekranda (320-370 nokta) avatar ve sayaçlar küçülür.
     final compact = MediaQuery.sizeOf(context).width < 380;
+    // Murat'ın çubuğunda uçlarda kemik dişler (~37 nokta), altta kilim ve
+    // bronz şerit (~30 nokta): içerik deri bölgede durur.
+    final barImage = UiAssets.instance.has(UiAsset.topBar);
     final content = Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 6 : 8, 10),
+      padding: barImage
+          ? EdgeInsets.fromLTRB(compact ? 34 : 40, 10, compact ? 34 : 40, 30)
+          : EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 6 : 8, 10),
       child: Row(
         children: [
           Expanded(
@@ -176,19 +188,8 @@ class _TopBar extends StatelessWidget {
         ],
       ),
     );
-    if (!UiAssets.instance.has(UiAsset.topBar)) return content;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Image.asset(
-            UiAsset.topBar.path,
-            centerSlice: UiAsset.topBar.slice,
-            fit: BoxFit.fill,
-          ),
-        ),
-        content,
-      ],
-    );
+    if (!barImage) return content;
+    return NineSlice(UiAsset.topBar, child: content);
   }
 }
 
@@ -209,35 +210,38 @@ class _PowerBadge extends StatelessWidget {
       ),
     );
     if (UiAssets.instance.has(UiAsset.powerBadge)) {
-      // Plaka 512×128: soldaki yuvarlak yuvada ikon, sayı x≈80-440.
-      const h = 26.0;
+      // Plaka 800×270: soldaki yuvarlak yuva yüksekliğin tamamı, sağda ok
+      // ucu; orta yatayda uzar.
+      const h = 28.0;
       return Tooltip(
         message: label,
         child: SizedBox(
-          width: h * 4,
+          width: h * 3.8,
           height: h,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(UiAsset.powerBadge.path, fit: BoxFit.fill),
-              ),
-              const Positioned(
-                left: h * 0.18,
-                top: h * 0.18,
-                child: SlotIcon(
-                  UiAsset.iconPower,
-                  Icons.shield_moon,
-                  size: h * 0.64,
+          child: NineSlice(
+            UiAsset.powerBadge,
+            child: Stack(
+              children: [
+                const Positioned(
+                  left: h * 0.22,
+                  top: h * 0.22,
+                  child: SlotIcon(
+                    UiAsset.iconPower,
+                    Icons.shield_moon,
+                    size: h * 0.56,
+                  ),
                 ),
-              ),
-              Positioned(
-                left: h * 0.66,
-                right: h * 0.6,
-                top: 0,
-                bottom: 0,
-                child: Center(child: text),
-              ),
-            ],
+                Positioned(
+                  left: h * 1.08,
+                  right: h * 0.42,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -281,7 +285,7 @@ class _CrystalCounter extends StatelessWidget {
       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
     );
     if (UiAssets.instance.has(UiAsset.crystalCounter)) {
-      // Plaka 512×128: solda ikon yuvası, sağda + butonu.
+      // Plaka 800×270: solda kristal yuvası, sağda + düğmesi; orta uzar.
       final h = height;
       return Semantics(
         button: true,
@@ -289,33 +293,32 @@ class _CrystalCounter extends StatelessWidget {
         child: GestureDetector(
           onTap: buy,
           child: SizedBox(
-            width: h * 4,
+            width: h * 3.6,
             height: h,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Image.asset(
-                    UiAsset.crystalCounter.path,
-                    fit: BoxFit.fill,
+            child: NineSlice(
+              UiAsset.crystalCounter,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: h * 0.16,
+                    top: h * 0.16,
+                    child: SlotIcon(
+                      UiAsset.iconCrystal,
+                      Icons.diamond,
+                      size: h * 0.68,
+                    ),
                   ),
-                ),
-                Positioned(
-                  left: h * 0.2,
-                  top: h * 0.2,
-                  child: SlotIcon(
-                    UiAsset.iconCrystal,
-                    Icons.diamond,
-                    size: h * 0.6,
+                  Positioned(
+                    left: h * 1.04,
+                    right: h * 0.78,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: amount),
+                    ),
                   ),
-                ),
-                Positioned(
-                  left: h * 0.66,
-                  right: h * 0.62,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(child: amount),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -377,48 +380,44 @@ class _BottomMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return Column(
-      children: [
-        const KilimBand(height: 12),
-        Container(
-          decoration: UiAssets.instance.has(UiAsset.bottomBar)
-              ? BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage(UiAsset.bottomBar.path),
-                    fit: BoxFit.fill,
-                  ),
-                )
-              : const BoxDecoration(color: Color(0xF0120D09)),
-          padding: EdgeInsets.fromLTRB(8, 10, 8, 8 + bottomInset),
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Row(
-              children: [
-                for (final s in _Section.values)
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final (title, asset, icon) = _sectionInfo(l, s);
-                        return _MenuTab(
-                          title: title,
-                          asset: asset,
-                          icon: icon,
-                          onTap: () => _open(context, s),
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
+    final barImage = UiAssets.instance.has(UiAsset.bottomBar);
+    final menu = Container(
+      // Murat'ın çubuğunda kilim üstte (~26 nokta), köşeler ~37 nokta.
+      padding: barImage
+          ? EdgeInsets.fromLTRB(34, 28, 34, 14 + bottomInset)
+          : EdgeInsets.fromLTRB(8, 10, 8, 8 + bottomInset),
+      color: barImage ? null : const Color(0xF0120D09),
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: Row(
+          children: [
+            for (final s in _Section.values)
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    final (title, asset, icon) = _sectionInfo(l, s);
+                    return _MenuTab(
+                      title: title,
+                      asset: asset,
+                      icon: icon,
+                      onTap: () => _open(context, s),
+                    );
+                  },
+                ),
+              ),
+          ],
         ),
-      ],
+      ),
     );
+    if (!barImage) {
+      return Column(children: [const KilimBand(height: 12), menu]);
+    }
+    return NineSlice(UiAsset.bottomBar, child: menu);
   }
 }
 
-class _MenuTab extends StatelessWidget {
+class _MenuTab extends StatefulWidget {
   const _MenuTab({
     required this.title,
     required this.asset,
@@ -432,12 +431,21 @@ class _MenuTab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_MenuTab> createState() => _MenuTabState();
+}
+
+class _MenuTabState extends State<_MenuTab> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final title = widget.title;
     return Semantics(
       button: true,
       label: title,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
+        onHighlightChanged: (v) => setState(() => _pressed = v),
         borderRadius: BorderRadius.circular(6),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
@@ -450,7 +458,7 @@ class _MenuTab extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     AssetOr(
-                      UiAsset.tab,
+                      _pressed ? UiAsset.tabActive : UiAsset.tab,
                       fit: BoxFit.contain,
                       fallback: DecoratedBox(
                         decoration: BoxDecoration(
@@ -463,7 +471,9 @@ class _MenuTab extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Center(child: SlotIcon(asset, icon, size: 30)),
+                    Center(
+                      child: SlotIcon(widget.asset, widget.icon, size: 34),
+                    ),
                   ],
                 ),
               ),
