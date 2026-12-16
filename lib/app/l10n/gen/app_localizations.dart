@@ -792,6 +792,270 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Geçilen yan bölüm: {done} / {total}'**
   String debugSideEpisodes(int done, int total);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get filterAll;
+
+  /// No description provided for @teamYer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer'**
+  String get teamYer;
+
+  /// No description provided for @teamGok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gök'**
+  String get teamGok;
+
+  /// No description provided for @teamYeralti.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeraltı'**
+  String get teamYeralti;
+
+  /// No description provided for @elementOd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Od'**
+  String get elementOd;
+
+  /// No description provided for @elementSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sub'**
+  String get elementSub;
+
+  /// No description provided for @elementToprak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toprak'**
+  String get elementToprak;
+
+  /// No description provided for @elementAgac.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağaç'**
+  String get elementAgac;
+
+  /// No description provided for @elementTemur.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temür'**
+  String get elementTemur;
+
+  /// No description provided for @elementYel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yel'**
+  String get elementYel;
+
+  /// No description provided for @roleOnder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önder'**
+  String get roleOnder;
+
+  /// No description provided for @roleVurucu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vurucu'**
+  String get roleVurucu;
+
+  /// No description provided for @roleKalkan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalkan'**
+  String get roleKalkan;
+
+  /// No description provided for @roleYardimci.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yardımcı'**
+  String get roleYardimci;
+
+  /// No description provided for @statHp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Can'**
+  String get statHp;
+
+  /// No description provided for @statAttack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saldırı'**
+  String get statAttack;
+
+  /// No description provided for @statDefense.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savunma'**
+  String get statDefense;
+
+  /// No description provided for @heroPower.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güç'**
+  String get heroPower;
+
+  /// No description provided for @tierN.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademe'**
+  String tierN(int tier);
+
+  /// No description provided for @unlocksAtTier.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademede açılır'**
+  String unlocksAtTier(int tier);
+
+  /// No description provided for @passiveLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pasif'**
+  String get passiveLabel;
+
+  /// No description provided for @tozLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töz {n}'**
+  String tozLabel(int n);
+
+  /// No description provided for @kutCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} Kut'**
+  String kutCost(int n);
+
+  /// No description provided for @cooldownSira.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} sıra bekleme'**
+  String cooldownSira(int n);
+
+  /// No description provided for @heroArtSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yakında'**
+  String get heroArtSoon;
+
+  /// No description provided for @heroDraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kahramanın hikayesi ve Töz\'leri henüz yazılmadı; değerler geçici.'**
+  String get heroDraft;
+
+  /// No description provided for @heroAbilities.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetenekler'**
+  String get heroAbilities;
+
+  /// No description provided for @heroTraining.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman'**
+  String get heroTraining;
+
+  /// No description provided for @heroTrainingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman yakında açılacak.'**
+  String get heroTrainingSoon;
+
+  /// No description provided for @effDamage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmana saldırının ×{mult} katı hasar.'**
+  String effDamage(String mult);
+
+  /// No description provided for @effIgnoreDefense.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savunma yok sayılır.'**
+  String get effIgnoreDefense;
+
+  /// No description provided for @effTeamAttack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dostlar {sira} sıra boyunca +%{pct} saldırı kazanır.'**
+  String effTeamAttack(int pct, int sira);
+
+  /// No description provided for @effTeamHeal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm dostlar canlarının %{pct}\'i kadar iyileşir.'**
+  String effTeamHeal(int pct);
+
+  /// No description provided for @effSelfHeal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendisi canının %{pct}\'i kadar iyileşir.'**
+  String effSelfHeal(int pct);
+
+  /// No description provided for @effSelfGuard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin {sira} sırası boyunca aldığı hasar %{red} azalır, vurana %{refl}\'si yansır.'**
+  String effSelfGuard(int sira, int red, int refl);
+
+  /// No description provided for @effTaunt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşmanlar yalnız onu hedefleyebilir.'**
+  String get effTaunt;
+
+  /// No description provided for @passiveExtraAttack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşman öldürünce aynı sırada bir kez daha saldırır.'**
+  String get passiveExtraAttack;
+
+  /// No description provided for @passiveExtraAttackBonus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek saldırı %{pct} daha güçlü vurur.'**
+  String passiveExtraAttackBonus(int pct);
+
+  /// No description provided for @passiveExtraAttackChain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her öldürmede yeniden saldırır (zincir).'**
+  String get passiveExtraAttackChain;
+
+  /// No description provided for @passiveAllyAura.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadayken dostlarının saldırısı +%{pct} artar.'**
+  String passiveAllyAura(int pct);
+
+  /// No description provided for @tozUluma.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uluma'**
+  String get tozUluma;
+
+  /// No description provided for @tozBoruYuregi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Börü Yüreği'**
+  String get tozBoruYuregi;
+
+  /// No description provided for @passiveDisineKanDegen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dişine Kan Değen'**
+  String get passiveDisineKanDegen;
+
+  /// No description provided for @heroListCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kahraman'**
+  String heroListCount(int count);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -159,5 +159,149 @@
         "type": "int"
       }
     }
+  },
+  "filterAll": "Tümü",
+  "teamYer": "Yer",
+  "teamGok": "Gök",
+  "teamYeralti": "Yeraltı",
+  "elementOd": "Od",
+  "elementSub": "Sub",
+  "elementToprak": "Toprak",
+  "elementAgac": "Ağaç",
+  "elementTemur": "Temür",
+  "elementYel": "Yel",
+  "roleOnder": "Önder",
+  "roleVurucu": "Vurucu",
+  "roleKalkan": "Kalkan",
+  "roleYardimci": "Yardımcı",
+  "statHp": "Can",
+  "statAttack": "Saldırı",
+  "statDefense": "Savunma",
+  "heroPower": "Güç",
+  "tierN": "{tier}. kademe",
+  "@tierN": {
+    "placeholders": {
+      "tier": {
+        "type": "int"
+      }
+    }
+  },
+  "unlocksAtTier": "{tier}. kademede açılır",
+  "@unlocksAtTier": {
+    "placeholders": {
+      "tier": {
+        "type": "int"
+      }
+    }
+  },
+  "passiveLabel": "Pasif",
+  "tozLabel": "Töz {n}",
+  "@tozLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kutCost": "{n} Kut",
+  "@kutCost": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cooldownSira": "{n} sıra bekleme",
+  "@cooldownSira": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heroArtSoon": "Görsel yakında",
+  "heroDraft": "Bu kahramanın hikayesi ve Töz'leri henüz yazılmadı; değerler geçici.",
+  "heroAbilities": "Yetenekler",
+  "heroTraining": "Antrenman",
+  "heroTrainingSoon": "Antrenman yakında açılacak.",
+  "effDamage": "Seçilen düşmana saldırının ×{mult} katı hasar.",
+  "@effDamage": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "effIgnoreDefense": "Savunma yok sayılır.",
+  "effTeamAttack": "Dostlar {sira} sıra boyunca +%{pct} saldırı kazanır.",
+  "@effTeamAttack": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "sira": {
+        "type": "int"
+      }
+    }
+  },
+  "effTeamHeal": "Tüm dostlar canlarının %{pct}'i kadar iyileşir.",
+  "@effTeamHeal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effSelfHeal": "Kendisi canının %{pct}'i kadar iyileşir.",
+  "@effSelfHeal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effSelfGuard": "Rakibin {sira} sırası boyunca aldığı hasar %{red} azalır, vurana %{refl}'si yansır.",
+  "@effSelfGuard": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "red": {
+        "type": "int"
+      },
+      "refl": {
+        "type": "int"
+      }
+    }
+  },
+  "effTaunt": "Düşmanlar yalnız onu hedefleyebilir.",
+  "passiveExtraAttack": "Düşman öldürünce aynı sırada bir kez daha saldırır.",
+  "passiveExtraAttackBonus": "Ek saldırı %{pct} daha güçlü vurur.",
+  "@passiveExtraAttackBonus": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "passiveExtraAttackChain": "Her öldürmede yeniden saldırır (zincir).",
+  "passiveAllyAura": "Sahadayken dostlarının saldırısı +%{pct} artar.",
+  "@passiveAllyAura": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "tozUluma": "Uluma",
+  "tozBoruYuregi": "Börü Yüreği",
+  "passiveDisineKanDegen": "Dişine Kan Değen",
+  "heroListCount": "{count} kahraman",
+  "@heroListCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

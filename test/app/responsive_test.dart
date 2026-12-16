@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/heroes/hero_catalog.dart';
+import 'package:kam/app/heroes/hero_detail_screen.dart';
+import 'package:kam/app/heroes/heroes_screen.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/screens/coming_soon_screen.dart';
 import 'package:kam/app/screens/home_screen.dart';
@@ -55,6 +58,10 @@ void main() {
     'açılış': () => const SplashScreen(),
     'ana sayfa': () => const HomeScreen(),
     'profil': () => const ProfileScreen(),
+    'kahramanlar': () => const Scaffold(body: HeroesTab()),
+    'kahraman detay (Bozkurt)': () => HeroDetailScreen(heroes: heroCatalog),
+    'kahraman detay (geçici)': () =>
+        HeroDetailScreen(heroes: heroCatalog, initial: 7),
     'yakında': () => const ComingSoonScreen(
       title: 'Kahramanlar',
       asset: UiAsset.iconHeroes,

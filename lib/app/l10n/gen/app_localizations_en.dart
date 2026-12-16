@@ -371,4 +371,165 @@ class LEn extends L {
   String debugSideEpisodes(int done, int total) {
     return 'Side episodes completed: $done / $total';
   }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get teamYer => 'Earth';
+
+  @override
+  String get teamGok => 'Sky';
+
+  @override
+  String get teamYeralti => 'Underworld';
+
+  @override
+  String get elementOd => 'Fire';
+
+  @override
+  String get elementSub => 'Water';
+
+  @override
+  String get elementToprak => 'Soil';
+
+  @override
+  String get elementAgac => 'Wood';
+
+  @override
+  String get elementTemur => 'Iron';
+
+  @override
+  String get elementYel => 'Wind';
+
+  @override
+  String get roleOnder => 'Leader';
+
+  @override
+  String get roleVurucu => 'Striker';
+
+  @override
+  String get roleKalkan => 'Guardian';
+
+  @override
+  String get roleYardimci => 'Support';
+
+  @override
+  String get statHp => 'Health';
+
+  @override
+  String get statAttack => 'Attack';
+
+  @override
+  String get statDefense => 'Defense';
+
+  @override
+  String get heroPower => 'Power';
+
+  @override
+  String tierN(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String unlocksAtTier(int tier) {
+    return 'Unlocks at tier $tier';
+  }
+
+  @override
+  String get passiveLabel => 'Passive';
+
+  @override
+  String tozLabel(int n) {
+    return 'Töz $n';
+  }
+
+  @override
+  String kutCost(int n) {
+    return '$n Kut';
+  }
+
+  @override
+  String cooldownSira(int n) {
+    return '$n-turn cooldown';
+  }
+
+  @override
+  String get heroArtSoon => 'Art coming soon';
+
+  @override
+  String get heroDraft =>
+      'This hero\'s tale and Töz are not written yet; values are temporary.';
+
+  @override
+  String get heroAbilities => 'Abilities';
+
+  @override
+  String get heroTraining => 'Training';
+
+  @override
+  String get heroTrainingSoon => 'Training is coming soon.';
+
+  @override
+  String effDamage(String mult) {
+    return 'Deals ×$mult attack damage to the chosen enemy.';
+  }
+
+  @override
+  String get effIgnoreDefense => 'Ignores defense.';
+
+  @override
+  String effTeamAttack(int pct, int sira) {
+    return 'Allies gain +$pct% attack for $sira turns.';
+  }
+
+  @override
+  String effTeamHeal(int pct) {
+    return 'All allies heal $pct% of their health.';
+  }
+
+  @override
+  String effSelfHeal(int pct) {
+    return 'Heals $pct% of its own health.';
+  }
+
+  @override
+  String effSelfGuard(int sira, int red, int refl) {
+    return 'For the enemy\'s next $sira turns it takes $red% less damage and reflects $refl% to the attacker.';
+  }
+
+  @override
+  String get effTaunt => 'Enemies can only target it.';
+
+  @override
+  String get passiveExtraAttack =>
+      'After a kill, attacks once more in the same turn.';
+
+  @override
+  String passiveExtraAttackBonus(int pct) {
+    return 'The extra attack hits $pct% harder.';
+  }
+
+  @override
+  String get passiveExtraAttackChain =>
+      'Attacks again after every kill (chain).';
+
+  @override
+  String passiveAllyAura(int pct) {
+    return 'While on the field, allies gain +$pct% attack.';
+  }
+
+  @override
+  String get tozUluma => 'Howl';
+
+  @override
+  String get tozBoruYuregi => 'Wolf Heart';
+
+  @override
+  String get passiveDisineKanDegen => 'Blood on the Fang';
+
+  @override
+  String heroListCount(int count) {
+    return '$count heroes';
+  }
 }

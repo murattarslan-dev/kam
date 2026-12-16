@@ -104,17 +104,9 @@ HeroDef _hero(String id, Team team, HeroElement element, Role role) {
   );
 }
 
-/// Bozkurt: stat ve pasif kesin, Töz'leri henüz yok (geçici Önder Töz'leri).
-final _bozkurt = HeroDef(
-  id: Roster.bozkurt.id,
-  team: Roster.bozkurt.team,
-  element: Roster.bozkurt.element,
-  role: Roster.bozkurt.role,
-  baseStats: Roster.bozkurt.baseStats,
-  passive: Roster.bozkurt.passive,
-  toz1: _tozByRole[Role.onder]!.$1,
-  toz2: _tozByRole[Role.onder]!.$2,
-);
+/// Bozkurt: kiti tamam (pasif Dişine Kan Değen, Töz'ler Uluma ve Börü
+/// Yüreği), doğrudan motorun Roster'ından.
+const _bozkurt = Roster.bozkurt;
 
 final List<SandboxHero> sandboxHeroes = [
   // Yer

@@ -6,6 +6,7 @@ on:
       - master
       - claude/project-thread-2fwe2r
       - claude/project-thread-f0olku
+      - claude/project-thread-nfzrux
     paths:
       - 'lib/app/**'
       - 'lib/sandbox/**'

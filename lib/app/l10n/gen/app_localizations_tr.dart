@@ -372,4 +372,165 @@ class LTr extends L {
   String debugSideEpisodes(int done, int total) {
     return 'Geçilen yan bölüm: $done / $total';
   }
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get teamYer => 'Yer';
+
+  @override
+  String get teamGok => 'Gök';
+
+  @override
+  String get teamYeralti => 'Yeraltı';
+
+  @override
+  String get elementOd => 'Od';
+
+  @override
+  String get elementSub => 'Sub';
+
+  @override
+  String get elementToprak => 'Toprak';
+
+  @override
+  String get elementAgac => 'Ağaç';
+
+  @override
+  String get elementTemur => 'Temür';
+
+  @override
+  String get elementYel => 'Yel';
+
+  @override
+  String get roleOnder => 'Önder';
+
+  @override
+  String get roleVurucu => 'Vurucu';
+
+  @override
+  String get roleKalkan => 'Kalkan';
+
+  @override
+  String get roleYardimci => 'Yardımcı';
+
+  @override
+  String get statHp => 'Can';
+
+  @override
+  String get statAttack => 'Saldırı';
+
+  @override
+  String get statDefense => 'Savunma';
+
+  @override
+  String get heroPower => 'Güç';
+
+  @override
+  String tierN(int tier) {
+    return '$tier. kademe';
+  }
+
+  @override
+  String unlocksAtTier(int tier) {
+    return '$tier. kademede açılır';
+  }
+
+  @override
+  String get passiveLabel => 'Pasif';
+
+  @override
+  String tozLabel(int n) {
+    return 'Töz $n';
+  }
+
+  @override
+  String kutCost(int n) {
+    return '$n Kut';
+  }
+
+  @override
+  String cooldownSira(int n) {
+    return '$n sıra bekleme';
+  }
+
+  @override
+  String get heroArtSoon => 'Görsel yakında';
+
+  @override
+  String get heroDraft =>
+      'Bu kahramanın hikayesi ve Töz\'leri henüz yazılmadı; değerler geçici.';
+
+  @override
+  String get heroAbilities => 'Yetenekler';
+
+  @override
+  String get heroTraining => 'Antrenman';
+
+  @override
+  String get heroTrainingSoon => 'Antrenman yakında açılacak.';
+
+  @override
+  String effDamage(String mult) {
+    return 'Seçilen düşmana saldırının ×$mult katı hasar.';
+  }
+
+  @override
+  String get effIgnoreDefense => 'Savunma yok sayılır.';
+
+  @override
+  String effTeamAttack(int pct, int sira) {
+    return 'Dostlar $sira sıra boyunca +%$pct saldırı kazanır.';
+  }
+
+  @override
+  String effTeamHeal(int pct) {
+    return 'Tüm dostlar canlarının %$pct\'i kadar iyileşir.';
+  }
+
+  @override
+  String effSelfHeal(int pct) {
+    return 'Kendisi canının %$pct\'i kadar iyileşir.';
+  }
+
+  @override
+  String effSelfGuard(int sira, int red, int refl) {
+    return 'Rakibin $sira sırası boyunca aldığı hasar %$red azalır, vurana %$refl\'si yansır.';
+  }
+
+  @override
+  String get effTaunt => 'Düşmanlar yalnız onu hedefleyebilir.';
+
+  @override
+  String get passiveExtraAttack =>
+      'Düşman öldürünce aynı sırada bir kez daha saldırır.';
+
+  @override
+  String passiveExtraAttackBonus(int pct) {
+    return 'Ek saldırı %$pct daha güçlü vurur.';
+  }
+
+  @override
+  String get passiveExtraAttackChain =>
+      'Her öldürmede yeniden saldırır (zincir).';
+
+  @override
+  String passiveAllyAura(int pct) {
+    return 'Sahadayken dostlarının saldırısı +%$pct artar.';
+  }
+
+  @override
+  String get tozUluma => 'Uluma';
+
+  @override
+  String get tozBoruYuregi => 'Börü Yüreği';
+
+  @override
+  String get passiveDisineKanDegen => 'Dişine Kan Değen';
+
+  @override
+  String heroListCount(int count) {
+    return '$count kahraman';
+  }
 }
