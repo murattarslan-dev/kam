@@ -33,9 +33,9 @@ class AccountConfig {
   }
 
   AccountConfig copyWithIos(String? iosClientId) => AccountConfig(
-        supabaseUrl: supabaseUrl,
-        supabasePublishableKey: supabasePublishableKey,
-        googleWebClientId: googleWebClientId,
-        googleIosClientId: iosClientId,
-      );
+    supabaseUrl: supabaseUrl,
+    supabasePublishableKey: supabasePublishableKey,
+    googleWebClientId: googleWebClientId,
+    googleIosClientId: iosClientId,
+  );
 }

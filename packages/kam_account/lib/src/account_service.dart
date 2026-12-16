@@ -56,8 +56,10 @@ class AccountService {
     final ids = currentUser?.identities ?? const <UserIdentity>[];
     return {
       for (final i in ids)
-        if (i.provider == 'google') LinkProvider.google
-        else if (i.provider == 'apple') LinkProvider.apple,
+        if (i.provider == 'google')
+          LinkProvider.google
+        else if (i.provider == 'apple')
+          LinkProvider.apple,
     };
   }
 
@@ -194,11 +196,15 @@ class AccountService {
     final name = DisplayName.normalize(input);
     if (name == null) {
       throw ArgumentError.value(
-          input, 'input', '1-${DisplayName.maxLength} karakter olmalı');
+        input,
+        'input',
+        '1-${DisplayName.maxLength} karakter olmalı',
+      );
     }
     await _db
         .from('profiles')
-        .update({'display_name': name}).eq('id', _requirePlayerId());
+        .update({'display_name': name})
+        .eq('id', _requirePlayerId());
     return name;
   }
 
