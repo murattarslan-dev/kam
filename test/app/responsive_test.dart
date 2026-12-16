@@ -81,5 +81,20 @@ void main() {
         }
       }
     }
+    // Ana sayfanın her sekmesi (alt menü sabit, içerik değişir).
+    for (final tab in const ['Kahramanlar', 'Arena', 'Pazar', 'Envanter']) {
+      testWidgets('sekme $tab · ${size.key} · yazı x1.3', (tester) async {
+        tester.view.physicalSize = size.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _wrap(const HomeScreen(), const Locale('tr'), 1.3),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.text(tab));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 }

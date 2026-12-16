@@ -200,6 +200,22 @@ class LEn extends L {
   String get navMail => 'Mail';
 
   @override
+  String get arenaTestBattle => 'Test battle';
+
+  @override
+  String get arenaIntro =>
+      'Tournaments, friendly matches, ranked battles and the leaderboard will live here. For now you can open the engine test battle.';
+
+  @override
+  String get resYada => 'Yada Stone';
+
+  @override
+  String get resBitig => 'Bitig';
+
+  @override
+  String get resCrystal => 'Crystal';
+
+  @override
   String get chP1 => 'The Frozen River';
 
   @override

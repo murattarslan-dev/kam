@@ -80,8 +80,20 @@ void main() {
       _wrap(_session()..displayName = 'A', const HomeScreen()),
     );
     await tester.tap(find.text('Envanter'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
     expect(find.text('YAKINDA'), findsOneWidget);
+    // Alt menü sabit kalır; Hikaye ana sayfaya döner, yeni sayfa açmaz.
+    await tester.tap(find.text('Hikaye'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('YAKINDA'), findsNothing);
+    expect(find.text('DEVAM ET'), findsOneWidget);
+    await tester.tap(find.text('Arena'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('TEST SAVAŞI'), findsOneWidget);
+    expect(find.text('Hikaye'), findsOneWidget);
   });
 
   testWidgets('Türkçe büyük harf i/ı kuralı', (tester) async {

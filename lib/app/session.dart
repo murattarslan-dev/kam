@@ -32,6 +32,11 @@ class AppSession extends ChangeNotifier {
   /// Satın alma gelene kadar 0.
   int crystals = 0;
 
+  /// Değerli materyaller (ekonomi kararlarından; sunucu bağlanınca dolacak):
+  /// Yada Taşı ekipman kademe geçişinde, Bitig araştırmada harcanır.
+  int yada = 0;
+  int bitig = 0;
+
   int heroCount = 0;
 
   Locale? locale;
