@@ -1,10 +1,10 @@
 {
-    "name": "Kam",
-    "short_name": "kam",
-    "start_url": ".",
+    "name": "Kam: Kut'un Doğuşu",
+    "short_name": "Kam",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#150D08",
+    "theme_color": "#29180F",
     "description": "Kam: Kut'un Doğuşu",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
@@ -31,5 +31,6 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "scope": "./"
 }
