@@ -1,0 +1,602 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../theme.dart';
+import '../ui_assets.dart';
+
+/// Yuvanın görseli pakette varsa onu, yoksa [fallback]'i gösterir.
+class AssetOr extends StatelessWidget {
+  const AssetOr(
+    this.asset, {
+    super.key,
+    required this.fallback,
+    this.fit = BoxFit.cover,
+    this.width,
+    this.height,
+  });
+
+  final UiAsset asset;
+  final Widget fallback;
+  final BoxFit fit;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!UiAssets.instance.has(asset)) {
+      return SizedBox(width: width, height: height, child: fallback);
+    }
+    return Image(
+      image: asset.image,
+      fit: asset.slice != null ? BoxFit.fill : fit,
+      centerSlice: asset.slice,
+      width: width,
+      height: height,
+      gaplessPlayback: true,
+      frameBuilder: (_, child, frame, sync) => sync
+          ? child
+          : AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 300),
+              child: child,
+            ),
+      errorBuilder: (_, _, _) =>
+          SizedBox(width: width, height: height, child: fallback),
+    );
+  }
+}
+
+/// Tam ekran arka plan: görsel yoksa koyu deri degrade + kilim deseni.
+class KamBackdrop extends StatelessWidget {
+  const KamBackdrop({super.key, required this.asset, this.glow});
+
+  final UiAsset asset;
+
+  /// Yer tutucuda köz ışığının yeri (ör. ocak, ruh kurdu).
+  final Alignment? glow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AssetOr(
+          asset,
+          fallback: CustomPaint(painter: _BackdropPainter(glow ?? Alignment.center)),
+        ),
+        // Üst ve alt kararma: arayüz öğeleri okunsun.
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xCC0A0705),
+                Color(0x000A0705),
+                Color(0x000A0705),
+                Color(0xE60A0705),
+              ],
+              stops: [0, 0.22, 0.65, 1],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BackdropPainter extends CustomPainter {
+  _BackdropPainter(this.glow);
+
+  final Alignment glow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF241911), KamColors.leather, KamColors.leatherDeep],
+        ).createShader(rect),
+    );
+    // Silik baklava deseni.
+    final motif = Paint()
+      ..color = KamColors.bronze.withValues(alpha: 0.06)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    const step = 56.0;
+    for (var y = -step; y < size.height + step; y += step) {
+      final shift = ((y / step).round().isEven) ? 0.0 : step / 2;
+      for (var x = -step; x < size.width + step; x += step) {
+        _diamond(canvas, Offset(x + shift, y), step * 0.32, motif);
+      }
+    }
+    // Köz ışığı.
+    final c = glow.alongSize(size);
+    canvas.drawCircle(
+      c,
+      size.shortestSide * 0.9,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            KamColors.ember.withValues(alpha: 0.28),
+            KamColors.ember.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: c, radius: size.shortestSide * 0.9)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BackdropPainter old) => old.glow != glow;
+}
+
+void _diamond(Canvas canvas, Offset c, double r, Paint paint) {
+  final path = Path()
+    ..moveTo(c.dx, c.dy - r)
+    ..lineTo(c.dx + r, c.dy)
+    ..lineTo(c.dx, c.dy + r)
+    ..lineTo(c.dx - r, c.dy)
+    ..close();
+  canvas.drawPath(path, paint);
+}
+
+/// Kırmızı-siyah-okra kilim şeridi (yer tutucu; ileride döşenebilir görsel).
+class KilimBand extends StatelessWidget {
+  const KilimBand({super.key, this.height = 14});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (UiAssets.instance.has(UiAsset.kilimBand)) {
+      return SizedBox(
+        height: height,
+        width: double.infinity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(UiAsset.kilimBand.path),
+              repeat: ImageRepeat.repeatX,
+              fit: BoxFit.fitHeight,
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+      );
+    }
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: CustomPaint(painter: _KilimPainter()),
+    );
+  }
+}
+
+class _KilimPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height;
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF140D0A));
+    final edge = Paint()..color = KamColors.ochre;
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, h * 0.12), edge);
+    canvas.drawRect(Rect.fromLTWH(0, h * 0.88, size.width, h * 0.12), edge);
+    final red = Paint()..color = KamColors.kilimRed;
+    final ochre = Paint()..color = KamColors.ochre;
+    final r = h * 0.34;
+    var i = 0;
+    for (var x = r; x < size.width + r; x += r * 2.2, i++) {
+      _diamond(canvas, Offset(x, h / 2), r, red);
+      _diamond(canvas, Offset(x, h / 2), r * 0.42, i.isEven ? ochre : Paint()
+        ..color = const Color(0xFF140D0A));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_KilimPainter oldDelegate) => false;
+}
+
+/// Orhun yazısı şeridi. Kodla yazılır ki gerçek kelimeler olsun.
+/// Şimdilik "Türk" ve "Tengri" sözcükleri; metin tasarımda kesinleşecek.
+class OrhunStrip extends StatelessWidget {
+  const OrhunStrip({super.key, this.size = 16, this.opacity = 0.7});
+
+  static const text = '𐱅𐰇𐰼𐰰 : 𐱅𐰭𐰼𐰃 : 𐱅𐰇𐰼𐰰 : 𐱅𐰭𐰼𐰃 : 𐱅𐰇𐰼𐰰';
+
+  final double size;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+        style: TextStyle(
+          fontFamily: KamFonts.runic,
+          fontSize: size,
+          letterSpacing: 3,
+          color: KamColors.gold.withValues(alpha: opacity),
+        ),
+      );
+}
+
+/// Bronz kenarlı deri panel (A1). Görsel yoksa kodla çizilir.
+class KamPanel extends StatelessWidget {
+  const KamPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    if (UiAssets.instance.has(UiAsset.dialogPanel)) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: UiAsset.dialogPanel.image,
+            centerSlice: UiAsset.dialogPanel.slice,
+            fit: BoxFit.fill,
+          ),
+        ),
+        // Görselin bronz kenarı ~24 nokta; içerik kenara binmesin.
+        child: Padding(
+          padding: padding.add(const EdgeInsets.fromLTRB(10, 12, 10, 8)),
+          child: child,
+        ),
+      );
+    }
+    return CustomPaint(
+      foregroundPainter: _PanelStudsPainter(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [KamColors.leatherLight, Color(0xFF20170F)],
+          ),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: KamColors.bronze, width: 2.5),
+          boxShadow: const [
+            BoxShadow(color: Color(0x99000000), blurRadius: 14, offset: Offset(0, 6)),
+          ],
+        ),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+class _PanelStudsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fill = Paint()..color = KamColors.gold;
+    final ring = Paint()
+      ..color = KamColors.bronzeDark
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final c in [
+      const Offset(0, 0),
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+    ]) {
+      _diamond(canvas, c, 7, fill);
+      _diamond(canvas, c, 7, ring);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PanelStudsPainter oldDelegate) => false;
+}
+
+enum KamButtonKind { primary, secondary }
+
+/// Köz (ana) ya da yeşil (ikincil) buton. Etiket her zaman kodla yazılır.
+class KamButton extends StatefulWidget {
+  const KamButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.kind = KamButtonKind.primary,
+    this.icon,
+    this.busy = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final KamButtonKind kind;
+  final IconData? icon;
+  final bool busy;
+
+  @override
+  State<KamButton> createState() => _KamButtonState();
+}
+
+class _KamButtonState extends State<KamButton> {
+  bool _down = false;
+
+  bool get _enabled => widget.onPressed != null && !widget.busy;
+
+  UiAsset get _asset {
+    if (!_enabled) return UiAsset.buttonPrimaryDisabled;
+    if (widget.kind == KamButtonKind.secondary) return UiAsset.buttonSecondary;
+    return _down ? UiAsset.buttonPrimaryPressed : UiAsset.buttonPrimary;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (light, dark) = switch (widget.kind) {
+      KamButtonKind.primary => (KamColors.ember, KamColors.emberDark),
+      KamButtonKind.secondary => (const Color(0xFF4F9970), const Color(0xFF24503A)),
+    };
+    final colors = !_enabled
+        ? [const Color(0xFF5E5448), const Color(0xFF3A332B)]
+        : _down
+            ? [dark, dark]
+            : [light, dark];
+    final label = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.busy)
+          const Padding(
+            padding: EdgeInsets.only(right: 10),
+            child: SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: KamColors.bone),
+            ),
+          )
+        else if (widget.icon != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Icon(widget.icon, size: 20, color: KamColors.bone),
+          ),
+        Flexible(
+          child: Text(
+            kamUpper(context, widget.label),
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              letterSpacing: 1.5,
+              color: _enabled ? KamColors.bone : KamColors.boneDim,
+            ),
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      enabled: _enabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        onTap: _enabled ? widget.onPressed : null,
+        child: SizedBox(
+          height: 56,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AssetOr(
+                _asset,
+                fallback: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: colors,
+                    ),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: KamColors.gold, width: 1.5),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Center(child: label),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bronz halkalı yuvarlak avatar. Görsel yoksa adın baş harfi.
+class KamAvatar extends StatelessWidget {
+  const KamAvatar({super.key, required this.name, this.size = 52});
+
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.isEmpty ? '?' : kamUpper(context, name.characters.first);
+    final framed = UiAssets.instance.has(UiAsset.avatarFrame);
+    // Geçici çerçevede portre çapı çerçevenin %70'i.
+    final inner = framed ? size * 0.7 : size;
+    final portrait = ClipOval(
+      child: SizedBox.square(
+        dimension: inner,
+        child: AssetOr(
+          UiAsset.avatarDefault,
+          fallback: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: RadialGradient(
+                colors: [Color(0xFF3B2A1C), KamColors.leatherDeep],
+              ),
+            ),
+            child: Center(
+              child: Text(
+                initial,
+                style: TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: inner * 0.45,
+                  color: KamColors.gold,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          portrait,
+          if (framed)
+            Image.asset(UiAsset.avatarFrame.path, width: size, height: size)
+          else
+            Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: KamColors.bronze, width: size * 0.06),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// İkon yuvası: görsel yoksa Material ikonu.
+class SlotIcon extends StatelessWidget {
+  const SlotIcon(this.asset, this.fallback, {super.key, this.size = 24, this.color});
+
+  final UiAsset asset;
+  final IconData fallback;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => AssetOr(
+        asset,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        fallback: Icon(fallback, size: size, color: color ?? KamColors.gold),
+      );
+}
+
+/// Bölüm başlığı: altın serif yazı, iki yanda ince bronz çizgi ve baklava.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget line() => Expanded(
+          child: Container(
+            height: 1.2,
+            color: KamColors.bronze.withValues(alpha: 0.6),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          line(),
+          Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              color: KamColors.gold,
+            ),
+          ),
+          Text(
+            kamUpper(context, text),
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              letterSpacing: 2,
+              color: KamColors.gold,
+            ),
+          ),
+          Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              color: KamColors.gold,
+            ),
+          ),
+          line(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kare bronz ikon butonu (2.10): ayarlar, geri, kapat, düzenle.
+class KamIconButton extends StatelessWidget {
+  const KamIconButton({
+    super.key,
+    required this.asset,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.size = 40,
+  });
+
+  final UiAsset asset;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: GestureDetector(
+          onTap: onPressed,
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AssetOr(
+                  UiAsset.buttonIcon,
+                  fit: BoxFit.contain,
+                  fallback: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC120D09),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: KamColors.bronze, width: 1.5),
+                    ),
+                  ),
+                ),
+                Center(child: SlotIcon(asset, icon, size: size * 0.55)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

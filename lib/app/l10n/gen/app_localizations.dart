@@ -1,0 +1,450 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of L
+/// returned by `L.of(context)`.
+///
+/// Applications need to include `L.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: L.localizationsDelegates,
+///   supportedLocales: L.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the L.supportedLocales
+/// property.
+abstract class L {
+  L(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static L of(BuildContext context) {
+    return Localizations.of<L>(context, L)!;
+  }
+
+  static const LocalizationsDelegate<L> delegate = _LDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kam: Kut\'un Doğuşu'**
+  String get appTitle;
+
+  /// No description provided for @gameTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'KAM'**
+  String get gameTitle;
+
+  /// No description provided for @gameSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kut\'un Doğuşu'**
+  String get gameSubtitle;
+
+  /// No description provided for @splashConnecting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tengriler uyanıyor…'**
+  String get splashConnecting;
+
+  /// No description provided for @splashSigningIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kam ocağı yakılıyor…'**
+  String get splashSigningIn;
+
+  /// No description provided for @splashLoadingProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ruhun çağrılıyor…'**
+  String get splashLoadingProfile;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.'**
+  String get errorOffline;
+
+  /// No description provided for @errorNotConfigured.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucu ayarları eksik (SUPABASE_URL / SUPABASE_KEY).'**
+  String get errorNotConfigured;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti.'**
+  String get errorUnknown;
+
+  /// No description provided for @retry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get retry;
+
+  /// No description provided for @navStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye'**
+  String get navStory;
+
+  /// No description provided for @navHeroes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahramanlar'**
+  String get navHeroes;
+
+  /// No description provided for @navBattle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savaş'**
+  String get navBattle;
+
+  /// No description provided for @warPower.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savaş gücü'**
+  String get warPower;
+
+  /// No description provided for @crystals.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kristal'**
+  String get crystals;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakında'**
+  String get comingSoonTitle;
+
+  /// No description provided for @comingSoonBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölüm hazırlanıyor.'**
+  String get comingSoonBody;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get profileTitle;
+
+  /// No description provided for @playerName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu adı'**
+  String get playerName;
+
+  /// No description provided for @rename.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adı değiştir'**
+  String get rename;
+
+  /// No description provided for @renameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'1-24 karakter'**
+  String get renameHint;
+
+  /// No description provided for @renameInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad 1 ile 24 karakter arasında olmalı.'**
+  String get renameInvalid;
+
+  /// No description provided for @save.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancel;
+
+  /// No description provided for @saved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi.'**
+  String get saved;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi. Bağlantını kontrol et.'**
+  String get saveFailed;
+
+  /// No description provided for @statsHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kam'**
+  String get statsHeader;
+
+  /// No description provided for @heroCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahraman'**
+  String get heroCount;
+
+  /// No description provided for @accountHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap'**
+  String get accountHeader;
+
+  /// No description provided for @guestWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir hesaptasın. Uygulamayı silersen ya da telefon değiştirirsen ilerlemen kaybolur. Korumak için bir hesap bağla.'**
+  String get guestWarning;
+
+  /// No description provided for @accountSafe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın bağlı, ilerlemen güvende.'**
+  String get accountSafe;
+
+  /// No description provided for @linkGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google ile bağla'**
+  String get linkGoogle;
+
+  /// No description provided for @linkApple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple ile bağla'**
+  String get linkApple;
+
+  /// No description provided for @linkedGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google bağlı'**
+  String get linkedGoogle;
+
+  /// No description provided for @linkedApple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Apple bağlı'**
+  String get linkedApple;
+
+  /// No description provided for @linkUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap bağlama henüz açılmadı.'**
+  String get linkUnavailable;
+
+  /// No description provided for @linkDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap bağlandı.'**
+  String get linkDone;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanamadı. Tekrar dene.'**
+  String get linkFailed;
+
+  /// No description provided for @switchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesabın zaten bir oyunu var'**
+  String get switchTitle;
+
+  /// No description provided for @switchBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'O hesaba geçersen bu cihazdaki ilerleme kaybolacak. İki ilerleme birleştirilmez.'**
+  String get switchBody;
+
+  /// No description provided for @switchStay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bununla devam et'**
+  String get switchStay;
+
+  /// No description provided for @switchGo.
+  ///
+  /// In tr, this message translates to:
+  /// **'O hesaba geç'**
+  String get switchGo;
+
+  /// No description provided for @languageHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get languageHeader;
+
+  /// No description provided for @languageTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe'**
+  String get languageTr;
+
+  /// No description provided for @languageEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// No description provided for @navMiracles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mucizeler'**
+  String get navMiracles;
+
+  /// No description provided for @continueStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get continueStory;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsTitle;
+
+  /// No description provided for @buyCrystals.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kristal al'**
+  String get buyCrystals;
+
+  /// No description provided for @shopComingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dükkân yakında açılacak.'**
+  String get shopComingSoon;
+
+  /// No description provided for @back.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get back;
+
+  /// No description provided for @close.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
+
+  /// No description provided for @licenses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lisanslar'**
+  String get licenses;
+}
+
+class _LDelegate extends LocalizationsDelegate<L> {
+  const _LDelegate();
+
+  @override
+  Future<L> load(Locale locale) {
+    return SynchronousFuture<L>(lookupL(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_LDelegate old) => false;
+}
+
+L lookupL(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return LEn();
+    case 'tr':
+      return LTr();
+  }
+
+  throw FlutterError(
+    'L.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
