@@ -420,6 +420,36 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Hesap açılamadı: sunucuda misafir girişi kapalı.'**
   String get errorSignInDisabled;
+
+  /// No description provided for @navMarket.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazar'**
+  String get navMarket;
+
+  /// No description provided for @navEvents.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinlikler'**
+  String get navEvents;
+
+  /// No description provided for @navLeaderboard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralama'**
+  String get navLeaderboard;
+
+  /// No description provided for @navChat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet'**
+  String get navChat;
+
+  /// No description provided for @navFriends.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlar'**
+  String get navFriends;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

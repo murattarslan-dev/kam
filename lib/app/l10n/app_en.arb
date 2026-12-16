@@ -53,5 +53,10 @@
   "back": "Back",
   "close": "Close",
   "licenses": "Licenses",
-  "errorSignInDisabled": "Couldn't create an account: guest sign-in is disabled on the server."
+  "errorSignInDisabled": "Couldn't create an account: guest sign-in is disabled on the server.",
+  "navMarket": "Market",
+  "navEvents": "Events",
+  "navLeaderboard": "Leaderboard",
+  "navChat": "Chat",
+  "navFriends": "Friends"
 }

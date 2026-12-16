@@ -42,7 +42,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kam4821'), findsOneWidget);
     expect(find.text('DEVAM ET'), findsOneWidget);
-    for (final t in ['Hikaye', 'Kahramanlar', 'Savaş', 'Mucizeler']) {
+    for (final t in [
+      'Hikaye',
+      'Kahramanlar',
+      'Savaş',
+      'Pazar',
+      'Mucizeler',
+      'Etkinlikler',
+      'Sıralama',
+      'Sohbet',
+      'Arkadaşlar',
+    ]) {
       expect(find.text(t), findsOneWidget);
     }
   });

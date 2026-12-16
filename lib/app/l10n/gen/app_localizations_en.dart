@@ -174,4 +174,19 @@ class LEn extends L {
   @override
   String get errorSignInDisabled =>
       'Couldn\'t create an account: guest sign-in is disabled on the server.';
+
+  @override
+  String get navMarket => 'Market';
+
+  @override
+  String get navEvents => 'Events';
+
+  @override
+  String get navLeaderboard => 'Leaderboard';
+
+  @override
+  String get navChat => 'Chat';
+
+  @override
+  String get navFriends => 'Friends';
 }

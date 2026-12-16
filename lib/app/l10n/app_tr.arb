@@ -53,5 +53,10 @@
   "back": "Geri",
   "close": "Kapat",
   "licenses": "Lisanslar",
-  "errorSignInDisabled": "Hesap açılamadı: sunucuda misafir girişi kapalı."
+  "errorSignInDisabled": "Hesap açılamadı: sunucuda misafir girişi kapalı.",
+  "navMarket": "Pazar",
+  "navEvents": "Etkinlikler",
+  "navLeaderboard": "Sıralama",
+  "navChat": "Sohbet",
+  "navFriends": "Arkadaşlar"
 }
