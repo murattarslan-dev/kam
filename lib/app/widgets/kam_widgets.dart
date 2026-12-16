@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import '../ui_assets.dart';
+import 'nine_slice.dart';
 
 /// Yuvanın görseli pakette varsa onu, yoksa [fallback]'i gösterir.
 class AssetOr extends StatelessWidget {
@@ -27,10 +28,16 @@ class AssetOr extends StatelessWidget {
     if (!UiAssets.instance.has(asset)) {
       return SizedBox(width: width, height: height, child: fallback);
     }
+    if (asset.slice != null) {
+      return SizedBox(
+        width: width ?? double.infinity,
+        height: height ?? double.infinity,
+        child: NineSlice(asset),
+      );
+    }
     return Image(
-      image: asset.image,
-      fit: asset.slice != null ? BoxFit.fill : fit,
-      centerSlice: asset.slice,
+      image: AssetImage(asset.path),
+      fit: fit,
       width: width,
       height: height,
       gaplessPlayback: true,
@@ -252,17 +259,11 @@ class KamPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (UiAssets.instance.has(UiAsset.dialogPanel)) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: UiAsset.dialogPanel.image,
-            centerSlice: UiAsset.dialogPanel.slice,
-            fit: BoxFit.fill,
-          ),
-        ),
+      return NineSlice(
+        UiAsset.dialogPanel,
         // Görselin bronz kenarı ~24 nokta; içerik kenara binmesin.
         child: Padding(
-          padding: padding.add(const EdgeInsets.fromLTRB(10, 12, 10, 8)),
+          padding: padding.add(const EdgeInsets.fromLTRB(14, 14, 14, 10)),
           child: child,
         ),
       );

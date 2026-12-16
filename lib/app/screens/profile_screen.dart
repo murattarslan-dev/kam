@@ -6,6 +6,7 @@ import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import 'settings_sheet.dart';
 
 /// Profil: avatar, ad, kam istatistikleri, hesap bağlama, dil.
@@ -301,16 +302,9 @@ class _StatRow extends StatelessWidget {
           ],
         ),
       );
-      return Container(
+      return SizedBox(
         height: 52,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: UiAsset.statRow.image,
-            centerSlice: UiAsset.statRow.slice,
-            fit: BoxFit.fill,
-          ),
-        ),
-        child: inSocket,
+        child: NineSlice(UiAsset.statRow, child: inSocket),
       );
     }
     return DecoratedBox(
