@@ -107,10 +107,8 @@ class CreditsLink extends StatelessWidget {
     return Column(
       children: [
         TextButton(
-          onPressed: () => showLicensePage(
-            context: context,
-            applicationName: l.appTitle,
-          ),
+          onPressed: () =>
+              showLicensePage(context: context, applicationName: l.appTitle),
           child: Text(l.licenses),
         ),
         const Text(

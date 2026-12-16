@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../sandbox/main.dart' show sandboxTheme;
+import '../../sandbox/setup_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
 import '../theme.dart';
@@ -42,8 +44,9 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(48, 4, 48, 16),
+                Container(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  padding: const EdgeInsets.fromLTRB(40, 4, 40, 16),
                   child: KamButton(
                     label: l.continueStory,
                     icon: Icons.play_arrow_rounded,
@@ -64,6 +67,16 @@ enum _Section { story, heroes, battle, miracles }
 
 void _open(BuildContext context, _Section section) {
   final l = L.of(context);
+  if (section == _Section.battle) {
+    // Savaş: şimdilik motor test akışı (takım seçimi, bot/aynı telefon,
+    // düzenleme paneli). Gerçek savaş ekranı tasarlanınca değişecek.
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
+      ),
+    );
+    return;
+  }
   final (title, asset, icon) = _sectionInfo(l, section);
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -73,19 +86,19 @@ void _open(BuildContext context, _Section section) {
 }
 
 (String, UiAsset, IconData) _sectionInfo(L l, _Section s) => switch (s) {
-      _Section.story => (l.navStory, UiAsset.iconStory, Icons.auto_stories),
-      _Section.heroes => (l.navHeroes, UiAsset.iconHeroes, Icons.pets),
-      _Section.battle => (
-          l.navBattle,
-          UiAsset.iconBattle,
-          Icons.local_fire_department
-        ),
-      _Section.miracles => (
-          l.navMiracles,
-          UiAsset.iconMiracles,
-          Icons.brightness_5
-        ),
-    };
+  _Section.story => (l.navStory, UiAsset.iconStory, Icons.auto_stories),
+  _Section.heroes => (l.navHeroes, UiAsset.iconHeroes, Icons.pets),
+  _Section.battle => (
+    l.navBattle,
+    UiAsset.iconBattle,
+    Icons.local_fire_department,
+  ),
+  _Section.miracles => (
+    l.navMiracles,
+    UiAsset.iconMiracles,
+    Icons.brightness_5,
+  ),
+};
 
 class _TopBar extends StatelessWidget {
   const _TopBar();
@@ -94,52 +107,70 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = AppScope.of(context);
     final l = L.of(context);
+    // Dar ekranda (320-370 nokta) avatar ve sayaçlar küçülür.
+    final compact = MediaQuery.sizeOf(context).width < 380;
     final content = Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 8, 10),
+      padding: EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 6 : 8, 10),
       child: Row(
         children: [
-          Semantics(
-            button: true,
-            label: l.profileTitle,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-              ),
-              child: Row(
-                children: [
-                  KamAvatar(name: session.displayName, size: 50),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 140),
-                        child: Text(
-                          session.displayName,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                            color: KamColors.bone,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      _PowerBadge(value: session.warPower, label: l.warPower),
-                    ],
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: l.profileTitle,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileScreen(),
                   ),
-                ],
+                ),
+                child: Row(
+                  children: [
+                    KamAvatar(
+                      name: session.displayName,
+                      size: compact ? 42 : 50,
+                    ),
+                    SizedBox(width: compact ? 6 : 10),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            session.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: compact ? 14 : 16,
+                              color: KamColors.bone,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: _PowerBadge(
+                              value: session.warPower,
+                              label: l.warPower,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          const Spacer(),
-          _CrystalCounter(value: session.crystals),
           const SizedBox(width: 6),
+          _CrystalCounter(value: session.crystals, height: compact ? 28 : 34),
+          SizedBox(width: compact ? 4 : 6),
           KamIconButton(
             asset: UiAsset.iconSettings,
             icon: Icons.settings,
             tooltip: l.settingsTitle,
+            size: compact ? 34 : 40,
             onPressed: () => showSettingsSheet(context),
           ),
         ],
@@ -187,11 +218,17 @@ class _PowerBadge extends StatelessWidget {
           height: h,
           child: Stack(
             children: [
-              Positioned.fill(child: Image.asset(UiAsset.powerBadge.path, fit: BoxFit.fill)),
+              Positioned.fill(
+                child: Image.asset(UiAsset.powerBadge.path, fit: BoxFit.fill),
+              ),
               const Positioned(
                 left: h * 0.18,
                 top: h * 0.18,
-                child: SlotIcon(UiAsset.iconPower, Icons.shield_moon, size: h * 0.64),
+                child: SlotIcon(
+                  UiAsset.iconPower,
+                  Icons.shield_moon,
+                  size: h * 0.64,
+                ),
               ),
               Positioned(
                 left: h * 0.66,
@@ -228,9 +265,10 @@ class _PowerBadge extends StatelessWidget {
 }
 
 class _CrystalCounter extends StatelessWidget {
-  const _CrystalCounter({required this.value});
+  const _CrystalCounter({required this.value, this.height = 34});
 
   final int value;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +282,7 @@ class _CrystalCounter extends StatelessWidget {
     );
     if (UiAssets.instance.has(UiAsset.crystalCounter)) {
       // Plaka 512×128: solda ikon yuvası, sağda + butonu.
-      const h = 34.0;
+      final h = height;
       return Semantics(
         button: true,
         label: l.buyCrystals,
@@ -256,12 +294,19 @@ class _CrystalCounter extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: Image.asset(UiAsset.crystalCounter.path, fit: BoxFit.fill),
+                  child: Image.asset(
+                    UiAsset.crystalCounter.path,
+                    fit: BoxFit.fill,
+                  ),
                 ),
-                const Positioned(
+                Positioned(
                   left: h * 0.2,
                   top: h * 0.2,
-                  child: SlotIcon(UiAsset.iconCrystal, Icons.diamond, size: h * 0.6),
+                  child: SlotIcon(
+                    UiAsset.iconCrystal,
+                    Icons.diamond,
+                    size: h * 0.6,
+                  ),
                 ),
                 Positioned(
                   left: h * 0.66,
@@ -311,7 +356,11 @@ class _CrystalCounter extends StatelessWidget {
                     colors: [KamColors.gold, KamColors.bronzeDark],
                   ),
                 ),
-                child: const Icon(Icons.add, size: 18, color: KamColors.leatherDeep),
+                child: const Icon(
+                  Icons.add,
+                  size: 18,
+                  color: KamColors.leatherDeep,
+                ),
               ),
             ),
           ),
@@ -341,21 +390,27 @@ class _BottomMenu extends StatelessWidget {
                 )
               : const BoxDecoration(color: Color(0xF0120D09)),
           padding: EdgeInsets.fromLTRB(8, 10, 8, 8 + bottomInset),
-          child: Row(
-            children: [
-              for (final s in _Section.values)
-                Expanded(
-                  child: Builder(builder: (context) {
-                    final (title, asset, icon) = _sectionInfo(l, s);
-                    return _MenuTab(
-                      title: title,
-                      asset: asset,
-                      icon: icon,
-                      onTap: () => _open(context, s),
-                    );
-                  }),
-                ),
-            ],
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Row(
+              children: [
+                for (final s in _Section.values)
+                  Expanded(
+                    child: Builder(
+                      builder: (context) {
+                        final (title, asset, icon) = _sectionInfo(l, s);
+                        return _MenuTab(
+                          title: title,
+                          asset: asset,
+                          icon: icon,
+                          onTap: () => _open(context, s),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
@@ -401,7 +456,10 @@ class _MenuTab extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: KamColors.leatherLight,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: KamColors.bronze, width: 1.5),
+                          border: Border.all(
+                            color: KamColors.bronze,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
@@ -410,16 +468,18 @@ class _MenuTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
-                  letterSpacing: 0.5,
-                  color: KamColors.bone,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                    letterSpacing: 0.5,
+                    color: KamColors.bone,
+                  ),
                 ),
               ),
             ],
@@ -464,15 +524,30 @@ class _CharacterPlaceholder extends CustomPainter {
     final body = Path()
       ..moveTo(kx - u * 1.1, base.dy)
       ..lineTo(kx - u * 0.75, base.dy - u * 4.6)
-      ..quadraticBezierTo(kx, base.dy - u * 5.4, kx + u * 0.75, base.dy - u * 4.6)
+      ..quadraticBezierTo(
+        kx,
+        base.dy - u * 5.4,
+        kx + u * 0.75,
+        base.dy - u * 4.6,
+      )
       ..lineTo(kx + u * 1.1, base.dy)
       ..close();
     final hood = Path()
-      ..addOval(Rect.fromCenter(
-          center: Offset(kx, base.dy - u * 5.6), width: u * 1.25, height: u * 1.45));
+      ..addOval(
+        Rect.fromCenter(
+          center: Offset(kx, base.dy - u * 5.6),
+          width: u * 1.25,
+          height: u * 1.45,
+        ),
+      );
     final drum = Path()
-      ..addOval(Rect.fromCenter(
-          center: Offset(kx + u * 0.95, base.dy - u * 3.9), width: u * 1.0, height: u * 1.5));
+      ..addOval(
+        Rect.fromCenter(
+          center: Offset(kx + u * 0.95, base.dy - u * 3.9),
+          width: u * 1.0,
+          height: u * 1.5,
+        ),
+      );
     for (final p in [drum, body, hood]) {
       canvas.drawPath(p, shadow);
       canvas.drawPath(p, rim);
@@ -482,7 +557,12 @@ class _CharacterPlaceholder extends CustomPainter {
     final wx = base.dx + u * 1.6;
     final wolf = Path()
       ..moveTo(wx - u * 1.0, base.dy)
-      ..quadraticBezierTo(wx - u * 1.2, base.dy - u * 1.8, wx - u * 0.3, base.dy - u * 2.6)
+      ..quadraticBezierTo(
+        wx - u * 1.2,
+        base.dy - u * 1.8,
+        wx - u * 0.3,
+        base.dy - u * 2.6,
+      )
       ..lineTo(wx - u * 0.1, base.dy - u * 3.3)
       ..lineTo(wx + u * 0.05, base.dy - u * 3.75) // kulak
       ..lineTo(wx + u * 0.3, base.dy - u * 3.35)
@@ -490,7 +570,12 @@ class _CharacterPlaceholder extends CustomPainter {
       ..lineTo(wx + u * 0.6, base.dy - u * 3.2)
       ..lineTo(wx + u * 1.25, base.dy - u * 2.9) // burun
       ..lineTo(wx + u * 0.7, base.dy - u * 2.55)
-      ..quadraticBezierTo(wx + u * 0.9, base.dy - u * 1.2, wx + u * 0.8, base.dy)
+      ..quadraticBezierTo(
+        wx + u * 0.9,
+        base.dy - u * 1.2,
+        wx + u * 0.8,
+        base.dy,
+      )
       ..close();
     canvas.drawPath(wolf, shadow);
     canvas.drawPath(wolf, rim);

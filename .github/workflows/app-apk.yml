@@ -6,6 +6,9 @@ on:
       - claude/project-thread-2fwe2r
     paths:
       - 'lib/app/**'
+      - 'lib/sandbox/**'
+      - 'packages/kam_engine/**'
+      - 'android/**'
       - 'assets/**'
       - 'packages/kam_account/**'
       - 'pubspec.yaml'
@@ -34,7 +37,7 @@ jobs:
         run: flutter pub get
 
       - name: Test
-        run: flutter test test/app
+        run: flutter test test/app test/sandbox
 
       # SUPABASE_KEY, Supabase'in istemciye açık "publishable" anahtarıdır
       # (her APK'nın içinde zaten bulunur, gizli değildir; erişimi RLS korur).
@@ -42,6 +45,7 @@ jobs:
       - name: Build APK
         run: >
           flutter build apk --release -t lib/app/main.dart
+          --build-number=${{ github.run_number }}
           --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
           --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}

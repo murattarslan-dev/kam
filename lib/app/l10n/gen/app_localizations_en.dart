@@ -170,4 +170,8 @@ class LEn extends L {
 
   @override
   String get licenses => 'Licenses';
+
+  @override
+  String get errorSignInDisabled =>
+      'Couldn\'t create an account: guest sign-in is disabled on the server.';
 }

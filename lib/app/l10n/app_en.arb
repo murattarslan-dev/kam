@@ -52,5 +52,6 @@
   "shopComingSoon": "The shop opens soon.",
   "back": "Back",
   "close": "Close",
-  "licenses": "Licenses"
+  "licenses": "Licenses",
+  "errorSignInDisabled": "Couldn't create an account: guest sign-in is disabled on the server."
 }

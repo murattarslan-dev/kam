@@ -5,18 +5,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthException, AuthRetryableFetchException;
 
 enum BootStep { assets, connecting, signingIn, loadingProfile, ready, failed }
 
-enum BootError { notConfigured, offline, unknown }
+enum BootError { notConfigured, offline, signInDisabled, unknown }
 
 /// Uygulama oturumu: açılış adımları, hesap, oyuncu adı ve dil.
 ///
 /// Tek örnek; ekranlar [AppScope] üzerinden ulaşır.
 class AppSession extends ChangeNotifier {
   AppSession({AccountConfig? config})
-      : _config = config ?? AccountConfig.fromEnvironment();
+    : _config = config ?? AccountConfig.fromEnvironment();
 
   final AccountConfig _config;
 
@@ -36,8 +37,7 @@ class AppSession extends ChangeNotifier {
   Locale? locale;
 
   bool get isGuest => account?.isGuest ?? true;
-  Set<LinkProvider> get linkedProviders =>
-      account?.linkedProviders ?? const {};
+  Set<LinkProvider> get linkedProviders => account?.linkedProviders ?? const {};
 
   /// Google bağlama yalnız istemci kimliği verildiyse açık.
   bool get canLinkGoogle => _config.googleWebClientId.isNotEmpty;
@@ -73,8 +73,9 @@ class AppSession extends ChangeNotifier {
     }
     try {
       _set(BootStep.connecting);
-      account ??= await AccountService.init(_config)
-          .timeout(const Duration(seconds: 15));
+      account ??= await AccountService.init(
+        _config,
+      ).timeout(const Duration(seconds: 15));
       final acc = account!;
       if (!acc.clock.isSynced) await acc.clock.sync();
 
@@ -82,23 +83,35 @@ class AppSession extends ChangeNotifier {
       await acc.ensureSignedIn().timeout(const Duration(seconds: 15));
 
       _set(BootStep.loadingProfile);
-      displayName =
-          await acc.fetchDisplayName().timeout(const Duration(seconds: 15));
+      displayName = await acc.fetchDisplayName().timeout(
+        const Duration(seconds: 15),
+      );
       heroCount = await _fetchHeroCount(acc);
       _set(BootStep.ready);
     } on SocketException {
       _fail(BootError.offline);
     } on TimeoutException {
       _fail(BootError.offline);
+    } on AuthException catch (e) {
+      debugPrint('Giriş hatası: ${e.code} ${e.message}');
+      _fail(
+        e.code == 'anonymous_provider_disabled'
+            ? BootError.signInDisabled
+            : e is AuthRetryableFetchException
+            ? BootError.offline
+            : BootError.unknown,
+      );
     } catch (e, st) {
       debugPrint('Açılış hatası: $e\n$st');
       final text = e.toString().toLowerCase();
-      _fail(text.contains('socket') ||
-              text.contains('network') ||
-              text.contains('failed host lookup') ||
-              text.contains('clientexception')
-          ? BootError.offline
-          : BootError.unknown);
+      _fail(
+        text.contains('socket') ||
+                text.contains('network') ||
+                text.contains('failed host lookup') ||
+                text.contains('clientexception')
+            ? BootError.offline
+            : BootError.unknown,
+      );
     }
   }
 
@@ -153,11 +166,8 @@ class AppSession extends ChangeNotifier {
 
 /// Oturumu ağaca verir.
 class AppScope extends InheritedNotifier<AppSession> {
-  const AppScope({
-    super.key,
-    required AppSession session,
-    required super.child,
-  }) : super(notifier: session);
+  const AppScope({super.key, required AppSession session, required super.child})
+    : super(notifier: session);
 
   static AppSession of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;

@@ -414,6 +414,12 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Lisanslar'**
   String get licenses;
+
+  /// No description provided for @errorSignInDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap açılamadı: sunucuda misafir girişi kapalı.'**
+  String get errorSignInDisabled;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

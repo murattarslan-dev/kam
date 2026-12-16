@@ -170,4 +170,8 @@ class LTr extends L {
 
   @override
   String get licenses => 'Lisanslar';
+
+  @override
+  String get errorSignInDisabled =>
+      'Hesap açılamadı: sunucuda misafir girişi kapalı.';
 }

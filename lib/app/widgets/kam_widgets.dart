@@ -63,7 +63,9 @@ class KamBackdrop extends StatelessWidget {
       children: [
         AssetOr(
           asset,
-          fallback: CustomPaint(painter: _BackdropPainter(glow ?? Alignment.center)),
+          fallback: CustomPaint(
+            painter: _BackdropPainter(glow ?? Alignment.center),
+          ),
         ),
         // Üst ve alt kararma: arayüz öğeleri okunsun.
         const DecoratedBox(
@@ -121,12 +123,15 @@ class _BackdropPainter extends CustomPainter {
       c,
       size.shortestSide * 0.9,
       Paint()
-        ..shader = RadialGradient(
-          colors: [
-            KamColors.ember.withValues(alpha: 0.28),
-            KamColors.ember.withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: c, radius: size.shortestSide * 0.9)),
+        ..shader =
+            RadialGradient(
+              colors: [
+                KamColors.ember.withValues(alpha: 0.28),
+                KamColors.ember.withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: c, radius: size.shortestSide * 0.9),
+            ),
     );
   }
 
@@ -180,7 +185,10 @@ class _KilimPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final h = size.height;
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF140D0A));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF140D0A),
+    );
     final edge = Paint()..color = KamColors.ochre;
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, h * 0.12), edge);
     canvas.drawRect(Rect.fromLTWH(0, h * 0.88, size.width, h * 0.12), edge);
@@ -190,8 +198,13 @@ class _KilimPainter extends CustomPainter {
     var i = 0;
     for (var x = r; x < size.width + r; x += r * 2.2, i++) {
       _diamond(canvas, Offset(x, h / 2), r, red);
-      _diamond(canvas, Offset(x, h / 2), r * 0.42, i.isEven ? ochre : Paint()
-        ..color = const Color(0xFF140D0A));
+      _diamond(
+        canvas,
+        Offset(x, h / 2),
+        r * 0.42,
+        i.isEven ? ochre : Paint()
+          ..color = const Color(0xFF140D0A),
+      );
     }
   }
 
@@ -211,18 +224,18 @@ class OrhunStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.clip,
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.rtl,
-        style: TextStyle(
-          fontFamily: KamFonts.runic,
-          fontSize: size,
-          letterSpacing: 3,
-          color: KamColors.gold.withValues(alpha: opacity),
-        ),
-      );
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.clip,
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.rtl,
+    style: TextStyle(
+      fontFamily: KamFonts.runic,
+      fontSize: size,
+      letterSpacing: 3,
+      color: KamColors.gold.withValues(alpha: opacity),
+    ),
+  );
 }
 
 /// Bronz kenarlı deri panel (A1). Görsel yoksa kodla çizilir.
@@ -266,7 +279,11 @@ class KamPanel extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: KamColors.bronze, width: 2.5),
           boxShadow: const [
-            BoxShadow(color: Color(0x99000000), blurRadius: 14, offset: Offset(0, 6)),
+            BoxShadow(
+              color: Color(0x99000000),
+              blurRadius: 14,
+              offset: Offset(0, 6),
+            ),
           ],
         ),
         child: Padding(padding: padding, child: child),
@@ -336,13 +353,16 @@ class _KamButtonState extends State<KamButton> {
   Widget build(BuildContext context) {
     final (light, dark) = switch (widget.kind) {
       KamButtonKind.primary => (KamColors.ember, KamColors.emberDark),
-      KamButtonKind.secondary => (const Color(0xFF4F9970), const Color(0xFF24503A)),
+      KamButtonKind.secondary => (
+        const Color(0xFF4F9970),
+        const Color(0xFF24503A),
+      ),
     };
     final colors = !_enabled
         ? [const Color(0xFF5E5448), const Color(0xFF3A332B)]
         : _down
-            ? [dark, dark]
-            : [light, dark];
+        ? [dark, dark]
+        : [light, dark];
     final label = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -351,7 +371,10 @@ class _KamButtonState extends State<KamButton> {
             padding: EdgeInsets.only(right: 10),
             child: SizedBox.square(
               dimension: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: KamColors.bone),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: KamColors.bone,
+              ),
             ),
           )
         else if (widget.icon != null)
@@ -360,15 +383,18 @@ class _KamButtonState extends State<KamButton> {
             child: Icon(widget.icon, size: 20, color: KamColors.bone),
           ),
         Flexible(
-          child: Text(
-            kamUpper(context, widget.label),
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
-              letterSpacing: 1.5,
-              color: _enabled ? KamColors.bone : KamColors.boneDim,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              kamUpper(context, widget.label),
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+                letterSpacing: 1.5,
+                color: _enabled ? KamColors.bone : KamColors.boneDim,
+              ),
             ),
           ),
         ),
@@ -423,7 +449,9 @@ class KamAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isEmpty ? '?' : kamUpper(context, name.characters.first);
+    final initial = name.isEmpty
+        ? '?'
+        : kamUpper(context, name.characters.first);
     final framed = UiAssets.instance.has(UiAsset.avatarFrame);
     // Geçici çerçevede portre çapı çerçevenin %70'i.
     final inner = framed ? size * 0.7 : size;
@@ -478,7 +506,13 @@ class KamAvatar extends StatelessWidget {
 
 /// İkon yuvası: görsel yoksa Material ikonu.
 class SlotIcon extends StatelessWidget {
-  const SlotIcon(this.asset, this.fallback, {super.key, this.size = 24, this.color});
+  const SlotIcon(
+    this.asset,
+    this.fallback, {
+    super.key,
+    this.size = 24,
+    this.color,
+  });
 
   final UiAsset asset;
   final IconData fallback;
@@ -487,12 +521,12 @@ class SlotIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AssetOr(
-        asset,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        fallback: Icon(fallback, size: size, color: color ?? KamColors.gold),
-      );
+    asset,
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+    fallback: Icon(fallback, size: size, color: color ?? KamColors.gold),
+  );
 }
 
 /// Bölüm başlığı: altın serif yazı, iki yanda ince bronz çizgi ve baklava.
@@ -504,11 +538,11 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget line() => Expanded(
-          child: Container(
-            height: 1.2,
-            color: KamColors.bronze.withValues(alpha: 0.6),
-          ),
-        );
+      child: Container(
+        height: 1.2,
+        color: KamColors.bronze.withValues(alpha: 0.6),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
