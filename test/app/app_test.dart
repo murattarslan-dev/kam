@@ -8,35 +8,43 @@ import 'package:kam/app/theme.dart';
 import 'package:kam_account/kam_account.dart';
 
 AppSession _session() => AppSession(
-      config: const AccountConfig(
-        supabaseUrl: '',
-        supabasePublishableKey: '',
-        googleWebClientId: '',
-      ),
-    );
+  config: const AccountConfig(
+    supabaseUrl: '',
+    supabasePublishableKey: '',
+    googleWebClientId: '',
+  ),
+);
 
-Widget _wrap(AppSession session, Widget child, {Locale locale = const Locale('tr')}) =>
-    AppScope(
-      session: session,
-      child: MaterialApp(
-        locale: locale,
-        supportedLocales: L.supportedLocales,
-        localizationsDelegates: L.localizationsDelegates,
-        home: child,
-      ),
-    );
+Widget _wrap(
+  AppSession session,
+  Widget child, {
+  Locale locale = const Locale('tr'),
+}) => AppScope(
+  session: session,
+  child: MaterialApp(
+    locale: locale,
+    supportedLocales: L.supportedLocales,
+    localizationsDelegates: L.localizationsDelegates,
+    home: child,
+  ),
+);
 
 void main() {
-  testWidgets('sunucu ayarı yoksa açılış hata ve tekrar dene gösterir',
-      (tester) async {
-    await tester.pumpWidget(KamApp(session: _session()..locale = const Locale('tr')));
+  testWidgets('sunucu ayarı yoksa açılış hata ve tekrar dene gösterir', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      KamApp(session: _session()..locale = const Locale('tr')),
+    );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.textContaining('Sunucu ayarları eksik'), findsOneWidget);
     expect(find.text('TEKRAR DENE'), findsOneWidget);
   });
 
-  testWidgets('ana sayfa adı, Devam et ve dört sekmeyi gösterir', (tester) async {
+  testWidgets('ana sayfa adı, Devam et ve dört sekmeyi gösterir', (
+    tester,
+  ) async {
     final session = _session()..displayName = 'Kam4821';
     await tester.pumpWidget(_wrap(session, const HomeScreen()));
     await tester.pumpAndSettle();
@@ -45,12 +53,11 @@ void main() {
     for (final t in [
       'Hikaye',
       'Kahramanlar',
-      'Savaş',
+      'Arena',
       'Pazar',
-      'Mucizeler',
+      'Envanter',
       'Etkinlikler',
-      'Sıralama',
-      'Sohbet',
+      'Posta',
       'Arkadaşlar',
     ]) {
       expect(find.text(t), findsOneWidget);
@@ -60,28 +67,35 @@ void main() {
   testWidgets('İngilizce ana sayfa', (tester) async {
     final session = _session()..displayName = 'Kam1';
     await tester.pumpWidget(
-        _wrap(session, const HomeScreen(), locale: const Locale('en')));
+      _wrap(session, const HomeScreen(), locale: const Locale('en')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('CONTINUE'), findsOneWidget);
-    expect(find.text('Miracles'), findsOneWidget);
+    expect(find.text('Inventory'), findsOneWidget);
   });
 
   testWidgets('sekmeye dokununca "yakında" açılır', (tester) async {
-    await tester.pumpWidget(_wrap(_session()..displayName = 'A', const HomeScreen()));
-    await tester.tap(find.text('Mucizeler'));
+    await tester.pumpWidget(
+      _wrap(_session()..displayName = 'A', const HomeScreen()),
+    );
+    await tester.tap(find.text('Envanter'));
     await tester.pumpAndSettle();
     expect(find.text('YAKINDA'), findsOneWidget);
   });
 
   testWidgets('Türkçe büyük harf i/ı kuralı', (tester) async {
     late String upper;
-    await tester.pumpWidget(_wrap(
-      _session(),
-      Builder(builder: (context) {
-        upper = kamUpper(context, 'Google ile bağla, kılıç');
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        _session(),
+        Builder(
+          builder: (context) {
+            upper = kamUpper(context, 'Google ile bağla, kılıç');
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     expect(upper, 'GOOGLE İLE BAĞLA, KILIÇ');
   });
 }

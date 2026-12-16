@@ -47,7 +47,7 @@ class LEn extends L {
   String get navHeroes => 'Heroes';
 
   @override
-  String get navBattle => 'Battle';
+  String get navBattle => 'Arena';
 
   @override
   String get warPower => 'Battle power';
@@ -189,4 +189,13 @@ class LEn extends L {
 
   @override
   String get navFriends => 'Friends';
+
+  @override
+  String get navInventory => 'Inventory';
+
+  @override
+  String get chatEmpty => 'No messages yet. Tap to join the chat.';
+
+  @override
+  String get navMail => 'Mail';
 }

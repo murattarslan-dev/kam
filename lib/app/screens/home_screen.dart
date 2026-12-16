@@ -13,7 +13,7 @@ import 'profile_screen.dart';
 import 'settings_sheet.dart';
 
 /// Ana sayfa: üst çubuk, ortada genç kam + Kök Börü + ak kuş, "Devam et",
-/// alt menü (Hikaye, Kahramanlar, Savaş, Mucizeler).
+/// alt menü (Hikaye, Kahramanlar, Savaş, Pazar, Envanter).
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -58,25 +58,26 @@ class HomeScreen extends StatelessWidget {
                       const Positioned(
                         left: 6,
                         top: 10,
-                        child: _SideColumn([_Side.events, _Side.leaderboard]),
+                        child: _SideColumn([_Side.events]),
                       ),
                       const Positioned(
                         right: 6,
                         top: 10,
-                        child: _SideColumn([_Side.chat, _Side.friends]),
+                        child: _SideColumn([_Side.mail, _Side.friends]),
                       ),
                     ],
                   ),
                 ),
                 Container(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  padding: const EdgeInsets.fromLTRB(40, 4, 40, 16),
+                  padding: const EdgeInsets.fromLTRB(40, 4, 40, 10),
                   child: KamButton(
                     label: l.continueStory,
                     icon: Icons.play_arrow_rounded,
                     onPressed: () => _open(context, _Section.story),
                   ),
                 ),
+                const _ChatStrip(),
                 const _BottomMenu(),
               ],
             ),
@@ -87,19 +88,16 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-enum _Section { story, heroes, battle, market, miracles }
+enum _Section { story, heroes, battle, market, inventory }
 
-/// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve Sıralama,
-/// sağda Sohbet ve Arkadaşlar. Hepsi şimdilik "yakında".
-enum _Side { events, leaderboard, chat, friends }
+/// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler, sağda Posta ve
+/// Arkadaşlar. Sohbet alt menünün üstündeki şeritten açılır; sıralama
+/// Arena'da. Hepsi şimdilik "yakında".
+enum _Side { events, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
   _Side.events => (l.navEvents, UiAsset.iconEvents, Icons.event),
-  _Side.leaderboard => (
-    l.navLeaderboard,
-    UiAsset.iconLeaderboard,
-    Icons.leaderboard,
-  ),
+  _Side.mail => (l.navMail, UiAsset.iconMail, Icons.mail),
   _Side.chat => (l.navChat, UiAsset.iconChat, Icons.forum),
   _Side.friends => (l.navFriends, UiAsset.iconFriends, Icons.groups),
 };
@@ -142,10 +140,11 @@ void _open(BuildContext context, _Section section) {
     Icons.local_fire_department,
   ),
   _Section.market => (l.navMarket, UiAsset.iconMarket, Icons.storefront),
-  _Section.miracles => (
-    l.navMiracles,
-    UiAsset.iconMiracles,
-    Icons.brightness_5,
+  // Envanter: kahraman parçaları, değerli materyaller, hediye sandıkları.
+  _Section.inventory => (
+    l.navInventory,
+    UiAsset.iconInventory,
+    Icons.inventory_2,
   ),
 };
 
@@ -779,6 +778,83 @@ class _SideButton extends StatelessWidget {
                     shadows: [Shadow(color: Colors.black, blurRadius: 4)],
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Alt menünün hemen üstündeki sohbet şeridi: son iki mesaj görünür,
+/// dokununca sohbet açılır. Sohbet altyapısı gelene kadar boş durum.
+class _ChatStrip extends StatelessWidget {
+  const _ChatStrip();
+
+  /// Son mesajlar (gönderen, metin); sohbet bağlanınca doldurulacak.
+  static const List<(String, String)> _last = [];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    const style = TextStyle(fontSize: 12, height: 1.3, color: KamColors.bone);
+    return Semantics(
+      button: true,
+      label: l.navChat,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openSide(context, _Side.chat),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 600),
+          margin: const EdgeInsets.fromLTRB(10, 0, 10, 4),
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+          decoration: BoxDecoration(
+            color: const Color(0xB3120D09),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0x80A87A3D)),
+          ),
+          child: Row(
+            children: [
+              const SlotIcon(
+                UiAsset.iconChat,
+                Icons.forum,
+                size: 20,
+                color: KamColors.gold,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _last.isEmpty
+                    ? Text(
+                        l.chatEmpty,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: style.copyWith(color: KamColors.boneDim),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (who, text) in _last.take(2))
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '$who: ',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: KamColors.gold,
+                                    ),
+                                  ),
+                                  TextSpan(text: text),
+                                ],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: style,
+                            ),
+                        ],
+                      ),
               ),
             ],
           ),

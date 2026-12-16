@@ -22,27 +22,28 @@ const sizes = <String, Size>{
 };
 
 AppSession _session() => AppSession(
-      config: const AccountConfig(
-        supabaseUrl: '',
-        supabasePublishableKey: '',
-        googleWebClientId: '',
-      ),
-    )..displayName = 'Uzun Bir Oyuncu Adı Burada';
+  config: const AccountConfig(
+    supabaseUrl: '',
+    supabasePublishableKey: '',
+    googleWebClientId: '',
+  ),
+)..displayName = 'Uzun Bir Oyuncu Adı Burada';
 
 Widget _wrap(Widget child, Locale locale, double textScale) => AppScope(
-      session: _session(),
-      child: MaterialApp(
-        locale: locale,
-        supportedLocales: L.supportedLocales,
-        localizationsDelegates: L.localizationsDelegates,
-        builder: (context, c) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: c!,
-        ),
-        home: child,
-      ),
-    );
+  session: _session(),
+  child: MaterialApp(
+    locale: locale,
+    supportedLocales: L.supportedLocales,
+    localizationsDelegates: L.localizationsDelegates,
+    builder: (context, c) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: c!,
+    ),
+    home: child,
+  ),
+);
 
 void main() {
   setUpAll(() async {
@@ -55,7 +56,10 @@ void main() {
     'ana sayfa': () => const HomeScreen(),
     'profil': () => const ProfileScreen(),
     'yakında': () => const ComingSoonScreen(
-        title: 'Kahramanlar', asset: UiAsset.iconHeroes, icon: Icons.pets),
+      title: 'Kahramanlar',
+      asset: UiAsset.iconHeroes,
+      icon: Icons.pets,
+    ),
   };
 
   for (final size in sizes.entries) {
@@ -63,16 +67,17 @@ void main() {
       for (final locale in const [Locale('tr'), Locale('en')]) {
         for (final scale in const [1.0, 1.3]) {
           testWidgets(
-              '${screen.key} · ${size.key} · ${locale.languageCode} · yazı x$scale',
-              (tester) async {
-            tester.view.physicalSize = size.value;
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
-            await tester.pumpWidget(_wrap(screen.value(), locale, scale));
-            await tester.pump(const Duration(seconds: 3));
-            await tester.pump(const Duration(seconds: 1));
-            expect(tester.takeException(), isNull);
-          });
+            '${screen.key} · ${size.key} · ${locale.languageCode} · yazı x$scale',
+            (tester) async {
+              tester.view.physicalSize = size.value;
+              tester.view.devicePixelRatio = 1;
+              addTearDown(tester.view.reset);
+              await tester.pumpWidget(_wrap(screen.value(), locale, scale));
+              await tester.pump(const Duration(seconds: 3));
+              await tester.pump(const Duration(seconds: 1));
+              expect(tester.takeException(), isNull);
+            },
+          );
         }
       }
     }

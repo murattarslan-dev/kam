@@ -12,7 +12,7 @@
   "retry": "Tekrar dene",
   "navStory": "Hikaye",
   "navHeroes": "Kahramanlar",
-  "navBattle": "Savaş",
+  "navBattle": "Arena",
   "warPower": "Savaş gücü",
   "crystals": "Kristal",
   "comingSoonTitle": "Yakında",
@@ -58,5 +58,8 @@
   "navEvents": "Etkinlikler",
   "navLeaderboard": "Sıralama",
   "navChat": "Sohbet",
-  "navFriends": "Arkadaşlar"
+  "navFriends": "Arkadaşlar",
+  "navInventory": "Envanter",
+  "chatEmpty": "Henüz mesaj yok. Sohbete katılmak için dokun.",
+  "navMail": "Posta"
 }
