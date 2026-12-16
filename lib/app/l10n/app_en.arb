@@ -159,5 +159,17 @@
   "tozUluma": "Howl",
   "tozBoruYuregi": "Wolf Heart",
   "passiveDisineKanDegen": "Blood on the Fang",
-  "heroListCount": "{count} heroes"
+  "heroListCount": "{count} heroes",
+  "storyClose": "Leave the story",
+  "storySkip": "Skip",
+  "storyAuto": "Auto",
+  "storyTapHint": "Tap to continue",
+  "bondStep1": "Take a handful of snow.",
+  "bondStep2": "Let the snow melt in your palm. Keep your finger on it.",
+  "bondStep3": "The wolf drank. Now swipe up to breathe on its muzzle.",
+  "bondStep4": "Whisper its name. Choose its true name, the one it recognizes.",
+  "bondWrong": "The wolf turns its head. That is not its name.",
+  "bondDone": "The bond is made.",
+  "chapterComplete": "Chapter complete",
+  "chapterMissing": "This chapter is not written yet."
 }

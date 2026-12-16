@@ -532,4 +532,43 @@ class LEn extends L {
   String heroListCount(int count) {
     return '$count heroes';
   }
+
+  @override
+  String get storyClose => 'Leave the story';
+
+  @override
+  String get storySkip => 'Skip';
+
+  @override
+  String get storyAuto => 'Auto';
+
+  @override
+  String get storyTapHint => 'Tap to continue';
+
+  @override
+  String get bondStep1 => 'Take a handful of snow.';
+
+  @override
+  String get bondStep2 =>
+      'Let the snow melt in your palm. Keep your finger on it.';
+
+  @override
+  String get bondStep3 =>
+      'The wolf drank. Now swipe up to breathe on its muzzle.';
+
+  @override
+  String get bondStep4 =>
+      'Whisper its name. Choose its true name, the one it recognizes.';
+
+  @override
+  String get bondWrong => 'The wolf turns its head. That is not its name.';
+
+  @override
+  String get bondDone => 'The bond is made.';
+
+  @override
+  String get chapterComplete => 'Chapter complete';
+
+  @override
+  String get chapterMissing => 'This chapter is not written yet.';
 }

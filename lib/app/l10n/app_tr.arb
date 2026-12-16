@@ -303,5 +303,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "storyClose": "Hikayeden çık",
+  "storySkip": "Geç",
+  "storyAuto": "Otomatik",
+  "storyTapHint": "Devam etmek için dokun",
+  "bondStep1": "Avucuna bir avuç kar al.",
+  "bondStep2": "Kar avucunda erisin. Parmağını avucunda tut.",
+  "bondStep3": "Kurt suyu içti. Şimdi yukarı kaydırıp burnuna soluğunu üfle.",
+  "bondStep4": "Kulağına adını fısılda. Gerçek adı, ona tanıdık gelen adı seç.",
+  "bondWrong": "Kurt başını çevirir. Bu onun adı değil.",
+  "bondDone": "Bağ kuruldu.",
+  "chapterComplete": "Bölüm tamamlandı",
+  "chapterMissing": "Bu bölüm henüz yazılmadı."
 }
