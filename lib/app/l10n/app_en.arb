@@ -58,5 +58,6 @@
   "navEvents": "Events",
   "navLeaderboard": "Leaderboard",
   "navChat": "Chat",
-  "navFriends": "Friends"
+  "navFriends": "Friends",
+  "navInventory": "Inventory"
 }

@@ -189,4 +189,7 @@ class LTr extends L {
 
   @override
   String get navFriends => 'Arkadaşlar';
+
+  @override
+  String get navInventory => 'Envanter';
 }

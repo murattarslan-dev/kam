@@ -189,4 +189,7 @@ class LEn extends L {
 
   @override
   String get navFriends => 'Friends';
+
+  @override
+  String get navInventory => 'Inventory';
 }

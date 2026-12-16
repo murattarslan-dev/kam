@@ -13,7 +13,7 @@ import 'profile_screen.dart';
 import 'settings_sheet.dart';
 
 /// Ana sayfa: üst çubuk, ortada genç kam + Kök Börü + ak kuş, "Devam et",
-/// alt menü (Hikaye, Kahramanlar, Savaş, Mucizeler).
+/// alt menü (Hikaye, Kahramanlar, Savaş, Pazar, Envanter).
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -87,7 +87,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-enum _Section { story, heroes, battle, market, miracles }
+enum _Section { story, heroes, battle, market, inventory }
 
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve Sıralama,
 /// sağda Sohbet ve Arkadaşlar. Hepsi şimdilik "yakında".
@@ -142,10 +142,11 @@ void _open(BuildContext context, _Section section) {
     Icons.local_fire_department,
   ),
   _Section.market => (l.navMarket, UiAsset.iconMarket, Icons.storefront),
-  _Section.miracles => (
-    l.navMiracles,
-    UiAsset.iconMiracles,
-    Icons.brightness_5,
+  // Envanter: kahraman parçaları, değerli materyaller, hediye sandıkları.
+  _Section.inventory => (
+    l.navInventory,
+    UiAsset.iconInventory,
+    Icons.inventory_2,
   ),
 };
 

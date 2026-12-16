@@ -63,6 +63,7 @@ enum UiAsset {
   iconBattle('icon_battle.png'), // 2.7
   iconMiracles('icon_miracles.png'), // 2.7
   iconMarket('icon_market.png'), // 2.7 (henüz yok)
+  iconInventory('icon_inventory.png'), // 2.7 (henüz yok)
   // 2.11 Kenar ikonları: solda Etkinlikler, Sıralama; sağda Sohbet,
   // Arkadaşlar. Zemin + ikon (henüz yok, kodla yer tutucu).
   sideButton('side_button.png'),

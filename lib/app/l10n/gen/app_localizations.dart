@@ -450,6 +450,12 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Arkadaşlar'**
   String get navFriends;
+
+  /// No description provided for @navInventory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Envanter'**
+  String get navInventory;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
