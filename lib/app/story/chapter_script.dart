@@ -41,6 +41,8 @@ class ChapterScript {
         id: e.key as String,
         name: Tr.from(m),
         portrait: _path(m['portrait'] as String?),
+        faces: (m['faces'] as int?) ?? 1,
+        left: m['side'] != 'right',
       );
     }
     final scenes = <StoryScene>[];
@@ -62,6 +64,7 @@ class ChapterScript {
             show: show,
             text: lm.containsKey('tr') ? Tr.from(lm) : null,
             ritual: lm['ritual'] as String?,
+            face: lm['face'] as int?,
             fx: switch (lm['fx']) {
               'shake' => LineFx.shake,
               'flash' => LineFx.flash,
@@ -116,13 +119,31 @@ class Tr {
 }
 
 class CastMember {
-  const CastMember({required this.id, required this.name, this.portrait});
+  const CastMember({
+    required this.id,
+    required this.name,
+    this.portrait,
+    this.faces = 1,
+    this.left = true,
+  });
 
   final String id;
   final Tr name;
 
-  /// Paket yolu; dosya yoksa yer tutucu çizilir.
+  /// Paket yolu; dosya yoksa yer tutucu çizilir. İçinde `{face}` varsa
+  /// yeşil ekrandan kesilmiş ifadeli boy portresidir.
   final String? portrait;
+
+  /// İfade sayısı (kesik portrelerde).
+  final int faces;
+
+  /// Sahnede solda mı (sağda değilse).
+  final bool left;
+
+  bool get cutout => portrait?.contains('{face}') ?? false;
+
+  String? portraitFor(int face) =>
+      portrait?.replaceAll('{face}', '${face.clamp(1, faces)}');
 }
 
 class StoryScene {
@@ -151,6 +172,7 @@ class StoryLine {
     this.show,
     this.text,
     this.ritual,
+    this.face,
     this.fx = LineFx.none,
   });
 
@@ -163,6 +185,9 @@ class StoryLine {
 
   /// Oynanır etkileşim (şimdilik yalnız "bag": bağ dersi).
   final String? ritual;
+
+  /// Karakterin ifadesi (1'den); null ise önceki ifade sürer.
+  final int? face;
   final LineFx fx;
 
   String? get portraitOf => who ?? show;

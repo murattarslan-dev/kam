@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import 'bond_ritual.dart';
 import 'chapter_script.dart';
 
@@ -54,17 +55,23 @@ class _StoryPlayerState extends State<StoryPlayer>
     duration: const Duration(milliseconds: 700),
   );
 
-  /// Portre değişince artan sayaç: aynı karakter araya boşluk girip geri
-  /// geldiğinde AnimatedSwitcher'da anahtar çakışmasın.
-  String? _lastPortrait;
-  int _portraitGen = 0;
+  /// Sahnedeki karakterler: solda ve sağda en son görünen; yeni sahnede
+  /// boşalır. İfadeler de sahne boyunca kalır.
+  final Map<bool, String> _stage = {};
+  final Map<String, int> _faces = {};
+  int _stageScene = -1;
 
-  String _portraitKey(String id) {
-    if (id != _lastPortrait) {
-      _lastPortrait = id;
-      _portraitGen++;
+  void _updateStage() {
+    if (_stageScene != _scene) {
+      _stageScene = _scene;
+      _stage.clear();
+      _faces.clear();
     }
-    return '$id-$_portraitGen';
+    final id = _lineData.portraitOf;
+    if (id == null) return;
+    final member = _script.cast[id]!;
+    _stage[member.left] = id;
+    if (_lineData.face != null) _faces[id] = _lineData.face!;
   }
 
   ChapterScript get _script => widget.script;
@@ -96,6 +103,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     _typer?.cancel();
     _autoTimer?.cancel();
     _shown = 0;
+    _updateStage();
     switch (_lineData.fx) {
       case LineFx.shake:
         _shake.forward(from: 0);
@@ -181,10 +189,6 @@ class _StoryPlayerState extends State<StoryPlayer>
     final l = L.of(context);
     final line = _lineData;
     final speaker = line.who == null ? null : _script.cast[line.who];
-    final shown = line.portraitOf == null
-        ? null
-        : _script.cast[line.portraitOf];
-    if (shown == null) _lastPortrait = null;
     final ritual = line.ritual != null && !_finished;
 
     return Scaffold(
@@ -211,22 +215,18 @@ class _StoryPlayerState extends State<StoryPlayer>
                   scene: _sceneData,
                 ),
               ),
-              // Portre: diyalog kutusunun üstünde, solda.
+              // Sahnedeki karakterler: kesik portreler diyalog kutusunun
+              // arkasından yükselir; konuşan öne çıkar, susan kararır.
               if (!ritual && !_finished)
-                Positioned(
-                  left: 12,
-                  bottom: 190,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: shown == null
-                        ? const SizedBox.shrink()
-                        : _Portrait(
-                            key: ValueKey(_portraitKey(shown.id)),
-                            member: shown,
-                            lang: _lang,
-                          ),
-                  ),
-                ),
+                for (final left in const [true, false])
+                  if (_stage[left] != null)
+                    _StageFigure(
+                      key: ValueKey('side-$left'),
+                      member: _script.cast[_stage[left]]!,
+                      face: _faces[_stage[left]] ?? 1,
+                      active: line.portraitOf == _stage[left],
+                      lang: _lang,
+                    ),
               // Sahne başlığı: sahnenin ilk satırında görünür.
               if (_line == 0 && _sceneData.title != null && !_finished)
                 Positioned(
@@ -429,8 +429,91 @@ class _TintPainter extends CustomPainter {
   bool shouldRepaint(_TintPainter old) => old.tint != tint;
 }
 
+/// Sahnedeki bir karakter. Kesik portre (ifadeli) ya da çerçeveli portre.
+class _StageFigure extends StatelessWidget {
+  const _StageFigure({
+    super.key,
+    required this.member,
+    required this.face,
+    required this.active,
+    required this.lang,
+  });
+
+  final CastMember member;
+  final int face;
+  final bool active;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final bottomPad = MediaQuery.paddingOf(context).bottom;
+    final left = member.left;
+    const dur = Duration(milliseconds: 280);
+
+    if (!member.cutout) {
+      return Positioned(
+        left: left ? 12 : null,
+        right: left ? null : 12,
+        bottom: bottomPad + 190,
+        child: AnimatedOpacity(
+          duration: dur,
+          opacity: active ? 1 : 0.55,
+          child: _Portrait(member: member, lang: lang),
+        ),
+      );
+    }
+
+    // Boy portresi: ekran yüksekliğinin ~yarısı, alt kısmı diyalog
+    // kutusunun arkasında kalır.
+    final h = math.min(size.height * 0.5, size.width * 1.25);
+    final path = member.portraitFor(face)!;
+    return Positioned(
+      left: left ? -size.width * 0.06 : null,
+      right: left ? null : -size.width * 0.06,
+      bottom: bottomPad + 70,
+      height: h,
+      child: AnimatedScale(
+        duration: dur,
+        scale: active ? 1.04 : 0.97,
+        alignment: Alignment.bottomCenter,
+        child: TweenAnimationBuilder<double>(
+          duration: dur,
+          tween: Tween(end: active ? 0 : 0.45),
+          builder: (_, dim, child) => ColorFiltered(
+            colorFilter: ColorFilter.mode(
+              Colors.black.withValues(alpha: dim),
+              BlendMode.srcATop,
+            ),
+            child: child,
+          ),
+          child: AnimatedSwitcher(
+            duration: dur,
+            layoutBuilder: (current, previous) => Stack(
+              alignment: Alignment.bottomCenter,
+              children: [...previous, ?current],
+            ),
+            child: Image.asset(
+              path,
+              key: ValueKey(path),
+              height: h,
+              fit: BoxFit.contain,
+              alignment: Alignment.bottomCenter,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => Align(
+                alignment: Alignment.bottomCenter,
+                child: _Portrait(member: member, lang: lang),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Portrait extends StatelessWidget {
-  const _Portrait({super.key, required this.member, required this.lang});
+  const _Portrait({required this.member, required this.lang});
 
   final CastMember member;
   final String lang;
@@ -542,8 +625,7 @@ class _DialogBox extends StatelessWidget {
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 150),
-          child: KamPanel(
-            padding: const EdgeInsets.fromLTRB(18, 22, 18, 16),
+          child: _BoxFrame(
             child: SizedBox(
               width: double.infinity,
               child: Text(
@@ -562,14 +644,8 @@ class _DialogBox extends StatelessWidget {
         if (!narrator)
           Positioned(
             left: 16,
-            top: -16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-              decoration: BoxDecoration(
-                color: KamColors.leatherDeep,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: KamColors.gold, width: 1.5),
-              ),
+            top: -18,
+            child: _NamePlate(
               child: Text(
                 name!,
                 style: const TextStyle(
@@ -582,7 +658,7 @@ class _DialogBox extends StatelessWidget {
             ),
           ),
         if (waiting)
-          const Positioned(right: 18, bottom: 10, child: _NextMarker()),
+          const Positioned(right: 30, bottom: 20, child: _NextMarker()),
       ],
     );
   }
@@ -662,6 +738,61 @@ class _TopChip extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Konuşma kutusu: Murat'ın görseli varsa 9-slice, yoksa genel panel.
+class _BoxFrame extends StatelessWidget {
+  const _BoxFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!UiAssets.instance.has(UiAsset.dialogBox)) {
+      return KamPanel(
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 16),
+        child: child,
+      );
+    }
+    return NineSlice(
+      UiAsset.dialogBox,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(30, 34, 30, 26),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _NamePlate extends StatelessWidget {
+  const _NamePlate({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!UiAssets.instance.has(UiAsset.namePlate)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        decoration: BoxDecoration(
+          color: KamColors.leatherDeep,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: KamColors.gold, width: 1.5),
+        ),
+        child: child,
+      );
+    }
+    return SizedBox(
+      height: 38,
+      child: NineSlice(
+        UiAsset.namePlate,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30),
+          child: Center(widthFactor: 1, child: child),
         ),
       ),
     );

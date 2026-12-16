@@ -72,7 +72,9 @@ class HeroEntry {
   /// dengelenince değişecek.
   int power(int tier) {
     final s = stats(tier);
-    final abilities = (def.passive != null ? 1 : 0) + (tier >= 2 ? 1 : 0) +
+    final abilities =
+        (def.passive != null ? 1 : 0) +
+        (tier >= 2 ? 1 : 0) +
         (tier >= 3 ? 1 : 0);
     return (s.hp / 10 + s.attack * 2 + s.defense * 3 + abilities * 50).round();
   }
