@@ -81,6 +81,15 @@ void main() {
     await tester.tap(find.text('Envanter'));
     await tester.pumpAndSettle();
     expect(find.text('YAKINDA'), findsOneWidget);
+    // Alt menü sabit kalır; Hikaye ana sayfaya döner, yeni sayfa açmaz.
+    await tester.tap(find.text('Hikaye'));
+    await tester.pumpAndSettle();
+    expect(find.text('YAKINDA'), findsNothing);
+    expect(find.text('DEVAM ET'), findsOneWidget);
+    await tester.tap(find.text('Arena'));
+    await tester.pumpAndSettle();
+    expect(find.text('TEST SAVAŞI'), findsOneWidget);
+    expect(find.text('Hikaye'), findsOneWidget);
   });
 
   testWidgets('Türkçe büyük harf i/ı kuralı', (tester) async {

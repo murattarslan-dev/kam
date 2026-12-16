@@ -10,80 +10,147 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'profile_screen.dart';
-import 'settings_sheet.dart';
 
-/// Ana sayfa: üst çubuk, ortada genç kam + Kök Börü + ak kuş, "Devam et",
-/// alt menü (Hikaye, Kahramanlar, Savaş, Pazar, Envanter).
-class HomeScreen extends StatelessWidget {
+/// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
+/// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
+/// ak kuş, "Devam et", sohbet şeridi). Alt menü: Hikaye, Kahramanlar, Arena,
+/// Pazar, Envanter.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  _Section _tab = _Section.story;
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const KamBackdrop(
-            asset: UiAsset.homeBackgroundS1,
-            glow: Alignment(0, 0.25),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                const _TopBar(),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          // Arka plan görseli karakterleri zaten içeriyorsa
-                          // yer tutucu siluet çizilmez.
-                          child: AssetOr(
-                            UiAsset.homeCharacter,
-                            fit: BoxFit.contain,
-                            fallback:
-                                UiAssets.instance.has(UiAsset.homeBackgroundS1)
-                                ? const SizedBox.expand()
-                                : SizedBox.expand(
-                                    child: CustomPaint(
-                                      painter: _CharacterPlaceholder(),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                      const Positioned(
-                        left: 6,
-                        top: 10,
-                        child: _SideColumn([_Side.events]),
-                      ),
-                      const Positioned(
-                        right: 6,
-                        top: 10,
-                        child: _SideColumn([_Side.mail, _Side.friends]),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  padding: const EdgeInsets.fromLTRB(40, 4, 40, 10),
-                  child: KamButton(
-                    label: l.continueStory,
-                    icon: Icons.play_arrow_rounded,
-                    onPressed: () => _open(context, _Section.story),
-                  ),
-                ),
-                const _ChatStrip(),
-                const _BottomMenu(),
-              ],
-            ),
-          ),
-        ],
+    final (title, asset, icon) = _sectionInfo(l, _tab);
+    final Widget content = switch (_tab) {
+      _Section.story => const _StoryHome(),
+      _Section.battle => ComingSoonPanel(
+        key: const ValueKey('arena'),
+        title: title,
+        asset: asset,
+        icon: icon,
+        body: l.arenaIntro,
+        action: KamButton(
+          label: l.arenaTestBattle,
+          icon: Icons.local_fire_department,
+          onPressed: () => _openTestBattle(context),
+        ),
       ),
+      _ => ComingSoonPanel(
+        key: ValueKey(_tab),
+        title: title,
+        asset: asset,
+        icon: icon,
+      ),
+    };
+    // Android geri tuşu: başka sekmedeyken önce Hikaye'ye döner.
+    return PopScope(
+      canPop: _tab == _Section.story,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _tab = _Section.story);
+      },
+      child: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const KamBackdrop(
+              asset: UiAsset.homeBackgroundS1,
+              glow: Alignment(0, 0.25),
+            ),
+            // Diğer sekmelerde arka plan kararır, içerik öne çıkar.
+            IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _tab == _Section.story ? 0 : 1,
+                duration: const Duration(milliseconds: 200),
+                child: const ColoredBox(color: Color(0xB30C0805)),
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  const _TopBar(),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      child: content,
+                    ),
+                  ),
+                  _BottomMenu(
+                    selected: _tab,
+                    onSelect: (s) => setState(() => _tab = s),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hikaye sekmesi = ana sayfa. (Hikaye haritası gelince buraya yerleşecek.)
+class _StoryHome extends StatelessWidget {
+  const _StoryHome();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  // Arka plan görseli karakterleri zaten içeriyorsa
+                  // yer tutucu siluet çizilmez.
+                  child: AssetOr(
+                    UiAsset.homeCharacter,
+                    fit: BoxFit.contain,
+                    fallback: UiAssets.instance.has(UiAsset.homeBackgroundS1)
+                        ? const SizedBox.expand()
+                        : SizedBox.expand(
+                            child: CustomPaint(
+                              painter: _CharacterPlaceholder(),
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              const Positioned(
+                left: 6,
+                top: 10,
+                child: _SideColumn([_Side.events]),
+              ),
+              const Positioned(
+                right: 6,
+                top: 10,
+                child: _SideColumn([_Side.mail, _Side.friends]),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          padding: const EdgeInsets.fromLTRB(40, 4, 40, 10),
+          child: KamButton(
+            label: l.continueStory,
+            icon: Icons.play_arrow_rounded,
+            onPressed: () => _openChapter(context),
+          ),
+        ),
+        const _ChatStrip(),
+      ],
     );
   }
 }
@@ -111,19 +178,19 @@ void _openSide(BuildContext context, _Side side) {
   );
 }
 
-void _open(BuildContext context, _Section section) {
-  final l = L.of(context);
-  if (section == _Section.battle) {
-    // Savaş: şimdilik motor test akışı (takım seçimi, bot/aynı telefon,
-    // düzenleme paneli). Gerçek savaş ekranı tasarlanınca değişecek.
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
-      ),
-    );
-    return;
-  }
-  final (title, asset, icon) = _sectionInfo(l, section);
+/// Arena'daki geçici test savaşı: motor test akışı (takım seçimi, bot/aynı
+/// telefon, düzenleme paneli). Gerçek Arena ekranları gelince değişecek.
+void _openTestBattle(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
+    ),
+  );
+}
+
+/// "Devam et": kalınan bölümü açar; bölüm ekranı gelene kadar "yakında".
+void _openChapter(BuildContext context) {
+  final (title, asset, icon) = _sectionInfo(L.of(context), _Section.story);
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => ComingSoonScreen(title: title, asset: asset, icon: icon),
@@ -160,7 +227,7 @@ class _TopBar extends StatelessWidget {
     // Murat'ın çubuğunda uçlarda kemik dişler (~37 nokta), altta kilim ve
     // bronz şerit (~30 nokta): içerik deri bölgede durur.
     final barImage = UiAssets.instance.has(UiAsset.topBar);
-    final badgeH = compact ? 26.0 : 30.0;
+    final resH = compact ? 22.0 : 24.0;
     void openProfile() => Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
@@ -170,8 +237,8 @@ class _TopBar extends StatelessWidget {
           : EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 6 : 8, 10),
       child: Row(
         children: [
-          // Avatar ve ad profile götürür; altında iki rozet aynı boyutta,
-          // aynı satırda.
+          // Avatar ve ad profile götürür (ayarlar profilde); adın altında
+          // savaş gücü. Sağda değerli materyaller üst üste, aynı boyutta.
           Semantics(
             button: true,
             label: l.profileTitle,
@@ -206,36 +273,44 @@ class _TopBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 360),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _PowerBadge(
-                          value: session.warPower,
-                          label: l.warPower,
-                          height: badgeH,
-                        ),
-                      ),
-                      SizedBox(width: compact ? 4 : 8),
-                      Expanded(
-                        child: _CrystalCounter(
-                          value: session.crystals,
-                          height: badgeH,
-                        ),
-                      ),
-                    ],
+                  constraints: BoxConstraints(maxWidth: compact ? 110 : 130),
+                  child: _PlateBadge(
+                    asset: UiAsset.iconPower,
+                    icon: Icons.shield_moon,
+                    value: session.warPower,
+                    label: l.warPower,
+                    height: resH,
+                    color: KamColors.gold,
                   ),
                 ),
               ],
             ),
           ),
           SizedBox(width: compact ? 4 : 8),
-          KamIconButton(
-            asset: UiAsset.iconSettings,
-            icon: Icons.settings,
-            tooltip: l.settingsTitle,
-            size: compact ? 34 : 40,
-            onPressed: () => showSettingsSheet(context),
+          SizedBox(
+            width: compact ? 104 : 124,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _CrystalCounter(value: session.crystals, height: resH),
+                const SizedBox(height: 3),
+                _PlateBadge(
+                  asset: UiAsset.iconYada,
+                  icon: Icons.water_drop,
+                  value: session.yada,
+                  label: l.resYada,
+                  height: resH,
+                ),
+                const SizedBox(height: 3),
+                _PlateBadge(
+                  asset: UiAsset.iconBitig,
+                  icon: Icons.menu_book,
+                  value: session.bitig,
+                  label: l.resBitig,
+                  height: resH,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -245,26 +320,29 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-class _PowerBadge extends StatelessWidget {
-  const _PowerBadge({
+/// Yuvarlak yuvalı, ok uçlu plaka: savaş gücü ve materyal sayaçları.
+class _PlateBadge extends StatelessWidget {
+  const _PlateBadge({
+    required this.asset,
+    required this.icon,
     required this.value,
     required this.label,
     required this.height,
+    this.color = KamColors.bone,
   });
 
+  final UiAsset asset;
+  final IconData icon;
   final int value;
   final String label;
   final double height;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final text = Text(
       _formatNumber(value),
-      style: const TextStyle(
-        fontWeight: FontWeight.w700,
-        fontSize: 14,
-        color: KamColors.gold,
-      ),
+      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: color),
     );
     if (UiAssets.instance.has(UiAsset.powerBadge)) {
       // Plaka 800×270: soldaki yuvarlak yuva yüksekliğin tamamı, sağda ok
@@ -281,11 +359,7 @@ class _PowerBadge extends StatelessWidget {
                 Positioned(
                   left: h * 0.22,
                   top: h * 0.22,
-                  child: SlotIcon(
-                    UiAsset.iconPower,
-                    Icons.shield_moon,
-                    size: h * 0.56,
-                  ),
+                  child: SlotIcon(asset, icon, size: h * 0.56),
                 ),
                 Positioned(
                   left: h * 1.08,
@@ -314,7 +388,7 @@ class _PowerBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SlotIcon(UiAsset.iconPower, Icons.shield_moon, size: 16),
+            SlotIcon(asset, icon, size: 16),
             const SizedBox(width: 5),
             text,
           ],
@@ -429,7 +503,10 @@ class _CrystalCounter extends StatelessWidget {
 }
 
 class _BottomMenu extends StatelessWidget {
-  const _BottomMenu();
+  const _BottomMenu({required this.selected, required this.onSelect});
+
+  final _Section selected;
+  final ValueChanged<_Section> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -458,7 +535,8 @@ class _BottomMenu extends StatelessWidget {
                       asset: asset,
                       icon: icon,
                       tile: (box.maxWidth - 6).clamp(36.0, 54.0),
-                      onTap: () => _open(context, s),
+                      selected: s == selected,
+                      onTap: () => onSelect(s),
                     );
                   },
                 ),
@@ -481,6 +559,7 @@ class _MenuTab extends StatefulWidget {
     required this.icon,
     required this.onTap,
     this.tile = 52,
+    this.selected = false,
   });
 
   final String title;
@@ -488,6 +567,7 @@ class _MenuTab extends StatefulWidget {
   final IconData icon;
   final VoidCallback onTap;
   final double tile;
+  final bool selected;
 
   @override
   State<_MenuTab> createState() => _MenuTabState();
@@ -502,6 +582,7 @@ class _MenuTabState extends State<_MenuTab> {
     return Semantics(
       button: true,
       label: title,
+      selected: widget.selected,
       child: InkWell(
         onTap: widget.onTap,
         onHighlightChanged: (v) => setState(() => _pressed = v),
@@ -517,7 +598,9 @@ class _MenuTabState extends State<_MenuTab> {
                   fit: StackFit.expand,
                   children: [
                     AssetOr(
-                      _pressed ? UiAsset.tabActive : UiAsset.tab,
+                      _pressed || widget.selected
+                          ? UiAsset.tabActive
+                          : UiAsset.tab,
                       fit: BoxFit.contain,
                       fallback: DecoratedBox(
                         decoration: BoxDecoration(
@@ -542,12 +625,12 @@ class _MenuTabState extends State<_MenuTab> {
                 child: Text(
                   title,
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: KamFonts.title,
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
                     letterSpacing: 0.5,
-                    color: KamColors.bone,
+                    color: widget.selected ? KamColors.gold : KamColors.bone,
                   ),
                 ),
               ),

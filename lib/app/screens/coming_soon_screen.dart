@@ -39,39 +39,82 @@ class ComingSoonScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const KamBackdrop(asset: UiAsset.homeBackgroundS1),
-          Center(
-            child: SingleChildScrollView(
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 480),
-                padding: const EdgeInsets.all(32),
-                child: KamPanel(
-                  padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SlotIcon(asset, icon, size: 64),
-                      const SizedBox(height: 16),
-                      Text(
-                        kamUpper(context, l.comingSoonTitle),
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 22,
-                          letterSpacing: 3,
-                          color: KamColors.gold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(l.comingSoonBody, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      const OrhunStrip(size: 12, opacity: 0.5),
-                    ],
+          ComingSoonPanel(asset: asset, icon: icon),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Yakında" paneli: hem ayrı ekranda hem ana sayfanın sekmelerinde.
+class ComingSoonPanel extends StatelessWidget {
+  const ComingSoonPanel({
+    super.key,
+    required this.asset,
+    required this.icon,
+    this.title,
+    this.body,
+    this.action,
+  });
+
+  final UiAsset asset;
+  final IconData icon;
+
+  /// Panelin üstünde gösterilecek bölüm adı (sekmelerde).
+  final String? title;
+
+  /// Varsayılan "yakında" açıklaması yerine metin.
+  final String? body;
+
+  /// Altta isteğe bağlı buton.
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 480),
+          padding: const EdgeInsets.all(28),
+          child: KamPanel(
+            padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SlotIcon(asset, icon, size: 64),
+                const SizedBox(height: 16),
+                Text(
+                  kamUpper(context, title ?? l.comingSoonTitle),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 22,
+                    letterSpacing: 3,
+                    color: KamColors.gold,
                   ),
                 ),
-              ),
+                if (title != null && body == null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    kamUpper(context, l.comingSoonTitle),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      letterSpacing: 2,
+                      color: KamColors.boneDim,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Text(body ?? l.comingSoonBody, textAlign: TextAlign.center),
+                if (action != null) ...[const SizedBox(height: 18), action!],
+                const SizedBox(height: 16),
+                const OrhunStrip(size: 12, opacity: 0.5),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

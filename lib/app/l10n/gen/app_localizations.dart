@@ -468,6 +468,36 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Posta'**
   String get navMail;
+
+  /// No description provided for @arenaTestBattle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Test savaşı'**
+  String get arenaTestBattle;
+
+  /// No description provided for @arenaIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turnuva, dostluk maçı, sıralı savaş ve sıralama burada olacak. Şimdilik motor test savaşını açabilirsin.'**
+  String get arenaIntro;
+
+  /// No description provided for @resYada.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yada Taşı'**
+  String get resYada;
+
+  /// No description provided for @resBitig.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitig'**
+  String get resBitig;
+
+  /// No description provided for @resCrystal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kristal'**
+  String get resCrystal;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

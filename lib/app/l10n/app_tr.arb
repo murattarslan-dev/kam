@@ -61,5 +61,10 @@
   "navFriends": "Arkadaşlar",
   "navInventory": "Envanter",
   "chatEmpty": "Henüz mesaj yok. Sohbete katılmak için dokun.",
-  "navMail": "Posta"
+  "navMail": "Posta",
+  "arenaTestBattle": "Test savaşı",
+  "arenaIntro": "Turnuva, dostluk maçı, sıralı savaş ve sıralama burada olacak. Şimdilik motor test savaşını açabilirsin.",
+  "resYada": "Yada Taşı",
+  "resBitig": "Bitig",
+  "resCrystal": "Kristal"
 }

@@ -61,5 +61,10 @@
   "navFriends": "Friends",
   "navInventory": "Inventory",
   "chatEmpty": "No messages yet. Tap to join the chat.",
-  "navMail": "Mail"
+  "navMail": "Mail",
+  "arenaTestBattle": "Test battle",
+  "arenaIntro": "Tournaments, friendly matches, ranked battles and the leaderboard will live here. For now you can open the engine test battle.",
+  "resYada": "Yada Stone",
+  "resBitig": "Bitig",
+  "resCrystal": "Crystal"
 }

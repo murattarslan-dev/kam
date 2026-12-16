@@ -198,4 +198,20 @@ class LTr extends L {
 
   @override
   String get navMail => 'Posta';
+
+  @override
+  String get arenaTestBattle => 'Test savaşı';
+
+  @override
+  String get arenaIntro =>
+      'Turnuva, dostluk maçı, sıralı savaş ve sıralama burada olacak. Şimdilik motor test savaşını açabilirsin.';
+
+  @override
+  String get resYada => 'Yada Taşı';
+
+  @override
+  String get resBitig => 'Bitig';
+
+  @override
+  String get resCrystal => 'Kristal';
 }

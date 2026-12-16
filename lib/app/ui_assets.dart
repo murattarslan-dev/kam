@@ -52,6 +52,8 @@ enum UiAsset {
     scale: 0,
   ),
   iconCrystal('icon_crystal.png'), // 2.6
+  iconYada('icon_yada.png'), // 2.6 (henüz yok)
+  iconBitig('icon_bitig.png'), // 2.6 (henüz yok)
   // 2.6: 800×270, solda yuva, sağda + düğmesi; yüksekliğe oturur.
   crystalCounter(
     'counter_plate_plus.png',
