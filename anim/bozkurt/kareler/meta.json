@@ -1,0 +1,26 @@
+{
+  "boyut": 512,
+  "fps": 12,
+  "hareketler": {
+    "bekleme": {
+      "kare": 24,
+      "dongu": true,
+      "sayfa": "bekleme/sheet.png"
+    },
+    "saldiri": {
+      "kare": 18,
+      "dongu": false,
+      "sayfa": "saldiri/sheet.png"
+    },
+    "darbe": {
+      "kare": 10,
+      "dongu": false,
+      "sayfa": "darbe/sheet.png"
+    },
+    "olum": {
+      "kare": 24,
+      "dongu": false,
+      "sayfa": "olum/sheet.png"
+    }
+  }
+}
