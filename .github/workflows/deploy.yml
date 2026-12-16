@@ -1,9 +1,21 @@
 name: Flutter Web Deploy
 
+# Yeni uygulamanın (lib/app) web sürümünü GitHub Pages'e yayınlar:
+# https://murattarslan-dev.github.io/kam/
+# Telefonda tarayıcıdan test için; "Ana ekrana ekle" ile uygulama gibi açılır.
+
 on:
   push:
     branches:
-      - master # Ana branch adın master olduğu için bu tetikleyiciyi kullanıyoruz
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -13,18 +25,29 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
-          
+          channel: stable
+          flutter-version: 3.35.7
+          cache: true
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build Web
-        # 'kam' senin repo adın olduğu için base-href bu şekilde ayarlandı.
-        # Bu ayar, resimlerin ve scriptlerin doğru yüklenmesi için kritiktir.
-        run: flutter build web --release --base-href "/kam/"
+        # base-href /kam/: Pages adresi repo adının altında.
+        run: >
+          flutter build web --release -t lib/app/main.dart --base-href "/kam/"
+          --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
+          --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
+          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          --dart-define=KAM_DEBUG=true
+
+      - name: Drop old app web assets
+        # web/heroes ve web/arenas eski (Firebase) uygulamaya ait, yeni uygulama kullanmıyor.
+        run: rm -rf build/web/heroes build/web/arenas
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build/web
+          force_orphan: true
