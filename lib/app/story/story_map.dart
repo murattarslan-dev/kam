@@ -8,8 +8,10 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import 'chapter_script.dart';
 import 'story_debug_sheet.dart';
 import 'story_map_data.dart';
+import 'story_player.dart';
 import 'story_progress.dart';
 
 /// Ana sayfanın hikaye haritası.
@@ -863,7 +865,29 @@ Future<void> showChapterSheet(
     title: '${c.badge(l)} · ${c.title(l)}',
     subtitle: done ? '${c.bookTitle(l)} · ${l.chapterDone}' : c.bookTitle(l),
     button: done ? l.replayChapter : l.playChapter,
+    onPlay: (navContext) => playChapter(navContext, c),
   );
+}
+
+/// Bölümün metni varsa oynatıcıyı açar; bitirilirse (ve sıradaki bölümse)
+/// ilerlemeyi kaydeder. Metni yoksa "yakında" der.
+Future<void> playChapter(BuildContext context, StoryChapter c) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = L.of(context);
+  final script = await ChapterScript.load(c.id);
+  if (!context.mounted) return;
+  if (script == null) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l.chapterMissing)));
+    return;
+  }
+  final finished = await StoryPlayer.open(context, script);
+  final index = storyChapters.indexOf(c);
+  final progress = StoryProgress.instance;
+  if (finished && index == progress.done) {
+    await progress.setDone(index + 1);
+  }
 }
 
 Future<void> showSideStorySheet(BuildContext context, SideStory s) {
@@ -882,6 +906,7 @@ Future<void> _sheet(
   required String title,
   required String subtitle,
   required String button,
+  void Function(BuildContext context)? onPlay,
 }) {
   final messenger = ScaffoldMessenger.of(context);
   final soon = L.of(context).storyComingSoon;
@@ -920,6 +945,10 @@ Future<void> _sheet(
                 icon: Icons.play_arrow_rounded,
                 onPressed: () {
                   Navigator.of(sheet).pop();
+                  if (onPlay != null) {
+                    onPlay(context);
+                    return;
+                  }
                   messenger
                     ..hideCurrentSnackBar()
                     ..showSnackBar(SnackBar(content: Text(soon)));

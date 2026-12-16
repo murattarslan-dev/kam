@@ -533,4 +533,42 @@ class LTr extends L {
   String heroListCount(int count) {
     return '$count kahraman';
   }
+
+  @override
+  String get storyClose => 'Hikayeden çık';
+
+  @override
+  String get storySkip => 'Geç';
+
+  @override
+  String get storyAuto => 'Otomatik';
+
+  @override
+  String get storyTapHint => 'Devam etmek için dokun';
+
+  @override
+  String get bondStep1 => 'Avucuna bir avuç kar al.';
+
+  @override
+  String get bondStep2 => 'Kar avucunda erisin. Parmağını avucunda tut.';
+
+  @override
+  String get bondStep3 =>
+      'Kurt suyu içti. Şimdi yukarı kaydırıp burnuna soluğunu üfle.';
+
+  @override
+  String get bondStep4 =>
+      'Kulağına adını fısılda. Gerçek adı, ona tanıdık gelen adı seç.';
+
+  @override
+  String get bondWrong => 'Kurt başını çevirir. Bu onun adı değil.';
+
+  @override
+  String get bondDone => 'Bağ kuruldu.';
+
+  @override
+  String get chapterComplete => 'Bölüm tamamlandı';
+
+  @override
+  String get chapterMissing => 'Bu bölüm henüz yazılmadı.';
 }

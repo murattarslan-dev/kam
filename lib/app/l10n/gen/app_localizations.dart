@@ -1056,6 +1056,78 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'{count} kahraman'**
   String heroListCount(int count);
+
+  /// No description provided for @storyClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeden çık'**
+  String get storyClose;
+
+  /// No description provided for @storySkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geç'**
+  String get storySkip;
+
+  /// No description provided for @storyAuto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik'**
+  String get storyAuto;
+
+  /// No description provided for @storyTapHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için dokun'**
+  String get storyTapHint;
+
+  /// No description provided for @bondStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avucuna bir avuç kar al.'**
+  String get bondStep1;
+
+  /// No description provided for @bondStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kar avucunda erisin. Parmağını avucunda tut.'**
+  String get bondStep2;
+
+  /// No description provided for @bondStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurt suyu içti. Şimdi yukarı kaydırıp burnuna soluğunu üfle.'**
+  String get bondStep3;
+
+  /// No description provided for @bondStep4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kulağına adını fısılda. Gerçek adı, ona tanıdık gelen adı seç.'**
+  String get bondStep4;
+
+  /// No description provided for @bondWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurt başını çevirir. Bu onun adı değil.'**
+  String get bondWrong;
+
+  /// No description provided for @bondDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağ kuruldu.'**
+  String get bondDone;
+
+  /// No description provided for @chapterComplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölüm tamamlandı'**
+  String get chapterComplete;
+
+  /// No description provided for @chapterMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölüm henüz yazılmadı.'**
+  String get chapterMissing;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
