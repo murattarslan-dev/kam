@@ -105,6 +105,11 @@ enum UiAsset {
   iconBack('icon_back.png'), // 2.10
   iconClose('icon_close.png'), // 2.10
   iconEdit('icon_edit.png'), // 2.10
+  // Hikaye haritası (Murat'ın Nano Banana görseli, 3:4, yalnız arazi;
+  // pin, yol ve sis kodla çizilir). Sis dokusu döşenebilir, kodla üretildi.
+  storyMap('map_story.jpg'),
+  mapFog('map_fog.png'),
+  portraitBozkurt('portrait_bozkurt.jpg'),
 
   // 3. Profil
   profileBackground('bg_profile.png'), // 3.1

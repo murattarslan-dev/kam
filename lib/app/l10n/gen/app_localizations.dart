@@ -498,6 +498,300 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Kristal'**
   String get resCrystal;
+
+  /// No description provided for @chP1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buzlu nehir'**
+  String get chP1;
+
+  /// No description provided for @chP2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orman'**
+  String get chP2;
+
+  /// No description provided for @chP3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ateş başı'**
+  String get chP3;
+
+  /// No description provided for @chP4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanan köy'**
+  String get chP4;
+
+  /// No description provided for @chP5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yuğ'**
+  String get chP5;
+
+  /// No description provided for @ch1_1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapı kapı'**
+  String get ch1_1;
+
+  /// No description provided for @ch1_2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Asiler'**
+  String get ch1_2;
+
+  /// No description provided for @ch1_3.
+  ///
+  /// In tr, this message translates to:
+  /// **'And'**
+  String get ch1_3;
+
+  /// No description provided for @ch1_4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizli bağ'**
+  String get ch1_4;
+
+  /// No description provided for @ch1_5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Albastı'**
+  String get ch1_5;
+
+  /// No description provided for @ch1_6.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kara büyü'**
+  String get ch1_6;
+
+  /// No description provided for @ch1_7.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bozkurdun dönüşü'**
+  String get ch1_7;
+
+  /// No description provided for @ch1_8.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamag'**
+  String get ch1_8;
+
+  /// No description provided for @ch1_9.
+  ///
+  /// In tr, this message translates to:
+  /// **'Erlik'**
+  String get ch1_9;
+
+  /// No description provided for @ch2_1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık kapı'**
+  String get ch2_1;
+
+  /// No description provided for @ch2_2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağı öğretmek'**
+  String get ch2_2;
+
+  /// No description provided for @ch2_3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü ruhlar, kötü insanlar'**
+  String get ch2_3;
+
+  /// No description provided for @ch2_4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avcı'**
+  String get ch2_4;
+
+  /// No description provided for @ch2_5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aybüke'**
+  String get ch2_5;
+
+  /// No description provided for @ch2_6.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarkan ve Kartal Ana'**
+  String get ch2_6;
+
+  /// No description provided for @ch2_7.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ülgen'**
+  String get ch2_7;
+
+  /// No description provided for @ch2_8.
+  ///
+  /// In tr, this message translates to:
+  /// **'Final'**
+  String get ch2_8;
+
+  /// No description provided for @ch2_9.
+  ///
+  /// In tr, this message translates to:
+  /// **'Babanın kapısı'**
+  String get ch2_9;
+
+  /// No description provided for @ch3_1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töre'**
+  String get ch3_1;
+
+  /// No description provided for @ch3_2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilgi'**
+  String get ch3_2;
+
+  /// No description provided for @ch3_3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayra'**
+  String get ch3_3;
+
+  /// No description provided for @ch3_4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kargaşa'**
+  String get ch3_4;
+
+  /// No description provided for @ch3_5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son'**
+  String get ch3_5;
+
+  /// No description provided for @bookPrologue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önsöz'**
+  String get bookPrologue;
+
+  /// No description provided for @book1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birinci kitap'**
+  String get book1;
+
+  /// No description provided for @book2.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkinci kitap'**
+  String get book2;
+
+  /// No description provided for @book3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üçüncü kitap'**
+  String get book3;
+
+  /// No description provided for @prologueShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ö'**
+  String get prologueShort;
+
+  /// No description provided for @sideStoryOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hero} yan hikayesi'**
+  String sideStoryOf(String hero);
+
+  /// No description provided for @heroBozkurt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bozkurt'**
+  String get heroBozkurt;
+
+  /// No description provided for @playChapter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyna'**
+  String get playChapter;
+
+  /// No description provided for @replayChapter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden oyna'**
+  String get replayChapter;
+
+  /// No description provided for @storyComingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye ekranı yakında.'**
+  String get storyComingSoon;
+
+  /// No description provided for @chapterDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get chapterDone;
+
+  /// No description provided for @debugTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Test aracı'**
+  String get debugTitle;
+
+  /// No description provided for @debugHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız test derlemesinde. Haritaya uzun basınca açılır.'**
+  String get debugHint;
+
+  /// No description provided for @debugChaptersDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçilen bölüm: {done} / {total}'**
+  String debugChaptersDone(int done, int total);
+
+  /// No description provided for @debugNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıradaki: {chapter}'**
+  String debugNext(String chapter);
+
+  /// No description provided for @debugAllDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye bitti'**
+  String get debugAllDone;
+
+  /// No description provided for @debugSideLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıpa bölümü geçilmedi'**
+  String get debugSideLocked;
+
+  /// No description provided for @debugReset.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırla'**
+  String get debugReset;
+
+  /// No description provided for @debugAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi'**
+  String get debugAll;
+
+  /// No description provided for @sideEpisode.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done}/{total}. bölüm'**
+  String sideEpisode(int done, int total);
+
+  /// No description provided for @debugSideEpisodes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçilen yan bölüm: {done} / {total}'**
+  String debugSideEpisodes(int done, int total);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

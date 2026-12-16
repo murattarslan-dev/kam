@@ -10,6 +10,8 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'profile_screen.dart';
+import '../story/story_map.dart';
+import '../story/story_progress.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -60,29 +62,27 @@ class _HomeScreenState extends State<HomeScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const KamBackdrop(
-              asset: UiAsset.homeBackgroundS1,
-              glow: Alignment(0, 0.25),
-            ),
-            // Diğer sekmelerde arka plan kararır, içerik öne çıkar.
-            IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: _tab == _Section.story ? 0 : 1,
-                duration: const Duration(milliseconds: 200),
-                child: const ColoredBox(color: Color(0xB30C0805)),
+            // Hikaye sekmesi = hikaye haritası, tüm ekranın arkasında; çubuklar
+            // ve kenar ikonları üstünde durur. Diğer sekmelerde koyu zemin.
+            if (_tab == _Section.story)
+              StoryMap(
+                indicatorArea: _StoryHome.mapArea,
+                // Üst köşelerdeki kenar ikonlarının altında kalsın.
+                indicatorPadding: const EdgeInsets.only(top: 130),
+              )
+            else ...[
+              const KamBackdrop(
+                asset: UiAsset.homeBackgroundS1,
+                glow: Alignment(0, 0.25),
               ),
-            ),
+              const ColoredBox(color: Color(0xB30C0805)),
+            ],
             SafeArea(
               bottom: false,
               child: Column(
                 children: [
                   const _TopBar(),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      child: content,
-                    ),
-                  ),
+                  Expanded(child: content),
                   _BottomMenu(
                     selected: _tab,
                     onSelect: (s) => setState(() => _tab = s),
@@ -97,9 +97,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Hikaye sekmesi = ana sayfa. (Hikaye haritası gelince buraya yerleşecek.)
+/// Hikaye sekmesi = ana sayfa: arkada hikaye haritası (kabukta çizilir),
+/// kenar ikonları, "Devam et", sohbet şeridi.
 class _StoryHome extends StatelessWidget {
   const _StoryHome();
+
+  /// Kenar oklarının durabileceği bölge: üst çubukla "Devam et" arası.
+  static final mapArea = GlobalKey(debugLabel: 'mapArea');
 
   @override
   Widget build(BuildContext context) {
@@ -108,31 +112,10 @@ class _StoryHome extends StatelessWidget {
       children: [
         Expanded(
           child: Stack(
-            children: [
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  // Arka plan görseli karakterleri zaten içeriyorsa
-                  // yer tutucu siluet çizilmez.
-                  child: AssetOr(
-                    UiAsset.homeCharacter,
-                    fit: BoxFit.contain,
-                    fallback: UiAssets.instance.has(UiAsset.homeBackgroundS1)
-                        ? const SizedBox.expand()
-                        : SizedBox.expand(
-                            child: CustomPaint(
-                              painter: _CharacterPlaceholder(),
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-              const Positioned(
-                left: 6,
-                top: 10,
-                child: _SideColumn([_Side.events]),
-              ),
-              const Positioned(
+            key: mapArea,
+            children: const [
+              Positioned(left: 6, top: 10, child: _SideColumn([_Side.events])),
+              Positioned(
                 right: 6,
                 top: 10,
                 child: _SideColumn([_Side.mail, _Side.friends]),
@@ -188,8 +171,13 @@ void _openTestBattle(BuildContext context) {
   );
 }
 
-/// "Devam et": kalınan bölümü açar; bölüm ekranı gelene kadar "yakında".
+/// "Devam et": sıradaki bölümün kartı (hikaye bittiyse yakında).
 void _openChapter(BuildContext context) {
+  final cur = StoryProgress.instance.current;
+  if (cur != null) {
+    showChapterSheet(context, cur, done: false);
+    return;
+  }
   final (title, asset, icon) = _sectionInfo(L.of(context), _Section.story);
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -650,106 +638,6 @@ String _formatNumber(int v) {
     b.write(s[i]);
   }
   return b.toString();
-}
-
-/// Karakter görseli gelene kadar: genç kam, yaşlı kurt ve ak kuşun silueti.
-class _CharacterPlaceholder extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final h = size.height.clamp(0.0, size.width * 1.5);
-    final base = Offset(size.width / 2, size.height * 0.95);
-    final u = h / 10;
-    final shadow = Paint()..color = const Color(0xFF0B0806);
-    final rim = Paint()
-      ..color = KamColors.ember.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-
-    // Zemin gölgesi
-    canvas.drawOval(
-      Rect.fromCenter(center: base, width: u * 6, height: u * 0.6),
-      Paint()..color = Colors.black.withValues(alpha: 0.5),
-    );
-
-    // Kam: kukuletalı figür, sırtında davul
-    final kx = base.dx - u * 0.8;
-    final body = Path()
-      ..moveTo(kx - u * 1.1, base.dy)
-      ..lineTo(kx - u * 0.75, base.dy - u * 4.6)
-      ..quadraticBezierTo(
-        kx,
-        base.dy - u * 5.4,
-        kx + u * 0.75,
-        base.dy - u * 4.6,
-      )
-      ..lineTo(kx + u * 1.1, base.dy)
-      ..close();
-    final hood = Path()
-      ..addOval(
-        Rect.fromCenter(
-          center: Offset(kx, base.dy - u * 5.6),
-          width: u * 1.25,
-          height: u * 1.45,
-        ),
-      );
-    final drum = Path()
-      ..addOval(
-        Rect.fromCenter(
-          center: Offset(kx + u * 0.95, base.dy - u * 3.9),
-          width: u * 1.0,
-          height: u * 1.5,
-        ),
-      );
-    for (final p in [drum, body, hood]) {
-      canvas.drawPath(p, shadow);
-      canvas.drawPath(p, rim);
-    }
-
-    // Kök Börü: oturan yaşlı kurt
-    final wx = base.dx + u * 1.6;
-    final wolf = Path()
-      ..moveTo(wx - u * 1.0, base.dy)
-      ..quadraticBezierTo(
-        wx - u * 1.2,
-        base.dy - u * 1.8,
-        wx - u * 0.3,
-        base.dy - u * 2.6,
-      )
-      ..lineTo(wx - u * 0.1, base.dy - u * 3.3)
-      ..lineTo(wx + u * 0.05, base.dy - u * 3.75) // kulak
-      ..lineTo(wx + u * 0.3, base.dy - u * 3.35)
-      ..lineTo(wx + u * 0.5, base.dy - u * 3.7) // kulak
-      ..lineTo(wx + u * 0.6, base.dy - u * 3.2)
-      ..lineTo(wx + u * 1.25, base.dy - u * 2.9) // burun
-      ..lineTo(wx + u * 0.7, base.dy - u * 2.55)
-      ..quadraticBezierTo(
-        wx + u * 0.9,
-        base.dy - u * 1.2,
-        wx + u * 0.8,
-        base.dy,
-      )
-      ..close();
-    canvas.drawPath(wolf, shadow);
-    canvas.drawPath(wolf, rim);
-
-    // Ak kuş
-    final bx = base.dx + u * 0.2, by = base.dy - u * 7.6;
-    final bird = Path()
-      ..moveTo(bx - u * 0.9, by)
-      ..quadraticBezierTo(bx - u * 0.4, by - u * 0.45, bx, by + u * 0.05)
-      ..quadraticBezierTo(bx + u * 0.4, by - u * 0.45, bx + u * 0.9, by);
-    canvas.drawPath(
-      bird,
-      Paint()
-        ..color = KamColors.bone
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CharacterPlaceholder oldDelegate) => false;
 }
 
 class _SideColumn extends StatelessWidget {
