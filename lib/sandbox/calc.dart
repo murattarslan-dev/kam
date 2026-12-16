@@ -20,8 +20,8 @@ List<(String, double)> attackParts(Battle b, Unit u) {
       parts.add(('Etki: ${sourceName(s.source)}', s.value));
     }
   }
-  if (u.def.team == Team.kaos && u.hpRatio < Rules.kaosLowHpThreshold) {
-    parts.add(('Kaos: Gözü kara', Rules.kaosGozuKaraBonus));
+  if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
+    parts.add(('Yeraltı: Gözü kara', Rules.yeraltiGozuKaraBonus));
   }
   final side = b.state.sideOf(u.side);
   final allies = side.field.where((x) => x.id != u.id).toList();

@@ -3,7 +3,8 @@
 library;
 
 /// Takım kahramanın kişiliğini (erdem ve kusur) belirler, hasar çarpanı vermez.
-enum Team { gok, yer, kaos }
+/// Takımlar: Gök, Yer, Yeraltı (Murat 16 Ara, eski adı Kaos).
+enum Team { gok, yer, yeralti }
 
 /// Elementler hasar üstünlüğünü ve sinerjiyi belirler.
 enum HeroElement { od, sub, toprak, agac, temur, yel }
