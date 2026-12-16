@@ -47,7 +47,7 @@ class LTr extends L {
   String get navHeroes => 'Kahramanlar';
 
   @override
-  String get navBattle => 'Savaş';
+  String get navBattle => 'Arena';
 
   @override
   String get warPower => 'Savaş gücü';
@@ -192,4 +192,10 @@ class LTr extends L {
 
   @override
   String get navInventory => 'Envanter';
+
+  @override
+  String get chatEmpty => 'Henüz mesaj yok. Sohbete katılmak için dokun.';
+
+  @override
+  String get navMail => 'Posta';
 }

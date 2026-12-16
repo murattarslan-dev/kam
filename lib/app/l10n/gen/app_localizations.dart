@@ -172,7 +172,7 @@ abstract class L {
   /// No description provided for @navBattle.
   ///
   /// In tr, this message translates to:
-  /// **'Savaş'**
+  /// **'Arena'**
   String get navBattle;
 
   /// No description provided for @warPower.
@@ -456,6 +456,18 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Envanter'**
   String get navInventory;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesaj yok. Sohbete katılmak için dokun.'**
+  String get chatEmpty;
+
+  /// No description provided for @navMail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Posta'**
+  String get navMail;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

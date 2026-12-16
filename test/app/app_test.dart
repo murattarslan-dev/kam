@@ -53,12 +53,11 @@ void main() {
     for (final t in [
       'Hikaye',
       'Kahramanlar',
-      'Savaş',
+      'Arena',
       'Pazar',
       'Envanter',
       'Etkinlikler',
-      'Sıralama',
-      'Sohbet',
+      'Posta',
       'Arkadaşlar',
     ]) {
       expect(find.text(t), findsOneWidget);
