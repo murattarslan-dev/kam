@@ -38,7 +38,12 @@ class _HeroesTabState extends State<HeroesTab> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final t in const <Team?>[null, Team.yer, Team.gok, Team.yeralti])
+                    for (final t in const <Team?>[
+                      null,
+                      Team.yer,
+                      Team.gok,
+                      Team.yeralti,
+                    ])
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: _FilterChip(
@@ -74,7 +79,8 @@ class _HeroesTabState extends State<HeroesTab> {
                   hero: list[i],
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => HeroDetailScreen(heroes: list, initial: i),
+                      builder: (_) =>
+                          HeroDetailScreen(heroes: list, initial: i),
                     ),
                   ),
                 ),
@@ -330,10 +336,7 @@ class _ArtPlaceholder extends StatelessWidget {
                 width: compact ? 2 : 3,
               ),
               gradient: RadialGradient(
-                colors: [
-                  tint.withValues(alpha: 0.25),
-                  const Color(0x00000000),
-                ],
+                colors: [tint.withValues(alpha: 0.25), const Color(0x00000000)],
               ),
             ),
             child: FittedBox(

@@ -15,11 +15,7 @@ import 'heroes_screen.dart';
 /// görsel, stat ve yeteneklere ulaşacağını gösterir. Sahiplik ve antrenman
 /// hesaba bağlanınca seçilebilen kademe sahip olunanla sınırlanacak.
 class HeroDetailScreen extends StatefulWidget {
-  const HeroDetailScreen({
-    super.key,
-    required this.heroes,
-    this.initial = 0,
-  });
+  const HeroDetailScreen({super.key, required this.heroes, this.initial = 0});
 
   final List<HeroEntry> heroes;
   final int initial;
@@ -362,7 +358,12 @@ class _BottomPanel extends StatelessWidget {
           Row(
             children: [
               _StatTile(Icons.favorite, l.statHp, s.hp, KamColors.kilimRed),
-              _StatTile(Icons.colorize, l.statAttack, s.attack, KamColors.ember),
+              _StatTile(
+                Icons.colorize,
+                l.statAttack,
+                s.attack,
+                KamColors.ember,
+              ),
               _StatTile(Icons.shield, l.statDefense, s.defense, KamColors.bone),
               _StatTile(
                 Icons.shield_moon,
@@ -742,18 +743,14 @@ class _AbilityCard extends StatelessWidget {
                     l.unlocksAtTier(unlockTier),
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: KamColors.bone,
-                    ),
+                    style: const TextStyle(fontSize: 10, color: KamColors.bone),
                   )
                 else
                   Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 8,
                     children: [
-                      if (cost != null)
-                        _mini(Icons.blur_on, l.kutCost(cost!)),
+                      if (cost != null) _mini(Icons.blur_on, l.kutCost(cost!)),
                       if (cooldown != null)
                         _mini(Icons.hourglass_bottom, '$cooldown'),
                     ],
