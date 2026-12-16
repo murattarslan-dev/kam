@@ -1,4 +1,3 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
 /// Arayüz görsellerinin yuvaları.
@@ -101,8 +100,6 @@ enum UiAsset {
   /// Görsel pikseli / ekran noktası. 9-slice kenarları bu oranla küçülür
   /// (ör. 160 px yüksek buton 56 noktada: ~2,85).
   final double scale;
-
-  ImageProvider get image => ExactAssetImage(path, scale: scale);
 
   String get path => 'assets/ui/$file';
 }

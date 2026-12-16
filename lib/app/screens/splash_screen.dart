@@ -5,6 +5,7 @@ import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import 'home_screen.dart';
 
 /// Açılış: başlık, yükleme ve hesap. Hazır olunca ana sayfaya geçer.
@@ -193,46 +194,46 @@ class _Progress extends StatelessWidget {
           style: const TextStyle(color: KamColors.boneDim, fontSize: 14),
         ),
         const SizedBox(height: 10),
-        Container(
-          height: 16,
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4.5),
-          decoration: UiAssets.instance.has(UiAsset.loadBar)
-              ? BoxDecoration(
-                  image: DecorationImage(
-                    image: UiAsset.loadBar.image,
-                    centerSlice: UiAsset.loadBar.slice,
-                    fit: BoxFit.fill,
-                  ),
-                )
-              : BoxDecoration(
-                  color: KamColors.leatherDeep,
-                  border: Border.all(color: KamColors.bronze, width: 1.5),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: value),
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeOut,
-            builder: (_, v, _) => Align(
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: v,
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        KamColors.emberDark,
-                        KamColors.ember,
-                        KamColors.gold,
-                      ],
+        Stack(
+          children: [
+            if (UiAssets.instance.has(UiAsset.loadBar))
+              const Positioned.fill(child: NineSlice(UiAsset.loadBar)),
+            Container(
+              height: 16,
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4.5),
+              decoration: UiAssets.instance.has(UiAsset.loadBar)
+                  ? null
+                  : BoxDecoration(
+                      color: KamColors.leatherDeep,
+                      border: Border.all(color: KamColors.bronze, width: 1.5),
+                      borderRadius: BorderRadius.circular(5),
                     ),
-                    borderRadius: BorderRadius.circular(3),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: value),
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeOut,
+                builder: (_, v, _) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: v,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            KamColors.emberDark,
+                            KamColors.ember,
+                            KamColors.gold,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ],
     );
