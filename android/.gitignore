@@ -12,3 +12,5 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# Test imza anahtarı bilerek repoda (yalnız test APK'ları; mağaza anahtarı ASLA eklenmez).
+!app/kam-debug.keystore

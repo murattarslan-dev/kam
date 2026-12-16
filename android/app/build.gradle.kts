@@ -33,11 +33,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Ortak TEST imza anahtarı (repoda, şifreler açık). CI'daki ve
+    // bilgisayarlardaki tüm test APK'ları bununla imzalanır; böylece yeni
+    // sürüm eskisinin üstüne kurulur. MAĞAZA sürümü için ayrı, gizli bir
+    // yükleme anahtarı oluşturulacak; o anahtar repoya konmaz.
+    signingConfigs {
+        create("kamTest") {
+            storeFile = file("kam-debug.keystore")
+            storePassword = "android"
+            keyAlias = "kamdebug"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("kamTest")
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("kamTest")
         }
     }
 }

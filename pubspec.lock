@@ -404,6 +404,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  kam_engine:
+    dependency: "direct main"
+    description:
+      path: "packages/kam_engine"
+      relative: true
+    source: path
+    version: "0.1.0"
   leak_tracker:
     dependency: transitive
     description:

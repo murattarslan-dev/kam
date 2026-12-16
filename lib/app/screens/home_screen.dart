@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../sandbox/main.dart' show sandboxTheme;
+import '../../sandbox/setup_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
 import '../theme.dart';
@@ -65,6 +67,16 @@ enum _Section { story, heroes, battle, miracles }
 
 void _open(BuildContext context, _Section section) {
   final l = L.of(context);
+  if (section == _Section.battle) {
+    // Savaş: şimdilik motor test akışı (takım seçimi, bot/aynı telefon,
+    // düzenleme paneli). Gerçek savaş ekranı tasarlanınca değişecek.
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
+      ),
+    );
+    return;
+  }
   final (title, asset, icon) = _sectionInfo(l, section);
   Navigator.of(context).push(
     MaterialPageRoute<void>(

@@ -49,6 +49,8 @@ dependencies:
   supabase_flutter: ^2.18.0
   kam_account:
     path: packages/kam_account
+  kam_engine:
+    path: packages/kam_engine
 
 dev_dependencies:
   flutter_test:
