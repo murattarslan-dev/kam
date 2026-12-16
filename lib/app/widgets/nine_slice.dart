@@ -69,7 +69,7 @@ class _NineSlicePainter extends CustomPainter {
   /// Ortadaki uzayan bölge, görsel pikseli.
   final Rect slice;
 
-  /// Görsel pikseli / ekran noktası.
+  /// Görsel pikseli / ekran noktası; 0 ise kutu yüksekliğine oturur.
   final double scale;
 
   @override
@@ -81,7 +81,9 @@ class _NineSlicePainter extends CustomPainter {
     final sl = slice.left, st = slice.top;
     final sr = w - slice.right, sb = h - slice.bottom;
     // Hedef kenarlar (nokta); kutu küçükse orantılı daralır.
-    var k = 1 / scale;
+    // scale 0: görselin yüksekliği kutunun yüksekliğine oturur, uçlar
+    // oranını korur, yalnız orta yatayda uzar (rozetler).
+    var k = scale > 0 ? 1 / scale : size.height / h;
     final needW = (sl + sr) * k, needH = (st + sb) * k;
     if (needW > size.width) k *= size.width / needW;
     if (needH > size.height) k *= size.height / needH;

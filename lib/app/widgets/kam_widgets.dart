@@ -430,7 +430,10 @@ class _KamButtonState extends State<KamButton> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                // Görselli butonda uçlardaki bronz başlıklara binmesin.
+                padding: EdgeInsets.symmetric(
+                  horizontal: UiAssets.instance.has(_asset) ? 40 : 20,
+                ),
                 child: Center(child: label),
               ),
             ],

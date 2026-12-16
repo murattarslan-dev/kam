@@ -15,12 +15,12 @@ enum UiAsset {
   // 1. Açılış
   logoEmblem('logo_emblem.png'), // 1.1
   logotype('logo_kam.png'), // 1.2 (henüz yok, kodla yazılıyor)
-  splashBackground('bg_splash.png'), // 1.3
-  loadBar(
-    'bar_housing.png',
-    slice: Rect.fromLTRB(36, 20, 732, 52),
-    scale: 4,
-  ), // 1.4
+  // 1.3: şimdilik ana sayfa görseli (Murat, 16 Ara); ayrı görsel gelirse
+  // dosya adı değiştirilir.
+  splashBackground('bg_home_s1.jpg'),
+  // 1.4: Murat'ın çerçevesi 1600×211, uçlarda kemik; yüksekliğe oturur.
+  // İç oyuk x 73-1527, y 52-142.
+  loadBar('bar_housing.png', slice: Rect.fromLTRB(80, 0, 1520, 211), scale: 0),
   dialogPanel(
     'panel.png',
     slice: Rect.fromLTRB(72, 72, 696, 440),
@@ -33,34 +33,53 @@ enum UiAsset {
   ), // 1.6
 
   // 2. Ana sayfa
-  homeBackgroundS1('bg_home_s1.png'), // 2.1
+  // 2.1: Murat'ın Nano Banana görseli; kam, Kök Börü ve ak kuş içinde.
+  homeBackgroundS1('bg_home_s1.jpg'),
   homeCharacter('home_character.png'), // 2.2 (henüz yok)
-  topBar('topbar.png'), // 2.3
-  bottomBar('bottombar.png'), // alt menü zemini
-  avatarFrame('avatar_frame.png'), // 2.4
-  powerBadge('badge_plate.png'), // 2.5
+  // 2.3: Murat'ın görseli 1600×269, uçlarda kemik dişler; deri bölge uzar.
+  topBar('topbar.png', slice: Rect.fromLTRB(150, 40, 1450, 150), scale: 4),
+  // Alt menü zemini 1600×269, kilim üstte; deri bölge uzar.
+  bottomBar(
+    'bottombar.png',
+    slice: Rect.fromLTRB(130, 90, 1470, 200),
+    scale: 3.5,
+  ),
+  avatarFrame('avatar_frame.png'), // 2.4 (iç delik çapın %66'sı)
+  // 2.5: 800×270, solda yuva, sağda ok ucu; yüksekliğe oturur.
+  powerBadge(
+    'badge_plate.png',
+    slice: Rect.fromLTRB(290, 0, 700, 270),
+    scale: 0,
+  ),
   iconCrystal('icon_crystal.png'), // 2.6
-  crystalCounter('counter_plate_plus.png'), // 2.6
+  // 2.6: 800×270, solda yuva, sağda + düğmesi; yüksekliğe oturur.
+  crystalCounter(
+    'counter_plate_plus.png',
+    slice: Rect.fromLTRB(290, 0, 600, 270),
+    scale: 0,
+  ),
   iconStory('icon_story.png'), // 2.7
   iconHeroes('icon_heroes.png'), // 2.7
   iconBattle('icon_battle.png'), // 2.7
   iconMiracles('icon_miracles.png'), // 2.7
   tab('tab_inactive.png'), // 2.8
   tabActive('tab_active.png'), // 2.8
+  // 2.9: Murat'ın Nano Banana butonu (800×240, uçlar 220 px sabit,
+  // yalnız yatayda esner).
   buttonPrimary(
     'button_primary_normal.png',
-    slice: Rect.fromLTRB(64, 40, 704, 120),
-    scale: 2.85,
+    slice: Rect.fromLTRB(220, 0, 580, 240),
+    scale: 4.3,
   ), // 2.9
   buttonPrimaryPressed(
     'button_primary_pressed.png',
-    slice: Rect.fromLTRB(64, 40, 704, 120),
-    scale: 2.85,
+    slice: Rect.fromLTRB(220, 0, 580, 240),
+    scale: 4.3,
   ), // 2.9
   buttonPrimaryDisabled(
     'button_primary_disabled.png',
-    slice: Rect.fromLTRB(64, 40, 704, 120),
-    scale: 2.85,
+    slice: Rect.fromLTRB(220, 0, 580, 240),
+    scale: 4.3,
   ), // 2.9
   buttonSecondary(
     'button_secondary_normal.png',
