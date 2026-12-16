@@ -119,65 +119,76 @@ class _TopBar extends StatelessWidget {
     // Murat'ın çubuğunda uçlarda kemik dişler (~37 nokta), altta kilim ve
     // bronz şerit (~30 nokta): içerik deri bölgede durur.
     final barImage = UiAssets.instance.has(UiAsset.topBar);
+    final badgeH = compact ? 26.0 : 30.0;
+    void openProfile() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
     final content = Padding(
       padding: barImage
           ? EdgeInsets.fromLTRB(compact ? 34 : 40, 10, compact ? 34 : 40, 30)
           : EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 6 : 8, 10),
       child: Row(
         children: [
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: l.profileTitle,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ProfileScreen(),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    KamAvatar(
-                      name: session.displayName,
-                      size: compact ? 42 : 50,
-                    ),
-                    SizedBox(width: compact ? 6 : 10),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            session.displayName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: compact ? 14 : 16,
-                              color: KamColors.bone,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: _PowerBadge(
-                              value: session.warPower,
-                              label: l.warPower,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+          // Avatar ve ad profile götürür; altında iki rozet aynı boyutta,
+          // aynı satırda.
+          Semantics(
+            button: true,
+            label: l.profileTitle,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: openProfile,
+              child: KamAvatar(
+                name: session.displayName,
+                size: compact ? 46 : 54,
               ),
             ),
           ),
-          const SizedBox(width: 6),
-          _CrystalCounter(value: session.crystals, height: compact ? 28 : 34),
-          SizedBox(width: compact ? 4 : 6),
+          SizedBox(width: compact ? 6 : 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: openProfile,
+                  child: Text(
+                    session.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: compact ? 14 : 16,
+                      color: KamColors.bone,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _PowerBadge(
+                          value: session.warPower,
+                          label: l.warPower,
+                          height: badgeH,
+                        ),
+                      ),
+                      SizedBox(width: compact ? 4 : 8),
+                      Expanded(
+                        child: _CrystalCounter(
+                          value: session.crystals,
+                          height: badgeH,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: compact ? 4 : 8),
           KamIconButton(
             asset: UiAsset.iconSettings,
             icon: Icons.settings,
@@ -194,10 +205,15 @@ class _TopBar extends StatelessWidget {
 }
 
 class _PowerBadge extends StatelessWidget {
-  const _PowerBadge({required this.value, required this.label});
+  const _PowerBadge({
+    required this.value,
+    required this.label,
+    required this.height,
+  });
 
   final int value;
   final String label;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -205,24 +221,23 @@ class _PowerBadge extends StatelessWidget {
       _formatNumber(value),
       style: const TextStyle(
         fontWeight: FontWeight.w700,
-        fontSize: 13,
+        fontSize: 14,
         color: KamColors.gold,
       ),
     );
     if (UiAssets.instance.has(UiAsset.powerBadge)) {
       // Plaka 800×270: soldaki yuvarlak yuva yüksekliğin tamamı, sağda ok
       // ucu; orta yatayda uzar.
-      const h = 28.0;
+      final h = height;
       return Tooltip(
         message: label,
         child: SizedBox(
-          width: h * 3.8,
           height: h,
           child: NineSlice(
             UiAsset.powerBadge,
             child: Stack(
               children: [
-                const Positioned(
+                Positioned(
                   left: h * 0.22,
                   top: h * 0.22,
                   child: SlotIcon(
@@ -293,7 +308,6 @@ class _CrystalCounter extends StatelessWidget {
         child: GestureDetector(
           onTap: buy,
           child: SizedBox(
-            width: h * 3.6,
             height: h,
             child: NineSlice(
               UiAsset.crystalCounter,
