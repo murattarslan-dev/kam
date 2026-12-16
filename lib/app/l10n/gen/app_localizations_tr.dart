@@ -154,6 +154,9 @@ class LTr extends L {
   String get continueStory => 'Devam et';
 
   @override
+  String get musicHeader => 'Müzik';
+
+  @override
   String get settingsTitle => 'Ayarlar';
 
   @override

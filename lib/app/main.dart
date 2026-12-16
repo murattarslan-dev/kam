@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'audio/music.dart';
 import 'kam_app.dart';
 import 'session.dart';
 import 'ui_assets.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
   await UiAssets.load();
   final session = AppSession();
   await session.loadSettings();
+  await Music.instance.load();
   runApp(KamApp(session: session));
 }
 

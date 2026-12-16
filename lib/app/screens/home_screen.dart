@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../sandbox/main.dart' show sandboxTheme;
+import '../audio/music.dart';
 import '../../sandbox/setup_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
@@ -27,6 +28,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   _Section _tab = _Section.story;
+
+  @override
+  void initState() {
+    super.initState();
+    Music.instance.play(MusicTrack.mainMenu);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,39 +67,43 @@ class _HomeScreenState extends State<HomeScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => _tab = _Section.story);
       },
-      child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Hikaye sekmesi = hikaye haritası, tüm ekranın arkasında; çubuklar
-            // ve kenar ikonları üstünde durur. Diğer sekmelerde koyu zemin.
-            if (_tab == _Section.story)
-              StoryMap(
-                indicatorArea: _StoryHome.mapArea,
-                // Üst köşelerdeki kenar ikonlarının altında kalsın.
-                indicatorPadding: const EdgeInsets.only(top: 130),
-              )
-            else ...[
-              const KamBackdrop(
-                asset: UiAsset.homeBackgroundS1,
-                glow: Alignment(0, 0.25),
+      // Tarayıcı ilk dokunuşa kadar sesi engeller; dokunuşta müzik başlar.
+      child: Listener(
+        onPointerDown: (_) => Music.instance.unlock(),
+        child: Scaffold(
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Hikaye sekmesi = hikaye haritası, tüm ekranın arkasında; çubuklar
+              // ve kenar ikonları üstünde durur. Diğer sekmelerde koyu zemin.
+              if (_tab == _Section.story)
+                StoryMap(
+                  indicatorArea: _StoryHome.mapArea,
+                  // Üst köşelerdeki kenar ikonlarının altında kalsın.
+                  indicatorPadding: const EdgeInsets.only(top: 130),
+                )
+              else ...[
+                const KamBackdrop(
+                  asset: UiAsset.homeBackgroundS1,
+                  glow: Alignment(0, 0.25),
+                ),
+                const ColoredBox(color: Color(0xB30C0805)),
+              ],
+              SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    const _TopBar(),
+                    Expanded(child: content),
+                    _BottomMenu(
+                      selected: _tab,
+                      onSelect: (s) => setState(() => _tab = s),
+                    ),
+                  ],
+                ),
               ),
-              const ColoredBox(color: Color(0xB30C0805)),
             ],
-            SafeArea(
-              bottom: false,
-              child: Column(
-                children: [
-                  const _TopBar(),
-                  Expanded(child: content),
-                  _BottomMenu(
-                    selected: _tab,
-                    onSelect: (s) => setState(() => _tab = s),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -166,9 +177,11 @@ void _openSide(BuildContext context, _Side side) {
 /// Arena'daki geçici test savaşı: motor test akışı (takım seçimi, bot/aynı
 /// telefon, düzenleme paneli). Gerçek Arena ekranları gelince değişecek.
 void _openTestBattle(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
+  Music.instance.whileSuspended(
+    () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
+      ),
     ),
   );
 }

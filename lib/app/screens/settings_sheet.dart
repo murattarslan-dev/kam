@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../audio/music.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 
-/// Ayarlar. Şimdilik yalnız dil; ses ve müzik ses efektleri gelince.
+/// Ayarlar: dil ve müzik. Ses efektleri gelince onlar da buraya.
 Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -31,6 +32,8 @@ class _SettingsSheet extends StatelessWidget {
             children: [
               SectionTitle(l.settingsTitle),
               const LanguagePicker(),
+              const SizedBox(height: 12),
+              const MusicToggle(),
               const SizedBox(height: 12),
               const CreditsLink(),
             ],
@@ -89,6 +92,32 @@ class LanguagePicker extends StatelessWidget {
         const SizedBox(width: 8),
         option('en', l.languageEn),
       ],
+    );
+  }
+}
+
+/// Müzik aç/kapa; seçim telefonda saklanır.
+class MusicToggle extends StatelessWidget {
+  const MusicToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final music = Music.instance;
+    return ListenableBuilder(
+      listenable: music,
+      builder: (context, _) => Row(
+        children: [
+          const Icon(Icons.music_note, size: 22, color: KamColors.gold),
+          const SizedBox(width: 10),
+          Expanded(child: Text(l.musicHeader)),
+          Switch(
+            value: music.enabled,
+            activeThumbColor: KamColors.gold,
+            onChanged: music.setEnabled,
+          ),
+        ],
+      ),
     );
   }
 }
