@@ -198,4 +198,161 @@ class LEn extends L {
 
   @override
   String get navMail => 'Mail';
+
+  @override
+  String get chP1 => 'The Frozen River';
+
+  @override
+  String get chP2 => 'The Forest';
+
+  @override
+  String get chP3 => 'By the Fire';
+
+  @override
+  String get chP4 => 'The Burning Village';
+
+  @override
+  String get chP5 => 'The Yuğ';
+
+  @override
+  String get ch1_1 => 'Door to Door';
+
+  @override
+  String get ch1_2 => 'The Rebels';
+
+  @override
+  String get ch1_3 => 'The Oath';
+
+  @override
+  String get ch1_4 => 'The Secret Bond';
+
+  @override
+  String get ch1_5 => 'Albastı';
+
+  @override
+  String get ch1_6 => 'Black Magic';
+
+  @override
+  String get ch1_7 => 'The Grey Wolf Returns';
+
+  @override
+  String get ch1_8 => 'Tamag';
+
+  @override
+  String get ch1_9 => 'Erlik';
+
+  @override
+  String get ch2_1 => 'The Open Door';
+
+  @override
+  String get ch2_2 => 'Teaching the Bond';
+
+  @override
+  String get ch2_3 => 'Evil Spirits, Evil Men';
+
+  @override
+  String get ch2_4 => 'The Hunter';
+
+  @override
+  String get ch2_5 => 'Aybüke';
+
+  @override
+  String get ch2_6 => 'Tarkan and Mother Eagle';
+
+  @override
+  String get ch2_7 => 'Ülgen';
+
+  @override
+  String get ch2_8 => 'The Reckoning';
+
+  @override
+  String get ch2_9 => 'The Father\'s Door';
+
+  @override
+  String get ch3_1 => 'The Custom';
+
+  @override
+  String get ch3_2 => 'Defeat';
+
+  @override
+  String get ch3_3 => 'Kayra';
+
+  @override
+  String get ch3_4 => 'Chaos';
+
+  @override
+  String get ch3_5 => 'The End';
+
+  @override
+  String get bookPrologue => 'Prologue';
+
+  @override
+  String get book1 => 'Book One';
+
+  @override
+  String get book2 => 'Book Two';
+
+  @override
+  String get book3 => 'Book Three';
+
+  @override
+  String get prologueShort => 'P';
+
+  @override
+  String sideStoryOf(String hero) {
+    return '$hero\'s tale';
+  }
+
+  @override
+  String get heroBozkurt => 'Grey Wolf';
+
+  @override
+  String get playChapter => 'Play';
+
+  @override
+  String get replayChapter => 'Replay';
+
+  @override
+  String get storyComingSoon => 'The story screen is coming soon.';
+
+  @override
+  String get chapterDone => 'Completed';
+
+  @override
+  String get debugTitle => 'Test tool';
+
+  @override
+  String get debugHint => 'Test builds only. Long-press the map to open.';
+
+  @override
+  String debugChaptersDone(int done, int total) {
+    return 'Chapters completed: $done / $total';
+  }
+
+  @override
+  String debugNext(String chapter) {
+    return 'Next: $chapter';
+  }
+
+  @override
+  String get debugAllDone => 'Story finished';
+
+  @override
+  String get debugSideLocked => 'Anchor chapter not completed';
+
+  @override
+  String get debugReset => 'Reset';
+
+  @override
+  String get debugAll => 'All';
+
+  @override
+  String sideEpisode(int done, int total) {
+    return 'Episode $done/$total';
+  }
+
+  @override
+  String debugSideEpisodes(int done, int total) {
+    return 'Side episodes completed: $done / $total';
+  }
 }

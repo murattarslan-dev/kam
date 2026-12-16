@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - claude/project-thread-2fwe2r
+      - claude/project-thread-f0olku
     paths:
       - 'lib/app/**'
       - 'lib/sandbox/**'
@@ -39,6 +40,8 @@ jobs:
       - name: Test
         run: flutter test test/app test/sandbox
 
+      # KAM_DEBUG: test APK'sında gizli test aracı açık (haritaya uzun bas).
+      # Mağaza derlemesinde verilmez.
       # SUPABASE_KEY, Supabase'in istemciye açık "publishable" anahtarıdır
       # (her APK'nın içinde zaten bulunur, gizli değildir; erişimi RLS korur).
       # Depo değişkeni (Settings > Variables) tanımlanırsa o kullanılır.
@@ -49,6 +52,7 @@ jobs:
           --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
           --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          --dart-define=KAM_DEBUG=true
 
       - uses: actions/upload-artifact@v4
         with:

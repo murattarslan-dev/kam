@@ -198,4 +198,162 @@ class LTr extends L {
 
   @override
   String get navMail => 'Posta';
+
+  @override
+  String get chP1 => 'Buzlu nehir';
+
+  @override
+  String get chP2 => 'Orman';
+
+  @override
+  String get chP3 => 'Ateş başı';
+
+  @override
+  String get chP4 => 'Yanan köy';
+
+  @override
+  String get chP5 => 'Yuğ';
+
+  @override
+  String get ch1_1 => 'Kapı kapı';
+
+  @override
+  String get ch1_2 => 'Asiler';
+
+  @override
+  String get ch1_3 => 'And';
+
+  @override
+  String get ch1_4 => 'Gizli bağ';
+
+  @override
+  String get ch1_5 => 'Albastı';
+
+  @override
+  String get ch1_6 => 'Kara büyü';
+
+  @override
+  String get ch1_7 => 'Bozkurdun dönüşü';
+
+  @override
+  String get ch1_8 => 'Tamag';
+
+  @override
+  String get ch1_9 => 'Erlik';
+
+  @override
+  String get ch2_1 => 'Açık kapı';
+
+  @override
+  String get ch2_2 => 'Bağı öğretmek';
+
+  @override
+  String get ch2_3 => 'Kötü ruhlar, kötü insanlar';
+
+  @override
+  String get ch2_4 => 'Avcı';
+
+  @override
+  String get ch2_5 => 'Aybüke';
+
+  @override
+  String get ch2_6 => 'Tarkan ve Kartal Ana';
+
+  @override
+  String get ch2_7 => 'Ülgen';
+
+  @override
+  String get ch2_8 => 'Final';
+
+  @override
+  String get ch2_9 => 'Babanın kapısı';
+
+  @override
+  String get ch3_1 => 'Töre';
+
+  @override
+  String get ch3_2 => 'Yenilgi';
+
+  @override
+  String get ch3_3 => 'Kayra';
+
+  @override
+  String get ch3_4 => 'Kargaşa';
+
+  @override
+  String get ch3_5 => 'Son';
+
+  @override
+  String get bookPrologue => 'Önsöz';
+
+  @override
+  String get book1 => 'Birinci kitap';
+
+  @override
+  String get book2 => 'İkinci kitap';
+
+  @override
+  String get book3 => 'Üçüncü kitap';
+
+  @override
+  String get prologueShort => 'Ö';
+
+  @override
+  String sideStoryOf(String hero) {
+    return '$hero yan hikayesi';
+  }
+
+  @override
+  String get heroBozkurt => 'Bozkurt';
+
+  @override
+  String get playChapter => 'Oyna';
+
+  @override
+  String get replayChapter => 'Yeniden oyna';
+
+  @override
+  String get storyComingSoon => 'Hikaye ekranı yakında.';
+
+  @override
+  String get chapterDone => 'Tamamlandı';
+
+  @override
+  String get debugTitle => 'Test aracı';
+
+  @override
+  String get debugHint =>
+      'Yalnız test derlemesinde. Haritaya uzun basınca açılır.';
+
+  @override
+  String debugChaptersDone(int done, int total) {
+    return 'Geçilen bölüm: $done / $total';
+  }
+
+  @override
+  String debugNext(String chapter) {
+    return 'Sıradaki: $chapter';
+  }
+
+  @override
+  String get debugAllDone => 'Hikaye bitti';
+
+  @override
+  String get debugSideLocked => 'Çıpa bölümü geçilmedi';
+
+  @override
+  String get debugReset => 'Sıfırla';
+
+  @override
+  String get debugAll => 'Hepsi';
+
+  @override
+  String sideEpisode(int done, int total) {
+    return '$done/$total. bölüm';
+  }
+
+  @override
+  String debugSideEpisodes(int done, int total) {
+    return 'Geçilen yan bölüm: $done / $total';
+  }
 }

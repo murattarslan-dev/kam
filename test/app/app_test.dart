@@ -47,7 +47,8 @@ void main() {
   ) async {
     final session = _session()..displayName = 'Kam4821';
     await tester.pumpWidget(_wrap(session, const HomeScreen()));
-    await tester.pumpAndSettle();
+    // Haritadaki sıradaki bölüm pini sürekli nabız atar; settle olmaz.
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Kam4821'), findsOneWidget);
     expect(find.text('DEVAM ET'), findsOneWidget);
     for (final t in [
@@ -69,7 +70,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(session, const HomeScreen(), locale: const Locale('en')),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('CONTINUE'), findsOneWidget);
     expect(find.text('Inventory'), findsOneWidget);
   });
