@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/screens/coming_soon_screen.dart';
+import 'package:kam/app/screens/home_screen.dart';
+import 'package:kam/app/screens/profile_screen.dart';
+import 'package:kam/app/screens/splash_screen.dart';
+import 'package:kam/app/session.dart';
+import 'package:kam/app/ui_assets.dart';
+import 'package:kam_account/kam_account.dart';
+
+/// Ekranları küçük/büyük telefon ve tablet boyutlarında, büyük yazıyla ve
+/// iki dilde açar; taşma (overflow) olursa test düşer.
+const sizes = <String, Size>{
+  'küçük telefon 320x568': Size(320, 568),
+  'telefon 360x640': Size(360, 640),
+  'telefon 390x844': Size(390, 844),
+  'büyük telefon 430x932': Size(430, 932),
+  'tablet 768x1024': Size(768, 1024),
+  'büyük tablet 1024x1366': Size(1024, 1366),
+  'yatay telefon 844x390': Size(844, 390),
+};
+
+AppSession _session() => AppSession(
+      config: const AccountConfig(
+        supabaseUrl: '',
+        supabasePublishableKey: '',
+        googleWebClientId: '',
+      ),
+    )..displayName = 'Uzun Bir Oyuncu Adı Burada';
+
+Widget _wrap(Widget child, Locale locale, double textScale) => AppScope(
+      session: _session(),
+      child: MaterialApp(
+        locale: locale,
+        supportedLocales: L.supportedLocales,
+        localizationsDelegates: L.localizationsDelegates,
+        builder: (context, c) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: c!,
+        ),
+        home: child,
+      ),
+    );
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await UiAssets.load();
+  });
+
+  final screens = <String, Widget Function()>{
+    'açılış': () => const SplashScreen(),
+    'ana sayfa': () => const HomeScreen(),
+    'profil': () => const ProfileScreen(),
+    'yakında': () => const ComingSoonScreen(
+        title: 'Kahramanlar', asset: UiAsset.iconHeroes, icon: Icons.pets),
+  };
+
+  for (final size in sizes.entries) {
+    for (final screen in screens.entries) {
+      for (final locale in const [Locale('tr'), Locale('en')]) {
+        for (final scale in const [1.0, 1.3]) {
+          testWidgets(
+              '${screen.key} · ${size.key} · ${locale.languageCode} · yazı x$scale',
+              (tester) async {
+            tester.view.physicalSize = size.value;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(_wrap(screen.value(), locale, scale));
+            await tester.pump(const Duration(seconds: 3));
+            await tester.pump(const Duration(seconds: 1));
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+  }
+}

@@ -20,11 +20,13 @@ import 'ui_assets.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF120D09),
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: Color(0xFF120D09),
+    ),
+  );
   _registerLicenses();
   await UiAssets.load();
   final session = AppSession();
@@ -43,7 +45,9 @@ void _registerLicenses() {
       ('Cinzel', 'assets/fonts/OFL-Cinzel.txt'),
       ('Noto Sans, Noto Sans Old Turkic', 'assets/fonts/OFL-Noto.txt'),
     ]) {
-      yield LicenseEntryWithLineBreaks([pkg], await rootBundle.loadString(file));
+      yield LicenseEntryWithLineBreaks([
+        pkg,
+      ], await rootBundle.loadString(file));
     }
   });
 }

@@ -31,7 +31,15 @@ class KamApp extends StatelessWidget {
           ],
           // Telefon dili Türkçe değilse İngilizce.
           localeResolutionCallback: (device, supported) =>
-              device?.languageCode == 'tr' ? const Locale('tr') : const Locale('en'),
+              device?.languageCode == 'tr'
+              ? const Locale('tr')
+              : const Locale('en'),
+          // Büyük yazı ayarı desteklenir ama oyun arayüzü bozulmasın diye
+          // 1,3 katla sınırlı.
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: child!,
+          ),
           home: const SplashScreen(),
         ),
       ),

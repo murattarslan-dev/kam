@@ -39,7 +39,13 @@ class ProfileScreen extends StatelessWidget {
           ),
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              // Tablette içerik ortada ve en fazla 560 nokta genişlikte.
+              padding: EdgeInsets.fromLTRB(
+                16 + _sideGap(context),
+                8,
+                16 + _sideGap(context),
+                32,
+              ),
               children: [
                 const SizedBox(height: 8),
                 Center(child: _BigAvatar(name: session.displayName)),
@@ -87,6 +93,11 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+double _sideGap(BuildContext context) {
+  final w = MediaQuery.sizeOf(context).width;
+  return w > 592 ? (w - 592) / 2 : 0;
 }
 
 class _BigAvatar extends StatelessWidget {
@@ -277,7 +288,7 @@ class _StatRow extends StatelessWidget {
         child: Row(
           children: [
             SlotIcon(asset, icon, size: 26),
-            const SizedBox(width: 22),
+            const SizedBox(width: 32),
             Expanded(child: Text(label)),
             Text(
               value,
@@ -331,7 +342,10 @@ class _AccountPanelState extends State<_AccountPanel> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = provider);
     try {
-      final result = await session.link(provider, () => _confirmSwitch(context));
+      final result = await session.link(
+        provider,
+        () => _confirmSwitch(context),
+      );
       if (result is Linked) {
         messenger.showSnackBar(SnackBar(content: Text(l.linkDone)));
       }
@@ -384,7 +398,9 @@ class _AccountPanelState extends State<_AccountPanel> {
             children: [
               SlotIcon(
                 UiAsset.iconLink,
-                session.isGuest ? Icons.warning_amber_rounded : Icons.verified_user,
+                session.isGuest
+                    ? Icons.warning_amber_rounded
+                    : Icons.verified_user,
                 size: 24,
                 color: session.isGuest ? KamColors.ember : KamColors.jade,
               ),
@@ -400,14 +416,25 @@ class _AccountPanelState extends State<_AccountPanel> {
           const SizedBox(height: 14),
           // Not: mağaza için Google/Apple butonları resmi marka görselleriyle
           // değiştirilecek (bkz. v3 prompt dosyası, 1.6 notu).
-          providerButton(LinkProvider.google, l.linkGoogle, l.linkedGoogle,
-              Icons.g_mobiledata, session.canLinkGoogle),
+          providerButton(
+            LinkProvider.google,
+            l.linkGoogle,
+            l.linkedGoogle,
+            Icons.g_mobiledata,
+            session.canLinkGoogle,
+          ),
           if (session.canLinkApple) ...[
             const SizedBox(height: 10),
-            providerButton(LinkProvider.apple, l.linkApple, l.linkedApple,
-                Icons.apple, true),
+            providerButton(
+              LinkProvider.apple,
+              l.linkApple,
+              l.linkedApple,
+              Icons.apple,
+              true,
+            ),
           ],
-          if (!session.canLinkGoogle && !linked.contains(LinkProvider.google)) ...[
+          if (!session.canLinkGoogle &&
+              !linked.contains(LinkProvider.google)) ...[
             const SizedBox(height: 8),
             Text(
               l.linkUnavailable,

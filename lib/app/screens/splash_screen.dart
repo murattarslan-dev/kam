@@ -68,62 +68,101 @@ class _SplashScreenState extends State<SplashScreen>
           SafeArea(
             child: FadeTransition(
               opacity: fade,
-              child: Column(
-                children: [
-                  const Spacer(flex: 3),
-                  AssetOr(
-                    UiAsset.logoEmblem,
-                    width: 120,
-                    height: 120,
-                    fit: BoxFit.contain,
-                    fallback: const _TamgaPlaceholder(),
-                  ),
-                  const SizedBox(height: 16),
-                  AssetOr(
-                    UiAsset.logotype,
-                    width: 260,
-                    height: 108,
-                    fit: BoxFit.contain,
-                    fallback: FittedBox(
-                      child: Text(
-                    l.gameTitle,
-                    style: const TextStyle(
-                      fontFamily: KamFonts.title,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 64,
-                      letterSpacing: 14,
-                      color: KamColors.gold,
-                      shadows: [
-                        Shadow(color: Color(0xFFE0702A), blurRadius: 24),
-                        Shadow(color: Colors.black, offset: Offset(0, 3), blurRadius: 4),
-                      ],
+              // Kısa ekranda (yatay, küçük telefon) öğeler küçülür, yine
+              // sığmazsa kaydırılır; genişlik tablette sınırlanır.
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final short = box.maxHeight < 700;
+                  final tiny = box.maxHeight < 480;
+                  final scroll = box.maxHeight < 640;
+                  // Çok kısa ekranda boşluklar sabit, içerik kaydırılır.
+                  final column = Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: Column(
+                        children: [
+                          scroll
+                              ? const SizedBox(height: 16)
+                              : const Spacer(flex: 3),
+                          if (!tiny) ...[
+                            AssetOr(
+                              UiAsset.logoEmblem,
+                              width: short ? 84 : 120,
+                              height: short ? 84 : 120,
+                              fit: BoxFit.contain,
+                              fallback: const _TamgaPlaceholder(),
+                            ),
+                            SizedBox(height: short ? 8 : 16),
+                          ],
+                          AssetOr(
+                            UiAsset.logotype,
+                            width: 260,
+                            height: short ? 76 : 108,
+                            fit: BoxFit.contain,
+                            fallback: FittedBox(
+                              child: Text(
+                                l.gameTitle,
+                                style: const TextStyle(
+                                  fontFamily: KamFonts.title,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 64,
+                                  letterSpacing: 14,
+                                  color: KamColors.gold,
+                                  shadows: [
+                                    Shadow(
+                                      color: Color(0xFFE0702A),
+                                      blurRadius: 24,
+                                    ),
+                                    Shadow(
+                                      color: Colors.black,
+                                      offset: Offset(0, 3),
+                                      blurRadius: 4,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l.gameSubtitle,
+                                style: const TextStyle(
+                                  fontFamily: KamFonts.title,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 20,
+                                  letterSpacing: 4,
+                                  color: KamColors.bone,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: short ? 10 : 18),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 48),
+                            child: OrhunStrip(size: 14),
+                          ),
+                          if (!scroll) const Spacer(flex: 4),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              32,
+                              16,
+                              32,
+                              short ? 20 : 40,
+                            ),
+                            child: session.step == BootStep.failed
+                                ? _ErrorBox(session: session)
+                                : _Progress(session: session),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                    ),
-                  ),
-                  Text(
-                    l.gameSubtitle,
-                    style: const TextStyle(
-                      fontFamily: KamFonts.title,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 20,
-                      letterSpacing: 4,
-                      color: KamColors.bone,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 48),
-                    child: OrhunStrip(size: 14),
-                  ),
-                  const Spacer(flex: 4),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
-                    child: session.step == BootStep.failed
-                        ? _ErrorBox(session: session)
-                        : _Progress(session: session),
-                  ),
-                ],
+                  );
+                  if (scroll) return SingleChildScrollView(child: column);
+                  return column;
+                },
               ),
             ),
           ),
@@ -182,7 +221,11 @@ class _Progress extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [KamColors.emberDark, KamColors.ember, KamColors.gold],
+                      colors: [
+                        KamColors.emberDark,
+                        KamColors.ember,
+                        KamColors.gold,
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(3),
                   ),
@@ -219,8 +262,9 @@ class _ErrorBox extends StatelessWidget {
           KamButton(
             label: l.retry,
             icon: Icons.refresh,
-            onPressed: () => (context.findAncestorStateOfType<_SplashScreenState>())
-                ?._boot(),
+            onPressed: () =>
+                (context.findAncestorStateOfType<_SplashScreenState>())
+                    ?._boot(),
           ),
         ],
       ),
@@ -281,8 +325,16 @@ class _TamgaPainter extends CustomPainter {
       p,
     );
     canvas.drawLine(c.translate(0, -s * 1.05), c.translate(0, s * 1.1), p);
-    canvas.drawLine(c.translate(-s * 0.35, -s * 0.7), c.translate(0, -s * 1.05), p);
-    canvas.drawLine(c.translate(s * 0.35, -s * 0.7), c.translate(0, -s * 1.05), p);
+    canvas.drawLine(
+      c.translate(-s * 0.35, -s * 0.7),
+      c.translate(0, -s * 1.05),
+      p,
+    );
+    canvas.drawLine(
+      c.translate(s * 0.35, -s * 0.7),
+      c.translate(0, -s * 1.05),
+      p,
+    );
   }
 
   @override
