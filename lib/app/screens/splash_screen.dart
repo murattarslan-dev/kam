@@ -98,12 +98,9 @@ class _SplashScreenState extends State<SplashScreen>
                               ? const SizedBox(height: 16)
                               : const Spacer(flex: 1),
                           if (!tiny) ...[
-                            AssetOr(
-                              UiAsset.logoEmblem,
-                              width: short ? 84 : 120,
-                              height: short ? 84 : 120,
-                              fit: BoxFit.contain,
-                              fallback: const _TamgaPlaceholder(),
+                            _PulsingEmblem(
+                              size: short ? 110 : 160,
+                              animate: session.step != BootStep.failed,
                             ),
                             SizedBox(height: short ? 8 : 16),
                           ],
@@ -339,4 +336,95 @@ class _TamgaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TamgaPainter oldDelegate) => false;
+}
+
+/// Açılış amblemi (Murat'ın kurtlu davulu): yüklenirken arkasında köz ışığı
+/// nabız gibi atar, davul hafifçe büyüyüp küçülür. Hata olunca durur.
+class _PulsingEmblem extends StatefulWidget {
+  const _PulsingEmblem({required this.size, required this.animate});
+
+  final double size;
+  final bool animate;
+
+  @override
+  State<_PulsingEmblem> createState() => _PulsingEmblemState();
+}
+
+class _PulsingEmblemState extends State<_PulsingEmblem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_PulsingEmblem old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.animate && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    } else if (!widget.animate && _c.isAnimating) {
+      _c.animateTo(0, duration: const Duration(milliseconds: 300));
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.size;
+    final emblem = AssetOr(
+      UiAsset.logoEmblem,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      fallback: const _TamgaPlaceholder(),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) {
+          final t = Curves.easeInOut.transform(_c.value);
+          return Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              // Davulun arkasında köz hâlesi.
+              Container(
+                width: size * (1.05 + 0.1 * t),
+                height: size * (1.05 + 0.1 * t),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      KamColors.ember.withValues(alpha: 0.30 + 0.30 * t),
+                      KamColors.ember.withValues(alpha: 0.10 + 0.10 * t),
+                      KamColors.ember.withValues(alpha: 0),
+                    ],
+                    stops: const [0.45, 0.7, 1],
+                  ),
+                ),
+              ),
+              Transform.scale(scale: 1 + 0.03 * t, child: child),
+            ],
+          );
+        },
+        child: emblem,
+      ),
+    );
+  }
 }
