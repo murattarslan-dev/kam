@@ -307,16 +307,59 @@ void main() {
       expect(b.state.current, Side.b);
     });
 
-    test('takas sıra harcamaz, giren hemen saldırır, çekilen geri dönemez', () {
-      final b = battle(aBench: [unit(hero('ya')), unit(hero('yb'))], seed: 5);
+    test('takas sıra harcamaz, giren hemen saldırır, çekilen dinlenir', () {
+      final b = battle(
+        aField: [
+          unit(hero('ha0'), hpRatio: 0.5),
+          unit(hero('ha1')),
+          unit(hero('ha2')),
+        ],
+        aBench: [unit(hero('ya')), unit(hero('yb'))],
+        seed: 5,
+      );
       b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
       b.must(const Swap(Side.a, fieldUnitId: 'a0', benchUnitId: 'a3'));
       b.must(const Attack(Side.a, attackerId: 'a3', targetId: 'b0'));
       expect(b.u('a0').location, UnitLocation.withdrawn);
-      // Çekilen kahraman canını korur.
-      expect(b.u('a0').hp, 1000);
+      expect(b.u('a0').hp, 500);
       final r = b.apply(const Deploy(Side.a, benchUnitId: 'a0', slot: 0));
-      expect(r.rejection?.code, RejectionCode.notOnBench);
+      expect(r.rejection?.code, RejectionCode.resting);
+      // Bir sırada yalnız bir kenara çekme.
+      final w = b.apply(const Withdraw(Side.a, unitId: 'a1'));
+      expect(w.rejection?.code, RejectionCode.withdrawLimit);
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      // 1. dinlenme: %5 can, henüz dönemez.
+      expect(b.u('a0').hp, 550);
+      expect(
+        b
+            .apply(const Swap(Side.a, fieldUnitId: 'a1', benchUnitId: 'a0'))
+            .rejection
+            ?.code,
+        RejectionCode.resting,
+      );
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      // 2. dinlenme bitti: geri döner.
+      expect(b.u('a0').hp, 600);
+      b.must(const Swap(Side.a, fieldUnitId: 'a1', benchUnitId: 'a0'));
+      expect(b.u('a0').onField, isTrue);
+      expect(b.u('a1').location, UnitLocation.withdrawn);
+    });
+
+    test('dinlenmeye çekilenin Töz ve mucize etkileri silinir', () {
+      final b = battle(
+        aField: [
+          unit(Roster.bozkurt, ownedTier: 2),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+      );
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      expect(b.u('a1').statuses, isNotEmpty);
+      b.must(const Withdraw(Side.a, unitId: 'a1'));
+      expect(b.u('a1').statuses, isEmpty);
     });
 
     test('Yer Ağırkanlı: sahaya sürüldüğü sıra saldıramaz', () {

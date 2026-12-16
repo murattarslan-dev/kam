@@ -347,11 +347,8 @@ class Battle {
     if (found is Rejection) return found;
     final out = found as Unit;
     final incoming = state.unitById(s.benchUnitId);
-    if (incoming == null ||
-        incoming.side != s.side ||
-        incoming.location != UnitLocation.bench) {
-      return const Rejection(RejectionCode.notOnBench);
-    }
+    final notReady = _notDeployable(incoming, s.side);
+    if (notReady != null) return notReady;
     final rooted = out.statusOf(StatusKind.rooted);
     if (rooted != null) {
       return Rejection(
@@ -360,26 +357,26 @@ class Battle {
         sourceSide: rooted.sourceSide,
       );
     }
+    if (_withdrewThisSira(s.side)) {
+      return const Rejection(RejectionCode.withdrawLimit);
+    }
     final slot = out.slot!;
     _withdrawUnit(out);
-    _deployUnit(incoming, slot);
+    _deployUnit(incoming!, slot);
     return null;
   }
 
   Rejection? _deploy(Deploy d) {
     final incoming = state.unitById(d.benchUnitId);
-    if (incoming == null ||
-        incoming.side != d.side ||
-        incoming.location != UnitLocation.bench) {
-      return const Rejection(RejectionCode.notOnBench);
-    }
+    final notReady = _notDeployable(incoming, d.side);
+    if (notReady != null) return notReady;
     if (d.slot < 0 || d.slot >= Rules.fieldSlots) {
       return const Rejection(RejectionCode.invalidSlot);
     }
     if (state.active.atSlot(d.slot) != null) {
       return const Rejection(RejectionCode.slotOccupied);
     }
-    _deployUnit(incoming, d.slot);
+    _deployUnit(incoming!, d.slot);
     return null;
   }
 
@@ -397,6 +394,9 @@ class Battle {
     }
     if (state.active.field.length <= 1) {
       return const Rejection(RejectionCode.wouldEmptyField);
+    }
+    if (_withdrewThisSira(w.side)) {
+      return const Rejection(RejectionCode.withdrawLimit);
     }
     _withdrawUnit(u);
     return null;
@@ -859,6 +859,10 @@ class Battle {
       for (var i = 0; i < u.tozCooldowns.length; i++) {
         if (u.tozCooldowns[i] > 0) u.tozCooldowns[i] -= 1;
       }
+      if (u.location == UnitLocation.withdrawn) {
+        u.restedSira += 1;
+        _heal(u, (u.maxHp * Rules.restHealPercent).round());
+      }
     }
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
@@ -1042,7 +1046,7 @@ class Battle {
     final anyAttacker = side.field.any(
       (u) => !u.attackedThisSira && !u.isRooted && !_justDeployedYer(u),
     );
-    final anyFreeSlotOrBench = side.bench.isNotEmpty;
+    final anyFreeSlotOrBench = side.deployable.isNotEmpty;
     return anyAttacker || anyFreeSlotOrBench;
   }
 
@@ -1055,8 +1059,31 @@ class Battle {
   void _withdrawUnit(Unit u) {
     u.location = UnitLocation.withdrawn;
     u.slot = null;
+    u.withdrawnOnSira = state.sira;
+    u.restedSira = 0;
+    // Dinlenmeye çekilen kahramanın Töz ve mucize etkileri silinir.
+    u.statuses.clear();
     _events.add(UnitWithdrawn(u.id));
   }
+
+  Rejection? _notDeployable(Unit? u, Side side) {
+    if (u == null || u.side != side) {
+      return const Rejection(RejectionCode.notOnBench);
+    }
+    if (u.location == UnitLocation.withdrawn && !u.deployable) {
+      return const Rejection(RejectionCode.resting);
+    }
+    if (!u.deployable) return const Rejection(RejectionCode.notOnBench);
+    return null;
+  }
+
+  bool _withdrewThisSira(Side side) =>
+      state
+          .sideOf(side)
+          .units
+          .where((u) => u.withdrawnOnSira == state.sira)
+          .length >=
+      Rules.withdrawalsPerSira;
 
   void _deployUnit(Unit u, int slot) {
     u.location = UnitLocation.field;

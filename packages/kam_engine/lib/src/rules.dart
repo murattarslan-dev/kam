@@ -21,6 +21,15 @@ abstract final class Rules {
 
   static const baseCritChance = 0.03;
 
+  /// Kenara çekilen kahraman bu kadar kendi sırası dinlenince geri döner.
+  static const restSiraToReturn = 2;
+
+  /// Dinlenirken her kendi sırasında maks canın bu oranı kadar iyileşir.
+  static const restHealPercent = 0.05;
+
+  /// Bir sırada en fazla bu kadar kenara çekme (takas dahil).
+  static const withdrawalsPerSira = 1;
+
   /// Sırayı rakibe veren tarafın gizli kritik şansı (ıska aynı kalır).
   static const gentlemanCritChance = 0.05;
   static const baseMissChance = 0.03;

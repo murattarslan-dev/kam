@@ -98,6 +98,12 @@ enum RejectionCode {
   justDeployed,
   invalidTarget,
 
+  /// Kenara çekilen kahraman henüz dinlenmesini bitirmedi.
+  resting,
+
+  /// Bu sırada zaten bir kahraman kenara çekildi.
+  withdrawLimit,
+
   /// Rakipte saldırıları üstüne çeken bir kahraman var (Börü Yüreği).
   mustTargetTaunt,
   notEnoughKut,
