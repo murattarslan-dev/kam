@@ -52,5 +52,6 @@
   "shopComingSoon": "Dükkân yakında açılacak.",
   "back": "Geri",
   "close": "Kapat",
-  "licenses": "Lisanslar"
+  "licenses": "Lisanslar",
+  "errorSignInDisabled": "Hesap açılamadı: sunucuda misafir girişi kapalı."
 }

@@ -207,6 +207,7 @@ class _ErrorBox extends StatelessWidget {
     final message = switch (session.error) {
       BootError.notConfigured => l.errorNotConfigured,
       BootError.offline => l.errorOffline,
+      BootError.signInDisabled => l.errorSignInDisabled,
       _ => l.errorUnknown,
     };
     return KamPanel(
