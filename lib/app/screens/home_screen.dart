@@ -10,6 +10,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'profile_screen.dart';
+import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
 
@@ -33,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final (title, asset, icon) = _sectionInfo(l, _tab);
     final Widget content = switch (_tab) {
       _Section.story => const _StoryHome(),
+      _Section.heroes => const HeroesTab(),
       _Section.battle => ComingSoonPanel(
         key: const ValueKey('arena'),
         title: title,

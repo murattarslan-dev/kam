@@ -111,6 +111,16 @@ enum UiAsset {
   mapFog('map_fog.png'),
   portraitBozkurt('portrait_bozkurt.jpg'),
 
+  // 4. Kahramanlar
+  // Kahraman detay arka planı (Murat'ın Nano Banana görseli, 9:19,5): ortada
+  // ritüel çemberi kahramanın durduğu yer, alt %35 koyu (statlar, Töz'ler).
+  heroDetailBackground('bg_hero_detail.jpg'),
+  // Kahraman kademe görselleri (beyaz zemini silinmiş, 1000 px genişlik).
+  // Yalnız Bozkurt var: Börü, Bozkurt, Kök Börü.
+  heroBozkurt1('hero_bozkurt_1.png'),
+  heroBozkurt2('hero_bozkurt_2.png'),
+  heroBozkurt3('hero_bozkurt_3.png'),
+
   // 3. Profil
   profileBackground('bg_profile.png'), // 3.1
   avatarFrameLarge('avatar_frame_large.png'), // 3.2
