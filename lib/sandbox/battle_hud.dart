@@ -1,0 +1,577 @@
+/// Savaş ekranı (A düzeni) parçaları: geçici, kodla çizilmiş şekiller.
+///
+/// Murat'ın Nano Banana görselleri gelince (alt panel, Töz/Saldır butonları,
+/// Kut küresi, yedek yuvası, kart çerçeveleri...) bu sınıfların içi görselle
+/// değiştirilir; ekran düzeni aynı kalır.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:kam_engine/kam_engine.dart';
+
+import 'arena/sprites.dart';
+import 'heroes.dart';
+import 'texts.dart';
+
+abstract final class Hud {
+  static const leather = Color(0xFF2B1B11);
+  static const leatherDeep = Color(0xFF150D08);
+  static const leatherMid = Color(0xFF22160E);
+  static const bronze = Color(0xFF9A6A33);
+  static const gold = Color(0xFFF0C872);
+  static const ember = Color(0xFFE8702A);
+  static const bone = Color(0xFFECDFC3);
+  static const boneDim = Color(0xFFA8977A);
+  static const red = Color(0xFFD9472B);
+  static const green = Color(0xFF6CC24A);
+  static const sky = Color(0xFF7FB3D5);
+
+  static Color hpColor(double r) =>
+      r > 0.5 ? green : (r > 0.25 ? const Color(0xFFE39B2D) : red);
+}
+
+/// Kahramanın kademe görseli yolu (yoksa null).
+String? heroArt(Unit u) {
+  final p = 'assets/ui/heroes/hero_${u.def.id}_${u.tier}.webp';
+  return SpriteBank.hasAsset(p) ? p : null;
+}
+
+String heroName(Unit u) => heroById[u.def.id]?.name ?? u.def.id;
+
+/// Kahraman görselinin baş kısmı, kare ya da dikdörtgen kutuda.
+class HeroFace extends StatelessWidget {
+  const HeroFace(this.unit, {super.key, this.zoom = 1.7, this.cache = 160});
+
+  final Unit unit;
+  final double zoom;
+  final int cache;
+
+  @override
+  Widget build(BuildContext context) {
+    final art = heroArt(unit);
+    if (art == null) {
+      return Center(
+        child: Text(
+          heroName(unit).characters.first,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Hud.bone,
+            fontSize: 18,
+          ),
+        ),
+      );
+    }
+    return ClipRect(
+      child: Transform.scale(
+        scale: zoom,
+        alignment: const Alignment(0, -0.75),
+        child: Image.asset(
+          art,
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, -0.6),
+          cacheHeight: cache,
+        ),
+      ),
+    );
+  }
+}
+
+/// İnce can çubuğu.
+class HpBar extends StatelessWidget {
+  const HpBar(this.ratio, {super.key, this.color, this.height = 7});
+
+  final double ratio;
+  final Color? color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(height / 2),
+        border: Border.all(color: Hud.bronze, width: 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: ratio.clamp(0.0, 1.0),
+        heightFactor: 1,
+        child: ColoredBox(color: color ?? Hud.hpColor(ratio)),
+      ),
+    );
+  }
+}
+
+/// Kut küresi: sayı ortada, havuz tavanına göre parlaklık.
+class KutOrb extends StatelessWidget {
+  const KutOrb(this.kut, {super.key, this.size = 48, this.onTap});
+
+  final int kut;
+  final double size;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = (kut / Rules.kutCap).clamp(0.0, 1.0);
+    return Semantics(
+      label: 'Kut $kut',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              center: const Alignment(-0.2, -0.3),
+              colors: [
+                Color.lerp(
+                  const Color(0xFF6B5A40),
+                  const Color(0xFFFFE9A8),
+                  fill,
+                )!,
+                Color.lerp(const Color(0xFF3B2A1A), Hud.ember, fill)!,
+                const Color(0xFF3A1606),
+              ],
+              stops: const [0, 0.55, 1],
+            ),
+            border: Border.all(color: Hud.gold, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Hud.ember.withValues(alpha: 0.3 + 0.5 * fill),
+                blurRadius: 12,
+              ),
+            ],
+          ),
+          child: Text(
+            '$kut',
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: size * 0.36,
+              color: Hud.leather,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Yedek kahraman yuvası: hazır, dinleniyor (kalan sıra) ya da seçili.
+class BenchSlot extends StatelessWidget {
+  const BenchSlot({
+    super.key,
+    required this.unit,
+    this.size = 44,
+    this.highlight = false,
+    this.resting,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final Unit unit;
+  final double size;
+  final bool highlight;
+
+  /// Dinleniyorsa geri dönmesine kalan sıra.
+  final int? resting;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = highlight ? Hud.gold : Hud.bronze;
+    Widget face = HeroFace(unit, zoom: 1.6, cache: 140);
+    if (resting != null) {
+      face = ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          0.2, 0.4, 0.1, 0, -20, //
+          0.2, 0.4, 0.1, 0, -20, //
+          0.2, 0.4, 0.1, 0, -20, //
+          0, 0, 0, 1, 0,
+        ]),
+        child: face,
+      );
+    }
+    return Tooltip(
+      message: 'Yedek: ${heroName(unit)}',
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: SizedBox(
+          width: size + 4,
+          height: size + 4,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: Hud.leather,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: border, width: highlight ? 2.5 : 2),
+                  boxShadow: highlight
+                      ? const [BoxShadow(color: Hud.gold, blurRadius: 10)]
+                      : null,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: face,
+              ),
+              if (resting != null)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF9E2A1F),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$resting',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Deri yüzlü, bronz çerçeveli düğme. [accent] çerçeve rengi; [glow] hazır
+/// (yeterli Kut) durumunda altın parıltı.
+class HudButton extends StatelessWidget {
+  const HudButton({
+    super.key,
+    required this.onPressed,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.accent = Hud.bronze,
+    this.subtitleColor = Hud.gold,
+    this.glow = false,
+    this.fill,
+    this.textColor = Hud.bone,
+    this.height = 50,
+    this.width,
+    this.radius = 10,
+  });
+
+  final VoidCallback? onPressed;
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final Color accent;
+  final Color subtitleColor;
+  final bool glow;
+  final List<Color>? fill;
+  final Color textColor;
+  final double height;
+  final double? width;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = onPressed != null;
+    return Opacity(
+      opacity: on ? 1 : 0.45,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(radius),
+          child: Ink(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: fill ?? const [Color(0xFF3B2617), Hud.leatherMid],
+              ),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(color: glow ? Hud.gold : accent, width: 2),
+              boxShadow: glow && on
+                  ? [
+                      BoxShadow(
+                        color: Hud.gold.withValues(alpha: 0.45),
+                        blurRadius: 10,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null)
+                    Icon(icon, size: 16, color: textColor)
+                  else
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
+                    ),
+                  if (subtitle != null || icon != null)
+                    Text(
+                      icon != null ? title : subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10, color: subtitleColor),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 2D kart görünümü: üstte rakip, altta bizim sahamız (3 yuva).
+class CardBoard extends StatelessWidget {
+  const CardBoard({
+    super.key,
+    required this.state,
+    required this.top,
+    required this.selectedId,
+    required this.targetId,
+    required this.targetable,
+    required this.ready,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final BattleState state;
+
+  /// Üst sırada duran taraf.
+  final Side top;
+  final String? selectedId;
+  final String? targetId;
+  final Set<Side> targetable;
+  final Set<String> ready;
+  final void Function(Unit u) onTap;
+  final void Function(Unit u) onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(colors: [Hud.leather, Hud.leatherDeep]),
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          // Üst kısımda tur çubuğu, altta hedef şeridi için yer bırakılır.
+          final rowH = ((c.maxHeight - 150) / 2).clamp(80.0, 200.0);
+          final cardW = ((c.maxWidth - 40) / 3).clamp(60.0, rowH / 1.45);
+          Widget row(Side side) => Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < Rules.fieldSlots; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: SizedBox(
+                    width: cardW,
+                    height: rowH,
+                    child: _card(state.sideOf(side).atSlot(i)),
+                  ),
+                ),
+            ],
+          );
+          return Column(
+            children: [
+              const SizedBox(height: 52),
+              row(top),
+              const SizedBox(
+                height: 22,
+                child: Center(
+                  child: Text(
+                    '◆ ◇ ◆ ◇ ◆',
+                    style: TextStyle(
+                      color: Hud.bronze,
+                      letterSpacing: 6,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ),
+              row(top.other),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _card(Unit? u) {
+    if (u == null) {
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Hud.bronze.withValues(alpha: 0.35)),
+          color: Colors.black26,
+        ),
+      );
+    }
+    final team = teamColor(u.def.team);
+    final Color border;
+    var glow = false;
+    if (u.id == targetId) {
+      border = Hud.red;
+      glow = true;
+    } else if (u.id == selectedId) {
+      border = Hud.gold;
+      glow = true;
+    } else if (targetable.contains(u.side)) {
+      border = const Color(0xFFFF8A70);
+    } else {
+      border = team;
+    }
+    final ratio = u.maxHp == 0 ? 0.0 : u.hp / u.maxHp;
+    final cds = u.tozCooldowns.where((c) => c > 0);
+    return GestureDetector(
+      onTap: () => onTap(u),
+      onLongPress: () => onLongPress(u),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Hud.leather,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: border, width: 3),
+                boxShadow: glow
+                    ? [BoxShadow(color: border, blurRadius: 14)]
+                    : null,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (heroArt(u) case final art?)
+                    Image.asset(
+                      art,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -0.4),
+                      cacheHeight: 360,
+                    ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(6, 16, 6, 5),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x00150D08), Color(0xF0150D08)],
+                          stops: [0, 0.4],
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${heroName(u).toUpperCase()} '
+                            '${tierRoman[u.tier - 1]}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Cinzel',
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                              color: Hud.bone,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          HpBar(ratio, height: 6),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${u.hp}/${u.maxHp}'
+                            '${cds.isEmpty ? '' : '  ⏳${cds.reduce((a, b) => a < b ? a : b)}'}',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              color: Hud.boneDim,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: team,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Hud.gold, width: 1),
+                      ),
+                      child: Text(
+                        teamName(u.def.team),
+                        style: const TextStyle(
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (u.statuses.isNotEmpty)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Icon(
+                        Icons.auto_awesome,
+                        size: 13,
+                        color: Hud.gold.withValues(alpha: 0.9),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (ready.contains(u.id) && u.id != selectedId)
+            const Positioned(
+              top: -15,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Text(
+                  '▼',
+                  style: TextStyle(color: Hud.gold, fontSize: 12),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

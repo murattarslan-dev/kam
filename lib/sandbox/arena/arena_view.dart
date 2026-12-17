@@ -25,6 +25,7 @@ class ArenaView extends StatelessWidget {
     required this.clock,
     required this.battle,
     required this.selectedId,
+    this.targetId,
     required this.targetable,
     required this.ready,
     required this.onTap,
@@ -35,6 +36,9 @@ class ArenaView extends StatelessWidget {
   final ValueListenable<double> clock;
   final Battle battle;
   final String? selectedId;
+
+  /// Onay bekleyen hedef (kırmızı halka).
+  final String? targetId;
 
   /// Hedef seçilirken dokunulabilecek taraflar.
   final Set<Side> targetable;
@@ -87,6 +91,7 @@ class ArenaView extends StatelessWidget {
               geo: geo,
               units: units,
               selectedId: selectedId,
+              targetId: targetId,
               targetable: targetable,
               ready: ready,
             ),
@@ -244,6 +249,7 @@ class _ArenaPainter extends CustomPainter {
     required this.geo,
     required this.units,
     required this.selectedId,
+    this.targetId,
     required this.targetable,
     required this.ready,
   });
@@ -252,6 +258,9 @@ class _ArenaPainter extends CustomPainter {
   final _Geo geo;
   final List<ViewUnit> units;
   final String? selectedId;
+
+  /// Onay bekleyen hedef (kırmızı halka).
+  final String? targetId;
   final Set<Side> targetable;
   final Set<String> ready;
 
@@ -287,7 +296,16 @@ class _ArenaPainter extends CustomPainter {
     );
     Color? c;
     var width = 1.5;
-    if (u.id == selectedId) {
+    if (u.id == targetId) {
+      canvas.drawOval(
+        rect.inflate(w * 0.012),
+        Paint()
+          ..color = const Color(0xFFE8472B).withValues(alpha: 0.35 * o)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      );
+      c = const Color(0xFFE8472B);
+      width = 3.5;
+    } else if (u.id == selectedId) {
       c = const Color(0xFFFFC94A);
       width = 3;
     } else if (targetable.contains(u.side)) {

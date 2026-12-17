@@ -11,6 +11,7 @@ import '../app/audio/sfx.dart';
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
 import 'arena/sprites.dart';
+import 'battle_hud.dart';
 import 'bot.dart';
 import 'calc.dart';
 import 'editor.dart';
@@ -40,6 +41,12 @@ class _BattleScreenState extends State<BattleScreen>
   _Mode _mode = _Mode.none;
   int _tozIndex = 0;
   MiracleId? _pendingMiracle;
+
+  /// Seçilen düşman: saldırı/Töz/mucize onay butonuyla uygulanır.
+  String? _target;
+
+  /// Arena yerine 2D kart görünümü.
+  bool _cardView = false;
   final _bot = SandboxBot(Side.b);
   bool _botRunning = false;
   bool _endShown = false;
@@ -86,6 +93,7 @@ class _BattleScreenState extends State<BattleScreen>
     _log.clear();
     _fx.reset();
     _selected = null;
+    _target = null;
     _mode = _Mode.none;
     _endShown = false;
     _record(_battle.openingEvents, sound: false);
@@ -110,6 +118,7 @@ class _BattleScreenState extends State<BattleScreen>
     setState(() {
       _record(res.events);
       if (!fromBot) {
+        _target = null;
         _mode = _Mode.none;
         _pendingMiracle = null;
         final sel = _selected == null ? null : _s.unitById(_selected!);
@@ -319,6 +328,7 @@ class _BattleScreenState extends State<BattleScreen>
       }
       if (u.onField) {
         setState(() {
+          _target = null;
           if (_selected == u.id) {
             _selected = null;
             _mode = _Mode.none;
@@ -331,21 +341,19 @@ class _BattleScreenState extends State<BattleScreen>
       }
       return;
     }
-    // Düşman
+    // Düşman: hemen uygulanmaz, hedef seçilir; hedef şeridindeki butonla
+    // onaylanır (Murat 17 Ara).
     if (!u.onField) return;
-    switch (_mode) {
-      case _Mode.attack:
-        _apply(Attack(me, attackerId: _selected!, targetId: u.id));
-      case _Mode.toz:
-        _apply(
-          UseToz(me, unitId: _selected!, index: _tozIndex, targetId: u.id),
-        );
-      case _Mode.miracle
-          when miracleDefs[_pendingMiracle]!.target == MiracleTarget.enemyUnit:
-        _apply(CastMiracle(me, miracle: _pendingMiracle!, targetId: u.id));
-      default:
-        Sfx.instance.play(SfxSound.uyari);
-        _snack('Önce kendi kahramanını seç.');
+    final aims =
+        (_mode == _Mode.attack || _mode == _Mode.toz) && _selected != null ||
+        (_mode == _Mode.miracle &&
+            miracleDefs[_pendingMiracle]!.target == MiracleTarget.enemyUnit);
+    if (aims) {
+      setState(() => _target = _target == u.id ? null : u.id);
+      if (_target != null) Sfx.instance.play(SfxSound.kartSec);
+    } else {
+      Sfx.instance.play(SfxSound.uyari);
+      _snack('Önce kendi kahramanını seç.');
     }
   }
 
@@ -374,6 +382,7 @@ class _BattleScreenState extends State<BattleScreen>
       setState(() {
         _mode = _Mode.toz;
         _tozIndex = index;
+        _target = null;
       });
       _snack('${tozName(toz.id)}: hedef düşmanı seç.');
     } else {
@@ -431,6 +440,7 @@ class _BattleScreenState extends State<BattleScreen>
       setState(() {
         _mode = _Mode.miracle;
         _pendingMiracle = picked;
+        _target = null;
       });
       _snack(
         def.target == MiracleTarget.enemyUnit
@@ -539,7 +549,17 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   // ---------------------------------------------------------------------
-  // Çizim
+  // Çizim (A düzeni: rakip şeridi, arena ya da kart görünümü, hedef şeridi,
+  // alt panel). Parçalar battle_hud.dart'ta.
+
+  Unit? get _targetUnit {
+    final t = _target == null ? null : _s.unitById(_target!);
+    return t != null && t.onField ? t : null;
+  }
+
+  /// Alt paneldeki yedekler ve Kut kimin: sırası gelen insan oyuncu, bot
+  /// oynarken biz.
+  Side get _panelSide => _humanTurn ? _s.current : Side.a;
 
   @override
   Widget build(BuildContext context) {
@@ -550,42 +570,13 @@ class _BattleScreenState extends State<BattleScreen>
         if (!didPop) _askRetreat();
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 44,
-          title: const Text(
-            'Savaş',
-            style: TextStyle(fontFamily: 'Cinzel', fontSize: 17),
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'Günlük',
-              icon: const Icon(Icons.receipt_long),
-              onPressed: _openLog,
-            ),
-            IconButton(
-              tooltip: 'Hesaplar',
-              icon: const Icon(Icons.calculate),
-              onPressed: () => showCalc(context, _battle),
-            ),
-            IconButton(
-              tooltip: 'Yeniden başlat',
-              icon: const Icon(Icons.restart_alt),
-              onPressed: () => setState(_restart),
-            ),
-            IconButton(
-              tooltip: 'Savaştan çekil',
-              icon: const Icon(Icons.flag_outlined),
-              onPressed: _askRetreat,
-            ),
-          ],
-        ),
+        backgroundColor: Hud.leatherDeep,
         body: SafeArea(
           child: Column(
             children: [
-              _sideBar(Side.b),
+              _opponentBar(_panelSide.other),
               Expanded(child: _arena()),
-              _sideBar(Side.a),
-              _actionBar(sel),
+              _actionPanel(sel),
             ],
           ),
         ),
@@ -593,147 +584,152 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  /// Tarafın şeridi: ad ve toplam can, Kut, taraf etkileri, yedekler.
-  /// Rakip üstte, biz altta; sırası gelen taraf altın çizgiyle belirir.
-  Widget _sideBar(Side side) {
+  /// Üst şerit: rakibin avatarı, adı, sahadaki toplam can, yedekleri, Kut'u.
+  Widget _opponentBar(Side side) {
     final st = _s.sideOf(side);
-    final active = _s.current == side && !_s.isOver;
-    final mine = side == Side.a;
-    // Yedektekiler + dinlenmesini bitirip geri dönebilecek olanlar.
-    final bench = st.deployable.toList();
-    final resting = st.units
-        .where((u) => u.location == UnitLocation.withdrawn && !u.deployable)
-        .toList();
-    final lost = st.units.where((u) => u.location == UnitLocation.dead).length;
     final f = st.field.toList();
     final maxHp = f.fold<int>(0, (a, u) => a + u.maxHp);
     final hp = f.fold<int>(0, (a, u) => a + u.hp);
     final ratio = maxHp == 0 ? 0.0 : hp / maxHp;
-    const gold = Color(0xFFF0C674);
-    final border = BorderSide(
-      color: active ? gold : const Color(0xFF4A3826),
-      width: active ? 2 : 1,
-    );
+    final lead = f.isNotEmpty
+        ? f.first
+        : (st.units.isEmpty ? null : st.units.first);
+    final lost = st.units.where((u) => u.location == UnitLocation.dead).length;
+    final name = widget.vsBot
+        ? 'KARA ATLI'
+        : (side == Side.a ? '1. OYUNCU' : '2. OYUNCU');
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-      decoration: BoxDecoration(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: mine ? Alignment.bottomCenter : Alignment.topCenter,
-          end: mine ? Alignment.topCenter : Alignment.bottomCenter,
-          colors: const [Color(0xFF2A1E14), Color(0xFF1B140F)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Hud.leather, Color(0xFF1B120C)],
         ),
-        border: mine ? Border(top: border) : Border(bottom: border),
+        border: Border(bottom: BorderSide(color: Hud.bronze, width: 2)),
       ),
       child: Row(
         children: [
-          // Ad + toplam can
-          SizedBox(
-            width: 92,
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Hud.leather,
+              border: Border.all(color: const Color(0xFFC8892E), width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: lead == null ? null : HeroFace(lead, zoom: 1.8),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Text(
-                      mine ? 'SEN' : 'RAKİP',
-                      style: TextStyle(
-                        fontFamily: 'Cinzel',
-                        fontWeight: FontWeight.w900,
-                        fontSize: 14,
-                        letterSpacing: 1,
-                        color: active ? gold : Colors.white70,
+                    Flexible(
+                      child: Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Cinzel',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          color: Hud.bone,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '%${(ratio * 100).round()}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.white60,
-                      ),
+                      '%${(ratio * 100).round()}'
+                      '${lost > 0 ? '  ✝$lost' : ''}',
+                      style: const TextStyle(fontSize: 11, color: Hud.boneDim),
                     ),
+                    ..._sideEffects(st),
                   ],
                 ),
-                const SizedBox(height: 3),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: ratio,
-                    minHeight: 5,
-                    color: const Color(0xFF6CC24A),
-                    backgroundColor: Colors.black45,
-                  ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: 130,
+                  child: HpBar(ratio, color: Hud.red, height: 7),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          InkWell(onTap: () => _editSide(side), child: _KutBadge(st.kut)),
-          for (final e in st.effects)
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Tooltip(
-                message: '${sourceName(e.source)} (${e.ticksLeft})',
-                child: Icon(
-                  e.kind == SideEffectKind.tozLock ? Icons.lock : Icons.block,
-                  size: 16,
-                  color: Colors.orangeAccent,
-                ),
-              ),
-            ),
-          if (st.passivesSuppressed)
-            const Padding(
-              padding: EdgeInsets.only(left: 4),
-              child: Tooltip(
-                message: 'Kargaşa bedeli: pasifler söndü',
-                child: Icon(
-                  Icons.nightlight,
-                  size: 16,
-                  color: Colors.purpleAccent,
-                ),
-              ),
-            ),
-          const Spacer(),
-          if (lost > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Text(
-                '✝$lost',
-                style: const TextStyle(color: Colors.white38),
-              ),
-            ),
-          for (final u in bench)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: _BenchChip(
-                unit: u,
-                highlight: _mode == _Mode.swap && side == _s.current,
-                onTap: () => _tapUnit(u),
-                onLongPress: () => _showDetails(u),
-              ),
-            ),
-          for (final u in resting)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Opacity(
-                opacity: 0.4,
-                child: _BenchChip(
-                  unit: u,
-                  highlight: false,
-                  onTap: () {},
-                  onLongPress: () => _showDetails(u),
-                ),
-              ),
-            ),
+          ..._benchSlots(side, size: 34),
+          const SizedBox(width: 6),
+          KutOrb(st.kut, size: 36, onTap: () => _editSide(side)),
         ],
       ),
     );
   }
 
-  Widget _arena() {
+  List<Widget> _sideEffects(SideState st) => [
+    for (final e in st.effects)
+      Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: Tooltip(
+          message: '${sourceName(e.source)} (${e.ticksLeft})',
+          child: Icon(
+            e.kind == SideEffectKind.tozLock ? Icons.lock : Icons.block,
+            size: 14,
+            color: Colors.orangeAccent,
+          ),
+        ),
+      ),
+    if (st.passivesSuppressed)
+      const Padding(
+        padding: EdgeInsets.only(left: 4),
+        child: Tooltip(
+          message: 'Kargaşa bedeli: pasifler söndü',
+          child: Icon(Icons.nightlight, size: 14, color: Colors.purpleAccent),
+        ),
+      ),
+  ];
+
+  /// Yedektekiler ve dinlenenler (kalan sırayla).
+  List<Widget> _benchSlots(Side side, {required double size}) {
+    final st = _s.sideOf(side);
+    final out = <Widget>[];
+    for (final u in st.deployable) {
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: BenchSlot(
+            unit: u,
+            size: size,
+            highlight: _mode == _Mode.swap && side == _s.current,
+            onTap: () => _tapUnit(u),
+            onLongPress: () => _showDetails(u),
+          ),
+        ),
+      );
+    }
+    for (final u in st.units) {
+      if (u.location != UnitLocation.withdrawn || u.deployable) continue;
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: BenchSlot(
+            unit: u,
+            size: size,
+            resting: u.banished
+                ? 0
+                : (Rules.restSiraToReturn - u.restedSira).clamp(0, 99),
+            onLongPress: () => _showDetails(u),
+          ),
+        ),
+      );
+    }
+    return out;
+  }
+
+  Set<Side> get _targetable {
     final targetable = <Side>{};
-    final enemy = _s.current == Side.a ? Side.b : Side.a;
+    final enemy = _s.current.other;
     if (_mode == _Mode.attack ||
         _mode == _Mode.toz ||
         (_mode == _Mode.miracle &&
@@ -744,58 +740,268 @@ class _BattleScreenState extends State<BattleScreen>
         miracleDefs[_pendingMiracle]!.target == MiracleTarget.ownUnit) {
       targetable.add(_s.current);
     }
+    return targetable;
+  }
+
+  Widget _arena() {
+    final targetable = _targetable;
     if (!_fx.busy) _fx.sync();
-    final turn = _s.isOver
-        ? 'Savaş bitti'
-        : (_s.current == Side.a ? 'Senin sıran' : 'Rakibin sırası');
+    final interactive = _humanTurn && !_fx.busy;
+    final ready = <String>{
+      if (interactive)
+        for (final u in _s.sideOf(_s.current).field)
+          if (_battle.canAttackVisible(u.id)) u.id,
+    };
+    final myTurn = _humanTurn && !_s.isOver;
+    final turnText = _s.isOver
+        ? 'SAVAŞ BİTTİ'
+        : (myTurn ? 'SIRA SENDE' : 'RAKİP OYNUYOR');
+    Widget pill(String text, {bool strong = false}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: strong ? const Color(0xFFC8892E) : const Color(0xCC150D08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Hud.bronze),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'Cinzel',
+          fontWeight: FontWeight.w700,
+          fontSize: 11,
+          color: strong ? const Color(0xFF1B120C) : Hud.bone,
+        ),
+      ),
+    );
+    Widget square(Widget child, VoidCallback onTap, String tip) => Tooltip(
+      message: tip,
+      child: Material(
+        color: Hud.leatherMid,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: Hud.bronze, width: 2),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: child,
+          ),
+        ),
+      ),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        _arenaView(targetable),
+        if (_cardView)
+          CardBoard(
+            state: _s,
+            top: _panelSide.other,
+            selectedId: _selected,
+            targetId: _targetUnit?.id,
+            targetable: interactive ? targetable : const {},
+            ready: ready,
+            onTap: _tapUnit,
+            onLongPress: _showDetails,
+          )
+        else
+          _arenaView(targetable, ready),
         Positioned(
           top: 8,
-          left: 0,
-          right: 0,
-          child: IgnorePointer(
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 4,
+          left: 10,
+          right: 10,
+          child: Row(
+            children: [
+              square(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _cardView ? Icons.landscape : Icons.style,
+                      size: 15,
+                      color: Hud.bone,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _cardView ? 'Arena' : 'Kart',
+                      style: const TextStyle(fontSize: 11, color: Hud.bone),
+                    ),
+                  ],
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: _s.current == Side.a
-                        ? const Color(0xFFF0C674)
-                        : const Color(0xFFD9442F),
-                  ),
-                ),
-                child: Text(
-                  'Tur ${_s.round}/${Rules.maxRounds} · $turn',
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
+                () => setState(() => _cardView = !_cardView),
+                _cardView ? 'Arena görünümü' : 'Kart görünümü',
+              ),
+              const Spacer(),
+              IgnorePointer(
+                child: Row(
+                  children: [
+                    pill('TUR ${_s.round} / ${Rules.maxRounds}'),
+                    const SizedBox(width: 6),
+                    pill(turnText, strong: myTurn),
+                  ],
                 ),
               ),
-            ),
+              const Spacer(),
+              PopupMenuButton<String>(
+                tooltip: 'Menü',
+                color: Hud.leather,
+                onSelected: (v) => switch (v) {
+                  'log' => _openLog(),
+                  'calc' => showCalc(context, _battle),
+                  'restart' => setState(_restart),
+                  _ => _askRetreat(),
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'log', child: Text('Günlük')),
+                  PopupMenuItem(value: 'calc', child: Text('Hesaplar')),
+                  PopupMenuItem(
+                    value: 'restart',
+                    child: Text('Yeniden başlat'),
+                  ),
+                  PopupMenuItem(
+                    value: 'retreat',
+                    child: Text('Savaştan çekil'),
+                  ),
+                ],
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: Hud.leatherMid,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Hud.bronze, width: 2),
+                  ),
+                  child: const Icon(Icons.menu, size: 18, color: Hud.bone),
+                ),
+              ),
+            ],
           ),
         ),
+        if (_targetUnit case final t?)
+          Positioned(left: 0, right: 0, bottom: 0, child: _targetStrip(t)),
       ],
     );
   }
 
-  Widget _arenaView(Set<Side> targetable) {
+  /// Hedef şeridi: seçilen düşman, takım/element üstünlüğü, tahmini hasar ve
+  /// onay butonu (saldırı, Töz ya da mucize).
+  Widget _targetStrip(Unit t) {
+    final me = _selected == null ? null : _s.unitById(_selected!);
+    final enabled = _humanTurn && !_s.isOver && !_fx.busy;
+    String label;
+    String? info;
+    VoidCallback? go;
+    switch (_mode) {
+      case _Mode.attack when me != null:
+        label = 'SALDIR';
+        final m = Battle.elementMultiplier(me.def.element, t.def.element);
+        final adv = m > 1
+            ? '${elementName(me.def.element)} üstün ×${_fmt(m)}'
+            : (m < 1
+                  ? '${elementName(me.def.element)} zayıf ×${_fmt(m)}'
+                  : null);
+        info = [?adv, 'tahmini ${_battle.damageOf(me, t)} hasar'].join(' · ');
+        go = () =>
+            _apply(Attack(_s.current, attackerId: me.id, targetId: t.id));
+      case _Mode.toz when me != null:
+        final toz = _tozIndex == 1 ? me.def.toz1 : me.def.toz2;
+        label = 'TÖZ';
+        info = toz == null ? null : tozName(toz.id);
+        go = () => _apply(
+          UseToz(_s.current, unitId: me.id, index: _tozIndex, targetId: t.id),
+        );
+      case _Mode.miracle when _pendingMiracle != null:
+        label = 'MUCİZE';
+        info = miracleName(_pendingMiracle!);
+        go = () => _apply(
+          CastMiracle(_s.current, miracle: _pendingMiracle!, targetId: t.id),
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+    final ratio = t.maxHp == 0 ? 0.0 : t.hp / t.maxHp;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 22, 10, 8),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00150D08), Color(0xEE150D08)],
+          stops: [0, 0.35],
+        ),
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onLongPress: () => _showDetails(t),
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: Hud.leather,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Hud.red, width: 2),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: HeroFace(t),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${heroName(t).toUpperCase()} ${tierRoman[t.tier - 1]}  '
+                  '· ${teamName(t.def.team)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Cinzel',
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12,
+                    color: Color(0xFFF08A6A),
+                  ),
+                ),
+                Text(
+                  'Can %${(ratio * 100).round()}'
+                  '${info == null ? '' : ' · $info'}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: Hud.bone),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          HudButton(
+            onPressed: enabled ? go : null,
+            title: label,
+            width: 100,
+            height: 46,
+            fill: const [Color(0xFFD9472B), Color(0xFF7A1F12)],
+            accent: const Color(0xFFF0A070),
+            textColor: Colors.white,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _fmt(double v) =>
+      v.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '').replaceAll('.', ',');
+
+  Widget _arenaView(Set<Side> targetable, Set<String> ready) {
     return ArenaView(
       fx: _fx,
       clock: _clock,
       battle: _battle,
       selectedId: _selected,
       targetable: _humanTurn && !_fx.busy ? targetable : const {},
-      ready: {
-        if (_humanTurn && !_fx.busy)
-          for (final u in _s.sideOf(_s.current).field)
-            if (_battle.canAttackVisible(u.id)) u.id,
-      },
+      targetId: _targetUnit?.id,
+      ready: ready,
       onTap: (id) {
         final u = _s.unitById(id);
         if (u != null) _tapUnit(u);
@@ -844,17 +1050,17 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  Widget _actionBar(Unit? sel) {
+  Widget _actionPanel(Unit? sel) {
     final enabled = _humanTurn && !_s.isOver && !_fx.busy;
     final mine = sel != null && sel.side == _s.current && sel.onField;
+    final side = _s.sideOf(_panelSide);
     String hint;
     if (!enabled) {
       hint = _s.isOver ? 'Savaş bitti' : (_humanTurn ? '…' : 'Rakip oynuyor…');
     } else if (_mode == _Mode.swap) {
-      hint =
-          'Yedekten yerine geçecek kahramanı seç (yukarıdaki yedek çipleri).';
+      hint = 'Yerine geçecek yedeği seç.';
     } else if (_mode == _Mode.toz) {
-      hint = 'Töz hedefi: düşman kahramana dokun.';
+      hint = 'Töz hedefi: düşmana dokun, sonra Töz.';
     } else if (_mode == _Mode.miracle) {
       hint = 'Mucize hedefini seç.';
     } else if (_s
@@ -863,242 +1069,253 @@ class _BattleScreenState extends State<BattleScreen>
         .every((u) => !_battle.canAttackVisible(u.id))) {
       hint = 'Saldıracak kimse kalmadı: Töz, evrim, mucize ya da sırayı bitir.';
     } else if (mine) {
-      hint = 'Saldırmak için düşmana dokun. Uzun bas: ayrıntı.';
+      hint = 'Hedefe dokun, sonra Saldır · uzun bas: ayrıntı';
     } else {
-      hint = "Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür. Kut'a dokun: tarafı düzenle. Uzun bas: kahramanı düzenle.";
+      hint = 'Kendi kahramanını seç · yedeğe dokun: boş yuvaya sür';
     }
-    Widget btn(String label, VoidCallback? onPressed, {IconData? icon}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              minimumSize: const Size(0, 40),
-              visualDensity: VisualDensity.compact,
-              side: const BorderSide(color: Color(0xFF7A5A34)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            onPressed: onPressed,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 15),
-                  const SizedBox(width: 3),
-                ],
-                Text(label, style: const TextStyle(fontSize: 12)),
-              ],
-            ),
-          ),
-        );
-    final tozButtons = <Widget>[];
-    if (mine) {
-      for (final i in [1, 2]) {
-        final t = i == 1 ? sel.def.toz1 : sel.def.toz2;
-        if (t == null) continue;
-        final unlocked = sel.tier >= i + 1;
-        final cd = sel.tozCooldowns[i - 1];
-        tozButtons.add(
-          btn(
-            '${tozName(t.id)} ${unlocked ? (cd > 0 ? '⏳$cd' : '${t.kutCost}K') : '🔒'}',
-            enabled && unlocked ? () => _useToz(sel, i) : null,
-          ),
-        );
-      }
-    }
+    final kut = _s.sideOf(_s.current).kut;
+    final cancel = _mode != _Mode.none && _mode != _Mode.attack;
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-      color: const Color(0xFF1B140F),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Hud.leather, Hud.leatherDeep],
+        ),
+        border: Border(top: BorderSide(color: Hud.gold, width: 2)),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 6),
+          SizedBox(
+            height: 74,
             child: Row(
               children: [
-                if (mine) ...[
-                  Text(
-                    '${heroById[sel.def.id]?.name ?? sel.def.id} '
-                    '${tierRoman[sel.tier - 1]}',
-                    style: const TextStyle(
-                      fontFamily: 'Cinzel',
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      color: Color(0xFFF0C674),
+                Expanded(child: _selectedCard(mine ? sel : null)),
+                const SizedBox(width: 8),
+                Column(
+                  children: [
+                    Expanded(child: _swapButton(mine, enabled, cancel)),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: HudButton(
+                        onPressed: enabled && mine && !cancel
+                            ? () => _apply(Withdraw(_s.current, unitId: sel.id))
+                            : null,
+                        title: 'Çek',
+                        width: 70,
+                        height: double.infinity,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    hint,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: Colors.white54),
-                  ),
+                  ],
                 ),
               ],
             ),
           ),
-          if (mine)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  ...tozButtons,
-                  btn(
-                    sel.tier < sel.ownedTier
-                        ? 'Evrim ${Rules.evolveCost(sel.tier + 1)}K'
-                        : 'Evrim —',
-                    enabled && sel.tier < sel.ownedTier
-                        ? () => _apply(Evolve(_s.current, unitId: sel.id))
-                        : null,
-                    icon: Icons.upgrade,
-                  ),
-                  btn(
-                    'Takas',
-                    enabled && _s.sideOf(_s.current).deployable.isNotEmpty
-                        ? () => setState(() => _mode = _Mode.swap)
-                        : null,
-                    icon: Icons.swap_vert,
-                  ),
-                  btn(
-                    'Çek',
-                    enabled
-                        ? () => _apply(Withdraw(_s.current, unitId: sel.id))
-                        : null,
-                    icon: Icons.logout,
-                  ),
-                ],
-              ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 52,
+            child: Row(
+              children:
+                  [
+                      for (final i in [1, 2])
+                        Expanded(
+                          child: _tozButton(mine ? sel : null, i, enabled, kut),
+                        ),
+                      Expanded(
+                        child: _evolveButton(mine ? sel : null, enabled, kut),
+                      ),
+                    ].expand((w) => [w, const SizedBox(width: 8)]).toList()
+                    ..removeLast(),
             ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                ..._benchSlots(_panelSide, size: 44),
+                const Spacer(),
+                KutOrb(side.kut, onTap: () => _editSide(_panelSide)),
+                const Spacer(),
+                HudButton(
+                  onPressed: enabled ? _openMiracles : null,
+                  title: 'Mucize',
+                  icon: Icons.auto_awesome,
+                  accent: Hud.sky,
+                  subtitleColor: const Color(0xFFBCDCF0),
+                  width: 56,
+                  height: 48,
+                ),
+                const SizedBox(width: 6),
+                HudButton(
+                  onPressed: enabled
+                      ? () {
+                          setState(() {
+                            _selected = null;
+                            _target = null;
+                            _mode = _Mode.none;
+                          });
+                          _apply(Pass(_s.current));
+                        }
+                      : null,
+                  title: 'SIRAYI BİTİR',
+                  width: 104,
+                  height: 48,
+                  fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
+                  accent: Hud.gold,
+                  textColor: const Color(0xFF1B120C),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 4),
-          Row(
-            children: [
-              btn(
-                'Mucize',
-                enabled ? _openMiracles : null,
-                icon: Icons.auto_awesome,
-              ),
-              if (_mode != _Mode.none && _mode != _Mode.attack)
-                btn(
-                  'Vazgeç',
-                  () => setState(() {
-                    _mode = _selected == null ? _Mode.none : _Mode.attack;
-                    _pendingMiracle = null;
-                  }),
-                ),
-              const Spacer(),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(120, 44),
-                  backgroundColor: const Color(0xFFC8963E),
-                  foregroundColor: const Color(0xFF1B140F),
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: enabled
-                    ? () {
-                        setState(() {
-                          _selected = null;
-                          _mode = _Mode.none;
-                        });
-                        _apply(Pass(_s.current));
-                      }
-                    : null,
-                child: const Text('Sırayı bitir'),
-              ),
-            ],
+          Text(
+            hint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10.5, color: Hud.boneDim),
           ),
         ],
       ),
     );
   }
-}
 
-class _KutBadge extends StatelessWidget {
-  const _KutBadge(this.kut);
+  Widget _swapButton(bool mine, bool enabled, bool cancel) => HudButton(
+    onPressed: cancel
+        ? () => setState(() {
+            _mode = _selected == null ? _Mode.none : _Mode.attack;
+            _pendingMiracle = null;
+            _target = null;
+          })
+        : (enabled && mine && _s.sideOf(_s.current).deployable.isNotEmpty
+              ? () => setState(() {
+                  _mode = _Mode.swap;
+                  _target = null;
+                })
+              : null),
+    title: cancel ? 'Vazgeç' : 'Takas',
+    width: 70,
+    height: double.infinity,
+    glow: cancel,
+  );
 
-  final int kut;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFC8963E).withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFC8963E)),
-      ),
-      child: Text(
-        '✦ Kut $kut/${Rules.kutCap}',
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFFF0C674),
+  Widget _selectedCard(Unit? u) {
+    if (u == null) {
+      return Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Hud.bronze.withValues(alpha: 0.4)),
         ),
+        child: const Text(
+          'Sahadan bir kahraman seç',
+          style: TextStyle(color: Hud.boneDim, fontSize: 12),
+        ),
+      );
+    }
+    final ratio = u.maxHp == 0 ? 0.0 : u.hp / u.maxHp;
+    return GestureDetector(
+      onLongPress: () => _showDetails(u),
+      child: Row(
+        children: [
+          Container(
+            width: 74,
+            height: 74,
+            decoration: BoxDecoration(
+              color: Hud.leather,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Hud.gold, width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: HeroFace(u, zoom: 1.5, cache: 220),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: heroName(u).toUpperCase()),
+                      TextSpan(
+                        text: ' ${tierRoman[u.tier - 1]}',
+                        style: const TextStyle(color: Hud.bone, fontSize: 12),
+                      ),
+                      TextSpan(
+                        text:
+                            '  ${teamName(u.def.team)} · ${roleName(u.def.role)}',
+                        style: const TextStyle(
+                          fontFamily: 'NotoSans',
+                          fontWeight: FontWeight.w400,
+                          color: Hud.boneDim,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Cinzel',
+                    fontWeight: FontWeight.w900,
+                    fontSize: 15,
+                    color: Hud.gold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                HpBar(ratio),
+                const SizedBox(height: 4),
+                Text(
+                  '${u.hp} / ${u.maxHp} can · Saldırı '
+                  '${_battle.effectiveAttack(u).round()} · Savunma ${u.stats.defense}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10.5, color: Hud.boneDim),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
-}
 
-class _BenchChip extends StatelessWidget {
-  const _BenchChip({
-    required this.unit,
-    required this.highlight,
-    required this.onTap,
-    required this.onLongPress,
-  });
+  Widget _tozButton(Unit? u, int i, bool enabled, int kut) {
+    final t = u == null ? null : (i == 1 ? u.def.toz1 : u.def.toz2);
+    if (u == null || t == null) {
+      return HudButton(onPressed: null, title: 'Töz $i', subtitle: '—');
+    }
+    final unlocked = u.tier >= i + 1;
+    final cd = u.tozCooldowns[i - 1];
+    final active = _mode == _Mode.toz && _tozIndex == i;
+    return HudButton(
+      onPressed: enabled && unlocked ? () => _useToz(u, i) : null,
+      title: tozName(t.id),
+      subtitle: !unlocked
+          ? '🔒 ${tierRoman[i]}. kademe'
+          : (cd > 0 ? '⏳ $cd sıra' : '${t.kutCost} Kut'),
+      glow: active || (unlocked && cd == 0 && kut >= t.kutCost),
+      accent: active ? Hud.gold : Hud.bronze,
+    );
+  }
 
-  final Unit unit;
-  final bool highlight;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final h = heroById[unit.def.id];
-    final art = 'assets/ui/heroes/hero_${unit.def.id}_${unit.tier}.webp';
-    final color = highlight ? Colors.amber : teamColor(unit.def.team);
-    return Tooltip(
-      message: 'Yedek: ${h?.name ?? unit.def.id}',
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF2A1E14),
-            border: Border.all(color: color, width: highlight ? 2.5 : 1.5),
-            boxShadow: highlight
-                ? const [BoxShadow(color: Colors.amber, blurRadius: 8)]
-                : null,
-          ),
-          clipBehavior: Clip.antiAlias,
-          alignment: Alignment.center,
-          child: SpriteBank.hasAsset(art)
-              ? Image.asset(
-                  art,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  cacheHeight: 120,
-                )
-              : Text(
-                  (h?.name ?? unit.def.id).characters.first,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-        ),
-      ),
+  Widget _evolveButton(Unit? u, bool enabled, int kut) {
+    if (u == null) {
+      return const HudButton(onPressed: null, title: 'Evrim', subtitle: '—');
+    }
+    final can = u.tier < u.ownedTier;
+    final cost = can ? Rules.evolveCost(u.tier + 1) : 0;
+    return HudButton(
+      onPressed: enabled && can
+          ? () => _apply(Evolve(_s.current, unitId: u.id))
+          : null,
+      title: can ? 'Evrim: ${tierRoman[u.tier]}' : 'Evrim',
+      subtitle: can ? '$cost Kut' : 'en üst kademe',
+      glow: can && kut >= cost,
     );
   }
 }

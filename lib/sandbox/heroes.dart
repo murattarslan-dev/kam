@@ -111,25 +111,64 @@ const _bozkurt = Roster.bozkurt;
 final List<SandboxHero> sandboxHeroes = [
   // Yer
   SandboxHero('Bozkurt', _bozkurt, placeholder: false),
-  SandboxHero('Tepegöz', _hero('tepegoz', Team.yer, HeroElement.temur, Role.kalkan)),
-  SandboxHero('Dağ Hanı', _hero('dagHani', Team.yer, HeroElement.toprak, Role.kalkan)),
-  SandboxHero('Şahmeran', _hero('sahmeran', Team.yer, HeroElement.sub, Role.yardimci)),
-  SandboxHero('Arçura', _hero('arcura', Team.yer, HeroElement.agac, Role.vurucu)),
-  SandboxHero('Bayanay', _hero('bayanay', Team.yer, HeroElement.agac, Role.vurucu)),
+  SandboxHero(
+    'Tepegöz',
+    _hero('tepegoz', Team.yer, HeroElement.temur, Role.kalkan),
+  ),
+  SandboxHero(
+    'Dağ Hanı',
+    _hero('dagHani', Team.yer, HeroElement.toprak, Role.kalkan),
+  ),
+  SandboxHero(
+    'Şahmeran',
+    _hero('sahmeran', Team.yer, HeroElement.sub, Role.yardimci),
+  ),
+  SandboxHero(
+    'Arçura',
+    _hero('arcura', Team.yer, HeroElement.agac, Role.vurucu),
+  ),
+  SandboxHero(
+    'Bayanay',
+    _hero('bayanay', Team.yer, HeroElement.agac, Role.vurucu),
+  ),
   // Gök
   SandboxHero('Merküt', _hero('merkut', Team.gok, HeroElement.yel, Role.onder)),
-  SandboxHero('Tulpar', _hero('tulpar', Team.gok, HeroElement.yel, Role.vurucu)),
+  SandboxHero(
+    'Tulpar',
+    _hero('tulpar', Team.gok, HeroElement.yel, Role.vurucu),
+  ),
   SandboxHero('Hüma', _hero('huma', Team.gok, HeroElement.od, Role.yardimci)),
   SandboxHero('Abra', _hero('abra', Team.gok, HeroElement.sub, Role.kalkan)),
-  SandboxHero('Talay Han', _hero('talayHan', Team.gok, HeroElement.sub, Role.kalkan)),
+  SandboxHero(
+    'Talay Han',
+    _hero('talayHan', Team.gok, HeroElement.sub, Role.kalkan),
+  ),
   SandboxHero('Yutpa', _hero('yutpa', Team.gok, HeroElement.od, Role.vurucu)),
   // Yeraltı
-  SandboxHero('Yelbegen', _hero('yelbegen', Team.yeralti, HeroElement.yel, Role.onder)),
-  SandboxHero('Semruk', _hero('semruk', Team.yeralti, HeroElement.od, Role.vurucu)),
-  SandboxHero('Yalçuk', _hero('yalcuk', Team.yeralti, HeroElement.toprak, Role.kalkan)),
-  SandboxHero('Al Karısı', _hero('alKarisi', Team.yeralti, HeroElement.sub, Role.yardimci)),
-  SandboxHero('Itbarak', _hero('itbarak', Team.yeralti, HeroElement.temur, Role.vurucu)),
-  SandboxHero('Kambar', _hero('kambar', Team.yeralti, HeroElement.agac, Role.kalkan)),
+  SandboxHero(
+    'Yelbegen',
+    _hero('yelbegen', Team.yeralti, HeroElement.yel, Role.onder),
+  ),
+  SandboxHero(
+    'Semruk',
+    _hero('semruk', Team.yeralti, HeroElement.od, Role.vurucu),
+  ),
+  SandboxHero(
+    'Yalçuk',
+    _hero('yalcuk', Team.yeralti, HeroElement.toprak, Role.kalkan),
+  ),
+  SandboxHero(
+    'Al Karısı',
+    _hero('alKarisi', Team.yeralti, HeroElement.sub, Role.yardimci),
+  ),
+  SandboxHero(
+    'Itbarak',
+    _hero('itbarak', Team.yeralti, HeroElement.temur, Role.vurucu),
+  ),
+  SandboxHero(
+    'Kambar',
+    _hero('kambar', Team.yeralti, HeroElement.agac, Role.kalkan),
+  ),
 ];
 
 final Map<String, SandboxHero> heroById = {

@@ -28,7 +28,10 @@ class SandboxBot {
     for (final b in me.deployable) {
       for (var slot = 0; slot < Rules.fieldSlots; slot++) {
         if (me.atSlot(slot) == null) {
-          final a = pick('deploy${b.id}', Deploy(side, benchUnitId: b.id, slot: slot));
+          final a = pick(
+            'deploy${b.id}',
+            Deploy(side, benchUnitId: b.id, slot: slot),
+          );
           if (a != null) return a;
         }
       }
@@ -92,7 +95,10 @@ class SandboxBot {
     for (final u in field) {
       if (!battle.canAttackVisible(u.id) || enemies.isEmpty) continue;
       final t = _bestTarget(battle, u, enemies);
-      final a = pick('attack${u.id}', Attack(side, attackerId: u.id, targetId: t.id));
+      final a = pick(
+        'attack${u.id}',
+        Attack(side, attackerId: u.id, targetId: t.id),
+      );
       if (a != null) return a;
     }
 
@@ -119,7 +125,8 @@ class SandboxBot {
     for (final e in enemies) {
       final dmg = battle.damageOf(attacker, e);
       final kills = dmg >= e.hp;
-      final score = (kills ? 100000 : 0) + dmg / e.maxHp * 1000 + (1 - e.hpRatio);
+      final score =
+          (kills ? 100000 : 0) + dmg / e.maxHp * 1000 + (1 - e.hpRatio);
       if (score > bestScore) {
         bestScore = score;
         best = e;

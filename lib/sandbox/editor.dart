@@ -42,8 +42,9 @@ class _NumFieldState extends State<NumField> {
     text: _fmt(widget.value),
   );
 
-  String _fmt(num v) =>
-      widget.decimals == 0 ? v.round().toString() : v.toStringAsFixed(widget.decimals);
+  String _fmt(num v) => widget.decimals == 0
+      ? v.round().toString()
+      : v.toStringAsFixed(widget.decimals);
 
   num _clamp(num v) {
     if (widget.min != null && v < widget.min!) v = widget.min!;
@@ -133,8 +134,12 @@ Widget _section(String title) => Padding(
   ),
 );
 
-Future<T?> _sheet<T>(BuildContext context, String title, Widget Function(StateSetter) body,
-    {required List<Widget> Function(BuildContext) actions}) {
+Future<T?> _sheet<T>(
+  BuildContext context,
+  String title,
+  Widget Function(StateSetter) body, {
+  required List<Widget> Function(BuildContext) actions,
+}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -198,10 +203,11 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
   var newValue = 20;
   var newTicks = 2;
 
-  int maxHpFor(int t) =>
-      Stats(hp: baseHp, attack: baseAtk, defense: baseDef)
-          .scaled(_pow(Rules.tierStatGrowth, t - 1))
-          .hp;
+  int maxHpFor(int t) => Stats(
+    hp: baseHp,
+    attack: baseAtk,
+    defense: baseDef,
+  ).scaled(_pow(Rules.tierStatGrowth, t - 1)).hp;
 
   return _sheet<String>(
     context,
@@ -224,13 +230,16 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
             for (final p in [0.1, 0.25, 0.5, 1.0])
               ActionChip(
                 label: Text('%${(p * 100).round()}'),
-                onPressed: () => setLocal(() => hp = (maxHpFor(tier) * p).round()),
+                onPressed: () =>
+                    setLocal(() => hp = (maxHpFor(tier) * p).round()),
               ),
           ],
         ),
         Row(
           children: [
-            const Expanded(child: Text('Kademe', style: TextStyle(fontSize: 13))),
+            const Expanded(
+              child: Text('Kademe', style: TextStyle(fontSize: 13)),
+            ),
             SegmentedButton<int>(
               segments: const [
                 ButtonSegment(value: 1, label: Text('I')),
@@ -250,7 +259,10 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
         Row(
           children: [
             const Expanded(
-              child: Text('Sahip kademe (evrim tavanı)', style: TextStyle(fontSize: 13)),
+              child: Text(
+                'Sahip kademe (evrim tavanı)',
+                style: TextStyle(fontSize: 13),
+              ),
             ),
             SegmentedButton<int>(
               segments: const [
@@ -295,7 +307,9 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
               ),
           ],
         ),
-        _section('Temel statlar (1. kademe; her kademe ×${Rules.tierStatGrowth})'),
+        _section(
+          'Temel statlar (1. kademe; her kademe ×${Rules.tierStatGrowth})',
+        ),
         NumField(
           label: 'Can',
           value: baseHp,
@@ -325,13 +339,15 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
         ),
         _section('Töz beklemeleri'),
         NumField(
-          label: 'Töz 1 (${unit.def.toz1 == null ? '—' : tozName(unit.def.toz1!.id)})',
+          label:
+              'Töz 1 (${unit.def.toz1 == null ? '—' : tozName(unit.def.toz1!.id)})',
           value: cd1,
           min: 0,
           onChanged: (v) => setLocal(() => cd1 = v.toInt()),
         ),
         NumField(
-          label: 'Töz 2 (${unit.def.toz2 == null ? '—' : tozName(unit.def.toz2!.id)})',
+          label:
+              'Töz 2 (${unit.def.toz2 == null ? '—' : tozName(unit.def.toz2!.id)})',
           value: cd2,
           min: 0,
           onChanged: (v) => setLocal(() => cd2 = v.toInt()),
@@ -353,12 +369,18 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
             DropdownButton<StatusKind>(
               value: newKind,
               items: const [
-                DropdownMenuItem(value: StatusKind.attackBuff, child: Text('Saldırı +%')),
+                DropdownMenuItem(
+                  value: StatusKind.attackBuff,
+                  child: Text('Saldırı +%'),
+                ),
                 DropdownMenuItem(
                   value: StatusKind.damageReduction,
                   child: Text('Hasar −%'),
                 ),
-                DropdownMenuItem(value: StatusKind.rooted, child: Text('Kök bağı')),
+                DropdownMenuItem(
+                  value: StatusKind.rooted,
+                  child: Text('Kök bağı'),
+                ),
               ],
               onChanged: (v) => setLocal(() => newKind = v!),
             ),
@@ -415,19 +437,24 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
               baseDef != unit.baseStats.defense ||
               owned != unit.ownedTier;
           if (statsChanged) {
-            u = Unit(
-              id: unit.id,
-              def: unit.def,
-              side: unit.side,
-              ownedTier: owned,
-              tier: tier,
-              baseStats: Stats(hp: baseHp, attack: baseAtk, defense: baseDef),
-              hp: hp,
-              location: unit.location,
-              slot: unit.slot,
-            )
-              ..deployedOnSira = unit.deployedOnSira
-              ..sacrificed = unit.sacrificed;
+            u =
+                Unit(
+                    id: unit.id,
+                    def: unit.def,
+                    side: unit.side,
+                    ownedTier: owned,
+                    tier: tier,
+                    baseStats: Stats(
+                      hp: baseHp,
+                      attack: baseAtk,
+                      defense: baseDef,
+                    ),
+                    hp: hp,
+                    location: unit.location,
+                    slot: unit.slot,
+                  )
+                  ..deployedOnSira = unit.deployedOnSira
+                  ..sacrificed = unit.sacrificed;
             side.units[side.units.indexOf(unit)] = u;
           }
           u.tier = tier;
@@ -449,9 +476,11 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
             u.location = UnitLocation.dead;
             u.slot = null;
           }
-          Navigator.of(ctx).pop('[düzenleme] $name: can ${u.hp}/${u.maxHp}, '
-              '${tierRoman[u.tier - 1]}. kademe, '
-              'sld ${u.stats.attack} sv ${u.stats.defense}');
+          Navigator.of(ctx).pop(
+            '[düzenleme] $name: can ${u.hp}/${u.maxHp}, '
+            '${tierRoman[u.tier - 1]}. kademe, '
+            'sld ${u.stats.attack} sv ${u.stats.defense}',
+          );
         },
         child: const Text('Uygula'),
       ),
@@ -516,7 +545,8 @@ Future<String?> editSide(BuildContext context, BattleState state, Side side) {
           ],
         ),
         _section('Kullanılmış mucizeler'),
-        if (used.isEmpty) const Text('Yok', style: TextStyle(color: Colors.white54)),
+        if (used.isEmpty)
+          const Text('Yok', style: TextStyle(color: Colors.white54)),
         for (final m in used.keys.toList())
           ListTile(
             dense: true,
@@ -563,7 +593,11 @@ Future<String?> editSide(BuildContext context, BattleState state, Side side) {
               label: const Text('Ekle'),
               onPressed: () => setLocal(
                 () => effects.add(
-                  SideEffect(kind: newKind, ticksLeft: newTicks, source: 'duzenleme'),
+                  SideEffect(
+                    kind: newKind,
+                    ticksLeft: newTicks,
+                    source: 'duzenleme',
+                  ),
                 ),
               ),
             ),
@@ -714,9 +748,27 @@ Future<bool?> editTemplate(BuildContext context, String id) {
           ],
         ),
         _section('Temel statlar (1. kademe)'),
-        NumField(label: 'Can', value: hp, step: 50, min: 1, onChanged: (v) => setLocal(() => hp = v.toInt())),
-        NumField(label: 'Saldırı', value: atk, step: 5, min: 0, onChanged: (v) => setLocal(() => atk = v.toInt())),
-        NumField(label: 'Savunma', value: def, step: 5, min: 0, onChanged: (v) => setLocal(() => def = v.toInt())),
+        NumField(
+          label: 'Can',
+          value: hp,
+          step: 50,
+          min: 1,
+          onChanged: (v) => setLocal(() => hp = v.toInt()),
+        ),
+        NumField(
+          label: 'Saldırı',
+          value: atk,
+          step: 5,
+          min: 0,
+          onChanged: (v) => setLocal(() => atk = v.toInt()),
+        ),
+        NumField(
+          label: 'Savunma',
+          value: def,
+          step: 5,
+          min: 0,
+          onChanged: (v) => setLocal(() => def = v.toInt()),
+        ),
         if (passive != null && pv != null) ...[
           _section('Pasif: Kurt Yoldaşlığı (%)'),
           for (var t = 0; t < pv.length; t++) ...[
@@ -739,9 +791,21 @@ Future<bool?> editTemplate(BuildContext context, String id) {
         ],
         for (var i = 0; i < 2; i++)
           if (toz[i] != null) ...[
-            _section('Töz ${i + 1}: ${tozName(toz[i]!.id)} (${i + 2}. kademede açılır)'),
-            NumField(label: 'Kut', value: tozCost[i], min: 0, onChanged: (v) => setLocal(() => tozCost[i] = v.toInt())),
-            NumField(label: 'Bekleme (sıra)', value: tozCd[i], min: 0, onChanged: (v) => setLocal(() => tozCd[i] = v.toInt())),
+            _section(
+              'Töz ${i + 1}: ${tozName(toz[i]!.id)} (${i + 2}. kademede açılır)',
+            ),
+            NumField(
+              label: 'Kut',
+              value: tozCost[i],
+              min: 0,
+              onChanged: (v) => setLocal(() => tozCost[i] = v.toInt()),
+            ),
+            NumField(
+              label: 'Bekleme (sıra)',
+              value: tozCd[i],
+              min: 0,
+              onChanged: (v) => setLocal(() => tozCd[i] = v.toInt()),
+            ),
             for (final (j, e) in toz[i]!.effects.indexed) ...[
               NumField(
                 label: switch (e) {
@@ -754,14 +818,16 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                 value: tozNums[i][j][0],
                 step: e is TozDamage ? 0.1 : 5,
                 decimals: e is TozDamage ? 1 : 0,
-                onChanged: (v) => setLocal(() => tozNums[i][j][0] = v.toDouble()),
+                onChanged: (v) =>
+                    setLocal(() => tozNums[i][j][0] = v.toDouble()),
               ),
               if (e is TozTeamAttackBuff)
                 NumField(
                   label: 'Süre (sıra)',
                   value: tozNums[i][j][1],
                   min: 1,
-                  onChanged: (v) => setLocal(() => tozNums[i][j][1] = v.toDouble()),
+                  onChanged: (v) =>
+                      setLocal(() => tozNums[i][j][1] = v.toDouble()),
                 ),
             ],
           ],

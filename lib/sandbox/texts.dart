@@ -69,10 +69,8 @@ String miracleDesc(MiracleId m) => switch (m) {
         'saldırıları onun saldırısının %50\'si kadar artar.',
   MiracleId.akSu => 'Tüm dostlar %35 iyileşir, olumsuz etkiler silinir.',
   MiracleId.akOrtu => 'Rakibin 3 sırası boyunca dostlar %40 az hasar alır.',
-  MiracleId.yazgiBukumu =>
-    'Kendi takımın 3 tur önceye döner, ölüler dirilir.',
-  MiracleId.toprakMuhru =>
-    '5 tur boyunca rakibin ilk mucizesi boşa düşer.',
+  MiracleId.yazgiBukumu => 'Kendi takımın 3 tur önceye döner, ölüler dirilir.',
+  MiracleId.toprakMuhru => '5 tur boyunca rakibin ilk mucizesi boşa düşer.',
   MiracleId.susturanToprak => 'Rakip 3 tur Töz kullanamaz.',
   MiracleId.kokBagi =>
     'Seçilen düşman 3 tur saldıramaz, Töz kullanamaz, çekilemez.',
@@ -106,7 +104,9 @@ String tozDesc(TozDef t) {
           '${d.ignoreDefense ? ' (savunma yok sayılır)' : ''}',
         );
       case TozTeamAttackBuff b:
-        parts.add('Dostlara ${b.sira} sıra +%${(b.percent * 100).round()} saldırı');
+        parts.add(
+          'Dostlara ${b.sira} sıra +%${(b.percent * 100).round()} saldırı',
+        );
       case TozTeamHeal h:
         parts.add('Dostlar %${(h.percent * 100).round()} iyileşir');
       case TozSelfHeal h:
@@ -147,7 +147,8 @@ String rejectionText(Rejection r) => switch (r.code) {
   RejectionCode.withdrawLimit => 'Bu sırada zaten bir kahraman kenara çekildi.',
   RejectionCode.retreatPending => 'Çekilme isteği cevap bekliyor.',
   RejectionCode.noRetreatToAnswer => 'Cevaplanacak çekilme isteği yok.',
-  RejectionCode.mustTargetTaunt => 'Önce düşmanı üstüne çeken kahramanı hedeflemelisin.',
+  RejectionCode.mustTargetTaunt =>
+    'Önce düşmanı üstüne çeken kahramanı hedeflemelisin.',
   RejectionCode.notEnoughKut => 'Yeterli Kut yok.',
   RejectionCode.onCooldown => 'Töz bekleme süresinde.',
   RejectionCode.tozNotUnlocked => 'Bu Töz bu kademede açık değil.',
@@ -181,7 +182,8 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   UnitDied u =>
     '${unitName(s, u.unitId)} ${u.sacrificed ? 'kurban edildi' : 'öldü'}',
   UnitHealed h => '${unitName(s, h.unitId)} +${h.amount} can',
-  HpLost h => '${unitName(s, h.unitId)} −${h.amount} can (${sourceName(h.cause)})',
+  HpLost h =>
+    '${unitName(s, h.unitId)} −${h.amount} can (${sourceName(h.cause)})',
   KutChanged k when k.delta > 1 =>
     '${k.side == Side.a ? 'Sen' : 'Rakip'} +${k.delta} Kut',
   KutChanged _ => null,
