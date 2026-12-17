@@ -13,6 +13,9 @@ abstract final class KamColors {
   static const emberDark = Color(0xFF9C4416);
   static const bone = Color(0xFFEFE3C8);
   static const boneDim = Color(0xFFB9AC92);
+  // Parşömen üstünde metin: koyu mürekkep.
+  static const ink = Color(0xFF2B1B11);
+  static const inkDim = Color(0xFF5E4630);
   static const kilimRed = Color(0xFF9E2B25);
   static const ochre = Color(0xFFC08A2E);
   static const jade = Color(0xFF3E7C5A);
