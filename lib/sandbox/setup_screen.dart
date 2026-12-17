@@ -5,6 +5,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/sfx.dart';
 import '../app/heroes/hero_catalog.dart';
+import '../app/heroes/hero_xp.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
@@ -44,6 +45,27 @@ class _SetupScreenState extends State<SetupScreen> {
     SpriteBank.init().then((_) {
       if (mounted) setState(() {});
     });
+    // Oyuncunun kahraman seviyeleri (statlara işler).
+    HeroXp.instance.load().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Oyuncu tarafının (Side.a) kahramanları seviyeleriyle girer; rakip
+  /// (bot ya da aynı telefondaki 2. oyuncu) 1. seviyede.
+  int? _levelFor(Side side, String id) =>
+      side == Side.a ? HeroXp.instance.levelOf(id) : null;
+
+  UnitSetup _unit(Side side, String id) {
+    final def = currentDef(id);
+    final level = _levelFor(side, id);
+    return UnitSetup(
+      def: def,
+      ownedTier: _tier,
+      baseStats: level == null || level <= 1
+          ? null
+          : def.baseStats.scaled(levelStatFactor(level, _tier)),
+    );
   }
 
   void _toggle(String id) {
@@ -69,15 +91,9 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _start() {
     if (_picks[Side.b]!.isEmpty) _randomize(Side.b);
-    SideSetup build(List<String> ids) => SideSetup(
-      field: [
-        for (final id in ids.take(3))
-          UnitSetup(def: currentDef(id), ownedTier: _tier),
-      ],
-      bench: [
-        for (final id in ids.skip(3))
-          UnitSetup(def: currentDef(id), ownedTier: _tier),
-      ],
+    SideSetup build(Side side, List<String> ids) => SideSetup(
+      field: [for (final id in ids.take(3)) _unit(side, id)],
+      bench: [for (final id in ids.skip(3)) _unit(side, id)],
       miracles: MiracleId.values.toSet(),
     );
     final first = switch (_first) {
@@ -89,8 +105,8 @@ class _SetupScreenState extends State<SetupScreen> {
       mode: BattleMode.friendly,
       seed: _rnd.nextInt(1 << 31),
       firstSide: first,
-      a: build(_picks[Side.a]!),
-      b: build(_picks[Side.b]!),
+      a: build(Side.a, _picks[Side.a]!),
+      b: build(Side.b, _picks[Side.b]!),
     );
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -163,6 +179,11 @@ class _SetupScreenState extends State<SetupScreen> {
                         def: currentDef(h.def.id),
                         edited: heroDefOverrides.containsKey(h.def.id),
                         order: order,
+                        level: _levelFor(_editing, h.def.id),
+                        statFactor: () {
+                          final lv = _levelFor(_editing, h.def.id);
+                          return lv == null ? 1.0 : levelStatFactor(lv, _tier);
+                        }(),
                         onTap: () => _toggle(h.def.id),
                         onLongPress: () async {
                           await editTemplate(context, h.def.id);
@@ -520,12 +541,18 @@ class _HeroPickCard extends StatelessWidget {
     required this.order,
     required this.onTap,
     required this.onLongPress,
+    this.level,
+    this.statFactor = 1,
   });
 
   final SandboxHero hero;
   final HeroDef def;
   final bool edited;
   final int order;
+
+  /// Oyuncunun kahraman seviyesi (rakip tarafta gösterilmez).
+  final int? level;
+  final double statFactor;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -550,7 +577,12 @@ class _HeroPickCard extends StatelessWidget {
                 name: hero.name,
                 art: art,
                 focus: art == null ? null : _focusOf(d.id),
-                subtitle: 'Can ${d.baseStats.hp} · Sld ${d.baseStats.attack}',
+                subtitle: () {
+                  final st = d.baseStats.scaled(statFactor);
+                  return level == null
+                      ? 'Can ${st.hp} · Sld ${st.attack}'
+                      : 'Sv $level · Can ${st.hp}';
+                }(),
                 compact: true,
                 glowColor: selected ? Hud.gold : null,
                 strongGlow: selected,

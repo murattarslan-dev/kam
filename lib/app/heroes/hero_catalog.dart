@@ -16,6 +16,7 @@ import '../../sandbox/heroes.dart';
 import '../../sandbox/texts.dart' as sandbox;
 import '../l10n/gen/app_localizations.dart';
 import '../ui_assets.dart';
+import 'hero_xp.dart';
 
 /// Ekranlarda gösterilen kahraman.
 class HeroEntry {
@@ -99,14 +100,17 @@ class HeroEntry {
     _ => null,
   };
 
-  Stats stats(int tier) =>
-      def.baseStats.scaled(math.pow(Rules.tierStatGrowth, tier - 1).toDouble());
+  /// [tier] kademede, [level] seviyedeki statlar (seviye başına +%2,
+  /// kademe başına en çok 10 seviye).
+  Stats stats(int tier, {int level = 1}) => def.baseStats
+      .scaled(levelStatFactor(level, tier))
+      .scaled(math.pow(Rules.tierStatGrowth, tier - 1).toDouble());
 
   /// Kahraman başına savaş gücü. GEÇİCİ formül (karar: son statların
   /// ağırlıklı toplamı + açık Töz/pasif başına sabit puan); ekonomi
   /// dengelenince değişecek.
-  int power(int tier) {
-    final s = stats(tier);
+  int power(int tier, {int level = 1}) {
+    final s = stats(tier, level: level);
     final abilities =
         (def.passive != null ? 1 : 0) +
         (tier >= 2 ? 1 : 0) +

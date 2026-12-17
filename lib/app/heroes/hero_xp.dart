@@ -1,12 +1,15 @@
 /// Kahraman tecrübesi (XP) ve seviye (Murat 17 Ara).
 ///
-/// Maç sonu dağıtım: sabit bir havuzun yarısı takımdaki herkese eşit
-/// (savaşa hiç girmeyen yedek dahil), yarısı takım içi katkı puanı payına
-/// göre. Takım ortalamasının altındaki kahraman, altında kaldığı her tam
-/// seviye için +%10 (en fazla +%50) yetişme bonusu alır.
+/// Maç sonu dağıtım: havuz takımın toplam katkı puanı kadardır (Murat
+/// 17 Ara: sabit değil, skorla orantılı). Yarısı takımdaki herkese eşit
+/// (savaşa hiç girmeyen yedek dahil), yarısı takım içi katkı payına göre.
+/// Takım ortalamasının altındaki kahraman, altında kaldığı her tam seviye
+/// için +%10 (en fazla +%50) yetişme bonusu alır.
+///
+/// Seviye eğrisi: 1→2 5000 XP, sonraki her basamak ×2,5. Her seviye
+/// temel statlara +%2 ekler; kademe başına en çok 10 seviye sayılır.
 ///
 /// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
-/// Seviyenin statlara etkisi henüz yok.
 library;
 
 import 'dart:math';
@@ -16,8 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// XP sayıları (başlangıç değerleri, dengelenecek).
 abstract final class XpRules {
-  /// Bir maçta takıma dağıtılan toplam XP (sonuçtan bağımsız, sabit).
-  static const matchPool = 300;
+  /// Takım havuzu = takımın toplam katkı puanı × bu çarpan.
+  static const poolPerScore = 1.75;
 
   /// Havuzun eşit dağıtılan kısmı; kalanı katkı payına göre.
   static const equalShare = 0.5;
@@ -26,14 +29,37 @@ abstract final class XpRules {
   static const catchUpPerLevel = 0.10;
   static const catchUpMax = 0.50;
 
-  /// 1. seviyeden 2.'ye geçmek için gereken XP; her seviye bunu
-  /// [stepGrowth] kadar artırır.
-  static const firstStep = 100;
-  static const stepGrowth = 50;
+  /// 1. seviyeden 2.'ye geçmek için gereken XP; sonraki her basamak
+  /// öncekinin [stepGrowth] katı.
+  static const firstStep = 5000;
+  static const stepGrowth = 2.5;
+
+  /// Seviye başına temel statlara eklenen pay ve kademe başına sayılan
+  /// en yüksek seviye (fazlası XP olarak birikir, kademe atlayınca işler).
+  static const statPerLevel = 0.02;
+  static const levelsPerTier = 10;
 }
 
 /// [level]'dan bir sonrakine geçmek için gereken XP.
-int xpToNext(int level) => XpRules.firstStep + XpRules.stepGrowth * (level - 1);
+int xpToNext(int level) =>
+    (XpRules.firstStep * pow(XpRules.stepGrowth, level - 1)).round();
+
+/// [level]'a ulaşmak için gereken toplam XP.
+int xpForLevel(int level) {
+  var total = 0;
+  for (var l = 1; l < level; l++) {
+    total += xpToNext(l);
+  }
+  return total;
+}
+
+/// Statlara işleyen seviye: sahip olunan kademenin tavanıyla sınırlı.
+int effectiveLevel(int level, int ownedTier) =>
+    min(level, XpRules.levelsPerTier * ownedTier);
+
+/// Seviyenin temel statlara çarpanı (seviye 1 = 1,0).
+double levelStatFactor(int level, int ownedTier) =>
+    1 + XpRules.statPerLevel * (effectiveLevel(level, ownedTier) - 1);
 
 /// Toplam XP'den seviye (1'den başlar).
 int levelForXp(int xp) {
@@ -85,14 +111,18 @@ class XpGain {
   int get total => equal + contribution + catchUp;
 }
 
-/// Bir takımın maç sonu XP'si; kahraman kimliği → kazanç.
-Map<String, XpGain> allocateXp(
-  List<XpEntrant> team, {
-  int pool = XpRules.matchPool,
-}) {
+/// Takımın maç havuzu: toplam (eksiye düşmeyen) katkı puanı × çarpan.
+int teamXpPool(Iterable<double> scores) =>
+    (scores.fold(0.0, (a, b) => a + max(0.0, b)) * XpRules.poolPerScore)
+        .round();
+
+/// Bir takımın maç sonu XP'si; kahraman kimliği → kazanç. [pool]
+/// verilmezse takımın toplam katkı puanından hesaplanır.
+Map<String, XpGain> allocateXp(List<XpEntrant> team, {int? pool}) {
   if (team.isEmpty) return const {};
-  final equalPool = pool * XpRules.equalShare;
-  final contribPool = pool - equalPool;
+  final total = pool ?? teamXpPool(team.map((e) => e.score));
+  final equalPool = total * XpRules.equalShare;
+  final contribPool = total - equalPool;
   final scores = [for (final e in team) max(0.0, e.score)];
   final totalScore = scores.fold(0.0, (a, b) => a + b);
   final avgLevel = team.fold(0, (a, e) => a + e.level) / team.length;

@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import 'hero_catalog.dart';
+import 'hero_xp.dart';
 import 'heroes_screen.dart';
 import 'trait_row.dart';
 import '../widgets/parchment.dart';
@@ -130,7 +131,20 @@ class _HeroPageState extends State<_HeroPage> {
   int _tier = 1;
 
   @override
+  void initState() {
+    super.initState();
+    HeroXp.instance.load();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: HeroXp.instance,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
         final h = box.maxHeight;
@@ -233,6 +247,8 @@ class _Header extends StatelessWidget {
               shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
             ),
           ),
+          const SizedBox(height: 6),
+          _LevelBar(heroId: hero.id),
           const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.center,
@@ -255,6 +271,76 @@ class _Header extends StatelessWidget {
                 color: KamColors.gold,
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Seviye ve bir sonraki seviyeye XP ilerlemesi (ince köz çubuğu).
+class _LevelBar extends StatelessWidget {
+  const _LevelBar({required this.heroId});
+
+  final String heroId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final xp = HeroXp.instance.xpOf(heroId);
+    final level = levelForXp(xp);
+    final into = xp - xpForLevel(level);
+    final need = xpToNext(level);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 220),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.heroLevel(level),
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: KamColors.gold,
+                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  l.heroXpProgress(into, need),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: KamColors.bone,
+                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 3),
+          Container(
+            height: 6,
+            decoration: BoxDecoration(
+              color: const Color(0xAA1A0F0A),
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: KamColors.bronze, width: 0.8),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: (into / need).clamp(0.0, 1.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: KamColors.ember,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -371,7 +457,8 @@ class _BottomPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final s = hero.stats(tier);
+    final level = HeroXp.instance.levelOf(hero.id);
+    final s = hero.stats(tier, level: level);
     final def = hero.def;
     void soon() => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -401,7 +488,7 @@ class _BottomPanel extends StatelessWidget {
               _StatTile(
                 Icons.shield_moon,
                 l.heroPower,
-                hero.power(tier),
+                hero.power(tier, level: level),
                 KamColors.gold,
               ),
             ],
