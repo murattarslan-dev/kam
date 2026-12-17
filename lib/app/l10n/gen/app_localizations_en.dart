@@ -559,6 +559,33 @@ class LEn extends L {
   String get tozHarac => 'Tribute';
 
   @override
+  String get tozCig => 'Avalanche';
+
+  @override
+  String get tozDaginSiginagi => 'Mountain\'s Shelter';
+
+  @override
+  String get passiveYolcuTasi => 'Wayfarer\'s Stone';
+
+  @override
+  String get heroDagHani => 'Mountain Khan';
+
+  @override
+  String passiveAllyDefense(int pct) {
+    return 'While on the field, it and all its allies gain +$pct% defense.';
+  }
+
+  @override
+  String effAreaDamage(String mult) {
+    return 'Hits every enemy on the field for ×$mult attack.';
+  }
+
+  @override
+  String effTeamGuard(int sira, int pct) {
+    return 'For the enemy\'s next $sira turns, all allies take $pct% less damage.';
+  }
+
+  @override
   String get tozMagaraAgzi => 'Cave Mouth';
 
   @override

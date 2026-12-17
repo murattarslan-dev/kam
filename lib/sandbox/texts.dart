@@ -87,6 +87,9 @@ String tengriName(Tengri t) => switch (t) {
 
 String tozName(String id) => switch (id) {
   'harac' => 'Haraç',
+  'cig' => 'Çığ',
+  'daginSiginagi' => 'Dağın Sığınağı',
+  'yolcuTasi' => 'Yolcu Taşı',
   'magaraAgzi' => 'Mağara Ağzı',
   'periYuzugu' => 'Peri Yüzüğü',
   'disineKanDegen' => 'Dişine Kan Değen',
@@ -121,6 +124,12 @@ String tozDesc(TozDef t) {
       case TozStealKut k:
         parts.add(
           'Rakipten ${k.amount} Kut alır; rakipte Kut yoksa düşmana ×${k.fallbackMultiplier} hasar',
+        );
+      case TozAreaDamage d:
+        parts.add('Tüm düşmanlara ×${d.multiplier} hasar');
+      case TozTeamGuard g:
+        parts.add(
+          'Rakibin ${g.enemySira} sırası boyunca dostlara gelen hasar −%${(g.reduction * 100).round()}',
         );
       case TozCoverAllies c:
         parts.add(

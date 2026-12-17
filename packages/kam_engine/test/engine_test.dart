@@ -926,4 +926,49 @@ void main() {
       expect(b.u('a0').hp, b.u('a0').maxHp - onTepe.amount);
     });
   });
+
+  group('Dağ Hanı', () {
+    Battle withDagHani(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.dagHani, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 7,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Yolcu Taşı dostların savunmasını artırır', () {
+      final b = withDagHani(1);
+      final ally = b.u('a1');
+      expect(
+        b.effectiveDefense(ally, b.u('b0')),
+        closeTo(ally.stats.defense * 1.10, 1e-9),
+      );
+    });
+
+    test('Çığ tüm düşmanlara vurur', () {
+      final b = withDagHani(2);
+      final r = b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      final hits = r.events.whereType<DamageDealt>().toList();
+      expect(hits.map((h) => h.targetId).toSet(), {'b0', 'b1', 'b2'});
+      expect(hits.every((h) => h.cause == 'cig'), isTrue);
+    });
+
+    test('Dağın Sığınağı dostlara hasar azaltma verir ve iyileştirir', () {
+      final b = withDagHani(3);
+      b.u('a0').hp = 500;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      for (final id in ['a0', 'a1', 'a2']) {
+        expect(b.u(id).statusOf(StatusKind.damageReduction)?.value, 0.3);
+      }
+      expect(b.u('a0').hp, 500 + (b.u('a0').maxHp * 0.15).round());
+    });
+  });
 }

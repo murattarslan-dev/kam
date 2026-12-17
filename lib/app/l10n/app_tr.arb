@@ -334,6 +334,37 @@
     }
   },
   "tozHarac": "Haraç",
+  "tozCig": "Çığ",
+  "tozDaginSiginagi": "Dağın Sığınağı",
+  "passiveYolcuTasi": "Yolcu Taşı",
+  "heroDagHani": "Dağ Hanı",
+  "passiveAllyDefense": "Sahadayken kendisi dahil tüm dostlarının savunması +%{pct} artar.",
+  "@passiveAllyDefense": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effAreaDamage": "Sahadaki tüm düşmanlara saldırının ×{mult} katı vurur.",
+  "@effAreaDamage": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "effTeamGuard": "Rakibin {sira} sırası boyunca bütün dostlara gelen hasar %{pct} azalır.",
+  "@effTeamGuard": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozMagaraAgzi": "Mağara Ağzı",
   "passivePeriYuzugu": "Peri Yüzüğü",
   "heroListCount": "{count} kahraman",

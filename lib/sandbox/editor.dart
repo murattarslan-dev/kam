@@ -677,6 +677,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozSelfHeal x => [x.percent * 100, 0.0],
             TozStealKut x => [x.fallbackMultiplier, x.amount.toDouble()],
             TozCoverAllies x => [x.share * 100, x.enemySira.toDouble()],
+            TozAreaDamage x => [x.multiplier, 0.0],
+            TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
           },
       ],
   ];
@@ -711,6 +713,11 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozStealKut _ => TozStealKut(
               fallbackMultiplier: tozNums[i][j][0],
               amount: tozNums[i][j][1].round(),
+            ),
+            TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
+            TozTeamGuard _ => TozTeamGuard(
+              reduction: tozNums[i][j][0] / 100,
+              enemySira: tozNums[i][j][1].round(),
             ),
             TozCoverAllies x => TozCoverAllies(
               share: tozNums[i][j][0] / 100,
@@ -832,10 +839,17 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozSelfHeal _ => 'Kendini iyileştirme %',
                   TozStealKut _ => 'Kut yoksa hasar çarpanı',
                   TozCoverAllies _ => 'Üstlenilen hasar %',
+                  TozAreaDamage _ => 'Tüm düşmanlara hasar çarpanı',
+                  TozTeamGuard _ => 'Dostlara hasar azaltma %',
                 },
                 value: tozNums[i][j][0],
-                step: e is TozDamage || e is TozStealKut ? 0.1 : 5,
-                decimals: e is TozDamage || e is TozStealKut ? 1 : 0,
+                step: e is TozDamage || e is TozStealKut || e is TozAreaDamage
+                    ? 0.1
+                    : 5,
+                decimals:
+                    e is TozDamage || e is TozStealKut || e is TozAreaDamage
+                    ? 1
+                    : 0,
                 onChanged: (v) =>
                     setLocal(() => tozNums[i][j][0] = v.toDouble()),
               ),
