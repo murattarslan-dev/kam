@@ -36,7 +36,20 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    Music.instance.play(MusicTrack.mainMenu);
+    _playTabMusic(_tab);
+  }
+
+  /// Sekmenin müziği: Hikaye ve Arena'da ana menü listesi (rastgele parçalar),
+  /// Kahramanlar'da mutlu, Pazar'da gergin, Envanter'de sakin. Geçişler
+  /// yumuşak ([Music]).
+  static void _playTabMusic(_Section tab) {
+    final music = Music.instance;
+    unawaited(switch (tab) {
+      _Section.story || _Section.battle => music.playMenu(),
+      _Section.heroes => music.play(MusicTrack.happy),
+      _Section.market => music.play(MusicTrack.tense),
+      _Section.inventory => music.play(MusicTrack.calm),
+    });
   }
 
   @override
@@ -69,7 +82,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return PopScope(
       canPop: _tab == _Section.story,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _tab = _Section.story);
+        if (didPop) return;
+        _playTabMusic(_Section.story);
+        setState(() => _tab = _Section.story);
       },
       // Tarayıcı ilk dokunuşa kadar sesi engeller; dokunuşta müzik başlar.
       child: Listener(
@@ -102,7 +117,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     _BottomMenu(
                       selected: _tab,
                       onSelect: (s) {
-                        if (s != _tab) Sfx.instance.play(SfxSound.sayfaGecis);
+                        if (s == _tab) return;
+                        Sfx.instance.play(SfxSound.sayfaGecis);
+                        _playTabMusic(s);
                         setState(() => _tab = s);
                       },
                     ),
@@ -187,7 +204,7 @@ void _openSide(BuildContext context, _Side side) {
 /// kendisi değiştirir); çıkınca önceki parça döner.
 Future<void> _openTestBattle(BuildContext context) async {
   final music = Music.instance;
-  final before = music.track;
+  final before = music.state;
   unawaited(music.play(MusicTrack.tense));
   try {
     await Navigator.of(context).push(
@@ -196,7 +213,7 @@ Future<void> _openTestBattle(BuildContext context) async {
       ),
     );
   } finally {
-    unawaited(music.playOrSilence(before));
+    unawaited(music.restore(before));
   }
 }
 
