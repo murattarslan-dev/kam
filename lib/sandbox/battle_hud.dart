@@ -618,8 +618,9 @@ class _HudButtonState extends State<HudButton> {
   Widget build(BuildContext context) {
     final w = widget;
     final on = w.onPressed != null;
-    final frames = w.frames;
-    if (frames != null && frames.available) {
+    // Çerçeve verilmeyen düğmeler de Murat'ın Töz çerçevesini kullanır.
+    final frames = w.frames ?? HudFrames.toz;
+    if (frames.available) {
       final asset = !on
           ? frames.locked
           : (_down ? frames.pressed : (w.glow ? frames.glow : frames.normal));
@@ -824,6 +825,14 @@ class CardBoard extends StatelessWidget {
 
   Widget _card(Unit? u, bool compact) {
     if (u == null) {
+      // Boş yuva: sönük, renksiz kart çerçevesi.
+      final frame = uiImage(UiAsset.cardFrameYer, fit: BoxFit.fill);
+      if (frame != null) {
+        return Opacity(
+          opacity: 0.35,
+          child: ColorFiltered(colorFilter: _grey, child: frame),
+        );
+      }
       return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
@@ -1242,4 +1251,111 @@ class HeroFrameCard extends StatelessWidget {
       },
     );
   }
+}
+
+/// Yuvarlak bronz çerçeveli yüz (rakip avatarı): Murat'ın süre halkası
+/// görseli çerçeve olur.
+class RoundFace extends StatelessWidget {
+  const RoundFace(this.unit, {super.key, this.size = 44});
+
+  final Unit? unit;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = uiImage(UiAsset.timerRing, cacheWidth: 160);
+    final u = unit;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(size * 0.1),
+            child: ClipOval(
+              child: u == null
+                  ? const ColoredBox(color: Hud.leather)
+                  : HeroFace(u),
+            ),
+          ),
+          ring ??
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFC8892E), width: 2),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Savaş ekranının deri/bronz küçük kare düğmesi (Kart/Arena, menü): Töz
+/// çerçevesi üstünde ikon ve yazı.
+class HudSquare extends StatelessWidget {
+  const HudSquare({
+    super.key,
+    required this.child,
+    required this.onTap,
+    required this.tooltip,
+    this.height = 40,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final String tooltip;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Center(widthFactor: 1, child: child),
+    );
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          height: height,
+          child: UiAssets.instance.has(UiAsset.tozButtonNormal)
+              ? NineSlice(UiAsset.tozButtonNormal, child: content)
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Hud.leatherMid,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Hud.bronze, width: 2),
+                  ),
+                  child: content,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Küçük durum işareti (Töz kilidi, mühür, Kargaşa bedeli): koyu deri
+/// daire, bronz kenar, köz renginde ikon.
+class HudMark extends StatelessWidget {
+  const HudMark(this.icon, {super.key, required this.tooltip, this.color});
+
+  final IconData icon;
+  final String tooltip;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0xFF3A2A1E),
+        border: Border.all(color: const Color(0xFFA9824A), width: 1.5),
+      ),
+      child: Icon(icon, size: 11, color: color ?? Hud.ember),
+    ),
+  );
 }

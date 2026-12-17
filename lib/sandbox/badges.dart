@@ -291,27 +291,27 @@ class TierBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: '${tierRoman[tier - 1]}. kademe',
+      // Rol rozetleriyle aynı aile: koyu deri kare, bronz çerçeve, ak yün
+      // rengi rakam (kilim ikonlarının tonları).
       child: Container(
         height: size,
         constraints: BoxConstraints(minWidth: size),
-        padding: EdgeInsets.symmetric(horizontal: size * 0.18),
+        padding: EdgeInsets.symmetric(horizontal: size * 0.16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: _dark,
-          borderRadius: BorderRadius.circular(size * 0.2),
-          border: Border.all(
-            color: const Color(0xFFE2B85C),
-            width: size * 0.08,
-          ),
+          color: const Color(0xFF3A2A1E),
+          borderRadius: BorderRadius.circular(size * 0.22),
+          border: Border.all(color: const Color(0xFFA9824A), width: size * 0.1),
+          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 2)],
         ),
         child: Text(
           tierRoman[tier - 1],
           style: TextStyle(
             fontFamily: 'Cinzel',
             fontWeight: FontWeight.w900,
-            fontSize: size * 0.55,
+            fontSize: size * 0.5,
             height: 1,
-            color: const Color(0xFFE2B85C),
+            color: _wool,
           ),
         ),
       ),
