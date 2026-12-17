@@ -13,6 +13,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
+import '../app/heroes/hero_catalog.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
 import 'heroes.dart';
@@ -41,6 +42,60 @@ String? heroArt(Unit u) {
 }
 
 String heroName(Unit u) => heroById[u.def.id]?.name ?? u.def.id;
+
+/// Kahraman listesindeki gibi yakın portre odağı (Murat 17 Ara: savaşta
+/// kutular ve kartlar yakın portre, tüm yaratık kahraman detayında). Odaklar
+/// 1. kademe görseline göre ölçüldü; diğer kademelerde görselin tamamı.
+CardFocus? heroFocus(Unit u) {
+  if (u.tier != 1) return null;
+  for (final h in heroCatalog) {
+    if (h.id == u.def.id) return h.cardFocus;
+  }
+  return null;
+}
+
+/// Görseli [focus] noktasına yakınlaşarak çizer (Kahramanlar ekranındaki
+/// kart mantığı); odak yoksa görselin tamamı alta oturur.
+class FocusedArt extends StatelessWidget {
+  const FocusedArt(this.art, {super.key, this.focus, this.cache = 400});
+
+  final String art;
+  final CardFocus? focus;
+  final int cache;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = focus;
+    if (f == null) {
+      return Image.asset(
+        art,
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
+        cacheHeight: cache,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final ih = box.maxHeight * f.height;
+        final iw = ih * f.aspect;
+        return ClipRect(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: box.maxWidth * 0.5 - iw * f.x,
+                top: box.maxHeight * f.anchor - ih * f.y,
+                width: iw,
+                height: ih,
+                child: Image.asset(art, cacheWidth: 600),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
 
 /// Pakette varsa arayüz görseli, yoksa null (kodla çizilen yer tutucu kalır).
 Widget? uiImage(UiAsset a, {BoxFit fit = BoxFit.contain, int? cacheWidth}) {
@@ -132,15 +187,13 @@ class HeroFace extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         TeamBackdrop(unit.def.team),
-        Padding(
-          padding: EdgeInsets.all(padding),
-          child: Image.asset(
-            art,
-            fit: BoxFit.contain,
-            alignment: Alignment.bottomCenter,
-            cacheHeight: cache,
+        if (heroFocus(unit) case final f?)
+          FocusedArt(art, focus: f)
+        else
+          Padding(
+            padding: EdgeInsets.all(padding),
+            child: FocusedArt(art, cache: cache),
           ),
-        ),
       ],
     );
   }
@@ -932,8 +985,8 @@ class CardBoard extends StatelessWidget {
   static Widget? _frameOf(Team t) =>
       uiImage(_frameAsset(t), fit: BoxFit.fill, cacheWidth: 400);
 
-  /// Murat'ın takım çerçeveli kartı: görsel çerçevenin oyuğunda, ad ve can
-  /// alttaki plakada. Seçim/hedef çerçeveyi değil dıştaki parıltıyı boyar.
+  /// Murat'ın takım çerçeveli kartı (HeroFrameCard); seçim/hedef çerçeveyi
+  /// değil dıştaki parıltıyı boyar.
   Widget _framedCard(
     Unit u,
     Widget frame,
@@ -947,140 +1000,246 @@ class CardBoard extends StatelessWidget {
     return GestureDetector(
       onTap: () => onTap(u),
       onLongPress: () => onLongPress(u),
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final w = c.maxWidth;
-          final h = c.maxHeight;
-          final badge = compact ? 15.0 : 19.0;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Seçim/hedef parıltısı çerçevenin kendi şeklini izler.
-              if (marked)
-                Positioned.fill(
-                  child: ImageFiltered(
-                    imageFilter: ui.ImageFilter.blur(
-                      sigmaX: glow ? 7 : 4,
-                      sigmaY: glow ? 7 : 4,
-                    ),
-                    child: ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        border.withValues(alpha: glow ? 1 : 0.6),
-                        BlendMode.srcIn,
-                      ),
-                      child: Transform.scale(scale: 1.04, child: frame),
-                    ),
+      child: HeroFrameCard(
+        team: u.def.team,
+        element: u.def.element,
+        role: u.def.role,
+        name: heroName(u),
+        art: heroArt(u),
+        focus: heroFocus(u),
+        hpRatio: ratio,
+        compact: compact,
+        glowColor: marked ? border : null,
+        strongGlow: glow,
+        marker: ready.contains(u.id) && u.id != selectedId,
+        status: u.statuses.isNotEmpty,
+        cooldown: cds.isEmpty ? null : cds.reduce((a, b) => a < b ? a : b),
+      ),
+    );
+  }
+}
+
+/// Takım çerçeveli kahraman kartı: savaşın kart görünümünde ve Kahramanlar
+/// ekranında aynı tasarım (Murat 17 Ara). Görsel çerçevenin oyuğunda, ad (ve
+/// varsa can) alttaki plakada, element/rol kilim rozetleri üst köşelerde.
+class HeroFrameCard extends StatelessWidget {
+  const HeroFrameCard({
+    super.key,
+    required this.team,
+    required this.element,
+    required this.role,
+    required this.name,
+    this.art,
+    this.hpRatio,
+    this.subtitle,
+    this.compact = false,
+    this.glowColor,
+    this.strongGlow = false,
+    this.marker = false,
+    this.status = false,
+    this.cooldown,
+    this.placeholder,
+    this.focus,
+  });
+
+  /// Yakın portre odağı (Kahramanlar ekranıyla aynı).
+  final CardFocus? focus;
+
+  final Team team;
+  final HeroElement element;
+  final Role role;
+  final String name;
+  final String? art;
+
+  /// Savaşta can çubuğu; null ise gösterilmez.
+  final double? hpRatio;
+
+  /// Can yerine plakada ikinci satır (ör. rol adı).
+  final String? subtitle;
+  final bool compact;
+  final Color? glowColor;
+  final bool strongGlow;
+
+  /// Saldırabilir kahramanın üstündeki ▼ işareti.
+  final bool marker;
+  final bool status;
+  final int? cooldown;
+
+  /// Görseli olmayan kahraman için yer tutucu.
+  final Widget? placeholder;
+
+  static UiAsset frameAsset(Team t) => switch (t) {
+    Team.yer => UiAsset.cardFrameYer,
+    Team.gok => UiAsset.cardFrameGok,
+    Team.yeralti => UiAsset.cardFrameYeralti,
+  };
+
+  /// Çerçeve görselinin oranı (yükseklik / genişlik).
+  static const ratio = 1.54;
+
+  static bool get available => UiAssets.instance.has(UiAsset.cardFrameYer);
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = uiImage(frameAsset(team), fit: BoxFit.fill, cacheWidth: 400);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        final h = c.maxHeight;
+        final badge = compact ? 15.0 : 19.0;
+        final glow = glowColor;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Seçim/hedef parıltısı çerçevenin kendi şeklini izler.
+            if (glow != null && frame != null)
+              Positioned.fill(
+                child: ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: strongGlow ? 7 : 4,
+                    sigmaY: strongGlow ? 7 : 4,
                   ),
-                ),
-              Positioned(
-                left: w * 0.12,
-                right: w * 0.12,
-                top: h * 0.07,
-                bottom: h * 0.2,
-                child: ClipRect(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      TeamBackdrop(u.def.team),
-                      if (heroArt(u) case final art?)
-                        Padding(
-                          padding: EdgeInsets.only(top: h * 0.05),
-                          child: Image.asset(
-                            art,
-                            fit: BoxFit.contain,
-                            alignment: Alignment.bottomCenter,
-                            cacheHeight: 360,
-                          ),
-                        ),
-                    ],
+                  child: ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      glow.withValues(alpha: strongGlow ? 1 : 0.6),
+                      BlendMode.srcIn,
+                    ),
+                    child: Transform.scale(scale: 1.04, child: frame),
                   ),
                 ),
               ),
-              Positioned.fill(child: frame),
-              Positioned(
-                left: w * 0.15,
-                right: w * 0.15,
-                top: h * 0.795,
-                bottom: h * 0.095,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            Positioned(
+              left: w * 0.12,
+              right: w * 0.12,
+              top: h * 0.07,
+              bottom: h * 0.2,
+              child: ClipRect(
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          heroName(u).toUpperCase(),
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: 'Cinzel',
-                            fontWeight: FontWeight.w900,
-                            fontSize: compact ? 11 : 14,
-                            color: Hud.bone,
-                            shadows: const [
-                              Shadow(blurRadius: 3),
-                              Shadow(blurRadius: 2),
-                            ],
-                          ),
+                    TeamBackdrop(team),
+                    if (art case final a? when focus != null)
+                      FocusedArt(a, focus: focus)
+                    else if (art case final a?)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          w * 0.05,
+                          h * 0.1,
+                          w * 0.05,
+                          h * 0.015,
                         ),
-                      ),
-                    ),
-                    SizedBox(height: compact ? 2 : 3),
-                    HpBar(ratio, height: compact ? 4 : 5),
+                        child: FocusedArt(a, cache: 360),
+                      )
+                    else
+                      ?placeholder,
                   ],
                 ),
               ),
-              Positioned(
-                top: h * 0.085,
-                left: w * 0.13,
-                child: ElementBadge(u.def.element, size: badge),
-              ),
-              Positioned(
-                top: h * 0.085,
-                right: w * 0.13,
-                child: RoleBadge(u.def.role, size: badge),
-              ),
-              if (u.statuses.isNotEmpty || cds.isNotEmpty)
-                Positioned(
-                  top: h * 0.085 + badge + 3,
-                  right: w * 0.13,
-                  child: Column(
-                    children: [
-                      if (u.statuses.isNotEmpty)
-                        Icon(
-                          Icons.auto_awesome,
-                          size: 13,
-                          color: Hud.gold.withValues(alpha: 0.9),
+            ),
+            ?frame,
+            Positioned(
+              left: w * 0.15,
+              right: w * 0.15,
+              top: h * 0.795,
+              bottom: h * 0.095,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: hpRatio == null
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: hpRatio == null
+                          ? Alignment.center
+                          : Alignment.centerLeft,
+                      child: Text(
+                        name.toUpperCase(),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: 'Cinzel',
+                          fontWeight: FontWeight.w900,
+                          fontSize: compact ? 11 : 14,
+                          color: Hud.bone,
+                          shadows: const [
+                            Shadow(blurRadius: 3),
+                            Shadow(blurRadius: 2),
+                          ],
                         ),
-                      if (cds.isNotEmpty && !compact)
-                        Text(
-                          '⏳${cds.reduce((a, b) => a < b ? a : b)}',
+                      ),
+                    ),
+                  ),
+                  if (hpRatio case final r?) ...[
+                    SizedBox(height: compact ? 2 : 3),
+                    HpBar(r, height: compact ? 4 : 5),
+                  ] else if (subtitle case final st?)
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          st,
+                          maxLines: 1,
                           style: const TextStyle(
-                            fontSize: 9,
+                            fontSize: 10.5,
                             color: Hud.bone,
                             shadows: [Shadow(blurRadius: 3)],
                           ),
                         ),
-                    ],
-                  ),
-                ),
-              if (ready.contains(u.id) && u.id != selectedId)
-                const Positioned(
-                  top: -15,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Text(
-                      '▼',
-                      style: TextStyle(color: Hud.gold, fontSize: 12),
+                      ),
                     ),
+                ],
+              ),
+            ),
+            Positioned(
+              top: h * 0.085,
+              left: w * 0.13,
+              child: ElementBadge(element, size: badge),
+            ),
+            Positioned(
+              top: h * 0.085,
+              right: w * 0.13,
+              child: RoleBadge(role, size: badge),
+            ),
+            if (status || cooldown != null)
+              Positioned(
+                top: h * 0.085 + badge + 3,
+                right: w * 0.13,
+                child: Column(
+                  children: [
+                    if (status)
+                      Icon(
+                        Icons.auto_awesome,
+                        size: 13,
+                        color: Hud.gold.withValues(alpha: 0.9),
+                      ),
+                    if (cooldown != null && !compact)
+                      Text(
+                        '⏳$cooldown',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Hud.bone,
+                          shadows: [Shadow(blurRadius: 3)],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            if (marker)
+              const Positioned(
+                top: -15,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Text(
+                    '▼',
+                    style: TextStyle(color: Hud.gold, fontSize: 12),
                   ),
                 ),
-            ],
-          );
-        },
-      ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
