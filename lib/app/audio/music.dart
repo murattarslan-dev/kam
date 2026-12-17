@@ -5,7 +5,9 @@ import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Oyundaki müzik parçaları. Hepsi 30 sn'lik dikişsiz döngü: son örnek
-/// doğrudan ilk örneğe akar (üretim: /mnt/project-files/muzik/dongu_yap.py).
+/// doğrudan ilk örneğe akar. Ana menü gerçek CC0 kayıtlarla kuruldu
+/// (Freesound: gırtlak, kam davulu, at nalı, komus); kaynaklar proje
+/// dosyalarında muzik/kaynaklar.md.
 ///
 /// OGG Vorbis: MP3'ün baş/son dolgusu döngüde boşluk bırakır. iOS OGG
 /// çalmaz; iOS derlemesi geldiğinde bu parçalar için iOS'a uygun biçim
