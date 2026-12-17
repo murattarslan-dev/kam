@@ -967,6 +967,12 @@ abstract class L {
   /// **'Yetenekler'**
   String get heroAbilities;
 
+  /// No description provided for @heroAbout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get heroAbout;
+
   /// No description provided for @heroTraining.
   ///
   /// In tr, this message translates to:

@@ -145,6 +145,7 @@
   "heroArtSoon": "Art coming soon",
   "heroDraft": "This hero's tale and Töz are not written yet; values are temporary.",
   "heroAbilities": "Abilities",
+  "heroAbout": "About",
   "heroTraining": "Training",
   "heroTrainingSoon": "Training is coming soon.",
   "effDamage": "Deals ×{mult} attack damage to the chosen enemy.",
