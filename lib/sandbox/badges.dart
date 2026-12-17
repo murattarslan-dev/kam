@@ -14,7 +14,22 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/ui_assets.dart';
 import 'texts.dart';
+
+/// Murat'ın Nano Banana kilim ikonu (assets/ui/icon_el_*.png,
+/// icon_role_*.png); yoksa kodla çizilen motif görünür.
+Widget? _artIcon(String name, double size) {
+  final path = 'assets/ui/icon_$name.png';
+  if (!UiAssets.instance.hasPath(path)) return null;
+  return Image.asset(
+    path,
+    width: size,
+    height: size,
+    filterQuality: FilterQuality.medium,
+    cacheWidth: 128,
+  );
+}
 
 /// Ak yün: motiflerin rengi.
 const _wool = Color(0xFFEDE2C6);
@@ -208,21 +223,24 @@ class ElementBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final art = _artIcon('el_${element.name}', size);
     return Tooltip(
       message: elementName(element),
-      child: Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.17),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: elementColor(element),
-          border: Border.all(color: _dark, width: size * 0.09),
-        ),
-        child: CustomPaint(
-          painter: _MotifPainter(_elementMotifs[element]!, _wool),
-        ),
-      ),
+      child:
+          art ??
+          Container(
+            width: size,
+            height: size,
+            padding: EdgeInsets.all(size * 0.17),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: elementColor(element),
+              border: Border.all(color: _dark, width: size * 0.09),
+            ),
+            child: CustomPaint(
+              painter: _MotifPainter(_elementMotifs[element]!, _wool),
+            ),
+          ),
     );
   }
 }
@@ -236,22 +254,27 @@ class RoleBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final art = _artIcon('role_${role.name}', size);
     return Tooltip(
       message: roleName(role),
-      child: Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.18),
-        decoration: BoxDecoration(
-          color: _dark,
-          borderRadius: BorderRadius.circular(size * 0.2),
-          border: Border.all(
-            color: const Color(0xFFC8892E),
-            width: size * 0.08,
+      child:
+          art ??
+          Container(
+            width: size,
+            height: size,
+            padding: EdgeInsets.all(size * 0.18),
+            decoration: BoxDecoration(
+              color: _dark,
+              borderRadius: BorderRadius.circular(size * 0.2),
+              border: Border.all(
+                color: const Color(0xFFC8892E),
+                width: size * 0.08,
+              ),
+            ),
+            child: CustomPaint(
+              painter: _MotifPainter(_roleMotifs[role]!, _wool),
+            ),
           ),
-        ),
-        child: CustomPaint(painter: _MotifPainter(_roleMotifs[role]!, _wool)),
-      ),
     );
   }
 }
