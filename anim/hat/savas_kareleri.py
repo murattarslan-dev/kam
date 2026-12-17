@@ -47,5 +47,5 @@ def run(j):
   ok=os.path.exists(out+'/meta.json')
   print(('OK ' if ok else 'FAIL ')+out, flush=True)
   if not ok: print(r.stdout[-1500:], r.stderr[-1500:], flush=True)
-with ThreadPoolExecutor(2) as ex: list(ex.map(run,jobs))
+with ThreadPoolExecutor(int(os.environ.get("ISCI","2"))) as ex: list(ex.map(run,jobs))
 print('DONE')
