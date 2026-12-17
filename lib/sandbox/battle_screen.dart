@@ -13,6 +13,7 @@ import 'arena/arena_view.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
+import 'battle_report.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
@@ -51,6 +52,7 @@ class _BattleScreenState extends State<BattleScreen>
   static const _siraSeconds = 60;
   Timer? _siraTimer;
   int _siraLeft = _siraSeconds;
+  final _stats = BattleStats();
   int _siraOf = -1;
   int _tozIndex = 0;
   MiracleId? _pendingMiracle;
@@ -116,6 +118,7 @@ class _BattleScreenState extends State<BattleScreen>
     _target = null;
     _mode = _Mode.none;
     _endShown = false;
+    _stats.reset();
     _record(_battle.openingEvents, sound: false);
     _maybeRunBot();
   }
@@ -123,6 +126,7 @@ class _BattleScreenState extends State<BattleScreen>
   /// Olayları günlüğe yazar ve savaş alanında oynatır.
   void _record(List<BattleEvent> events, {bool sound = true}) {
     if (sound) _fx.play(events);
+    _stats.add(_s, events);
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
@@ -310,15 +314,15 @@ class _BattleScreenState extends State<BattleScreen>
     _endShown = true;
     _fx.idle().then((_) {
       if (!mounted) return;
-      showParchmentDialog<bool>(
+      showBattleReport(
         context,
-        barrierDismissible: false,
+        state: _s,
+        stats: _stats,
         title: outcomeText(o),
-        message: 'Tur ${_s.round}, toplam ${_s.sira} sıra.',
-        actions: const [
-          ParchmentAction('Takım seçimine dön', false),
-          ParchmentAction('Aynı takımlarla tekrar', true, primary: true),
-        ],
+        sideNames: {
+          Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
+          Side.b: widget.vsBot ? 'Kara Atlı' : '2. oyuncu',
+        },
       ).then((again) {
         if (!mounted) return;
         if (again == true) {
