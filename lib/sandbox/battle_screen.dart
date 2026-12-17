@@ -298,14 +298,25 @@ class _BattleScreenState extends State<BattleScreen>
       message:
           'Töre saldırmana müsaade etmez.\n\n'
           'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
-          'yalnız en canlı kahramanınla, %3 canla kalırsın.',
+          'töre seni %35 ihtimalle cezalandırır: yalnız en canlı '
+          'kahramanınla, %3 canla kalırsın.',
       actions: const [
         ParchmentAction('Yine de saldır', false),
         ParchmentAction('Töreye uy', true, primary: true),
       ],
     );
     if (!mounted) return;
+    final before = _log.length;
     _apply(RetreatAnswer(answerer, allow: allow ?? true), fromBot: true);
+    // Töre cezalandırdı mı, göz mü yumdu: sonucu parşömenle göster.
+    if (allow == false && mounted && _log.length > before) {
+      showParchmentNote(
+        context,
+        _log.last,
+        warn: true,
+        duration: const Duration(seconds: 4),
+      );
+    }
   }
 
   void _checkEnd() {

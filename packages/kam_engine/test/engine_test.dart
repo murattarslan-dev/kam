@@ -317,8 +317,65 @@ void main() {
       expect(b.state.outcome?.reason, OutcomeReason.retreated);
     });
 
-    test('PvP: izin vermeyen tek kahraman ve %3 canla kalır', () {
+    Battle denyBattle(int seed) => battle(
+      mode: BattleMode.pvp,
+      seed: seed,
+      bField: [
+        unit(hero('hb0'), hpRatio: 0.5),
+        unit(hero('hb1'), hpRatio: 0.9),
+        unit(hero('hb2'), hpRatio: 0.7),
+      ],
+      bBench: [unit(hero('yb'))],
+    );
+
+    /// Cezanın çıktığı / çıkmadığı ilk tohum (olasılık %35, tohumdan).
+    int seedWhere(bool punished) {
+      for (var seed = 1; seed < 500; seed++) {
+        final b = denyBattle(seed);
+        b.must(const Retreat(Side.a));
+        final r = b.must(const RetreatAnswer(Side.b, allow: false));
+        if (r.events.whereType<RetreatDenied>().single.punished == punished) {
+          return seed;
+        }
+      }
+      throw StateError('tohum bulunamadı');
+    }
+
+    test('PvP: izin vermeyip ceza çıkmazsa savaş olduğu gibi sürer', () {
+      final b = denyBattle(seedWhere(false));
+      b.must(const Retreat(Side.a));
+      final r = b.must(const RetreatAnswer(Side.b, allow: false));
+      expect(r.events.whereType<RetreatDenied>().single.keptUnitId, isNull);
+      for (final id in ['b0', 'b1', 'b2']) {
+        expect(b.u(id).onField, isTrue);
+      }
+      expect(b.u('b1').hp, (b.u('b1').maxHp * 0.9).round());
+      expect(b.state.isOver, isFalse);
+      expect(b.state.current, Side.a);
+    });
+
+    test('ceza olasılığı yaklaşık %35 ve tohumla belirlenir', () {
+      var punished = 0;
+      for (var seed = 1; seed <= 400; seed++) {
+        final b = denyBattle(seed);
+        b.must(const Retreat(Side.a));
+        final r = b.must(const RetreatAnswer(Side.b, allow: false));
+        if (r.events.whereType<RetreatDenied>().single.punished) punished++;
+        // Aynı tohum iki cihazda aynı sonucu verir.
+        final twin = denyBattle(seed);
+        twin.must(const Retreat(Side.a));
+        final r2 = twin.must(const RetreatAnswer(Side.b, allow: false));
+        expect(
+          r2.events.whereType<RetreatDenied>().single.punished,
+          r.events.whereType<RetreatDenied>().single.punished,
+        );
+      }
+      expect(punished / 400, closeTo(0.35, 0.08));
+    });
+
+    test('PvP: izin vermeyen cezalanırsa tek kahraman ve %3 canla kalır', () {
       final b = battle(
+        seed: seedWhere(true),
         mode: BattleMode.pvp,
         bField: [
           unit(hero('hb0'), hpRatio: 0.5),

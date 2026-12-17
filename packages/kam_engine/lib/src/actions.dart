@@ -305,8 +305,14 @@ class RetreatRequested extends BattleEvent {
 class RetreatDenied extends BattleEvent {
   const RetreatDenied(this.side, this.keptUnitId);
 
+  /// İzin vermeyen (saldırmayı seçen) taraf.
   final Side side;
-  final String keptUnitId;
+
+  /// Ceza çıktıysa sahada kalan tek kahraman; töre bu sefer cezalandırmadıysa
+  /// null (savaş olduğu gibi sürer).
+  final String? keptUnitId;
+
+  bool get punished => keptUnitId != null;
 }
 
 class BattleEnded extends BattleEvent {

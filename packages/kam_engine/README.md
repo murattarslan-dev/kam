@@ -63,6 +63,7 @@ günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
   hemen kaybedilir. PvP, dostluk ve turnuvada rakibe sorulur; cevap gelene
   dek yalnız rakibin `RetreatAnswer`ı kabul edilir (cevap süresi dolarsa
   uygulama izin vermiş sayıp `allow: true` gönderir). İzin: çekilen kaybeder
-  (varsayım, Murat'a soruldu). İzin yok: cevap veren sahada en canlı tek
-  kahramanla %3 canla kalır, diğerleri savaş dışı kalıp canlarıyla çıkar;
-  sıra çekilmek isteyende sürer. Yazgı Bükümü bu cezayı geri sarmaz.
+  (Murat onayladı). İzin yok: %35 olasılıkla (paylaşılan tohumdan) cevap
+  veren sahada en canlı tek kahramanla %3 canla kalır, diğerleri savaş dışı
+  kalıp canlarıyla çıkar; kalan %65'te ceza çıkmaz, savaş olduğu gibi sürer.
+  Her iki durumda sıra çekilmek isteyende sürer. Yazgı Bükümü bu cezayı geri sarmaz.
