@@ -4,19 +4,39 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Oyundaki müzik parçaları. Hepsi 30 sn'lik dikişsiz döngü: son örnek
-/// doğrudan ilk örneğe akar. Ana menü gerçek CC0 kayıtlarla kuruldu
-/// (Freesound: gırtlak, kam davulu, at nalı, komus); kaynaklar proje
-/// dosyalarında muzik/kaynaklar.md.
+/// Oyundaki müzik parçaları. Hepsi ~30 sn'lik dikişsiz döngü: son örnek
+/// doğrudan ilk örneğe akar. Gerçek CC0 kayıtlar (Freesound: gırtlak, kam
+/// davulu, at nalı, komus...) ve ACE-Step 1.5 (MIT) ile üretilmiş dombra;
+/// kaynaklar proje dosyalarında muzik/kaynaklar.md.
+///
+/// Hikaye sahneleri parçayı YAML'daki `music:` adıyla seçer ([key]).
 ///
 /// OGG Vorbis: MP3'ün baş/son dolgusu döngüde boşluk bırakır. iOS OGG
 /// çalmaz; iOS derlemesi geldiğinde bu parçalar için iOS'a uygun biçim
 /// (ör. FLAC/CAF) eklenmeli.
 enum MusicTrack {
-  mainMenu('assets/audio/music/ana_menu.ogg');
+  mainMenu('ana_menu'),
+  calm('sakin'),
+  happy('mutlu'),
+  tense('gergin'),
+  sad('kederli'),
+  epic('destansi'),
+  mystic('gizemli');
 
-  const MusicTrack(this.asset);
-  final String asset;
+  const MusicTrack(this.key);
+
+  /// Dosya adı ve hikaye YAML'ındaki adı.
+  final String key;
+
+  String get asset => 'assets/audio/music/$key.ogg';
+
+  /// YAML adından parça; bilinmiyorsa null.
+  static MusicTrack? byKey(String key) {
+    for (final t in values) {
+      if (t.key == key) return t;
+    }
+    return null;
+  }
 }
 
 /// Tek müzik çalar: seçili parçayı döngüde çalar.
@@ -39,6 +59,9 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get enabled => _enabled;
 
+  /// Seçili parça (null: sessiz).
+  MusicTrack? get track => _track;
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _enabled = prefs.getBool(_enabledKey) ?? true;
@@ -59,6 +82,13 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
     }
+    _sync();
+  }
+
+  /// [track] null ise müziği keser (sessiz sahne), değilse [play].
+  Future<void> playOrSilence(MusicTrack? track) async {
+    if (track != null) return play(track);
+    _track = null;
     _sync();
   }
 

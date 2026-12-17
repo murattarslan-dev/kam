@@ -18,6 +18,8 @@
 #          face: 2                ifade (karakter sahne boyunca bu ifadede
 #                                 kalır, yeni sahnede 1'e döner)
 #          fx: shake | flash      satırla birlikte ekran etkisi
+#   music: sahnenin müziği (sakin, mutlu, gergin, kederli, destansi, gizemli
+#          ya da sessiz); yazılmazsa önceki sahnenin müziği sürer
 
 id: p1
 cast:
@@ -42,6 +44,7 @@ cast:
 scenes:
   - id: buz
     title: { tr: Buz çatlar, en: The ice cracks }
+    music: gergin
     bg: bg_p1_nehir.jpg
     tint: '#4E6A78'
     lines:
@@ -64,6 +67,7 @@ scenes:
 
   - id: ocak
     title: { tr: Ocak, en: The hearth }
+    music: sakin
     bg: bg_p1_ocak.jpg
     tint: '#7A3F1C'
     lines:
@@ -77,6 +81,7 @@ scenes:
 
   - id: bag
     title: { tr: Bağ, en: The bond }
+    music: gizemli
     bg: bg_p1_cember.jpg
     tint: '#1E2A44'
     lines:
@@ -102,6 +107,7 @@ scenes:
 
   - id: atesbasi
     title: { tr: Ateş başı, en: By the fire }
+    music: sakin
     bg: bg_p1_ocak.jpg
     tint: '#5A2C14'
     lines:
@@ -118,6 +124,7 @@ scenes:
 
   - id: kis
     title: { tr: Kış, en: Winter }
+    music: mutlu
     bg: bg_p1_nehir.jpg
     tint: '#6D7F86'
     lines:

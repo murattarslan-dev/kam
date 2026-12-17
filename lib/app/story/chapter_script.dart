@@ -3,6 +3,8 @@ import 'dart:ui' show Color;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:yaml/yaml.dart';
 
+import '../audio/music.dart';
+
 /// Bölüm metni: `assets/story/<bölüm kimliği>.yaml`.
 ///
 /// Biçim dosyanın başındaki açıklamada. Metinler TR + EN; EN yoksa TR
@@ -73,12 +75,19 @@ class ChapterScript {
           ),
         );
       }
+      final music = m['music'] as String?;
+      final track = music == null || music == 'sessiz'
+          ? null
+          : MusicTrack.byKey(music) ??
+                (throw FormatException('Bilinmeyen müzik: $music'));
       scenes.add(
         StoryScene(
           id: m['id'] as String,
           title: m['title'] is YamlMap ? Tr.from(m['title'] as YamlMap) : null,
           background: _path(m['bg'] as String?),
           tint: _color(m['tint'] as String?),
+          setsMusic: m.containsKey('music'),
+          music: track,
           lines: lines,
         ),
       );
@@ -153,11 +162,20 @@ class StoryScene {
     required this.tint,
     this.title,
     this.background,
+    this.setsMusic = false,
+    this.music,
   });
 
   final String id;
   final Tr? title;
   final String? background;
+
+  /// Sahne müziği değiştiriyor mu (`music:` yazılı mı). Yazılı değilse
+  /// önceki sahnenin müziği sürer.
+  final bool setsMusic;
+
+  /// Sahnenin müziği; null ise sessiz (`music: sessiz`).
+  final MusicTrack? music;
 
   /// Arka plan görseli yoksa yer tutucunun rengi.
   final Color tint;
