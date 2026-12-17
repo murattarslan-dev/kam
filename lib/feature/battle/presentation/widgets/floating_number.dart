@@ -26,9 +26,10 @@ class _FloatingNumberState extends State<FloatingNumber>
   void initState() {
     super.initState();
     _c = AnimationController(vsync: this, duration: widget.duration)..forward();
-    _rise = Tween<double>(begin: 0, end: -56).animate(
-      CurvedAnimation(parent: _c, curve: Curves.easeOut),
-    );
+    _rise = Tween<double>(
+      begin: 0,
+      end: -56,
+    ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
     _opacity = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 1),
       TweenSequenceItem(tween: ConstantTween(1.0), weight: 4),
@@ -50,8 +51,7 @@ class _FloatingNumberState extends State<FloatingNumber>
   Widget build(BuildContext context) {
     final isDamage = widget.amount < 0;
     final color = isDamage ? Colors.redAccent : Colors.greenAccent;
-    final text =
-        isDamage ? '-${widget.amount.abs()}' : '+${widget.amount}';
+    final text = isDamage ? '-${widget.amount.abs()}' : '+${widget.amount}';
     return AnimatedBuilder(
       animation: _c,
       builder: (_, __) {
@@ -69,7 +69,11 @@ class _FloatingNumberState extends State<FloatingNumber>
                   color: color,
                   letterSpacing: 1,
                   shadows: const [
-                    Shadow(color: Colors.black, blurRadius: 6, offset: Offset(1, 2)),
+                    Shadow(
+                      color: Colors.black,
+                      blurRadius: 6,
+                      offset: Offset(1, 2),
+                    ),
                     Shadow(color: Colors.black87, blurRadius: 12),
                   ],
                 ),

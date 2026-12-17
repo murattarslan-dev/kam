@@ -22,7 +22,10 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
         title: const Text('Savaşı sil'),
         content: Text('"$id" ve events alt-koleksiyonu silinsin mi?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           FilledButton.tonal(
             style: FilledButton.styleFrom(foregroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
@@ -52,7 +55,10 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
           final list = _buildList();
           final detail = _selectedId == null
               ? const Center(child: Text('Bir savaş seç.'))
-              : _BattleDetail(key: ValueKey(_selectedId), battleId: _selectedId!);
+              : _BattleDetail(
+                  key: ValueKey(_selectedId),
+                  battleId: _selectedId!,
+                );
           if (wide) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,9 +83,13 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
 
   Widget _buildList() {
     final base = _firestore.collection('battles');
-    Query<Map<String, dynamic>> query = base.orderBy('createdAt', descending: true);
+    Query<Map<String, dynamic>> query = base.orderBy(
+      'createdAt',
+      descending: true,
+    );
     if (_statusFilter != 'all') {
-      query = base.where('status', isEqualTo: _statusFilter)
+      query = base
+          .where('status', isEqualTo: _statusFilter)
           .orderBy('createdAt', descending: true);
     }
     return Column(
@@ -91,8 +101,10 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
               const Icon(Icons.history, size: 18),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Savaş geçmişi',
-                    style: Theme.of(context).textTheme.titleSmall),
+                child: Text(
+                  'Savaş geçmişi',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
               ),
               SizedBox(
                 width: 150,
@@ -101,14 +113,23 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
                   isDense: true,
                   decoration: const InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     border: OutlineInputBorder(),
                   ),
                   items: const [
                     DropdownMenuItem(value: 'all', child: Text('Hepsi')),
-                    DropdownMenuItem(value: 'in_progress', child: Text('Devam eden')),
+                    DropdownMenuItem(
+                      value: 'in_progress',
+                      child: Text('Devam eden'),
+                    ),
                     DropdownMenuItem(value: 'victory', child: Text('Zafer')),
-                    DropdownMenuItem(value: 'defeat', child: Text('Mağlubiyet')),
+                    DropdownMenuItem(
+                      value: 'defeat',
+                      child: Text('Mağlubiyet'),
+                    ),
                   ],
                   onChanged: (v) => setState(() => _statusFilter = v!),
                 ),
@@ -170,7 +191,9 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
                               doc.id,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  fontFamily: 'monospace', fontSize: 11),
+                                fontFamily: 'monospace',
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                         ],
@@ -183,7 +206,11 @@ class _BattlesAdminScreenState extends State<BattlesAdminScreen> {
                         style: const TextStyle(fontSize: 11),
                       ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.delete, size: 18, color: Colors.red),
+                        icon: const Icon(
+                          Icons.delete,
+                          size: 18,
+                          color: Colors.red,
+                        ),
                         onPressed: () => _delete(doc.id),
                       ),
                     ),
@@ -237,8 +264,8 @@ class _BattleDetail extends StatelessWidget {
                     child: Text(
                       battleId,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontFamily: 'monospace',
-                          ),
+                        fontFamily: 'monospace',
+                      ),
                     ),
                   ),
                 ],
@@ -252,8 +279,8 @@ class _BattleDetail extends StatelessWidget {
                   isPlayerTurn ? 'Sıra: oyuncu' : 'Sıra: düşman',
                 ].join(' · '),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).hintColor,
-                    ),
+                  color: Theme.of(context).hintColor,
+                ),
               ),
               const SizedBox(height: 16),
               if (result != null && result['heroStats'] is List)
@@ -290,7 +317,8 @@ class _BattleDetail extends StatelessWidget {
                     children: (data['activeBuffs'] as List).map((b) {
                       final m = b as Map;
                       return _Chip(
-                          '${m['buffId']} → ${m['targetHeroId']} (${m['remainingTurns']})');
+                        '${m['buffId']} → ${m['targetHeroId']} (${m['remainingTurns']})',
+                      );
                     }).toList(),
                   ),
                 ),
@@ -352,9 +380,11 @@ class _HeroStatsTabsState extends State<_HeroStatsTabs>
     final guestStats = stats.where((s) => s['side'] == 'guest').toList()
       ..sort((a, b) => _xpOf(b).compareTo(_xpOf(a)));
 
-    final hostTotal = (widget.result['hostTotalXp'] as num?)?.toInt() ??
+    final hostTotal =
+        (widget.result['hostTotalXp'] as num?)?.toInt() ??
         hostStats.fold<int>(0, (a, s) => a + _xpOf(s));
-    final guestTotal = (widget.result['guestTotalXp'] as num?)?.toInt() ??
+    final guestTotal =
+        (widget.result['guestTotalXp'] as num?)?.toInt() ??
         guestStats.fold<int>(0, (a, s) => a + _xpOf(s));
     final winnerSide = widget.result['winnerSide'] as String?;
 
@@ -364,10 +394,20 @@ class _HeroStatsTabsState extends State<_HeroStatsTabs>
         TabBar(
           controller: _tab,
           tabs: [
-            _tabLabel(widget.hostName, 'host', winnerSide, hostTotal,
-                hostStats.length),
-            _tabLabel(widget.guestName, 'guest', winnerSide, guestTotal,
-                guestStats.length),
+            _tabLabel(
+              widget.hostName,
+              'host',
+              winnerSide,
+              hostTotal,
+              hostStats.length,
+            ),
+            _tabLabel(
+              widget.guestName,
+              'guest',
+              winnerSide,
+              guestTotal,
+              guestStats.length,
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -375,10 +415,7 @@ class _HeroStatsTabsState extends State<_HeroStatsTabs>
           height: 420,
           child: TabBarView(
             controller: _tab,
-            children: [
-              _teamList(hostStats),
-              _teamList(guestStats),
-            ],
+            children: [_teamList(hostStats), _teamList(guestStats)],
           ),
         ),
       ],
@@ -386,7 +423,12 @@ class _HeroStatsTabsState extends State<_HeroStatsTabs>
   }
 
   Widget _tabLabel(
-      String name, String side, String? winnerSide, int totalXp, int count) {
+    String name,
+    String side,
+    String? winnerSide,
+    int totalXp,
+    int count,
+  ) {
     final isWinner = side == winnerSide;
     return Tab(
       height: 52,
@@ -398,8 +440,7 @@ class _HeroStatsTabsState extends State<_HeroStatsTabs>
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isWinner) ...[
-                const Icon(Icons.emoji_events,
-                    size: 14, color: Colors.amber),
+                const Icon(Icons.emoji_events, size: 14, color: Colors.amber),
                 const SizedBox(width: 4),
               ],
               Flexible(
@@ -429,8 +470,10 @@ class _HeroStatsTabsState extends State<_HeroStatsTabs>
   Widget _teamList(List<Map<String, dynamic>> stats) {
     if (stats.isEmpty) {
       return Center(
-        child: Text('Veri yok',
-            style: TextStyle(color: Theme.of(context).hintColor)),
+        child: Text(
+          'Veri yok',
+          style: TextStyle(color: Theme.of(context).hintColor),
+        ),
       );
     }
     return ListView.separated(
@@ -496,9 +539,13 @@ class _HeroStatRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.bold)),
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
@@ -506,9 +553,7 @@ class _HeroStatRow extends StatelessWidget {
                           isAlive ? 'Hayatta' : 'Ölü',
                           style: TextStyle(
                             fontSize: 10,
-                            color: isAlive
-                                ? Colors.green
-                                : Colors.redAccent,
+                            color: isAlive ? Colors.green : Colors.redAccent,
                           ),
                         ),
                         if (isBench) ...[
@@ -527,30 +572,46 @@ class _HeroStatRow extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
-                  border:
-                      Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: Colors.amber.withValues(alpha: 0.4),
+                  ),
                 ),
-                child: Text('+$xpGained XP',
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.amber,
-                        fontWeight: FontWeight.bold)),
+                child: Text(
+                  '+$xpGained XP',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.amber,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              _pill(context, Icons.flash_on, 'Verilen', damageDealt,
-                  Colors.orange),
+              _pill(
+                context,
+                Icons.flash_on,
+                'Verilen',
+                damageDealt,
+                Colors.orange,
+              ),
               const SizedBox(width: 6),
-              _pill(context, Icons.shield_outlined, 'Alınan', damageReceived,
-                  Colors.redAccent),
+              _pill(
+                context,
+                Icons.shield_outlined,
+                'Alınan',
+                damageReceived,
+                Colors.redAccent,
+              ),
             ],
           ),
           if (killBonus > 0 || survivalBonus > 0) ...[
@@ -560,8 +621,11 @@ class _HeroStatRow extends StatelessWidget {
               runSpacing: 4,
               children: [
                 if (killBonus > 0)
-                  _bonusChip(Icons.local_fire_department,
-                      'Öldürme bonusu', killBonus),
+                  _bonusChip(
+                    Icons.local_fire_department,
+                    'Öldürme bonusu',
+                    killBonus,
+                  ),
                 if (survivalBonus > 0)
                   _bonusChip(Icons.favorite, 'Hayatta kalma', survivalBonus),
               ],
@@ -570,21 +634,24 @@ class _HeroStatRow extends StatelessWidget {
           if (kills.isNotEmpty) ...[
             const SizedBox(height: 8),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.deepOrange.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                    color: Colors.deepOrange.withValues(alpha: 0.2)),
+                  color: Colors.deepOrange.withValues(alpha: 0.2),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.local_fire_department,
-                          size: 12, color: Colors.deepOrange),
+                      const Icon(
+                        Icons.local_fire_department,
+                        size: 12,
+                        color: Colors.deepOrange,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Öldürdükleri (${kills.length})',
@@ -618,8 +685,13 @@ class _HeroStatRow extends StatelessWidget {
     );
   }
 
-  Widget _pill(BuildContext context, IconData icon, String label, int value,
-      Color color) {
+  Widget _pill(
+    BuildContext context,
+    IconData icon,
+    String label,
+    int value,
+    Color color,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -636,16 +708,22 @@ class _HeroStatRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: TextStyle(
-                          fontSize: 9,
-                          color: color.withValues(alpha: 0.9),
-                          letterSpacing: 0.5)),
-                  Text('$value',
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: color)),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: color.withValues(alpha: 0.9),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  Text(
+                    '$value',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -668,8 +746,10 @@ class _HeroStatRow extends StatelessWidget {
         children: [
           Icon(icon, size: 11, color: Colors.amber.shade700),
           const SizedBox(width: 4),
-          Text('$label +$value',
-              style: TextStyle(fontSize: 10, color: Colors.amber.shade700)),
+          Text(
+            '$label +$value',
+            style: TextStyle(fontSize: 10, color: Colors.amber.shade700),
+          ),
         ],
       ),
     );
@@ -747,9 +827,7 @@ class _EventsTimeline extends StatelessWidget {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final d in docs) _EventRow(data: d.data()),
-          ],
+          children: [for (final d in docs) _EventRow(data: d.data())],
         );
       },
     );
@@ -789,7 +867,9 @@ class _EventRow extends StatelessWidget {
     if (result != null && result['killed'] == true) {
       extras.add('öldü');
     }
-    if (result != null && result['kutEarned'] != null && result['kutEarned'] != 0) {
+    if (result != null &&
+        result['kutEarned'] != null &&
+        result['kutEarned'] != 0) {
       extras.add('+${result['kutEarned']} kut');
     }
 
@@ -850,11 +930,17 @@ class _StatusBadge extends StatelessWidget {
     String label;
     IconData icon;
     if (status == 'in_progress') {
-      color = Colors.orange; label = 'Devam'; icon = Icons.bolt;
+      color = Colors.orange;
+      label = 'Devam';
+      icon = Icons.bolt;
     } else if (isVictory == true || status == 'victory') {
-      color = Colors.green; label = 'Zafer'; icon = Icons.emoji_events;
+      color = Colors.green;
+      label = 'Zafer';
+      icon = Icons.emoji_events;
     } else {
-      color = Colors.red; label = 'Mağlup'; icon = Icons.cancel;
+      color = Colors.red;
+      label = 'Mağlup';
+      icon = Icons.cancel;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

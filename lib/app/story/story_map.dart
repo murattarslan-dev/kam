@@ -14,6 +14,7 @@ import 'story_debug_sheet.dart';
 import 'story_map_data.dart';
 import 'story_player.dart';
 import 'story_progress.dart';
+import '../widgets/parchment.dart';
 
 /// Ana sayfanın hikaye haritası.
 ///
@@ -880,7 +881,7 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
   if (script == null) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.chapterMissing)));
+      ..showSnackBar(parchmentSnack(l.chapterMissing));
     return;
   }
   final finished = await StoryPlayer.open(context, script);
@@ -953,7 +954,7 @@ Future<void> _sheet(
                   }
                   messenger
                     ..hideCurrentSnackBar()
-                    ..showSnackBar(SnackBar(content: Text(soon)));
+                    ..showSnackBar(parchmentSnack(soon));
                 },
               ),
             ],

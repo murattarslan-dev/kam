@@ -38,7 +38,8 @@ class EnumLabels {
     BuffTriggerCondition.onTurnStart: 'Tur başında',
     BuffTriggerCondition.onTurnEnd: 'Tur sonunda',
     BuffTriggerCondition.onHpBelowPercent: 'HP eşik altına düşünce',
-    BuffTriggerCondition.onTeammateHpBelowPercent: 'Müttefik HP eşik altına düşünce',
+    BuffTriggerCondition.onTeammateHpBelowPercent:
+        'Müttefik HP eşik altına düşünce',
     BuffTriggerCondition.onTeammateDefeated: 'Müttefik bayılınca',
     BuffTriggerCondition.onEnemyDefeated: 'Düşman bayılınca',
     BuffTriggerCondition.onSkillUsed: 'Skill kullanılınca',

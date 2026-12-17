@@ -25,23 +25,26 @@ class BattleDocMapper {
   // ── Hero serileştirme ───────────────────────────────────────────────────
 
   static Map<String, dynamic> heroToDoc(HeroCardEntity h) => {
-        'instanceId': h.id,
-        'name': h.name,
-        'description': h.description,
-        'element': h.element.name,
-        'role': h.role.name,
-        'xp': h.xp,
-        'cp': h.cp,
-        'health': h.health,
-        'attackPower': h.attackPower,
-        'defensePower': h.defensePower,
-        'imageUrl': h.imageUrl,
-        'kut': h.kut,
-        'userHeroDocId': h.userHeroDocId,
-        'tozler': h.tozler,
-      };
+    'instanceId': h.id,
+    'name': h.name,
+    'description': h.description,
+    'element': h.element.name,
+    'role': h.role.name,
+    'xp': h.xp,
+    'cp': h.cp,
+    'health': h.health,
+    'attackPower': h.attackPower,
+    'defensePower': h.defensePower,
+    'imageUrl': h.imageUrl,
+    'kut': h.kut,
+    'userHeroDocId': h.userHeroDocId,
+    'tozler': h.tozler,
+  };
 
-  static HeroCardEntity heroFromDoc(Map<String, dynamic> m, {String? fallbackId}) {
+  static HeroCardEntity heroFromDoc(
+    Map<String, dynamic> m, {
+    String? fallbackId,
+  }) {
     final tozler = ((m['tozler'] as List<dynamic>?) ?? const [])
         .map((e) => e.toString())
         .toList();
@@ -70,10 +73,12 @@ class BattleDocMapper {
     if (raw is! List) return const [];
     final out = <HeroCardEntity>[];
     for (var i = 0; i < raw.length; i++) {
-      out.add(heroFromDoc(
-        Map<String, dynamic>.from(raw[i] as Map),
-        fallbackId: '$prefix$i',
-      ));
+      out.add(
+        heroFromDoc(
+          Map<String, dynamic>.from(raw[i] as Map),
+          fallbackId: '$prefix$i',
+        ),
+      );
     }
     return out;
   }
@@ -113,7 +118,8 @@ class BattleDocMapper {
   // ── Active buff serileştirme ────────────────────────────────────────────
 
   static Map<String, dynamic> activeBuffToDoc(ActiveBuff b) => b.toMap();
-  static ActiveBuff activeBuffFromDoc(Map<String, dynamic> m) => ActiveBuff.fromMap(m);
+  static ActiveBuff activeBuffFromDoc(Map<String, dynamic> m) =>
+      ActiveBuff.fromMap(m);
 
   static Map<String, List<String>> _readUsedTozMap(dynamic raw) {
     if (raw is! Map) return const {};
@@ -223,5 +229,4 @@ class BattleDocMapper {
       arena: arena,
     );
   }
-
 }

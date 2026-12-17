@@ -4,13 +4,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../domain/entities/hero_entities.dart';
 
 String elementAssetPath(HeroElement element) => switch (element) {
-      HeroElement.fire => 'assets/elements/fire.svg',
-      HeroElement.water => 'assets/elements/water.svg',
-      HeroElement.wind => 'assets/elements/wind.svg',
-      HeroElement.steppe => 'assets/elements/steppe.svg',
-      HeroElement.forest => 'assets/elements/forest.svg',
-      HeroElement.dark => 'assets/elements/dark.svg',
-    };
+  HeroElement.fire => 'assets/elements/fire.svg',
+  HeroElement.water => 'assets/elements/water.svg',
+  HeroElement.wind => 'assets/elements/wind.svg',
+  HeroElement.steppe => 'assets/elements/steppe.svg',
+  HeroElement.forest => 'assets/elements/forest.svg',
+  HeroElement.dark => 'assets/elements/dark.svg',
+};
 
 class ElementIcon extends StatelessWidget {
   final HeroElement element;

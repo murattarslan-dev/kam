@@ -13,8 +13,8 @@ class AuthService {
   final FirebaseFirestore _fs;
 
   AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _fs = firestore ?? FirebaseFirestore.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _fs = firestore ?? FirebaseFirestore.instance;
 
   /// Yetkili kabul edilen e-postalar. Bu hesap admin paneli açabilir.
   static const Set<String> adminEmails = {'kam@official.com'};
@@ -95,10 +95,9 @@ class AuthService {
     final user = _auth.currentUser;
     if (user == null) return;
     await user.updateDisplayName(newName);
-    await _fs.collection('users').doc(user.uid).set(
-      {'displayName': newName},
-      SetOptions(merge: true),
-    );
+    await _fs.collection('users').doc(user.uid).set({
+      'displayName': newName,
+    }, SetOptions(merge: true));
     _displayName = newName;
   }
 }

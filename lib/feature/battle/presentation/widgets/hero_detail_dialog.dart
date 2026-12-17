@@ -53,7 +53,10 @@ class HeroDetailDialog extends StatelessWidget {
                     Text(
                       hero.description,
                       style: const TextStyle(
-                          color: Colors.white70, fontSize: 12, height: 1.45),
+                        color: Colors.white70,
+                        fontSize: 12,
+                        height: 1.45,
+                      ),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -100,20 +103,28 @@ class HeroDetailDialog extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (isUrl)
-            Image.network(hero.imageUrl,
-                fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
+            Image.network(
+              hero.imageUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox(),
+            ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.9)],
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.9),
+                ],
                 stops: const [0.4, 1.0],
               ),
             ),
           ),
           Positioned(
-            left: 12, right: 12, bottom: 10,
+            left: 12,
+            right: 12,
+            bottom: 10,
             child: Row(
               children: [
                 ElementIcon(element: hero.element, size: 24),
@@ -135,7 +146,10 @@ class HeroDetailDialog extends StatelessWidget {
                       Text(
                         '${hero.element.label} • ${hero.role.label} • Lv ${hero.level}',
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 11, letterSpacing: 1),
+                          color: Colors.white70,
+                          fontSize: 11,
+                          letterSpacing: 1,
+                        ),
                       ),
                     ],
                   ),
@@ -152,18 +166,33 @@ class HeroDetailDialog extends StatelessWidget {
   Widget _buildStatsGrid() {
     return Row(
       children: [
-        _stat('ATK', '${hero.currentAttackPower}', Icons.flash_on, Colors.orangeAccent,
-            bonus: hero.bonusAttack),
-        _stat('DEF', '${hero.currentDefensePower}', Icons.security, Colors.blueAccent,
-            bonus: hero.bonusDefense),
+        _stat(
+          'ATK',
+          '${hero.currentAttackPower}',
+          Icons.flash_on,
+          Colors.orangeAccent,
+          bonus: hero.bonusAttack,
+        ),
+        _stat(
+          'DEF',
+          '${hero.currentDefensePower}',
+          Icons.security,
+          Colors.blueAccent,
+          bonus: hero.bonusDefense,
+        ),
         _stat('CP', '${hero.currentCp}', Icons.favorite, Colors.redAccent),
         _stat('LV', '${hero.level}', Icons.star, Colors.purpleAccent),
       ],
     );
   }
 
-  Widget _stat(String label, String value, IconData icon, Color color,
-      {int bonus = 0}) {
+  Widget _stat(
+    String label,
+    String value,
+    IconData icon,
+    Color color, {
+    int bonus = 0,
+  }) {
     return Expanded(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -177,18 +206,32 @@ class HeroDetailDialog extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: color),
             const SizedBox(height: 4),
-            Text(value,
-                style: TextStyle(
-                    color: color, fontSize: 16, fontWeight: FontWeight.bold)),
-            Text(label,
-                style: const TextStyle(
-                    color: Colors.white54, fontSize: 9, letterSpacing: 1)),
+            Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: 9,
+                letterSpacing: 1,
+              ),
+            ),
             if (bonus > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('+$bonus',
-                    style: const TextStyle(
-                        color: Colors.greenAccent, fontSize: 9)),
+                child: Text(
+                  '+$bonus',
+                  style: const TextStyle(
+                    color: Colors.greenAccent,
+                    fontSize: 9,
+                  ),
+                ),
               ),
           ],
         ),
@@ -204,12 +247,15 @@ class HeroDetailDialog extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('XP',
-                style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2)),
+            const Text(
+              'XP',
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 2,
+              ),
+            ),
             Text(
               '${hero.xp} / ${hero.level * 1000}  ·  sonraki seviyeye ${hero.xpToNextLevel}',
               style: const TextStyle(color: Colors.white54, fontSize: 10),
@@ -233,12 +279,15 @@ class HeroDetailDialog extends StatelessWidget {
   Widget _sectionTitle(String text) {
     return Row(
       children: [
-        Text(text,
-            style: const TextStyle(
-                color: Colors.tealAccent,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 3)),
+        Text(
+          text,
+          style: const TextStyle(
+            color: Colors.tealAccent,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 3,
+          ),
+        ),
         const SizedBox(width: 8),
         const Expanded(child: Divider(color: Colors.white12, height: 1)),
       ],
@@ -278,32 +327,42 @@ class HeroDetailDialog extends StatelessWidget {
                 child: Text(
                   name,
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold),
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               if (buff?.isManual ?? false)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.lightBlueAccent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                        color: Colors.lightBlueAccent.withValues(alpha: 0.4)),
+                      color: Colors.lightBlueAccent.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.bolt,
-                          color: Colors.lightBlueAccent, size: 11),
+                      const Icon(
+                        Icons.bolt,
+                        color: Colors.lightBlueAccent,
+                        size: 11,
+                      ),
                       const SizedBox(width: 2),
-                      Text('$cost',
-                          style: const TextStyle(
-                              color: Colors.lightBlueAccent,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold)),
+                      Text(
+                        '$cost',
+                        style: const TextStyle(
+                          color: Colors.lightBlueAccent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -311,9 +370,14 @@ class HeroDetailDialog extends StatelessWidget {
           ),
           if (description.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(description,
-                style: const TextStyle(
-                    color: Colors.white70, fontSize: 11, height: 1.4)),
+            Text(
+              description,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                height: 1.4,
+              ),
+            ),
           ],
           if (buff != null)
             Padding(
@@ -337,9 +401,14 @@ class HeroDetailDialog extends StatelessWidget {
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(text,
-          style: TextStyle(
-              color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 
@@ -355,15 +424,29 @@ class HeroDetailDialog extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _matchupRow('Güçlü', strongAgainst, Colors.greenAccent, Icons.arrow_upward),
+        _matchupRow(
+          'Güçlü',
+          strongAgainst,
+          Colors.greenAccent,
+          Icons.arrow_upward,
+        ),
         const SizedBox(height: 6),
-        _matchupRow('Zayıf', weakAgainst, Colors.redAccent, Icons.arrow_downward),
+        _matchupRow(
+          'Zayıf',
+          weakAgainst,
+          Colors.redAccent,
+          Icons.arrow_downward,
+        ),
       ],
     );
   }
 
   Widget _matchupRow(
-      String label, List<HeroElement> elements, Color color, IconData icon) {
+    String label,
+    List<HeroElement> elements,
+    Color color,
+    IconData icon,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -373,24 +456,33 @@ class HeroDetailDialog extends StatelessWidget {
             children: [
               Icon(icon, size: 12, color: color),
               const SizedBox(width: 4),
-              Text(label,
-                  style: TextStyle(
-                      color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ),
         Expanded(
           child: elements.isEmpty
-              ? const Text('—',
-                  style: TextStyle(color: Colors.white38, fontSize: 11))
+              ? const Text(
+                  '—',
+                  style: TextStyle(color: Colors.white38, fontSize: 11),
+                )
               : Wrap(
                   spacing: 4,
                   runSpacing: 4,
                   children: elements.map((e) {
                     final m = hero.element.getDamageMultiplier(e);
                     return Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -424,33 +516,40 @@ class HeroDetailDialog extends StatelessWidget {
       BuffType.dot => (Icons.local_fire_department, Colors.redAccent),
       BuffType.damageSoak => (Icons.shield, Colors.blueAccent),
       BuffType.arenaImmunity => (Icons.public, Colors.purpleAccent),
-      BuffType.statChange => buff.statType == StatType.defense
-          ? (Icons.shield_outlined, Colors.blueAccent)
-          : (Icons.flash_on, Colors.orangeAccent),
+      BuffType.statChange =>
+        buff.statType == StatType.defense
+            ? (Icons.shield_outlined, Colors.blueAccent)
+            : (Icons.flash_on, Colors.orangeAccent),
       BuffType.dispel => (Icons.cleaning_services, Colors.purpleAccent),
       BuffType.damageRedirect => (Icons.compare_arrows, Colors.amberAccent),
     };
   }
 
   IconData _roleIcon(HeroRole role) => switch (role) {
-        HeroRole.warrior => Icons.rocket_launch,
-        HeroRole.support => Icons.favorite,
-        HeroRole.mage => Icons.auto_fix_high,
-        HeroRole.tank => Icons.shield,
-      };
+    HeroRole.warrior => Icons.rocket_launch,
+    HeroRole.support => Icons.favorite,
+    HeroRole.mage => Icons.auto_fix_high,
+    HeroRole.tank => Icons.shield,
+  };
 
   LinearGradient _gradient(HeroElement element) => switch (element) {
-        HeroElement.fire => const LinearGradient(
-            colors: [Color(0xFFEF4444), Color(0xFF7F1D1D)]),
-        HeroElement.water => const LinearGradient(
-            colors: [Color(0xFF3B82F6), Color(0xFF1E3A8A)]),
-        HeroElement.wind => const LinearGradient(
-            colors: [Color(0xFF10B981), Color(0xFF064E3B)]),
-        HeroElement.steppe => const LinearGradient(
-            colors: [Color(0xFFF59E0B), Color(0xFF78350F)]),
-        HeroElement.forest => const LinearGradient(
-            colors: [Color(0xFF22C55E), Color(0xFF14532D)]),
-        HeroElement.dark => const LinearGradient(
-            colors: [Color(0xFF4B5563), Color(0xFF111827)]),
-      };
+    HeroElement.fire => const LinearGradient(
+      colors: [Color(0xFFEF4444), Color(0xFF7F1D1D)],
+    ),
+    HeroElement.water => const LinearGradient(
+      colors: [Color(0xFF3B82F6), Color(0xFF1E3A8A)],
+    ),
+    HeroElement.wind => const LinearGradient(
+      colors: [Color(0xFF10B981), Color(0xFF064E3B)],
+    ),
+    HeroElement.steppe => const LinearGradient(
+      colors: [Color(0xFFF59E0B), Color(0xFF78350F)],
+    ),
+    HeroElement.forest => const LinearGradient(
+      colors: [Color(0xFF22C55E), Color(0xFF14532D)],
+    ),
+    HeroElement.dark => const LinearGradient(
+      colors: [Color(0xFF4B5563), Color(0xFF111827)],
+    ),
+  };
 }

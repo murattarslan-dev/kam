@@ -40,7 +40,7 @@ class FirebaseBattleDataSourceImpl implements BattleDataSource {
       for (var userHeroDoc in userHeroesSnapshot.docs) {
         final userHeroData = userHeroDoc.data();
         final heroId = userHeroData['hero_id'] as String;
-        
+
         int userXp = 0;
         final xpRaw = userHeroData['xp'];
         if (xpRaw is int) {
@@ -50,11 +50,15 @@ class FirebaseBattleDataSourceImpl implements BattleDataSource {
         }
 
         // Global kahraman verisini getir
-        final globalHeroDoc = await _firestore.collection('heroes').doc(heroId).get();
+        final globalHeroDoc = await _firestore
+            .collection('heroes')
+            .doc(heroId)
+            .get();
         if (!globalHeroDoc.exists) continue;
 
         final heroData = globalHeroDoc.data() as Map<String, dynamic>;
-        heroData['id'] = heroId;           // global hero doc ID — prerequisite'lerde bu kullanılıyor
+        heroData['id'] =
+            heroId; // global hero doc ID — prerequisite'lerde bu kullanılıyor
         heroData['xp'] = userXp;
         heroData['userHeroDocId'] = userHeroDoc.id; // XP güncellemesi için
 
@@ -68,16 +72,18 @@ class FirebaseBattleDataSourceImpl implements BattleDataSource {
   }
 
   @override
-  Future<void> updateHeroXp(String userId, String userHeroDocId, int xpGain) async {
+  Future<void> updateHeroXp(
+    String userId,
+    String userHeroDocId,
+    int xpGain,
+  ) async {
     try {
       await _firestore
           .collection('users')
           .doc(userId)
           .collection('heroes')
           .doc(userHeroDocId)
-          .update({
-        'xp': FieldValue.increment(xpGain),
-      });
+          .update({'xp': FieldValue.increment(xpGain)});
     } catch (e) {
       // Handle error
     }

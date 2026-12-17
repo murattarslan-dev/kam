@@ -21,8 +21,7 @@ class ArenaEntity {
     required this.elementEffects,
   });
 
-  double multiplierFor(HeroElement element) =>
-      elementEffects[element] ?? 1.0;
+  double multiplierFor(HeroElement element) => elementEffects[element] ?? 1.0;
 
   Map<String, dynamic> toMap() {
     return {

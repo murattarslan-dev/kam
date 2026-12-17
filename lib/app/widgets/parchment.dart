@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+
+import '../theme.dart';
+import '../ui_assets.dart';
+import 'kam_widgets.dart';
+import 'nine_slice.dart';
+
+/// Murat'ın parşömeni (hikaye kutusuyla aynı görsel): uyarılar, onaylar,
+/// "yakında" bildirimleri ve savaş içi diyaloglar hep bunun üstünde
+/// gösterilir (Murat 17 Ara). Metin koyu mürekkep renginde yazılır.
+class ParchmentBox extends StatelessWidget {
+  const ParchmentBox({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(40, 40, 40, 36),
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = DefaultTextStyle.merge(
+      style: const TextStyle(
+        fontFamily: KamFonts.body,
+        color: KamColors.ink,
+        fontSize: 15,
+        height: 1.35,
+      ),
+      child: IconTheme.merge(
+        data: const IconThemeData(color: KamColors.ink),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+    if (!UiAssets.instance.has(UiAsset.dialogBox)) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFFE9D9B4),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: KamColors.bronzeDark, width: 3),
+        ),
+        child: content,
+      );
+    }
+    return NineSlice(UiAsset.dialogBox, child: content);
+  }
+}
+
+/// Parşömen başlığı: kazınmış serif, mürekkep.
+class ParchmentTitle extends StatelessWidget {
+  const ParchmentTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontFamily: KamFonts.title,
+      fontWeight: FontWeight.w900,
+      fontSize: 19,
+      letterSpacing: 1,
+      color: KamColors.ink,
+    ),
+  );
+}
+
+/// Parşömen üstünde düğme: birincil seçim Kam düğmesi, diğerleri mürekkep
+/// renkli yazı düğmesi.
+class ParchmentAction {
+  const ParchmentAction(this.label, this.value, {this.primary = false});
+
+  final String label;
+  final Object? value;
+  final bool primary;
+}
+
+/// Ekranın ortasında parşömen diyalog. [actions] boşsa yalnız "Tamam".
+Future<T?> showParchmentDialog<T>(
+  BuildContext context, {
+  String? title,
+  String? message,
+  Widget? content,
+  List<ParchmentAction> actions = const [],
+  bool barrierDismissible = true,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierColor: Colors.black54,
+    builder: (ctx) => PopScope(
+      canPop: barrierDismissible,
+      child: ParchmentDialog(
+        title: title,
+        message: message,
+        content: content,
+        actions: [
+          for (final a
+              in actions.isEmpty
+                  ? const [ParchmentAction('Tamam', null, primary: true)]
+                  : actions)
+            a.primary
+                ? KamButton(
+                    label: a.label,
+                    onPressed: () => Navigator.of(ctx).pop(a.value),
+                  )
+                : TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(a.value),
+                    style: TextButton.styleFrom(
+                      foregroundColor: KamColors.inkDim,
+                      textStyle: const TextStyle(
+                        fontFamily: KamFonts.body,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                    child: Text(a.label),
+                  ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Parşömen diyaloğun gövdesi; kendi düğmelerini veren diyaloglar
+/// (ör. ad değiştirme) bunu doğrudan kullanır.
+class ParchmentDialog extends StatelessWidget {
+  const ParchmentDialog({
+    super.key,
+    this.title,
+    this.message,
+    this.content,
+    this.actions = const [],
+  });
+
+  final String? title;
+  final String? message;
+  final Widget? content;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: ParchmentBox(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title != null) ParchmentTitle(title!),
+                if (title != null && (message != null || content != null))
+                  const SizedBox(height: 10),
+                if (message != null)
+                  Text(message!, textAlign: TextAlign.center),
+                ?content,
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      for (final a in actions)
+                        a is KamButton ? SizedBox(width: 170, child: a) : a,
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kısa bildirim ("yakında", "kaydedildi", kural uyarısı): ekranın altında
+/// küçük parşömen. [warn] kırmızı mürekkep.
+SnackBar parchmentSnack(
+  String text, {
+  bool warn = false,
+  Duration duration = const Duration(milliseconds: 2200),
+}) {
+  return SnackBar(
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    padding: EdgeInsets.zero,
+    behavior: SnackBarBehavior.floating,
+    duration: duration,
+    content: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: ParchmentBox(
+          padding: const EdgeInsets.fromLTRB(44, 38, 44, 36),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: warn ? KamColors.kilimRed : KamColors.ink,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void showParchmentNote(
+  BuildContext context,
+  String text, {
+  bool warn = false,
+  Duration duration = const Duration(milliseconds: 2200),
+}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(parchmentSnack(text, warn: warn, duration: duration));
+}

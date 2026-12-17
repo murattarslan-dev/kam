@@ -16,8 +16,10 @@ class HomeScreen extends StatelessWidget {
       builder: (dContext) => StatefulBuilder(
         builder: (dContext, setLocal) => AlertDialog(
           backgroundColor: const Color(0xFF0F172A),
-          title: const Text('Davet Kodu',
-              style: TextStyle(color: Colors.tealAccent, fontSize: 16)),
+          title: const Text(
+            'Davet Kodu',
+            style: TextStyle(color: Colors.tealAccent, fontSize: 16),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -59,7 +61,10 @@ class HomeScreen extends StatelessWidget {
               ),
               if (error != null) ...[
                 const SizedBox(height: 8),
-                Text(error!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                Text(
+                  error!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
               ],
             ],
           ),
@@ -69,7 +74,9 @@ class HomeScreen extends StatelessWidget {
               child: const Text('İPTAL'),
             ),
             ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.tealAccent),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.tealAccent,
+              ),
               onPressed: busy
                   ? null
                   : () async {
@@ -100,11 +107,18 @@ class HomeScreen extends StatelessWidget {
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.black),
+                        strokeWidth: 2,
+                        color: Colors.black,
+                      ),
                     )
                   : const Icon(Icons.login, size: 16, color: Colors.black),
-              label: const Text('KATIL',
-                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+              label: const Text(
+                'KATIL',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         ),
@@ -198,11 +212,20 @@ class HomeScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white10,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   onPressed: () => context.go('/settings'),
-                  icon: const Icon(Icons.settings, color: Colors.white70, size: 20),
+                  icon: const Icon(
+                    Icons.settings,
+                    color: Colors.white70,
+                    size: 20,
+                  ),
                   label: const Text(
                     'AYARLAR',
                     style: TextStyle(color: Colors.white70, letterSpacing: 1.5),
@@ -231,10 +254,7 @@ class HomeScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.05),
-            Colors.transparent,
-          ],
+          colors: [color.withValues(alpha: 0.05), Colors.transparent],
         ),
       ),
       child: Material(

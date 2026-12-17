@@ -15,7 +15,10 @@ sealed class BotAction {
 class BotAttack extends BotAction {
   final String actorInstanceId;
   final String targetInstanceId;
-  const BotAttack({required this.actorInstanceId, required this.targetInstanceId});
+  const BotAttack({
+    required this.actorInstanceId,
+    required this.targetInstanceId,
+  });
 }
 
 class BotSkill extends BotAction {
@@ -40,7 +43,10 @@ class BotAi {
   BotMove? nextMove(BattleInProgress state) {
     final a = nextAction(state);
     if (a is BotAttack) {
-      return BotMove(actorInstanceId: a.actorInstanceId, targetInstanceId: a.targetInstanceId);
+      return BotMove(
+        actorInstanceId: a.actorInstanceId,
+        targetInstanceId: a.targetInstanceId,
+      );
     }
     return null;
   }
@@ -189,7 +195,11 @@ class BotAi {
         }
       }
     }
-    return _ScoredAttack(actorId: bestActor, targetId: bestTarget, score: bestScore);
+    return _ScoredAttack(
+      actorId: bestActor,
+      targetId: bestTarget,
+      score: bestScore,
+    );
   }
 
   double _scoreAttack(
@@ -276,8 +286,9 @@ class BotAi {
     BuffEntity buff,
     List<HeroCardEntity> foes,
   ) {
-    final teammates =
-        state.playerTeam.where((h) => h.isAlive).toList(growable: false);
+    final teammates = state.playerTeam
+        .where((h) => h.isAlive)
+        .toList(growable: false);
     final aliveFoes = foes;
 
     int targetCount;
@@ -317,7 +328,9 @@ class BotAi {
         if (targetsEnemies) return 0;
         // Takımın eksik HP'si yoksa düşük puan.
         final missing = teammates.fold<int>(
-            0, (a, h) => a + (h.currentCp - h.health));
+          0,
+          (a, h) => a + (h.currentCp - h.health),
+        );
         if (missing <= 0) return 0;
         return min(magnitude * turns * targetCount, missing.toDouble()) + 20;
       case BuffType.damageSoak:
@@ -342,7 +355,11 @@ class BotAi {
   }
 
   /// Buff'ın `useRequirements` listesini bot perspektifinden değerlendirir.
-  bool _useReqMet(BattleInProgress state, HeroCardEntity hero, BuffEntity buff) {
+  bool _useReqMet(
+    BattleInProgress state,
+    HeroCardEntity hero,
+    BuffEntity buff,
+  ) {
     if (buff.useRequirements.isEmpty) return true;
     return buff.useRequirements.every((p) {
       switch (p.type) {
@@ -365,19 +382,25 @@ class BotAi {
               .where((s) => s.isNotEmpty)
               .contains(hero.id);
         case BuffPrerequisiteType.hasTeammateWithElement:
-          return state.playerTeam.any((h) =>
-              h.id != hero.id && h.isAlive && h.element.name == p.value);
+          return state.playerTeam.any(
+            (h) => h.id != hero.id && h.isAlive && h.element.name == p.value,
+          );
         case BuffPrerequisiteType.hasTeammateWithRole:
-          return state.playerTeam.any((h) =>
-              h.id != hero.id && h.isAlive && h.role.name == p.value);
+          return state.playerTeam.any(
+            (h) => h.id != hero.id && h.isAlive && h.role.name == p.value,
+          );
         case BuffPrerequisiteType.hasTeammateWithId:
           return state.playerTeam.any(
-              (h) => h.id != hero.id && h.isAlive && h.id == p.value);
+            (h) => h.id != hero.id && h.isAlive && h.id == p.value,
+          );
         case BuffPrerequisiteType.hasEnemyWithElement:
-          return state.enemyTeam
-              .any((h) => h.isAlive && h.element.name == p.value);
+          return state.enemyTeam.any(
+            (h) => h.isAlive && h.element.name == p.value,
+          );
         case BuffPrerequisiteType.hasEnemyWithRole:
-          return state.enemyTeam.any((h) => h.isAlive && h.role.name == p.value);
+          return state.enemyTeam.any(
+            (h) => h.isAlive && h.role.name == p.value,
+          );
       }
     });
   }
@@ -398,15 +421,17 @@ class BotAi {
   Iterable<BuffEntity> _activeBuffsOf(BattleInProgress state, String heroId) {
     return state.activeBuffs
         .where((ab) => ab.targetHeroId == heroId)
-        .map((ab) =>
-            state.allBuffs.where((b) => b.id == ab.buffId).firstOrNull)
+        .map((ab) => state.allBuffs.where((b) => b.id == ab.buffId).firstOrNull)
         .whereType<BuffEntity>();
   }
 
   /// Hedef düşman, kendi takımına damageSoak sağlıyor mu? Çok kaba bir
   /// yaklaşım: hedef üzerinde damageSoak/allTeammates buff'ı varsa true.
-  bool _isSoakerForTeam(BattleInProgress state, HeroCardEntity target,
-      List<HeroCardEntity> foes) {
+  bool _isSoakerForTeam(
+    BattleInProgress state,
+    HeroCardEntity target,
+    List<HeroCardEntity> foes,
+  ) {
     for (final b in _activeBuffsOf(state, target.id)) {
       if (b.type == BuffType.damageSoak) return true;
     }
@@ -418,20 +443,29 @@ class _ScoredAttack {
   final String actorId;
   final String targetId;
   final double score;
-  const _ScoredAttack(
-      {required this.actorId, required this.targetId, required this.score});
+  const _ScoredAttack({
+    required this.actorId,
+    required this.targetId,
+    required this.score,
+  });
 }
 
 class _ScoredSkill {
   final String actorId;
   final String skillId;
   final double score;
-  const _ScoredSkill(
-      {required this.actorId, required this.skillId, required this.score});
+  const _ScoredSkill({
+    required this.actorId,
+    required this.skillId,
+    required this.score,
+  });
 }
 
 class BotMove {
   final String actorInstanceId;
   final String targetInstanceId;
-  const BotMove({required this.actorInstanceId, required this.targetInstanceId});
+  const BotMove({
+    required this.actorInstanceId,
+    required this.targetInstanceId,
+  });
 }

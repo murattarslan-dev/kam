@@ -17,6 +17,7 @@ import 'profile_screen.dart';
 import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
+import '../widgets/parchment.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -425,7 +426,7 @@ class _CrystalCounter extends StatelessWidget {
     final l = L.of(context);
     void buy() => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.shopComingSoon)));
+      ..showSnackBar(parchmentSnack(l.shopComingSoon));
     final amount = Text(
       _formatNumber(value),
       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),

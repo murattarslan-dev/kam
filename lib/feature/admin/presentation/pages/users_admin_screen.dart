@@ -58,10 +58,15 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'IKATT9z1LnPFpxuU0wVED4NgyC03'),
+          decoration: const InputDecoration(
+            hintText: 'IKATT9z1LnPFpxuU0wVED4NgyC03',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('İptal'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: const Text('Aç'),
@@ -140,8 +145,10 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
             children: [
               const Icon(Icons.list, size: 18),
               const SizedBox(width: 8),
-              Text('Kullanıcılar (${_userIds.length})',
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                'Kullanıcılar (${_userIds.length})',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ],
           ),
         ),
@@ -167,7 +174,13 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                       ),
                       child: ListTile(
                         dense: true,
-                        title: Text(uid, style: const TextStyle(fontFamily: 'monospace', fontSize: 11)),
+                        title: Text(
+                          uid,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                          ),
+                        ),
                         onTap: () => setState(() => _selectedUid = uid),
                       ),
                     );
@@ -213,14 +226,19 @@ class _UserDetailState extends State<_UserDetail> {
   Future<void> _saveMeta() async {
     setState(() => _metaSaving = true);
     try {
-      await _firestore.collection('users').doc(widget.uid).set(_meta, SetOptions(merge: true));
+      await _firestore
+          .collection('users')
+          .doc(widget.uid)
+          .set(_meta, SetOptions(merge: true));
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Meta kaydedildi')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Meta kaydedildi')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hata: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Hata: $e')));
     } finally {
       if (mounted) setState(() => _metaSaving = false);
     }
@@ -262,8 +280,14 @@ class _UserDetailState extends State<_UserDetail> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ekle')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('İptal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Ekle'),
+            ),
           ],
         ),
       ),
@@ -294,14 +318,15 @@ class _UserDetailState extends State<_UserDetail> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.uid,
-              style: Theme.of(context).textTheme.headlineSmall),
+          Text(widget.uid, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text('users/${widget.uid}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).hintColor,
-                    fontFamily: 'monospace',
-                  )),
+          Text(
+            'users/${widget.uid}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).hintColor,
+              fontFamily: 'monospace',
+            ),
+          ),
           const SizedBox(height: 16),
           AdminSection(
             title: 'Meta veriler',
@@ -345,10 +370,13 @@ class _UserDetailState extends State<_UserDetail> {
                 children: [
                   Expanded(
                     flex: 2,
-                    child: Text(key,
-                        style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.w500)),
+                    child: Text(
+                      key,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -378,7 +406,8 @@ class _UserDetailState extends State<_UserDetail> {
               onPressed: _metaSaving ? null : _saveMeta,
               icon: _metaSaving
                   ? const SizedBox(
-                      width: 14, height: 14,
+                      width: 14,
+                      height: 14,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.save),
@@ -458,10 +487,12 @@ class _UserDetailState extends State<_UserDetail> {
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Kahraman'),
                   items: widget.allHeroes
-                      .map((h) => DropdownMenuItem(
-                            value: h.key,
-                            child: Text('${h.value} (${h.key})'),
-                          ))
+                      .map(
+                        (h) => DropdownMenuItem(
+                          value: h.key,
+                          child: Text('${h.value} (${h.key})'),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) => setLocal(() => heroId = v),
                 ),
@@ -475,7 +506,10 @@ class _UserDetailState extends State<_UserDetail> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('İptal'),
+            ),
             FilledButton(
               onPressed: heroId == null ? null : () => Navigator.pop(ctx, true),
               child: const Text('Ekle'),
@@ -489,10 +523,7 @@ class _UserDetailState extends State<_UserDetail> {
         .collection('users')
         .doc(widget.uid)
         .collection('heroes')
-        .add({
-      'hero_id': heroId,
-      'xp': int.tryParse(xpCtrl.text) ?? 0,
-    });
+        .add({'hero_id': heroId, 'xp': int.tryParse(xpCtrl.text) ?? 0});
   }
 }
 
@@ -541,17 +572,16 @@ class _UserHeroRowState extends State<_UserHeroRow> {
           .doc(widget.uid)
           .collection('heroes')
           .doc(widget.docId)
-          .update({
-        'hero_id': _heroId,
-        'xp': int.tryParse(_xpCtrl.text) ?? 0,
-      });
+          .update({'hero_id': _heroId, 'xp': int.tryParse(_xpCtrl.text) ?? 0});
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Güncellendi')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Güncellendi')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hata: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Hata: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -564,7 +594,10 @@ class _UserHeroRowState extends State<_UserHeroRow> {
         title: const Text('Sil'),
         content: Text('${widget.docId} silinsin mi?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           FilledButton.tonal(
             style: FilledButton.styleFrom(foregroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
@@ -594,17 +627,19 @@ class _UserHeroRowState extends State<_UserHeroRow> {
             child: DropdownButtonFormField<String>(
               initialValue: knownHero ? _heroId : null,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Kahraman', isDense: true),
+              decoration: const InputDecoration(
+                labelText: 'Kahraman',
+                isDense: true,
+              ),
               items: [
                 if (!knownHero && _heroId.isNotEmpty)
                   DropdownMenuItem(
                     value: _heroId,
                     child: Text('(silinmiş) $_heroId'),
                   ),
-                ...widget.allHeroes.map((h) => DropdownMenuItem(
-                      value: h.key,
-                      child: Text(h.value),
-                    )),
+                ...widget.allHeroes.map(
+                  (h) => DropdownMenuItem(value: h.key, child: Text(h.value)),
+                ),
               ],
               onChanged: (v) => setState(() => _heroId = v ?? _heroId),
             ),
@@ -622,7 +657,8 @@ class _UserHeroRowState extends State<_UserHeroRow> {
             tooltip: 'Kaydet',
             icon: _saving
                 ? const SizedBox(
-                    width: 16, height: 16,
+                    width: 16,
+                    height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.save, size: 18),
@@ -665,10 +701,7 @@ class _MetaValueFieldState extends State<_MetaValueField> {
   @override
   Widget build(BuildContext context) {
     if (widget.value is bool) {
-      return Switch(
-        value: widget.value as bool,
-        onChanged: widget.onChanged,
-      );
+      return Switch(value: widget.value as bool, onChanged: widget.onChanged);
     }
     final isInt = widget.value is int;
     final isDouble = widget.value is double;

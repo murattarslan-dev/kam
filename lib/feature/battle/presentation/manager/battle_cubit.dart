@@ -23,7 +23,7 @@ class BattleCubit extends Cubit<BattleState> {
   final UseTozUseCase _useTozUseCase;
 
   BattleCubit(this._engine, this._repo, this._useTozUseCase)
-      : super(const BattleInitial());
+    : super(const BattleInitial());
 
   String _battleId = '';
   String _myId = '';
@@ -168,11 +168,13 @@ class BattleCubit extends Cubit<BattleState> {
           (result is Map ? result['forfeitedSide'] : null) as String?;
       final opponentForfeited =
           forfeitedSide != null && forfeitedSide != _mySide;
-      emit(BattleFinished(
-        battleId: _battleId,
-        mySide: _mySide,
-        opponentForfeited: opponentForfeited,
-      ));
+      emit(
+        BattleFinished(
+          battleId: _battleId,
+          mySide: _mySide,
+          opponentForfeited: opponentForfeited,
+        ),
+      );
       return;
     }
     if (status != 'in_progress') {
@@ -354,7 +356,8 @@ class BattleCubit extends Cubit<BattleState> {
     }
     final seq = (data['seq'] as num?)?.toInt() ?? 0;
     final turnOwner = data['turnOwner'] as String?;
-    final isFreshAction = seq != _lastSeenSeq || turnOwner != _lastSeenTurnOwner;
+    final isFreshAction =
+        seq != _lastSeenSeq || turnOwner != _lastSeenTurnOwner;
     _lastSeenSeq = seq;
     _lastSeenTurnOwner = turnOwner;
 

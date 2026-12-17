@@ -8,7 +8,7 @@ class SelectHeroUseCase {
     if (isEnemy) {
       // Oyuncu kartı seçilmeden düşman seçilemez
       if (currentState.selectedHeroIndex == null) return currentState;
-      
+
       // Düşman kartına tıklandı: Hedef seçimi
       if (currentState.enemyTeam[index].isAlive) {
         if (currentState.selectedTargetIndex == index) {

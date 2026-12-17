@@ -64,7 +64,11 @@ class _BattleResultScreenState extends State<BattleResultScreen>
             if (result == null) {
               return _error("Savaş sonucu yazılmadı.");
             }
-            return _buildReport(context, data, Map<String, dynamic>.from(result));
+            return _buildReport(
+              context,
+              data,
+              Map<String, dynamic>.from(result),
+            );
           },
         ),
       ),
@@ -72,25 +76,27 @@ class _BattleResultScreenState extends State<BattleResultScreen>
   }
 
   Widget _error(String msg) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
-              const SizedBox(height: 16),
-              Text(msg,
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 14),
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => context.go('/'),
-                child: const Text("Ana sayfaya dön"),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+          const SizedBox(height: 16),
+          Text(
+            msg,
+            style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+            textAlign: TextAlign.center,
           ),
-        ),
-      );
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () => context.go('/'),
+            child: const Text("Ana sayfaya dön"),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildReport(
     BuildContext context,
@@ -109,10 +115,12 @@ class _BattleResultScreenState extends State<BattleResultScreen>
     final turns = (result['turns'] as num?)?.toInt() ?? 0;
     final arenaRaw = data['arena'];
     final arenaName = (arenaRaw is Map) ? (arenaRaw['name'] as String?) : null;
-    final arenaThumb =
-        (arenaRaw is Map) ? (arenaRaw['thumbnailUrl'] as String?) : null;
-    final arenaBg =
-        (arenaRaw is Map) ? (arenaRaw['backgroundUrl'] as String?) : null;
+    final arenaThumb = (arenaRaw is Map)
+        ? (arenaRaw['thumbnailUrl'] as String?)
+        : null;
+    final arenaBg = (arenaRaw is Map)
+        ? (arenaRaw['backgroundUrl'] as String?)
+        : null;
 
     final heroStats = ((result['heroStats'] as List?) ?? const [])
         .map((e) => Map<String, dynamic>.from(e as Map))
@@ -123,10 +131,18 @@ class _BattleResultScreenState extends State<BattleResultScreen>
     final guestStats = heroStats.where((s) => s['side'] == 'guest').toList()
       ..sort((a, b) => xpOf(b).compareTo(xpOf(a)));
 
-    final hostTotal = (result['hostTotalXp'] as num?)?.toInt() ??
-        hostStats.fold<int>(0, (a, s) => a + ((s['xpGained'] as num?)?.toInt() ?? 0));
-    final guestTotal = (result['guestTotalXp'] as num?)?.toInt() ??
-        guestStats.fold<int>(0, (a, s) => a + ((s['xpGained'] as num?)?.toInt() ?? 0));
+    final hostTotal =
+        (result['hostTotalXp'] as num?)?.toInt() ??
+        hostStats.fold<int>(
+          0,
+          (a, s) => a + ((s['xpGained'] as num?)?.toInt() ?? 0),
+        );
+    final guestTotal =
+        (result['guestTotalXp'] as num?)?.toInt() ??
+        guestStats.fold<int>(
+          0,
+          (a, s) => a + ((s['xpGained'] as num?)?.toInt() ?? 0),
+        );
 
     _tab ??= TabController(
       length: 2,
@@ -137,183 +153,192 @@ class _BattleResultScreenState extends State<BattleResultScreen>
     return _ArenaBackdrop(
       backgroundUrl: arenaBg ?? '',
       child: Column(
-      children: [
-        // Başlık
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          child: Column(
-            children: [
-              Icon(
-                isVictory
-                    ? Icons.emoji_events
-                    : Icons.sentiment_very_dissatisfied,
-                size: 56,
-                color: accent,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isVictory ? "ZAFER" : "MAĞLUBİYET",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+        children: [
+          // Başlık
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Column(
+              children: [
+                Icon(
+                  isVictory
+                      ? Icons.emoji_events
+                      : Icons.sentiment_very_dissatisfied,
+                  size: 56,
                   color: accent,
-                  letterSpacing: 4,
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                "$turns tur",
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
-              ),
-              if (opponentLeft) ...[
                 const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.redAccent.withValues(alpha: 0.4),
-                    ),
+                Text(
+                  isVictory ? "ZAFER" : "MAĞLUBİYET",
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: accent,
+                    letterSpacing: 4,
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.flag_outlined,
-                          size: 14, color: Colors.redAccent),
-                      SizedBox(width: 6),
-                      Text(
-                        "Rakip oyunu terk etti",
-                        style: TextStyle(
-                          color: Colors.redAccent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  "$turns tur",
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+                if (opponentLeft) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.redAccent.withValues(alpha: 0.4),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-              if (arenaName != null && arenaName.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.lightBlueAccent.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.lightBlueAccent.withValues(alpha: 0.3),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (arenaThumb != null && arenaThumb.isNotEmpty) ...[
-                        ClipOval(
-                          child: Image.network(
-                            arenaThumb,
-                            width: 16,
-                            height: 16,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                                Icons.terrain,
-                                size: 14,
-                                color: Colors.lightBlueAccent),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.flag_outlined,
+                          size: 14,
+                          color: Colors.redAccent,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          "Rakip oyunu terk etti",
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                      ] else
-                        const Padding(
-                          padding: EdgeInsets.only(right: 4),
-                          child: Icon(Icons.terrain,
-                              size: 12, color: Colors.lightBlueAccent),
-                        ),
-                      Text(
-                        "Arena: $arenaName",
-                        style: const TextStyle(
-                          color: Colors.lightBlueAccent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (arenaName != null && arenaName.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.lightBlueAccent.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.lightBlueAccent.withValues(alpha: 0.3),
                       ),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (arenaThumb != null && arenaThumb.isNotEmpty) ...[
+                          ClipOval(
+                            child: Image.network(
+                              arenaThumb,
+                              width: 16,
+                              height: 16,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.terrain,
+                                size: 14,
+                                color: Colors.lightBlueAccent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ] else
+                          const Padding(
+                            padding: EdgeInsets.only(right: 4),
+                            child: Icon(
+                              Icons.terrain,
+                              size: 12,
+                              color: Colors.lightBlueAccent,
+                            ),
+                          ),
+                        Text(
+                          "Arena: $arenaName",
+                          style: const TextStyle(
+                            color: Colors.lightBlueAccent,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          ),
-        ),
-        // Sekmeler
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: TabBar(
-            controller: _tab,
-            indicator: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: Colors.white.withValues(alpha: 0.12),
             ),
-            indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: Colors.transparent,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white54,
-            labelStyle:
-                const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            tabs: [
-              _playerTab(hostName, 'host', winnerSide, hostTotal),
-              _playerTab(guestName, 'guest', winnerSide, guestTotal),
-            ],
           ),
-        ),
-        const SizedBox(height: 12),
-        // İçerik
-        Expanded(
-          child: TabBarView(
-            controller: _tab,
-            children: [
-              _teamReport(hostStats),
-              _teamReport(guestStats),
-            ],
+          // Sekmeler
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: TabBar(
+              controller: _tab,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: Colors.white.withValues(alpha: 0.12),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white54,
+              labelStyle: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+              tabs: [
+                _playerTab(hostName, 'host', winnerSide, hostTotal),
+                _playerTab(guestName, 'guest', winnerSide, guestTotal),
+              ],
+            ),
           ),
-        ),
-        // Buton
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => context.go('/'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+          const SizedBox(height: 12),
+          // İçerik
+          Expanded(
+            child: TabBarView(
+              controller: _tab,
+              children: [_teamReport(hostStats), _teamReport(guestStats)],
+            ),
+          ),
+          // Buton
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => context.go('/'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
                   ),
+                  child: const Text("ANA SAYFA"),
                 ),
-                child: const Text("ANA SAYFA"),
               ),
             ),
           ),
-        ),
-      ],
+        ],
       ),
     );
   }
 
-  Widget _playerTab(
-      String name, String side, String? winnerSide, int totalXp) {
+  Widget _playerTab(String name, String side, String? winnerSide, int totalXp) {
     final isWinner = side == winnerSide;
     return Tab(
       height: 56,
@@ -325,16 +350,11 @@ class _BattleResultScreenState extends State<BattleResultScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isWinner) ...[
-                const Icon(Icons.emoji_events,
-                    size: 14, color: Colors.amber),
+                const Icon(Icons.emoji_events, size: 14, color: Colors.amber),
                 const SizedBox(width: 4),
               ],
               Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ],
           ),
@@ -410,9 +430,8 @@ class _HeroRow extends StatelessWidget {
                       ? Image.network(
                           imageUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
-                              Icons.shield,
-                              color: Colors.white54),
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.shield, color: Colors.white54),
                         )
                       : const Icon(Icons.shield, color: Colors.white54),
                 ),
@@ -422,9 +441,13 @@ class _HeroRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold)),
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       isAlive ? "Hayatta" : "Ölü",
@@ -440,30 +463,44 @@ class _HeroRow extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
-                  border:
-                      Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: Colors.amber.withValues(alpha: 0.4),
+                  ),
                 ),
-                child: Text("+$xpGained XP",
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.amber,
-                        fontWeight: FontWeight.bold)),
+                child: Text(
+                  "+$xpGained XP",
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.amber,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              _pill(Icons.flash_on, "Verilen", damageDealt,
-                  Colors.orangeAccent),
+              _pill(
+                Icons.flash_on,
+                "Verilen",
+                damageDealt,
+                Colors.orangeAccent,
+              ),
               const SizedBox(width: 6),
-              _pill(Icons.shield_outlined, "Alınan", damageReceived,
-                  Colors.redAccent),
+              _pill(
+                Icons.shield_outlined,
+                "Alınan",
+                damageReceived,
+                Colors.redAccent,
+              ),
             ],
           ),
           if (killBonus > 0 || survivalBonus > 0) ...[
@@ -473,8 +510,11 @@ class _HeroRow extends StatelessWidget {
               runSpacing: 4,
               children: [
                 if (killBonus > 0)
-                  _bonusChip(Icons.local_fire_department,
-                      "Öldürme bonusu", killBonus),
+                  _bonusChip(
+                    Icons.local_fire_department,
+                    "Öldürme bonusu",
+                    killBonus,
+                  ),
                 if (survivalBonus > 0)
                   _bonusChip(Icons.favorite, "Hayatta kalma", survivalBonus),
               ],
@@ -483,21 +523,24 @@ class _HeroRow extends StatelessWidget {
           if (kills.isNotEmpty) ...[
             const SizedBox(height: 8),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.deepOrange.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                    color: Colors.deepOrange.withValues(alpha: 0.2)),
+                  color: Colors.deepOrange.withValues(alpha: 0.2),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.local_fire_department,
-                          size: 12, color: Colors.deepOrange),
+                      const Icon(
+                        Icons.local_fire_department,
+                        size: 12,
+                        color: Colors.deepOrange,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         "Öldürdükleri (${kills.length})",
@@ -520,7 +563,9 @@ class _HeroRow extends StatelessWidget {
                         "DEF ${k['victimDefense'] ?? 0})  "
                         "T${k['turn'] ?? '?'}",
                         style: const TextStyle(
-                            fontSize: 11, color: Colors.white70),
+                          fontSize: 11,
+                          color: Colors.white70,
+                        ),
                       ),
                     ),
                 ],
@@ -549,16 +594,22 @@ class _HeroRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: TextStyle(
-                          fontSize: 9,
-                          color: color.withValues(alpha: 0.8),
-                          letterSpacing: 0.5)),
-                  Text("$value",
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: color)),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: color.withValues(alpha: 0.8),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  Text(
+                    "$value",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -581,8 +632,10 @@ class _HeroRow extends StatelessWidget {
         children: [
           Icon(icon, size: 11, color: Colors.amber),
           const SizedBox(width: 4),
-          Text("$label +$value",
-              style: const TextStyle(fontSize: 10, color: Colors.amber)),
+          Text(
+            "$label +$value",
+            style: const TextStyle(fontSize: 10, color: Colors.amber),
+          ),
         ],
       ),
     );

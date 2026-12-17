@@ -15,6 +15,7 @@ import 'badges.dart';
 import 'battle_hud.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
+import '../app/widgets/parchment.dart';
 import 'bot.dart';
 import 'calc.dart';
 import 'editor.dart';
@@ -148,17 +149,12 @@ class _BattleScreenState extends State<BattleScreen>
     } else {
       HapticFeedback.selectionClick();
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(rejectionText(r)),
-          duration: const Duration(milliseconds: 1600),
-          backgroundColor: r.code == RejectionCode.locked
-              ? Colors.deepOrange.shade800
-              : null,
-        ),
-      );
+    showParchmentNote(
+      context,
+      rejectionText(r),
+      warn: r.code == RejectionCode.locked,
+      duration: const Duration(milliseconds: 1600),
+    );
   }
 
   // ---------------------------------------------------------------------
@@ -173,32 +169,19 @@ class _BattleScreenState extends State<BattleScreen>
     }
     if (_s.pendingRetreat != null) return;
     if (!_humanTurn || _fx.busy) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Çekilmek için sıranı bekle.')),
-        );
+      showParchmentNote(context, 'Çekilmek için sıranı bekle.');
       return;
     }
     final left = Rules.maxRounds - _s.round + 1;
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Korkaklık yapma!'),
-        content: Text(
+    final sure = await showParchmentDialog<bool>(
+      context,
+      title: 'Korkaklık yapma!',
+      message:
           'Sadece $left tur kaldı. Savaştan çekilirsen yenilmiş sayılırsın.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Yine de çekil'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Savaşa dön'),
-          ),
-        ],
-      ),
+      actions: const [
+        ParchmentAction('Yine de çekil', true),
+        ParchmentAction('Savaşa dön', false, primary: true),
+      ],
     );
     if (sure != true || !mounted) return;
     final side = _s.current;
@@ -221,30 +204,18 @@ class _BattleScreenState extends State<BattleScreen>
 
   /// Tek cihazda iki oyuncu: telefon rakibe verilir, rakip cevaplar.
   Future<void> _askRetreatAnswer(Side answerer) async {
-    final allow = await showDialog<bool>(
-      context: context,
+    final allow = await showParchmentDialog<bool>(
+      context,
       barrierDismissible: false,
-      builder: (ctx) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: const Text('Rakibiniz kılıcını indirdi'),
-          content: const Text(
-            'Töre saldırmana müsaade etmez.\n\n'
-            'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
-            'yalnız en canlı kahramanınla, %3 canla kalırsın.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Yine de saldır'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Töreye uy'),
-            ),
-          ],
-        ),
-      ),
+      title: 'Rakibiniz kılıcını indirdi',
+      message:
+          'Töre saldırmana müsaade etmez.\n\n'
+          'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
+          'yalnız en canlı kahramanınla, %3 canla kalırsın.',
+      actions: const [
+        ParchmentAction('Yine de saldır', false),
+        ParchmentAction('Töreye uy', true, primary: true),
+      ],
     );
     if (!mounted) return;
     _apply(RetreatAnswer(answerer, allow: allow ?? true), fromBot: true);
@@ -256,29 +227,23 @@ class _BattleScreenState extends State<BattleScreen>
     _endShown = true;
     _fx.idle().then((_) {
       if (!mounted) return;
-      showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(outcomeText(o)),
-          content: Text('Tur ${_s.round}, toplam ${_s.sira} sıra.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).pop();
-              },
-              child: const Text('Takım seçimine dön'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                setState(_restart);
-              },
-              child: const Text('Aynı takımlarla tekrar'),
-            ),
-          ],
-        ),
-      );
+      showParchmentDialog<bool>(
+        context,
+        barrierDismissible: false,
+        title: outcomeText(o),
+        message: 'Tur ${_s.round}, toplam ${_s.sira} sıra.',
+        actions: const [
+          ParchmentAction('Takım seçimine dön', false),
+          ParchmentAction('Aynı takımlarla tekrar', true, primary: true),
+        ],
+      ).then((again) {
+        if (!mounted) return;
+        if (again == true) {
+          setState(_restart);
+        } else {
+          Navigator.of(context).pop();
+        }
+      });
     });
   }
 
@@ -371,14 +336,11 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   void _snack(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-          duration: const Duration(milliseconds: 1400),
-        ),
-      );
+    showParchmentNote(
+      context,
+      text,
+      duration: const Duration(milliseconds: 1400),
+    );
   }
 
   void _useToz(Unit u, int index) {
