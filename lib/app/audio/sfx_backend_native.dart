@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 
-/// Telefon: her ses için küçük bir just_audio havuzu (sırayla kullanılır),
-/// böylece aynı ses üst üste gelince öncekini kesmez.
+/// Telefon: her ses için bir just_audio oynatıcısı. Aynı ses yeniden
+/// çalınınca önceki kesilip baştan çalar, üst üste binmez (Murat 17 Ara).
+/// Farklı seslerin oynatıcıları ayrı olduğundan birlikte çalabilirler.
 ///
 /// Not: just_audio'da ses bitince `playing` true kalır (durum "completed");
 /// o hâlde yalnız seek(0)+play() bazı platformlarda yeniden çalmaz. Bu
 /// yüzden her çalıştan önce oynatıcı durdurulup başa sarılır.
 class SfxBackend {
-  static const _poolSize = 3;
+  static const _poolSize = 1;
 
   final Map<String, List<AudioPlayer>> _pools = {};
   final Map<String, int> _next = {};
