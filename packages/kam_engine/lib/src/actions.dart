@@ -198,10 +198,17 @@ class UnitDied extends BattleEvent {
 }
 
 class UnitHealed extends BattleEvent {
-  const UnitHealed(this.unitId, this.amount);
+  const UnitHealed(this.unitId, this.amount, {this.sourceId, this.cause});
 
   final String unitId;
   final int amount;
+
+  /// İyileştiren kahraman (Töz'ü kullanan, Kan Bedeli'nde kurban); mucize ya
+  /// da dinlenmede null.
+  final String? sourceId;
+
+  /// Töz ya da mucize kimliği; dinlenmede "rest".
+  final String? cause;
 }
 
 class HpLost extends BattleEvent {

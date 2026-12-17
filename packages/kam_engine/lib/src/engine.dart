@@ -327,10 +327,15 @@ class Battle {
             _events.add(StatusApplied(u.id, kind, toz.id));
           }
         case TozSelfHeal h:
-          _heal(u, (u.maxHp * h.percent).round());
+          _heal(u, (u.maxHp * h.percent).round(), by: u.id, cause: toz.id);
         case TozTeamHeal h:
           for (final ally in _sortedField(t.side)) {
-            _heal(ally, (ally.maxHp * h.percent).round());
+            _heal(
+              ally,
+              (ally.maxHp * h.percent).round(),
+              by: u.id,
+              cause: toz.id,
+            );
           }
       }
     }
@@ -564,13 +569,17 @@ class Battle {
         if (others.isNotEmpty) {
           final share = blood ~/ others.length;
           for (final o in others) {
-            _heal(o, share);
+            _heal(o, share, by: victim.id, cause: MiracleId.kanBedeli.name);
             o.flatAttackBonus += attackGift;
           }
         }
       case MiracleId.akSu:
         for (final a in allies) {
-          _heal(a, (a.maxHp * MiracleRules.akSuHeal).round());
+          _heal(
+            a,
+            (a.maxHp * MiracleRules.akSuHeal).round(),
+            cause: MiracleId.akSu.name,
+          );
           a.statuses.removeWhere((s) => !s.isPositive);
         }
       case MiracleId.akOrtu:
@@ -926,7 +935,7 @@ class Battle {
       }
       if (u.location == UnitLocation.withdrawn && !u.banished) {
         u.restedSira += 1;
-        _heal(u, (u.maxHp * Rules.restHealPercent).round());
+        _heal(u, (u.maxHp * Rules.restHealPercent).round(), cause: 'rest');
       }
     }
     state.snapshots[state.sira] = side.copy();
@@ -1166,10 +1175,12 @@ class Battle {
     _events.add(UnitDied(u.id, sacrificed: sacrificed));
   }
 
-  void _heal(Unit u, int amount) {
+  void _heal(Unit u, int amount, {String? by, String? cause}) {
     final before = u.hp;
     u.hp = (u.hp + amount).clamp(0, u.maxHp);
-    if (u.hp > before) _events.add(UnitHealed(u.id, u.hp - before));
+    if (u.hp > before) {
+      _events.add(UnitHealed(u.id, u.hp - before, sourceId: by, cause: cause));
+    }
   }
 
   void _gainKut(Side side, int amount) {

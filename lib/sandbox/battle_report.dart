@@ -14,16 +14,41 @@ import 'battle_hud.dart';
 
 /// Bir kahramanın savaş boyu sayıları.
 class UnitTally {
+  /// Düşmana verilen hasar.
   int dealt = 0;
+
+  /// Dosta verilen hasar (Öfke körlüğü, Kargaşa).
+  int friendly = 0;
+
+  /// Bunun kendi kusurundan (Öfke körlüğü) gelen kısmı: yıldız puanından
+  /// düşer. Kargaşa'da dosta vurmak rakibin mucizesidir, puana yazılmaz.
+  int friendlyOwnFault = 0;
+
   int taken = 0;
-  int healed = 0;
+
+  /// Verdiği şifa (Töz'le, Kan Bedeli'nde kurban olarak); kendine dahil.
+  int healGiven = 0;
+
+  /// Aldığı şifa (kimden olursa olsun, mucize ve dinlenme dahil).
+  int healReceived = 0;
   int kills = 0;
   int crits = 0;
   int toz = 0;
 
-  /// Yıldız puanı: verilen hasar esas; düşürmek, iyileştirmek ve ayakta
-  /// kalıp darbe karşılamak da sayılır.
-  double get score => dealt + 0.6 * healed + 0.25 * taken + 200.0 * kills;
+  /// Kime ne kadar hasar verdi (dost ya da düşman), kime ne kadar şifa verdi;
+  /// kimlik → miktar.
+  final Map<String, int> damageTo = {};
+  final Map<String, int> healTo = {};
+
+  /// Yıldız puanı: düşmana verilen hasar esas; düşürmek, şifa vermek ve
+  /// ayakta kalıp darbe karşılamak da sayılır; kendi kusuruyla dosta verdiği
+  /// hasar puandan düşer.
+  double get score =>
+      dealt +
+      0.6 * healGiven +
+      0.25 * taken +
+      200.0 * kills -
+      1.0 * friendlyOwnFault;
 }
 
 class BattleStats {
@@ -45,16 +70,28 @@ class BattleStats {
           final src = s.unitById(sourceId);
           final dst = s.unitById(targetId);
           of(targetId).taken += amount;
-          // Dosta vuruş (Öfke körlüğü, Kargaşa) verilen hasara yazılmaz.
-          if (src != null && dst != null && src.side != dst.side) {
-            of(sourceId).dealt += amount;
-            if (e.crit) of(sourceId).crits++;
+          if (src == null || dst == null) break;
+          final t = of(sourceId);
+          t.damageTo[targetId] = (t.damageTo[targetId] ?? 0) + amount;
+          if (src.side != dst.side) {
+            t.dealt += amount;
+            if (e.crit) t.crits++;
             _lastHitter[targetId] = sourceId;
+          } else {
+            t.friendly += amount;
+            if (e.cause != MiracleId.kargasa.name) {
+              t.friendlyOwnFault += amount;
+            }
           }
         case HpLost(:final unitId, :final amount):
           of(unitId).taken += amount;
-        case UnitHealed(:final unitId, :final amount):
-          of(unitId).healed += amount;
+        case UnitHealed(:final unitId, :final amount, :final sourceId):
+          of(unitId).healReceived += amount;
+          if (sourceId != null) {
+            final t = of(sourceId);
+            t.healGiven += amount;
+            t.healTo[unitId] = (t.healTo[unitId] ?? 0) + amount;
+          }
         case TozUsed(:final unitId):
           of(unitId).toz++;
         case UnitDied(:final unitId, :final sacrificed):
@@ -89,6 +126,7 @@ class BattleStats {
 const _dealtColor = Color(0xFFB8402A);
 const _takenColor = Color(0xFF6B5641);
 const _healColor = Color(0xFF4F6E34);
+const _friendlyColor = Color(0xFF6E3F7A);
 
 /// Savaş sonu parşömeni. true: aynı takımlarla tekrar, false: takım seçimi.
 Future<bool?> showBattleReport(
@@ -129,7 +167,7 @@ class BattleReportView extends StatelessWidget {
     final all = [for (final side in Side.values) ...s.sideOf(side).units];
     final maxDealt = all.fold(1, (m, u) => max(m, stats.of(u.id).dealt));
     final maxTaken = all.fold(1, (m, u) => max(m, stats.of(u.id).taken));
-    final maxHealed = all.fold(1, (m, u) => max(m, stats.of(u.id).healed));
+    final maxHealed = all.fold(1, (m, u) => max(m, stats.of(u.id).healGiven));
     final top = max(maxDealt, max(maxTaken, maxHealed));
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -146,6 +184,12 @@ class BattleReportView extends StatelessWidget {
         ],
         const SizedBox(height: 10),
         const _Legend(),
+        const SizedBox(height: 2),
+        const Text(
+          'Kahramana dokun: kime ne kadar hasar ve şifa verdi',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, color: KamColors.inkDim),
+        ),
         for (final side in Side.values) ...[
           const SizedBox(height: 10),
           _SideHeader(
@@ -155,6 +199,7 @@ class BattleReportView extends StatelessWidget {
           for (final u in s.sideOf(side).units)
             _UnitRow(
               unit: u,
+              state: s,
               tally: stats.of(u.id),
               top: top,
               star: u.id == star?.id,
@@ -176,9 +221,11 @@ class _StarBlock extends StatelessWidget {
     final lines = [
       if (tally.dealt > 0) '${tally.dealt} hasar verdi',
       if (tally.kills > 0) '${tally.kills} düşman düşürdü',
-      if (tally.healed > 0) '${tally.healed} can iyileştirdi',
+      if (tally.healGiven > 0) '${tally.healGiven} can iyileştirdi',
       if (tally.taken > 0) '${tally.taken} hasar karşıladı',
       if (tally.crits > 0) '${tally.crits} kritik vuruş',
+      if (tally.friendlyOwnFault > 0)
+        'öfkeyle dosta ${tally.friendlyOwnFault} hasar (puandan düştü)',
     ];
     return Container(
       padding: const EdgeInsets.all(8),
@@ -270,7 +317,8 @@ class _Legend extends StatelessWidget {
       children: [
         item(_dealtColor, 'verdiği hasar'),
         item(_takenColor, 'aldığı hasar'),
-        item(_healColor, 'iyileştirme'),
+        item(_healColor, 'verdiği şifa'),
+        item(_friendlyColor, 'dosta hasar'),
       ],
     );
   }
@@ -321,21 +369,67 @@ class _SideHeader extends StatelessWidget {
   );
 }
 
-class _UnitRow extends StatelessWidget {
+class _UnitRow extends StatefulWidget {
   const _UnitRow({
     required this.unit,
+    required this.state,
     required this.tally,
     required this.top,
     required this.star,
   });
 
   final Unit unit;
+  final BattleState state;
   final UnitTally tally;
   final int top;
   final bool star;
 
   @override
+  State<_UnitRow> createState() => _UnitRowState();
+}
+
+class _UnitRowState extends State<_UnitRow> {
+  bool _open = false;
+
+  /// "Al Karısı 640 · Tepegöz 320" gibi, büyükten küçüğe.
+  Widget _breakdown(String label, Map<String, int> m, Color c) {
+    final rows = m.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final me = widget.unit;
+    String nameOf(String id) {
+      final u = widget.state.unitById(id);
+      if (u == null) return id;
+      final n = heroName(u);
+      if (u.id == me.id) return '$n (kendi)';
+      return u.side == me.side ? '$n (dost)' : n;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$label  ',
+              style: TextStyle(fontWeight: FontWeight.w800, color: c),
+            ),
+            TextSpan(
+              text: [
+                for (final r in rows) '${nameOf(r.key)} ${r.value}',
+              ].join(' · '),
+            ),
+          ],
+        ),
+        style: const TextStyle(fontSize: 11.5, color: KamColors.ink),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final unit = widget.unit;
+    final tally = widget.tally;
+    final top = widget.top;
+    final star = widget.star;
     final dead = !unit.isAlive;
     Widget bar(int v, Color c, double h) => SizedBox(
       height: 13,
@@ -367,59 +461,94 @@ class _UnitRow extends StatelessWidget {
         },
       ),
     );
-    final idle = tally.dealt == 0 && tally.taken == 0 && tally.healed == 0;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Opacity(opacity: dead ? 0.55 : 1, child: RoundFace(unit, size: 38)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        heroName(unit),
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
-                          color: dead ? KamColors.inkDim : KamColors.ink,
+    final idle =
+        tally.dealt == 0 &&
+        tally.taken == 0 &&
+        tally.healGiven == 0 &&
+        tally.friendly == 0;
+    final hasDetail = tally.damageTo.isNotEmpty || tally.healTo.isNotEmpty;
+    final foes = {
+      for (final e in tally.damageTo.entries)
+        if (widget.state.unitById(e.key)?.side != unit.side) e.key: e.value,
+    };
+    final mates = {
+      for (final e in tally.damageTo.entries)
+        if (widget.state.unitById(e.key)?.side == unit.side) e.key: e.value,
+    };
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: hasDetail ? () => setState(() => _open = !_open) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Opacity(opacity: dead ? 0.55 : 1, child: RoundFace(unit, size: 38)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          heroName(unit),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13.5,
+                            color: dead ? KamColors.inkDim : KamColors.ink,
+                          ),
                         ),
                       ),
-                    ),
-                    if (star)
-                      const Padding(
-                        padding: EdgeInsets.only(left: 3),
-                        child: Icon(
-                          Icons.star,
-                          size: 14,
-                          color: KamColors.kilimRed,
+                      if (star)
+                        const Padding(
+                          padding: EdgeInsets.only(left: 3),
+                          child: Icon(
+                            Icons.star,
+                            size: 14,
+                            color: KamColors.kilimRed,
+                          ),
                         ),
-                      ),
-                    const SizedBox(width: 6),
-                    if (tally.kills > 0) _tag('${tally.kills} düşürdü', true),
-                    if (dead) _tag('düştü', false),
+                      const SizedBox(width: 6),
+                      if (tally.kills > 0) _tag('${tally.kills} düşürdü', true),
+                      if (dead) _tag('düştü', false),
+                      const Spacer(),
+                      if (hasDetail)
+                        Icon(
+                          _open ? Icons.expand_less : Icons.expand_more,
+                          size: 18,
+                          color: KamColors.inkDim,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  if (idle)
+                    const Text(
+                      'Savaşa girmedi',
+                      style: TextStyle(fontSize: 11.5, color: KamColors.inkDim),
+                    )
+                  else ...[
+                    bar(tally.dealt, _dealtColor, 6),
+                    bar(tally.taken, _takenColor, 4),
+                    if (tally.healGiven > 0)
+                      bar(tally.healGiven, _healColor, 4),
+                    if (tally.friendly > 0)
+                      bar(tally.friendly, _friendlyColor, 4),
                   ],
-                ),
-                const SizedBox(height: 2),
-                if (idle)
-                  const Text(
-                    'Savaşa girmedi',
-                    style: TextStyle(fontSize: 11.5, color: KamColors.inkDim),
-                  )
-                else ...[
-                  bar(tally.dealt, _dealtColor, 6),
-                  bar(tally.taken, _takenColor, 4),
-                  if (tally.healed > 0) bar(tally.healed, _healColor, 4),
+                  if (_open) ...[
+                    if (foes.isNotEmpty)
+                      _breakdown('Hasar →', foes, _dealtColor),
+                    if (mates.isNotEmpty)
+                      _breakdown('Dosta →', mates, _friendlyColor),
+                    if (tally.healTo.isNotEmpty)
+                      _breakdown('Şifa →', tally.healTo, _healColor),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
