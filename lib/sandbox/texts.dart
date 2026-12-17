@@ -88,6 +88,9 @@ String tengriName(Tengri t) => switch (t) {
 String tozName(String id) => switch (id) {
   'harac' => 'Haraç',
   'cig' => 'Çığ',
+  'ilkSu' => 'İlk Su',
+  'ikinciSu' => 'İkinci Su',
+  'otlarinDili' => 'Otların Dili',
   'daginSiginagi' => 'Dağın Sığınağı',
   'yolcuTasi' => 'Yolcu Taşı',
   'magaraAgzi' => 'Mağara Ağzı',
@@ -124,6 +127,16 @@ String tozDesc(TozDef t) {
       case TozStealKut k:
         parts.add(
           'Rakipten ${k.amount} Kut alır; rakipte Kut yoksa düşmana ×${k.fallbackMultiplier} hasar',
+        );
+      case TozPoison p:
+        parts.add(
+          'Düşman ${p.sira} sıra boyunca her sırası başında canının %${(p.percent * 100).round()}\'i kadar zehir hasarı alır',
+        );
+      case TozAllyHeal h:
+        parts.add('Seçilen dost %${(h.percent * 100).round()} iyileşir');
+      case TozAllyGuard g:
+        parts.add(
+          'Seçilen dosta rakibin ${g.enemySira} sırası boyunca hasar −%${(g.reduction * 100).round()}',
         );
       case TozAreaDamage d:
         parts.add('Tüm düşmanlara ×${d.multiplier} hasar');
@@ -228,6 +241,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.reflect => '${unitName(s, st.unitId)} hasar yansıtıyor',
     StatusKind.cover => '${unitName(s, st.unitId)} dostlarını sırtlandı',
     StatusKind.defenseBuff => '${unitName(s, st.unitId)} savunma artışı',
+    StatusKind.poison => '${unitName(s, st.unitId)} zehirlendi',
   },
   SideEffectApplied se =>
     '${se.side == Side.a ? 'Sen' : 'Rakip'}: ${switch (se.kind) {

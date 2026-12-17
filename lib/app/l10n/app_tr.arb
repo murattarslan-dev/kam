@@ -335,6 +335,48 @@
   },
   "tozHarac": "Haraç",
   "tozCig": "Çığ",
+  "tozIlkSu": "İlk Su",
+  "tozIkinciSu": "İkinci Su",
+  "passiveOtlarinDili": "Otların Dili",
+  "heroSahmeran": "Şahmeran",
+  "passiveHealLowest": "Her sırasının başında canı en düşük dostu, canının %{pct}'i kadar iyileşir.",
+  "@passiveHealLowest": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effPoison": "Seçilen düşman zehirlenir: {sira} sıra boyunca her sırasının başında canının %{pct}'i kadar hasar alır.",
+  "@effPoison": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effAllyHeal": "Seçilen dost canının %{pct}'i kadar iyileşir.",
+  "@effAllyHeal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effAllyGuard": "Rakibin {sira} sırası boyunca o dostun aldığı hasar %{pct} azalır.",
+  "@effAllyGuard": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozDaginSiginagi": "Dağın Sığınağı",
   "passiveYolcuTasi": "Yolcu Taşı",
   "heroDagHani": "Dağ Hanı",

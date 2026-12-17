@@ -371,6 +371,47 @@ class Battle {
               StatusApplied(ally.id, StatusKind.damageReduction, toz.id),
             );
           }
+        case TozPoison p:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.poison,
+                value: p.percent,
+                ticksLeft: p.sira,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.poison, toz.id));
+          }
+        case TozAllyHeal h:
+          if (target != null && target.isAlive) {
+            _heal(
+              target,
+              (target.maxHp * h.percent).round(),
+              by: u.id,
+              cause: toz.id,
+            );
+          }
+        case TozAllyGuard g:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.damageReduction,
+                value: g.reduction,
+                ticksLeft: g.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(
+              StatusApplied(target.id, StatusKind.damageReduction, toz.id),
+            );
+          }
         case TozCoverAllies c:
           final kinds = [
             (StatusKind.cover, c.share),
@@ -1192,6 +1233,7 @@ class Battle {
           case PassiveKind.extraAttackOnKill:
           case PassiveKind.firstHitReduction:
           case PassiveKind.allyDefenseAura:
+          case PassiveKind.healLowestAlly:
             break;
         }
       }
@@ -1258,10 +1300,62 @@ class Battle {
         _heal(u, (u.maxHp * Rules.restHealPercent).round(), cause: 'rest');
       }
     }
+    _tickPoison();
+    _healLowestAllies();
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
     _afterAction();
     return List.unmodifiable(_events);
+  }
+
+  /// İlk Su: sırası başlayan taraftaki zehirliler hasar alır.
+  void _tickPoison() {
+    for (final u in _sortedField(state.current)) {
+      for (final st in [...u.statuses]) {
+        if (st.kind != StatusKind.poison || !u.isAlive) continue;
+        final amount = (u.maxHp * st.value).round().clamp(1, 1 << 30);
+        u.hp = (u.hp - amount).clamp(0, u.maxHp);
+        _events.add(
+          DamageDealt(
+            sourceId: st.sourceUnitId ?? u.id,
+            targetId: u.id,
+            amount: amount,
+            crit: false,
+            miss: false,
+            cause: st.source,
+          ),
+        );
+        if (u.hp == 0) {
+          _kill(u);
+          if (st.sourceSide != u.side) {
+            _gainKut(st.sourceSide, Rules.kutPerKill);
+          }
+        }
+      }
+    }
+  }
+
+  /// Otların Dili: sırası başlayan tarafta pasifi olan her kahraman, canı
+  /// oranca en düşük sahadaki dostu iyileştirir.
+  void _healLowestAllies() {
+    final side = state.active;
+    if (side.passivesSuppressed) return;
+    for (final healer in _sortedField(state.current)) {
+      final p = healer.def.passive;
+      if (p?.kind != PassiveKind.healLowestAlly || !healer.isAlive) continue;
+      Unit? lowest;
+      for (final a in _sortedField(state.current)) {
+        if (a.hp >= a.maxHp) continue;
+        if (lowest == null || a.hpRatio < lowest.hpRatio) lowest = a;
+      }
+      if (lowest == null) continue;
+      _heal(
+        lowest,
+        (lowest.maxHp * p!.valuesFor(healer.tier)[0]).round(),
+        by: healer.id,
+        cause: p.id,
+      );
+    }
   }
 
   void _endSira() {

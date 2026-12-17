@@ -800,6 +800,7 @@ class _BattleScreenState extends State<BattleScreen>
                     StatusKind.reflect => 'hasar yansıtma %${(st.value * 100).round()}',
                     StatusKind.cover => 'dostlara gelen hasarın %${(st.value * 100).round()}\'ini üstleniyor',
                     StatusKind.defenseBuff => 'savunma +%${(st.value * 100).round()}',
+                    StatusKind.poison => 'zehir: her sıra canın %${(st.value * 100).round()}\'i',
                   }} (${sourceName(st.source)}, ${st.ticksLeft} sıra)',
                 ),
               const SizedBox(height: 6),

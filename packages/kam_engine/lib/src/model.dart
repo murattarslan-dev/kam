@@ -67,6 +67,11 @@ enum PassiveKind {
   /// Kahraman sahadayken kendisi dahil tüm dostların savunması artar
   /// (Dağ Hanı: Yolcu Taşı). Değerler: [savunma artışı].
   allyDefenseAura,
+
+  /// Her kendi sırası başında canı (oranca) en düşük sahadaki dost, maks
+  /// canının bir oranı kadar iyileşir (Şahmeran: Otların Dili). Değerler:
+  /// [iyileşme].
+  healLowestAlly,
 }
 
 class PassiveDef {
@@ -194,6 +199,32 @@ class TozAreaDamage extends TozEffect {
 /// hasar [reduction] oranında azalır (Dağ Hanı: Dağın Sığınağı).
 class TozTeamGuard extends TozEffect {
   const TozTeamGuard({required this.reduction, required this.enemySira});
+
+  final double reduction;
+  final int enemySira;
+}
+
+/// Seçilen düşman zehirlenir: [sira] kendi sırası boyunca her sırası
+/// başında maks canının [percent] oranı kadar hasar alır; savunma ve
+/// azaltma işlemez (Şahmeran: İlk Su).
+class TozPoison extends TozEffect {
+  const TozPoison({required this.percent, required this.sira});
+
+  final double percent;
+  final int sira;
+}
+
+/// Seçilen dost maks canının [percent] oranı kadar iyileşir.
+class TozAllyHeal extends TozEffect {
+  const TozAllyHeal({required this.percent});
+
+  final double percent;
+}
+
+/// Seçilen dostun aldığı hasar rakibin sonraki [enemySira] sırası boyunca
+/// [reduction] oranında azalır.
+class TozAllyGuard extends TozEffect {
+  const TozAllyGuard({required this.reduction, required this.enemySira});
 
   final double reduction;
   final int enemySira;

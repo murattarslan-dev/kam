@@ -257,11 +257,14 @@ class ArenaView extends StatelessWidget {
                               StatusKind.reflect => Icons.flip,
                               StatusKind.cover => Icons.security,
                               StatusKind.defenseBuff => Icons.shield_outlined,
+                              StatusKind.poison => Icons.science,
                             },
                             size: 11,
-                            color: st.kind == StatusKind.rooted
-                                ? Colors.brown.shade200
-                                : Colors.lightBlueAccent,
+                            color: switch (st.kind) {
+                              StatusKind.rooted => Colors.brown.shade200,
+                              StatusKind.poison => Colors.lightGreenAccent,
+                              _ => Colors.lightBlueAccent,
+                            },
                             shadows: const [Shadow(blurRadius: 3)],
                           ),
                     ],

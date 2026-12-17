@@ -61,6 +61,10 @@ enum StatusKind {
 
   /// Savunmaya yüzde ekler (Mağara Ağzı, olumlu).
   defenseBuff,
+
+  /// Her kendi sırası başında maks canın [Status.value] oranı kadar hasar
+  /// (İlk Su, olumsuz).
+  poison,
 }
 
 class Status {
