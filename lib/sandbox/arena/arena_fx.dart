@@ -31,18 +31,18 @@ AttackStyle attackStyle(String heroId) => switch (HeroSfx.attack(heroId)) {
 
 /// Yuvaların yeri: ayakların bastığı nokta, alanın ortasına göre ve alan
 /// genişliği birimiyle. İki sıra karşılıklı durur: her yuva karşısındakine
-/// kahramanların baktığı eksende (ekranda ~60°) bakar, sıralar bu eksene dik.
+/// kahramanların baktığı eksende (ekranda yatayla ~30°, kare yönü 45/225) bakar, sıralar bu eksene dik.
 /// Bizimkiler altta sağ üste, rakipler üstte sol alta bakar.
 Offset slotPos(Side side, int slot) => side == Side.a
     ? const [
-        Offset(-0.33, 0.115),
-        Offset(-0.085, 0.165),
-        Offset(0.16, 0.215),
+        Offset(-0.372, -0.005),
+        Offset(-0.182, 0.105),
+        Offset(0.008, 0.215),
       ][slot]
     : const [
-        Offset(-0.16, -0.215),
-        Offset(0.085, -0.165),
-        Offset(0.33, -0.115),
+        Offset(-0.008, -0.215),
+        Offset(0.182, -0.105),
+        Offset(0.372, -0.005),
       ][slot];
 
 class ViewUnit {

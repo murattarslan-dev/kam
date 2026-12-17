@@ -10,7 +10,7 @@ order=['bekleme','kosu','saldiri','darbe','olum']
 for d in sorted(glob.glob(SRC+'/*/meta.json')):
     d=os.path.dirname(d); name=os.path.basename(d)
     hid,tier,yon=name.rsplit('_',2)
-    side='a' if yon=='72' else 'b'
+    side='a' if int(yon)<180 else 'b'  # 45/72 bizim, 225/252 rakip
     out=f'{DST}/{hid}_{tier}_{side}'
     if os.path.exists(out+'.webp') and os.path.getmtime(out+'.webp')>os.path.getmtime(d+'/meta.json'): continue
     m=json.load(open(d+'/meta.json'))
