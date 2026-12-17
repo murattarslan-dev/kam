@@ -39,7 +39,7 @@ class SettingsScreen extends StatelessWidget {
                   onLevel: (v, save) => Music.instance.setLevel(v, save: save),
                 ),
               ),
-              const _Rule(),
+              const SizedBox(height: 14),
               ListenableBuilder(
                 listenable: Sfx.instance,
                 builder: (context, _) => _AudioSetting(
@@ -86,7 +86,7 @@ class SettingsScreen extends StatelessWidget {
                     const SlotIcon(
                       UiAsset.iconAbout,
                       Icons.history_edu,
-                      size: 24,
+                      size: 32,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -139,8 +139,12 @@ class KamPage extends StatelessWidget {
     required this.children,
     this.actions = const [],
     this.maxWidth = 560,
+    this.background = UiAsset.profileBackground,
   });
 
+  /// Arka plan yuvası (profil/ayarlar kendi görseli gelene kadar Murat'ın
+  /// ritüel alanı görseliyle doluyor, bkz. UiAsset.profileBackground).
+  final UiAsset background;
   final String title;
   final List<Widget> children;
   final List<Widget> actions;
@@ -170,9 +174,17 @@ class KamPage extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const KamBackdrop(
-            asset: UiAsset.profileBackground,
-            glow: Alignment(0, 0.9),
+          KamBackdrop(asset: background, glow: const Alignment(0, 0.9)),
+          // İçerik arka planın üstünde okunsun: aşağı doğru koyulaşan perde.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x000A0705), Color(0x990A0705)],
+                stops: [0.25, 0.7],
+              ),
+            ),
           ),
           SafeArea(
             child: LayoutBuilder(
@@ -191,24 +203,6 @@ class KamPage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    child: AssetOr(
-      UiAsset.divider,
-      height: 14,
-      fit: BoxFit.fill,
-      fallback: Container(
-        height: 1,
-        color: KamColors.bronze.withValues(alpha: 0.4),
-      ),
-    ),
-  );
 }
 
 /// Bir ses ayarı: başlık + aç/kapa, altında düzey kaydırıcısı ve yüzde.
@@ -240,7 +234,7 @@ class _AudioSetting extends StatelessWidget {
       children: [
         Row(
           children: [
-            SlotIcon(asset, icon, size: 24),
+            SlotIcon(asset, icon, size: 34),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -256,6 +250,8 @@ class _AudioSetting extends StatelessWidget {
             KamToggle(
               value: enabled,
               onChanged: onEnabled,
+              onLabel: L.of(context).toggleOn,
+              offLabel: L.of(context).toggleOff,
               semanticLabel: label,
             ),
           ],

@@ -142,7 +142,9 @@ enum UiAsset {
   // (HeroEntry.art).
 
   // 3. Profil
-  profileBackground('bg_profile.png'), // 3.1
+  // 3.1: Murat'ın profil arka planı gelene kadar kahraman detayındaki
+  // ritüel alanı (bg_profile.png geçici vektördü, Murat 17 Ara: çirkin).
+  profileBackground('bg_hero_detail.jpg'),
   avatarFrameLarge('avatar_frame_large.png'), // 3.2
   avatarDefault('avatar_default.png'), // 3.3 (henüz yok)
   statRow(

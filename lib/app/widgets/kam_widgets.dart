@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../audio/sfx.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
+import 'glow_bar.dart';
 import 'nine_slice.dart';
 
 /// Yuvanın görseli pakette varsa onu, yoksa [fallback]'i gösterir.
@@ -252,7 +253,8 @@ class OrhunStrip extends StatelessWidget {
   );
 }
 
-/// Bronz kenarlı deri panel (A1). Görsel yoksa kodla çizilir.
+/// Bronz perçinli deri panel, üstte kilim şeridi (Murat'ın savaş paneli,
+/// 17 Ara'dan beri tüm paneller). Görsel yoksa kodla çizilir.
 class KamPanel extends StatelessWidget {
   const KamPanel({
     super.key,
@@ -265,12 +267,12 @@ class KamPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (UiAssets.instance.has(UiAsset.dialogPanel)) {
+    if (UiAssets.instance.has(UiAsset.battlePanel)) {
       return NineSlice(
-        UiAsset.dialogPanel,
-        // Görselin bronz kenarı ~24 nokta; içerik kenara binmesin.
+        UiAsset.battlePanel,
+        // Bronz kenar ~22 nokta, üstte kilim şeridi ~26 nokta.
         child: Padding(
-          padding: padding.add(const EdgeInsets.fromLTRB(14, 14, 14, 10)),
+          padding: padding.add(const EdgeInsets.fromLTRB(6, 16, 6, 6)),
           child: child,
         ),
       );
@@ -774,83 +776,95 @@ class KamMeter extends StatelessWidget {
   }
 }
 
-/// Temalı aç/kapa: kararmış deri oluk, bronz kenar; açıkken köz parıltılı
-/// oluk ve sağda altın madalyon, kapalıyken solda donuk bronz madalyon.
-/// Malzeme Switch'i yerine (Murat 17 Ara: varsayılan görünüm kalmasın).
+/// Temalı aç/kapa: Murat'ın Töz çerçevesi (KamFrame); açıkken köz
+/// parıltılı ve altın yazı, kapalıyken sönük. Malzeme Switch'i yerine.
 class KamToggle extends StatelessWidget {
   const KamToggle({
     super.key,
     required this.value,
     required this.onChanged,
+    required this.onLabel,
+    required this.offLabel,
     this.semanticLabel,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final String onLabel;
+  final String offLabel;
   final String? semanticLabel;
-
-  static const _w = 60.0;
-  static const _h = 32.0;
-  static const _knob = 26.0;
 
   @override
   Widget build(BuildContext context) {
-    const d = Duration(milliseconds: 180);
     return Semantics(
       toggled: value,
-      enabled: onChanged != null,
       label: semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onChanged == null
-            ? null
-            : () {
-                Sfx.instance.play(SfxSound.tiklama);
-                onChanged!(!value);
-              },
-        child: SizedBox(
-          width: _w + 8,
-          height: 44,
+      child: SizedBox(
+        width: 104,
+        height: 44,
+        child: KamFrame(
+          selected: value,
+          enabled: onChanged != null,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          onTap: onChanged == null
+              ? null
+              : () {
+                  Sfx.instance.play(SfxSound.tiklama);
+                  onChanged!(!value);
+                },
           child: Center(
-            child: AnimatedContainer(
-              duration: d,
-              width: _w,
-              height: _h,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(_h / 2),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: value
-                      ? const [Color(0xFF6E2C0E), Color(0xFFB4531C)]
-                      : const [Color(0xFF0B0704), Color(0xFF22180F)],
-                ),
-                border: Border.all(
-                  color: value ? KamColors.gold : KamColors.bronzeDark,
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  if (value)
-                    const BoxShadow(color: Color(0x88E0702A), blurRadius: 10),
-                  const BoxShadow(
-                    color: Color(0x99000000),
-                    blurRadius: 3,
-                    offset: Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: AnimatedAlign(
-                duration: d,
-                curve: Curves.easeOut,
-                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: KamMedallion(size: _knob, lit: value),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                kamUpper(context, value ? onLabel : offLabel),
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  letterSpacing: 1.2,
+                  color: value ? KamColors.gold : KamColors.boneDim,
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Murat'ın kemik uçlu bronz çubuk çerçevesi (yükleme çubuğu) içinde
+/// ışıltılı köz dolgusu. Seviye çubuğu ve kaydırıcı bunu kullanır.
+class KamBar extends StatelessWidget {
+  const KamBar({super.key, required this.value, this.height = 30});
+
+  final double value;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final framed = UiAssets.instance.has(UiAsset.loadBar);
+    if (!framed) {
+      return KamMeter(
+        value: value,
+        color: KamColors.ember,
+        height: height / 2.5,
+      );
+    }
+    // Çerçevenin oyuğu (36 noktada): yanlarda 12,5, üstte 9, altta 12 nokta.
+    final k = height / 36;
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const NineSlice(UiAsset.loadBar),
+          Padding(
+            padding: EdgeInsets.fromLTRB(13 * k, 9.5 * k, 13 * k, 12 * k),
+            child: GlowFill(value: value),
+          ),
+        ],
       ),
     );
   }
@@ -931,8 +945,8 @@ class _MedallionPainter extends CustomPainter {
       old.lit != lit || old.diamond != diamond;
 }
 
-/// Temalı kaydırıcı (ses düzeyi): KamMeter oluğu, altın dolgu, bronz
-/// madalyon topuz. [onChanged] sürüklerken, [onChangeEnd] bırakınca.
+/// Temalı kaydırıcı (ses düzeyi): KamBar çubuğu, Kut küresi topuz.
+/// [onChanged] sürüklerken, [onChangeEnd] bırakınca.
 class KamSlider extends StatelessWidget {
   const KamSlider({
     super.key,
@@ -949,11 +963,26 @@ class KamSlider extends StatelessWidget {
   final bool enabled;
   final String? semanticLabel;
 
-  static const _knob = 26.0;
+  static const _knob = 34.0;
 
   @override
   Widget build(BuildContext context) {
     final v = value.clamp(0.0, 1.0);
+    void step(double d) {
+      final n = (v + d).clamp(0.0, 1.0);
+      onChanged(n);
+      onChangeEnd?.call(n);
+    }
+
+    final knob = UiAssets.instance.has(UiAsset.kutOrb)
+        ? Image.asset(
+            UiAsset.kutOrb.path,
+            width: _knob,
+            height: _knob,
+            cacheWidth: 128,
+            filterQuality: FilterQuality.medium,
+          )
+        : KamMedallion(size: _knob - 6, lit: enabled);
     return Semantics(
       slider: true,
       enabled: enabled,
@@ -961,22 +990,11 @@ class KamSlider extends StatelessWidget {
       value: '${(v * 100).round()}%',
       increasedValue: '${((v + 0.1).clamp(0.0, 1.0) * 100).round()}%',
       decreasedValue: '${((v - 0.1).clamp(0.0, 1.0) * 100).round()}%',
-      onIncrease: enabled
-          ? () {
-              onChanged((v + 0.1).clamp(0.0, 1.0));
-              onChangeEnd?.call((v + 0.1).clamp(0.0, 1.0));
-            }
-          : null,
-      onDecrease: enabled
-          ? () {
-              onChanged((v - 0.1).clamp(0.0, 1.0));
-              onChangeEnd?.call((v - 0.1).clamp(0.0, 1.0));
-            }
-          : null,
+      onIncrease: enabled ? () => step(0.1) : null,
+      onDecrease: enabled ? () => step(-0.1) : null,
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = box.maxWidth;
-          final track = w - _knob;
+          final track = box.maxWidth - _knob;
           double at(Offset p) => ((p.dx - _knob / 2) / track).clamp(0.0, 1.0);
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -1001,18 +1019,11 @@ class KamSlider extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: _knob / 2,
+                        horizontal: _knob / 2 - 6,
                       ),
-                      child: KamMeter(
-                        value: v,
-                        color: KamColors.ember,
-                        height: 10,
-                      ),
+                      child: KamBar(value: v, height: 26),
                     ),
-                    Positioned(
-                      left: track * v,
-                      child: KamMedallion(size: _knob, lit: enabled),
-                    ),
+                    Positioned(left: track * v, child: knob),
                   ],
                 ),
               ),

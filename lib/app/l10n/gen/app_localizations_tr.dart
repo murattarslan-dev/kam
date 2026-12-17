@@ -793,4 +793,10 @@ class LTr extends L {
 
   @override
   String get licensesLoading => 'Lisanslar okunuyor…';
+
+  @override
+  String get toggleOn => 'Açık';
+
+  @override
+  String get toggleOff => 'Kapalı';
 }

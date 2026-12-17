@@ -148,10 +148,9 @@ class _LevelBlock extends StatelessWidget {
         const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: KamMeter(
+          child: KamBar(
             value: k.xpStep == 0 ? 0 : k.xpIntoLevel / k.xpStep,
-            color: KamColors.ember,
-            height: 12,
+            height: 28,
           ),
         ),
         const SizedBox(height: 5),
@@ -401,21 +400,52 @@ class _MertebeStop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = state == _Stop.current;
-    final size = current ? 42.0 : 32.0;
-    final medal = KamMedallion(
-      size: size,
-      lit: state != _Stop.locked,
-      child: Text(
-        '${mertebe.minLevel}',
-        style: TextStyle(
-          fontFamily: KamFonts.title,
-          fontWeight: FontWeight.w900,
-          fontSize: current ? 14 : 11.5,
-          color: state == _Stop.locked
-              ? const Color(0xFF2A1A0C)
-              : KamColors.ink,
-        ),
+    final size = current ? 50.0 : 38.0;
+    // Murat'ın madalyonları: geçilen/gelecek kenar düğmesi madalyonu,
+    // bulunulan mertebe ışıyan mucize küresi; gelecekteki gri ve sönük.
+    final asset = current ? UiAsset.miracleReady : UiAsset.sideButton;
+    final number = Text(
+      '${mertebe.minLevel}',
+      style: TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w900,
+        fontSize: current ? 15 : 12,
+        color: current
+            ? KamColors.ink
+            : state == _Stop.locked
+            ? KamColors.boneDim
+            : KamColors.gold,
+        shadows: current
+            ? const [Shadow(color: Color(0xAAFFE6A8), blurRadius: 4)]
+            : const [Shadow(color: Color(0xCC000000), blurRadius: 3)],
       ),
+    );
+    Widget frame = UiAssets.instance.has(asset)
+        ? Image.asset(
+            asset.path,
+            width: size,
+            height: size,
+            cacheWidth: 160,
+            filterQuality: FilterQuality.medium,
+          )
+        : KamMedallion(size: size, lit: state != _Stop.locked);
+    if (state == _Stop.locked) {
+      frame = Opacity(
+        opacity: 0.6,
+        child: ColorFiltered(
+          colorFilter: const ColorFilter.matrix([
+            0.33, 0.33, 0.33, 0, 0, //
+            0.3, 0.3, 0.3, 0, 0, //
+            0.26, 0.26, 0.26, 0, 0, //
+            0, 0, 0, 1, 0,
+          ]),
+          child: frame,
+        ),
+      );
+    }
+    final medal = SizedBox.square(
+      dimension: size,
+      child: Stack(alignment: Alignment.center, children: [frame, number]),
     );
     return Semantics(
       label: '${mertebe.name} ${mertebe.minLevel}',
@@ -431,18 +461,15 @@ class _MertebeStop extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Color(0xAAE0702A),
-                            blurRadius: 14,
-                            spreadRadius: 2,
+                            color: Color(0x88E0702A),
+                            blurRadius: 16,
+                            spreadRadius: 1,
                           ),
                         ],
                       ),
                       child: medal,
                     )
-                  : Opacity(
-                      opacity: state == _Stop.locked ? 0.55 : 1,
-                      child: medal,
-                    ),
+                  : medal,
             ),
           ),
           const SizedBox(height: 4),
@@ -796,7 +823,6 @@ class _AccountPanelState extends State<_AccountPanel> {
       return KamButton(
         label: linkLabel,
         icon: icon,
-        kind: KamButtonKind.secondary,
         busy: _busy == p,
         onPressed: available && _busy == null ? () => _link(p) : null,
       );

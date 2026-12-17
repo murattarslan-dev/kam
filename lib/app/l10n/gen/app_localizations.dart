@@ -1488,6 +1488,18 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Lisanslar okunuyor…'**
   String get licensesLoading;
+
+  /// No description provided for @toggleOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get toggleOn;
+
+  /// No description provided for @toggleOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get toggleOff;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

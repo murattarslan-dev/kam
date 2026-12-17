@@ -231,5 +231,7 @@
   "statStory": "Story",
   "statArena": "Arena wins",
   "licensesIntro": "Licenses of the fonts, icons and software packages used in the game.",
-  "licensesLoading": "Reading licenses…"
+  "licensesLoading": "Reading licenses…",
+  "toggleOn": "On",
+  "toggleOff": "Off"
 }
