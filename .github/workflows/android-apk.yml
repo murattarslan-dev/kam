@@ -1,9 +1,8 @@
 name: Android Demo APK
 
+# Otomatik derleme askıda (Murat 17 Ara: şimdilik web'den test);
+# gerekince Actions sekmesinden elle çalıştırılır.
 on:
-  push:
-    branches:
-      - claude/project-thread-ggis8b
   workflow_dispatch:
 
 jobs:
