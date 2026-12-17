@@ -44,6 +44,7 @@ class HeroEntry {
     'dagHani' => const ['Dağ İyesi', 'Dağ Hanı', 'Ulu Dağ Han'],
     'sahmeran' => const ['Yılan Kız', 'Şahmeran', 'Ulu Şahmeran'],
     'arcura' => const ['Genç Arçura', 'Arçura', 'Ulu Arçura'],
+    'bayanay' => const ['Genç Bayanay', 'Bayanay Hatun', 'Ulu Bayanay Ana'],
     _ => null,
   };
 
@@ -70,6 +71,7 @@ class HeroEntry {
     'dagHani' => const CardFocus(x: 0.44, y: 0.11, aspect: 0.56),
     'sahmeran' => const CardFocus(x: 0.38, y: 0.08, aspect: 0.644),
     'arcura' => const CardFocus(x: 0.38, y: 0.07, aspect: 0.594),
+    'bayanay' => const CardFocus(x: 0.45, y: 0.12, aspect: 0.721),
     _ => null,
   };
 
