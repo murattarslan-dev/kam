@@ -7,6 +7,7 @@ import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/screens/coming_soon_screen.dart';
 import 'package:kam/app/screens/home_screen.dart';
 import 'package:kam/app/screens/profile_screen.dart';
+import 'package:kam/app/screens/settings_screen.dart';
 import 'package:kam/app/screens/splash_screen.dart';
 import 'package:kam/app/session.dart';
 import 'package:kam/app/ui_assets.dart';
@@ -22,6 +23,12 @@ const sizes = <String, Size>{
   'tablet 768x1024': Size(768, 1024),
   'büyük tablet 1024x1366': Size(1024, 1366),
   'yatay telefon 844x390': Size(844, 390),
+  // Katlanabilirler (Murat 17 Ara): Flip açık uzun-dar, Fold kapalı dar,
+  // Fold açık kareye yakın; yatay tablet.
+  'Flip açık 360x880': Size(360, 880),
+  'Fold kapalı 344x882': Size(344, 882),
+  'Fold açık 690x750': Size(690, 750),
+  'yatay tablet 1366x1024': Size(1366, 1024),
 };
 
 AppSession _session() => AppSession(
@@ -58,6 +65,8 @@ void main() {
     'açılış': () => const SplashScreen(),
     'ana sayfa': () => const HomeScreen(),
     'profil': () => const ProfileScreen(),
+    'ayarlar': () => const SettingsScreen(),
+    'lisanslar': () => const LicensesScreen(),
     'kahramanlar': () => const Scaffold(body: HeroesTab()),
     'kahraman detay (Bozkurt)': () => HeroDetailScreen(heroes: heroCatalog),
     'kahraman detay (geçici)': () =>

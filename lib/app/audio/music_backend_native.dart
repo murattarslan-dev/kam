@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:just_audio/just_audio.dart';
 
 /// Telefon: just_audio (Android ExoPlayer, iOS AVPlayer). MediaSession ya da
@@ -12,6 +14,8 @@ class MusicBackend {
     await _player.setLoopMode(LoopMode.one);
     await _player.setVolume(volume);
   }
+
+  void setVolume(double volume) => unawaited(_player.setVolume(volume));
 
   Future<void> setAsset(String asset) => _player.setAsset(asset);
 

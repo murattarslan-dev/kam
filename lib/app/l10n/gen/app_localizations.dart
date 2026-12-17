@@ -1410,6 +1410,84 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Kurallar'**
   String get rulesShort;
+
+  /// No description provided for @settingsSound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses'**
+  String get settingsSound;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm'**
+  String get settingsVersion;
+
+  /// No description provided for @musicLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müzik düzeyi'**
+  String get musicLevel;
+
+  /// No description provided for @sfxLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Efekt düzeyi'**
+  String get sfxLevel;
+
+  /// No description provided for @profileLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye {level}'**
+  String profileLevel(int level);
+
+  /// No description provided for @nextMertebe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki mertebe: {name} · seviye {level}'**
+  String nextMertebe(String name, int level);
+
+  /// No description provided for @lastMertebe.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüce mertebe · her {every} seviyede bir yıldız'**
+  String lastMertebe(int every);
+
+  /// No description provided for @mertebeHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mertebe'**
+  String get mertebeHeader;
+
+  /// No description provided for @statStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye'**
+  String get statStory;
+
+  /// No description provided for @statArena.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arena zaferi'**
+  String get statArena;
+
+  /// No description provided for @licensesIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunda kullanılan yazı tipleri, ikonlar ve yazılım paketlerinin lisansları.'**
+  String get licensesIntro;
+
+  /// No description provided for @licensesLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lisanslar okunuyor…'**
+  String get licensesLoading;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -457,5 +457,21 @@
   "sortLevel": "Seviye",
   "sortRole": "Rol",
   "sortElement": "Element",
-  "rulesShort": "Kurallar"
+  "rulesShort": "Kurallar",
+  "settingsSound": "Ses",
+  "settingsAbout": "Hakkında",
+  "settingsVersion": "Sürüm",
+  "musicLevel": "Müzik düzeyi",
+  "sfxLevel": "Efekt düzeyi",
+  "profileLevel": "Seviye {level}",
+  "@profileLevel": {"placeholders": {"level": {"type": "int"}}},
+  "nextMertebe": "Sonraki mertebe: {name} · seviye {level}",
+  "@nextMertebe": {"placeholders": {"name": {"type": "String"}, "level": {"type": "int"}}},
+  "lastMertebe": "En yüce mertebe · her {every} seviyede bir yıldız",
+  "@lastMertebe": {"placeholders": {"every": {"type": "int"}}},
+  "mertebeHeader": "Mertebe",
+  "statStory": "Hikaye",
+  "statArena": "Arena zaferi",
+  "licensesIntro": "Oyunda kullanılan yazı tipleri, ikonlar ve yazılım paketlerinin lisansları.",
+  "licensesLoading": "Lisanslar okunuyor…"
 }

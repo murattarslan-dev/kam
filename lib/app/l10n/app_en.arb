@@ -218,5 +218,18 @@
   "sortLevel": "Level",
   "sortRole": "Role",
   "sortElement": "Element",
-  "rulesShort": "Rules"
+  "rulesShort": "Rules",
+  "settingsSound": "Sound",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "musicLevel": "Music volume",
+  "sfxLevel": "Effects volume",
+  "profileLevel": "Level {level}",
+  "nextMertebe": "Next rank: {name} · level {level}",
+  "lastMertebe": "Highest rank · a star every {every} levels",
+  "mertebeHeader": "Rank",
+  "statStory": "Story",
+  "statArena": "Arena wins",
+  "licensesIntro": "Licenses of the fonts, icons and software packages used in the game.",
+  "licensesLoading": "Reading licenses…"
 }

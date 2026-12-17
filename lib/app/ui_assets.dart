@@ -158,6 +158,10 @@ enum UiAsset {
   iconPvp('icon_pvp.png'), // 3.5
   iconLink('icon_link.png'), // 3.5
   iconLanguage('icon_language.png'), // 3.6
+  // Ayarlar ekranı (Murat'ın görselleri bekleniyor; yoksa Material ikonu).
+  iconMusic('icon_music.png'),
+  iconSfx('icon_sfx.png'),
+  iconAbout('icon_about.png'),
   kilimBand('kilim_strip.png'), // 3.8
   divider('divider.png'),
 

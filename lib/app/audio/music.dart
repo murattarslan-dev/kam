@@ -53,15 +53,22 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   static final instance = Music._();
 
   static const _enabledKey = 'musicEnabled';
+  static const _levelKey = 'musicLevel';
+
+  /// Tam düzeydeki ses yüksekliği; ayarlardaki düzey bununla çarpılır.
   static const _volume = 0.6;
 
   final MusicBackend _player = MusicBackend();
   bool _enabled = true;
+  double _level = 1;
   MusicTrack? _track;
   int _suspended = 0;
   bool _foreground = true;
 
   bool get enabled => _enabled;
+
+  /// Ayarlardaki ses düzeyi (0-1).
+  double get level => _level;
 
   /// Seçili parça (null: sessiz).
   MusicTrack? get track => _track;
@@ -69,8 +76,9 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _enabled = prefs.getBool(_enabledKey) ?? true;
+    _level = (prefs.getDouble(_levelKey) ?? 1).clamp(0.0, 1.0);
     WidgetsBinding.instance.addObserver(this);
-    await _player.init(_volume);
+    await _player.init(_volume * _level);
   }
 
   /// [track]'i seçer ve koşullar uygunsa çalar.
@@ -122,6 +130,17 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
     _sync();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_enabledKey, value);
+  }
+
+  /// Ses düzeyini anında uygular; [save] ise telefona yazar (kaydırırken
+  /// her adımda yazmamak için bırakınca kaydedilir).
+  Future<void> setLevel(double value, {bool save = true}) async {
+    _level = value.clamp(0.0, 1.0);
+    notifyListeners();
+    _player.setVolume(_volume * _level);
+    if (!save) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_levelKey, _level);
   }
 
   /// Tarayıcılar ilk dokunuştan önce sesi engeller; dokunuşta yeniden dener.
