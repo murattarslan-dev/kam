@@ -198,7 +198,7 @@
   "teamRulesTitle": "Teams and elements",
   "teamRulesInfo": "Team and element rules",
   "elementCycle": "Advantage cycle: Water > Fire > Iron > Wood > Soil > Wind > Water. Strong hits ×{strong}, weak ×{weak}.",
-  "elementFeedCycle": "Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +{pct}% attack while its feeder ally is on the field or on the bench (not dead or resting).",
+  "elementFeedCycle": "Feeding: Wind > Fire > Soil > Iron > Water > Wood > Wind. A fed hero gets +{pct}% attack while its feeder ally is on the field or on the bench (not dead or resting).",
   "heroLevel": "Level {n}",
   "heroXpProgress": "{xp} / {need} XP",
   "kamLevel": "Kam level",
@@ -211,5 +211,12 @@
   "heroHpFullIn": "full in {s}s",
   "heroHpRefill": "Refill (ad)",
   "heroNextTier": "Tier {tier}: level {level} + kam {kam}",
-  "heroMaxLevel": "Max level"
+  "heroMaxLevel": "Max level",
+  "sortTitle": "Sort",
+  "sortTeam": "Team",
+  "sortName": "Name",
+  "sortLevel": "Level",
+  "sortRole": "Role",
+  "sortElement": "Element",
+  "rulesShort": "Rules"
 }

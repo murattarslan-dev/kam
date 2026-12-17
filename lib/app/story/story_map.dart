@@ -9,6 +9,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import 'chapter_script.dart';
 import 'story_debug_sheet.dart';
 import 'story_map_data.dart';
@@ -338,6 +339,108 @@ class _MapContent extends StatelessWidget {
       );
 }
 
+/// Pin madalyonu: Murat'ın bronz halkası (side_button), içinde altın
+/// Cinzel yazı; görsel yoksa kilim kırmızısı daire.
+class _Medallion extends StatelessWidget {
+  const _Medallion({required this.size, this.text, this.icon});
+
+  final double size;
+  final String? text;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = icon != null
+        ? Icon(icon, size: size * 0.42, color: KamColors.gold)
+        : FittedBox(
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.08),
+              child: Text(
+                text ?? '',
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  color: KamColors.gold,
+                  shadows: [Shadow(color: Color(0xEE000000), blurRadius: 4)],
+                ),
+              ),
+            ),
+          );
+    final has = UiAssets.instance.has(UiAsset.sideButton);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: has ? null : KamColors.kilimRed,
+        border: has ? null : Border.all(color: KamColors.gold, width: 3),
+        boxShadow: const [BoxShadow(color: Color(0xAA000000), blurRadius: 8)],
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (has) Image.asset(UiAsset.sideButton.path, cacheWidth: 256),
+          Padding(
+            padding: EdgeInsets.all(size * 0.2),
+            child: Center(child: inner),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pin adı: Murat'ın kırlangıç kuyruklu kırmızı deri etiketi (9-slice).
+class _PinLabel extends StatelessWidget {
+  const _PinLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textScaler: TextScaler.noScaling,
+      style: const TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        fontSize: 12.5,
+        letterSpacing: 0.5,
+        color: KamColors.bone,
+        shadows: [Shadow(color: Color(0xCC000000), blurRadius: 3)],
+      ),
+    );
+    if (!UiAssets.instance.has(UiAsset.namePlate)) {
+      return Container(
+        constraints: const BoxConstraints(maxWidth: 170),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(
+          color: KamColors.kilimRed,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: KamColors.bronze, width: 1.5),
+        ),
+        child: label,
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 190),
+      child: SizedBox(
+        height: 28,
+        child: NineSlice(
+          UiAsset.namePlate,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 2),
+            child: Center(widthFactor: 1, child: label),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DonePin extends StatelessWidget {
   const _DonePin({required this.label, required this.onTap});
 
@@ -351,21 +454,7 @@ class _DonePin extends StatelessWidget {
     child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Center(
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: KamColors.leatherDeep,
-            border: Border.all(color: KamColors.gold, width: 3),
-            boxShadow: const [
-              BoxShadow(color: Color(0xAA000000), blurRadius: 6),
-            ],
-          ),
-          child: const Icon(Icons.check, size: 17, color: KamColors.gold),
-        ),
-      ),
+      child: const Center(child: _Medallion(size: 32, icon: Icons.check)),
     ),
   );
 }
@@ -416,56 +505,13 @@ class _CurrentPin extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: KamColors.kilimRed,
-                      border: Border.all(color: KamColors.gold, width: 3.5),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0xAA000000), blurRadius: 8),
-                      ],
-                    ),
-                    child: FittedBox(
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Text(
-                          chapter.badge(l),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            color: KamColors.bone,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _Medallion(size: 56, text: chapter.badge(l)),
                 ],
               ),
             ),
             Transform.translate(
-              offset: const Offset(0, -24),
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 150),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: KamColors.leatherDeep.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: KamColors.bronze, width: 1.5),
-                ),
-                child: Text(
-                  chapter.title(l),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textScaler: TextScaler.noScaling,
-                  style: const TextStyle(fontSize: 13, color: KamColors.bone),
-                ),
-              ),
+              offset: const Offset(0, -22),
+              child: _PinLabel(chapter.title(l)),
             ),
           ],
         ),
@@ -504,50 +550,54 @@ class _Diamond extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = size * 1.42;
+    final frame = UiAssets.instance.has(UiAsset.portraitFrame);
     return SizedBox(
       width: box,
       height: box,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Transform.rotate(
-            angle: math.pi / 4,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                border: Border.all(color: _spiritBlue, width: 3),
-                color: KamColors.leatherDeep,
-                boxShadow: const [
-                  BoxShadow(color: Color(0xAA000000), blurRadius: 6),
+          // Ruh ışığı: yan hikaye pini ana pinden ayrılsın.
+          Container(
+            width: box,
+            height: box,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  _spiritBlue.withValues(alpha: 0.55),
+                  _spiritBlue.withValues(alpha: 0),
                 ],
-              ),
-              child: ClipRect(
-                child: Transform.rotate(
-                  angle: -math.pi / 4,
-                  child: Transform.scale(
-                    scale: 1.45,
-                    child: AssetOr(
-                      story.portrait,
-                      fit: BoxFit.cover,
-                      fallback: const Icon(Icons.pets, color: KamColors.bone),
-                    ),
-                  ),
-                ),
               ),
             ),
           ),
-          Positioned(
-            right: 0,
-            top: 0,
-            child: Container(
-              width: size * 0.36,
-              height: size * 0.36,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: KamColors.ember,
-                border: Border.all(color: KamColors.leatherDeep, width: 2),
-              ),
+          SizedBox.square(
+            dimension: size * 1.1,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(size * 0.14),
+                  child: ClipRect(
+                    child: AssetOr(
+                      story.portrait,
+                      fit: BoxFit.cover,
+                      fallback: const ColoredBox(
+                        color: KamColors.leatherDeep,
+                        child: Icon(Icons.pets, color: KamColors.bone),
+                      ),
+                    ),
+                  ),
+                ),
+                if (frame)
+                  Image.asset(UiAsset.portraitFrame.path, cacheWidth: 200)
+                else
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: _spiritBlue, width: 3),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -649,30 +699,7 @@ class _EdgeIndicators extends StatelessWidget {
     return Stack(children: children);
   }
 
-  Widget _badge(String text) => Container(
-    width: 40,
-    height: 40,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: KamColors.kilimRed,
-      border: Border.all(color: KamColors.gold, width: 3),
-      boxShadow: const [BoxShadow(color: Color(0xAA000000), blurRadius: 6)],
-    ),
-    child: FittedBox(
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 13,
-            color: KamColors.bone,
-          ),
-        ),
-      ),
-    ),
-  );
+  Widget _badge(String text) => _Medallion(size: 42, text: text);
 }
 
 class _ArrowPainter extends CustomPainter {

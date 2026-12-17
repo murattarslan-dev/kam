@@ -806,59 +806,85 @@ class _ChatStrip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => _openSide(context, _Side.chat),
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 600),
+          constraints: const BoxConstraints(maxWidth: 600, minHeight: 48),
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 4),
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-          decoration: BoxDecoration(
-            color: const Color(0xB3120D09),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0x80A87A3D)),
-          ),
-          child: Row(
-            children: [
-              const SlotIcon(
-                UiAsset.iconChat,
-                Icons.forum,
-                size: 28,
-                color: KamColors.gold,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _last.isEmpty
-                    ? Text(
-                        l.chatEmpty,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: style.copyWith(color: KamColors.boneDim),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final (who, text) in _last.take(2))
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '$who: ',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: KamColors.gold,
+          // Murat'ın bronz halkalı satır plakası: solda sohbet ikonu
+          // halkanın içinde, yanında son mesajlar.
+          child: _ChatPlate(
+            child: Row(
+              children: [
+                const SlotIcon(
+                  UiAsset.iconChat,
+                  Icons.forum,
+                  size: 30,
+                  color: KamColors.gold,
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: _last.isEmpty
+                      ? Text(
+                          l.chatEmpty,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: style.copyWith(color: KamColors.boneDim),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final (who, text) in _last.take(2))
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '$who: ',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: KamColors.gold,
+                                      ),
                                     ),
-                                  ),
-                                  TextSpan(text: text),
-                                ],
+                                    TextSpan(text: text),
+                                  ],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: style,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: style,
-                            ),
-                        ],
-                      ),
-              ),
-            ],
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ChatPlate extends StatelessWidget {
+  const _ChatPlate({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!UiAssets.instance.has(UiAsset.statRow)) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+        decoration: BoxDecoration(
+          color: const Color(0xB3120D09),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: KamColors.bronze),
+        ),
+        child: child,
+      );
+    }
+    return NineSlice(
+      UiAsset.statRow,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+        child: child,
       ),
     );
   }

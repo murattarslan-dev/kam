@@ -681,15 +681,15 @@ class _UnitRowState extends State<_UnitRow> {
                   if (widget.xp case final x?) _xpLine(x),
                   if (_open) ...[
                     if (foes.isNotEmpty)
-                      _breakdown('Hasar →', foes, _dealtColor),
+                      _breakdown('Hasar ›', foes, _dealtColor),
                     if (mates.isNotEmpty)
-                      _breakdown('Dosta →', mates, _friendlyColor),
+                      _breakdown('Dosta ›', mates, _friendlyColor),
                     if (tally.healTo.isNotEmpty)
-                      _breakdown('Şifa →', tally.healTo, _healColor),
+                      _breakdown('Şifa ›', tally.healTo, _healColor),
                     if (tally.supportTo.isNotEmpty)
-                      _breakdown('Güç kattı →', tally.supportTo, _healColor),
+                      _breakdown('Güç kattı ›', tally.supportTo, _healColor),
                     if (tally.defendedFor.isNotEmpty)
-                      _breakdown('Korudu →', tally.defendedFor, _takenColor),
+                      _breakdown('Korudu ›', tally.defendedFor, _takenColor),
                   ],
                 ],
               ),
@@ -759,7 +759,7 @@ Widget _xpLine(XpResult x) {
               ),
             ),
           if (x.bondAfter case final b? when b != x.bondBefore)
-            TextSpan(text: '  uyum ${x.bondBefore}→$b'),
+            TextSpan(text: '  uyum ${x.bondBefore}›$b'),
         ],
       ),
       style: const TextStyle(fontSize: 11, color: KamColors.inkDim),

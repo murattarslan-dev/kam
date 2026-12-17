@@ -265,16 +265,21 @@ class _Header extends StatelessWidget {
             children: [
               _Tag(
                 icon: Icons.terrain,
+                image: UiAssets.instance.has(teamEmblemAsset(hero.team))
+                    ? teamEmblemAsset(hero.team).path
+                    : null,
                 label: teamLabel(l, hero.team),
                 color: teamTint(hero.team),
               ),
               _Tag(
                 icon: elementIcon(hero.element),
+                image: elementIconPath(hero.element),
                 label: elementLabel(l, hero.element),
                 color: elementTint(hero.element),
               ),
               _Tag(
                 icon: roleIcon(hero.role),
+                image: roleIconPath(hero.role),
                 label: roleLabel(l, hero.role),
                 color: KamColors.gold,
               ),
@@ -333,23 +338,10 @@ class _LevelBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Container(
+          KamMeter(
+            value: need == 0 ? 1 : into / need,
+            color: KamColors.ember,
             height: 6,
-            decoration: BoxDecoration(
-              color: const Color(0xAA1A0F0A),
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(color: KamColors.bronze, width: 0.8),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: (into / need).clamp(0.0, 1.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: KamColors.ember,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
           ),
         ],
       ),
@@ -405,24 +397,7 @@ class _BondHpBarsState extends State<_BondHpBars> {
       color: KamColors.bone,
       shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
     );
-    Widget bar(double v, Color c) => Container(
-      height: 5,
-      decoration: BoxDecoration(
-        color: const Color(0xAA1A0F0A),
-        borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: KamColors.bronze, width: 0.8),
-      ),
-      child: FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: v.clamp(0.0, 1.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: c,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-      ),
-    );
+    Widget bar(double v, Color c) => KamMeter(value: v, color: c, height: 6);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 220),
       child: Column(
@@ -487,31 +462,41 @@ class _BondHpBarsState extends State<_BondHpBars> {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({required this.icon, required this.label, required this.color});
+  const _Tag({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.image,
+  });
 
   final IconData icon;
   final String label;
   final Color color;
 
+  /// Kilim ikonu ya da takım amblemi; yoksa renkli simge.
+  final String? image;
+
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(6, 3, 9, 3),
-    decoration: BoxDecoration(
-      color: const Color(0xCC120D09),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color.withValues(alpha: 0.8)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: color),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: KamColors.bone),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox.square(
+        dimension: 24,
+        child: image != null
+            ? Image.asset(image!, cacheWidth: 96)
+            : Icon(icon, size: 18, color: color),
+      ),
+      const SizedBox(width: 4),
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: KamColors.bone,
+          shadows: [Shadow(color: Color(0xEE000000), blurRadius: 6)],
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 
@@ -719,6 +704,7 @@ class _PassiveEffects extends StatelessWidget {
         TeamTraits(team: hero.team),
         TraitRow(
           icon: elementIcon(hero.element),
+          image: elementIconPath(hero.element),
           color: elementTint(hero.element),
           label: l.elementTitle,
           name: elementLabel(l, hero.element),
@@ -748,50 +734,35 @@ class _TierSelector extends StatelessWidget {
         for (var t = 1; t <= 3; t++) ...[
           if (t > 1) const SizedBox(width: 6),
           Expanded(
-            child: Semantics(
-              button: true,
+            child: KamFrame(
               selected: t == tier,
-              child: GestureDetector(
-                onTap: () => onTier(t),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: t == tier
-                        ? KamColors.emberDark.withValues(alpha: 0.55)
-                        : const Color(0xCC120D09),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: t == tier ? KamColors.ember : KamColors.bronzeDark,
-                      width: t == tier ? 1.8 : 1.2,
+              semanticLabel: hero.tierNames?[t - 1] ?? l.tierN(t),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+              onTap: () => onTier(t),
+              child: Column(
+                children: [
+                  Text(
+                    ['I', 'II', 'III'][t - 1],
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: t == tier ? KamColors.gold : KamColors.boneDim,
+                      shadows: const [
+                        Shadow(color: Color(0xCC000000), blurRadius: 4),
+                      ],
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        ['I', 'II', 'III'][t - 1],
-                        style: TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: t == tier ? KamColors.gold : KamColors.boneDim,
-                        ),
-                      ),
-                      Text(
-                        hero.tierNames?[t - 1] ?? l.tierN(t),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: t == tier ? KamColors.bone : KamColors.boneDim,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    hero.tierNames?[t - 1] ?? l.tierN(t),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: t == tier ? KamColors.bone : KamColors.boneDim,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -811,36 +782,34 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 3),
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xD9120D09),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: KamColors.bronzeDark),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '$value',
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: KamColors.bone,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: KamFrame(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+        child: Column(
+          children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$value',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: KamColors.bone,
+                  shadows: [Shadow(color: Color(0xCC000000), blurRadius: 4)],
+                ),
               ),
             ),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10.5, color: KamColors.boneDim),
-          ),
-        ],
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10.5, color: KamColors.boneDim),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -873,73 +842,44 @@ class _AbilityCard extends StatelessWidget {
 
   void _open(BuildContext context) {
     final l = L.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: KamPanel(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(icon, color: KamColors.gold, size: 26),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            slot,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: KamColors.boneDim,
-                            ),
-                          ),
-                          Text(
-                            kamUpper(context, name),
-                            style: const TextStyle(
-                              fontFamily: KamFonts.title,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                              color: KamColors.gold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+    showParchmentSheet<void>(
+      context,
+      title: kamUpper(context, name),
+      builder: (_) => SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              slot,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12.5, color: KamColors.inkDim),
+            ),
+            const SizedBox(height: 10),
+            if (description != null)
+              Text(
+                description!,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: KamColors.ink,
                 ),
-                const SizedBox(height: 12),
-                if (description != null)
-                  Text(
-                    description!,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.4,
-                      color: KamColors.bone,
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    if (cost != null) _meta(Icons.blur_on, l.kutCost(cost!)),
-                    if (cooldown != null)
-                      _meta(Icons.hourglass_bottom, l.cooldownSira(cooldown!)),
-                    _meta(
-                      _locked ? Icons.lock : Icons.lock_open,
-                      l.unlocksAtTier(unlockTier),
-                    ),
-                  ],
+              ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              children: [
+                if (cost != null) _meta(Icons.blur_on, l.kutCost(cost!)),
+                if (cooldown != null)
+                  _meta(Icons.hourglass_bottom, l.cooldownSira(cooldown!)),
+                _meta(
+                  _locked ? Icons.lock : Icons.lock_open,
+                  l.unlocksAtTier(unlockTier),
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -957,9 +897,16 @@ class _AbilityCard extends StatelessWidget {
   static Widget _meta(IconData icon, String text) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 15, color: KamColors.gold),
+      Icon(icon, size: 15, color: KamColors.kilimRed),
       const SizedBox(width: 4),
-      Text(text, style: const TextStyle(fontSize: 12.5, color: KamColors.bone)),
+      Text(
+        text,
+        style: const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: KamColors.ink,
+        ),
+      ),
     ],
   );
 
@@ -973,20 +920,9 @@ class _AbilityCard extends StatelessWidget {
         onTap: description == null ? null : () => _open(context),
         child: Opacity(
           opacity: _locked ? 0.55 : 1,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(6, 8, 6, 7),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(
-                color: _locked ? KamColors.bronzeDark : KamColors.bronze,
-                width: 1.5,
-              ),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [KamColors.leatherLight, Color(0xF0120D09)],
-              ),
-            ),
+          child: KamFrame(
+            enabled: !_locked,
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 9),
             child: Column(
               children: [
                 Container(
@@ -995,7 +931,10 @@ class _AbilityCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: const Color(0xFF120D09),
-                    border: Border.all(color: KamColors.gold, width: 1.2),
+                    border: Border.all(color: KamColors.bronze, width: 1.8),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x88000000), blurRadius: 4),
+                    ],
                   ),
                   child: Icon(
                     _locked ? Icons.lock : icon,

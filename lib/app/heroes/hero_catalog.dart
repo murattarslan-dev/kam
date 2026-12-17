@@ -131,6 +131,25 @@ String teamLabel(L l, Team t) => switch (t) {
 
 Color teamTint(Team t) => sandbox.teamColor(t);
 
+/// Takım amblemi (Murat'ın Nano Banana görselleri).
+UiAsset teamEmblemAsset(Team t) => switch (t) {
+  Team.yer => UiAsset.teamEmblemYer,
+  Team.gok => UiAsset.teamEmblemGok,
+  Team.yeralti => UiAsset.teamEmblemYeralti,
+};
+
+/// Kilim element/rol ikonunun yolu (assets/ui/icon_el_*.png,
+/// icon_role_*.png); pakette yoksa null.
+String? elementIconPath(HeroElement e) {
+  final p = 'assets/ui/icon_el_${e.name}.png';
+  return UiAssets.instance.hasPath(p) ? p : null;
+}
+
+String? roleIconPath(Role r) {
+  final p = 'assets/ui/icon_role_${r.name}.png';
+  return UiAssets.instance.hasPath(p) ? p : null;
+}
+
 String elementLabel(L l, HeroElement e) => switch (e) {
   HeroElement.od => l.elementOd,
   HeroElement.sub => l.elementSub,

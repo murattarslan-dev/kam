@@ -1288,7 +1288,7 @@ abstract class L {
   /// No description provided for @elementFeedCycle.
   ///
   /// In tr, this message translates to:
-  /// **'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahada ya da yedekteyse beslenen +%{pct} saldırı (ölü ve dinlenen sayılmaz).'**
+  /// **'Besleme: Yel > Od > Toprak > Temür > Sub > Ağaç > Yel. Besleyen dost sahada ya da yedekteyse beslenen +%{pct} saldırı (ölü ve dinlenen sayılmaz).'**
   String elementFeedCycle(int pct);
 
   /// No description provided for @heroLevel.
@@ -1368,6 +1368,48 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'En yüksek seviye'**
   String get heroMaxLevel;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırala'**
+  String get sortTitle;
+
+  /// No description provided for @sortTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takım'**
+  String get sortTeam;
+
+  /// No description provided for @sortName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get sortName;
+
+  /// No description provided for @sortLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye'**
+  String get sortLevel;
+
+  /// No description provided for @sortRole.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rol'**
+  String get sortRole;
+
+  /// No description provided for @sortElement.
+  ///
+  /// In tr, this message translates to:
+  /// **'Element'**
+  String get sortElement;
+
+  /// No description provided for @rulesShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar'**
+  String get rulesShort;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

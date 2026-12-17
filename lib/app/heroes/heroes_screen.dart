@@ -4,8 +4,14 @@ import 'package:kam_engine/kam_engine.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
+import '../ui_assets.dart';
+import '../widgets/kam_widgets.dart';
+import '../widgets/parchment.dart';
+import 'hero_bond.dart';
 import 'hero_catalog.dart';
 import 'hero_detail_screen.dart';
+import 'hero_progress.dart';
+import 'hero_xp.dart';
 import 'trait_row.dart';
 import '../../sandbox/battle_hud.dart' show HeroFrameCard;
 
@@ -19,16 +25,153 @@ class HeroesTab extends StatefulWidget {
   State<HeroesTab> createState() => _HeroesTabState();
 }
 
+/// Kahramanlar listesinin sıralaması (Murat 17 Ara).
+enum HeroSort { team, name, power, level, hp, attack, defense, role, element }
+
 class _HeroesTabState extends State<HeroesTab> {
   Team? _team;
 
+  /// Sekmeler arasında gidip gelince seçim korunsun.
+  static HeroSort _sort = HeroSort.team;
+
+  String _sortLabel(L l, HeroSort s) => switch (s) {
+    HeroSort.team => l.sortTeam,
+    HeroSort.name => l.sortName,
+    HeroSort.power => l.heroPower,
+    HeroSort.level => l.sortLevel,
+    HeroSort.hp => l.statHp,
+    HeroSort.attack => l.statAttack,
+    HeroSort.defense => l.statDefense,
+    HeroSort.role => l.sortRole,
+    HeroSort.element => l.sortElement,
+  };
+
+  /// Sıralanan değer kartın alt satırında görünsün (sayısal sıralamalarda).
+  String? _sortValue(L l, HeroEntry h) {
+    final tier = HeroProgress.ownedTier(h.id);
+    final level = HeroProgress.level(h.id);
+    final bond = HeroBond.instance.statFactorOf(h.id);
+    Stats st() => h.stats(tier, level: level, bond: bond);
+    return switch (_sort) {
+      HeroSort.power =>
+        '${l.heroPower} ${h.power(tier, level: level, bond: bond)}',
+      HeroSort.level => l.heroLevel(level),
+      HeroSort.hp => '${l.statHp} ${st().hp}',
+      HeroSort.attack => '${l.statAttack} ${st().attack}',
+      HeroSort.defense => '${l.statDefense} ${st().defense}',
+      HeroSort.element => elementLabel(l, h.element),
+      _ => null,
+    };
+  }
+
+  List<HeroEntry> _sorted(L l, List<HeroEntry> list) {
+    num key(HeroEntry h) {
+      final tier = HeroProgress.ownedTier(h.id);
+      final level = HeroProgress.level(h.id);
+      final bond = HeroBond.instance.statFactorOf(h.id);
+      Stats st() => h.stats(tier, level: level, bond: bond);
+      return switch (_sort) {
+        HeroSort.power => h.power(tier, level: level, bond: bond),
+        HeroSort.level => HeroXp.instance.xpOf(h.id),
+        HeroSort.hp => st().hp,
+        HeroSort.attack => st().attack,
+        HeroSort.defense => st().defense,
+        HeroSort.role => h.role.index,
+        HeroSort.element => h.element.index,
+        _ => 0,
+      };
+    }
+
+    final order = {for (final (i, h) in heroCatalog.indexed) h.id: i};
+    final out = [...list];
+    out.sort((a, b) {
+      final c = switch (_sort) {
+        HeroSort.team => 0,
+        HeroSort.name => a.name(l).compareTo(b.name(l)),
+        // Rol ve element gruplar: artan; statlar: güçlüden zayıfa.
+        HeroSort.role || HeroSort.element => key(a).compareTo(key(b)),
+        _ => key(b).compareTo(key(a)),
+      };
+      return c != 0 ? c : order[a.id]!.compareTo(order[b.id]!);
+    });
+    return out;
+  }
+
+  Future<void> _pickSort() async {
+    final l = L.of(context);
+    Sfx.instance.play(SfxSound.tiklama);
+    final picked = await showParchmentSheet<HeroSort>(
+      context,
+      title: kamUpper(context, l.sortTitle),
+      builder: (ctx) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final s in HeroSort.values)
+            ParchmentRow(
+              title: _sortLabel(l, s),
+              leading: Icon(
+                s == _sort
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
+                color: s == _sort ? KamColors.kilimRed : KamColors.inkDim,
+              ),
+              onTap: () => Navigator.of(ctx).pop(s),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) setState(() => _sort = picked);
+  }
+
+  Widget _filter(L l, Team? t) {
+    final selected = _team == t;
+    final label = t == null ? l.filterAll : teamLabel(l, t);
+    final emblem = t == null ? null : teamEmblemAsset(t);
+    return KamFrame(
+      selected: selected,
+      semanticLabel: label,
+      padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+      onTap: () {
+        Sfx.instance.play(SfxSound.tiklama);
+        setState(() => _team = t);
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (emblem != null && UiAssets.instance.has(emblem)) ...[
+            Image.asset(emblem.path, width: 20, height: 20, cacheWidth: 64),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            kamUpper(context, label),
+            style: TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+              letterSpacing: 1.1,
+              color: selected ? KamColors.gold : KamColors.boneDim,
+              shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 4)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: HeroProgress.listenable,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final l = L.of(context);
-    final list = [
+    final list = _sorted(l, [
       for (final h in heroCatalog)
         if (_team == null || h.team == _team) h,
-    ];
+    ]);
     return LayoutBuilder(
       builder: (context, box) {
         // Telefonda 3 sütun, genişledikçe artar; kart ~120-160 nokta.
@@ -36,46 +179,93 @@ class _HeroesTabState extends State<HeroesTab> {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 4, 4),
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final t in const <Team?>[
+                      null,
+                      Team.yer,
+                      Team.gok,
+                      Team.yeralti,
+                    ]) ...[_filter(l, t), const SizedBox(width: 6)],
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
               child: Row(
                 children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
+                  // Sıralama: parşömenden seçilir.
+                  Flexible(
+                    child: KamFrame(
+                      semanticLabel: l.sortTitle,
+                      padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+                      onTap: _pickSort,
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (final t in const <Team?>[
-                            null,
-                            Team.yer,
-                            Team.gok,
-                            Team.yeralti,
-                          ])
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: _FilterChip(
-                                label: t == null
-                                    ? l.filterAll
-                                    : teamLabel(l, t),
-                                color: t == null ? KamColors.gold : teamTint(t),
-                                selected: _team == t,
-                                onTap: () {
-                                  Sfx.instance.play(SfxSound.tiklama);
-                                  setState(() => _team = t);
-                                },
+                          const Icon(
+                            Icons.swap_vert,
+                            size: 18,
+                            color: KamColors.gold,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              '${l.sortTitle}: ${_sortLabel(l, _sort)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: KamColors.bone,
+                                shadows: [
+                                  Shadow(
+                                    color: Color(0xCC000000),
+                                    blurRadius: 4,
+                                  ),
+                                ],
                               ),
                             ),
+                          ),
                         ],
                       ),
                     ),
                   ),
+                  const Spacer(),
                   // Takım erdem/kusurları ve element döngüleri.
-                  IconButton(
-                    tooltip: l.teamRulesInfo,
-                    icon: const Icon(Icons.info_outline, color: KamColors.gold),
-                    onPressed: () {
+                  KamFrame(
+                    semanticLabel: l.teamRulesInfo,
+                    padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+                    onTap: () {
                       Sfx.instance.play(SfxSound.tiklama);
                       showTeamRulesSheet(context);
                     },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.menu_book,
+                          size: 17,
+                          color: KamColors.gold,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l.rulesShort,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: KamColors.bone,
+                            shadows: [
+                              Shadow(color: Color(0xCC000000), blurRadius: 4),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -83,7 +273,7 @@ class _HeroesTabState extends State<HeroesTab> {
             // Seçili takımın erdemi ve kusuru.
             if (_team != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 2, 10, 0),
+                padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
                 child: TeamTraits(team: _team!),
               ),
             Expanded(
@@ -101,6 +291,7 @@ class _HeroesTabState extends State<HeroesTab> {
                 itemCount: list.length,
                 itemBuilder: (context, i) => HeroCard(
                   hero: list[i],
+                  subtitle: _sortValue(l, list[i]),
                   onTap: () {
                     Sfx.instance.play(SfxSound.kartSec);
                     Navigator.of(context).push(
@@ -120,62 +311,21 @@ class _HeroesTabState extends State<HeroesTab> {
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected
-                ? color.withValues(alpha: 0.28)
-                : const Color(0xCC120D09),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-              color: selected ? color : KamColors.bronzeDark,
-              width: selected ? 1.8 : 1.2,
-            ),
-          ),
-          child: Text(
-            kamUpper(context, label),
-            style: TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-              letterSpacing: 1.2,
-              color: selected ? KamColors.bone : KamColors.boneDim,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Izgaradaki kahraman kartı: görsel (yoksa takım renginde yer tutucu),
 /// ad, rol ve element; altta takım renginde şerit.
 class HeroCard extends StatelessWidget {
-  const HeroCard({super.key, required this.hero, required this.onTap});
+  const HeroCard({
+    super.key,
+    required this.hero,
+    required this.onTap,
+    this.subtitle,
+  });
 
   final HeroEntry hero;
   final VoidCallback onTap;
+
+  /// Rol yerine alt satırda gösterilecek metin (ör. sıralanan stat).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +346,7 @@ class HeroCard extends StatelessWidget {
             name: hero.name(l),
             art: art,
             focus: art == null ? null : hero.cardFocus,
-            subtitle: roleLabel(l, hero.role),
+            subtitle: subtitle ?? roleLabel(l, hero.role),
             placeholder: _ArtPlaceholder(hero: hero, compact: true),
           ),
         ),

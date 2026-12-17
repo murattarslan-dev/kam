@@ -671,7 +671,7 @@ class LEn extends L {
 
   @override
   String elementFeedCycle(int pct) {
-    return 'Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +$pct% attack while its feeder ally is on the field or on the bench (not dead or resting).';
+    return 'Feeding: Wind > Fire > Soil > Iron > Water > Wood > Wind. A fed hero gets +$pct% attack while its feeder ally is on the field or on the bench (not dead or resting).';
   }
 
   @override
@@ -726,4 +726,25 @@ class LEn extends L {
 
   @override
   String get heroMaxLevel => 'Max level';
+
+  @override
+  String get sortTitle => 'Sort';
+
+  @override
+  String get sortTeam => 'Team';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortLevel => 'Level';
+
+  @override
+  String get sortRole => 'Role';
+
+  @override
+  String get sortElement => 'Element';
+
+  @override
+  String get rulesShort => 'Rules';
 }

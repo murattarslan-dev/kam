@@ -423,7 +423,7 @@
       }
     }
   },
-  "elementFeedCycle": "Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahada ya da yedekteyse beslenen +%{pct} saldırı (ölü ve dinlenen sayılmaz).",
+  "elementFeedCycle": "Besleme: Yel > Od > Toprak > Temür > Sub > Ağaç > Yel. Besleyen dost sahada ya da yedekteyse beslenen +%{pct} saldırı (ölü ve dinlenen sayılmaz).",
   "@elementFeedCycle": {
     "placeholders": {
       "pct": {
@@ -450,5 +450,12 @@
   "heroHpRefill": "Reklamla doldur",
   "heroNextTier": "{tier}. kademe: seviye {level} + kam {kam}",
   "@heroNextTier": {"placeholders": {"tier": {"type": "int"}, "level": {"type": "int"}, "kam": {"type": "int"}}},
-  "heroMaxLevel": "En yüksek seviye"
+  "heroMaxLevel": "En yüksek seviye",
+  "sortTitle": "Sırala",
+  "sortTeam": "Takım",
+  "sortName": "Ad",
+  "sortLevel": "Seviye",
+  "sortRole": "Rol",
+  "sortElement": "Element",
+  "rulesShort": "Kurallar"
 }
