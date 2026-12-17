@@ -995,17 +995,26 @@ class _BattleScreenState extends State<BattleScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  '${heroName(t).toUpperCase()} ${tierRoman[t.tier - 1]}  '
-                  '· ${teamName(t.def.team)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'Cinzel',
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                    color: Color(0xFFF08A6A),
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        heroName(t).toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Cinzel',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          color: Color(0xFFF08A6A),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    ElementBadge(t.def.element, size: 16),
+                    const SizedBox(width: 3),
+                    RoleBadge(t.def.role, size: 16),
+                  ],
                 ),
                 Text(
                   'Can %${(ratio * 100).round()}'
