@@ -36,20 +36,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _playTabMusic(_tab);
-  }
-
-  /// Sekmenin müziği: Hikaye ve Arena'da ana menü listesi (rastgele parçalar),
-  /// Kahramanlar'da mutlu, Pazar'da gergin, Envanter'de sakin. Geçişler
-  /// yumuşak ([Music]).
-  static void _playTabMusic(_Section tab) {
-    final music = Music.instance;
-    unawaited(switch (tab) {
-      _Section.story || _Section.battle => music.playMenu(),
-      _Section.heroes => music.play(MusicTrack.happy),
-      _Section.market => music.play(MusicTrack.tense),
-      _Section.inventory => music.play(MusicTrack.calm),
-    });
+    // Tüm sekmelerde ana menü listesi; sekme değişince müzik kesintisiz sürer.
+    Music.instance.playMenu();
   }
 
   @override
@@ -83,7 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
       canPop: _tab == _Section.story,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        _playTabMusic(_Section.story);
         setState(() => _tab = _Section.story);
       },
       // Tarayıcı ilk dokunuşa kadar sesi engeller; dokunuşta müzik başlar.
@@ -119,7 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       onSelect: (s) {
                         if (s == _tab) return;
                         Sfx.instance.play(SfxSound.sayfaGecis);
-                        _playTabMusic(s);
                         setState(() => _tab = s);
                       },
                     ),

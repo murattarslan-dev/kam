@@ -15,6 +15,8 @@ class MusicBackend {
   double _volume = 1;
   Timer? _fadeTimer;
   AudioPlayer? _fadingOut;
+  Future<void> _queue = Future.value();
+  String? _wanted;
 
   AudioPlayer get _player => _players[_cur];
 
@@ -35,7 +37,19 @@ class MusicBackend {
 
   /// [asset]'i seçer. Çalarken [fade] varsa eski parçadan yumuşak geçer,
   /// yoksa doğrudan yükler.
-  Future<void> setAsset(String asset, {Duration fade = Duration.zero}) async {
+  ///
+  /// Geçişler sırayla yapılır ve arada daha yeni bir parça istendiyse eskisi
+  /// atlanır; üst üste gelen istekler iki oynatıcıyı birlikte çaldırmasın.
+  Future<void> setAsset(String asset, {Duration fade = Duration.zero}) {
+    _wanted = asset;
+    final f = _queue.then((_) {
+      if (_wanted == asset) return _switch(asset, fade);
+    });
+    _queue = f.catchError((Object _) {});
+    return f;
+  }
+
+  Future<void> _switch(String asset, Duration fade) async {
     _finishFade();
     if (!_playing || fade == Duration.zero || _player.audioSource == null) {
       await _player.setAsset(asset);
