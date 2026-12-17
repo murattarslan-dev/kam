@@ -128,6 +128,10 @@ enum UiAsset {
   // Kahraman detay arka planı (Murat'ın Nano Banana görseli, 9:19,5): ortada
   // ritüel çemberi kahramanın durduğu yer, alt %35 koyu (statlar, Töz'ler).
   heroDetailBackground('bg_hero_detail.jpg'),
+  // Takıma göre detay arka planı (Murat 17 Ara): Yer yukarıdaki bozkır,
+  // Gök bulutların üstünde dağ yamacı, Yeraltı Tamag mağarası (9:16).
+  heroDetailBackgroundGok('bg_hero_detail_gok.jpg'),
+  heroDetailBackgroundYeralti('bg_hero_detail_yeralti.jpg'),
   // Kahraman kademe görselleri enumda değil: assets/ui/heroes/
   // hero_<id>_<kademe>.webp dosyası varsa kendiliğinden kullanılır
   // (HeroEntry.art).

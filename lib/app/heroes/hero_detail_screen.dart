@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kam_engine/kam_engine.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
@@ -43,26 +44,18 @@ class _HeroDetailScreenState extends State<HeroDetailScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          AssetOr(
-            UiAsset.heroDetailBackground,
-            fit: BoxFit.cover,
-            fallback: const KamBackdrop(asset: UiAsset.homeBackgroundS1),
-          ),
-          // Üstte başlık okunsun diye hafif kararma.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xAA0A0705), Color(0x000A0705)],
-                stops: [0, 0.2],
-              ),
-            ),
-          ),
           PageView.builder(
             controller: _pages,
             itemCount: widget.heroes.length,
-            itemBuilder: (_, i) => _HeroPage(hero: widget.heroes[i]),
+            // Arka plan sayfayla birlikte kayar: her kahraman kendi
+            // takımının sahnesinde durur.
+            itemBuilder: (_, i) => Stack(
+              fit: StackFit.expand,
+              children: [
+                _TeamBackdrop(team: widget.heroes[i].team),
+                _HeroPage(hero: widget.heroes[i]),
+              ],
+            ),
           ),
           SafeArea(
             child: Align(
@@ -80,6 +73,44 @@ class _HeroDetailScreenState extends State<HeroDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Takımın sahnesi ve üstte başlık okunsun diye hafif kararma. Takımın
+/// görseli yoksa Yer'in bozkırı kullanılır.
+class _TeamBackdrop extends StatelessWidget {
+  const _TeamBackdrop({required this.team});
+
+  final Team team;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = switch (team) {
+      Team.gok => UiAsset.heroDetailBackgroundGok,
+      Team.yeralti => UiAsset.heroDetailBackgroundYeralti,
+      _ => UiAsset.heroDetailBackground,
+    };
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AssetOr(
+          UiAssets.instance.has(asset) ? asset : UiAsset.heroDetailBackground,
+          fit: BoxFit.cover,
+          fallback: const KamBackdrop(asset: UiAsset.homeBackgroundS1),
+        ),
+        // Üstte başlık okunsun diye hafif kararma.
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xAA0A0705), Color(0x000A0705)],
+              stops: [0, 0.2],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
