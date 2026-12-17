@@ -12,6 +12,8 @@ import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
 import 'arena/sprites.dart';
 import 'battle_hud.dart';
+import '../app/ui_assets.dart';
+import '../app/widgets/nine_slice.dart';
 import 'bot.dart';
 import 'calc.dart';
 import 'editor.dart';
@@ -598,6 +600,75 @@ class _BattleScreenState extends State<BattleScreen>
     final name = widget.vsBot
         ? 'KARA ATLI'
         : (side == Side.a ? '1. OYUNCU' : '2. OYUNCU');
+    final row = Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Hud.leather,
+            border: Border.all(color: const Color(0xFFC8892E), width: 2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: lead == null ? null : HeroFace(lead),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      name,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: Hud.bone,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '%${(ratio * 100).round()}'
+                    '${lost > 0 ? '  ✝$lost' : ''}',
+                    style: const TextStyle(fontSize: 11, color: Hud.boneDim),
+                  ),
+                  ..._sideEffects(st),
+                ],
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 130,
+                child: HpBar(ratio, color: Hud.red, height: 7),
+              ),
+            ],
+          ),
+        ),
+        Flexible(child: _benchRow(side, size: 34)),
+        const SizedBox(width: 6),
+        KutOrb(st.kut, size: 36, onTap: () => _editSide(side)),
+      ],
+    );
+    // Murat'ın üst çubuğu (ana sayfadakiyle aynı): uçlarda kemik dişler,
+    // altta kilim ve bronz şerit; içerik deri bölgede durur.
+    if (UiAssets.instance.has(UiAsset.topBar)) {
+      return SizedBox(
+        height: 84,
+        child: NineSlice(
+          UiAsset.topBar,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(36, 6, 36, 26),
+            child: row,
+          ),
+        ),
+      );
+    }
     return Container(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -609,61 +680,7 @@ class _BattleScreenState extends State<BattleScreen>
         ),
         border: Border(bottom: BorderSide(color: Hud.bronze, width: 2)),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Hud.leather,
-              border: Border.all(color: const Color(0xFFC8892E), width: 2),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: lead == null ? null : HeroFace(lead, zoom: 1.8),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'Cinzel',
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                          color: Hud.bone,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '%${(ratio * 100).round()}'
-                      '${lost > 0 ? '  ✝$lost' : ''}',
-                      style: const TextStyle(fontSize: 11, color: Hud.boneDim),
-                    ),
-                    ..._sideEffects(st),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  width: 130,
-                  child: HpBar(ratio, color: Hud.red, height: 7),
-                ),
-              ],
-            ),
-          ),
-          Flexible(child: _benchRow(side, size: 34)),
-          const SizedBox(width: 6),
-          KutOrb(st.kut, size: 36, onTap: () => _editSide(side)),
-        ],
-      ),
+      child: row,
     );
   }
 
@@ -1250,7 +1267,7 @@ class _BattleScreenState extends State<BattleScreen>
               border: Border.all(color: Hud.gold, width: 2),
             ),
             clipBehavior: Clip.antiAlias,
-            child: HeroFace(u, zoom: 1.5, cache: 220),
+            child: HeroFace(u, cache: 220),
           ),
           const SizedBox(width: 10),
           Expanded(

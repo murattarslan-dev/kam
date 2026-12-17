@@ -41,13 +41,13 @@ String? heroArt(Unit u) {
 
 String heroName(Unit u) => heroById[u.def.id]?.name ?? u.def.id;
 
-/// Kahraman görselinin baş kısmı, kare ya da dikdörtgen kutuda.
+/// Kahraman görseli kutuya bütünüyle sığdırılır (kırpılmaz).
 class HeroFace extends StatelessWidget {
-  const HeroFace(this.unit, {super.key, this.zoom = 1.7, this.cache = 160});
+  const HeroFace(this.unit, {super.key, this.cache = 200, this.padding = 2});
 
   final Unit unit;
-  final double zoom;
   final int cache;
+  final double padding;
 
   @override
   Widget build(BuildContext context) {
@@ -64,16 +64,13 @@ class HeroFace extends StatelessWidget {
         ),
       );
     }
-    return ClipRect(
-      child: Transform.scale(
-        scale: zoom,
-        alignment: const Alignment(0, -0.75),
-        child: Image.asset(
-          art,
-          fit: BoxFit.cover,
-          alignment: const Alignment(0, -0.6),
-          cacheHeight: cache,
-        ),
+    return Padding(
+      padding: EdgeInsets.all(padding),
+      child: Image.asset(
+        art,
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
+        cacheHeight: cache,
       ),
     );
   }
@@ -187,7 +184,7 @@ class BenchSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = highlight ? Hud.gold : Hud.bronze;
-    Widget face = HeroFace(unit, zoom: 1.6, cache: 140);
+    Widget face = HeroFace(unit, cache: 140);
     if (resting != null) {
       face = ColorFiltered(
         colorFilter: const ColorFilter.matrix([
@@ -581,11 +578,17 @@ class CardBoard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   if (heroArt(u) case final art?)
-                    Image.asset(
-                      art,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.4),
-                      cacheHeight: 360,
+                    Positioned(
+                      left: 4,
+                      right: 4,
+                      top: 4,
+                      bottom: compact ? 26 : 42,
+                      child: Image.asset(
+                        art,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.bottomCenter,
+                        cacheHeight: 360,
+                      ),
                     ),
                   Positioned(
                     left: 0,
