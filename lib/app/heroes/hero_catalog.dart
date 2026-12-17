@@ -53,6 +53,7 @@ class HeroEntry {
     'yutpa' => const ['Genç Yutpa', 'Yutpa', 'Gün Yutan Yutpa'],
     'yelbegen' => const ['Genç Yelbegen', 'Yelbegen', 'Yedi Başlı Yelbegen'],
     'semruk' => const ['Kül Semruk', 'Semruk', 'Ulu Semruk'],
+    'yalcuk' => const ['Kara Ay', 'Yalçuk', 'Dolunay Yalçuk'],
     _ => null,
   };
 
@@ -88,6 +89,7 @@ class HeroEntry {
     'yutpa' => const CardFocus(x: 0.88, y: 0.42, aspect: 1.97, height: 1.2),
     'yelbegen' => const CardFocus(x: 0.62, y: 0.12, aspect: 0.727),
     'semruk' => const CardFocus(x: 0.68, y: 0.10, aspect: 0.777),
+    'yalcuk' => const CardFocus(x: 0.50, y: 0.08, aspect: 0.371),
     _ => null,
   };
 
