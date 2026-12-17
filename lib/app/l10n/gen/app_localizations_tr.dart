@@ -472,6 +472,9 @@ class LTr extends L {
   String get heroAbilities => 'Yetenekler';
 
   @override
+  String get heroAbout => 'Hakkında';
+
+  @override
   String get heroTraining => 'Antrenman';
 
   @override

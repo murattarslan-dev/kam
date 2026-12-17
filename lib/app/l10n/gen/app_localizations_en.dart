@@ -471,6 +471,9 @@ class LEn extends L {
   String get heroAbilities => 'Abilities';
 
   @override
+  String get heroAbout => 'About';
+
+  @override
   String get heroTraining => 'Training';
 
   @override

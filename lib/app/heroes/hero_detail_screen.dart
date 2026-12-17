@@ -10,6 +10,7 @@ import '../widgets/kam_widgets.dart';
 import 'hero_catalog.dart';
 import 'hero_bond.dart';
 import 'hero_health.dart';
+import 'hero_lore.dart';
 import 'hero_progress.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
@@ -655,6 +656,19 @@ class _BottomPanel extends StatelessWidget {
               ],
             ),
           ),
+          if (heroLore(l, hero.id) case final lore?) ...[
+            const SizedBox(height: 12),
+            SectionTitle(l.heroAbout),
+            Text(
+              lore,
+              textAlign: TextAlign.justify,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: KamColors.bone,
+              ),
+            ),
+          ],
           if (hero.draft) ...[
             const SizedBox(height: 8),
             Text(
