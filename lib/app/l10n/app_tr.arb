@@ -423,7 +423,7 @@
       }
     }
   },
-  "elementFeedCycle": "Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%{pct} saldırı.",
+  "elementFeedCycle": "Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahada ya da yedekteyse beslenen +%{pct} saldırı (ölü ve dinlenen sayılmaz).",
   "@elementFeedCycle": {
     "placeholders": {
       "pct": {

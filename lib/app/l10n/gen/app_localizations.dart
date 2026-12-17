@@ -1288,7 +1288,7 @@ abstract class L {
   /// No description provided for @elementFeedCycle.
   ///
   /// In tr, this message translates to:
-  /// **'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%{pct} saldırı.'**
+  /// **'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahada ya da yedekteyse beslenen +%{pct} saldırı (ölü ve dinlenen sayılmaz).'**
   String elementFeedCycle(int pct);
 
   /// No description provided for @heroLevel.
