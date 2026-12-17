@@ -190,6 +190,51 @@ void main() {
     });
   });
 
+  group('Katkı (savaş raporu)', () {
+    test('Uluma ile güçlenen dostun vuruşunda Bozkurt destek puanı alır', () {
+      final b = battle(
+        aField: [
+          unit(Roster.bozkurt, ownedTier: 2),
+          unit(hero('x', element: HeroElement.sub)),
+          unit(hero('y', element: HeroElement.sub)),
+        ],
+        bField: [
+          unit(hero('e0', element: HeroElement.sub, hp: 100000)),
+          unit(hero('e1', element: HeroElement.sub)),
+          unit(hero('e2', element: HeroElement.sub)),
+        ],
+      );
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      final r = b.must(const Attack(Side.a, attackerId: 'a1', targetId: 'b0'));
+      final hit = r.events.whereType<DamageDealt>().single;
+      final c = r.events.whereType<ContributionEarned>().single;
+      expect(c.unitId, 'a0');
+      expect(c.kind, ContributionKind.support);
+      expect(c.forUnitId, 'a1');
+      expect(c.amount, (hit.amount * 20 / 120).floor());
+    });
+
+    test('besleyen element dostu destek puanı alır', () {
+      final b = battle(
+        aField: [
+          unit(hero('od', element: HeroElement.od)),
+          unit(hero('yel', element: HeroElement.yel)),
+          unit(hero('z', element: HeroElement.sub)),
+        ],
+        bField: [
+          unit(hero('e0', element: HeroElement.yel, hp: 100000)),
+          unit(hero('e1')),
+          unit(hero('e2')),
+        ],
+      );
+      final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      final c = r.events.whereType<ContributionEarned>().single;
+      expect(c.unitId, 'a1');
+      expect(c.cause, 'besleme');
+    });
+  });
+
   group('Börü Yüreği', () {
     Battle guarded() {
       final b = battle(

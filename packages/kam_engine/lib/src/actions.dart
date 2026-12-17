@@ -295,6 +295,33 @@ class SideRewound extends BattleEvent {
   final int toSira;
 }
 
+/// Savaş raporu için katkı: bir kahramanın başkasının vuruşuna kattığı ek
+/// hasar (destek) ya da takımından önlediği/üstüne çektiği hasar (savunma).
+/// Saldırı (verilen hasar) ve şifa zaten [DamageDealt] ve [UnitHealed]'dan
+/// okunur.
+enum ContributionKind { support, defense }
+
+class ContributionEarned extends BattleEvent {
+  const ContributionEarned(
+    this.unitId,
+    this.kind,
+    this.amount, {
+    required this.forUnitId,
+    required this.cause,
+  });
+
+  /// Puanı alan kahraman.
+  final String unitId;
+  final ContributionKind kind;
+  final int amount;
+
+  /// Destekte güçlenen vurucu, savunmada korunan kahraman.
+  final String forUnitId;
+
+  /// Töz ya da mucize kimliği, "besleme", "aura", "kan", "taunt".
+  final String cause;
+}
+
 class ScenarioFired extends BattleEvent {
   const ScenarioFired(this.eventId, {this.dialogue});
 

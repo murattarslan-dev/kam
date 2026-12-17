@@ -66,6 +66,7 @@ class Status {
     required this.sourceSide,
     this.lowHpValue,
     this.lowHpThreshold = 0,
+    this.sourceUnitId,
   });
 
   final StatusKind kind;
@@ -87,6 +88,10 @@ class Status {
   final String source;
   final Side sourceSide;
 
+  /// Etkiyi veren kahraman (Töz'ü kullanan); mucizede null. Savaş raporunun
+  /// katkı puanı (destek, savunma) buna yazılır.
+  final String? sourceUnitId;
+
   bool get isPositive =>
       kind == StatusKind.attackBuff ||
       kind == StatusKind.damageReduction ||
@@ -102,10 +107,11 @@ class Status {
     sourceSide: sourceSide,
     lowHpValue: lowHpValue,
     lowHpThreshold: lowHpThreshold,
+    sourceUnitId: sourceUnitId,
   );
 
   String canonical() =>
-      '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}:$lowHpValue:$lowHpThreshold';
+      '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}:$lowHpValue:$lowHpThreshold:$sourceUnitId';
 }
 
 /// Taraf düzeyindeki etkiler (bir tarafın tümünü etkiler).
@@ -167,6 +173,10 @@ class Unit {
 
   /// Kan Bedeli'nden gelen kalıcı saldırı artışı.
   int flatAttackBonus = 0;
+
+  /// [flatAttackBonus]'un kimden geldiği (kurban kimliği → miktar); katkı
+  /// puanı için.
+  final Map<String, int> flatAttackBy = {};
 
   final List<Status> statuses = [];
 
@@ -238,6 +248,7 @@ class Unit {
             slot: slot,
           )
           ..flatAttackBonus = flatAttackBonus
+          ..flatAttackBy.addAll(flatAttackBy)
           ..attackedThisSira = attackedThisSira
           ..bonusAttackPending = bonusAttackPending
           ..bonusAttacksThisSira = bonusAttacksThisSira

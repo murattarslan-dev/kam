@@ -26,7 +26,8 @@ class UnitTally {
 
   int taken = 0;
 
-  /// Verdiği şifa (Töz'le, Kan Bedeli'nde kurban olarak); kendine dahil.
+  /// Dostlara verdiği şifa (Töz'le, Kan Bedeli'nde kurban olarak); kendine
+  /// verdiği hariç.
   int healGiven = 0;
 
   /// Aldığı şifa (kimden olursa olsun, mucize ve dinlenme dahil).
@@ -40,15 +41,42 @@ class UnitTally {
   final Map<String, int> damageTo = {};
   final Map<String, int> healTo = {};
 
-  /// Yıldız puanı: düşmana verilen hasar esas; düşürmek, şifa vermek ve
-  /// ayakta kalıp darbe karşılamak da sayılır; kendi kusuruyla dosta verdiği
-  /// hasar puandan düşer.
+  /// Yansıtılan hasar (Börü Yüreği); verilen hasarda görünür, puanı
+  /// savunmaya yazılır.
+  int reflected = 0;
+
+  /// Dostların vuruşuna kattığı ek hasar (buff, aura, besleme, Kan Bedeli).
+  int supportDamage = 0;
+
+  /// Hasar azaltmayla önlediği ve alayla üstüne çektiği hasar.
+  int defended = 0;
+
+  final Map<String, int> supportTo = {};
+  final Map<String, int> defendedFor = {};
+
+  /// Katkı puanının dört başlığı (Murat 17 Ara).
+  int get attackPts =>
+      dealt - reflected + (ContributionWeights.perKill * kills).round();
+  int get supportPts => healGiven + supportDamage;
+  int get defensePts => defended + reflected;
+  int get minusPts => friendlyOwnFault;
+
   double get score =>
-      dealt +
-      0.6 * healGiven +
-      0.25 * taken +
-      200.0 * kills -
-      1.0 * friendlyOwnFault;
+      ContributionWeights.attack * attackPts +
+      ContributionWeights.support * supportPts +
+      ContributionWeights.defense * defensePts -
+      ContributionWeights.minus * minusPts;
+}
+
+/// Katkı puanı ağırlıkları (başta 1:1; denge için yalnız burası değişir).
+abstract final class ContributionWeights {
+  static const attack = 1.0;
+  static const support = 1.0;
+  static const defense = 1.0;
+  static const minus = 1.0;
+
+  /// Saldırı başlığında düşürülen düşman başına puan.
+  static const perKill = 200.0;
 }
 
 class BattleStats {
@@ -75,6 +103,7 @@ class BattleStats {
           t.damageTo[targetId] = (t.damageTo[targetId] ?? 0) + amount;
           if (src.side != dst.side) {
             t.dealt += amount;
+            if (e.cause == 'yansima') t.reflected += amount;
             if (e.crit) t.crits++;
             _lastHitter[targetId] = sourceId;
           } else {
@@ -89,8 +118,18 @@ class BattleStats {
           of(unitId).healReceived += amount;
           if (sourceId != null) {
             final t = of(sourceId);
-            t.healGiven += amount;
+            // Kendini iyileştirmek takıma destek sayılmaz; dökümde görünür.
+            if (sourceId != unitId) t.healGiven += amount;
             t.healTo[unitId] = (t.healTo[unitId] ?? 0) + amount;
+          }
+        case ContributionEarned(:final unitId, :final amount, :final forUnitId):
+          final t = of(unitId);
+          if (e.kind == ContributionKind.support) {
+            t.supportDamage += amount;
+            t.supportTo[forUnitId] = (t.supportTo[forUnitId] ?? 0) + amount;
+          } else {
+            t.defended += amount;
+            t.defendedFor[forUnitId] = (t.defendedFor[forUnitId] ?? 0) + amount;
           }
         case TozUsed(:final unitId):
           of(unitId).toz++;
@@ -219,13 +258,12 @@ class _StarBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = [
-      if (tally.dealt > 0) '${tally.dealt} hasar verdi',
-      if (tally.kills > 0) '${tally.kills} düşman düşürdü',
-      if (tally.healGiven > 0) '${tally.healGiven} can iyileştirdi',
-      if (tally.taken > 0) '${tally.taken} hasar karşıladı',
-      if (tally.crits > 0) '${tally.crits} kritik vuruş',
-      if (tally.friendlyOwnFault > 0)
-        'öfkeyle dosta ${tally.friendlyOwnFault} hasar (puandan düştü)',
+      'Katkı puanı ${tally.score.round()}',
+      'Saldırı ${tally.attackPts}'
+          '${tally.kills > 0 ? ' (${tally.kills} düşürme)' : ''}',
+      if (tally.supportPts > 0) 'Destek ${tally.supportPts}',
+      if (tally.defensePts > 0) 'Savunma ${tally.defensePts}',
+      if (tally.minusPts > 0) 'Eksi −${tally.minusPts} (dosta hasar)',
     ];
     return Container(
       padding: const EdgeInsets.all(8),
@@ -283,7 +321,7 @@ class _StarBlock extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                for (final l in lines.take(4))
+                for (final l in lines)
                   Text(l, style: const TextStyle(fontSize: 13)),
               ],
             ),
@@ -466,7 +504,11 @@ class _UnitRowState extends State<_UnitRow> {
         tally.taken == 0 &&
         tally.healGiven == 0 &&
         tally.friendly == 0;
-    final hasDetail = tally.damageTo.isNotEmpty || tally.healTo.isNotEmpty;
+    final hasDetail =
+        tally.damageTo.isNotEmpty ||
+        tally.healTo.isNotEmpty ||
+        tally.supportTo.isNotEmpty ||
+        tally.defendedFor.isNotEmpty;
     final foes = {
       for (final e in tally.damageTo.entries)
         if (widget.state.unitById(e.key)?.side != unit.side) e.key: e.value,
@@ -535,6 +577,37 @@ class _UnitRowState extends State<_UnitRow> {
                       bar(tally.healGiven, _healColor, 4),
                     if (tally.friendly > 0)
                       bar(tally.friendly, _friendlyColor, 4),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Puan ${tally.score.round()}  ',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: KamColors.ink,
+                              ),
+                            ),
+                            TextSpan(
+                              text: [
+                                'Saldırı ${tally.attackPts}',
+                                if (tally.supportPts > 0)
+                                  'Destek ${tally.supportPts}',
+                                if (tally.defensePts > 0)
+                                  'Savunma ${tally.defensePts}',
+                                if (tally.minusPts > 0)
+                                  'Eksi −${tally.minusPts}',
+                              ].join(' · '),
+                            ),
+                          ],
+                        ),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: KamColors.inkDim,
+                        ),
+                      ),
+                    ),
                   ],
                   if (_open) ...[
                     if (foes.isNotEmpty)
@@ -543,6 +616,10 @@ class _UnitRowState extends State<_UnitRow> {
                       _breakdown('Dosta →', mates, _friendlyColor),
                     if (tally.healTo.isNotEmpty)
                       _breakdown('Şifa →', tally.healTo, _healColor),
+                    if (tally.supportTo.isNotEmpty)
+                      _breakdown('Güç kattı →', tally.supportTo, _healColor),
+                    if (tally.defendedFor.isNotEmpty)
+                      _breakdown('Korudu →', tally.defendedFor, _takenColor),
                   ],
                 ],
               ),
