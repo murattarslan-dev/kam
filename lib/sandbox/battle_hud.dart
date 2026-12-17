@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
 import '../app/heroes/hero_catalog.dart';
@@ -176,6 +177,7 @@ class HeroFace extends StatelessWidget {
         child: Text(
           heroName(unit).characters.first,
           style: const TextStyle(
+            fontFamily: KamFonts.title,
             fontWeight: FontWeight.bold,
             color: Hud.bone,
             fontSize: 18,
@@ -347,6 +349,7 @@ class KutOrb extends StatelessWidget {
           child: Text(
             '$kut',
             style: TextStyle(
+              fontFamily: KamFonts.title,
               fontWeight: FontWeight.w900,
               fontSize: size * 0.36,
               color: Hud.leather,
@@ -487,6 +490,7 @@ class BenchSlot extends StatelessWidget {
                     child: Text(
                       '$resting',
                       style: const TextStyle(
+                        fontFamily: KamFonts.title,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -593,6 +597,7 @@ class _HudButtonState extends State<HudButton> {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: KamFonts.title,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: text,
@@ -605,6 +610,7 @@ class _HudButtonState extends State<HudButton> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
+                fontFamily: KamFonts.title,
                 fontSize: 10,
                 color: on ? w.subtitleColor : Hud.boneDim,
               ),
@@ -754,7 +760,12 @@ class CardBoard extends StatelessWidget {
           final ratio = _frameOf(Team.yer) != null ? 1.54 : 1.45;
           const divider = Text(
             '◆ ◇ ◆ ◇ ◆',
-            style: TextStyle(color: Hud.bronze, letterSpacing: 6, fontSize: 11),
+            style: TextStyle(
+              fontFamily: KamFonts.title,
+              color: Hud.bronze,
+              letterSpacing: 6,
+              fontSize: 11,
+            ),
           );
           // Telefon: rakip üstte, biz altta, aralarında takımları ayıran
           // boşluk (alanın ~%15'i). Geniş ve kısa alanda (katlanabilir açık,
@@ -936,6 +947,7 @@ class CardBoard extends StatelessWidget {
                               '${u.hp}/${u.maxHp}'
                               '${cds.isEmpty ? '' : '  ⏳${cds.reduce((a, b) => a < b ? a : b)}'}',
                               style: const TextStyle(
+                                fontFamily: KamFonts.title,
                                 fontSize: 9,
                                 color: Hud.boneDim,
                               ),
@@ -1190,6 +1202,7 @@ class HeroFrameCard extends StatelessWidget {
                           st,
                           maxLines: 1,
                           style: const TextStyle(
+                            fontFamily: KamFonts.title,
                             fontSize: 10.5,
                             color: Hud.bone,
                             shadows: [Shadow(blurRadius: 3)],
@@ -1226,6 +1239,7 @@ class HeroFrameCard extends StatelessWidget {
                       Text(
                         '⏳$cooldown',
                         style: const TextStyle(
+                          fontFamily: KamFonts.title,
                           fontSize: 9,
                           color: Hud.bone,
                           shadows: [Shadow(blurRadius: 3)],

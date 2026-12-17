@@ -75,6 +75,7 @@ class LanguagePicker extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
+                fontFamily: KamFonts.title,
                 fontWeight: FontWeight.w700,
                 color: selected ? KamColors.bone : KamColors.boneDim,
               ),
@@ -88,7 +89,14 @@ class LanguagePicker extends StatelessWidget {
       children: [
         const SlotIcon(UiAsset.iconLanguage, Icons.language, size: 22),
         const SizedBox(width: 10),
-        Text(l.languageHeader),
+        Text(
+          l.languageHeader,
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
         const SizedBox(width: 16),
         option('tr', l.languageTr),
         const SizedBox(width: 8),
@@ -112,7 +120,16 @@ class MusicToggle extends StatelessWidget {
         children: [
           const Icon(Icons.music_note, size: 22, color: KamColors.gold),
           const SizedBox(width: 10),
-          Expanded(child: Text(l.musicHeader)),
+          Expanded(
+            child: Text(
+              l.musicHeader,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ),
           Switch(
             value: music.enabled,
             activeThumbColor: KamColors.gold,
@@ -138,7 +155,16 @@ class SfxToggle extends StatelessWidget {
         children: [
           const Icon(Icons.volume_up, size: 22, color: KamColors.gold),
           const SizedBox(width: 10),
-          Expanded(child: Text(l.sfxHeader)),
+          Expanded(
+            child: Text(
+              l.sfxHeader,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ),
           Switch(
             value: sfx.enabled,
             activeThumbColor: KamColors.gold,

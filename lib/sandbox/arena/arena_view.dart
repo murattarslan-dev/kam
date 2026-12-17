@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../../app/theme.dart';
 import '../badges.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
@@ -229,6 +230,7 @@ class ArenaView extends StatelessWidget {
                 Text(
                   '${v.hp}',
                   style: const TextStyle(
+                    fontFamily: KamFonts.title,
                     fontSize: 9,
                     color: Colors.white70,
                     shadows: [Shadow(blurRadius: 3)],
@@ -450,7 +452,11 @@ class _ArenaPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: u.heroId.characters.first.toUpperCase(),
-        style: TextStyle(fontSize: w * 0.06, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          fontFamily: KamFonts.title,
+          fontSize: w * 0.06,
+          fontWeight: FontWeight.bold,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -563,6 +569,7 @@ class _ArenaPainter extends CustomPainter {
       text: TextSpan(
         text: f.text,
         style: TextStyle(
+          fontFamily: KamFonts.title,
           fontSize: (f.big ? w * 0.065 : w * 0.05) * pop,
           fontWeight: FontWeight.w900,
           color: f.color.withValues(alpha: alpha),

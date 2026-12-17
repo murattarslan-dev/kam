@@ -152,6 +152,8 @@ enum UiAsset {
   ), // 3.4
   iconPower('icon_power.png'), // 3.5
   iconHeroCount('icon_paw.png'), // 3.5
+  // Antrenman butonu ikonu (Murat'ın görseli bekleniyor; yoksa yalnız yazı).
+  iconTraining('icon_training.png'),
   iconStoryProgress('icon_story_progress.png'), // 3.5
   iconPvp('icon_pvp.png'), // 3.5
   iconLink('icon_link.png'), // 3.5

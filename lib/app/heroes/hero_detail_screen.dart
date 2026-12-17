@@ -247,6 +247,7 @@ class _Header extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
+              fontFamily: KamFonts.title,
               fontSize: 13,
               letterSpacing: 1,
               color: KamColors.bone,
@@ -329,6 +330,7 @@ class _LevelBar extends StatelessWidget {
                 Text(
                   maxed ? l.heroMaxLevel : l.heroXpProgress(into, need),
                   style: const TextStyle(
+                    fontFamily: KamFonts.title,
                     fontSize: 11,
                     color: KamColors.bone,
                     shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
@@ -393,6 +395,7 @@ class _BondHpBarsState extends State<_BondHpBars> {
     final full = hp >= maxHp;
     final owned = HeroProgress.ownedTier(id);
     const small = TextStyle(
+      fontFamily: KamFonts.title,
       fontSize: 11,
       color: KamColors.bone,
       shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
@@ -490,6 +493,7 @@ class _Tag extends StatelessWidget {
       Text(
         label,
         style: const TextStyle(
+          fontFamily: KamFonts.title,
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: KamColors.bone,
@@ -666,11 +670,42 @@ class _BottomPanel extends StatelessWidget {
           const SizedBox(height: 12),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),
-            child: KamButton(
-              label: l.heroTraining,
-              icon: Icons.fitness_center,
-              kind: KamButtonKind.secondary,
-              onPressed: soon,
+            // Bronz Töz çerçevesi + kazınmış altın yazı (yeşil buton ve
+            // spor salonu ikonu temaya uymuyordu, Murat 17 Ara).
+            child: KamFrame(
+              onTap: soon,
+              semanticLabel: l.heroTraining,
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (UiAssets.instance.has(UiAsset.iconTraining)) ...[
+                    const SlotIcon(
+                      UiAsset.iconTraining,
+                      Icons.shield,
+                      size: 30,
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        kamUpper(context, l.heroTraining),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontFamily: KamFonts.title,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                          letterSpacing: 2,
+                          color: KamColors.gold,
+                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -758,6 +793,7 @@ class _TierSelector extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
+                      fontFamily: KamFonts.title,
                       fontSize: 11,
                       color: t == tier ? KamColors.bone : KamColors.boneDim,
                     ),
@@ -795,6 +831,7 @@ class _StatTile extends StatelessWidget {
               child: Text(
                 '$value',
                 style: const TextStyle(
+                  fontFamily: KamFonts.title,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                   color: KamColors.bone,
@@ -806,7 +843,11 @@ class _StatTile extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 10.5, color: KamColors.boneDim),
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontSize: 10.5,
+                color: KamColors.boneDim,
+              ),
             ),
           ],
         ),
@@ -853,7 +894,11 @@ class _AbilityCard extends StatelessWidget {
             Text(
               slot,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12.5, color: KamColors.inkDim),
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontSize: 12.5,
+                color: KamColors.inkDim,
+              ),
             ),
             const SizedBox(height: 10),
             if (description != null)
@@ -890,7 +935,14 @@ class _AbilityCard extends StatelessWidget {
     children: [
       Icon(icon, size: 12, color: KamColors.gold),
       const SizedBox(width: 2),
-      Text(text, style: const TextStyle(fontSize: 10.5, color: KamColors.bone)),
+      Text(
+        text,
+        style: const TextStyle(
+          fontFamily: KamFonts.title,
+          fontSize: 10.5,
+          color: KamColors.bone,
+        ),
+      ),
     ],
   );
 
@@ -902,6 +954,7 @@ class _AbilityCard extends StatelessWidget {
       Text(
         text,
         style: const TextStyle(
+          fontFamily: KamFonts.title,
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: KamColors.ink,
@@ -946,6 +999,7 @@ class _AbilityCard extends StatelessWidget {
                 Text(
                   slot,
                   style: const TextStyle(
+                    fontFamily: KamFonts.title,
                     fontSize: 10,
                     color: KamColors.boneDim,
                   ),
@@ -971,7 +1025,11 @@ class _AbilityCard extends StatelessWidget {
                     l.unlocksAtTier(unlockTier),
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 10, color: KamColors.bone),
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontSize: 10,
+                      color: KamColors.bone,
+                    ),
                   )
                 else
                   Wrap(

@@ -761,7 +761,11 @@ class _TopChip extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 label,
-                style: const TextStyle(color: KamColors.bone, fontSize: 13),
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  color: KamColors.bone,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),

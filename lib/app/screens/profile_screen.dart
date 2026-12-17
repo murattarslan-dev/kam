@@ -161,6 +161,7 @@ class _NameRow extends StatelessWidget {
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
+              fontFamily: KamFonts.title,
               fontWeight: FontWeight.w700,
               fontSize: 24,
               color: KamColors.gold,
@@ -305,10 +306,20 @@ class _StatRow extends StatelessWidget {
         children: [
           SlotIcon(asset, icon, size: 26),
           const SizedBox(width: 12),
-          Expanded(child: Text(label)),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ),
           Text(
             value,
             style: const TextStyle(
+              fontFamily: KamFonts.title,
               fontWeight: FontWeight.w700,
               fontSize: 17,
               color: KamColors.gold,
@@ -325,10 +336,20 @@ class _StatRow extends StatelessWidget {
           children: [
             SlotIcon(asset, icon, size: 26),
             const SizedBox(width: 32),
-            Expanded(child: Text(label)),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+            ),
             Text(
               value,
               style: const TextStyle(
+                fontFamily: KamFonts.title,
                 fontWeight: FontWeight.w700,
                 fontSize: 17,
                 color: KamColors.gold,

@@ -282,6 +282,7 @@ class _TopBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
+                      fontFamily: KamFonts.title,
                       fontWeight: FontWeight.w700,
                       fontSize: compact ? 14 : 16,
                       color: KamColors.bone,
@@ -359,7 +360,12 @@ class _PlateBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Text(
       _formatNumber(value),
-      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: color),
+      style: TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+        color: color,
+      ),
     );
     if (UiAssets.instance.has(UiAsset.powerBadge)) {
       // Plaka 800×270: soldaki yuvarlak yuva yüksekliğin tamamı, sağda ok
@@ -429,7 +435,11 @@ class _CrystalCounter extends StatelessWidget {
       ..showSnackBar(parchmentSnack(l.shopComingSoon));
     final amount = Text(
       _formatNumber(value),
-      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+      style: const TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+      ),
     );
     if (UiAssets.instance.has(UiAsset.crystalCounter)) {
       // Plaka 800×270: solda kristal yuvası, sağda + düğmesi; orta uzar.
@@ -546,12 +556,13 @@ class _BottomMenu extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final (title, asset, icon) = _sectionInfo(l, s);
-                    // 5 sekme dar ekranda sığsın diye kare kutuya göre küçülür.
+                    // Sekmeler yazısız (Murat 17 Ara); 5 sekme dar ekranda sığsın diye
+                    // kare kutuya göre küçülür.
                     return _MenuTab(
                       title: title,
                       asset: asset,
                       icon: icon,
-                      tile: (box.maxWidth - 6).clamp(36.0, 54.0),
+                      tile: (box.maxWidth - 4).clamp(40.0, 62.0),
                       selected: s == selected,
                       onTap: () => onSelect(s),
                     );
@@ -631,24 +642,13 @@ class _MenuTabState extends State<_MenuTab> {
                       ),
                     ),
                     Center(
-                      child: SlotIcon(widget.asset, widget.icon, size: 34),
+                      child: SlotIcon(
+                        widget.asset,
+                        widget.icon,
+                        size: widget.tile * 0.64,
+                      ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: KamFonts.title,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11,
-                    letterSpacing: 0.5,
-                    color: widget.selected ? KamColors.gold : KamColors.bone,
-                  ),
                 ),
               ),
             ],
@@ -772,6 +772,7 @@ class _SideButton extends StatelessWidget {
                   title,
                   maxLines: 1,
                   style: const TextStyle(
+                    fontFamily: KamFonts.title,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: KamColors.bone,
@@ -839,6 +840,7 @@ class _ChatStrip extends StatelessWidget {
                                     TextSpan(
                                       text: '$who: ',
                                       style: const TextStyle(
+                                        fontFamily: KamFonts.title,
                                         fontWeight: FontWeight.w700,
                                         color: KamColors.gold,
                                       ),

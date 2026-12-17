@@ -266,7 +266,11 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 Text(
                   'Test savaşı · takımını kur',
-                  style: TextStyle(fontSize: 11, color: KamColors.boneDim),
+                  style: TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontSize: 11,
+                    color: KamColors.boneDim,
+                  ),
                 ),
               ],
             ),
@@ -475,7 +479,11 @@ class _SetupScreenState extends State<SetupScreen> {
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 9.5, color: Hud.boneDim),
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontSize: 9.5,
+                color: Hud.boneDim,
+              ),
             ),
             Text(
               value,

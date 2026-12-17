@@ -837,7 +837,11 @@ class _BattleScreenState extends State<BattleScreen>
                   Text(
                     '%${(ratio * 100).round()}'
                     '${lost > 0 ? '  ✝$lost' : ''}',
-                    style: const TextStyle(fontSize: 11, color: Hud.boneDim),
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontSize: 11,
+                      color: Hud.boneDim,
+                    ),
                   ),
                   ..._sideEffects(st),
                 ],
@@ -1478,7 +1482,11 @@ class _BattleScreenState extends State<BattleScreen>
             hint,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10.5, color: Hud.boneDim),
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontSize: 10.5,
+              color: Hud.boneDim,
+            ),
           ),
         ],
       ),
@@ -1520,6 +1528,7 @@ class _BattleScreenState extends State<BattleScreen>
                 child: Text(
                   'Mucize',
                   style: TextStyle(
+                    fontFamily: KamFonts.title,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,
                     color: enabled ? Hud.bone : Hud.boneDim,
@@ -1640,7 +1649,11 @@ class _BattleScreenState extends State<BattleScreen>
                   '${_battle.effectiveAttack(u).round()} · Savunma ${u.stats.defense}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, color: Hud.boneDim),
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontSize: 10.5,
+                    color: Hud.boneDim,
+                  ),
                 ),
               ],
             ),
