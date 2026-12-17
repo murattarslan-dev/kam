@@ -37,7 +37,7 @@ enum SfxSound {
 
 /// Ses efekti çalar. Her ses ilk çalışta hazırlanır (telefonda oynatıcı
 /// havuzu, web'de çözülmüş Web Audio tamponu) ve her istekte baştan çalar;
-/// aynı ses üst üste gelirse öncekini kesmez.
+/// aynı ses üst üste gelirse öncekini keser (Murat 17 Ara).
 class Sfx extends ChangeNotifier {
   Sfx._();
 
