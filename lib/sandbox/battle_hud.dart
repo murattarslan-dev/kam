@@ -13,6 +13,7 @@ import 'package:kam_engine/kam_engine.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
 import 'arena/sprites.dart';
+import 'badges.dart';
 import 'heroes.dart';
 import 'texts.dart';
 
@@ -607,7 +608,6 @@ class CardBoard extends StatelessWidget {
         ),
       );
     }
-    final team = teamColor(u.def.team);
     final Color border;
     var glow = false;
     if (u.id == targetId) {
@@ -619,7 +619,8 @@ class CardBoard extends StatelessWidget {
     } else if (targetable.contains(u.side)) {
       border = const Color(0xFFFF8A70);
     } else {
-      border = team;
+      // Takımı arka plan gösterir; çerçeve yalnız seçim/hedef için renklenir.
+      border = Hud.bronze;
     }
     final ratio = u.maxHp == 0 ? 0.0 : u.hp / u.maxHp;
     final cds = u.tozCooldowns.where((c) => c > 0);
@@ -708,10 +709,20 @@ class CardBoard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: ElementBadge(u.def.element, size: compact ? 16 : 20),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: RoleBadge(u.def.role, size: compact ? 16 : 20),
+                  ),
                   if (u.statuses.isNotEmpty)
                     Positioned(
-                      top: 4,
-                      right: 4,
+                      top: compact ? 22 : 28,
+                      right: 6,
                       child: Icon(
                         Icons.auto_awesome,
                         size: 13,

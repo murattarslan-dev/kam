@@ -11,6 +11,7 @@ import '../app/audio/sfx.dart';
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
 import 'arena/sprites.dart';
+import 'badges.dart';
 import 'battle_hud.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
@@ -1274,34 +1275,37 @@ class _BattleScreenState extends State<BattleScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: heroName(u).toUpperCase()),
-                      TextSpan(
-                        text: ' ${tierRoman[u.tier - 1]}',
-                        style: const TextStyle(color: Hud.bone, fontSize: 12),
-                      ),
-                      TextSpan(
-                        text:
-                            '  ${teamName(u.def.team)} · ${roleName(u.def.role)}',
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: heroName(u).toUpperCase()),
+                            TextSpan(
+                              text: ' ${tierRoman[u.tier - 1]}',
+                              style: const TextStyle(
+                                color: Hud.bone,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'NotoSans',
-                          fontWeight: FontWeight.w400,
-                          color: Hud.boneDim,
-                          fontSize: 10,
+                          fontFamily: 'Cinzel',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
+                          color: Hud.gold,
                         ),
                       ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'Cinzel',
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                    color: Hud.gold,
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElementBadge(u.def.element, size: 20),
+                    const SizedBox(width: 4),
+                    RoleBadge(u.def.role, size: 20),
+                  ],
                 ),
                 const SizedBox(height: 5),
                 HpBar(ratio),
