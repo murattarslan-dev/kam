@@ -862,7 +862,7 @@ class KamBar extends StatelessWidget {
           const NineSlice(UiAsset.loadBar),
           Padding(
             padding: EdgeInsets.fromLTRB(13 * k, 9.5 * k, 13 * k, 12 * k),
-            child: GlowFill(value: value),
+            child: GlowFill(value: value, calm: true),
           ),
         ],
       ),
