@@ -142,8 +142,7 @@ class KamPage extends StatelessWidget {
     this.background = UiAsset.profileBackground,
   });
 
-  /// Arka plan yuvası (profil/ayarlar kendi görseli gelene kadar Murat'ın
-  /// ritüel alanı görseliyle doluyor, bkz. UiAsset.profileBackground).
+  /// Arka plan yuvası (varsayılan: Murat'ın kam yurdu görseli).
   final UiAsset background;
   final String title;
   final List<Widget> children;
