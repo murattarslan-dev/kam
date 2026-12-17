@@ -675,7 +675,7 @@ class _BottomPanel extends StatelessWidget {
             child: KamFrame(
               onTap: soon,
               semanticLabel: l.heroTraining,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -683,7 +683,7 @@ class _BottomPanel extends StatelessWidget {
                     const SlotIcon(
                       UiAsset.iconTraining,
                       Icons.shield,
-                      size: 30,
+                      size: 40,
                     ),
                     const SizedBox(width: 10),
                   ],
