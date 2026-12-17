@@ -35,6 +35,7 @@ class HeroEntry {
 
   String name(L l) => switch (id) {
     'bozkurt' => l.heroBozkurt,
+    'tepegoz' => l.heroTepegoz,
     _ => source.name,
   };
 
@@ -187,11 +188,14 @@ IconData roleIcon(Role r) => switch (r) {
 String tozLabel(L l, String id) => switch (id) {
   'uluma' => l.tozUluma,
   'boru_yuregi' => l.tozBoruYuregi,
+  'harac' => l.tozHarac,
+  'magaraAgzi' => l.tozMagaraAgzi,
   _ => sandbox.tozName(id),
 };
 
 String passiveLabel(L l, String id) => switch (id) {
   'disineKanDegen' => l.passiveDisineKanDegen,
+  'periYuzugu' => l.passivePeriYuzugu,
   _ => id,
 };
 
@@ -213,6 +217,12 @@ String tozDescription(L l, TozDef t) => [
       TozTeamAttackBuff b => l.effTeamAttack(_pct(b.percent), b.sira),
       TozTeamHeal h => l.effTeamHeal(_pct(h.percent)),
       TozSelfHeal h => l.effSelfHeal(_pct(h.percent)),
+      TozStealKut k => l.effStealKut(k.amount, _mult(l, k.fallbackMultiplier)),
+      TozCoverAllies c => l.effCoverAllies(
+        c.enemySira,
+        _pct(c.share),
+        _pct(c.defenseBonus),
+      ),
       TozSelfGuard g => [
         l.effSelfGuard(g.enemySira, _pct(g.reduction), _pct(g.reflect)),
         if (g.taunt) l.effTaunt,
@@ -230,6 +240,7 @@ String passiveDescription(L l, PassiveDef p, int tier) {
       if (v[1] > 0) l.passiveExtraAttackChain,
     ].join(' '),
     PassiveKind.allyAttackAura => l.passiveAllyAura(_pct(v[0])),
+    PassiveKind.firstHitReduction => l.passiveFirstHit(_pct(v[0])),
   };
 }
 

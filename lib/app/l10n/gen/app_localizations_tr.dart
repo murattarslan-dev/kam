@@ -329,6 +329,9 @@ class LTr extends L {
   String get heroBozkurt => 'Bozkurt';
 
   @override
+  String get heroTepegoz => 'Tepegöz';
+
+  @override
   String get playChapter => 'Oyna';
 
   @override
@@ -537,6 +540,30 @@ class LTr extends L {
 
   @override
   String get passiveDisineKanDegen => 'Dişine Kan Değen';
+
+  @override
+  String passiveFirstHit(int pct) {
+    return 'Rakibin her sırasında aldığı ilk saldırının hasarı %$pct azalır. Kritik vuruşta işlemez.';
+  }
+
+  @override
+  String effStealKut(int n, String mult) {
+    return 'Rakibin havuzundan $n Kut alır. Rakipte Kut yoksa seçilen düşmana saldırının ×$mult katı vurur.';
+  }
+
+  @override
+  String effCoverAllies(int sira, int pct, int def) {
+    return 'Rakibin $sira sırası boyunca dostlara gelen saldırıların %$pct\'ini üstüne alır, savunması +%$def artar.';
+  }
+
+  @override
+  String get tozHarac => 'Haraç';
+
+  @override
+  String get tozMagaraAgzi => 'Mağara Ağzı';
+
+  @override
+  String get passivePeriYuzugu => 'Peri Yüzüğü';
 
   @override
   String heroListCount(int count) {

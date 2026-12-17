@@ -497,6 +497,10 @@ String _statusText(Status st) => switch (st.kind) {
   StatusKind.taunt => 'Üstüne çekme · ${st.ticksLeft} sıra',
   StatusKind.reflect =>
     'Yansıtma %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.cover =>
+    'Hasar üstlenme %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.defenseBuff =>
+    'Savunma +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
 };
 
 double _pow(double b, int e) {
@@ -671,6 +675,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozTeamHeal x => [x.percent * 100, 0.0],
             TozSelfGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozSelfHeal x => [x.percent * 100, 0.0],
+            TozStealKut x => [x.fallbackMultiplier, x.amount.toDouble()],
+            TozCoverAllies x => [x.share * 100, x.enemySira.toDouble()],
           },
       ],
   ];
@@ -701,6 +707,15 @@ Future<bool?> editTemplate(BuildContext context, String id) {
               reflect: x.reflect,
               enemySira: tozNums[i][j][1].round(),
               taunt: x.taunt,
+            ),
+            TozStealKut _ => TozStealKut(
+              fallbackMultiplier: tozNums[i][j][0],
+              amount: tozNums[i][j][1].round(),
+            ),
+            TozCoverAllies x => TozCoverAllies(
+              share: tozNums[i][j][0] / 100,
+              defenseBonus: x.defenseBonus,
+              enemySira: tozNums[i][j][1].round(),
             ),
           },
       ],
@@ -770,18 +785,19 @@ Future<bool?> editTemplate(BuildContext context, String id) {
           onChanged: (v) => setLocal(() => def = v.toInt()),
         ),
         if (passive != null && pv != null) ...[
-          _section('Pasif: Kurt Yoldaşlığı (%)'),
+          _section('Pasif: ${tozName(passive.id)} (%)'),
           for (var t = 0; t < pv.length; t++) ...[
             NumField(
-              label: '${tierRoman[t]}. kademe: tüm dostlar',
+              label: '${tierRoman[t]}. kademe: değer 1',
               value: pv[t][0] * 100,
               onChanged: (v) => setLocal(() => pv[t][0] = v / 100),
             ),
-            NumField(
-              label: '${tierRoman[t]}. kademe: eşik altı dost',
-              value: pv[t][1] * 100,
-              onChanged: (v) => setLocal(() => pv[t][1] = v / 100),
-            ),
+            if (pv[t].length > 1)
+              NumField(
+                label: '${tierRoman[t]}. kademe: eşik altı dost',
+                value: pv[t][1] * 100,
+                onChanged: (v) => setLocal(() => pv[t][1] = v / 100),
+              ),
           ],
           NumField(
             label: 'Can eşiği %',
@@ -814,10 +830,12 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozTeamHeal _ => 'İyileşme %',
                   TozSelfGuard _ => 'Hasar azaltma %',
                   TozSelfHeal _ => 'Kendini iyileştirme %',
+                  TozStealKut _ => 'Kut yoksa hasar çarpanı',
+                  TozCoverAllies _ => 'Üstlenilen hasar %',
                 },
                 value: tozNums[i][j][0],
-                step: e is TozDamage ? 0.1 : 5,
-                decimals: e is TozDamage ? 1 : 0,
+                step: e is TozDamage || e is TozStealKut ? 0.1 : 5,
+                decimals: e is TozDamage || e is TozStealKut ? 1 : 0,
                 onChanged: (v) =>
                     setLocal(() => tozNums[i][j][0] = v.toDouble()),
               ),

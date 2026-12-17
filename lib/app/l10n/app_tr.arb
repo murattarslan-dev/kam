@@ -111,6 +111,7 @@
     }
   },
   "heroBozkurt": "Bozkurt",
+  "heroTepegoz": "Tepegöz",
   "playChapter": "Oyna",
   "replayChapter": "Yeniden oyna",
   "storyComingSoon": "Hikaye ekranı yakında.",
@@ -299,6 +300,42 @@
   "tozUluma": "Uluma",
   "tozBoruYuregi": "Börü Yüreği",
   "passiveDisineKanDegen": "Dişine Kan Değen",
+  "passiveFirstHit": "Rakibin her sırasında aldığı ilk saldırının hasarı %{pct} azalır. Kritik vuruşta işlemez.",
+  "@passiveFirstHit": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effStealKut": "Rakibin havuzundan {n} Kut alır. Rakipte Kut yoksa seçilen düşmana saldırının ×{mult} katı vurur.",
+  "@effStealKut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "effCoverAllies": "Rakibin {sira} sırası boyunca dostlara gelen saldırıların %{pct}'ini üstüne alır, savunması +%{def} artar.",
+  "@effCoverAllies": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "def": {
+        "type": "int"
+      }
+    }
+  },
+  "tozHarac": "Haraç",
+  "tozMagaraAgzi": "Mağara Ağzı",
+  "passivePeriYuzugu": "Peri Yüzüğü",
   "heroListCount": "{count} kahraman",
   "@heroListCount": {
     "placeholders": {

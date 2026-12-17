@@ -769,10 +769,8 @@ class _BattleScreenState extends State<BattleScreen>
               ),
               if (u.def.passive != null)
                 Text(
-                  'Pasif: Kurt Yoldaşlığı — dostlar '
-                  '+%${(u.def.passive!.valuesFor(u.tier)[0] * 100).round()} saldırı, '
-                  'canı %${(u.def.passive!.threshold * 100).round()} altındaki dost '
-                  '+%${(u.def.passive!.valuesFor(u.tier)[1] * 100).round()}',
+                  'Pasif: ${tozName(u.def.passive!.id)} — '
+                  '${u.def.passive!.valuesFor(u.tier).map((v) => v <= 1 ? '%${(v * 100).round()}' : '$v').join(' / ')}',
                 ),
               for (final (i, t) in [u.def.toz1, u.def.toz2].indexed)
                 if (t != null)
@@ -789,6 +787,8 @@ class _BattleScreenState extends State<BattleScreen>
                     StatusKind.rooted => 'köke bağlı',
                     StatusKind.taunt => 'üstüne çekiyor (düşman yalnız onu hedefler)',
                     StatusKind.reflect => 'hasar yansıtma %${(st.value * 100).round()}',
+                    StatusKind.cover => 'dostlara gelen hasarın %${(st.value * 100).round()}\'ini üstleniyor',
+                    StatusKind.defenseBuff => 'savunma +%${(st.value * 100).round()}',
                   }} (${sourceName(st.source)}, ${st.ticksLeft} sıra)',
                 ),
               const SizedBox(height: 6),
