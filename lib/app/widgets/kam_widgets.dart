@@ -555,39 +555,52 @@ class SectionTitle extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          line(),
-          Transform.rotate(
-            angle: math.pi / 4,
-            child: Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              color: KamColors.gold,
-            ),
-          ),
-          Text(
-            kamUpper(context, text),
-            style: const TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-              letterSpacing: 2,
-              color: KamColors.gold,
-            ),
-          ),
-          Transform.rotate(
-            angle: math.pi / 4,
-            child: Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              color: KamColors.gold,
-            ),
-          ),
-          line(),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // İki baklava (22) ve iki kısa çizgi için yer bırak.
+          final maxText = (box.maxWidth - 80).clamp(40.0, double.infinity);
+          return Row(
+            children: [
+              line(),
+              Transform.rotate(
+                angle: math.pi / 4,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  color: KamColors.gold,
+                ),
+              ),
+              // Dar ekranda büyük yazıyla taşmasın: sığmazsa küçülür.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxText),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    kamUpper(context, text),
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      letterSpacing: 2,
+                      color: KamColors.gold,
+                    ),
+                  ),
+                ),
+              ),
+              Transform.rotate(
+                angle: math.pi / 4,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  color: KamColors.gold,
+                ),
+              ),
+              line(),
+            ],
+          );
+        },
       ),
     );
   }

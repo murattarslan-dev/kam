@@ -7,6 +7,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import 'hero_catalog.dart';
 import 'heroes_screen.dart';
+import 'trait_row.dart';
 
 /// Kahraman detay ekranı: arkada ritüel alanı, ortadaki çemberde kahraman,
 /// altta kademe seçimi, statlar ve yetenek (pasif + 2 Töz) kartları.
@@ -405,26 +406,14 @@ class _BottomPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          SectionTitle(l.heroPassives),
+          _PassiveEffects(hero: hero, tier: tier),
+          const SizedBox(height: 12),
           SectionTitle(l.heroAbilities),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: _AbilityCard(
-                    slot: l.passiveLabel,
-                    icon: Icons.auto_awesome,
-                    name: def.passive == null
-                        ? '—'
-                        : passiveLabel(l, def.passive!.id),
-                    description: def.passive == null
-                        ? null
-                        : passiveDescription(l, def.passive!, tier),
-                    unlockTier: 1,
-                    tier: tier,
-                  ),
-                ),
-                const SizedBox(width: 8),
                 for (final (i, t) in [def.toz1, def.toz2].indexed) ...[
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
@@ -467,6 +456,41 @@ class _BottomPanel extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Hep açık etkiler: kahramanın kendi pasifi, takımının erdemi ve kusuru,
+/// elementinin üstünlük/zayıflık/besleme ilişkisi.
+class _PassiveEffects extends StatelessWidget {
+  const _PassiveEffects({required this.hero, required this.tier});
+
+  final HeroEntry hero;
+  final int tier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final p = hero.def.passive;
+    final el = elementTraits(l, hero.element);
+    return Column(
+      children: [
+        TraitRow(
+          icon: Icons.auto_awesome,
+          color: KamColors.gold,
+          label: l.heroOwnPassive,
+          name: p == null ? null : passiveLabel(l, p.id),
+          body: p == null ? l.heroNoPassive : passiveDescription(l, p, tier),
+        ),
+        TeamTraits(team: hero.team),
+        TraitRow(
+          icon: elementIcon(hero.element),
+          color: elementTint(hero.element),
+          label: l.elementTitle,
+          name: elementLabel(l, hero.element),
+          body: '${el.strong}\n${el.weak}\n${el.fed}',
+        ),
+      ],
     );
   }
 }

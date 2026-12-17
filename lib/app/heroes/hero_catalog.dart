@@ -231,3 +231,58 @@ class CardFocus {
   /// Dört ayaklılar ortada, insansılar üstte durur.
   double get anchor => anchorY ?? (aspect > 1 ? 0.52 : 0.26);
 }
+
+/// Takımın erdemi ve kusuru (her kahramanda hep açık pasif etkiler).
+/// Sayılar motorun kurallarından gelir.
+({String virtue, String virtueDesc, String flaw, String flawDesc}) teamTraits(
+  L l,
+  Team t,
+) {
+  final lowHp = _pct(Rules.yeraltiLowHpThreshold);
+  return switch (t) {
+    Team.yer => (
+      virtue: l.virtueTevazu,
+      virtueDesc: l.virtueTevazuDesc(_pct(Rules.yerTevazuReduction)),
+      flaw: l.flawAgirkanli,
+      flawDesc: l.flawAgirkanliDesc,
+    ),
+    Team.gok => (
+      virtue: l.virtueBilgelik,
+      virtueDesc: l.virtueBilgelikDesc(Rules.gokBilgelikDiscount),
+      flaw: l.flawKibir,
+      flawDesc: l.flawKibirDesc(_pct(Rules.gokKibirDefensePenalty)),
+    ),
+    Team.yeralti => (
+      virtue: l.virtueGozuKara,
+      virtueDesc: l.virtueGozuKaraDesc(lowHp, _pct(Rules.yeraltiGozuKaraBonus)),
+      flaw: l.flawOfkeKorlugu,
+      flawDesc: l.flawOfkeKorluguDesc(lowHp, _pct(Rules.yeraltiOfkeChance)),
+    ),
+  };
+}
+
+String _mult(L l, double v) {
+  final s = _num(v);
+  return l.localeName.startsWith('tr') ? s.replaceAll('.', ',') : s;
+}
+
+/// Elementin üstünlüğü, zayıflığı ve beslenmesi.
+({String strong, String weak, String fed}) elementTraits(L l, HeroElement e) {
+  final beats = elementBeats[e]!;
+  final beatenBy = elementBeats.entries.firstWhere((x) => x.value == e).key;
+  final feeder = elementFeeds.entries.firstWhere((x) => x.value == e).key;
+  return (
+    strong: l.elementStrongVs(
+      elementLabel(l, beats),
+      _mult(l, Rules.elementStrong),
+    ),
+    weak: l.elementWeakVs(
+      elementLabel(l, beatenBy),
+      _mult(l, Rules.elementWeak),
+    ),
+    fed: l.elementFedBy(elementLabel(l, feeder), _pct(Rules.elementFeedBonus)),
+  );
+}
+
+String elementCycleText(L l) =>
+    l.elementCycle(_mult(l, Rules.elementStrong), _mult(l, Rules.elementWeak));

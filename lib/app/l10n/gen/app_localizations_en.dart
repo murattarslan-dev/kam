@@ -577,4 +577,100 @@ class LEn extends L {
 
   @override
   String get chapterMissing => 'This chapter is not written yet.';
+
+  @override
+  String get heroPassives => 'Passive effects';
+
+  @override
+  String get heroOwnPassive => 'Hero passive';
+
+  @override
+  String get heroNoPassive =>
+      'This hero\'s passive will be designed with its tale.';
+
+  @override
+  String get teamVirtue => 'Team virtue';
+
+  @override
+  String get teamFlaw => 'Team flaw';
+
+  @override
+  String get elementTitle => 'Element';
+
+  @override
+  String get virtueTevazu => 'Humility';
+
+  @override
+  String virtueTevazuDesc(int pct) {
+    return 'Takes $pct% less damage.';
+  }
+
+  @override
+  String get flawAgirkanli => 'Sluggish';
+
+  @override
+  String get flawAgirkanliDesc => 'Cannot attack on the turn it is deployed.';
+
+  @override
+  String get virtueBilgelik => 'Wisdom';
+
+  @override
+  String virtueBilgelikDesc(int n) {
+    return 'Its Töz cost $n less Kut (at least 1).';
+  }
+
+  @override
+  String get flawKibir => 'Pride';
+
+  @override
+  String flawKibirDesc(int pct) {
+    return 'When hit by an enemy with less health than itself, its defense drops by $pct%.';
+  }
+
+  @override
+  String get virtueGozuKara => 'Fearless';
+
+  @override
+  String virtueGozuKaraDesc(int hp, int pct) {
+    return 'Below $hp% health, its attack rises by $pct%.';
+  }
+
+  @override
+  String get flawOfkeKorlugu => 'Blind Rage';
+
+  @override
+  String flawOfkeKorluguDesc(int hp, int pct) {
+    return 'Below $hp% health, $pct% of its attacks hit a random ally.';
+  }
+
+  @override
+  String elementStrongVs(String element, String mult) {
+    return 'Strong against $element (×$mult damage).';
+  }
+
+  @override
+  String elementWeakVs(String element, String mult) {
+    return 'Weak against $element (×$mult damage).';
+  }
+
+  @override
+  String elementFedBy(String element, int pct) {
+    return '+$pct% attack while an ally of $element is on the field.';
+  }
+
+  @override
+  String get teamRulesTitle => 'Teams and elements';
+
+  @override
+  String get teamRulesInfo => 'Team and element rules';
+
+  @override
+  String elementCycle(String strong, String weak) {
+    return 'Advantage cycle: Water > Fire > Iron > Wood > Soil > Wind > Water. Strong hits ×$strong, weak ×$weak.';
+  }
+
+  @override
+  String elementFeedCycle(int pct) {
+    return 'Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +$pct% attack while its feeder ally is on the field.';
+  }
 }
