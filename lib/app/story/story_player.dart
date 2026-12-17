@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../audio/music.dart';
+import '../audio/tap_sound.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -216,133 +217,137 @@ class _StoryPlayerState extends State<StoryPlayer>
               : math.sin(t * math.pi * 8) * 8 * (1 - t);
           return Transform.translate(offset: Offset(dx, 0), child: child);
         },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _onTap,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 700),
-                child: _SceneBackground(
-                  key: ValueKey(_sceneData.background ?? _sceneData.id),
-                  scene: _sceneData,
+        // Satır geçmek için ekrana dokunmak ses vermez; içindeki düğmeler
+        // (Geç, Otomatik, seçenekler) verir.
+        child: QuietTap(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _onTap,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 700),
+                  child: _SceneBackground(
+                    key: ValueKey(_sceneData.background ?? _sceneData.id),
+                    scene: _sceneData,
+                  ),
                 ),
-              ),
-              // Sahnedeki karakterler: kesik portreler diyalog kutusunun
-              // arkasından yükselir; konuşan öne çıkar, susan kararır.
-              if (!ritual && !_finished)
-                for (final left in const [true, false])
-                  if (_stage[left] != null)
-                    _StageFigure(
-                      key: ValueKey('side-$left'),
-                      member: _script.cast[_stage[left]]!,
-                      face: _faces[_stage[left]] ?? 1,
-                      active: line.portraitOf == _stage[left],
-                      lang: _lang,
+                // Sahnedeki karakterler: kesik portreler diyalog kutusunun
+                // arkasından yükselir; konuşan öne çıkar, susan kararır.
+                if (!ritual && !_finished)
+                  for (final left in const [true, false])
+                    if (_stage[left] != null)
+                      _StageFigure(
+                        key: ValueKey('side-$left'),
+                        member: _script.cast[_stage[left]]!,
+                        face: _faces[_stage[left]] ?? 1,
+                        active: line.portraitOf == _stage[left],
+                        lang: _lang,
+                      ),
+                // Sahne başlığı: sahnenin ilk satırında görünür.
+                if (_line == 0 && _sceneData.title != null && !_finished)
+                  Positioned(
+                    top: MediaQuery.paddingOf(context).top + 64,
+                    left: 0,
+                    right: 0,
+                    child: _SceneTitle(
+                      key: ValueKey(_sceneData.id),
+                      text: _sceneData.title!.of(_lang),
                     ),
-              // Sahne başlığı: sahnenin ilk satırında görünür.
-              if (_line == 0 && _sceneData.title != null && !_finished)
-                Positioned(
-                  top: MediaQuery.paddingOf(context).top + 64,
-                  left: 0,
-                  right: 0,
-                  child: _SceneTitle(
-                    key: ValueKey(_sceneData.id),
-                    text: _sceneData.title!.of(_lang),
+                  ),
+                if (ritual)
+                  Positioned.fill(
+                    child: BondRitual(
+                      key: ValueKey('$_scene-$_line'),
+                      creature: _script.cast[line.who],
+                      lang: _lang,
+                      onDone: _next,
+                    ),
+                  ),
+                if (!ritual && !_finished)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: MediaQuery.paddingOf(context).bottom + 14,
+                    child: _DialogBox(
+                      name: speaker?.name.of(_lang),
+                      text: _text.substring(0, _shown),
+                      waiting: !_typing,
+                    ),
+                  ),
+                if (_finished)
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l.chapterComplete,
+                          style: const TextStyle(
+                            fontFamily: KamFonts.title,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 24,
+                            color: KamColors.gold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l.storyTapHint,
+                          style: const TextStyle(color: KamColors.boneDim),
+                        ),
+                      ],
+                    ),
+                  ),
+                IgnorePointer(
+                  child: FadeTransition(
+                    opacity: ReverseAnimation(_flash),
+                    child: _flash.isAnimating
+                        ? const ColoredBox(color: Color(0xCCFFFFFF))
+                        : const SizedBox.shrink(),
                   ),
                 ),
-              if (ritual)
-                Positioned.fill(
-                  child: BondRitual(
-                    key: ValueKey('$_scene-$_line'),
-                    creature: _script.cast[line.who],
-                    lang: _lang,
-                    onDone: _next,
-                  ),
-                ),
-              if (!ritual && !_finished)
+                // Üst çubuk.
                 Positioned(
+                  top: MediaQuery.paddingOf(context).top + 8,
                   left: 12,
                   right: 12,
-                  bottom: MediaQuery.paddingOf(context).bottom + 14,
-                  child: _DialogBox(
-                    name: speaker?.name.of(_lang),
-                    text: _text.substring(0, _shown),
-                    waiting: !_typing,
-                  ),
-                ),
-              if (_finished)
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Row(
                     children: [
-                      Text(
-                        l.chapterComplete,
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 24,
-                          color: KamColors.gold,
+                      KamIconButton(
+                        asset: UiAsset.iconClose,
+                        icon: Icons.close_rounded,
+                        tooltip: l.storyClose,
+                        onPressed: () => Navigator.of(context).pop(false),
+                      ),
+                      const Spacer(),
+                      if (!_finished) ...[
+                        _TopChip(
+                          label: l.storyAuto,
+                          icon: _auto
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          active: _auto,
+                          onTap: () {
+                            setState(() => _auto = !_auto);
+                            if (_auto) {
+                              _scheduleAuto();
+                            } else {
+                              _autoTimer?.cancel();
+                            }
+                          },
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        l.storyTapHint,
-                        style: const TextStyle(color: KamColors.boneDim),
-                      ),
+                        const SizedBox(width: 8),
+                        _TopChip(
+                          label: l.storySkip,
+                          icon: Icons.fast_forward_rounded,
+                          onTap: _skipScene,
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              IgnorePointer(
-                child: FadeTransition(
-                  opacity: ReverseAnimation(_flash),
-                  child: _flash.isAnimating
-                      ? const ColoredBox(color: Color(0xCCFFFFFF))
-                      : const SizedBox.shrink(),
-                ),
-              ),
-              // Üst çubuk.
-              Positioned(
-                top: MediaQuery.paddingOf(context).top + 8,
-                left: 12,
-                right: 12,
-                child: Row(
-                  children: [
-                    KamIconButton(
-                      asset: UiAsset.iconClose,
-                      icon: Icons.close_rounded,
-                      tooltip: l.storyClose,
-                      onPressed: () => Navigator.of(context).pop(false),
-                    ),
-                    const Spacer(),
-                    if (!_finished) ...[
-                      _TopChip(
-                        label: l.storyAuto,
-                        icon: _auto
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        active: _auto,
-                        onTap: () {
-                          setState(() => _auto = !_auto);
-                          if (_auto) {
-                            _scheduleAuto();
-                          } else {
-                            _autoTimer?.cancel();
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      _TopChip(
-                        label: l.storySkip,
-                        icon: Icons.fast_forward_rounded,
-                        onTap: _skipScene,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

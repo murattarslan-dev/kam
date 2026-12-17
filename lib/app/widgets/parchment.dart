@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/tap_sound.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import 'kam_widgets.dart';
@@ -248,46 +249,48 @@ Future<T?> showParchmentSheet<T>(
       child: SafeArea(
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: GestureDetector(
-            // Parşömenin içine dokunmak kapatmaz.
-            onTap: () {},
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 520,
-                maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: Stack(
-                  children: [
-                    ParchmentBox(
-                      padding: const EdgeInsets.fromLTRB(36, 34, 36, 30),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (title != null) ...[
-                            ParchmentTitle(title),
-                            const SizedBox(height: 4),
-                            const OrhunStrip(
-                              size: 12,
-                              color: KamColors.inkDim,
-                              opacity: 0.55,
-                            ),
-                            const SizedBox(height: 8),
+          // Parşömenin içine dokunmak kapatmaz ve ses vermez.
+          child: QuietTap(
+            child: GestureDetector(
+              onTap: () {},
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 520,
+                  maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: Stack(
+                    children: [
+                      ParchmentBox(
+                        padding: const EdgeInsets.fromLTRB(36, 34, 36, 30),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (title != null) ...[
+                              ParchmentTitle(title),
+                              const SizedBox(height: 4),
+                              const OrhunStrip(
+                                size: 12,
+                                color: KamColors.inkDim,
+                                opacity: 0.55,
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                            Flexible(child: builder(ctx)),
                           ],
-                          Flexible(child: builder(ctx)),
-                        ],
+                        ),
                       ),
-                    ),
-                    Positioned(
-                      top: 10,
-                      right: 12,
-                      child: ParchmentCloseButton(
-                        onPressed: () => Navigator.of(ctx).maybePop(),
+                      Positioned(
+                        top: 10,
+                        right: 12,
+                        child: ParchmentCloseButton(
+                          onPressed: () => Navigator.of(ctx).maybePop(),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

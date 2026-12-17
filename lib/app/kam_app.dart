@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'audio/tap_sound.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'screens/splash_screen.dart';
 import 'session.dart';
@@ -36,9 +37,11 @@ class KamApp extends StatelessWidget {
               : const Locale('en'),
           // Büyük yazı ayarı desteklenir ama oyun arayüzü bozulmasın diye
           // 1,3 katla sınırlı.
-          builder: (context, child) => MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.3,
-            child: child!,
+          builder: (context, child) => TapSounds(
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: child!,
+            ),
           ),
           home: const SplashScreen(),
         ),

@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../app/audio/tap_sound.dart';
 import '../app/theme.dart';
 import 'setup_screen.dart';
 
@@ -20,6 +21,7 @@ class SandboxApp extends StatelessWidget {
       title: 'Kam — Motor Testi',
       debugShowCheckedModeBanner: false,
       theme: sandboxTheme(),
+      builder: (context, child) => TapSounds(child: child!),
       home: const SetupScreen(),
     );
   }

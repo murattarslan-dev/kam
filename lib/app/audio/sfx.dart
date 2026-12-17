@@ -94,8 +94,14 @@ class Sfx extends ChangeNotifier {
 
   double _volumeOf(SfxSound s) => s.volume * _masterVolume * _level;
 
+  /// Son çalma isteğinin sayacı; ortak tıklama sesi, öğe kendi sesini
+  /// çaldıysa ikinci kez çalmamak için bakar (bkz. TapSounds).
+  int get lastPlayed => _lastPlayed;
+  int _lastPlayed = 0;
+
   /// [sound]'u çalar; ayar kapalıysa ya da ses yüklenemezse sessizce geçer.
   void play(SfxSound sound) {
+    _lastPlayed++;
     if (!_enabled) return;
     unawaited(_play(sound));
   }
