@@ -7,6 +7,7 @@ import '../theme.dart';
 import 'hero_catalog.dart';
 import 'hero_detail_screen.dart';
 import 'trait_row.dart';
+import '../../sandbox/battle_hud.dart' show HeroFrameCard;
 
 /// Kahramanlar sekmesi (ana kabuğun içinde): takım süzgeci ve 18 kahramanın
 /// kart ızgarası. Karta basınca kahraman detay ekranı açılır; detayda sağa
@@ -92,7 +93,10 @@ class _HeroesTabState extends State<HeroesTab> {
                   crossAxisCount: columns,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 0.72,
+                  // Savaştaki takım çerçeveli kartla aynı oran.
+                  childAspectRatio: HeroFrameCard.available
+                      ? 1 / HeroFrameCard.ratio
+                      : 0.72,
                 ),
                 itemCount: list.length,
                 itemBuilder: (context, i) => HeroCard(
@@ -178,6 +182,26 @@ class HeroCard extends StatelessWidget {
     final l = L.of(context);
     final tint = teamTint(hero.team);
     final art = hero.art(1);
+    if (HeroFrameCard.available) {
+      // Savaşın kart görünümüyle aynı tasarım (Murat 17 Ara).
+      return Semantics(
+        button: true,
+        label: hero.name(l),
+        child: GestureDetector(
+          onTap: onTap,
+          child: HeroFrameCard(
+            team: hero.team,
+            element: hero.element,
+            role: hero.role,
+            name: hero.name(l),
+            art: art,
+            focus: art == null ? null : hero.cardFocus,
+            subtitle: roleLabel(l, hero.role),
+            placeholder: _ArtPlaceholder(hero: hero, compact: true),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       label: hero.name(l),

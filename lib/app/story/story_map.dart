@@ -919,7 +919,7 @@ Future<void> _sheet(
     builder: (sheet) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: KamPanel(
+        child: ParchmentBox(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -933,14 +933,14 @@ Future<void> _sheet(
                   fontFamily: KamFonts.title,
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
-                  color: KamColors.gold,
+                  color: KamColors.ink,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: KamColors.boneDim),
+                style: const TextStyle(color: KamColors.inkDim),
               ),
               const SizedBox(height: 14),
               KamButton(

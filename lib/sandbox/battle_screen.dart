@@ -43,6 +43,14 @@ class _BattleScreenState extends State<BattleScreen>
   late final Ticker _ticker;
   String? _selected;
   _Mode _mode = _Mode.none;
+
+  /// Sıra süresi (PvP kararı: 60 sn; hikayede süre yok). Test savaşında da
+  /// işler ki sayaç denenebilsin (Murat 17 Ara). Süre dolunca sıra rakibe
+  /// geçer; üst üste 2 kaçıran çekilmiş sayılır (motor kuralı).
+  static const _siraSeconds = 60;
+  Timer? _siraTimer;
+  int _siraLeft = _siraSeconds;
+  int _siraOf = -1;
   int _tozIndex = 0;
   MiracleId? _pendingMiracle;
 
@@ -72,6 +80,7 @@ class _BattleScreenState extends State<BattleScreen>
       if (mounted) setState(() {});
     };
     _restart();
+    _siraTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tickSira());
     ArenaRings.load().then((_) {
       if (mounted) setState(() {});
     });
@@ -87,6 +96,7 @@ class _BattleScreenState extends State<BattleScreen>
 
   @override
   void dispose() {
+    _siraTimer?.cancel();
     _ticker.dispose();
     _clock.dispose();
     SpriteBank.onLoaded = null;
@@ -97,6 +107,8 @@ class _BattleScreenState extends State<BattleScreen>
 
   void _restart() {
     _battle = Battle.start(widget.setup);
+    _siraOf = -1;
+    _siraLeft = _siraSeconds;
     _log.clear();
     _fx.reset();
     _selected = null;
@@ -139,6 +151,73 @@ class _BattleScreenState extends State<BattleScreen>
     _checkEnd();
     _maybeRunBot();
     return true;
+  }
+
+  void _tickSira() {
+    if (!mounted || _s.isOver || !_humanTurn) return;
+    if (_s.sira != _siraOf) {
+      setState(() {
+        _siraOf = _s.sira;
+        _siraLeft = _siraSeconds;
+      });
+      return;
+    }
+    // Vuruşlar oynarken ve çekilme sorusu beklerken süre durur.
+    if (_fx.busy || _s.pendingRetreat != null) return;
+    setState(() => _siraLeft -= 1);
+    if (_siraLeft == 10) HapticFeedback.selectionClick();
+    if (_siraLeft > 0) return;
+    final side = _s.current;
+    setState(() {
+      _selected = null;
+      _target = null;
+      _mode = _Mode.none;
+      _pendingMiracle = null;
+    });
+    if (_apply(SiraTimeout(side), fromBot: true) && !_s.isOver) {
+      showParchmentNote(context, 'Süre doldu, sıra rakibe geçti.', warn: true);
+    }
+  }
+
+  /// Sıra sayacı: Murat'ın bronz halkası, içinde kalan saniye; son 10
+  /// saniyede kızarır.
+  Widget _siraRing() {
+    final k = (_siraLeft / _siraSeconds).clamp(0.0, 1.0);
+    final urgent = _siraLeft <= 10;
+    return SizedBox.square(
+      dimension: 40,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: CircularProgressIndicator(
+                value: k,
+                strokeWidth: 4,
+                backgroundColor: const Color(0xAA150D08),
+                color: urgent ? Hud.red : Hud.gold,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child:
+                uiImage(UiAsset.timerRing, cacheWidth: 120) ??
+                const SizedBox.shrink(),
+          ),
+          Text(
+            '$_siraLeft',
+            style: TextStyle(
+              fontFamily: 'Cinzel',
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+              color: urgent ? const Color(0xFFFF8A70) : Hud.bone,
+              shadows: const [Shadow(blurRadius: 3)],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showRejection(Rejection r) {
@@ -757,23 +836,42 @@ class _BattleScreenState extends State<BattleScreen>
     final turnText = _s.isOver
         ? 'SAVAŞ BİTTİ'
         : (myTurn ? 'SIRA SENDE' : 'RAKİP OYNUYOR');
-    Widget pill(String text, {bool strong = false}) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: strong ? const Color(0xFFC8892E) : const Color(0xCC150D08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Hud.bronze),
-      ),
-      child: Text(
+    Widget pill(String text, {bool strong = false}) {
+      final label = Text(
         text,
         style: TextStyle(
           fontFamily: 'Cinzel',
           fontWeight: FontWeight.w700,
-          fontSize: 11,
-          color: strong ? const Color(0xFF1B120C) : Hud.bone,
+          fontSize: 12,
+          color: strong ? Hud.gold : Hud.bone,
+          shadows: const [Shadow(blurRadius: 3)],
         ),
-      ),
-    );
+      );
+      // Murat'ın Töz butonu çerçevesi: sıra bizdeyse parıltılı.
+      final frame = strong ? UiAsset.tozButtonGlow : UiAsset.tozButtonNormal;
+      if (UiAssets.instance.has(frame)) {
+        return SizedBox(
+          height: 38,
+          child: NineSlice(
+            frame,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Center(widthFactor: 1, child: label),
+            ),
+          ),
+        );
+      }
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          color: strong ? const Color(0xFFC8892E) : const Color(0xCC150D08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Hud.bronze),
+        ),
+        child: label,
+      );
+    }
+
     Widget square(Widget child, VoidCallback onTap, String tip) => Tooltip(
       message: tip,
       child: Material(
@@ -854,6 +952,10 @@ class _BattleScreenState extends State<BattleScreen>
                         pill('TUR ${_s.round} / ${Rules.maxRounds}'),
                         const SizedBox(width: 6),
                         pill(turnText, strong: myTurn),
+                        if (_humanTurn && !_s.isOver) ...[
+                          const SizedBox(width: 6),
+                          _siraRing(),
+                        ],
                       ],
                     ),
                   ),
@@ -939,8 +1041,11 @@ class _BattleScreenState extends State<BattleScreen>
                   ? '${elementName(me.def.element)} zayıf ×${_fmt(m)}'
                   : null);
         info = [?adv, 'tahmini ${_battle.damageOf(me, t)} hasar'].join(' · ');
-        go = () =>
-            _apply(Attack(_s.current, attackerId: me.id, targetId: t.id));
+        // Saldırı hakkı bitmişse buton pasif; uyarı göstermeye gerek yok.
+        go = _battle.canAttackVisible(me.id)
+            ? () =>
+                  _apply(Attack(_s.current, attackerId: me.id, targetId: t.id))
+            : null;
       case _Mode.toz when me != null:
         final toz = _tozIndex == 1 ? me.def.toz1 : me.def.toz2;
         label = 'TÖZ';
@@ -1217,11 +1322,17 @@ class _BattleScreenState extends State<BattleScreen>
                         }
                       : null,
                   title: 'SIRAYI BİTİR',
-                  width: 104,
-                  height: 48,
+                  width: 108,
+                  height: 52,
                   fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
                   accent: Hud.gold,
-                  textColor: const Color(0xFF1B120C),
+                  textColor: Hud.gold,
+                  frames: HudFrames.toz,
+                  // Saldıracak kimse kalmayınca sırayı bitirmeye çağırır.
+                  glow: _s
+                      .sideOf(_s.current)
+                      .field
+                      .every((u) => !_battle.canAttackVisible(u.id)),
                 ),
               ],
             ),
