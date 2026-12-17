@@ -111,16 +111,18 @@ enum UiAsset {
   mapFog('map_fog.png'),
   portraitBozkurt('portrait_bozkurt.jpg'),
   // Hikaye oynatıcı (Murat'ın Nano Banana görselleri, yeşil zemin silindi).
-  // Konuşma kutusu 1600×330: bronz kenar ~52 px, üstte kilim şeridi.
+  // Konuşma kutusu: iki ucu kemik topuzlu rulo parşömen, 1600×598. Rulolar
+  // ~100 px, üst/alt kilim şeritleri ~140 px; orta düz parşömen esner.
   dialogBox(
     'dialog_box.png',
-    slice: Rect.fromLTRB(70, 62, 1530, 268),
-    scale: 2.6,
+    slice: Rect.fromLTRB(110, 140, 1490, 458),
+    scale: 4.0,
   ),
-  // İsim plakası 800×150: sivri uçlar ve süsler ~105 px, yalnız yatay esner.
+  // İsim etiketi: kırlangıç kuyruklu kırmızı deri, 800×145; uçlar ~100 px,
+  // yalnız yatay esner.
   namePlate(
     'name_plate.png',
-    slice: Rect.fromLTRB(108, 30, 692, 120),
+    slice: Rect.fromLTRB(100, 30, 700, 115),
     scale: 0,
   ),
 

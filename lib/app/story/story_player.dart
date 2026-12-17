@@ -634,6 +634,11 @@ class _DialogBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrator = name == null;
+    // Parşömen açık renkli: metin koyu mürekkeple yazılır.
+    final parchment = UiAssets.instance.has(UiAsset.dialogBox);
+    final textColor = parchment
+        ? (narrator ? KamColors.inkDim : KamColors.ink)
+        : (narrator ? KamColors.boneDim : KamColors.bone);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -649,7 +654,7 @@ class _DialogBox extends StatelessWidget {
                   fontSize: 16.5,
                   height: 1.45,
                   fontStyle: narrator ? FontStyle.italic : FontStyle.normal,
-                  color: narrator ? KamColors.boneDim : KamColors.bone,
+                  color: textColor,
                 ),
               ),
             ),
@@ -657,7 +662,7 @@ class _DialogBox extends StatelessWidget {
         ),
         if (!narrator)
           Positioned(
-            left: 16,
+            left: parchment ? 40 : 16,
             top: -18,
             child: _NamePlate(
               child: Text(
@@ -672,14 +677,22 @@ class _DialogBox extends StatelessWidget {
             ),
           ),
         if (waiting)
-          const Positioned(right: 30, bottom: 20, child: _NextMarker()),
+          Positioned(
+            right: parchment ? 40 : 30,
+            bottom: parchment ? 30 : 20,
+            child: _NextMarker(
+              color: parchment ? KamColors.emberDark : KamColors.gold,
+            ),
+          ),
       ],
     );
   }
 }
 
 class _NextMarker extends StatefulWidget {
-  const _NextMarker();
+  const _NextMarker({required this.color});
+
+  final Color color;
 
   @override
   State<_NextMarker> createState() => _NextMarkerState();
@@ -704,9 +717,9 @@ class _NextMarkerState extends State<_NextMarker>
       animation: _c,
       builder: (_, _) => Transform.translate(
         offset: Offset(0, _c.value * 4),
-        child: const Icon(
+        child: Icon(
           Icons.keyboard_arrow_down_rounded,
-          color: KamColors.gold,
+          color: widget.color,
           size: 22,
         ),
       ),
@@ -775,7 +788,7 @@ class _BoxFrame extends StatelessWidget {
     return NineSlice(
       UiAsset.dialogBox,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(30, 34, 30, 26),
+        padding: const EdgeInsets.fromLTRB(40, 42, 40, 38),
         child: child,
       ),
     );
