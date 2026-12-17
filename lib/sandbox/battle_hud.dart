@@ -708,29 +708,6 @@ class CardBoard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 4,
-                    left: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: team,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Hud.gold, width: 1),
-                      ),
-                      child: Text(
-                        teamName(u.def.team),
-                        style: const TextStyle(
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
                   if (u.statuses.isNotEmpty)
                     Positioned(
                       top: 4,
