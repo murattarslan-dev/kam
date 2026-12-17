@@ -240,34 +240,55 @@ Future<T?> showParchmentSheet<T>(
     backgroundColor: Colors.transparent,
     elevation: 0,
     barrierColor: Colors.black54,
-    builder: (ctx) => SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 520,
-            maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: ParchmentBox(
-              padding: const EdgeInsets.fromLTRB(36, 34, 36, 30),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null) ...[
-                    ParchmentTitle(title),
-                    const SizedBox(height: 4),
-                    const OrhunStrip(
-                      size: 12,
-                      color: KamColors.inkDim,
-                      opacity: 0.55,
+    // Parşömenin dışındaki boş alan da perde sayılır: dokununca kapanır
+    // (sayfa tam ekran olduğundan modalın kendi perdesine dokunulamıyordu).
+    builder: (ctx) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(ctx).maybePop(),
+      child: SafeArea(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: GestureDetector(
+            // Parşömenin içine dokunmak kapatmaz.
+            onTap: () {},
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 520,
+                maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Stack(
+                  children: [
+                    ParchmentBox(
+                      padding: const EdgeInsets.fromLTRB(36, 34, 36, 30),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (title != null) ...[
+                            ParchmentTitle(title),
+                            const SizedBox(height: 4),
+                            const OrhunStrip(
+                              size: 12,
+                              color: KamColors.inkDim,
+                              opacity: 0.55,
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          Flexible(child: builder(ctx)),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
+                    Positioned(
+                      top: 14,
+                      right: 16,
+                      child: ParchmentCloseButton(
+                        onPressed: () => Navigator.of(ctx).maybePop(),
+                      ),
+                    ),
                   ],
-                  Flexible(child: builder(ctx)),
-                ],
+                ),
               ),
             ),
           ),
@@ -275,6 +296,42 @@ Future<T?> showParchmentSheet<T>(
       ),
     ),
   );
+}
+
+/// Parşömenin köşesindeki kapat düğmesi: kilim kırmızısı mühür üstünde
+/// fildişi çarpı (parşömen temasıyla).
+class ParchmentCloseButton extends StatelessWidget {
+  const ParchmentCloseButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).closeButtonLabel,
+      child: GestureDetector(
+        onTap: onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: KamColors.kilimRed,
+              border: Border.all(color: KamColors.inkDim, width: 1.4),
+              boxShadow: const [
+                BoxShadow(color: Color(0x66000000), blurRadius: 4),
+              ],
+            ),
+            child: const Icon(Icons.close, size: 18, color: KamColors.bone),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Parşömen üstünde dokunulan satır (menü maddesi, mucize): solda simge,

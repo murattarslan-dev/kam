@@ -506,18 +506,35 @@ class Battle {
   // ---------------------------------------------------------------------
   // Mucizeler
 
-  Rejection? _castMiracle(CastMiracle m) {
+  /// Sıradaki tarafın [id] mucizesini şu an kullanmasına (hedeften
+  /// bağımsız) engel var mı? Arayüz, seçilemeyecek mucizeyi baştan pasif
+  /// göstermek için kullanır.
+  Rejection? miracleBlocker(MiracleId id) {
     final side = state.active;
-    final def = miracleDefs[m.miracle]!;
-    if (!side.availableMiracles.contains(m.miracle)) {
+    final def = miracleDefs[id]!;
+    if (!side.availableMiracles.contains(id)) {
       return const Rejection(RejectionCode.miracleUnavailable);
     }
-    if (side.usedMiracles.containsKey(m.miracle)) {
+    if (side.usedMiracles.containsKey(id)) {
       return const Rejection(RejectionCode.miracleAlreadyUsed);
     }
     if (side.kut < def.kutCost) {
       return const Rejection(RejectionCode.notEnoughKut);
     }
+    if (id == MiracleId.kargasa &&
+        _sortedField(state.current.other).length < 2) {
+      return const Rejection(RejectionCode.needsTwoEnemies);
+    }
+    if (id == MiracleId.kanBedeli && _sortedField(state.current).length < 2) {
+      return const Rejection(RejectionCode.needsAnotherAlly);
+    }
+    return null;
+  }
+
+  Rejection? _castMiracle(CastMiracle m) {
+    final side = state.active;
+    final def = miracleDefs[m.miracle]!;
+    if (miracleBlocker(m.miracle) case final r?) return r;
 
     final enemies = _sortedField(state.current.other).toList();
     final allies = _sortedField(state.current).toList();
@@ -535,12 +552,6 @@ class Battle {
         }
       case MiracleTarget.none:
         break;
-    }
-    if (m.miracle == MiracleId.kargasa && enemies.length < 2) {
-      return const Rejection(RejectionCode.needsTwoEnemies);
-    }
-    if (m.miracle == MiracleId.kanBedeli && allies.length < 2) {
-      return const Rejection(RejectionCode.needsAnotherAlly);
     }
 
     _spendKut(state.current, def.kutCost);

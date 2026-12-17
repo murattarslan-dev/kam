@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam/app/widgets/parchment.dart';
 import 'package:kam/sandbox/battle_screen.dart';
 import 'package:kam/sandbox/setup_screen.dart';
 import 'package:kam/sandbox/heroes.dart';
@@ -70,6 +71,54 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
   }
+
+  testWidgets('mucize parşömeni kapanır; Kut yetmeyen mucize seçilemez', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: BattleScreen(setup: setup(), vsBot: false)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    Future<void> open() async {
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is Semantics && w.properties.label == 'Mucize',
+            )
+            .first,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('MUCİZELER'), findsOneWidget);
+    }
+
+    // Kapat düğmesi.
+    await open();
+    await tester.tap(find.byType(ParchmentCloseButton));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('MUCİZELER'), findsNothing);
+
+    // Parşömenin dışına dokunmak.
+    await open();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('MUCİZELER'), findsNothing);
+
+    // Başta 6 Kut: 12 Kut'luk Kargaşa seçilemez, parşömen açık kalır.
+    await open();
+    await tester.tap(find.textContaining('Kargaşa').first, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('MUCİZELER'), findsOneWidget);
+    expect(find.textContaining('Yeterli Kut yok'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  });
 
   for (final e in sizes.entries) {
     testWidgets('savaş hazırlığı ${e.key} ${e.value}', (tester) async {
