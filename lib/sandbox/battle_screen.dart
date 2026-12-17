@@ -10,6 +10,7 @@ import '../app/audio/sfx.dart';
 
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
+import 'arena/speech.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
@@ -58,6 +59,7 @@ class _BattleScreenState extends State<BattleScreen>
   Timer? _siraTimer;
   int _siraLeft = _siraSeconds;
   final _stats = BattleStats();
+  final _speech = SpeechDirector();
   int _siraOf = -1;
   int _tozIndex = 0;
   MiracleId? _pendingMiracle;
@@ -158,13 +160,22 @@ class _BattleScreenState extends State<BattleScreen>
     _mode = _Mode.none;
     _endShown = false;
     _stats.reset();
+    _speech.reset();
     _record(_battle.openingEvents, sound: false);
     _maybeRunBot();
   }
 
   /// Olayları günlüğe yazar ve savaş alanında oynatır.
   void _record(List<BattleEvent> events, {bool sound = true}) {
-    if (sound) _fx.play(events);
+    if (sound) {
+      _fx.play(events);
+      _speech.onEvents(
+        _s,
+        events,
+        now: _fx.now,
+        languageCode: Localizations.localeOf(context).languageCode,
+      );
+    }
     _stats.add(_s, events);
     for (final e in events) {
       final t = eventText(_s, e);
@@ -1381,6 +1392,7 @@ class _BattleScreenState extends State<BattleScreen>
         final u = _s.unitById(id);
         if (u != null) _showDetails(u);
       },
+      speech: _speech.current,
     );
   }
 

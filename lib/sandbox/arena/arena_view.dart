@@ -14,6 +14,7 @@ import '../../app/theme.dart';
 import '../badges.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
+import 'speech.dart';
 import 'sprites.dart';
 
 const arenaBackground = 'assets/battle/arena.webp';
@@ -78,7 +79,11 @@ class ArenaView extends StatelessWidget {
     required this.ready,
     required this.onTap,
     required this.onLongPress,
+    this.speech,
   });
+
+  /// Kahraman sözü balonu (yoksa null).
+  final Speech? speech;
 
   final ArenaFx fx;
   final ValueListenable<double> clock;
@@ -149,8 +154,69 @@ class ArenaView extends StatelessWidget {
           ),
         ),
         for (final u in units) ..._overlay(u, geo),
+        ..._speechBubble(geo),
       ],
     );
+  }
+
+  /// Söz balonu: konuşan kahramanın başının üstünde, alana sığacak şekilde.
+  List<Widget> _speechBubble(_Geo geo) {
+    final sp = speech;
+    if (sp == null) return const [];
+    final age = geo.now - sp.shownAt;
+    if (age < 0 || age > SpeechDirector.duration) return const [];
+    final v = fx.units[sp.unitId];
+    if (v == null) return const [];
+    final a = geo.anchor(v);
+    final head = geo.headHeight(v);
+    final bw = math.min(geo.unit * 0.55, 240.0);
+    final maxLeft = math.max(4.0, geo.size.width - bw - 4);
+    final left = (a.dx - bw / 2).clamp(4.0, maxLeft).toDouble();
+    final bottom = (geo.size.height - (a.dy - head - 34))
+        .clamp(0.0, math.max(0.0, geo.size.height - 40))
+        .toDouble();
+    const fade = 0.25;
+    final opacity = age < fade
+        ? age / fade
+        : (SpeechDirector.duration - age < fade
+              ? (SpeechDirector.duration - age) / fade
+              : 1.0);
+    return [
+      Positioned(
+        left: left,
+        bottom: bottom,
+        width: bw,
+        child: IgnorePointer(
+          child: Opacity(
+            opacity: opacity.clamp(0.0, 1.0),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xF2EBDDC0),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: KamColors.bronze, width: 1.2),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black54, blurRadius: 6),
+                  ],
+                ),
+                child: Text(
+                  sp.text,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.25,
+                    fontStyle: FontStyle.italic,
+                    color: KamColors.ink,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _overlay(ViewUnit v, _Geo geo) {

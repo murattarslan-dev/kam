@@ -1,0 +1,91 @@
+/// Kahramanlara özel savaş sözleri (Murat 17 Ara): takım sözü yok, her
+/// kahramanın kendi efsanesinden çıkan sözleri var. Karşılaşma sözleri yalnız
+/// söyleyenindir (karşılık yok).
+///
+/// Kurallar ([SpeechDirector]): ekranda tek balon; karşılaşma sözü o rakibe
+/// ilk saldırıda ve savaşta bir kez; kahraman en fazla 3 sırada bir konuşur,
+/// ölüm sözü bunun dışında.
+library;
+
+/// Bir söz, Türkçe ve İngilizce.
+class Line {
+  const Line(this.tr, this.en);
+
+  final String tr;
+  final String en;
+
+  String of(String languageCode) => languageCode == 'tr' ? tr : en;
+}
+
+class HeroLines {
+  const HeroLines({
+    this.entry,
+    this.critDealt,
+    this.critTaken,
+    this.death,
+    this.encounters = const {},
+  });
+
+  /// Sahaya sürülünce.
+  final Line? entry;
+
+  /// Kritik vurunca.
+  final Line? critDealt;
+
+  /// Kritik yiyince.
+  final Line? critTaken;
+
+  /// Ölünce.
+  final Line? death;
+
+  /// Karşı takımdaki kahramana ilk saldırısında (kahraman kimliğine göre).
+  final Map<String, Line> encounters;
+}
+
+const Map<String, HeroLines> heroLines = {
+  'bozkurt': HeroLines(
+    entry: Line(
+      'Yolu ben gösteririm, ardımdan gelin!',
+      'I lead the way. Follow me!',
+    ),
+    critDealt: Line(
+      'Demir dağı eriten diş, seni mi eritmeyecek?',
+      'The fang that melted an iron mountain, and you think you\'ll stand?',
+    ),
+    death: Line(
+      'Kam... yolu artık sen bul.',
+      'Kam... find the way yourself now.',
+    ),
+    encounters: {
+      'itbarak': Line(
+        'Kaf Dağı\'nda sürünüzü dağıttım. Bu kez tek bir köpek bile kaçmayacak.',
+        'I scattered your pack on Mount Kaf. This time not a single dog escapes.',
+      ),
+      'sahmeran': Line(
+        'O gece kanımı toprağa sen akıttın. Bu gece borcunu ödeyeceksin.',
+        'That night you spilled my blood on the earth. Tonight you pay the debt.',
+      ),
+    },
+  ),
+  'tepegoz': HeroLines(
+    entry: Line(
+      'Günde iki adam, beş yüz koyun... Bugün haracı sizden alırım.',
+      'Two men and five hundred sheep a day... Today you pay the tribute.',
+    ),
+    critTaken: Line(
+      'Bu gözü bir kez oydular! İkincisine izin yok!',
+      'They put out this eye once! There will be no second time!',
+    ),
+    death: Line('Gözüm... yine gözüm...', 'My eye... my eye again...'),
+    encounters: {
+      'huma': Line(
+        'Ak kanatlı... Anam da böyle ak kanatlarla inerdi Uzun Pınar\'a.',
+        'White wings... My mother came down to the Long Spring on wings like these.',
+      ),
+      'itbarak': Line(
+        'Sen de mi insan eti seversin, it oğlu? Sıraya gir.',
+        'You like man-flesh too, dog-son? Wait your turn.',
+      ),
+    },
+  ),
+};
