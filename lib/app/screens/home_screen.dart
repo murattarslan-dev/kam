@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../sandbox/main.dart' show sandboxTheme;
@@ -180,14 +182,21 @@ void _openSide(BuildContext context, _Side side) {
 
 /// Arena'daki geçici test savaşı: motor test akışı (takım seçimi, bot/aynı
 /// telefon, düzenleme paneli). Gerçek Arena ekranları gelince değişecek.
-void _openTestBattle(BuildContext context) {
-  Music.instance.whileSuspended(
-    () => Navigator.of(context).push(
+/// Savaş hazırlığında gergin, savaşta destansı müzik çalar (savaş ekranı
+/// kendisi değiştirir); çıkınca önceki parça döner.
+Future<void> _openTestBattle(BuildContext context) async {
+  final music = Music.instance;
+  final before = music.track;
+  unawaited(music.play(MusicTrack.tense));
+  try {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
       ),
-    ),
-  );
+    );
+  } finally {
+    unawaited(music.playOrSilence(before));
+  }
 }
 
 /// "Devam et": sıradaki bölümün kartı (hikaye bittiyse yakında).

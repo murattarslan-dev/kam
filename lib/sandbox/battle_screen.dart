@@ -1,17 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 
-import '../app/audio/hero_sfx.dart';
+import '../app/audio/music.dart';
 import '../app/audio/sfx.dart';
 
+import 'arena/arena_fx.dart';
+import 'arena/arena_view.dart';
+import 'arena/sprites.dart';
 import 'bot.dart';
 import 'calc.dart';
 import 'editor.dart';
 import 'heroes.dart';
-import 'setup_screen.dart';
 import 'texts.dart';
 
 enum _Mode { none, attack, toz, miracle, swap }
@@ -26,10 +29,13 @@ class BattleScreen extends StatefulWidget {
   State<BattleScreen> createState() => _BattleScreenState();
 }
 
-class _BattleScreenState extends State<BattleScreen> {
+class _BattleScreenState extends State<BattleScreen>
+    with SingleTickerProviderStateMixin {
   late Battle _battle;
   final _log = <String>[];
-  final _flash = <String, String>{};
+  late final ArenaFx _fx = ArenaFx(() => _battle.state);
+  final _clock = ValueNotifier<double>(0);
+  late final Ticker _ticker;
   String? _selected;
   _Mode _mode = _Mode.none;
   int _tozIndex = 0;
@@ -45,13 +51,40 @@ class _BattleScreenState extends State<BattleScreen> {
   @override
   void initState() {
     super.initState();
+    _ticker = createTicker((e) => _clock.value = e.inMicroseconds / 1e6)
+      ..start();
+    Music.instance.play(MusicTrack.epic);
+    _fx.onIdle = () {
+      if (mounted) setState(() {});
+    };
+    SpriteBank.onLoaded = () {
+      if (mounted) setState(() {});
+    };
     _restart();
+    SpriteBank.init().then((_) {
+      if (!mounted) return;
+      setState(() {});
+      SpriteBank.preload([
+        for (final side in Side.values)
+          for (final u in _s.sideOf(side).units) (u.def.id, u.tier, u.side),
+      ]);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _clock.dispose();
+    SpriteBank.onLoaded = null;
+    // Takım seçimine dönülür: hazırlık müziği.
+    Music.instance.play(MusicTrack.tense);
+    super.dispose();
   }
 
   void _restart() {
     _battle = Battle.start(widget.setup);
     _log.clear();
-    _flash.clear();
+    _fx.reset();
     _selected = null;
     _mode = _Mode.none;
     _endShown = false;
@@ -59,54 +92,13 @@ class _BattleScreenState extends State<BattleScreen> {
     _maybeRunBot();
   }
 
+  /// Olayları günlüğe yazar ve savaş alanında oynatır.
   void _record(List<BattleEvent> events, {bool sound = true}) {
-    if (sound) _playSounds(events);
+    if (sound) _fx.play(events);
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
-      switch (e) {
-        case DamageDealt d:
-          _flash[d.targetId] = d.miss
-              ? 'ISKA'
-              : '−${d.amount}${d.crit ? '!' : ''}';
-        case UnitHealed h:
-          _flash[h.unitId] = '+${h.amount}';
-        case HpLost h:
-          _flash[h.unitId] = '−${h.amount}';
-        default:
-      }
     }
-  }
-
-  /// Olayların seslerini çalar. Bir hamle çok olay üretebilir (Kargaşa vb.);
-  /// aynı ses bir kez, en fazla dört farklı ses sırayla çalar.
-  void _playSounds(List<BattleEvent> events) {
-    final sounds = <SfxSound>{};
-    for (final e in events) {
-      switch (e) {
-        case DamageDealt d when !d.miss:
-          final src = _s.unitById(d.sourceId);
-          sounds.add(
-            d.cause == null && src != null
-                ? HeroSfx.attack(src.def.id)
-                : SfxSound.darbe,
-          );
-        case HpLost _:
-          sounds.add(SfxSound.darbe);
-        case TozUsed t:
-          sounds.add(SfxSound.toz);
-          final extra = HeroSfx.toz(t.tozId);
-          if (extra != null) sounds.add(extra);
-        case MiracleCast _:
-          sounds.add(SfxSound.toz);
-        case UnitDeployed d:
-          final u = _s.unitById(d.unitId);
-          final voice = u == null ? null : HeroSfx.deploy(u.def.id);
-          if (voice != null) sounds.add(voice);
-        default:
-      }
-    }
-    Sfx.instance.playAll(sounds.take(4));
   }
 
   bool _apply(BattleAction action, {bool fromBot = false}) {
@@ -116,7 +108,6 @@ class _BattleScreenState extends State<BattleScreen> {
       return false;
     }
     setState(() {
-      _flash.clear();
       _record(res.events);
       if (!fromBot) {
         _mode = _Mode.none;
@@ -159,7 +150,7 @@ class _BattleScreenState extends State<BattleScreen> {
     final o = _s.outcome;
     if (o == null || _endShown) return;
     _endShown = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _fx.idle().then((_) {
       if (!mounted) return;
       showDialog<void>(
         context: context,
@@ -195,15 +186,13 @@ class _BattleScreenState extends State<BattleScreen> {
     final sira = _s.sira;
     var guard = 0;
     while (mounted && !_s.isOver && _s.current == Side.b && _s.sira == sira) {
-      await Future<void>.delayed(const Duration(milliseconds: 650));
+      await _fx.idle();
+      await Future<void>.delayed(const Duration(milliseconds: 450));
       if (!mounted) break;
       final action = guard++ > 40 ? Pass(Side.b) : _bot.next(_battle, tried);
       final res = _battle.apply(action);
       if (res.accepted) {
-        setState(() {
-          _flash.clear();
-          _record(res.events);
-        });
+        setState(() => _record(res.events));
         _checkEnd();
       } else if (action is Pass) {
         break;
@@ -217,7 +206,7 @@ class _BattleScreenState extends State<BattleScreen> {
   // Dokunuşlar
 
   void _tapUnit(Unit u) {
-    if (!_humanTurn || _s.isOver) return;
+    if (!_humanTurn || _s.isOver || _fx.busy) return;
     final me = _s.current;
     if (u.side == me) {
       if (_mode == _Mode.miracle &&
@@ -367,7 +356,6 @@ class _BattleScreenState extends State<BattleScreen> {
     if (note == null || !mounted) return;
     setState(() {
       _log.add(note);
-      _flash.clear();
       if (_selected == u.id && !(_s.unitById(u.id)?.onField ?? false)) {
         _selected = null;
         _mode = _Mode.none;
@@ -467,17 +455,19 @@ class _BattleScreenState extends State<BattleScreen> {
   @override
   Widget build(BuildContext context) {
     final sel = _selected == null ? null : _s.unitById(_selected!);
-    final turnLabel = _s.isOver
-        ? 'Bitti'
-        : (_s.current == Side.a ? 'Sıra: Sen' : 'Sıra: Rakip');
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 44,
-        title: Text(
-          'Tur ${_s.round}/${Rules.maxRounds} · $turnLabel',
-          style: const TextStyle(fontSize: 16),
+        title: const Text(
+          'Savaş',
+          style: TextStyle(fontFamily: 'Cinzel', fontSize: 17),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Günlük',
+            icon: const Icon(Icons.receipt_long),
+            onPressed: _openLog,
+          ),
           IconButton(
             tooltip: 'Hesaplar',
             icon: const Icon(Icons.calculate),
@@ -494,9 +484,7 @@ class _BattleScreenState extends State<BattleScreen> {
         child: Column(
           children: [
             _sideBar(Side.b),
-            _fieldRow(Side.b),
-            Expanded(child: _logView()),
-            _fieldRow(Side.a),
+            Expanded(child: _arena()),
             _sideBar(Side.a),
             _actionBar(sel),
           ],
@@ -505,54 +493,92 @@ class _BattleScreenState extends State<BattleScreen> {
     );
   }
 
+  /// Tarafın şeridi: ad ve toplam can, Kut, taraf etkileri, yedekler.
+  /// Rakip üstte, biz altta; sırası gelen taraf altın çizgiyle belirir.
   Widget _sideBar(Side side) {
     final st = _s.sideOf(side);
     final active = _s.current == side && !_s.isOver;
+    final mine = side == Side.a;
     // Yedektekiler + dinlenmesini bitirip geri dönebilecek olanlar.
     final bench = st.deployable.toList();
-    final lost = st.units
-        .where(
-          (u) =>
-              u.location == UnitLocation.dead ||
-              (u.location == UnitLocation.withdrawn && !u.deployable),
-        )
-        .length;
+    final resting = st.units
+        .where((u) => u.location == UnitLocation.withdrawn && !u.deployable)
+        .toList();
+    final lost = st.units.where((u) => u.location == UnitLocation.dead).length;
+    final f = st.field.toList();
+    final maxHp = f.fold<int>(0, (a, u) => a + u.maxHp);
+    final hp = f.fold<int>(0, (a, u) => a + u.hp);
+    final ratio = maxHp == 0 ? 0.0 : hp / maxHp;
+    const gold = Color(0xFFF0C674);
+    final border = BorderSide(
+      color: active ? gold : const Color(0xFF4A3826),
+      width: active ? 2 : 1,
+    );
     return Container(
-      color: active ? const Color(0xFF3A2A18) : Colors.transparent,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: mine ? Alignment.bottomCenter : Alignment.topCenter,
+          end: mine ? Alignment.topCenter : Alignment.bottomCenter,
+          colors: const [Color(0xFF2A1E14), Color(0xFF1B140F)],
+        ),
+        border: mine ? Border(top: border) : Border(bottom: border),
+      ),
       child: Row(
         children: [
-          Text(
-            side == Side.a ? 'SEN' : 'RAKİP',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: active ? Colors.amber : Colors.white60,
+          // Ad + toplam can
+          SizedBox(
+            width: 92,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      mine ? 'SEN' : 'RAKİP',
+                      style: TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        letterSpacing: 1,
+                        color: active ? gold : Colors.white70,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '%${(ratio * 100).round()}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white60,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 5,
+                    color: const Color(0xFF6CC24A),
+                    backgroundColor: Colors.black45,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 8),
           InkWell(onTap: () => _editSide(side), child: _KutBadge(st.kut)),
-          Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: Text(() {
-              final f = st.field.toList();
-              final max = f.fold<int>(0, (a, u) => a + u.maxHp);
-              final hp = f.fold<int>(0, (a, u) => a + u.hp);
-              return max == 0
-                  ? '%0'
-                  : '%${(hp * 100 / max).toStringAsFixed(0)}';
-            }(), style: const TextStyle(fontSize: 11, color: Colors.white54)),
-          ),
           for (final e in st.effects)
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: Tooltip(
                 message: '${sourceName(e.source)} (${e.ticksLeft})',
-                child: Chip(
-                  visualDensity: VisualDensity.compact,
-                  label: Text(
-                    '${e.kind == SideEffectKind.tozLock ? 'Töz kilidi' : 'Mühür'} ${e.ticksLeft}',
-                    style: const TextStyle(fontSize: 10),
-                  ),
+                child: Icon(
+                  e.kind == SideEffectKind.tozLock ? Icons.lock : Icons.block,
+                  size: 16,
+                  color: Colors.orangeAccent,
                 ),
               ),
             ),
@@ -579,7 +605,7 @@ class _BattleScreenState extends State<BattleScreen> {
             ),
           for (final u in bench)
             Padding(
-              padding: const EdgeInsets.only(left: 4),
+              padding: const EdgeInsets.only(left: 6),
               child: _BenchChip(
                 unit: u,
                 highlight: _mode == _Mode.swap && side == _s.current,
@@ -587,50 +613,106 @@ class _BattleScreenState extends State<BattleScreen> {
                 onLongPress: () => _showDetails(u),
               ),
             ),
+          for (final u in resting)
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Opacity(
+                opacity: 0.4,
+                child: _BenchChip(
+                  unit: u,
+                  highlight: false,
+                  onTap: () {},
+                  onLongPress: () => _showDetails(u),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _fieldRow(Side side) {
-    final st = _s.sideOf(side);
-    final targeting =
-        side != _s.current &&
-        (_mode == _Mode.attack ||
-            _mode == _Mode.toz ||
-            (_mode == _Mode.miracle &&
-                miracleDefs[_pendingMiracle]!.target ==
-                    MiracleTarget.enemyUnit));
-    final ownTargeting =
-        side == _s.current &&
-        _mode == _Mode.miracle &&
-        miracleDefs[_pendingMiracle]!.target == MiracleTarget.ownUnit;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      child: Row(
-        children: [
-          for (var slot = 0; slot < Rules.fieldSlots; slot++)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: () {
-                  final u = st.atSlot(slot);
-                  if (u == null) return const _EmptySlot();
-                  return _UnitCard(
-                    unit: u,
-                    battle: _battle,
-                    selected: _selected == u.id,
-                    targetable: targeting || ownTargeting,
-                    flash: _flash[u.id],
-                    canAttack:
-                        side == _s.current && _battle.canAttackVisible(u.id),
-                    onTap: () => _tapUnit(u),
-                    onLongPress: () => _showDetails(u),
-                  );
-                }(),
+  Widget _arena() {
+    final targetable = <Side>{};
+    final enemy = _s.current == Side.a ? Side.b : Side.a;
+    if (_mode == _Mode.attack ||
+        _mode == _Mode.toz ||
+        (_mode == _Mode.miracle &&
+            miracleDefs[_pendingMiracle]!.target == MiracleTarget.enemyUnit)) {
+      targetable.add(enemy);
+    }
+    if (_mode == _Mode.miracle &&
+        miracleDefs[_pendingMiracle]!.target == MiracleTarget.ownUnit) {
+      targetable.add(_s.current);
+    }
+    if (!_fx.busy) _fx.sync();
+    final turn = _s.isOver
+        ? 'Savaş bitti'
+        : (_s.current == Side.a ? 'Senin sıran' : 'Rakibin sırası');
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _arenaView(targetable),
+        Positioned(
+          top: 8,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _s.current == Side.a
+                        ? const Color(0xFFF0C674)
+                        : const Color(0xFFD9442F),
+                  ),
+                ),
+                child: Text(
+                  'Tur ${_s.round}/${Rules.maxRounds} · $turn',
+                  style: const TextStyle(fontSize: 12, color: Colors.white),
+                ),
               ),
             ),
-        ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _arenaView(Set<Side> targetable) {
+    return ArenaView(
+      fx: _fx,
+      clock: _clock,
+      battle: _battle,
+      selectedId: _selected,
+      targetable: _humanTurn && !_fx.busy ? targetable : const {},
+      ready: {
+        if (_humanTurn && !_fx.busy)
+          for (final u in _s.sideOf(_s.current).field)
+            if (_battle.canAttackVisible(u.id)) u.id,
+      },
+      onTap: (id) {
+        final u = _s.unitById(id);
+        if (u != null) _tapUnit(u);
+      },
+      onLongPress: (id) {
+        final u = _s.unitById(id);
+        if (u != null) _showDetails(u);
+      },
+    );
+  }
+
+  void _openLog() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.of(ctx).size.height * 0.5,
+        child: _logView(),
       ),
     );
   }
@@ -663,11 +745,11 @@ class _BattleScreenState extends State<BattleScreen> {
   }
 
   Widget _actionBar(Unit? sel) {
-    final enabled = _humanTurn && !_s.isOver;
+    final enabled = _humanTurn && !_s.isOver && !_fx.busy;
     final mine = sel != null && sel.side == _s.current && sel.onField;
     String hint;
     if (!enabled) {
-      hint = _s.isOver ? 'Savaş bitti' : 'Rakip oynuyor…';
+      hint = _s.isOver ? 'Savaş bitti' : (_humanTurn ? '…' : 'Rakip oynuyor…');
     } else if (_mode == _Mode.swap) {
       hint =
           'Yedekten yerine geçecek kahramanı seç (yukarıdaki yedek çipleri).';
@@ -691,9 +773,13 @@ class _BattleScreenState extends State<BattleScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              minimumSize: const Size(0, 40),
               visualDensity: VisualDensity.compact,
+              side: const BorderSide(color: Color(0xFF7A5A34)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: onPressed,
             child: Row(
@@ -724,17 +810,38 @@ class _BattleScreenState extends State<BattleScreen> {
       }
     }
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-      color: const Color(0xFF241A12),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      color: const Color(0xFF1B140F),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 4),
-            child: Text(
-              hint,
-              style: const TextStyle(fontSize: 11, color: Colors.white54),
+            padding: const EdgeInsets.only(left: 2, bottom: 6),
+            child: Row(
+              children: [
+                if (mine) ...[
+                  Text(
+                    '${heroById[sel.def.id]?.name ?? sel.def.id} '
+                    '${tierRoman[sel.tier - 1]}',
+                    style: const TextStyle(
+                      fontFamily: 'Cinzel',
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Color(0xFFF0C674),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    hint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: Colors.white54),
+                  ),
+                ),
+              ],
             ),
           ),
           if (mine)
@@ -788,8 +895,16 @@ class _BattleScreenState extends State<BattleScreen> {
               const Spacer(),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 36),
-                  visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(120, 44),
+                  backgroundColor: const Color(0xFFC8963E),
+                  foregroundColor: const Color(0xFF1B140F),
+                  textStyle: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: enabled
                     ? () {
@@ -825,30 +940,13 @@ class _KutBadge extends StatelessWidget {
         border: Border.all(color: const Color(0xFFC8963E)),
       ),
       child: Text(
-        'Kut $kut/${Rules.kutCap}',
+        '✦ Kut $kut/${Rules.kutCap}',
         style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: Color(0xFFF0C674),
         ),
       ),
-    );
-  }
-}
-
-class _EmptySlot extends StatelessWidget {
-  const _EmptySlot();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 150,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white12),
-      ),
-      alignment: Alignment.center,
-      child: const Text('boş', style: TextStyle(color: Colors.white24)),
     );
   }
 }
@@ -869,184 +967,37 @@ class _BenchChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = heroById[unit.def.id];
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: highlight ? Colors.amber : teamColor(unit.def.team),
-            width: highlight ? 2 : 1,
-          ),
-        ),
-        child: Text(
-          'Y: ${h?.name ?? unit.def.id}',
-          style: const TextStyle(fontSize: 11),
-        ),
-      ),
-    );
-  }
-}
-
-class _UnitCard extends StatelessWidget {
-  const _UnitCard({
-    required this.unit,
-    required this.battle,
-    required this.selected,
-    required this.targetable,
-    required this.flash,
-    required this.canAttack,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final Unit unit;
-  final Battle battle;
-  final bool selected;
-  final bool targetable;
-  final String? flash;
-  final bool canAttack;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final u = unit;
-    final h = heroById[u.def.id];
-    final ratio = u.hpRatio.clamp(0.0, 1.0);
-    final hpColor = ratio > 0.5
-        ? Colors.green
-        : (ratio > 0.25 ? Colors.orange : Colors.red);
-    final border = selected
-        ? Colors.amber
-        : (targetable ? Colors.redAccent : teamColor(u.def.team));
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Opacity(
-        opacity: canAttack || u.side != battle.state.current ? 1 : 0.6,
+    final art = 'assets/ui/heroes/hero_${unit.def.id}_${unit.tier}.webp';
+    final color = highlight ? Colors.amber : teamColor(unit.def.team);
+    return Tooltip(
+      message: 'Yedek: ${h?.name ?? unit.def.id}',
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onLongPress,
         child: Container(
-          height: 150,
+          width: 38,
+          height: 38,
           decoration: BoxDecoration(
-            color: teamColor(u.def.team).withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: border,
-              width: selected || targetable ? 3 : 1.5,
-            ),
+            shape: BoxShape.circle,
+            color: const Color(0xFF2A1E14),
+            border: Border.all(color: color, width: highlight ? 2.5 : 1.5),
+            boxShadow: highlight
+                ? const [BoxShadow(color: Colors.amber, blurRadius: 8)]
+                : null,
           ),
-          padding: const EdgeInsets.all(6),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          h?.name ?? u.def.id,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        tierRoman[u.tier - 1],
-                        style: const TextStyle(
-                          color: Color(0xFFF0C674),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      ElementChip(u.def.element, small: true),
-                      const SizedBox(width: 4),
-                      Text(
-                        teamName(u.def.team),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: teamColor(u.def.team),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Text(
-                    'Sld ${battle.effectiveAttack(u).round()} · Sv ${u.stats.defense}',
-                    style: const TextStyle(fontSize: 10, color: Colors.white70),
-                  ),
-                  const SizedBox(height: 2),
-                  Wrap(
-                    spacing: 2,
-                    children: [
-                      for (final st in u.statuses)
-                        Icon(
-                          switch (st.kind) {
-                            StatusKind.attackBuff => Icons.arrow_upward,
-                            StatusKind.damageReduction => Icons.shield,
-                            StatusKind.rooted => Icons.grass,
-                            StatusKind.taunt => Icons.campaign,
-                            StatusKind.reflect => Icons.flip,
-                          },
-                          size: 13,
-                          color: st.kind == StatusKind.rooted
-                              ? Colors.brown.shade300
-                              : Colors.lightBlueAccent,
-                        ),
-                      for (final (i, cd) in u.tozCooldowns.indexed)
-                        if (cd > 0)
-                          Text(
-                            'T${i + 1}⏳$cd',
-                            style: const TextStyle(
-                              fontSize: 9,
-                              color: Colors.white54,
-                            ),
-                          ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: ratio,
-                      minHeight: 7,
-                      color: hpColor,
-                      backgroundColor: Colors.white12,
-                    ),
-                  ),
-                  Text(
-                    '${u.hp}/${u.maxHp}',
-                    style: const TextStyle(fontSize: 10),
-                  ),
-                ],
-              ),
-              if (flash != null)
-                Positioned.fill(
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      flash!,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: flash!.startsWith('+')
-                            ? Colors.greenAccent
-                            : Colors.redAccent,
-                        shadows: const [Shadow(blurRadius: 4)],
-                      ),
-                    ),
-                  ),
+          clipBehavior: Clip.antiAlias,
+          alignment: Alignment.center,
+          child: SpriteBank.hasAsset(art)
+              ? Image.asset(
+                  art,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  cacheHeight: 120,
+                )
+              : Text(
+                  (h?.name ?? unit.def.id).characters.first,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-            ],
-          ),
         ),
       ),
     );
