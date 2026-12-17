@@ -1,0 +1,1 @@
+{"fw": 155, "fh": 252, "cols": 8, "fps": 12, "ground": [71.0, 158.4], "motions": {"bekleme": {"start": 0, "count": 24, "loop": true}, "saldiri": {"start": 24, "count": 20, "loop": false, "hit": 9, "mouth": [75.6, 37.7]}, "darbe": {"start": 44, "count": 10, "loop": false}, "olum": {"start": 54, "count": 24, "loop": false}}}
