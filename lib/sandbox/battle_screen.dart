@@ -14,6 +14,7 @@ import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_report.dart';
+import '../app/heroes/hero_xp.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
@@ -84,6 +85,7 @@ class _BattleScreenState extends State<BattleScreen>
     };
     _restart();
     _siraTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tickSira());
+    HeroXp.instance.load();
     ArenaRings.load().then((_) {
       if (mounted) setState(() {});
     });
@@ -325,10 +327,12 @@ class _BattleScreenState extends State<BattleScreen>
     _endShown = true;
     _fx.idle().then((_) {
       if (!mounted) return;
+      final xp = _awardXp();
       showBattleReport(
         context,
         state: _s,
         stats: _stats,
+        xp: xp,
         title: outcomeText(o),
         sideNames: {
           Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
@@ -343,6 +347,31 @@ class _BattleScreenState extends State<BattleScreen>
         }
       });
     });
+  }
+
+  /// Maç sonu XP: yalnız oyuncunun takımı (Side.a). Seviye öncesi/sonrası
+  /// raporda gösterilir.
+  Map<String, XpResult> _awardXp() {
+    final store = HeroXp.instance;
+    final team = _s.sideOf(Side.a).units;
+    final gains = allocateXp([
+      for (final u in team)
+        XpEntrant(
+          heroId: u.def.id,
+          score: _stats.of(u.id).score,
+          level: store.levelOf(u.def.id),
+        ),
+    ]);
+    final before = {for (final u in team) u.def.id: store.levelOf(u.def.id)};
+    store.add(gains);
+    return {
+      for (final e in gains.entries)
+        e.key: XpResult(
+          gain: e.value,
+          levelBefore: before[e.key]!,
+          levelAfter: levelForXp(store.xpOf(e.key)),
+        ),
+    };
   }
 
   Future<void> _maybeRunBot() async {
