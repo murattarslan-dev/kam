@@ -27,13 +27,16 @@ String elementName(HeroElement e) => switch (e) {
   HeroElement.yel => 'Yel',
 };
 
+/// Kök boya tonları (kilim): Od kızıl (kökboya + cehri), Sub çivit,
+/// Toprak ceviz kabuğu, Ağaç kilim yeşili (çivit + cehri), Temür kara yün,
+/// Yel cehri sarısı.
 Color elementColor(HeroElement e) => switch (e) {
-  HeroElement.od => const Color(0xFFE8742C),
-  HeroElement.sub => const Color(0xFF3FA7D6),
-  HeroElement.toprak => const Color(0xFFB08850),
-  HeroElement.agac => const Color(0xFF4CAF50),
-  HeroElement.temur => const Color(0xFF9EA7B0),
-  HeroElement.yel => const Color(0xFFB9E3E8),
+  HeroElement.od => const Color(0xFFB8402A),
+  HeroElement.sub => const Color(0xFF2F4F86),
+  HeroElement.toprak => const Color(0xFF8A5A2E),
+  HeroElement.agac => const Color(0xFF4F6E34),
+  HeroElement.temur => const Color(0xFF4A4540),
+  HeroElement.yel => const Color(0xFFC9962E),
 };
 
 String roleName(Role r) => switch (r) {
