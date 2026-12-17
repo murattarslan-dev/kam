@@ -224,3 +224,133 @@ void showParchmentNote(
     ..hideCurrentSnackBar()
     ..showSnackBar(parchmentSnack(text, warn: warn, duration: duration));
 }
+
+/// Alttan açılan parşömen pencere (mucize seçimi, kahraman ayrıntısı,
+/// günlük, savaş menüsü). Malzeme alt sayfası yerine şeffaf zemin üstünde
+/// parşömen kutusu; [title] verilirse üstte kazınmış başlık.
+Future<T?> showParchmentSheet<T>(
+  BuildContext context, {
+  String? title,
+  required WidgetBuilder builder,
+  double maxHeightFactor = 0.8,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    barrierColor: Colors.black54,
+    builder: (ctx) => SafeArea(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 520,
+            maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: ParchmentBox(
+              padding: const EdgeInsets.fromLTRB(36, 34, 36, 30),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (title != null) ...[
+                    ParchmentTitle(title),
+                    const SizedBox(height: 4),
+                    const OrhunStrip(
+                      size: 12,
+                      color: KamColors.inkDim,
+                      opacity: 0.55,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Flexible(child: builder(ctx)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Parşömen üstünde dokunulan satır (menü maddesi, mucize): solda simge,
+/// mürekkep yazı, altında ince ayraç. [enabled] değilse soluk.
+class ParchmentRow extends StatelessWidget {
+  const ParchmentRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.enabled = true,
+    this.danger = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger ? KamColors.kilimRed : KamColors.ink;
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: KamColors.inkDim.withValues(alpha: 0.25),
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                SizedBox.square(dimension: 30, child: leading),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: color,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: KamColors.inkDim,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              ?trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

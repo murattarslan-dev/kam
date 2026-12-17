@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/sandbox/battle_screen.dart';
+import 'package:kam/sandbox/setup_screen.dart';
 import 'package:kam/sandbox/heroes.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -54,19 +55,39 @@ void main() {
         MaterialApp(home: BattleScreen(setup: setup(), vsBot: false)),
       );
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('Kart'));
+      await tester.tap(find.text('KART'));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.textContaining('TULPAR').first);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.textContaining('AL KARISI').first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('SALDIR'), findsOneWidget);
-      await tester.tap(find.text('Arena'));
+      await tester.tap(find.text('ARENA'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       // Ekrandan çıkarken açık zamanlayıcı kalmasın.
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 3));
+    });
+  }
+
+  for (final e in sizes.entries) {
+    testWidgets('savaş hazırlığı ${e.key} ${e.value}', (tester) async {
+      tester.view.physicalSize = e.value;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+      await tester.pump(const Duration(milliseconds: 300));
+      for (final name in ['BOZKURT', 'TEPEGÖZ', 'DAĞ HANI']) {
+        final f = find.textContaining(name);
+        if (f.evaluate().isEmpty) continue;
+        await tester.tap(f.first, warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.text('BOT'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('AYNI TELEFON'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 }

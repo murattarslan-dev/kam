@@ -13,6 +13,7 @@ import 'arena/arena_view.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
+import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
 import '../app/widgets/parchment.dart';
@@ -136,6 +137,9 @@ class _BattleScreenState extends State<BattleScreen>
     }
     setState(() {
       _record(res.events);
+      // Her hamle (saldırı, Töz, evrim, takas, mucize) sıra sayacını başa
+      // sarar: oyuncuya sonraki hamle için düşünme süresi (Murat 17 Ara).
+      _siraLeft = _siraSeconds;
       if (!fromBot) {
         _target = null;
         _mode = _Mode.none;
@@ -439,44 +443,45 @@ class _BattleScreenState extends State<BattleScreen>
 
   Future<void> _openMiracles() async {
     final side = _s.sideOf(_s.current);
-    final picked = await showModalBottomSheet<MiracleId>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(ctx).size.height * 0.8,
-          ),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final t in Tengri.values) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Text(
-                    tengriName(t),
-                    style: Theme.of(ctx).textTheme.titleMedium,
-                  ),
+    final picked = await showParchmentSheet<MiracleId>(
+      context,
+      title: 'MUCİZELER',
+      builder: (ctx) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final t in Tengri.values) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+              child: Text(
+                tengriName(t).toUpperCase(),
+                style: const TextStyle(
+                  fontFamily: 'Cinzel',
+                  fontWeight: FontWeight.w900,
+                  fontSize: 14,
+                  letterSpacing: 1,
+                  color: KamColors.kilimRed,
                 ),
-                for (final m in miracleDefs.values.where((d) => d.tengri == t))
-                  ListTile(
-                    enabled:
-                        side.availableMiracles.contains(m.id) &&
-                        !side.usedMiracles.containsKey(m.id),
-                    title: Text(
-                      '${miracleName(m.id)} · ${m.kutCost} Kut'
-                      '${side.usedMiracles.containsKey(m.id) ? ' (kullanıldı)' : ''}',
-                    ),
-                    subtitle: Text(miracleDesc(m.id)),
-                    trailing: side.kut >= m.kutCost
-                        ? const Icon(Icons.auto_awesome)
-                        : const Icon(Icons.lock_clock, color: Colors.white30),
-                    onTap: () => Navigator.of(ctx).pop(m.id),
-                  ),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+            for (final m in miracleDefs.values.where((d) => d.tengri == t))
+              ParchmentRow(
+                enabled:
+                    side.availableMiracles.contains(m.id) &&
+                    !side.usedMiracles.containsKey(m.id),
+                leading: uiImage(
+                  side.kut >= m.kutCost
+                      ? UiAsset.miracleReady
+                      : UiAsset.miracleCharging,
+                  cacheWidth: 120,
+                ),
+                title:
+                    '${miracleName(m.id)} · ${m.kutCost} Kut'
+                    '${side.usedMiracles.containsKey(m.id) ? ' (kullanıldı)' : ''}',
+                subtitle: miracleDesc(m.id),
+                onTap: () => Navigator.of(ctx).pop(m.id),
+              ),
+          ],
+        ],
       ),
     );
     if (picked == null || !mounted) return;
@@ -517,25 +522,42 @@ class _BattleScreenState extends State<BattleScreen>
 
   void _showDetails(Unit u) {
     final h = heroById[u.def.id];
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+    showParchmentSheet<void>(
+      context,
+      builder: (ctx) => SingleChildScrollView(
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(fontSize: 13.5),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  ElementBadge(u.def.element, size: 26),
+                  const SizedBox(width: 4),
+                  RoleBadge(u.def.role, size: 26),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${h?.name ?? u.def.id} · ${tierRoman[u.tier - 1]}. kademe '
-                      '(sahip: ${tierRoman[u.ownedTier - 1]})',
-                      style: Theme.of(ctx).textTheme.titleLarge,
+                      (h?.name ?? u.def.id).toUpperCase(),
+                      style: const TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
+                        color: KamColors.ink,
+                      ),
                     ),
                   ),
-                  FilledButton.tonalIcon(
+                  TierBadge(u.tier, size: 26),
+                  const SizedBox(width: 6),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: KamColors.kilimRed,
+                      textStyle: const TextStyle(
+                        fontFamily: 'NotoSans',
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     icon: const Icon(Icons.tune, size: 16),
                     label: const Text('Düzenle'),
                     onPressed: () {
@@ -547,7 +569,8 @@ class _BattleScreenState extends State<BattleScreen>
               ),
               Text(
                 '${teamName(u.def.team)} · ${elementName(u.def.element)} · '
-                '${roleName(u.def.role)}'
+                '${roleName(u.def.role)} · ${tierRoman[u.tier - 1]}. kademe '
+                '(sahip: ${tierRoman[u.ownedTier - 1]})'
                 '${h?.placeholder ?? false ? ' · rol/stat/Töz geçici' : ''}',
               ),
               const SizedBox(height: 8),
@@ -586,7 +609,7 @@ class _BattleScreenState extends State<BattleScreen>
                   Team.yer => 'Tevazu (alınan hasar −%15) / Ağırkanlı (sürüldüğü sıra saldıramaz)',
                   Team.gok => 'Bilgelik (Töz 1 Kut ucuz) / Kibir (canı düşük düşman vurunca savunma −%25)',
                 }}',
-                style: Theme.of(ctx).textTheme.bodySmall,
+                style: const TextStyle(fontSize: 12, color: KamColors.inkDim),
               ),
             ],
           ),
@@ -647,17 +670,7 @@ class _BattleScreenState extends State<BattleScreen>
         : (side == Side.a ? '1. OYUNCU' : '2. OYUNCU');
     final row = Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Hud.leather,
-            border: Border.all(color: const Color(0xFFC8892E), width: 2),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: lead == null ? null : HeroFace(lead),
-        ),
+        RoundFace(lead, size: 46),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -732,21 +745,18 @@ class _BattleScreenState extends State<BattleScreen>
     for (final e in st.effects)
       Padding(
         padding: const EdgeInsets.only(left: 4),
-        child: Tooltip(
-          message: '${sourceName(e.source)} (${e.ticksLeft})',
-          child: Icon(
-            e.kind == SideEffectKind.tozLock ? Icons.lock : Icons.block,
-            size: 14,
-            color: Colors.orangeAccent,
-          ),
+        child: HudMark(
+          e.kind == SideEffectKind.tozLock ? Icons.lock : Icons.block,
+          tooltip: '${sourceName(e.source)} (${e.ticksLeft})',
         ),
       ),
     if (st.passivesSuppressed)
       const Padding(
         padding: EdgeInsets.only(left: 4),
-        child: Tooltip(
-          message: 'Kargaşa bedeli: pasifler söndü',
-          child: Icon(Icons.nightlight, size: 14, color: Colors.purpleAccent),
+        child: HudMark(
+          Icons.nightlight,
+          tooltip: 'Kargaşa bedeli: pasifler söndü',
+          color: Color(0xFFB58BD6),
         ),
       ),
   ];
@@ -872,24 +882,6 @@ class _BattleScreenState extends State<BattleScreen>
       );
     }
 
-    Widget square(Widget child, VoidCallback onTap, String tip) => Tooltip(
-      message: tip,
-      child: Material(
-        color: Hud.leatherMid,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: Hud.bronze, width: 2),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: child,
-          ),
-        ),
-      ),
-    );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -912,8 +904,10 @@ class _BattleScreenState extends State<BattleScreen>
           right: 10,
           child: Row(
             children: [
-              square(
-                Row(
+              HudSquare(
+                tooltip: _cardView ? 'Arena görünümü' : 'Kart görünümü',
+                onTap: () => setState(() => _cardView = !_cardView),
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox.square(
@@ -933,13 +927,16 @@ class _BattleScreenState extends State<BattleScreen>
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _cardView ? 'Arena' : 'Kart',
-                      style: const TextStyle(fontSize: 11, color: Hud.bone),
+                      _cardView ? 'ARENA' : 'KART',
+                      style: const TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                        color: Hud.gold,
+                      ),
                     ),
                   ],
                 ),
-                () => setState(() => _cardView = !_cardView),
-                _cardView ? 'Arena görünümü' : 'Kart görünümü',
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -962,46 +959,10 @@ class _BattleScreenState extends State<BattleScreen>
                 ),
               ),
               const SizedBox(width: 6),
-              PopupMenuButton<String>(
+              HudSquare(
                 tooltip: 'Menü',
-                color: Hud.leather,
-                onSelected: (v) => switch (v) {
-                  'log' => _openLog(),
-                  'calc' => showCalc(context, _battle),
-                  'restart' => setState(_restart),
-                  _ => _askRetreat(),
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'log',
-                    child: _menuRow(UiAsset.battleIconLog, 'Günlük'),
-                  ),
-                  PopupMenuItem(
-                    value: 'calc',
-                    child: _menuRow(null, 'Hesaplar'),
-                  ),
-                  PopupMenuItem(
-                    value: 'restart',
-                    child: _menuRow(null, 'Yeniden başlat'),
-                  ),
-                  PopupMenuItem(
-                    value: 'retreat',
-                    child: _menuRow(
-                      UiAsset.battleIconRetreat,
-                      'Savaştan çekil',
-                    ),
-                  ),
-                ],
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: Hud.leatherMid,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Hud.bronze, width: 2),
-                  ),
-                  child: const Icon(Icons.menu, size: 18, color: Hud.bone),
-                ),
+                onTap: _openMenu,
+                child: const Icon(Icons.menu, size: 20, color: Hud.gold),
               ),
             ],
           ),
@@ -1012,16 +973,55 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  Widget _menuRow(UiAsset? icon, String text) => Row(
-    children: [
-      SizedBox.square(
-        dimension: 26,
-        child: icon == null ? null : uiImage(icon, cacheWidth: 80),
+  /// Savaş menüsü: parşömen üstünde simgeli satırlar.
+  Future<void> _openMenu() async {
+    Widget icon(UiAsset a, IconData fallback) =>
+        uiImage(a, cacheWidth: 100) ?? Icon(fallback, color: KamColors.ink);
+    final v = await showParchmentSheet<String>(
+      context,
+      title: 'SAVAŞ',
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ParchmentRow(
+            leading: icon(UiAsset.battleIconLog, Icons.menu_book),
+            title: 'Günlük',
+            subtitle: 'Savaşta olan her şey',
+            onTap: () => Navigator.of(ctx).pop('log'),
+          ),
+          ParchmentRow(
+            leading: const Icon(Icons.calculate, color: KamColors.ink),
+            title: 'Hesaplar',
+            subtitle: 'Hasar ve çarpanlar (test)',
+            onTap: () => Navigator.of(ctx).pop('calc'),
+          ),
+          ParchmentRow(
+            leading: const Icon(Icons.replay, color: KamColors.ink),
+            title: 'Yeniden başlat',
+            subtitle: 'Aynı takımlarla baştan (test)',
+            onTap: () => Navigator.of(ctx).pop('restart'),
+          ),
+          ParchmentRow(
+            leading: icon(UiAsset.battleIconRetreat, Icons.flag),
+            title: 'Savaştan çekil',
+            danger: true,
+            onTap: () => Navigator.of(ctx).pop('retreat'),
+          ),
+        ],
       ),
-      const SizedBox(width: 10),
-      Text(text),
-    ],
-  );
+    );
+    if (!mounted || v == null) return;
+    switch (v) {
+      case 'log':
+        _openLog();
+      case 'calc':
+        showCalc(context, _battle);
+      case 'restart':
+        setState(_restart);
+      default:
+        _askRetreat();
+    }
+  }
 
   /// Hedef şeridi: seçilen düşman, takım/element üstünlüğü, tahmini hasar ve
   /// onay butonu (saldırı, Töz ya da mucize).
@@ -1187,39 +1187,33 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   void _openLog() {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SizedBox(
-        height: MediaQuery.of(ctx).size.height * 0.5,
-        child: _logView(),
-      ),
+    showParchmentSheet<void>(
+      context,
+      title: 'GÜNLÜK',
+      maxHeightFactor: 0.6,
+      builder: (ctx) => _logView(),
     );
   }
 
   Widget _logView() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black26,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: ListView.builder(
-        reverse: true,
-        padding: const EdgeInsets.all(6),
-        itemCount: _log.length,
-        itemBuilder: (_, i) {
-          final line = _log[_log.length - 1 - i];
-          final header = line.startsWith('—');
-          return Text(
-            line,
-            style: TextStyle(
-              fontSize: 12,
-              color: header ? Colors.amber.shade200 : Colors.white70,
-              fontWeight: header ? FontWeight.bold : FontWeight.normal,
-            ),
-          );
-        },
-      ),
+    return ListView.builder(
+      shrinkWrap: true,
+      reverse: true,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      itemCount: _log.length,
+      itemBuilder: (_, i) {
+        final line = _log[_log.length - 1 - i];
+        final header = line.startsWith('—');
+        return Text(
+          line,
+          style: TextStyle(
+            fontSize: header ? 13 : 12.5,
+            height: header ? 2 : 1.35,
+            color: header ? KamColors.kilimRed : KamColors.ink,
+            fontWeight: header ? FontWeight.w800 : FontWeight.normal,
+          ),
+        );
+      },
     );
   }
 
@@ -1422,17 +1416,27 @@ class _BattleScreenState extends State<BattleScreen>
 
   Widget _selectedCard(Unit? u) {
     if (u == null) {
-      return Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Hud.bronze.withValues(alpha: 0.4)),
-        ),
-        child: const Text(
-          'Sahadan bir kahraman seç',
-          style: TextStyle(color: Hud.boneDim, fontSize: 12),
-        ),
+      const hint = Text(
+        'Sahadan bir kahraman seç',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Hud.boneDim, fontSize: 12),
       );
+      return UiAssets.instance.has(UiAsset.tozButtonLocked)
+          ? Opacity(
+              opacity: 0.7,
+              child: NineSlice(
+                UiAsset.tozButtonLocked,
+                child: const Center(child: hint),
+              ),
+            )
+          : Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Hud.bronze.withValues(alpha: 0.4)),
+              ),
+              child: hint,
+            );
     }
     final ratio = u.maxHp == 0 ? 0.0 : u.hp / u.maxHp;
     return GestureDetector(

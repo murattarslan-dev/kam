@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/sfx.dart';
+import '../app/heroes/hero_catalog.dart';
+import '../app/theme.dart';
+import '../app/ui_assets.dart';
+import '../app/widgets/kam_widgets.dart';
+import '../app/widgets/nine_slice.dart';
+import 'arena/sprites.dart';
+import 'battle_hud.dart';
 import 'battle_screen.dart';
 import 'editor.dart';
 import 'heroes.dart';
@@ -30,6 +37,15 @@ class _SetupScreenState extends State<SetupScreen> {
 
   List<String> get _current => _picks[_editing]!;
 
+  @override
+  void initState() {
+    super.initState();
+    // Kahraman görsellerinin listesi (kartlar ve dizilim yuvaları için).
+    SpriteBank.init().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   void _toggle(String id) {
     Sfx.instance.play(SfxSound.kartSec);
     setState(() {
@@ -39,6 +55,11 @@ class _SetupScreenState extends State<SetupScreen> {
         _current.add(id);
       }
     });
+  }
+
+  void _remove(String id) {
+    Sfx.instance.play(SfxSound.kartSec);
+    setState(() => _current.remove(id));
   }
 
   void _randomize(Side side) {
@@ -84,85 +105,75 @@ class _SetupScreenState extends State<SetupScreen> {
     final canStart =
         _picks[Side.a]!.isNotEmpty &&
         (_opponent == Opponent.bot || _picks[Side.b]!.isNotEmpty);
+    final canPop = Navigator.of(context).canPop();
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Motor Testi · Takım Seç'),
-        actions: [
-          IconButton(
-            tooltip: 'Rastgele takım',
-            icon: const Icon(Icons.casino),
-            onPressed: () => _randomize(_editing),
-          ),
-        ],
-      ),
-      body: Column(
+      backgroundColor: KamColors.leatherDeep,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: SegmentedButton<Side>(
-              segments: [
-                ButtonSegment(
-                  value: Side.a,
-                  label: Text('Senin takımın (${_picks[Side.a]!.length}/5)'),
-                ),
-                ButtonSegment(
-                  value: Side.b,
-                  label: Text('Rakip (${_picks[Side.b]!.length}/5)'),
-                ),
-              ],
-              selected: {_editing},
-              onSelectionChanged: (s) => setState(() => _editing = s.first),
-            ),
+          // Ritüel alanı, koyulaştırılmış: kartlar öne çıksın.
+          const Opacity(
+            opacity: 0.55,
+            child: KamBackdrop(asset: UiAsset.heroDetailBackground),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Text(
-              'İlk 3 seçilen sahaya, sonraki 2 yedeğe girer. Uzun bas: kahramanı düzenle. '
-              '${_editing == Side.b && _opponent == Opponent.bot ? 'Boş bırakırsan rakip rastgele seçilir.' : ''}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(8),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 130,
-                mainAxisExtent: 118,
-                crossAxisSpacing: 6,
-                mainAxisSpacing: 6,
-              ),
-              itemCount: sandboxHeroes.length,
-              itemBuilder: (context, i) {
-                final h = sandboxHeroes[i];
-                final order = _current.indexOf(h.def.id);
-                return _HeroPickCard(
-                  hero: h,
-                  def: currentDef(h.def.id),
-                  edited: heroDefOverrides.containsKey(h.def.id),
-                  order: order,
-                  onTap: () => _toggle(h.def.id),
-                  onLongPress: () async {
-                    await editTemplate(context, h.def.id);
-                    if (mounted) setState(() {});
-                  },
-                );
-              },
-            ),
-          ),
-          _options(context),
           SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton.icon(
-                  onPressed: canStart ? _start : null,
-                  icon: const Icon(Icons.flash_on),
-                  label: const Text('Savaşa başla'),
+            bottom: false,
+            child: Column(
+              children: [
+                _header(canPop),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(
+                      children: [
+                        _sideTabs(),
+                        _lineup(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+                          child: Text(
+                            'İlk 3 seçilen sahaya, sonraki 2 yedeğe girer · '
+                            'uzun bas: kahramanı düzenle'
+                            '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: KamColors.boneDim,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                Expanded(
+                  child: GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 128,
+                      childAspectRatio: 1 / HeroFrameCard.ratio,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 10,
+                    ),
+                    itemCount: sandboxHeroes.length,
+                    itemBuilder: (context, i) {
+                      final h = sandboxHeroes[i];
+                      final order = _current.indexOf(h.def.id);
+                      return _HeroPickCard(
+                        hero: h,
+                        def: currentDef(h.def.id),
+                        edited: heroDefOverrides.containsKey(h.def.id),
+                        order: order,
+                        onTap: () => _toggle(h.def.id),
+                        onLongPress: () async {
+                          await editTemplate(context, h.def.id);
+                          if (mounted) setState(() {});
+                        },
+                      );
+                    },
+                  ),
+                ),
+                _bottomPanel(canStart),
+              ],
             ),
           ),
         ],
@@ -170,55 +181,337 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  Widget _options(BuildContext context) {
+  /// Üst şerit: savaşın deri/kilim şeridi, geri ve rastgele butonları.
+  Widget _header(bool canPop) {
+    final row = Row(
+      children: [
+        if (canPop)
+          KamIconButton(
+            asset: UiAsset.iconBack,
+            icon: Icons.arrow_back,
+            tooltip: 'Geri',
+            size: 38,
+            onPressed: () => Navigator.of(context).maybePop(),
+          )
+        else
+          const SizedBox(width: 38),
+        const Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'SAVAŞ HAZIRLIĞI',
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                      letterSpacing: 2,
+                      color: KamColors.gold,
+                      shadows: [Shadow(blurRadius: 6, color: Colors.black)],
+                    ),
+                  ),
+                ),
+                Text(
+                  'Test savaşı · takımını kur',
+                  style: TextStyle(fontSize: 11, color: KamColors.boneDim),
+                ),
+              ],
+            ),
+          ),
+        ),
+        HudSquare(
+          tooltip: 'Rastgele takım',
+          height: 38,
+          onTap: () {
+            Sfx.instance.play(SfxSound.kartSec);
+            _randomize(_editing);
+          },
+          child: const Icon(Icons.casino, size: 20, color: Hud.gold),
+        ),
+      ],
+    );
+    if (!UiAssets.instance.has(UiAsset.battleTopBar)) {
+      return Padding(padding: const EdgeInsets.all(10), child: row);
+    }
+    return SizedBox(
+      height: 76,
+      child: NineSlice(
+        UiAsset.battleTopBar,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+          child: row,
+        ),
+      ),
+    );
+  }
+
+  /// "Senin takımın / Rakip" seçimi: savaşın Töz butonu çerçeveleri;
+  /// seçili olan parlar.
+  Widget _sideTabs() {
+    Widget tab(Side side, String label) {
+      final on = _editing == side;
+      final text = Text(
+        '$label  ${_picks[side]!.length}/5',
+        maxLines: 1,
+        style: TextStyle(
+          fontFamily: KamFonts.title,
+          fontWeight: FontWeight.w900,
+          fontSize: 12.5,
+          letterSpacing: 1,
+          color: on ? Hud.gold : Hud.boneDim,
+          shadows: const [Shadow(blurRadius: 4, color: Colors.black)],
+        ),
+      );
+      final asset = on ? UiAsset.tozButtonGlow : UiAsset.tozButtonNormal;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => setState(() => _editing = side),
+          child: SizedBox(
+            height: 42,
+            child: UiAssets.instance.has(asset)
+                ? NineSlice(
+                    asset,
+                    child: Center(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                    ),
+                  )
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: on ? Hud.gold : Hud.leatherMid,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Hud.bronze, width: 2),
+                    ),
+                    child: Center(child: text),
+                  ),
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Row(
         children: [
-          DropdownButton<Opponent>(
-            value: _opponent,
-            items: const [
-              DropdownMenuItem(value: Opponent.bot, child: Text('Rakip: Bot')),
-              DropdownMenuItem(
-                value: Opponent.hotseat,
-                child: Text('Rakip: Aynı telefonda'),
-              ),
-            ],
-            onChanged: (v) => setState(() => _opponent = v!),
-          ),
-          DropdownButton<FirstMove>(
-            value: _first,
-            items: const [
-              DropdownMenuItem(value: FirstMove.me, child: Text('İlk: Sen')),
-              DropdownMenuItem(
-                value: FirstMove.rival,
-                child: Text('İlk: Rakip'),
-              ),
-              DropdownMenuItem(
-                value: FirstMove.random,
-                child: Text('İlk: Rastgele'),
-              ),
-            ],
-            onChanged: (v) => setState(() => _first = v!),
-          ),
-          DropdownButton<int>(
-            value: _tier,
-            items: const [
-              DropdownMenuItem(value: 1, child: Text('Sahip kademe: I')),
-              DropdownMenuItem(value: 2, child: Text('Sahip kademe: II')),
-              DropdownMenuItem(value: 3, child: Text('Sahip kademe: III')),
-            ],
-            onChanged: (v) => setState(() => _tier = v!),
-          ),
+          tab(Side.a, 'SENİN TAKIMIN'),
+          const SizedBox(width: 8),
+          tab(Side.b, 'RAKİP'),
         ],
+      ),
+    );
+  }
+
+  /// Seçilen dizilim: 3 saha + 2 yedek yuvası (savaşın yedek yuvası
+  /// çerçeveleri). Dolu yuvaya dokununca kahraman çıkar.
+  Widget _lineup() {
+    Widget slot(int i) {
+      final id = i < _current.length ? _current[i] : null;
+      final frame =
+          uiImage(
+            id == null ? UiAsset.benchSlotResting : UiAsset.benchSlotNormal,
+            cacheWidth: 200,
+          ) ??
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Hud.bronze, width: 2),
+            ),
+          );
+      final art = id == null ? null : _artOf(id);
+      return GestureDetector(
+        onTap: id == null ? null : () => _remove(id),
+        child: SizedBox.square(
+          dimension: 54,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (art != null)
+                Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: ColoredBox(
+                      color: teamColor(
+                        currentDef(id!).team,
+                      ).withValues(alpha: 0.35),
+                      child: FocusedArt(art, focus: _focusOf(id), cache: 200),
+                    ),
+                  ),
+                )
+              else if (id != null)
+                Center(
+                  child: Text(
+                    _nameOf(id).characters.first,
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 20,
+                      color: Hud.bone,
+                    ),
+                  ),
+                ),
+              Opacity(opacity: id == null ? 0.55 : 1, child: frame),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget group(String label, List<int> slots) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            fontSize: 10.5,
+            letterSpacing: 1.5,
+            color: KamColors.gold,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final i in slots)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: slot(i),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            group('SAHA', const [0, 1, 2]),
+            Container(
+              width: 1.5,
+              height: 46,
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              color: KamColors.bronze.withValues(alpha: 0.6),
+            ),
+            group('YEDEK', const [3, 4]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Alt panel: savaşın deri paneli; seçenekler dokununca sırayla değişen
+  /// bronz düğmeler, altta Kam'ın ana düğmesi.
+  Widget _bottomPanel(bool canStart) {
+    Widget option(String label, String value, VoidCallback next) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: HudSquare(
+        tooltip: '$label (değiştirmek için dokun)',
+        height: 40,
+        onTap: () {
+          Sfx.instance.play(SfxSound.kartSec);
+          setState(next);
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(fontSize: 9.5, color: Hud.boneDim),
+            ),
+            Text(
+              value,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w900,
+                fontSize: 11.5,
+                color: Hud.gold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    T cycle<T>(List<T> values, T v) =>
+        values[(values.indexOf(v) + 1) % values.length];
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: HudPanel(
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      option(
+                        'RAKİP',
+                        _opponent == Opponent.bot ? 'BOT' : 'AYNI TELEFON',
+                        () => _opponent = cycle(Opponent.values, _opponent),
+                      ),
+                      option('İLK HAMLE', switch (_first) {
+                        FirstMove.me => 'SEN',
+                        FirstMove.rival => 'RAKİP',
+                        FirstMove.random => 'RASTGELE',
+                      }, () => _first = cycle(FirstMove.values, _first)),
+                      option(
+                        'SAHİP KADEME',
+                        tierRoman[_tier - 1],
+                        () => _tier = cycle(const [1, 2, 3], _tier),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                KamButton(
+                  label: 'Savaşa başla',
+                  icon: Icons.flash_on,
+                  onPressed: canStart ? _start : null,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
+String? _artOf(String id) {
+  final p = 'assets/ui/heroes/hero_${id}_1.webp';
+  return SpriteBank.hasAsset(p) ? p : null;
+}
+
+CardFocus? _focusOf(String id) {
+  for (final h in heroCatalog) {
+    if (h.id == id) return h.cardFocus;
+  }
+  return null;
+}
+
+String _nameOf(String id) {
+  for (final h in sandboxHeroes) {
+    if (h.def.id == id) return h.name;
+  }
+  return id;
+}
+
+/// Seçim ızgarasındaki kart: savaşın ve Kahramanlar ekranının takım
+/// çerçeveli kartı; seçilince altın parıltı ve üstte sıra mührü (1-3 saha,
+/// Y yedek).
 class _HeroPickCard extends StatelessWidget {
   const _HeroPickCard({
     required this.hero,
@@ -240,116 +533,91 @@ class _HeroPickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = def;
     final selected = order >= 0;
-    return InkWell(
+    final art = _artOf(d.id);
+    return GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        decoration: BoxDecoration(
-          color: selected
-              ? teamColor(d.team).withValues(alpha: 0.35)
-              : const Color(0xFF2A2018),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: teamColor(d.team),
-            width: selected ? 3 : 1.5,
-          ),
-        ),
-        padding: const EdgeInsets.all(6),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hero.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${teamName(d.team)} · ${roleName(d.role)}',
-                  style: TextStyle(fontSize: 11, color: teamColor(d.team)),
-                ),
-                const SizedBox(height: 4),
-                ElementChip(d.element),
-                const Spacer(),
-                Text(
-                  'Can ${d.baseStats.hp}\nSld ${d.baseStats.attack} · Sv ${d.baseStats.defense}',
-                  style: const TextStyle(fontSize: 10, color: Colors.white70),
-                ),
-              ],
-            ),
-            if (selected)
-              Positioned(
-                right: 0,
-                top: 0,
-                child: CircleAvatar(
-                  radius: 11,
-                  backgroundColor: order < 3 ? Colors.amber : Colors.white54,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Opacity(
+              opacity: selected ? 1 : 0.92,
+              child: HeroFrameCard(
+                team: d.team,
+                element: d.element,
+                role: d.role,
+                name: hero.name,
+                art: art,
+                focus: art == null ? null : _focusOf(d.id),
+                subtitle: 'Can ${d.baseStats.hp} · Sld ${d.baseStats.attack}',
+                compact: true,
+                glowColor: selected ? Hud.gold : null,
+                strongGlow: selected,
+                placeholder: Center(
                   child: Text(
-                    order < 3 ? '${order + 1}' : 'Y',
+                    hero.name.characters.first,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 34,
+                      color: Hud.bone,
                     ),
                   ),
                 ),
               ),
-            if (edited)
-              const Positioned(
-                left: 0,
-                bottom: 0,
-                child: Icon(Icons.edit, size: 13, color: Colors.amber),
-              ),
-            if (hero.placeholder)
-              const Positioned(
-                right: 0,
-                bottom: 0,
-                child: Tooltip(
-                  message: 'Rol, stat ve Töz geçici',
-                  child: Icon(
-                    Icons.construction,
-                    size: 13,
-                    color: Colors.white38,
-                  ),
+            ),
+          ),
+          if (selected)
+            Positioned(
+              top: -6,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: _OrderSeal(
+                  order < 3 ? '${order + 1}' : 'Y',
+                  field: order < 3,
                 ),
               ),
-          ],
-        ),
+            ),
+          if (edited)
+            const Positioned(
+              right: 8,
+              bottom: 52,
+              child: HudMark(Icons.edit, tooltip: 'Düzenlendi'),
+            ),
+        ],
       ),
     );
   }
 }
 
-class ElementChip extends StatelessWidget {
-  const ElementChip(this.element, {super.key, this.small = false});
+/// Sıra mührü: saha için köz, yedek için kemik renkli bronz kenarlı daire.
+class _OrderSeal extends StatelessWidget {
+  const _OrderSeal(this.text, {required this.field});
 
-  final HeroElement element;
-  final bool small;
+  final String text;
+  final bool field;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: small ? 4 : 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: elementColor(element).withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: elementColor(element)),
+  Widget build(BuildContext context) => Container(
+    width: 26,
+    height: 26,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: field ? const Color(0xFFB8402A) : const Color(0xFF3A2A1E),
+      border: Border.all(color: const Color(0xFFE3B65C), width: 2),
+      boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 6)],
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w900,
+        fontSize: 13,
+        color: Color(0xFFF3E6C8),
       ),
-      child: Text(
-        elementName(element),
-        style: TextStyle(
-          fontSize: small ? 9 : 11,
-          color: elementColor(element),
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }

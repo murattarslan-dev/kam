@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../app/theme.dart';
 import 'setup_screen.dart';
 
 void main() => runApp(const SandboxApp());
@@ -24,13 +25,6 @@ class SandboxApp extends StatelessWidget {
   }
 }
 
-/// Motor testinin teması. Yeni uygulamanın Savaş sekmesi de bunu kullanır.
-ThemeData sandboxTheme() => ThemeData(
-  brightness: Brightness.dark,
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFFC8963E),
-    brightness: Brightness.dark,
-  ),
-  scaffoldBackgroundColor: const Color(0xFF1B140F),
-  useMaterial3: true,
-);
+/// Motor testinin teması. Yeni uygulamanın Savaş sekmesi de bunu kullanır;
+/// oyunun kendi temasıyla aynı (deri, bronz, Cinzel/Noto Sans).
+ThemeData sandboxTheme() => buildKamTheme();
