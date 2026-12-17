@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../badges.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
 import 'sprites.dart';
@@ -106,7 +107,7 @@ class ArenaView extends StatelessWidget {
     final a = geo.anchor(v);
     final head = geo.headHeight(v);
     final w = geo.unit;
-    final bw = w * 0.17;
+    final bw = w * 0.22;
     final real = battle.state.unitById(v.id);
     final ratio = v.maxHp == 0 ? 0.0 : (v.hp / v.maxHp).clamp(0.0, 1.0);
     final hpColor = ratio > 0.5
@@ -150,28 +151,7 @@ class ArenaView extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Container(
-                      width: 15,
-                      height: 15,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF1B140F),
-                        border: Border.all(
-                          color: teamColor(v.team),
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Text(
-                        tierRoman[v.tier - 1],
-                        style: const TextStyle(
-                          fontSize: 7.5,
-                          height: 1,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFFF0C674),
-                        ),
-                      ),
-                    ),
+                    if (real != null) ElementBadge(real.def.element, size: 15),
                     const SizedBox(width: 3),
                     Expanded(
                       child: Container(
@@ -193,10 +173,12 @@ class ArenaView extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(width: 3),
+                    if (real != null) RoleBadge(real.def.role, size: 15),
                   ],
                 ),
                 Text(
-                  '${v.hp}',
+                  '${tierRoman[v.tier - 1]} · ${v.hp}',
                   style: const TextStyle(
                     fontSize: 9,
                     color: Colors.white70,
