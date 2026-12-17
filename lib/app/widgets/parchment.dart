@@ -402,6 +402,7 @@ class ParchmentRow extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
+                        fontFamily: KamFonts.title,
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
                         color: color,

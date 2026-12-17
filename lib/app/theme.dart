@@ -62,6 +62,13 @@ ThemeData buildKamTheme() {
       headlineMedium: titleFont(text.headlineMedium),
       headlineSmall: titleFont(text.headlineSmall),
       titleLarge: titleFont(text.titleLarge),
+      // Kısa başlık/etiket/buton yazıları da kazınmış serif; uzun metin
+      // (body*) okunaklı sans kalır.
+      titleMedium: titleFont(text.titleMedium),
+      titleSmall: titleFont(text.titleSmall),
+      labelLarge: titleFont(text.labelLarge),
+      labelMedium: titleFont(text.labelMedium),
+      labelSmall: titleFont(text.labelSmall),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -91,7 +98,11 @@ ThemeData buildKamTheme() {
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: KamColors.leatherLight,
-      contentTextStyle: TextStyle(color: KamColors.bone),
+      contentTextStyle: TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        color: KamColors.bone,
+      ),
       behavior: SnackBarBehavior.floating,
     ),
     inputDecorationTheme: const InputDecorationTheme(

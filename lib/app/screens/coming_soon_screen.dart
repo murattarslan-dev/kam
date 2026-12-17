@@ -101,6 +101,7 @@ class ComingSoonPanel extends StatelessWidget {
                   Text(
                     kamUpper(context, l.comingSoonTitle),
                     style: const TextStyle(
+                      fontFamily: KamFonts.title,
                       fontSize: 13,
                       letterSpacing: 2,
                       color: KamColors.inkDim,

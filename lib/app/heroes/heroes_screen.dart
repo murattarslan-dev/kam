@@ -197,6 +197,7 @@ class _HeroesTabState extends State<HeroesTab> {
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Sıralama: parşömenden seçilir.
                   Flexible(
@@ -219,6 +220,7 @@ class _HeroesTabState extends State<HeroesTab> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
+                                fontFamily: KamFonts.title,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                                 color: KamColors.bone,
@@ -235,7 +237,7 @@ class _HeroesTabState extends State<HeroesTab> {
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 10),
                   // Takım erdem/kusurları ve element döngüleri.
                   KamFrame(
                     semanticLabel: l.teamRulesInfo,
@@ -256,6 +258,7 @@ class _HeroesTabState extends State<HeroesTab> {
                         Text(
                           l.rulesShort,
                           style: const TextStyle(
+                            fontFamily: KamFonts.title,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                             color: KamColors.bone,
@@ -478,6 +481,7 @@ class HeroCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
+                        fontFamily: KamFonts.title,
                         fontSize: 10.5,
                         color: KamColors.boneDim,
                       ),

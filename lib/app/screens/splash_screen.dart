@@ -201,7 +201,11 @@ class _Progress extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: KamColors.boneDim, fontSize: 14),
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            color: KamColors.boneDim,
+            fontSize: 14,
+          ),
         ),
         const SizedBox(height: 10),
         Stack(

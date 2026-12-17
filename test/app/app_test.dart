@@ -29,6 +29,11 @@ Widget _wrap(
   ),
 );
 
+/// Alt menü sekmeleri yazısız; erişilebilirlik etiketinden bulunur.
+Finder _tab(String label) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == label,
+);
+
 void main() {
   testWidgets('sunucu ayarı yoksa açılış hata ve tekrar dene gösterir', (
     tester,
@@ -51,16 +56,11 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Kam4821'), findsOneWidget);
     expect(find.text('DEVAM ET'), findsOneWidget);
-    for (final t in [
-      'Hikaye',
-      'Kahramanlar',
-      'Arena',
-      'Pazar',
-      'Envanter',
-      'Etkinlikler',
-      'Posta',
-      'Arkadaşlar',
-    ]) {
+    for (final t in ['Hikaye', 'Kahramanlar', 'Arena', 'Pazar', 'Envanter']) {
+      expect(_tab(t), findsOneWidget);
+      expect(find.text(t), findsNothing);
+    }
+    for (final t in ['Etkinlikler', 'Posta', 'Arkadaşlar']) {
       expect(find.text(t), findsOneWidget);
     }
   });
@@ -72,28 +72,28 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('CONTINUE'), findsOneWidget);
-    expect(find.text('Inventory'), findsOneWidget);
+    expect(_tab('Inventory'), findsOneWidget);
   });
 
   testWidgets('sekmeye dokununca "yakında" açılır', (tester) async {
     await tester.pumpWidget(
       _wrap(_session()..displayName = 'A', const HomeScreen()),
     );
-    await tester.tap(find.text('Envanter'));
+    await tester.tap(_tab('Envanter'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('YAKINDA'), findsOneWidget);
     // Alt menü sabit kalır; Hikaye ana sayfaya döner, yeni sayfa açmaz.
-    await tester.tap(find.text('Hikaye'));
+    await tester.tap(_tab('Hikaye'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('YAKINDA'), findsNothing);
     expect(find.text('DEVAM ET'), findsOneWidget);
-    await tester.tap(find.text('Arena'));
+    await tester.tap(_tab('Arena'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('TEST SAVAŞI'), findsOneWidget);
-    expect(find.text('Hikaye'), findsOneWidget);
+    expect(_tab('Hikaye'), findsOneWidget);
   });
 
   testWidgets('Türkçe büyük harf i/ı kuralı', (tester) async {

@@ -71,7 +71,11 @@ class TraitRow extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: label,
-                      style: TextStyle(fontSize: 11, color: dim),
+                      style: TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontSize: 11,
+                        color: dim,
+                      ),
                     ),
                     if (name != null) ...[
                       const TextSpan(text: '  '),

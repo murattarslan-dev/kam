@@ -98,7 +98,12 @@ void main() {
           _wrap(const HomeScreen(), const Locale('tr'), 1.3),
         );
         await tester.pump(const Duration(seconds: 1));
-        await tester.tap(find.text(tab));
+        // Sekmeler yazısız: erişilebilirlik etiketinden bulunur.
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.label == tab,
+          ),
+        );
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
       });

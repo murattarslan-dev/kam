@@ -274,7 +274,11 @@ class BattleReportView extends StatelessWidget {
         Text(
           'Tur ${s.round} · ${s.sira} sıra',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: KamColors.inkDim),
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontSize: 13,
+            color: KamColors.inkDim,
+          ),
         ),
         if (kam case final k?) ...[const SizedBox(height: 4), _kamLine(k)],
         if (star != null) ...[
@@ -405,7 +409,11 @@ class _Legend extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           t,
-          style: const TextStyle(fontSize: 11.5, color: KamColors.inkDim),
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontSize: 11.5,
+            color: KamColors.inkDim,
+          ),
         ),
       ],
     );
@@ -511,7 +519,11 @@ class _UnitRowState extends State<_UnitRow> {
           children: [
             TextSpan(
               text: '$label  ',
-              style: TextStyle(fontWeight: FontWeight.w800, color: c),
+              style: TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w800,
+                color: c,
+              ),
             ),
             TextSpan(
               text: [
@@ -551,6 +563,7 @@ class _UnitRowState extends State<_UnitRow> {
               Text(
                 '$v',
                 style: TextStyle(
+                  fontFamily: KamFonts.title,
                   fontSize: 10.5,
                   height: 1,
                   color: c,
@@ -605,6 +618,7 @@ class _UnitRowState extends State<_UnitRow> {
                             Text(
                               heroName(unit),
                               style: TextStyle(
+                                fontFamily: KamFonts.title,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13.5,
                                 color: dead ? KamColors.inkDim : KamColors.ink,
@@ -654,6 +668,7 @@ class _UnitRowState extends State<_UnitRow> {
                             TextSpan(
                               text: 'Puan ${tally.score.round()}  ',
                               style: const TextStyle(
+                                fontFamily: KamFonts.title,
                                 fontWeight: FontWeight.w800,
                                 color: KamColors.ink,
                               ),
@@ -715,6 +730,7 @@ Widget _tag(String text, bool strong) => Container(
   child: Text(
     text,
     style: TextStyle(
+      fontFamily: KamFonts.title,
       fontSize: 10.5,
       fontWeight: FontWeight.w700,
       color: strong ? KamColors.kilimRed : KamColors.inkDim,
@@ -733,6 +749,7 @@ Widget _xpLine(XpResult x) {
           TextSpan(
             text: '+${g.total} XP',
             style: const TextStyle(
+              fontFamily: KamFonts.title,
               fontWeight: FontWeight.w800,
               color: Color(0xFF7A5414),
             ),
@@ -746,6 +763,7 @@ Widget _xpLine(XpResult x) {
             TextSpan(
               text: '  Seviye ${x.levelAfter}!',
               style: const TextStyle(
+                fontFamily: KamFonts.title,
                 fontWeight: FontWeight.w800,
                 color: KamColors.kilimRed,
               ),
@@ -754,6 +772,7 @@ Widget _xpLine(XpResult x) {
             TextSpan(
               text: '  ${x.tierAfter}. kademe açıldı!',
               style: const TextStyle(
+                fontFamily: KamFonts.title,
                 fontWeight: FontWeight.w800,
                 color: KamColors.kilimRed,
               ),
@@ -774,6 +793,7 @@ Widget _kamLine(KamResult k) => Text.rich(
       TextSpan(
         text: 'Kam +${k.gain} XP',
         style: const TextStyle(
+          fontFamily: KamFonts.title,
           fontWeight: FontWeight.w800,
           color: Color(0xFF7A5414),
         ),
@@ -783,6 +803,7 @@ Widget _kamLine(KamResult k) => Text.rich(
         TextSpan(
           text: k.newMertebe ? '  Yeni mertebe!' : '  Seviye atladın!',
           style: const TextStyle(
+            fontFamily: KamFonts.title,
             fontWeight: FontWeight.w800,
             color: KamColors.kilimRed,
           ),
