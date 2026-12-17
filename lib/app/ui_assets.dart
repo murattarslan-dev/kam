@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 ///
 /// [slice]: 9-slice görsellerde ortadaki uzayan bölge (görsel pikseli),
 /// geçici görsellerin README'sindeki paylara göre.
+const _tozSlice = Rect.fromLTRB(62, 58, 304, 152);
+
 enum UiAsset {
   // 1. Açılış
   logoEmblem('logo_emblem.png'), // 1.1
@@ -154,7 +156,20 @@ enum UiAsset {
   iconLink('icon_link.png'), // 3.5
   iconLanguage('icon_language.png'), // 3.6
   kilimBand('kilim_strip.png'), // 3.8
-  divider('divider.png');
+  divider('divider.png'),
+
+  // 5. Savaş ekranı (Murat'ın Nano Banana görselleri, yeşil zemin silindi)
+  // Alt panel 1600×694: bronz perçinli çerçeve, üstte kilim şeridi.
+  battlePanel(
+    'battle_panel.png',
+    slice: Rect.fromLTRB(112, 130, 1488, 580),
+    scale: 5,
+  ),
+  // Töz/evrim butonu 366×210 (çevresinde parıltı payı 12 px), 4 durum.
+  tozButtonNormal('toz_button_normal.png', slice: _tozSlice, scale: 4.6),
+  tozButtonPressed('toz_button_pressed.png', slice: _tozSlice, scale: 4.6),
+  tozButtonGlow('toz_button_glow.png', slice: _tozSlice, scale: 4.6),
+  tozButtonLocked('toz_button_locked.png', slice: _tozSlice, scale: 4.6);
 
   const UiAsset(this.file, {this.slice, this.scale = 1});
 
