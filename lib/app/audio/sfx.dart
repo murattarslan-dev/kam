@@ -44,7 +44,9 @@ class Sfx extends ChangeNotifier {
   static const _enabledKey = 'sfxEnabled';
   static const _levelKey = 'sfxLevel';
 
-  /// Tüm efektlerin ortak yüksekliği (müzik 0,6 ile çalar).
+  /// Tüm efektlerin ortak yüksekliği (müzik 0,6 ile çalar). Dosyalar
+  /// eşitlendi (17 Ara): savaş/yaratık sesleri ~-14 LUFS, arayüz sesleri
+  /// (tıklama, sayfa, kart, parşömen, uyarı) ~-19 LUFS, tepe -1,5 dBTP.
   static const _masterVolume = 0.9;
 
   final Map<SfxSound, AudioPlayer> _players = {};

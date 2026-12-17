@@ -56,6 +56,8 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   static const _levelKey = 'musicLevel';
 
   /// Tam düzeydeki ses yüksekliği; ayarlardaki düzey bununla çarpılır.
+  /// Parçalar -16 LUFS'a eşitlendi (17 Ara); bu çarpanla müzik ~-20 LUFS
+  /// çalar, savaş efektleri (-14..-18 LUFS) onun üstünde duyulur.
   static const _volume = 0.6;
 
   final MusicBackend _player = MusicBackend();
