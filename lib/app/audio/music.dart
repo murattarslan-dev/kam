@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'music_backend.dart';
 
 /// Oyundaki müzik parçaları. Hepsi ~30 sn'lik dikişsiz döngü: son örnek
 /// doğrudan ilk örneğe akar. Gerçek CC0 kayıtlar (Freesound: gırtlak, kam
@@ -41,6 +42,9 @@ enum MusicTrack {
 
 /// Tek müzik çalar: seçili parçayı döngüde çalar.
 ///
+/// Oyun müziğidir, medya çalar değil: sistem medya bildirimi, kilit ekranı
+/// ya da denetim merkezi denetimi göstermez ([MusicBackend]).
+///
 /// Çalma koşulu: müzik ayarı açık, bir parça seçili, üstte müziği susturan
 /// bir ekran yok ([suspend]/[resume]) ve uygulama ön planda.
 class Music extends ChangeNotifier with WidgetsBindingObserver {
@@ -51,7 +55,7 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   static const _enabledKey = 'musicEnabled';
   static const _volume = 0.6;
 
-  final AudioPlayer _player = AudioPlayer();
+  final MusicBackend _player = MusicBackend();
   bool _enabled = true;
   MusicTrack? _track;
   int _suspended = 0;
@@ -66,8 +70,7 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     _enabled = prefs.getBool(_enabledKey) ?? true;
     WidgetsBinding.instance.addObserver(this);
-    await _player.setLoopMode(LoopMode.one);
-    await _player.setVolume(_volume);
+    await _player.init(_volume);
   }
 
   /// [track]'i seçer ve koşullar uygunsa çalar.
@@ -122,7 +125,10 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Tarayıcılar ilk dokunuştan önce sesi engeller; dokunuşta yeniden dener.
-  void unlock() => _sync();
+  void unlock() {
+    _player.unlock();
+    _sync();
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
