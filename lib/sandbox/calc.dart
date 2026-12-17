@@ -31,10 +31,15 @@ List<(String, double)> attackParts(Battle b, Unit u) {
       if (p == null) continue;
       final v = p.valuesFor(a.tier);
       final low = u.hpRatio < p.threshold;
-      parts.add(('Pasif: ${_n(a)}${low ? ' (eşik altı)' : ''}', low ? v[1] : v[0]));
+      parts.add((
+        'Pasif: ${_n(a)}${low ? ' (eşik altı)' : ''}',
+        low ? v[1] : v[0],
+      ));
     }
   }
-  final feeders = allies.where((a) => elementFeeds[a.def.element] == u.def.element);
+  final feeders = allies.where(
+    (a) => elementFeeds[a.def.element] == u.def.element,
+  );
   if (feeders.isNotEmpty) {
     parts.add((
       'Besleme: ${elementName(feeders.first.def.element)}→${elementName(u.def.element)}',
@@ -81,7 +86,9 @@ Future<void> showCalc(BuildContext context, Battle b) {
     children: [
       for (final (i, r) in rows.indexed)
         TableRow(
-          decoration: i == 0 ? const BoxDecoration(color: Colors.white10) : null,
+          decoration: i == 0
+              ? const BoxDecoration(color: Colors.white10)
+              : null,
           children: [
             for (final c in r)
               Padding(
@@ -103,7 +110,10 @@ Future<void> showCalc(BuildContext context, Battle b) {
     padding: const EdgeInsets.only(top: 14, bottom: 4),
     child: Text(
       t,
-      style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFF0C674)),
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        color: Color(0xFFF0C674),
+      ),
     ),
   );
 
@@ -173,7 +183,10 @@ Future<void> showCalc(BuildContext context, Battle b) {
               for (final d in def)
                 () {
                   final dmg = b.damageOf(x, d);
-                  final m = Battle.elementMultiplier(x.def.element, d.def.element);
+                  final m = Battle.elementMultiplier(
+                    x.def.element,
+                    d.def.element,
+                  );
                   final eff = b.effectiveDefense(d, x);
                   return '$dmg ×$m\nsv ${eff.toStringAsFixed(0)}'
                       '${dmg >= d.hp ? ' ÖLDÜRÜR' : ''}';
@@ -189,27 +202,49 @@ Future<void> showCalc(BuildContext context, Battle b) {
     isScrollControlled: true,
     builder: (ctx) => SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.9),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(ctx).size.height * 0.9,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Hesaplar · Tur ${s.round}, sıra ${s.sira}',
-                  style: Theme.of(ctx).textTheme.titleLarge),
+              Text(
+                'Hesaplar · Tur ${s.round}, sıra ${s.sira}',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
               h('Takımlar'),
               table([
                 ['', 'Sen', 'Rakip'],
                 ['Sahadaki can', '${a.hp}/${a.maxHp}', '${o.hp}/${o.maxHp}'],
-                ['Can yüzdesi', a.pct.toStringAsFixed(1), o.pct.toStringAsFixed(1)],
-                ['Sahadaki toplam saldırı', a.attack.toStringAsFixed(0), o.attack.toStringAsFixed(0)],
+                [
+                  'Can yüzdesi',
+                  a.pct.toStringAsFixed(1),
+                  o.pct.toStringAsFixed(1),
+                ],
+                [
+                  'Sahadaki toplam saldırı',
+                  a.attack.toStringAsFixed(0),
+                  o.attack.toStringAsFixed(0),
+                ],
                 ['Canlı kahraman (saha+yedek)', '${a.alive}', '${o.alive}'],
                 ['Canlıların toplam canı', '${a.allHp}', '${o.allHp}'],
                 ['Kut', '${s.sideOf(Side.a).kut}', '${s.sideOf(Side.b).kut}'],
                 [
                   'Kullanılan mucize',
-                  s.sideOf(Side.a).usedMiracles.keys.map(miracleName).join(', '),
-                  s.sideOf(Side.b).usedMiracles.keys.map(miracleName).join(', '),
+                  s
+                      .sideOf(Side.a)
+                      .usedMiracles
+                      .keys
+                      .map(miracleName)
+                      .join(', '),
+                  s
+                      .sideOf(Side.b)
+                      .usedMiracles
+                      .keys
+                      .map(miracleName)
+                      .join(', '),
                 ],
               ]),
               const SizedBox(height: 4),
