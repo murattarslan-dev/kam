@@ -278,3 +278,43 @@ class RoleBadge extends StatelessWidget {
     );
   }
 }
+
+/// Kademe rozeti: kara zemin, altın çerçeve, Roma rakamı. İsimden ayrı
+/// dursun diye ikon gibi çizilir (Murat 17 Ara).
+class TierBadge extends StatelessWidget {
+  const TierBadge(this.tier, {super.key, this.size = 16});
+
+  final int tier;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: '${tierRoman[tier - 1]}. kademe',
+      child: Container(
+        height: size,
+        constraints: BoxConstraints(minWidth: size),
+        padding: EdgeInsets.symmetric(horizontal: size * 0.18),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: _dark,
+          borderRadius: BorderRadius.circular(size * 0.2),
+          border: Border.all(
+            color: const Color(0xFFE2B85C),
+            width: size * 0.08,
+          ),
+        ),
+        child: Text(
+          tierRoman[tier - 1],
+          style: TextStyle(
+            fontFamily: 'Cinzel',
+            fontWeight: FontWeight.w900,
+            fontSize: size * 0.55,
+            height: 1,
+            color: const Color(0xFFE2B85C),
+          ),
+        ),
+      ),
+    );
+  }
+}
