@@ -50,6 +50,7 @@ class HeroEntry {
     'huma' => const ['Ak Hüma', 'Hüma', 'Ulu Hüma'],
     'abra' => const ['Göl Abrası', 'Abra', 'Ulu Abra'],
     'talayHan' => const ['Talay Oğlu', 'Talay Han', 'Ulu Talay Han'],
+    'yutpa' => const ['Genç Yutpa', 'Yutpa', 'Gün Yutan Yutpa'],
     _ => null,
   };
 
@@ -82,6 +83,7 @@ class HeroEntry {
     'huma' => const CardFocus(x: 0.30, y: 0.15, aspect: 0.749),
     'abra' => const CardFocus(x: 0.30, y: 0.15, aspect: 0.699),
     'talayHan' => const CardFocus(x: 0.53, y: 0.11, aspect: 0.515),
+    'yutpa' => const CardFocus(x: 0.88, y: 0.42, aspect: 1.97, height: 1.2),
     _ => null,
   };
 
