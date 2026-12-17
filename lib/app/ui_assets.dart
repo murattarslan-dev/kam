@@ -128,11 +128,9 @@ enum UiAsset {
   // Kahraman detay arka planı (Murat'ın Nano Banana görseli, 9:19,5): ortada
   // ritüel çemberi kahramanın durduğu yer, alt %35 koyu (statlar, Töz'ler).
   heroDetailBackground('bg_hero_detail.jpg'),
-  // Kahraman kademe görselleri (beyaz zemini silinmiş, 1000 px genişlik).
-  // Yalnız Bozkurt var: Börü, Bozkurt, Kök Börü.
-  heroBozkurt1('hero_bozkurt_1.png'),
-  heroBozkurt2('hero_bozkurt_2.png'),
-  heroBozkurt3('hero_bozkurt_3.png'),
+  // Kahraman kademe görselleri enumda değil: assets/ui/heroes/
+  // hero_<id>_<kademe>.webp dosyası varsa kendiliğinden kullanılır
+  // (HeroEntry.art).
 
   // 3. Profil
   profileBackground('bg_profile.png'), // 3.1
@@ -183,4 +181,7 @@ class UiAssets {
   }
 
   bool has(UiAsset a) => _present.contains(a.path);
+
+  /// Enumda olmayan bir dosya (ör. kahraman görseli) pakette var mı?
+  bool hasPath(String path) => _present.contains(path);
 }

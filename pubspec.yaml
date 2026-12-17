@@ -80,6 +80,7 @@ flutter:
   assets:
     - assets/elements/
     - assets/ui/
+    - assets/ui/heroes/
     - assets/audio/music/
     - assets/audio/sfx/
     - assets/story/
