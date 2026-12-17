@@ -20,18 +20,24 @@ class StoryPlayer extends StatefulWidget {
   final ChapterScript script;
 
   static Future<bool> open(BuildContext context, ChapterScript script) async {
-    // Ana menü müziği hikaye boyunca susar; hikaye müzikleri gelince
-    // sahneye göre kendi parçası çalacak.
-    final done = await Music.instance.whileSuspended(
-      () => Navigator.of(context).push<bool>(
+    // Hikayede sahneler kendi müziğini seçer (YAML'da `music:`); ilk sahne
+    // seçmediyse sessiz başlar. Hikaye kapanınca önceki parça geri gelir.
+    final music = Music.instance;
+    final before = music.track;
+    unawaited(music.playOrSilence(null));
+    final bool? done;
+    try {
+      done = await Navigator.of(context).push<bool>(
         PageRouteBuilder<bool>(
           transitionDuration: const Duration(milliseconds: 500),
           pageBuilder: (_, _, _) => StoryPlayer(script: script),
           transitionsBuilder: (_, a, _, child) =>
               FadeTransition(opacity: a, child: child),
         ),
-      ),
-    );
+      );
+    } finally {
+      unawaited(music.playOrSilence(before));
+    }
     return done ?? false;
   }
 
@@ -69,6 +75,9 @@ class _StoryPlayerState extends State<StoryPlayer>
   void _updateStage() {
     if (_stageScene != _scene) {
       _stageScene = _scene;
+      if (_sceneData.setsMusic) {
+        unawaited(Music.instance.playOrSilence(_sceneData.music));
+      }
       _stage.clear();
       _faces.clear();
     }
