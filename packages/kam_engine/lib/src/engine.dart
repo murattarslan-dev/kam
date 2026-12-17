@@ -136,7 +136,19 @@ class Battle {
     if (state.isOver) {
       return const ActionResult.rejected(Rejection(RejectionCode.battleOver));
     }
-    if (action.side != state.current) {
+    final pending = state.pendingRetreat;
+    if (pending != null) {
+      // Çekilme isteği varken yalnız rakibin cevabı kabul edilir.
+      if (action is! RetreatAnswer || action.side != pending.other) {
+        return const ActionResult.rejected(
+          Rejection(RejectionCode.retreatPending),
+        );
+      }
+    } else if (action is RetreatAnswer) {
+      return const ActionResult.rejected(
+        Rejection(RejectionCode.noRetreatToAnswer),
+      );
+    } else if (action.side != state.current) {
       return const ActionResult.rejected(Rejection(RejectionCode.notYourTurn));
     }
     _events = [];
@@ -150,9 +162,11 @@ class Battle {
       CastMiracle m => _castMiracle(m),
       Pass _ => _pass(),
       SiraTimeout _ => _timeout(),
+      Retreat r => _retreat(r),
+      RetreatAnswer r => _answerRetreat(r),
     };
     if (rejection != null) return ActionResult.rejected(rejection);
-    if (action is! SiraTimeout) {
+    if (action is! SiraTimeout && action is! RetreatAnswer) {
       state.sideOf(action.side).consecutiveTimeouts = 0;
     }
     _afterAction();
@@ -407,6 +421,51 @@ class Battle {
     return null;
   }
 
+  Rejection? _retreat(Retreat r) {
+    if (!state.mode.hasHumanOpponent) {
+      _finish(
+        BattleOutcome(winner: r.side.other, reason: OutcomeReason.retreated),
+      );
+      return null;
+    }
+    state.pendingRetreat = r.side;
+    _events.add(RetreatRequested(r.side));
+    return null;
+  }
+
+  Rejection? _answerRetreat(RetreatAnswer a) {
+    final retreating = state.pendingRetreat!;
+    state.pendingRetreat = null;
+    if (a.allow) {
+      _finish(BattleOutcome(winner: a.side, reason: OutcomeReason.retreated));
+      return null;
+    }
+    // Töre: çekilen düşmana saldırılmaz. Saldıran tek kahramanla, %3 canla
+    // kalır; diğerleri savaş dışı kalır (canlarıyla çıkar).
+    final side = state.sideOf(a.side);
+    final field = _sortedField(a.side).toList();
+    Unit? kept;
+    for (final u in field) {
+      if (kept == null || u.hp > kept.hp) kept = u;
+    }
+    for (final u in side.units) {
+      if (u == kept || !u.isAlive) continue;
+      u.location = UnitLocation.withdrawn;
+      u.slot = null;
+      u.banished = true;
+      u.statuses.clear();
+    }
+    if (kept != null) {
+      kept.hp = (kept.maxHp * Rules.retreatDenyHpPercent).round().clamp(
+        1,
+        kept.maxHp,
+      );
+      _events.add(RetreatDenied(a.side, kept.id));
+    }
+    assert(retreating == state.current);
+    return null;
+  }
+
   Rejection? _timeout() {
     final side = state.active;
     side.consecutiveTimeouts += 1;
@@ -631,6 +690,7 @@ class Battle {
     final restored = <Unit>[];
     for (final old in snap.units) {
       final u = current.units.firstWhere((x) => x.id == old.id);
+      if (u.banished) continue;
       final wasDead = !u.isAlive;
       u.location = old.location;
       u.slot = old.slot;
@@ -859,7 +919,7 @@ class Battle {
       for (var i = 0; i < u.tozCooldowns.length; i++) {
         if (u.tozCooldowns[i] > 0) u.tozCooldowns[i] -= 1;
       }
-      if (u.location == UnitLocation.withdrawn) {
+      if (u.location == UnitLocation.withdrawn && !u.banished) {
         u.restedSira += 1;
         _heal(u, (u.maxHp * Rules.restHealPercent).round());
       }

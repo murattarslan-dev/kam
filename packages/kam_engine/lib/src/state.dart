@@ -31,6 +31,10 @@ enum BattleMode {
   tournament;
 
   bool get usesCharge => this == story || this == sideStory || this == pvp;
+
+  /// Rakip insan mı: çekilme isteği rakibe sorulur.
+  bool get hasHumanOpponent =>
+      this == pvp || this == friendly || this == tournament;
 }
 
 enum StatusKind {
@@ -186,15 +190,20 @@ class Unit {
   /// Kenara çekildiği sıra (bir sırada en fazla bir kenara çekme).
   int? withdrawnOnSira;
 
+  /// Çekilmeye izin vermeyen tarafın cezasıyla savaş dışı kaldı: kenardadır,
+  /// bir daha sahaya sürülemez, savaştan o anki canıyla çıkar.
+  bool banished = false;
+
   /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
 
   /// Yedekten ya da dinlenmesini bitirmiş olarak kenardan sahaya sürülebilir.
   bool get deployable =>
-      location == UnitLocation.bench ||
-      (location == UnitLocation.withdrawn &&
-          restedSira >= Rules.restSiraToReturn);
+      !banished &&
+      (location == UnitLocation.bench ||
+          (location == UnitLocation.withdrawn &&
+              restedSira >= Rules.restSiraToReturn));
 
   Stats get stats => baseStats.scaled(_pow(Rules.tierStatGrowth, tier - 1));
 
@@ -235,7 +244,8 @@ class Unit {
           ..deployedOnSira = deployedOnSira
           ..sacrificed = sacrificed
           ..withdrawnOnSira = withdrawnOnSira
-          ..restedSira = restedSira;
+          ..restedSira = restedSira
+          ..banished = banished;
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -255,6 +265,7 @@ class Unit {
     sacrificed ? 1 : 0,
     withdrawnOnSira ?? -1,
     restedSira,
+    banished ? 1 : 0,
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');
@@ -353,6 +364,9 @@ enum OutcomeReason {
 
   /// Senaryo savaşı bitirdi.
   scenario,
+
+  /// Bir taraf savaştan çekildi (hikayede doğrudan, PvP'de rakip izin verince).
+  retreated,
 }
 
 class BattleOutcome {
@@ -391,6 +405,9 @@ class BattleState {
 
   BattleOutcome? outcome;
 
+  /// PvP: çekilmek isteyen taraf; rakibin cevabı bekleniyor.
+  Side? pendingRetreat;
+
   /// Yazgı Bükümü için: her sıra başında tarafın kopyası. Anahtar: sıra no.
   final Map<int, SideState> snapshots = {};
 
@@ -425,7 +442,8 @@ class BattleState {
           ..current = current
           ..round = round
           ..sira = sira
-          ..outcome = outcome;
+          ..outcome = outcome
+          ..pendingRetreat = pendingRetreat;
     st.snapshots.addAll({
       for (final e in snapshots.entries) e.key: e.value.copy(),
     });
@@ -442,6 +460,7 @@ class BattleState {
     outcome == null
         ? '-'
         : '${outcome!.winner?.index ?? -1}:${outcome!.reason.index}',
+    pendingRetreat?.index ?? -1,
     sides[Side.a]!.canonical(),
     sides[Side.b]!.canonical(),
   ].join('\n');

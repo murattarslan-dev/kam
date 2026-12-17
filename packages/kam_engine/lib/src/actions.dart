@@ -84,6 +84,20 @@ class SiraTimeout extends BattleAction {
   const SiraTimeout(super.side);
 }
 
+/// Savaştan çekilme isteği (arayüz önce "emin misin" sorar). Hikayede savaş
+/// hemen kaybedilir; insan rakipli modlarda rakibe sorulur.
+class Retreat extends BattleAction {
+  const Retreat(super.side);
+}
+
+/// Rakibin çekilme isteğine cevap. [allow] false: töreye aykırı saldırı;
+/// cevap veren ağır ceza alır (tek kahraman, %3 can).
+class RetreatAnswer extends BattleAction {
+  const RetreatAnswer(super.side, {required this.allow});
+
+  final bool allow;
+}
+
 enum RejectionCode {
   battleOver,
   notYourTurn,
@@ -103,6 +117,10 @@ enum RejectionCode {
 
   /// Bu sırada zaten bir kahraman kenara çekildi.
   withdrawLimit,
+
+  /// Rakibin çekilme isteği cevap bekliyor ya da cevaplanacak istek yok.
+  retreatPending,
+  noRetreatToAnswer,
 
   /// Rakipte saldırıları üstüne çeken bir kahraman var (Börü Yüreği).
   mustTargetTaunt,
@@ -275,6 +293,20 @@ class ScenarioFired extends BattleEvent {
 
   final String eventId;
   final String? dialogue;
+}
+
+class RetreatRequested extends BattleEvent {
+  const RetreatRequested(this.side);
+
+  final Side side;
+}
+
+/// Çekilmeye izin verilmedi; [side] cezalandı, yalnız [keptUnitId] kaldı.
+class RetreatDenied extends BattleEvent {
+  const RetreatDenied(this.side, this.keptUnitId);
+
+  final Side side;
+  final String keptUnitId;
 }
 
 class BattleEnded extends BattleEvent {
