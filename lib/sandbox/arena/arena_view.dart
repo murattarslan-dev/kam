@@ -17,6 +17,21 @@ import 'sprites.dart';
 
 const arenaBackground = 'assets/battle/arena.webp';
 
+/// Geniş alanlar (katlanabilir açık, tablet yatay, küçük telefon) için
+/// yatay arena görseli; yoksa dikey görsel kırpılarak kullanılır.
+const arenaBackgroundWide = 'assets/battle/arena_wide.webp';
+
+/// Alanın oranına göre arena görseli: en/boy 1,2'den genişse yatay olan.
+String? arenaBackgroundFor(Size size) {
+  final wide = size.width / math.max(1, size.height) > 1.2;
+  if (wide && SpriteBank.hasAsset(arenaBackgroundWide)) {
+    return arenaBackgroundWide;
+  }
+  if (SpriteBank.hasAsset(arenaBackground)) return arenaBackground;
+  if (SpriteBank.hasAsset(arenaBackgroundWide)) return arenaBackgroundWide;
+  return null;
+}
+
 /// Murat'ın seçim (altın) ve hedef (kırmızı) halkaları. Görsel içinde
 /// elipsin merkezi ve yarıçapları (piksel) ölçüldü; arenadaki basık elipse
 /// gerilerek çizilir.
@@ -89,13 +104,16 @@ class ArenaView extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              SpriteBank.hasAsset(arenaBackground)
-                  ? Image.asset(
-                      arenaBackground,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                    )
-                  : const CustomPaint(painter: _PlaceholderGround()),
+              switch (arenaBackgroundFor(size)) {
+                final bg? => Image.asset(
+                  bg,
+                  fit: BoxFit.cover,
+                  // Dizilişin ortası alanın %60'ında: görselin ortası oraya
+                  // yakın düşsün.
+                  alignment: const Alignment(0, 0.2),
+                ),
+                null => const CustomPaint(painter: _PlaceholderGround()),
+              },
               ValueListenableBuilder<double>(
                 valueListenable: clock,
                 builder: (context, _, _) => _frame(size),
