@@ -683,4 +683,47 @@ class LEn extends L {
   String heroXpProgress(int xp, int need) {
     return '$xp / $need XP';
   }
+
+  @override
+  String get kamLevel => 'Kam level';
+
+  @override
+  String kamLevelValue(int level, String mertebe) {
+    return '$level · $mertebe';
+  }
+
+  @override
+  String heroBond(int n) {
+    return 'Bond $n';
+  }
+
+  @override
+  String get temperamentLoyal => 'Loyal';
+
+  @override
+  String get temperamentBalanced => 'Balanced';
+
+  @override
+  String get temperamentRebel => 'Rebellious';
+
+  @override
+  String heroHp(int hp, int max) {
+    return 'HP $hp / $max';
+  }
+
+  @override
+  String heroHpFullIn(int s) {
+    return 'full in ${s}s';
+  }
+
+  @override
+  String get heroHpRefill => 'Refill (ad)';
+
+  @override
+  String heroNextTier(int tier, int level, int kam) {
+    return 'Tier $tier: level $level + kam $kam';
+  }
+
+  @override
+  String get heroMaxLevel => 'Max level';
 }

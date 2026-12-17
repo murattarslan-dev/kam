@@ -683,4 +683,47 @@ class LTr extends L {
   String heroXpProgress(int xp, int need) {
     return '$xp / $need XP';
   }
+
+  @override
+  String get kamLevel => 'Kam seviyesi';
+
+  @override
+  String kamLevelValue(int level, String mertebe) {
+    return '$level · $mertebe';
+  }
+
+  @override
+  String heroBond(int n) {
+    return 'Uyum $n';
+  }
+
+  @override
+  String get temperamentLoyal => 'Sadık';
+
+  @override
+  String get temperamentBalanced => 'Dengeli';
+
+  @override
+  String get temperamentRebel => 'Asi';
+
+  @override
+  String heroHp(int hp, int max) {
+    return 'Can $hp / $max';
+  }
+
+  @override
+  String heroHpFullIn(int s) {
+    return '$s sn\'de dolar';
+  }
+
+  @override
+  String get heroHpRefill => 'Reklamla doldur';
+
+  @override
+  String heroNextTier(int tier, int level, int kam) {
+    return '$tier. kademe: seviye $level + kam $kam';
+  }
+
+  @override
+  String get heroMaxLevel => 'En yüksek seviye';
 }

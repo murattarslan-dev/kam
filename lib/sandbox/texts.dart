@@ -218,6 +218,8 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   ScenarioFired f => f.dialogue,
   RetreatRequested r =>
     '${r.side == Side.a ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
+  UnitDisobeyed d =>
+    '${unitName(s, d.unitId)} emri dinlemedi (uyumu düşük), saldırı boşa gitti',
   RetreatDenied(:final side, keptUnitId: final kept?) =>
     '${side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı, '
         'töre cezalandırdı: yalnız ${unitName(s, kept)} kaldı, %3 canla',

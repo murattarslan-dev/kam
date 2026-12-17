@@ -6,8 +6,11 @@
 /// Takım ortalamasının altındaki kahraman, altında kaldığı her tam seviye
 /// için +%10 (en fazla +%50) yetişme bonusu alır.
 ///
-/// Seviye eğrisi: 1→2 5000 XP, sonraki her basamak ×2,5. Her seviye
-/// temel statlara +%2 ekler; kademe başına en çok 10 seviye sayılır.
+/// Seviye eğrisi (Murat 17 Ara): kahraman seviyesi kesintisiz 1-50.
+/// 1→2 5000 XP, sonraki her basamak ×1,095 (ölçüldü: 2. seviye ~4 savaş,
+/// 20. ~157 savaş, 50. ~970 savaş; her savaşa giren kahraman için).
+/// 20. seviyede 2. kademe, 50. seviyede 3. kademe açılır (kam seviyesi
+/// kapısı da aranır, bkz. kam_level.dart). Her seviye temel statlara +%2.
 ///
 /// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
 library;
@@ -32,55 +35,61 @@ abstract final class XpRules {
   /// 1. seviyeden 2.'ye geçmek için gereken XP; sonraki her basamak
   /// öncekinin [stepGrowth] katı.
   static const firstStep = 5000;
-  static const stepGrowth = 2.5;
+  static const stepGrowth = 1.095;
 
-  /// Seviye başına temel statlara eklenen pay ve kademe başına sayılan
-  /// en yüksek seviye (fazlası XP olarak birikir, kademe atlayınca işler).
+  /// En yüksek seviye; burada XP birikmeyi bırakır.
+  static const maxLevel = 50;
+
+  /// Kademenin açıldığı kahraman seviyesi: [1, 2. kademe, 3. kademe].
+  static const tierLevels = [1, 20, 50];
+
+  /// Seviye başına temel statlara eklenen pay.
   static const statPerLevel = 0.02;
-  static const levelsPerTier = 10;
 }
 
-/// [level]'dan bir sonrakine geçmek için gereken XP.
-int xpToNext(int level) =>
-    (XpRules.firstStep * pow(XpRules.stepGrowth, level - 1)).round();
+/// [level]'dan bir sonrakine geçmek için gereken XP (son seviyede 0).
+int xpToNext(int level) => level >= XpRules.maxLevel
+    ? 0
+    : (XpRules.firstStep * pow(XpRules.stepGrowth, level - 1)).round();
 
 /// [level]'a ulaşmak için gereken toplam XP.
 int xpForLevel(int level) {
   var total = 0;
-  for (var l = 1; l < level; l++) {
+  for (var l = 1; l < min(level, XpRules.maxLevel); l++) {
     total += xpToNext(l);
   }
   return total;
 }
 
-/// Statlara işleyen seviye: sahip olunan kademenin tavanıyla sınırlı.
-int effectiveLevel(int level, int ownedTier) =>
-    min(level, XpRules.levelsPerTier * ownedTier);
+/// Seviyenin açtığı en yüksek kademe (kam kapısı hariç).
+int tierForLevel(int level) {
+  var tier = 1;
+  for (var t = 2; t <= XpRules.tierLevels.length; t++) {
+    if (level >= XpRules.tierLevels[t - 1]) tier = t;
+  }
+  return tier;
+}
 
-/// Seviyenin temel statlara çarpanı (seviye 1 = 1,0).
-double levelStatFactor(int level, int ownedTier) =>
-    1 + XpRules.statPerLevel * (effectiveLevel(level, ownedTier) - 1);
+/// Seviyenin temel statlara çarpanı (seviye 1 = 1,0; 50 = 1,98).
+double levelStatFactor(int level) =>
+    1 + XpRules.statPerLevel * (level.clamp(1, XpRules.maxLevel) - 1);
 
-/// Toplam XP'den seviye (1'den başlar).
+/// Toplam XP'den seviye (1'den başlar, en çok [XpRules.maxLevel]).
 int levelForXp(int xp) {
   var level = 1;
   var left = xp;
-  while (left >= xpToNext(level)) {
+  while (level < XpRules.maxLevel && left >= xpToNext(level)) {
     left -= xpToNext(level);
     level++;
   }
   return level;
 }
 
-/// Seviye içindeki ilerleme (0..1).
+/// Seviye içindeki ilerleme (0..1); son seviyede 1.
 double levelProgress(int xp) {
-  var level = 1;
-  var left = xp;
-  while (left >= xpToNext(level)) {
-    left -= xpToNext(level);
-    level++;
-  }
-  return left / xpToNext(level);
+  final level = levelForXp(xp);
+  if (level >= XpRules.maxLevel) return 1;
+  return (xp - xpForLevel(level)) / xpToNext(level);
 }
 
 class XpEntrant {
@@ -179,7 +188,10 @@ class HeroXp extends ChangeNotifier {
 
   Future<void> add(Map<String, XpGain> gains) async {
     for (final e in gains.entries) {
-      _xp[e.key] = xpOf(e.key) + e.value.total;
+      _xp[e.key] = min(
+        xpOf(e.key) + e.value.total,
+        xpForLevel(XpRules.maxLevel),
+      );
     }
     notifyListeners();
     try {

@@ -100,17 +100,17 @@ class HeroEntry {
     _ => null,
   };
 
-  /// [tier] kademede, [level] seviyedeki statlar (seviye başına +%2,
-  /// kademe başına en çok 10 seviye).
-  Stats stats(int tier, {int level = 1}) => def.baseStats
-      .scaled(levelStatFactor(level, tier))
+  /// [tier] kademede, [level] seviyedeki statlar (seviye başına +%2);
+  /// [bond] uyum çarpanı (70 üstü uyum +%10'a kadar).
+  Stats stats(int tier, {int level = 1, double bond = 1}) => def.baseStats
+      .scaled(levelStatFactor(level) * bond)
       .scaled(math.pow(Rules.tierStatGrowth, tier - 1).toDouble());
 
   /// Kahraman başına savaş gücü. GEÇİCİ formül (karar: son statların
   /// ağırlıklı toplamı + açık Töz/pasif başına sabit puan); ekonomi
   /// dengelenince değişecek.
-  int power(int tier, {int level = 1}) {
-    final s = stats(tier, level: level);
+  int power(int tier, {int level = 1, double bond = 1}) {
+    final s = stats(tier, level: level, bond: bond);
     final abilities =
         (def.passive != null ? 1 : 0) +
         (tier >= 2 ? 1 : 0) +

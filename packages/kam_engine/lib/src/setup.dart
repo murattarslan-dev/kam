@@ -11,6 +11,7 @@ class UnitSetup {
     this.ownedTier = 1,
     this.baseStats,
     this.hpRatio = 1.0,
+    this.disobeyChance = 0,
     this.id,
   });
 
@@ -24,6 +25,10 @@ class UnitSetup {
 
   /// Savaşa giriş canı, en yüksek cana oranla (savaşlar arası taşınan can).
   final double hpRatio;
+
+  /// Saldırı emrini dinlememe olasılığı (kamla uyumu düşük kahraman).
+  /// Paylaşılan tohumdan çekilir; iki cihazda aynı çıkar.
+  final double disobeyChance;
 
   /// Verilmezse taraf ve sıraya göre üretilir (a0, a1, ...).
   final String? id;

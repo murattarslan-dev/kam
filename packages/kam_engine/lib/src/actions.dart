@@ -336,6 +336,14 @@ class RetreatRequested extends BattleEvent {
 }
 
 /// Çekilmeye izin verilmedi; [side] cezalandı, yalnız [keptUnitId] kaldı.
+/// Kahraman uyumu düşük olduğu için saldırı emrini dinlemedi; saldırı
+/// hakkı harcandı.
+class UnitDisobeyed extends BattleEvent {
+  const UnitDisobeyed(this.unitId);
+
+  final String unitId;
+}
+
 class RetreatDenied extends BattleEvent {
   const RetreatDenied(this.side, this.keptUnitId);
 

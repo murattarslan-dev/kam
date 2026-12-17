@@ -121,6 +121,7 @@ class Battle {
       hp: 0,
       location: loc,
       slot: slot,
+      disobeyChance: u.disobeyChance.clamp(0.0, 1.0),
     );
     unit.hp = (unit.maxHp * u.hpRatio.clamp(0.0, 1.0)).round().clamp(
       1,
@@ -199,6 +200,14 @@ class Battle {
     }
     if (!_tauntAllows(target)) {
       return const Rejection(RejectionCode.mustTargetTaunt);
+    }
+
+    // Uyumu düşük kahraman emri dinlemeyebilir: saldırı hakkı yanar.
+    if (u.disobeyChance > 0 && state.rng.chance(u.disobeyChance)) {
+      u.attackedThisSira = true;
+      u.bonusAttackPending = false;
+      _events.add(UnitDisobeyed(u.id));
+      return null;
     }
 
     var actual = target;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -5,7 +6,9 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/sfx.dart';
 import '../app/heroes/hero_catalog.dart';
-import '../app/heroes/hero_xp.dart';
+import '../app/heroes/hero_bond.dart';
+import '../app/heroes/hero_health.dart';
+import '../app/heroes/hero_progress.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
@@ -33,7 +36,11 @@ class _SetupScreenState extends State<SetupScreen> {
   Side _editing = Side.a;
   Opponent _opponent = Opponent.bot;
   FirstMove _first = FirstMove.me;
-  int _tier = 3;
+
+  /// Sahip olunan kademe: 0 = kendi gelişimi (kahraman + kam seviyesi),
+  /// 1-3 = test için hepsini o kademeye zorla.
+  int _tier = 0;
+  Timer? _hpTimer;
   final _rnd = Random();
 
   List<String> get _current => _picks[_editing]!;
@@ -45,27 +52,52 @@ class _SetupScreenState extends State<SetupScreen> {
     SpriteBank.init().then((_) {
       if (mounted) setState(() {});
     });
-    // Oyuncunun kahraman seviyeleri (statlara işler).
-    HeroXp.instance.load().then((_) {
+    // Oyuncunun kahraman gelişimi: seviye, kam kapısı, uyum, can.
+    HeroProgress.loadAll().then((_) {
+      HeroBond.instance.ensure(sandboxHeroes.map((h) => h.def.id));
+      if (mounted) setState(() {});
+    });
+    HeroProgress.listenable.addListener(_onProgress);
+    // Canlar saniyede 25 dolar: kartlardaki can çubuğu canlı görünsün.
+    _hpTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
   }
 
-  /// Oyuncu tarafının (Side.a) kahramanları seviyeleriyle girer; rakip
-  /// (bot ya da aynı telefondaki 2. oyuncu) 1. seviyede.
-  int? _levelFor(Side side, String id) =>
-      side == Side.a ? HeroXp.instance.levelOf(id) : null;
+  @override
+  void dispose() {
+    _hpTimer?.cancel();
+    HeroProgress.listenable.removeListener(_onProgress);
+    super.dispose();
+  }
 
+  void _onProgress() {
+    if (mounted) setState(() {});
+  }
+
+  /// Oyuncu tarafı (Side.a) gelişimiyle (seviye, uyum, kalan can) girer;
+  /// rakip (bot ya da aynı telefondaki 2. oyuncu) 1. seviye, tam canla.
   UnitSetup _unit(Side side, String id) {
     final def = currentDef(id);
-    final level = _levelFor(side, id);
-    return UnitSetup(
-      def: def,
-      ownedTier: _tier,
-      baseStats: level == null || level <= 1
-          ? null
-          : def.baseStats.scaled(levelStatFactor(level, _tier)),
-    );
+    if (side == Side.a) {
+      return HeroProgress.unitSetup(
+        def,
+        tierOverride: _tier == 0 ? null : _tier,
+      );
+    }
+    return UnitSetup(def: def, ownedTier: _rivalTier());
+  }
+
+  /// "Kendi" modunda rakip, oyuncunun seçtiği kahramanların en yüksek
+  /// kademesiyle girer (denk rakip).
+  int _rivalTier() {
+    if (_tier != 0) return _tier;
+    var t = 1;
+    for (final id in _picks[Side.a]!) {
+      final o = HeroProgress.ownedTier(id);
+      if (o > t) t = o;
+    }
+    return t;
   }
 
   void _toggle(String id) {
@@ -179,11 +211,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         def: currentDef(h.def.id),
                         edited: heroDefOverrides.containsKey(h.def.id),
                         order: order,
-                        level: _levelFor(_editing, h.def.id),
-                        statFactor: () {
-                          final lv = _levelFor(_editing, h.def.id);
-                          return lv == null ? 1.0 : levelStatFactor(lv, _tier);
-                        }(),
+                        mine: _editing == Side.a,
                         onTap: () => _toggle(h.def.id),
                         onLongPress: () async {
                           await editTemplate(context, h.def.id);
@@ -490,9 +518,10 @@ class _SetupScreenState extends State<SetupScreen> {
                       }, () => _first = cycle(FirstMove.values, _first)),
                       option(
                         'SAHİP KADEME',
-                        tierRoman[_tier - 1],
-                        () => _tier = cycle(const [1, 2, 3], _tier),
+                        _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
+                        () => _tier = cycle(const [0, 1, 2, 3], _tier),
                       ),
+                      option('CANLAR', 'DOLDUR', HeroHealth.instance.fillAll),
                     ],
                   ),
                 ),
@@ -541,8 +570,7 @@ class _HeroPickCard extends StatelessWidget {
     required this.order,
     required this.onTap,
     required this.onLongPress,
-    this.level,
-    this.statFactor = 1,
+    this.mine = false,
   });
 
   final SandboxHero hero;
@@ -550,9 +578,8 @@ class _HeroPickCard extends StatelessWidget {
   final bool edited;
   final int order;
 
-  /// Oyuncunun kahraman seviyesi (rakip tarafta gösterilmez).
-  final int? level;
-  final double statFactor;
+  /// Oyuncunun tarafı: seviye, kademe, uyum ve can gösterilir.
+  final bool mine;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -578,10 +605,13 @@ class _HeroPickCard extends StatelessWidget {
                 art: art,
                 focus: art == null ? null : _focusOf(d.id),
                 subtitle: () {
-                  final st = d.baseStats.scaled(statFactor);
-                  return level == null
-                      ? 'Can ${st.hp} · Sld ${st.attack}'
-                      : 'Sv $level · Can ${st.hp}';
+                  if (!mine) {
+                    final st = d.baseStats;
+                    return 'Can ${st.hp} · Sld ${st.attack}';
+                  }
+                  final tier = tierRoman[HeroProgress.ownedTier(d.id) - 1];
+                  return 'Sv ${HeroProgress.level(d.id)} · $tier · '
+                      'Uyum ${HeroBond.instance.displayOf(d.id)}';
                 }(),
                 compact: true,
                 glowColor: selected ? Hud.gold : null,
@@ -612,6 +642,8 @@ class _HeroPickCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (mine)
+            Positioned(left: 10, right: 10, bottom: 4, child: _HpBar(def: d)),
           if (edited)
             const Positioned(
               right: 8,
@@ -652,4 +684,42 @@ class _OrderSeal extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Kartın altında savaş dışı can çubuğu (dolarken canlı).
+class _HpBar extends StatelessWidget {
+  const _HpBar({required this.def});
+
+  final HeroDef def;
+
+  @override
+  Widget build(BuildContext context) {
+    final max = HeroProgress.maxHp(def);
+    final hp = HeroProgress.hp(def);
+    final ratio = max == 0 ? 1.0 : hp / max;
+    final full = hp >= max;
+    return Tooltip(
+      message: full
+          ? 'Can $hp/$max'
+          : 'Can $hp/$max · dolmasına '
+                '${HeroHealth.instance.timeToFull(def.id, max).inSeconds} sn',
+      child: Container(
+        height: 5,
+        decoration: BoxDecoration(
+          color: const Color(0xCC1A0F0A),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: ratio.clamp(0.0, 1.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: full ? const Color(0xFF6E9A3A) : KamColors.kilimRed,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

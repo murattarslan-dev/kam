@@ -801,4 +801,33 @@ void main() {
       expect(after, {MiracleId.akSu: 10});
     });
   });
+
+  group('Uyum', () {
+    test('söz dinlemeyen kahramanın saldırı hakkı yanar, hasar olmaz', () {
+      final b = battle(
+        aField: [
+          UnitSetup(def: hero('x'), disobeyChance: 1),
+          unit(hero('w')),
+        ],
+      );
+      final hp = b.u('b0').hp;
+      final res = b.must(
+        const Attack(Side.a, attackerId: 'a0', targetId: 'b0'),
+      );
+      expect(res.events.whereType<UnitDisobeyed>().single.unitId, 'a0');
+      expect(b.u('b0').hp, hp);
+      expect(b.u('a0').attackedThisSira, isTrue);
+      // Uyumlu dost normal vurur.
+      b.must(const Attack(Side.a, attackerId: 'a1', targetId: 'b0'));
+      expect(b.u('b0').hp, lessThan(hp));
+    });
+
+    test('olasılık 0 iken hiç dinlememezlik olmaz', () {
+      final b = battle();
+      final res = b.must(
+        const Attack(Side.a, attackerId: 'a0', targetId: 'b0'),
+      );
+      expect(res.events.whereType<UnitDisobeyed>(), isEmpty);
+    });
+  });
 }

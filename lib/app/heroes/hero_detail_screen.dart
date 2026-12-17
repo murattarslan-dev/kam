@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -6,7 +8,11 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import 'hero_catalog.dart';
+import 'hero_bond.dart';
+import 'hero_health.dart';
+import 'hero_progress.dart';
 import 'hero_xp.dart';
+import 'kam_level.dart';
 import 'heroes_screen.dart';
 import 'trait_row.dart';
 import '../widgets/parchment.dart';
@@ -133,13 +139,13 @@ class _HeroPageState extends State<_HeroPage> {
   @override
   void initState() {
     super.initState();
-    HeroXp.instance.load();
+    HeroProgress.loadAll();
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: HeroXp.instance,
+      listenable: HeroProgress.listenable,
       builder: (context, _) => _build(context),
     );
   }
@@ -249,6 +255,8 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           _LevelBar(heroId: hero.id),
+          const SizedBox(height: 6),
+          _BondHpBars(hero: hero),
           const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.center,
@@ -289,8 +297,9 @@ class _LevelBar extends StatelessWidget {
     final l = L.of(context);
     final xp = HeroXp.instance.xpOf(heroId);
     final level = levelForXp(xp);
-    final into = xp - xpForLevel(level);
-    final need = xpToNext(level);
+    final maxed = level >= XpRules.maxLevel;
+    final into = maxed ? 1 : xp - xpForLevel(level);
+    final need = maxed ? 1 : xpToNext(level);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 220),
       child: Column(
@@ -313,7 +322,7 @@ class _LevelBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  l.heroXpProgress(into, need),
+                  maxed ? l.heroMaxLevel : l.heroXpProgress(into, need),
                   style: const TextStyle(
                     fontSize: 11,
                     color: KamColors.bone,
@@ -342,6 +351,135 @@ class _LevelBar extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Uyum, mizaç, savaş dışı can ve bir sonraki kademenin eşiği.
+class _BondHpBars extends StatefulWidget {
+  const _BondHpBars({required this.hero});
+
+  final HeroEntry hero;
+
+  @override
+  State<_BondHpBars> createState() => _BondHpBarsState();
+}
+
+class _BondHpBarsState extends State<_BondHpBars> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Can saniyede 25 dolar: çubuk canlı aksın.
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final def = widget.hero.def;
+    final id = widget.hero.id;
+    final bond = HeroBond.instance.displayOf(id);
+    final temper = switch (temperamentOf(id)) {
+      Temperament.sadik => l.temperamentLoyal,
+      Temperament.dengeli => l.temperamentBalanced,
+      Temperament.asi => l.temperamentRebel,
+    };
+    final maxHp = HeroProgress.maxHp(def);
+    final hp = HeroProgress.hp(def);
+    final full = hp >= maxHp;
+    final owned = HeroProgress.ownedTier(id);
+    const small = TextStyle(
+      fontSize: 11,
+      color: KamColors.bone,
+      shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+    );
+    Widget bar(double v, Color c) => Container(
+      height: 5,
+      decoration: BoxDecoration(
+        color: const Color(0xAA1A0F0A),
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: KamColors.bronze, width: 0.8),
+      ),
+      child: FractionallySizedBox(
+        alignment: Alignment.centerLeft,
+        widthFactor: v.clamp(0.0, 1.0),
+        child: Container(
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      ),
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 220),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('${l.heroBond(bond)} · $temper', style: small),
+          ),
+          const SizedBox(height: 2),
+          bar(bond / BondRules.max, const Color(0xFF8A6BB0)),
+          const SizedBox(height: 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l.heroHp(hp, maxHp), style: small),
+                if (!full) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    l.heroHpFullIn(
+                      HeroHealth.instance.timeToFull(id, maxHp).inSeconds,
+                    ),
+                    style: small,
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: () => HeroHealth.instance.fill(id),
+                    child: Text(
+                      l.heroHpRefill,
+                      style: small.copyWith(
+                        color: KamColors.gold,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          bar(maxHp == 0 ? 1 : hp / maxHp, KamColors.kilimRed),
+          if (owned < 3) ...[
+            const SizedBox(height: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                l.heroNextTier(
+                  owned + 1,
+                  XpRules.tierLevels[owned],
+                  KamRules.tierGate[owned],
+                ),
+                style: small.copyWith(color: KamColors.gold),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -458,7 +596,11 @@ class _BottomPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final level = HeroXp.instance.levelOf(hero.id);
-    final s = hero.stats(tier, level: level);
+    final s = hero.stats(
+      tier,
+      level: level,
+      bond: HeroBond.instance.statFactorOf(hero.id),
+    );
     final def = hero.def;
     void soon() => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -488,7 +630,11 @@ class _BottomPanel extends StatelessWidget {
               _StatTile(
                 Icons.shield_moon,
                 l.heroPower,
-                hero.power(tier, level: level),
+                hero.power(
+                  tier,
+                  level: level,
+                  bond: HeroBond.instance.statFactorOf(hero.id),
+                ),
                 KamColors.gold,
               ),
             ],
