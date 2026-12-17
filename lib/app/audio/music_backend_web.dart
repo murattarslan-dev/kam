@@ -33,6 +33,11 @@ class MusicBackend {
 
   Future<void> init(double volume) async => _volume = volume;
 
+  void setVolume(double volume) {
+    _volume = volume;
+    _gain?.gain.value = volume;
+  }
+
   Future<void> setAsset(String asset) async {
     _asset = asset;
     final buffer = _decoded[asset] ?? await _decode(asset);

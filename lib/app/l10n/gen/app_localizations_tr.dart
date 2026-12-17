@@ -747,4 +747,50 @@ class LTr extends L {
 
   @override
   String get rulesShort => 'Kurallar';
+
+  @override
+  String get settingsSound => 'Ses';
+
+  @override
+  String get settingsAbout => 'Hakkında';
+
+  @override
+  String get settingsVersion => 'Sürüm';
+
+  @override
+  String get musicLevel => 'Müzik düzeyi';
+
+  @override
+  String get sfxLevel => 'Efekt düzeyi';
+
+  @override
+  String profileLevel(int level) {
+    return 'Seviye $level';
+  }
+
+  @override
+  String nextMertebe(String name, int level) {
+    return 'Sonraki mertebe: $name · seviye $level';
+  }
+
+  @override
+  String lastMertebe(int every) {
+    return 'En yüce mertebe · her $every seviyede bir yıldız';
+  }
+
+  @override
+  String get mertebeHeader => 'Mertebe';
+
+  @override
+  String get statStory => 'Hikaye';
+
+  @override
+  String get statArena => 'Arena zaferi';
+
+  @override
+  String get licensesIntro =>
+      'Oyunda kullanılan yazı tipleri, ikonlar ve yazılım paketlerinin lisansları.';
+
+  @override
+  String get licensesLoading => 'Lisanslar okunuyor…';
 }

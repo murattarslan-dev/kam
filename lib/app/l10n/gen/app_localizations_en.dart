@@ -747,4 +747,50 @@ class LEn extends L {
 
   @override
   String get rulesShort => 'Rules';
+
+  @override
+  String get settingsSound => 'Sound';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get musicLevel => 'Music volume';
+
+  @override
+  String get sfxLevel => 'Effects volume';
+
+  @override
+  String profileLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String nextMertebe(String name, int level) {
+    return 'Next rank: $name · level $level';
+  }
+
+  @override
+  String lastMertebe(int every) {
+    return 'Highest rank · a star every $every levels';
+  }
+
+  @override
+  String get mertebeHeader => 'Rank';
+
+  @override
+  String get statStory => 'Story';
+
+  @override
+  String get statArena => 'Arena wins';
+
+  @override
+  String get licensesIntro =>
+      'Licenses of the fonts, icons and software packages used in the game.';
+
+  @override
+  String get licensesLoading => 'Reading licenses…';
 }

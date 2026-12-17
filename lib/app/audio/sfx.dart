@@ -42,6 +42,7 @@ class Sfx extends ChangeNotifier {
   static final instance = Sfx._();
 
   static const _enabledKey = 'sfxEnabled';
+  static const _levelKey = 'sfxLevel';
 
   /// Tüm efektlerin ortak yüksekliği (müzik 0,6 ile çalar).
   static const _masterVolume = 0.9;
@@ -49,12 +50,17 @@ class Sfx extends ChangeNotifier {
   final Map<SfxSound, AudioPlayer> _players = {};
   final Map<SfxSound, Future<bool>> _loading = {};
   bool _enabled = true;
+  double _level = 1;
 
   bool get enabled => _enabled;
+
+  /// Ayarlardaki ses düzeyi (0-1).
+  double get level => _level;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _enabled = prefs.getBool(_enabledKey) ?? true;
+    _level = (prefs.getDouble(_levelKey) ?? 1).clamp(0.0, 1.0);
     // Sık çalan arayüz seslerini önceden hazırla ki ilk dokunuşta gecikmesin.
     for (final s in const [
       SfxSound.tiklama,
@@ -71,6 +77,20 @@ class Sfx extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_enabledKey, value);
   }
+
+  /// Ses düzeyini hazır çalıcılara uygular; [save] ise telefona yazar.
+  Future<void> setLevel(double value, {bool save = true}) async {
+    _level = value.clamp(0.0, 1.0);
+    notifyListeners();
+    for (final e in _players.entries) {
+      unawaited(e.value.setVolume(_volumeOf(e.key)));
+    }
+    if (!save) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_levelKey, _level);
+  }
+
+  double _volumeOf(SfxSound s) => s.volume * _masterVolume * _level;
 
   /// [sound]'u çalar; ayar kapalıysa ya da ses yüklenemezse sessizce geçer.
   void play(SfxSound sound) {
@@ -99,7 +119,7 @@ class Sfx extends ChangeNotifier {
       final player = AudioPlayer();
       try {
         await player.setAsset(sound.asset);
-        await player.setVolume(sound.volume * _masterVolume);
+        await player.setVolume(_volumeOf(sound));
         _players[sound] = player;
         return true;
       } catch (e) {

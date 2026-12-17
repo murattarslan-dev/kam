@@ -773,3 +773,253 @@ class KamMeter extends StatelessWidget {
     );
   }
 }
+
+/// Temalı aç/kapa: kararmış deri oluk, bronz kenar; açıkken köz parıltılı
+/// oluk ve sağda altın madalyon, kapalıyken solda donuk bronz madalyon.
+/// Malzeme Switch'i yerine (Murat 17 Ara: varsayılan görünüm kalmasın).
+class KamToggle extends StatelessWidget {
+  const KamToggle({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String? semanticLabel;
+
+  static const _w = 60.0;
+  static const _h = 32.0;
+  static const _knob = 26.0;
+
+  @override
+  Widget build(BuildContext context) {
+    const d = Duration(milliseconds: 180);
+    return Semantics(
+      toggled: value,
+      enabled: onChanged != null,
+      label: semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged == null
+            ? null
+            : () {
+                Sfx.instance.play(SfxSound.tiklama);
+                onChanged!(!value);
+              },
+        child: SizedBox(
+          width: _w + 8,
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: d,
+              width: _w,
+              height: _h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(_h / 2),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: value
+                      ? const [Color(0xFF6E2C0E), Color(0xFFB4531C)]
+                      : const [Color(0xFF0B0704), Color(0xFF22180F)],
+                ),
+                border: Border.all(
+                  color: value ? KamColors.gold : KamColors.bronzeDark,
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  if (value)
+                    const BoxShadow(color: Color(0x88E0702A), blurRadius: 10),
+                  const BoxShadow(
+                    color: Color(0x99000000),
+                    blurRadius: 3,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: AnimatedAlign(
+                duration: d,
+                curve: Curves.easeOut,
+                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: KamMedallion(size: _knob, lit: value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bronz madalyon (açma düğmesi, kaydırıcı topuzu, mertebe yolu):
+/// [child] yoksa ortasında kilim kırmızısı baklava. [lit] ise altın,
+/// değilse donuk bronz.
+class KamMedallion extends StatelessWidget {
+  const KamMedallion({
+    super.key,
+    required this.size,
+    required this.lit,
+    this.child,
+  });
+
+  final double size;
+  final bool lit;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _MedallionPainter(lit, diamond: child == null),
+        child: child == null ? null : Center(child: child),
+      ),
+    );
+  }
+}
+
+class _MedallionPainter extends CustomPainter {
+  _MedallionPainter(this.lit, {this.diamond = true});
+
+  final bool lit;
+  final bool diamond;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.drawCircle(
+      c.translate(0, 1.5),
+      r,
+      Paint()..color = const Color(0x99000000),
+    );
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.4),
+          colors: lit
+              ? const [Color(0xFFFFE3A3), KamColors.gold, Color(0xFF7A5420)]
+              : const [Color(0xFFC59A5E), KamColors.bronze, Color(0xFF3E2A12)],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    canvas.drawCircle(
+      c,
+      r * 0.72,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = const Color(0xAA3B2410),
+    );
+    if (!diamond) return;
+    _diamond(
+      canvas,
+      c,
+      r * 0.34,
+      Paint()..color = lit ? KamColors.kilimRed : const Color(0xFF4A3320),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MedallionPainter old) =>
+      old.lit != lit || old.diamond != diamond;
+}
+
+/// Temalı kaydırıcı (ses düzeyi): KamMeter oluğu, altın dolgu, bronz
+/// madalyon topuz. [onChanged] sürüklerken, [onChangeEnd] bırakınca.
+class KamSlider extends StatelessWidget {
+  const KamSlider({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.onChangeEnd,
+    this.enabled = true,
+    this.semanticLabel,
+  });
+
+  final double value;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChangeEnd;
+  final bool enabled;
+  final String? semanticLabel;
+
+  static const _knob = 26.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value.clamp(0.0, 1.0);
+    return Semantics(
+      slider: true,
+      enabled: enabled,
+      label: semanticLabel,
+      value: '${(v * 100).round()}%',
+      increasedValue: '${((v + 0.1).clamp(0.0, 1.0) * 100).round()}%',
+      decreasedValue: '${((v - 0.1).clamp(0.0, 1.0) * 100).round()}%',
+      onIncrease: enabled
+          ? () {
+              onChanged((v + 0.1).clamp(0.0, 1.0));
+              onChangeEnd?.call((v + 0.1).clamp(0.0, 1.0));
+            }
+          : null,
+      onDecrease: enabled
+          ? () {
+              onChanged((v - 0.1).clamp(0.0, 1.0));
+              onChangeEnd?.call((v - 0.1).clamp(0.0, 1.0));
+            }
+          : null,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth;
+          final track = w - _knob;
+          double at(Offset p) => ((p.dx - _knob / 2) / track).clamp(0.0, 1.0);
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: enabled
+                ? (e) {
+                    onChanged(at(e.localPosition));
+                    onChangeEnd?.call(at(e.localPosition));
+                  }
+                : null,
+            onHorizontalDragUpdate: enabled
+                ? (e) => onChanged(at(e.localPosition))
+                : null,
+            onHorizontalDragEnd: enabled
+                ? (_) => onChangeEnd?.call(value)
+                : null,
+            child: Opacity(
+              opacity: enabled ? 1 : 0.45,
+              child: SizedBox(
+                height: 44,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _knob / 2,
+                      ),
+                      child: KamMeter(
+                        value: v,
+                        color: KamColors.ember,
+                        height: 10,
+                      ),
+                    ),
+                    Positioned(
+                      left: track * v,
+                      child: KamMedallion(size: _knob, lit: enabled),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

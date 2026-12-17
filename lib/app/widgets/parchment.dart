@@ -110,7 +110,7 @@ Future<T?> showParchmentDialog<T>(
                     style: TextButton.styleFrom(
                       foregroundColor: KamColors.inkDim,
                       textStyle: const TextStyle(
-                        fontFamily: KamFonts.body,
+                        fontFamily: KamFonts.title,
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),

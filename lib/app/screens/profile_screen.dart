@@ -4,106 +4,627 @@ import 'package:kam_account/kam_account.dart';
 import '../heroes/kam_level.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
+import '../story/story_progress.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
-import 'settings_sheet.dart';
 import '../widgets/parchment.dart';
+import 'settings_screen.dart';
 
-/// Profil: avatar, ad, kam istatistikleri, hesap bağlama, dil.
+/// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
+/// ve hesap. Ayarlar sağ üstteki çarktan açılır. Geniş ekranda (açık Fold,
+/// yatay) iki sütun: solda kimlik, sağda kayıtlar ve hesap.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final session = AppScope.of(context);
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(kamUpper(context, l.profileTitle)),
-        leading: Padding(
-          padding: const EdgeInsets.all(8),
-          child: KamIconButton(
-            asset: UiAsset.iconBack,
-            icon: Icons.arrow_back,
-            tooltip: l.back,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-      ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const KamBackdrop(
-            asset: UiAsset.profileBackground,
-            glow: Alignment(0, 0.9),
-          ),
-          SafeArea(
-            child: ListView(
-              // Tablette içerik ortada ve en fazla 560 nokta genişlikte.
-              padding: EdgeInsets.fromLTRB(
-                16 + _sideGap(context),
-                8,
-                16 + _sideGap(context),
-                32,
-              ),
-              children: [
-                const SizedBox(height: 8),
-                Center(child: _BigAvatar(name: session.displayName)),
-                const SizedBox(height: 12),
-                _NameRow(name: session.displayName),
-                const SizedBox(height: 20),
-                KamPanel(
+    final settings = KamIconButton(
+      asset: UiAsset.iconSettings,
+      icon: Icons.settings,
+      tooltip: l.settingsTitle,
+      onPressed: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // İki sütun yalnız geniş VE kareye yakın/yatay ekranda (açık Fold,
+        // yatay tablet/telefon); dikey tablette tek sütun ortada kalır,
+        // yoksa alt yarı boş kalıyordu.
+        final wide = box.maxWidth >= 640 && box.maxWidth > box.maxHeight * 0.85;
+        if (!wide) {
+          return KamPage(
+            title: l.profileTitle,
+            actions: [settings],
+            maxWidth: 600,
+            children: const [
+              _Identity(),
+              SizedBox(height: 18),
+              _MertebePanel(),
+              SizedBox(height: 16),
+              _Records(columns: 2),
+              SizedBox(height: 16),
+              _AccountPanel(),
+            ],
+          );
+        }
+        return KamPage(
+          title: l.profileTitle,
+          actions: [settings],
+          maxWidth: 1040,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Expanded(
+                  flex: 5,
                   child: Column(
                     children: [
-                      SectionTitle(l.statsHeader),
-                      ListenableBuilder(
-                        listenable: KamProgress.instance..load(),
-                        builder: (context, _) {
-                          final k = KamProgress.instance;
-                          final stars = k.stars;
-                          return _StatRow(
-                            asset: UiAsset.iconPower,
-                            icon: Icons.auto_awesome,
-                            label: l.kamLevel,
-                            value: l.kamLevelValue(
-                              k.level,
-                              '${k.mertebe.name}${stars > 0 ? ' ${'★' * stars}' : ''}',
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      _StatRow(
-                        asset: UiAsset.iconPower,
-                        icon: Icons.shield_moon,
-                        label: l.warPower,
-                        value: '${session.warPower}',
-                      ),
-                      const SizedBox(height: 8),
-                      _StatRow(
-                        asset: UiAsset.iconHeroCount,
-                        icon: Icons.pets,
-                        label: l.heroCount,
-                        value: '${session.heroCount}',
-                      ),
+                      _Identity(),
+                      SizedBox(height: 18),
+                      _MertebePanel(),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                const _AccountPanel(),
-                const SizedBox(height: 16),
-                KamPanel(
+                SizedBox(width: 20),
+                Expanded(
+                  flex: 6,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SectionTitle(l.settingsTitle),
-                      const LanguagePicker(),
-                      const SizedBox(height: 12),
-                      const CreditsLink(),
+                      _Records(columns: 2),
+                      SizedBox(height: 16),
+                      _AccountPanel(),
                     ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Avatar ve ad şeridi (kırmızı deri).
+class _Identity extends StatelessWidget {
+  const _Identity();
+
+  @override
+  Widget build(BuildContext context) {
+    final session = AppScope.of(context);
+    final short = MediaQuery.sizeOf(context).height < 600;
+    return Column(
+      children: [
+        KamAvatar(name: session.displayName, size: short ? 120 : 156),
+        const SizedBox(height: 6),
+        _NamePlate(name: session.displayName),
+      ],
+    );
+  }
+}
+
+/// Mertebe, seviye ve seviye çubuğu (mertebe panelinin üstü).
+class _LevelBlock extends StatelessWidget {
+  const _LevelBlock({required this.k});
+
+  final KamProgress k;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final stars = k.stars;
+    final next = nextMertebe(k.level);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          kamUpper(context, k.mertebe.name) +
+              (stars > 0 ? '  ${'★' * stars}' : ''),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w900,
+            fontSize: 24,
+            letterSpacing: 4,
+            color: KamColors.gold,
+            shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+          ),
+        ),
+        Text(
+          l.profileLevel(k.level),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            letterSpacing: 1,
+            color: KamColors.bone,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: KamMeter(
+            value: k.xpStep == 0 ? 0 : k.xpIntoLevel / k.xpStep,
+            color: KamColors.ember,
+            height: 12,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  next == null
+                      ? l.lastMertebe(KamRules.starEvery)
+                      : l.nextMertebe(next.name, next.minLevel),
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11.5,
+                    color: KamColors.boneDim,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${_grouped(k.xpIntoLevel)} / ${_grouped(k.xpStep)}',
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11.5,
+                  color: KamColors.gold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 12840 → "12.840".
+String _grouped(int n) {
+  final s = n.toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
+/// Ad kırmızı deri şeridin üstünde; sağda düzenleme düğmesi.
+class _NamePlate extends StatelessWidget {
+  const _NamePlate({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final text = Text(
+      name,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        fontSize: 20,
+        color: KamColors.bone,
+        shadows: [Shadow(color: Color(0xAA000000), blurRadius: 3)],
+      ),
+    );
+    final hasPlate = UiAssets.instance.has(UiAsset.namePlate);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Düzenleme düğmesinin karşısında eşit boşluk: ad ortada kalsın.
+          const SizedBox(width: 42),
+          Flexible(
+            child: SizedBox(
+              height: 50,
+              child: hasPlate
+                  ? NineSlice(
+                      UiAsset.namePlate,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 34),
+                        child: Center(widthFactor: 1, child: text),
+                      ),
+                    )
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: KamColors.kilimRed,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: KamColors.bronze),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Center(widthFactor: 1, child: text),
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          KamIconButton(
+            asset: UiAsset.iconEdit,
+            icon: Icons.edit,
+            tooltip: l.rename,
+            size: 36,
+            onPressed: () => _showRenameDialog(context, name),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mertebe yolu: sekiz mertebe madalyonlarla bir ip üstünde; geçilenler
+/// altın, bulunulan köz halkalı ve büyük, gelecektekiler karanlık.
+/// Madalyonda mertebenin başladığı seviye yazar.
+class _MertebePanel extends StatelessWidget {
+  const _MertebePanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return KamPanel(
+      padding: const EdgeInsets.fromLTRB(10, 16, 10, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(l.mertebeHeader),
+          ListenableBuilder(
+            listenable: KamProgress.instance..load(),
+            builder: (context, _) {
+              final k = KamProgress.instance;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _LevelBlock(k: k),
+                  const SizedBox(height: 14),
+                  _MertebePath(current: k.mertebe),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MertebePath extends StatefulWidget {
+  const _MertebePath({required this.current});
+
+  final Mertebe current;
+
+  @override
+  State<_MertebePath> createState() => _MertebePathState();
+}
+
+class _MertebePathState extends State<_MertebePath> {
+  final _scroll = ScrollController();
+  static const _minCell = 50.0;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final idx = mertebeler.indexOf(widget.current);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final fits = box.maxWidth / mertebeler.length >= _minCell;
+        final cell = fits ? box.maxWidth / mertebeler.length : _minCell;
+        if (!fits) {
+          // Bulunulan mertebe görünür olsun.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!_scroll.hasClients) return;
+            final target = (cell * idx - box.maxWidth / 2 + cell / 2).clamp(
+              0.0,
+              _scroll.position.maxScrollExtent,
+            );
+            _scroll.jumpTo(target);
+          });
+        }
+        final row = SizedBox(
+          width: cell * mertebeler.length,
+          height: 92,
+          child: CustomPaint(
+            painter: _RopePainter(cell: cell, reached: idx),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < mertebeler.length; i++)
+                  SizedBox(
+                    width: cell,
+                    child: _MertebeStop(
+                      mertebe: mertebeler[i],
+                      state: i < idx
+                          ? _Stop.passed
+                          : i == idx
+                          ? _Stop.current
+                          : _Stop.locked,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (fits) return row;
+        // Kaydırılabildiğini kenarlardaki solma belli etsin.
+        return ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (r) => const LinearGradient(
+            colors: [
+              Color(0x00000000),
+              Color(0xFF000000),
+              Color(0xFF000000),
+              Color(0x00000000),
+            ],
+            stops: [0, 0.07, 0.93, 1],
+          ).createShader(r),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: row,
+          ),
+        );
+      },
+    );
+  }
+}
+
+enum _Stop { passed, current, locked }
+
+class _MertebeStop extends StatelessWidget {
+  const _MertebeStop({required this.mertebe, required this.state});
+
+  final Mertebe mertebe;
+  final _Stop state;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = state == _Stop.current;
+    final size = current ? 42.0 : 32.0;
+    final medal = KamMedallion(
+      size: size,
+      lit: state != _Stop.locked,
+      child: Text(
+        '${mertebe.minLevel}',
+        style: TextStyle(
+          fontFamily: KamFonts.title,
+          fontWeight: FontWeight.w900,
+          fontSize: current ? 14 : 11.5,
+          color: state == _Stop.locked
+              ? const Color(0xFF2A1A0C)
+              : KamColors.ink,
+        ),
+      ),
+    );
+    return Semantics(
+      label: '${mertebe.name} ${mertebe.minLevel}',
+      selected: current,
+      child: Column(
+        children: [
+          SizedBox(
+            height: 52,
+            child: Center(
+              child: current
+                  ? DecoratedBox(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0xAAE0702A),
+                            blurRadius: 14,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: medal,
+                    )
+                  : Opacity(
+                      opacity: state == _Stop.locked ? 0.55 : 1,
+                      child: medal,
+                    ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              mertebe.name,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: current ? 12 : 10.5,
+                height: 1.1,
+                color: switch (state) {
+                  _Stop.current => KamColors.gold,
+                  _Stop.passed => KamColors.bone,
+                  _Stop.locked => KamColors.boneDim.withValues(alpha: 0.6),
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Madalyonları bağlayan ip: geçilen bölüm altın, kalan bölüm koyu bronz.
+class _RopePainter extends CustomPainter {
+  _RopePainter({required this.cell, required this.reached});
+
+  final double cell;
+  final int reached;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const y = 26.0;
+    final x0 = cell / 2;
+    final x1 = size.width - cell / 2;
+    final xr = cell / 2 + cell * reached;
+    final dim = Paint()
+      ..color = KamColors.bronzeDark
+      ..strokeWidth = 3;
+    final lit = Paint()
+      ..color = KamColors.gold
+      ..strokeWidth = 3;
+    canvas.drawLine(Offset(x0, y), Offset(x1, y), dim);
+    canvas.drawLine(Offset(x0, y), Offset(xr, y), lit);
+  }
+
+  @override
+  bool shouldRepaint(_RopePainter old) =>
+      old.cell != cell || old.reached != reached;
+}
+
+/// Kayıtlar: savaş gücü, kahraman sayısı, hikaye ilerlemesi, arena.
+class _Records extends StatelessWidget {
+  const _Records({required this.columns});
+
+  final int columns;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final session = AppScope.of(context);
+    return KamPanel(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(l.statsHeader),
+          ListenableBuilder(
+            listenable: StoryProgress.instance..load(),
+            builder: (context, _) {
+              final story = StoryProgress.instance;
+              final tiles = [
+                _RecordTile(
+                  asset: UiAsset.iconPower,
+                  icon: Icons.shield_moon,
+                  label: l.warPower,
+                  value: _grouped(session.warPower),
+                ),
+                _RecordTile(
+                  asset: UiAsset.iconHeroCount,
+                  icon: Icons.pets,
+                  label: l.heroCount,
+                  value: '${session.heroCount}',
+                ),
+                _RecordTile(
+                  asset: UiAsset.iconStoryProgress,
+                  icon: Icons.auto_stories,
+                  label: l.statStory,
+                  value: '${story.done} / ${story.total}',
+                ),
+                // Arena (PvP) henüz açılmadı: sayı yerine çizgi.
+                _RecordTile(
+                  asset: UiAsset.iconPvp,
+                  icon: Icons.sports_kabaddi,
+                  label: l.statArena,
+                  value: '—',
+                ),
+              ];
+              return Column(
+                children: [
+                  for (var r = 0; r < tiles.length; r += columns) ...[
+                    if (r > 0) const SizedBox(height: 10),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var c = 0; c < columns; c++) ...[
+                            if (c > 0) const SizedBox(width: 10),
+                            Expanded(
+                              child: r + c < tiles.length
+                                  ? tiles[r + c]
+                                  : const SizedBox(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecordTile extends StatelessWidget {
+  const _RecordTile({
+    required this.asset,
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final UiAsset asset;
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return KamFrame(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      child: Row(
+        children: [
+          SlotIcon(asset, icon, size: 30),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 20,
+                      color: KamColors.gold,
+                    ),
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 2,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11.5,
+                    height: 1.15,
+                    color: KamColors.boneDim,
                   ),
                 ),
               ],
@@ -111,72 +632,6 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-double _sideGap(BuildContext context) {
-  final w = MediaQuery.sizeOf(context).width;
-  return w > 592 ? (w - 592) / 2 : 0;
-}
-
-class _BigAvatar extends StatelessWidget {
-  const _BigAvatar({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!UiAssets.instance.has(UiAsset.avatarFrameLarge)) {
-      return KamAvatar(name: name, size: 140);
-    }
-    return SizedBox.square(
-      dimension: 150,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          KamAvatar(name: name, size: 104),
-          Image.asset(UiAsset.avatarFrameLarge.path, fit: BoxFit.contain),
-        ],
-      ),
-    );
-  }
-}
-
-class _NameRow extends StatelessWidget {
-  const _NameRow({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const SizedBox(width: 40),
-        Flexible(
-          child: Text(
-            name,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              fontSize: 24,
-              color: KamColors.gold,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        KamIconButton(
-          asset: UiAsset.iconEdit,
-          icon: Icons.edit,
-          tooltip: l.rename,
-          size: 32,
-          onPressed: () => _showRenameDialog(context, name),
-        ),
-      ],
     );
   }
 }
@@ -281,97 +736,6 @@ class _RenameDialogState extends State<_RenameDialog> {
           child: KamButton(label: l.save, busy: _busy, onPressed: _save),
         ),
       ],
-    );
-  }
-}
-
-class _StatRow extends StatelessWidget {
-  const _StatRow({
-    required this.asset,
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final UiAsset asset;
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Row(
-        children: [
-          SlotIcon(asset, icon, size: 26),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              fontSize: 17,
-              color: KamColors.gold,
-            ),
-          ),
-        ],
-      ),
-    );
-    if (UiAssets.instance.has(UiAsset.statRow)) {
-      // Görselde ikon yuvası solda, yüksekliğin ortasında.
-      final inSocket = Padding(
-        padding: const EdgeInsets.only(left: 13, right: 16),
-        child: Row(
-          children: [
-            SlotIcon(asset, icon, size: 26),
-            const SizedBox(width: 32),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            Text(
-              value,
-              style: const TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 17,
-                color: KamColors.gold,
-              ),
-            ),
-          ],
-        ),
-      );
-      return SizedBox(
-        height: 52,
-        child: NineSlice(UiAsset.statRow, child: inSocket),
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0x66000000),
-        borderRadius: BorderRadius.circular(4),
-        border: const Border(
-          bottom: BorderSide(color: KamColors.kilimRed, width: 2),
-        ),
-      ),
-      child: row,
     );
   }
 }

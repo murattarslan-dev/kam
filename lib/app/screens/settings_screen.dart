@@ -1,0 +1,469 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../audio/music.dart';
+import '../audio/sfx.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../session.dart';
+import '../theme.dart';
+import '../ui_assets.dart';
+import '../widgets/kam_widgets.dart';
+import '../widgets/parchment.dart';
+
+/// Ayarlar (profilin sağ üstündeki çarktan açılır): ses, dil, hakkında.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return KamPage(
+      title: l.settingsTitle,
+      maxWidth: 560,
+      children: [
+        KamPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(l.settingsSound),
+              ListenableBuilder(
+                listenable: Music.instance,
+                builder: (context, _) => _AudioSetting(
+                  asset: UiAsset.iconMusic,
+                  icon: Icons.music_note,
+                  label: l.musicHeader,
+                  levelLabel: l.musicLevel,
+                  enabled: Music.instance.enabled,
+                  level: Music.instance.level,
+                  onEnabled: Music.instance.setEnabled,
+                  onLevel: (v, save) => Music.instance.setLevel(v, save: save),
+                ),
+              ),
+              const _Rule(),
+              ListenableBuilder(
+                listenable: Sfx.instance,
+                builder: (context, _) => _AudioSetting(
+                  asset: UiAsset.iconSfx,
+                  icon: Icons.volume_up,
+                  label: l.sfxHeader,
+                  levelLabel: l.sfxLevel,
+                  enabled: Sfx.instance.enabled,
+                  level: Sfx.instance.level,
+                  onEnabled: Sfx.instance.setEnabled,
+                  onLevel: (v, save) async {
+                    await Sfx.instance.setLevel(v, save: save);
+                    // Bırakınca örnek ses: düzey kulakla seçilsin.
+                    if (save) Sfx.instance.play(SfxSound.tiklama);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        KamPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [SectionTitle(l.languageHeader), const LanguagePicker()],
+          ),
+        ),
+        const SizedBox(height: 16),
+        KamPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(l.settingsAbout),
+              KamFrame(
+                semanticLabel: l.licenses,
+                padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LicensesScreen(),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const SlotIcon(
+                      UiAsset.iconAbout,
+                      Icons.history_edu,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l.licenses,
+                        style: const TextStyle(
+                          fontFamily: KamFonts.title,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          color: KamColors.bone,
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      '›',
+                      style: TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontSize: 26,
+                        height: 1,
+                        color: KamColors.gold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                iconCredit,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.5, color: KamColors.boneDim),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// game-icons.net ikonları CC BY 3.0: atıf görünür olmalı.
+const iconCredit = 'Icons by Lorc and Delapouite, game-icons.net, CC BY 3.0';
+
+/// Tam ekran temalı sayfa iskeleti (profil, ayarlar, lisanslar): profil
+/// arka planı, geri düğmesi, büyük harf altın başlık, ortalanmış ve en çok
+/// [maxWidth] genişlikte kaydırılan içerik. [actions] sağ üstte.
+class KamPage extends StatelessWidget {
+  const KamPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.actions = const [],
+    this.maxWidth = 560,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final List<Widget> actions;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text(kamUpper(context, title)),
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
+          child: KamIconButton(
+            asset: UiAsset.iconBack,
+            icon: Icons.arrow_back,
+            tooltip: l.back,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        actions: [
+          for (final a in actions)
+            Padding(padding: const EdgeInsets.only(right: 8), child: a),
+        ],
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const KamBackdrop(
+            asset: UiAsset.profileBackground,
+            glow: Alignment(0, 0.9),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final side = box.maxWidth > maxWidth + 32
+                    ? (box.maxWidth - maxWidth) / 2
+                    : 16.0;
+                return ListView(
+                  padding: EdgeInsets.fromLTRB(side, 12, side, 32),
+                  children: children,
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Rule extends StatelessWidget {
+  const _Rule();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: AssetOr(
+      UiAsset.divider,
+      height: 14,
+      fit: BoxFit.fill,
+      fallback: Container(
+        height: 1,
+        color: KamColors.bronze.withValues(alpha: 0.4),
+      ),
+    ),
+  );
+}
+
+/// Bir ses ayarı: başlık + aç/kapa, altında düzey kaydırıcısı ve yüzde.
+class _AudioSetting extends StatelessWidget {
+  const _AudioSetting({
+    required this.asset,
+    required this.icon,
+    required this.label,
+    required this.levelLabel,
+    required this.enabled,
+    required this.level,
+    required this.onEnabled,
+    required this.onLevel,
+  });
+
+  final UiAsset asset;
+  final IconData icon;
+  final String label;
+  final String levelLabel;
+  final bool enabled;
+  final double level;
+  final ValueChanged<bool> onEnabled;
+  final void Function(double value, bool save) onLevel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            SlotIcon(asset, icon, size: 24),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: KamColors.bone,
+                ),
+              ),
+            ),
+            KamToggle(
+              value: enabled,
+              onChanged: onEnabled,
+              semanticLabel: label,
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            const SizedBox(width: 30),
+            Expanded(
+              child: KamSlider(
+                value: level,
+                enabled: enabled,
+                semanticLabel: levelLabel,
+                onChanged: (v) => onLevel(v, false),
+                onChangeEnd: (v) => onLevel(v, true),
+              ),
+            ),
+            SizedBox(
+              width: 52,
+              child: Text(
+                '${(level * 100).round()}%',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: enabled ? KamColors.gold : KamColors.boneDim,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Türkçe / English seçimi; seçim telefonda saklanır.
+class LanguagePicker extends StatelessWidget {
+  const LanguagePicker({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final session = AppScope.of(context);
+    final l = L.of(context);
+    final current = Localizations.localeOf(context).languageCode;
+    Widget option(String code, String label) {
+      final selected = current == code;
+      return Expanded(
+        child: KamFrame(
+          selected: selected,
+          semanticLabel: label,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          onTap: () => session.setLocale(Locale(code)),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: selected ? KamColors.gold : KamColors.boneDim,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        const SlotIcon(UiAsset.iconLanguage, Icons.language, size: 26),
+        const SizedBox(width: 12),
+        option('tr', l.languageTr),
+        const SizedBox(width: 10),
+        option('en', l.languageEn),
+      ],
+    );
+  }
+}
+
+/// Lisanslar: Flutter'ın lisans kaydındaki paketler temalı listede, metin
+/// parşömende (Malzeme LicensePage yerine).
+class LicensesScreen extends StatefulWidget {
+  const LicensesScreen({super.key});
+
+  @override
+  State<LicensesScreen> createState() => _LicensesScreenState();
+}
+
+class _LicensesScreenState extends State<LicensesScreen> {
+  /// Paket → lisans paragrafları.
+  Map<String, List<String>>? _byPackage;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final map = <String, List<String>>{};
+    await for (final entry in LicenseRegistry.licenses) {
+      final text = entry.paragraphs.map((p) => p.text).join('\n\n');
+      for (final pkg in entry.packages) {
+        (map[pkg] ??= []).add(text);
+      }
+    }
+    if (!mounted) return;
+    final keys = map.keys.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    setState(() => _byPackage = {for (final k in keys) k: map[k]!});
+  }
+
+  void _open(String pkg, List<String> texts) {
+    showParchmentSheet<void>(
+      context,
+      title: pkg,
+      builder: (_) => SingleChildScrollView(
+        child: Text(
+          texts.join('\n\n— — —\n\n'),
+          style: const TextStyle(fontSize: 12.5, height: 1.4),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final data = _byPackage;
+    return KamPage(
+      title: l.licenses,
+      maxWidth: 640,
+      children: [
+        Text(
+          l.licensesIntro,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, color: KamColors.boneDim),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          iconCredit,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: KamColors.gold),
+        ),
+        const SizedBox(height: 16),
+        if (data == null)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l.licensesLoading,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                color: KamColors.boneDim,
+              ),
+            ),
+          )
+        else
+          for (final e in data.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: KamFrame(
+                semanticLabel: e.key,
+                padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+                onTap: () => _open(e.key, e.value),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        e.key,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: KamFonts.title,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: KamColors.bone,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${e.value.length}',
+                      style: const TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: KamColors.boneDim,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text(
+                      '›',
+                      style: TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontSize: 24,
+                        height: 1,
+                        color: KamColors.gold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
