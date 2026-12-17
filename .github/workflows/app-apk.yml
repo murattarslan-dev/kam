@@ -1,21 +1,8 @@
 name: Uygulama APK (açılış, ana sayfa, profil)
 
+# Otomatik derleme askıda (Murat 17 Ara: şimdilik web'den test);
+# gerekince Actions sekmesinden elle çalıştırılır.
 on:
-  push:
-    branches:
-      - master
-      - claude/project-thread-2fwe2r
-      - claude/project-thread-f0olku
-      - claude/project-thread-nfzrux
-    paths:
-      - 'lib/app/**'
-      - 'lib/sandbox/**'
-      - 'packages/kam_engine/**'
-      - 'android/**'
-      - 'assets/**'
-      - 'packages/kam_account/**'
-      - 'pubspec.yaml'
-      - '.github/workflows/app-apk.yml'
   workflow_dispatch:
 
 # Release'e APK yüklemek için.
