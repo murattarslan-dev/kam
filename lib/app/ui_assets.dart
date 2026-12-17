@@ -165,6 +165,13 @@ enum UiAsset {
     slice: Rect.fromLTRB(112, 130, 1488, 580),
     scale: 5,
   ),
+  // Rakip üst şeridi 1600×135: deri, uçlarda dikişli kenar, altta kilim ve
+  // perçinli bronz şerit (~43 px).
+  battleTopBar(
+    'battle_topbar.png',
+    slice: Rect.fromLTRB(40, 20, 1560, 92),
+    scale: 1.9,
+  ),
   // Töz/evrim butonu 366×210 (çevresinde parıltı payı 12 px), 4 durum.
   tozButtonNormal('toz_button_normal.png', slice: _tozSlice, scale: 4.6),
   tozButtonPressed('toz_button_pressed.png', slice: _tozSlice, scale: 4.6),

@@ -655,15 +655,14 @@ class _BattleScreenState extends State<BattleScreen>
         KutOrb(st.kut, size: 36, onTap: () => _editSide(side)),
       ],
     );
-    // Murat'ın üst çubuğu (ana sayfadakiyle aynı): uçlarda kemik dişler,
-    // altta kilim ve bronz şerit; içerik deri bölgede durur.
-    if (UiAssets.instance.has(UiAsset.topBar)) {
+    // Murat'ın savaş üst şeridi: deri, altta kilim ve perçinli bronz şerit.
+    if (UiAssets.instance.has(UiAsset.battleTopBar)) {
       return SizedBox(
-        height: 84,
+        height: 76,
         child: NineSlice(
-          UiAsset.topBar,
+          UiAsset.battleTopBar,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(36, 6, 36, 26),
+            padding: const EdgeInsets.fromLTRB(16, 5, 16, 25),
             child: row,
           ),
         ),
