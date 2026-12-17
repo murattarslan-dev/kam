@@ -31,10 +31,32 @@ void main() {
     expect(g['hi']!.catchUp, 0);
   });
 
-  test('seviye eğrisi', () {
-    expect(levelForXp(0), 1);
-    expect(levelForXp(99), 1);
-    expect(levelForXp(100), 2);
-    expect(levelForXp(250), 3);
+  test('havuz takımın toplam katkı puanı kadar (eksi 0 sayılır)', () {
+    final g = allocateXp([
+      const XpEntrant(heroId: 'a', score: 3000, level: 1),
+      const XpEntrant(heroId: 'b', score: 1000, level: 1),
+      const XpEntrant(heroId: 'c', score: -500, level: 1),
+      const XpEntrant(heroId: 'd', score: 0, level: 1),
+    ]);
+    expect(g.values.fold(0, (a, x) => a + x.total), 7000);
+    expect(g['d']!.total, 875);
+    expect(g['a']!.total, 875 + 2625);
+  });
+
+  test('seviye eğrisi: 5000, sonra ×2,5', () {
+    expect(xpToNext(1), 5000);
+    expect(xpToNext(2), 12500);
+    expect(xpToNext(3), 31250);
+    expect(levelForXp(4999), 1);
+    expect(levelForXp(5000), 2);
+    expect(levelForXp(17500), 3);
+    expect(xpForLevel(3), 17500);
+  });
+
+  test('seviye statlara +%2, kademe başına 10 seviye', () {
+    expect(levelStatFactor(1, 1), 1.0);
+    expect(levelStatFactor(6, 1), closeTo(1.10, 1e-9));
+    expect(levelStatFactor(15, 1), closeTo(1.18, 1e-9)); // 10'da durur
+    expect(levelStatFactor(15, 2), closeTo(1.28, 1e-9));
   });
 }

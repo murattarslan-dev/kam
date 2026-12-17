@@ -430,5 +430,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "heroLevel": "Seviye {n}",
+  "@heroLevel": {"placeholders": {"n": {"type": "int"}}},
+  "heroXpProgress": "{xp} / {need} XP",
+  "@heroXpProgress": {"placeholders": {"xp": {"type": "int"}, "need": {"type": "int"}}}
 }

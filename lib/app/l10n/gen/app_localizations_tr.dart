@@ -673,4 +673,14 @@ class LTr extends L {
   String elementFeedCycle(int pct) {
     return 'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%$pct saldırı.';
   }
+
+  @override
+  String heroLevel(int n) {
+    return 'Seviye $n';
+  }
+
+  @override
+  String heroXpProgress(int xp, int need) {
+    return '$xp / $need XP';
+  }
 }

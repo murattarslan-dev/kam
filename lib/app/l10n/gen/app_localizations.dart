@@ -1290,6 +1290,18 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%{pct} saldırı.'**
   String elementFeedCycle(int pct);
+
+  /// No description provided for @heroLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye {n}'**
+  String heroLevel(int n);
+
+  /// No description provided for @heroXpProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{xp} / {need} XP'**
+  String heroXpProgress(int xp, int need);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

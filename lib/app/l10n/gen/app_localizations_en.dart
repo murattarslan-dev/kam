@@ -673,4 +673,14 @@ class LEn extends L {
   String elementFeedCycle(int pct) {
     return 'Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +$pct% attack while its feeder ally is on the field.';
   }
+
+  @override
+  String heroLevel(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String heroXpProgress(int xp, int need) {
+    return '$xp / $need XP';
+  }
 }

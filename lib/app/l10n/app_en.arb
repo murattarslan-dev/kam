@@ -198,5 +198,7 @@
   "teamRulesTitle": "Teams and elements",
   "teamRulesInfo": "Team and element rules",
   "elementCycle": "Advantage cycle: Water > Fire > Iron > Wood > Soil > Wind > Water. Strong hits ×{strong}, weak ×{weak}.",
-  "elementFeedCycle": "Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +{pct}% attack while its feeder ally is on the field."
+  "elementFeedCycle": "Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +{pct}% attack while its feeder ally is on the field.",
+  "heroLevel": "Level {n}",
+  "heroXpProgress": "{xp} / {need} XP"
 }
