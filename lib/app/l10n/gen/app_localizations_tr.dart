@@ -577,4 +577,100 @@ class LTr extends L {
 
   @override
   String get chapterMissing => 'Bu bölüm henüz yazılmadı.';
+
+  @override
+  String get heroPassives => 'Pasif etkiler';
+
+  @override
+  String get heroOwnPassive => 'Kahramanın pasifi';
+
+  @override
+  String get heroNoPassive =>
+      'Bu kahramanın pasifi hikayesiyle birlikte tasarlanacak.';
+
+  @override
+  String get teamVirtue => 'Takım erdemi';
+
+  @override
+  String get teamFlaw => 'Takım kusuru';
+
+  @override
+  String get elementTitle => 'Element';
+
+  @override
+  String get virtueTevazu => 'Tevazu';
+
+  @override
+  String virtueTevazuDesc(int pct) {
+    return 'Aldığı hasar %$pct azalır.';
+  }
+
+  @override
+  String get flawAgirkanli => 'Ağırkanlı';
+
+  @override
+  String get flawAgirkanliDesc => 'Sahaya sürüldüğü sıra saldıramaz.';
+
+  @override
+  String get virtueBilgelik => 'Bilgelik';
+
+  @override
+  String virtueBilgelikDesc(int n) {
+    return 'Töz\'leri $n Kut ucuz (en az 1 Kut).';
+  }
+
+  @override
+  String get flawKibir => 'Kibir';
+
+  @override
+  String flawKibirDesc(int pct) {
+    return 'Canı kendisinden az olan bir düşman vurunca savunması %$pct düşer.';
+  }
+
+  @override
+  String get virtueGozuKara => 'Gözü Kara';
+
+  @override
+  String virtueGozuKaraDesc(int hp, int pct) {
+    return 'Canı %$hp altındayken saldırısı %$pct artar.';
+  }
+
+  @override
+  String get flawOfkeKorlugu => 'Öfke Körlüğü';
+
+  @override
+  String flawOfkeKorluguDesc(int hp, int pct) {
+    return 'Canı %$hp altındayken saldırılarının %$pct\'u rastgele bir dosta gider.';
+  }
+
+  @override
+  String elementStrongVs(String element, String mult) {
+    return '$element karşısında üstün (×$mult hasar).';
+  }
+
+  @override
+  String elementWeakVs(String element, String mult) {
+    return '$element karşısında zayıf (×$mult hasar).';
+  }
+
+  @override
+  String elementFedBy(String element, int pct) {
+    return 'Sahada $element dostu varken saldırısı +%$pct.';
+  }
+
+  @override
+  String get teamRulesTitle => 'Takımlar ve elementler';
+
+  @override
+  String get teamRulesInfo => 'Takım ve element kuralları';
+
+  @override
+  String elementCycle(String strong, String weak) {
+    return 'Üstünlük döngüsü: Sub > Od > Temür > Ağaç > Toprak > Yel > Sub. Üstün element ×$strong, zayıf ×$weak vurur.';
+  }
+
+  @override
+  String elementFeedCycle(int pct) {
+    return 'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%$pct saldırı.';
+  }
 }

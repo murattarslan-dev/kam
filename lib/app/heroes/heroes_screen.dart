@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import 'hero_catalog.dart';
 import 'hero_detail_screen.dart';
+import 'trait_row.dart';
 
 /// Kahramanlar sekmesi (ana kabuğun içinde): takım süzgeci ve 18 kahramanın
 /// kart ızgarası. Karta basınca kahraman detay ekranı açılır; detayda sağa
@@ -34,41 +35,56 @@ class _HeroesTabState extends State<HeroesTab> {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final t in const <Team?>[
-                      null,
-                      Team.yer,
-                      Team.gok,
-                      Team.yeralti,
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: _FilterChip(
-                          label: t == null ? l.filterAll : teamLabel(l, t),
-                          color: t == null ? KamColors.gold : teamTint(t),
-                          selected: _team == t,
-                          onTap: () {
-                            Sfx.instance.play(SfxSound.tiklama);
-                            setState(() => _team = t);
-                          },
-                        ),
-                      ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l.heroListCount(list.length),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: KamColors.boneDim,
+              padding: const EdgeInsets.fromLTRB(10, 6, 4, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final t in const <Team?>[
+                            null,
+                            Team.yer,
+                            Team.gok,
+                            Team.yeralti,
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: _FilterChip(
+                                label: t == null
+                                    ? l.filterAll
+                                    : teamLabel(l, t),
+                                color: t == null ? KamColors.gold : teamTint(t),
+                                selected: _team == t,
+                                onTap: () {
+                                  Sfx.instance.play(SfxSound.tiklama);
+                                  setState(() => _team = t);
+                                },
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  // Takım erdem/kusurları ve element döngüleri.
+                  IconButton(
+                    tooltip: l.teamRulesInfo,
+                    icon: const Icon(Icons.info_outline, color: KamColors.gold),
+                    onPressed: () {
+                      Sfx.instance.play(SfxSound.tiklama);
+                      showTeamRulesSheet(context);
+                    },
+                  ),
+                ],
               ),
             ),
+            // Seçili takımın erdemi ve kusuru.
+            if (_team != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 2, 10, 0),
+                child: TeamTraits(team: _team!),
+              ),
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 16),

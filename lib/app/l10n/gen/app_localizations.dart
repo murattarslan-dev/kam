@@ -1140,6 +1140,156 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Bu bölüm henüz yazılmadı.'**
   String get chapterMissing;
+
+  /// No description provided for @heroPassives.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pasif etkiler'**
+  String get heroPassives;
+
+  /// No description provided for @heroOwnPassive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahramanın pasifi'**
+  String get heroOwnPassive;
+
+  /// No description provided for @heroNoPassive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kahramanın pasifi hikayesiyle birlikte tasarlanacak.'**
+  String get heroNoPassive;
+
+  /// No description provided for @teamVirtue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takım erdemi'**
+  String get teamVirtue;
+
+  /// No description provided for @teamFlaw.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takım kusuru'**
+  String get teamFlaw;
+
+  /// No description provided for @elementTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Element'**
+  String get elementTitle;
+
+  /// No description provided for @virtueTevazu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tevazu'**
+  String get virtueTevazu;
+
+  /// No description provided for @virtueTevazuDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aldığı hasar %{pct} azalır.'**
+  String virtueTevazuDesc(int pct);
+
+  /// No description provided for @flawAgirkanli.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağırkanlı'**
+  String get flawAgirkanli;
+
+  /// No description provided for @flawAgirkanliDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahaya sürüldüğü sıra saldıramaz.'**
+  String get flawAgirkanliDesc;
+
+  /// No description provided for @virtueBilgelik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgelik'**
+  String get virtueBilgelik;
+
+  /// No description provided for @virtueBilgelikDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töz\'leri {n} Kut ucuz (en az 1 Kut).'**
+  String virtueBilgelikDesc(int n);
+
+  /// No description provided for @flawKibir.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kibir'**
+  String get flawKibir;
+
+  /// No description provided for @flawKibirDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canı kendisinden az olan bir düşman vurunca savunması %{pct} düşer.'**
+  String flawKibirDesc(int pct);
+
+  /// No description provided for @virtueGozuKara.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gözü Kara'**
+  String get virtueGozuKara;
+
+  /// No description provided for @virtueGozuKaraDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canı %{hp} altındayken saldırısı %{pct} artar.'**
+  String virtueGozuKaraDesc(int hp, int pct);
+
+  /// No description provided for @flawOfkeKorlugu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öfke Körlüğü'**
+  String get flawOfkeKorlugu;
+
+  /// No description provided for @flawOfkeKorluguDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canı %{hp} altındayken saldırılarının %{pct}\'u rastgele bir dosta gider.'**
+  String flawOfkeKorluguDesc(int hp, int pct);
+
+  /// No description provided for @elementStrongVs.
+  ///
+  /// In tr, this message translates to:
+  /// **'{element} karşısında üstün (×{mult} hasar).'**
+  String elementStrongVs(String element, String mult);
+
+  /// No description provided for @elementWeakVs.
+  ///
+  /// In tr, this message translates to:
+  /// **'{element} karşısında zayıf (×{mult} hasar).'**
+  String elementWeakVs(String element, String mult);
+
+  /// No description provided for @elementFedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahada {element} dostu varken saldırısı +%{pct}.'**
+  String elementFedBy(String element, int pct);
+
+  /// No description provided for @teamRulesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takımlar ve elementler'**
+  String get teamRulesTitle;
+
+  /// No description provided for @teamRulesInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takım ve element kuralları'**
+  String get teamRulesInfo;
+
+  /// No description provided for @elementCycle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üstünlük döngüsü: Sub > Od > Temür > Ağaç > Toprak > Yel > Sub. Üstün element ×{strong}, zayıf ×{weak} vurur.'**
+  String elementCycle(String strong, String weak);
+
+  /// No description provided for @elementFeedCycle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%{pct} saldırı.'**
+  String elementFeedCycle(int pct);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

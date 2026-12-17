@@ -317,5 +317,118 @@
   "bondWrong": "Kurt başını çevirir. Bu onun adı değil.",
   "bondDone": "Bağ kuruldu.",
   "chapterComplete": "Bölüm tamamlandı",
-  "chapterMissing": "Bu bölüm henüz yazılmadı."
+  "chapterMissing": "Bu bölüm henüz yazılmadı.",
+  "heroPassives": "Pasif etkiler",
+  "heroOwnPassive": "Kahramanın pasifi",
+  "heroNoPassive": "Bu kahramanın pasifi hikayesiyle birlikte tasarlanacak.",
+  "teamVirtue": "Takım erdemi",
+  "teamFlaw": "Takım kusuru",
+  "elementTitle": "Element",
+  "virtueTevazu": "Tevazu",
+  "virtueTevazuDesc": "Aldığı hasar %{pct} azalır.",
+  "@virtueTevazuDesc": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "flawAgirkanli": "Ağırkanlı",
+  "flawAgirkanliDesc": "Sahaya sürüldüğü sıra saldıramaz.",
+  "virtueBilgelik": "Bilgelik",
+  "virtueBilgelikDesc": "Töz'leri {n} Kut ucuz (en az 1 Kut).",
+  "@virtueBilgelikDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "flawKibir": "Kibir",
+  "flawKibirDesc": "Canı kendisinden az olan bir düşman vurunca savunması %{pct} düşer.",
+  "@flawKibirDesc": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "virtueGozuKara": "Gözü Kara",
+  "virtueGozuKaraDesc": "Canı %{hp} altındayken saldırısı %{pct} artar.",
+  "@virtueGozuKaraDesc": {
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "flawOfkeKorlugu": "Öfke Körlüğü",
+  "flawOfkeKorluguDesc": "Canı %{hp} altındayken saldırılarının %{pct}'u rastgele bir dosta gider.",
+  "@flawOfkeKorluguDesc": {
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "elementStrongVs": "{element} karşısında üstün (×{mult} hasar).",
+  "@elementStrongVs": {
+    "placeholders": {
+      "element": {
+        "type": "String"
+      },
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "elementWeakVs": "{element} karşısında zayıf (×{mult} hasar).",
+  "@elementWeakVs": {
+    "placeholders": {
+      "element": {
+        "type": "String"
+      },
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "elementFedBy": "Sahada {element} dostu varken saldırısı +%{pct}.",
+  "@elementFedBy": {
+    "placeholders": {
+      "element": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "teamRulesTitle": "Takımlar ve elementler",
+  "teamRulesInfo": "Takım ve element kuralları",
+  "elementCycle": "Üstünlük döngüsü: Sub > Od > Temür > Ağaç > Toprak > Yel > Sub. Üstün element ×{strong}, zayıf ×{weak} vurur.",
+  "@elementCycle": {
+    "placeholders": {
+      "strong": {
+        "type": "String"
+      },
+      "weak": {
+        "type": "String"
+      }
+    }
+  },
+  "elementFeedCycle": "Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%{pct} saldırı.",
+  "@elementFeedCycle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  }
 }
