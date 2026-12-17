@@ -27,6 +27,9 @@ abstract final class Rules {
   /// Dinlenirken her kendi sırasında maks canın bu oranı kadar iyileşir.
   static const restHealPercent = 0.05;
 
+  /// Çekilmeye izin vermeyenin kalan tek kahramanının can oranı.
+  static const retreatDenyHpPercent = 0.03;
+
   /// Bir sırada en fazla bu kadar kenara çekme (takas dahil).
   static const withdrawalsPerSira = 1;
 

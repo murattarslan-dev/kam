@@ -145,6 +145,8 @@ String rejectionText(Rejection r) => switch (r.code) {
   RejectionCode.resting =>
     'Kenara çekilen kahraman dinleniyor, henüz sahaya dönemez.',
   RejectionCode.withdrawLimit => 'Bu sırada zaten bir kahraman kenara çekildi.',
+  RejectionCode.retreatPending => 'Çekilme isteği cevap bekliyor.',
+  RejectionCode.noRetreatToAnswer => 'Cevaplanacak çekilme isteği yok.',
   RejectionCode.mustTargetTaunt => 'Önce düşmanı üstüne çeken kahramanı hedeflemelisin.',
   RejectionCode.notEnoughKut => 'Yeterli Kut yok.',
   RejectionCode.onCooldown => 'Töz bekleme süresinde.',
@@ -208,6 +210,11 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   SideRewound r =>
     '${r.side == Side.a ? 'Senin' : 'Rakibin'} takımın sıra ${r.toSira}\'e geri sarıldı',
   ScenarioFired f => f.dialogue,
+  RetreatRequested r =>
+    '${r.side == Side.a ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
+  RetreatDenied r =>
+    '${r.side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı: '
+        'yalnız ${unitName(s, r.keptUnitId)} kaldı, %3 canla',
   BattleEnded b => outcomeText(b.outcome),
 };
 
@@ -220,6 +227,7 @@ String outcomeText(BattleOutcome o) {
     OutcomeReason.roundLimit => '25 tur doldu, can yüzdeleri',
     OutcomeReason.timeout => 'süre',
     OutcomeReason.scenario => 'senaryo',
+    OutcomeReason.retreated => 'savaştan çekilme',
   };
   return '$who ($why)';
 }

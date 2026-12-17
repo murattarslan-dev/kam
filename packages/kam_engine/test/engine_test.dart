@@ -291,6 +291,69 @@ void main() {
     });
   });
 
+  group('Çekilme', () {
+    test('hikayede çekilen hemen kaybeder', () {
+      final b = battle();
+      b.must(const Retreat(Side.a));
+      expect(b.state.outcome?.winner, Side.b);
+      expect(b.state.outcome?.reason, OutcomeReason.retreated);
+    });
+
+    test('PvP: rakip izin verirse çekilen kaybeder', () {
+      final b = battle(mode: BattleMode.pvp);
+      b.must(const Retreat(Side.a));
+      expect(b.state.isOver, isFalse);
+      // Cevap beklenirken başka hamle yok.
+      expect(
+        b.apply(const Pass(Side.a)).rejection?.code,
+        RejectionCode.retreatPending,
+      );
+      expect(
+        b.apply(const RetreatAnswer(Side.a, allow: true)).rejection?.code,
+        RejectionCode.retreatPending,
+      );
+      b.must(const RetreatAnswer(Side.b, allow: true));
+      expect(b.state.outcome?.winner, Side.b);
+      expect(b.state.outcome?.reason, OutcomeReason.retreated);
+    });
+
+    test('PvP: izin vermeyen tek kahraman ve %3 canla kalır', () {
+      final b = battle(
+        mode: BattleMode.pvp,
+        bField: [
+          unit(hero('hb0'), hpRatio: 0.5),
+          unit(hero('hb1'), hpRatio: 0.9),
+          unit(hero('hb2'), hpRatio: 0.7),
+        ],
+        bBench: [unit(hero('yb'))],
+      );
+      b.must(const Retreat(Side.a));
+      final r = b.must(const RetreatAnswer(Side.b, allow: false));
+      expect(r.events.whereType<RetreatDenied>().single.keptUnitId, 'b1');
+      final kept = b.u('b1');
+      expect(kept.onField, isTrue);
+      expect(kept.hp, (kept.maxHp * 0.03).round());
+      for (final id in ['b0', 'b2', 'b3']) {
+        expect(b.u(id).onField, isFalse);
+        expect(b.u(id).deployable, isFalse);
+      }
+      // Diğerleri canlarıyla savaştan çıkar.
+      expect(b.u('b0').hp, 500);
+      // Savaş sürer, sıra hâlâ çekilmek isteyende.
+      expect(b.state.isOver, isFalse);
+      expect(b.state.current, Side.a);
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
+    });
+
+    test('cevaplanacak istek yoksa cevap reddedilir', () {
+      final b = battle(mode: BattleMode.pvp);
+      expect(
+        b.apply(const RetreatAnswer(Side.b, allow: true)).rejection?.code,
+        RejectionCode.noRetreatToAnswer,
+      );
+    });
+  });
+
   group('Sıra', () {
     test('her kahraman sırada bir kez saldırır', () {
       final b = battle(seed: 3);
