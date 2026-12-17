@@ -281,8 +281,8 @@ Future<T?> showParchmentSheet<T>(
                       ),
                     ),
                     Positioned(
-                      top: 14,
-                      right: 16,
+                      top: 10,
+                      right: 12,
                       child: ParchmentCloseButton(
                         onPressed: () => Navigator.of(ctx).maybePop(),
                       ),
@@ -298,8 +298,8 @@ Future<T?> showParchmentSheet<T>(
   );
 }
 
-/// Parşömenin köşesindeki kapat düğmesi: kilim kırmızısı mühür üstünde
-/// fildişi çarpı (parşömen temasıyla).
+/// Parşömenin köşesindeki kapat düğmesi: Murat'ın kılıçlı mum mührü
+/// (görsel yoksa kilim kırmızısı yuvarlak üstünde çarpı).
 class ParchmentCloseButton extends StatelessWidget {
   const ParchmentCloseButton({super.key, required this.onPressed});
 
@@ -307,6 +307,13 @@ class ParchmentCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final seal = UiAssets.instance.has(UiAsset.parchmentClose)
+        ? Image.asset(
+            UiAsset.parchmentClose.path,
+            cacheWidth: 120,
+            filterQuality: FilterQuality.medium,
+          )
+        : null;
     return Semantics(
       button: true,
       label: MaterialLocalizations.of(context).closeButtonLabel,
@@ -314,19 +321,27 @@ class ParchmentCloseButton extends StatelessWidget {
         onTap: onPressed,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: KamColors.kilimRed,
-              border: Border.all(color: KamColors.inkDim, width: 1.4),
-              boxShadow: const [
-                BoxShadow(color: Color(0x66000000), blurRadius: 4),
-              ],
-            ),
-            child: const Icon(Icons.close, size: 18, color: KamColors.bone),
+          padding: const EdgeInsets.all(2),
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child:
+                seal ??
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: KamColors.kilimRed,
+                    border: Border.all(color: KamColors.inkDim, width: 1.4),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x66000000), blurRadius: 4),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: KamColors.bone,
+                  ),
+                ),
           ),
         ),
       ),
