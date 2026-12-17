@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/heroes/hero_xp.dart';
 import '../app/theme.dart';
 import '../app/widgets/parchment.dart';
 import 'battle_hud.dart';
@@ -167,11 +168,25 @@ const _takenColor = Color(0xFF6B5641);
 const _healColor = Color(0xFF4F6E34);
 const _friendlyColor = Color(0xFF6E3F7A);
 
+/// Maç sonu XP sonucu (kahraman kimliğiyle).
+class XpResult {
+  const XpResult({
+    required this.gain,
+    required this.levelBefore,
+    required this.levelAfter,
+  });
+
+  final XpGain gain;
+  final int levelBefore;
+  final int levelAfter;
+}
+
 /// Savaş sonu parşömeni. true: aynı takımlarla tekrar, false: takım seçimi.
 Future<bool?> showBattleReport(
   BuildContext context, {
   required BattleState state,
   required BattleStats stats,
+  Map<String, XpResult> xp = const {},
   required String title,
   required Map<Side, String> sideNames,
 }) {
@@ -179,7 +194,12 @@ Future<bool?> showBattleReport(
     context,
     barrierDismissible: false,
     title: title,
-    content: BattleReportView(state: state, stats: stats, sideNames: sideNames),
+    content: BattleReportView(
+      state: state,
+      stats: stats,
+      sideNames: sideNames,
+      xp: xp,
+    ),
     actions: const [
       ParchmentAction('Takım seçimine dön', false),
       ParchmentAction('Aynı takımlarla tekrar', true, primary: true),
@@ -193,11 +213,15 @@ class BattleReportView extends StatelessWidget {
     required this.state,
     required this.stats,
     required this.sideNames,
+    this.xp = const {},
   });
 
   final BattleState state;
   final BattleStats stats;
   final Map<Side, String> sideNames;
+
+  /// Oyuncunun kahramanlarının XP'si (kahraman kimliği → sonuç).
+  final Map<String, XpResult> xp;
 
   @override
   Widget build(BuildContext context) {
@@ -240,6 +264,7 @@ class BattleReportView extends StatelessWidget {
               unit: u,
               state: s,
               tally: stats.of(u.id),
+              xp: side == Side.a ? xp[u.def.id] : null,
               top: top,
               star: u.id == star?.id,
             ),
@@ -414,8 +439,10 @@ class _UnitRow extends StatefulWidget {
     required this.tally,
     required this.top,
     required this.star,
+    this.xp,
   });
 
+  final XpResult? xp;
   final Unit unit;
   final BattleState state;
   final UnitTally tally;
@@ -531,31 +558,37 @@ class _UnitRowState extends State<_UnitRow> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          heroName(unit),
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13.5,
-                            color: dead ? KamColors.inkDim : KamColors.ink,
-                          ),
+                      Expanded(
+                        child: Wrap(
+                          spacing: 0,
+                          runSpacing: 3,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              heroName(unit),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13.5,
+                                color: dead ? KamColors.inkDim : KamColors.ink,
+                              ),
+                            ),
+                            if (star)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 3),
+                                child: Icon(
+                                  Icons.star,
+                                  size: 14,
+                                  color: KamColors.kilimRed,
+                                ),
+                              ),
+                            if (tally.kills > 0)
+                              _tag('${tally.kills} düşürdü', true),
+                            if (dead) _tag('düştü', false),
+                          ],
                         ),
                       ),
-                      if (star)
-                        const Padding(
-                          padding: EdgeInsets.only(left: 3),
-                          child: Icon(
-                            Icons.star,
-                            size: 14,
-                            color: KamColors.kilimRed,
-                          ),
-                        ),
-                      const SizedBox(width: 6),
-                      if (tally.kills > 0) _tag('${tally.kills} düşürdü', true),
-                      if (dead) _tag('düştü', false),
-                      const Spacer(),
                       if (hasDetail)
                         Icon(
                           _open ? Icons.expand_less : Icons.expand_more,
@@ -609,6 +642,7 @@ class _UnitRowState extends State<_UnitRow> {
                       ),
                     ),
                   ],
+                  if (widget.xp case final x?) _xpLine(x),
                   if (_open) ...[
                     if (foes.isNotEmpty)
                       _breakdown('Hasar →', foes, _dealtColor),
@@ -651,3 +685,38 @@ Widget _tag(String text, bool strong) => Container(
     ),
   ),
 );
+
+/// "+142 XP  eşit 30 · katkı 98 · yetişme 14  Seviye 4!"
+Widget _xpLine(XpResult x) {
+  final g = x.gain;
+  return Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '+${g.total} XP',
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF7A5414),
+            ),
+          ),
+          TextSpan(
+            text:
+                '  eşit ${g.equal} · katkı ${g.contribution}'
+                '${g.catchUp > 0 ? ' · yetişme ${g.catchUp}' : ''}',
+          ),
+          if (x.levelAfter > x.levelBefore)
+            TextSpan(
+              text: '  Seviye ${x.levelAfter}!',
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: KamColors.kilimRed,
+              ),
+            ),
+        ],
+      ),
+      style: const TextStyle(fontSize: 11, color: KamColors.inkDim),
+    ),
+  );
+}

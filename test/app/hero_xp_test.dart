@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/heroes/hero_xp.dart';
+
+void main() {
+  test('yarısı eşit (girmeyen yedek dahil), yarısı katkı payına göre', () {
+    final g = allocateXp([
+      const XpEntrant(heroId: 'a', score: 3000, level: 5),
+      const XpEntrant(heroId: 'b', score: 1000, level: 5),
+      const XpEntrant(heroId: 'c', score: 0, level: 5),
+      const XpEntrant(heroId: 'd', score: 0, level: 5),
+      const XpEntrant(heroId: 'e', score: -200, level: 5),
+    ], pool: 300);
+    expect(g['a']!.equal, 30);
+    expect(g['c']!.equal, 30);
+    expect(g['a']!.contribution, 113);
+    expect(g['b']!.contribution, 38);
+    expect(g['c']!.contribution, 0);
+    expect(g['e']!.total, 30); // eksi puan 0 sayılır
+    expect(g.values.every((x) => x.catchUp == 0), isTrue);
+  });
+
+  test('ortalamanın altındaki seviyeye seviye başına +%10, en fazla %50', () {
+    final g = allocateXp([
+      const XpEntrant(heroId: 'hi', score: 0, level: 20),
+      const XpEntrant(heroId: 'lo', score: 0, level: 2),
+      const XpEntrant(heroId: 'mid', score: 0, level: 9),
+    ], pool: 300);
+    // ortalama 10,33: lo 8 seviye altta → tavan %50; mid 1 seviye → %10.
+    expect(g['lo']!.catchUp, 50);
+    expect(g['mid']!.catchUp, 10);
+    expect(g['hi']!.catchUp, 0);
+  });
+
+  test('seviye eğrisi', () {
+    expect(levelForXp(0), 1);
+    expect(levelForXp(99), 1);
+    expect(levelForXp(100), 2);
+    expect(levelForXp(250), 3);
+  });
+}
