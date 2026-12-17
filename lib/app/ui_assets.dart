@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 /// [slice]: 9-slice görsellerde ortadaki uzayan bölge (görsel pikseli),
 /// geçici görsellerin README'sindeki paylara göre.
 const _tozSlice = Rect.fromLTRB(62, 58, 304, 152);
+const _attackSlice = Rect.fromLTRB(78, 48, 322, 152);
 
 enum UiAsset {
   // 1. Açılış
@@ -176,7 +177,41 @@ enum UiAsset {
   tozButtonNormal('toz_button_normal.png', slice: _tozSlice, scale: 4.6),
   tozButtonPressed('toz_button_pressed.png', slice: _tozSlice, scale: 4.6),
   tozButtonGlow('toz_button_glow.png', slice: _tozSlice, scale: 4.6),
-  tozButtonLocked('toz_button_locked.png', slice: _tozSlice, scale: 4.6);
+  tozButtonLocked('toz_button_locked.png', slice: _tozSlice, scale: 4.6),
+  // Saldır butonu 400×199, 3 durum; uçlarda çapraz kılıçlı bronz köşe.
+  attackNormal('attack_normal.png', slice: _attackSlice, scale: 0),
+  attackPressed('attack_pressed.png', slice: _attackSlice, scale: 0),
+  attackDisabled('attack_disabled.png', slice: _attackSlice, scale: 0),
+  // Hedef şeridi zemini 1200×112: deri, üst/alt bronz perçin, uçlar yıpranık.
+  targetStrip(
+    'target_strip.png',
+    slice: Rect.fromLTRB(172, 32, 1028, 81),
+    scale: 0,
+  ),
+  kutOrb('kut_orb.png'), // 256, ortası boş, sayı kodla
+  miracleReady('miracle_ready.png'), // 256×241
+  miracleCharging('miracle_charging.png'),
+  benchSlotNormal('bench_slot_normal.png'), // 200, ortası şeffaf
+  benchSlotReady('bench_slot_ready.png'),
+  benchSlotResting('bench_slot_resting.png'),
+  portraitFrame('portrait_frame.png'), // 320, kemik köşeli, ortası şeffaf
+  timerRing('timer_ring.png'), // 256, PvP sıra süresi (henüz kullanılmıyor)
+  // Arena halkaları 400×~285 (siyah zemin parlaklıktan saydamlığa çevrildi).
+  ringSelect('ring_select.png'),
+  ringTarget('ring_target.png'),
+  // Takım kart çerçeveleri 400×617 (Gök 638, tepesindeki amblem taşar).
+  cardFrameYer('card_frame_yer.png'),
+  cardFrameGok('card_frame_gok.png'),
+  cardFrameYeralti('card_frame_yeralti.png'),
+  teamEmblemYer('team_emblem_yer.png'),
+  teamEmblemGok('team_emblem_gok.png'),
+  teamEmblemYeralti('team_emblem_yeralti.png'),
+  // Savaş ikonları 160 px bronz madalyon.
+  battleIconSwap('battle_icon_swap.png'),
+  battleIconCards('battle_icon_cards.png'),
+  battleIconArena('battle_icon_arena.png'),
+  battleIconLog('battle_icon_log.png'),
+  battleIconRetreat('battle_icon_retreat.png');
 
   const UiAsset(this.file, {this.slice, this.scale = 1});
 

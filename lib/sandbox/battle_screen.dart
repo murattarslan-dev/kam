@@ -71,6 +71,9 @@ class _BattleScreenState extends State<BattleScreen>
       if (mounted) setState(() {});
     };
     _restart();
+    ArenaRings.load().then((_) {
+      if (mounted) setState(() {});
+    });
     SpriteBank.init().then((_) {
       if (!mounted) return;
       setState(() {});
@@ -853,10 +856,20 @@ class _BattleScreenState extends State<BattleScreen>
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      _cardView ? Icons.landscape : Icons.style,
-                      size: 15,
-                      color: Hud.bone,
+                    SizedBox.square(
+                      dimension: 20,
+                      child:
+                          uiImage(
+                            _cardView
+                                ? UiAsset.battleIconArena
+                                : UiAsset.battleIconCards,
+                            cacheWidth: 80,
+                          ) ??
+                          Icon(
+                            _cardView ? Icons.landscape : Icons.style,
+                            size: 15,
+                            color: Hud.bone,
+                          ),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -894,16 +907,25 @@ class _BattleScreenState extends State<BattleScreen>
                   'restart' => setState(_restart),
                   _ => _askRetreat(),
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'log', child: Text('Günlük')),
-                  PopupMenuItem(value: 'calc', child: Text('Hesaplar')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'log',
+                    child: _menuRow(UiAsset.battleIconLog, 'Günlük'),
+                  ),
+                  PopupMenuItem(
+                    value: 'calc',
+                    child: _menuRow(null, 'Hesaplar'),
+                  ),
                   PopupMenuItem(
                     value: 'restart',
-                    child: Text('Yeniden başlat'),
+                    child: _menuRow(null, 'Yeniden başlat'),
                   ),
                   PopupMenuItem(
                     value: 'retreat',
-                    child: Text('Savaştan çekil'),
+                    child: _menuRow(
+                      UiAsset.battleIconRetreat,
+                      'Savaştan çekil',
+                    ),
                   ),
                 ],
                 child: Container(
@@ -925,6 +947,17 @@ class _BattleScreenState extends State<BattleScreen>
       ],
     );
   }
+
+  Widget _menuRow(UiAsset? icon, String text) => Row(
+    children: [
+      SizedBox.square(
+        dimension: 26,
+        child: icon == null ? null : uiImage(icon, cacheWidth: 80),
+      ),
+      const SizedBox(width: 10),
+      Text(text),
+    ],
+  );
 
   /// Hedef şeridi: seçilen düşman, takım/element üstünlüğü, tahmini hasar ve
   /// onay butonu (saldırı, Töz ya da mucize).
@@ -963,17 +996,8 @@ class _BattleScreenState extends State<BattleScreen>
         return const SizedBox.shrink();
     }
     final ratio = t.maxHp == 0 ? 0.0 : t.hp / t.maxHp;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 22, 10, 8),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x00150D08), Color(0xEE150D08)],
-          stops: [0, 0.35],
-        ),
-      ),
-      child: Row(
+    return _stripShell(
+      Row(
         children: [
           GestureDetector(
             onLongPress: () => _showDetails(t),
@@ -1035,8 +1059,39 @@ class _BattleScreenState extends State<BattleScreen>
             fill: const [Color(0xFFD9472B), Color(0xFF7A1F12)],
             accent: const Color(0xFFF0A070),
             textColor: Colors.white,
+            frames: HudFrames.attack,
           ),
         ],
+      ),
+    );
+  }
+
+  /// Hedef şeridinin zemini: Murat'ın deri şeridi (9-slice) ya da degrade.
+  Widget _stripShell(Widget child) {
+    final fade = BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [Color(0x00150D08), Color(0xEE150D08)],
+        stops: [0, UiAssets.instance.has(UiAsset.targetStrip) ? 0.6 : 0.35],
+      ),
+    );
+    if (!UiAssets.instance.has(UiAsset.targetStrip)) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(10, 22, 10, 8),
+        decoration: fade,
+        child: child,
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+      decoration: fade,
+      child: NineSlice(
+        UiAsset.targetStrip,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(30, 9, 26, 9),
+          child: child,
+        ),
       ),
     );
   }
@@ -1186,15 +1241,7 @@ class _BattleScreenState extends State<BattleScreen>
                 const SizedBox(width: 8),
                 KutOrb(side.kut, onTap: () => _editSide(_panelSide)),
                 const SizedBox(width: 8),
-                HudButton(
-                  onPressed: enabled ? _openMiracles : null,
-                  title: 'Mucize',
-                  icon: Icons.auto_awesome,
-                  accent: Hud.sky,
-                  subtitleColor: const Color(0xFFBCDCF0),
-                  width: 56,
-                  height: 48,
-                ),
+                _miracleButton(enabled),
                 const SizedBox(width: 6),
                 HudButton(
                   onPressed: enabled
@@ -1225,6 +1272,58 @@ class _BattleScreenState extends State<BattleScreen>
             style: const TextStyle(fontSize: 10.5, color: Hud.boneDim),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Mucize düğmesi: Murat'ın kemik pençeli küresi (hazır / beklemede).
+  Widget _miracleButton(bool enabled) {
+    final art = uiImage(
+      enabled ? UiAsset.miracleReady : UiAsset.miracleCharging,
+      cacheWidth: 200,
+    );
+    if (art == null) {
+      return HudButton(
+        onPressed: enabled ? _openMiracles : null,
+        title: 'Mucize',
+        icon: Icons.auto_awesome,
+        accent: Hud.sky,
+        subtitleColor: const Color(0xFFBCDCF0),
+        width: 56,
+        height: 48,
+      );
+    }
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: 'Mucize',
+      child: GestureDetector(
+        onTap: enabled ? _openMiracles : null,
+        child: SizedBox(
+          width: 58,
+          height: 52,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(child: art),
+              Positioned(
+                bottom: 1,
+                child: Text(
+                  'Mucize',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: enabled ? Hud.bone : Hud.boneDim,
+                    shadows: const [
+                      Shadow(blurRadius: 3),
+                      Shadow(blurRadius: 3),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1267,17 +1366,24 @@ class _BattleScreenState extends State<BattleScreen>
       onLongPress: () => _showDetails(u),
       child: Row(
         children: [
-          Container(
-            width: 74,
-            height: 74,
-            decoration: BoxDecoration(
-              color: Hud.leather,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Hud.gold, width: 2),
+          if (uiImage(UiAsset.portraitFrame, fit: BoxFit.fill, cacheWidth: 320)
+              case final frame?)
+            SizedBox.square(
+              dimension: 78,
+              child: FramedFace(u, frame: frame, inset: 0.15, cache: 220),
+            )
+          else
+            Container(
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(
+                color: Hud.leather,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Hud.gold, width: 2),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: HeroFace(u, cache: 220),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: HeroFace(u, cache: 220),
-          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
