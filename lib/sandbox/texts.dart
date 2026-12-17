@@ -217,9 +217,12 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   ScenarioFired f => f.dialogue,
   RetreatRequested r =>
     '${r.side == Side.a ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
+  RetreatDenied(:final side, keptUnitId: final kept?) =>
+    '${side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı, '
+        'töre cezalandırdı: yalnız ${unitName(s, kept)} kaldı, %3 canla',
   RetreatDenied r =>
-    '${r.side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı: '
-        'yalnız ${unitName(s, r.keptUnitId)} kaldı, %3 canla',
+    '${r.side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı; '
+        'töre bu sefer göz yumdu, savaş sürüyor',
   BattleEnded b => outcomeText(b.outcome),
 };
 

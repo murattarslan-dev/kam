@@ -440,8 +440,13 @@ class Battle {
       _finish(BattleOutcome(winner: a.side, reason: OutcomeReason.retreated));
       return null;
     }
-    // Töre: çekilen düşmana saldırılmaz. Saldıran tek kahramanla, %3 canla
-    // kalır; diğerleri savaş dışı kalır (canlarıyla çıkar).
+    // Töre: çekilen düşmana saldırılmaz. Saldıran %35 olasılıkla (paylaşılan
+    // tohumdan) cezalanır: tek kahramanla, %3 canla kalır; diğerleri savaş
+    // dışı kalır (canlarıyla çıkar). Ceza çıkmazsa savaş olduğu gibi sürer.
+    if (!state.rng.chance(Rules.retreatDenyPunishChance)) {
+      _events.add(RetreatDenied(a.side, null));
+      return null;
+    }
     final side = state.sideOf(a.side);
     final field = _sortedField(a.side).toList();
     Unit? kept;

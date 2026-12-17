@@ -30,6 +30,10 @@ abstract final class Rules {
   /// Çekilmeye izin vermeyenin kalan tek kahramanının can oranı.
   static const retreatDenyHpPercent = 0.03;
 
+  /// Çekilene izin vermeyip saldırmayı seçen cezaya bu olasılıkla uğrar
+  /// (Murat 17 Ara); olasılık paylaşılan tohumdan çekilir, iki cihazda aynı.
+  static const retreatDenyPunishChance = 0.35;
+
   /// Bir sırada en fazla bu kadar kenara çekme (takas dahil).
   static const withdrawalsPerSira = 1;
 
