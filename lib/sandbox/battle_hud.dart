@@ -5,9 +5,13 @@
 /// değiştirilir; ekran düzeni aynı kalır.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/ui_assets.dart';
+import '../app/widgets/nine_slice.dart';
 import 'arena/sprites.dart';
 import 'heroes.dart';
 import 'texts.dart';
@@ -250,9 +254,34 @@ class BenchSlot extends StatelessWidget {
   }
 }
 
+/// Görselli düğmenin durumları (Murat'ın 4 durumlu Töz butonu gibi).
+class HudFrames {
+  const HudFrames({
+    required this.normal,
+    required this.pressed,
+    required this.glow,
+    required this.locked,
+  });
+
+  final UiAsset normal;
+  final UiAsset pressed;
+  final UiAsset glow;
+  final UiAsset locked;
+
+  static const toz = HudFrames(
+    normal: UiAsset.tozButtonNormal,
+    pressed: UiAsset.tozButtonPressed,
+    glow: UiAsset.tozButtonGlow,
+    locked: UiAsset.tozButtonLocked,
+  );
+
+  bool get available => UiAssets.instance.has(normal);
+}
+
 /// Deri yüzlü, bronz çerçeveli düğme. [accent] çerçeve rengi; [glow] hazır
-/// (yeterli Kut) durumunda altın parıltı.
-class HudButton extends StatelessWidget {
+/// (yeterli Kut) durumunda altın parıltı. [frames] verilirse ve görseller
+/// varsa 9-slice görselle çizilir (normal / basılı / parıltılı / kilitli).
+class HudButton extends StatefulWidget {
   const HudButton({
     super.key,
     required this.onPressed,
@@ -267,6 +296,7 @@ class HudButton extends StatelessWidget {
     this.height = 50,
     this.width,
     this.radius = 10,
+    this.frames,
   });
 
   final VoidCallback? onPressed;
@@ -281,29 +311,104 @@ class HudButton extends StatelessWidget {
   final double height;
   final double? width;
   final double radius;
+  final HudFrames? frames;
+
+  @override
+  State<HudButton> createState() => _HudButtonState();
+}
+
+class _HudButtonState extends State<HudButton> {
+  bool _down = false;
+
+  Widget _content({required bool on}) {
+    final w = widget;
+    final text = on ? w.textColor : Hud.boneDim;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (w.icon != null)
+            Icon(w.icon, size: 16, color: text)
+          else
+            Text(
+              w.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: text,
+                shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
+              ),
+            ),
+          if (w.subtitle != null || w.icon != null)
+            Text(
+              w.icon != null ? w.title : w.subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                color: on ? w.subtitleColor : Hud.boneDim,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final on = onPressed != null;
+    final w = widget;
+    final on = w.onPressed != null;
+    final frames = w.frames;
+    if (frames != null && frames.available) {
+      final asset = !on
+          ? frames.locked
+          : (_down ? frames.pressed : (w.glow ? frames.glow : frames.normal));
+      return Semantics(
+        button: true,
+        enabled: on,
+        label: w.title,
+        child: GestureDetector(
+          onTapDown: on ? (_) => setState(() => _down = true) : null,
+          onTapUp: on ? (_) => setState(() => _down = false) : null,
+          onTapCancel: on ? () => setState(() => _down = false) : null,
+          onTap: w.onPressed,
+          child: SizedBox(
+            width: w.width,
+            height: w.height,
+            child: NineSlice(
+              asset,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: _content(on: on),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: on ? 1 : 0.45,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(radius),
+          onTap: w.onPressed,
+          borderRadius: BorderRadius.circular(w.radius),
           child: Ink(
-            width: width,
-            height: height,
+            width: w.width,
+            height: w.height,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: fill ?? const [Color(0xFF3B2617), Hud.leatherMid],
+                colors: w.fill ?? const [Color(0xFF3B2617), Hud.leatherMid],
               ),
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: glow ? Hud.gold : accent, width: 2),
-              boxShadow: glow && on
+              borderRadius: BorderRadius.circular(w.radius),
+              border: Border.all(color: w.glow ? Hud.gold : w.accent, width: 2),
+              boxShadow: w.glow && on
                   ? [
                       BoxShadow(
                         color: Hud.gold.withValues(alpha: 0.45),
@@ -312,37 +417,41 @@ class HudButton extends StatelessWidget {
                     ]
                   : null,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null)
-                    Icon(icon, size: 16, color: textColor)
-                  else
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: textColor,
-                      ),
-                    ),
-                  if (subtitle != null || icon != null)
-                    Text(
-                      icon != null ? title : subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10, color: subtitleColor),
-                    ),
-                ],
-              ),
-            ),
+            child: _content(on: true),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Savaş alt paneli zemini: görsel varsa 9-slice, yoksa deri degrade.
+class HudPanel extends StatelessWidget {
+  const HudPanel({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!UiAssets.instance.has(UiAsset.battlePanel)) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Hud.leather, Hud.leatherDeep],
+          ),
+          border: Border(top: BorderSide(color: Hud.gold, width: 2)),
+        ),
+        child: child,
+      );
+    }
+    return NineSlice(
+      UiAsset.battlePanel,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 30, 14, 12),
+        child: child,
       ),
     );
   }
@@ -382,8 +491,10 @@ class CardBoard extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, c) {
           // Üst kısımda tur çubuğu, altta hedef şeridi için yer bırakılır.
-          final rowH = ((c.maxHeight - 150) / 2).clamp(80.0, 200.0);
-          final cardW = ((c.maxWidth - 40) / 3).clamp(60.0, rowH / 1.45);
+          // 52 üst çubuk, 22 ayraç, 64 hedef şeridi.
+          final rowH = ((c.maxHeight - 138) / 2).clamp(40.0, 200.0);
+          final cardW = math.min((c.maxWidth - 40) / 3, rowH / 1.45);
+          final compact = rowH < 120;
           Widget row(Side side) => Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -393,7 +504,7 @@ class CardBoard extends StatelessWidget {
                   child: SizedBox(
                     width: cardW,
                     height: rowH,
-                    child: _card(state.sideOf(side).atSlot(i)),
+                    child: _card(state.sideOf(side).atSlot(i), compact),
                   ),
                 ),
             ],
@@ -423,7 +534,7 @@ class CardBoard extends StatelessWidget {
     );
   }
 
-  Widget _card(Unit? u) {
+  Widget _card(Unit? u, bool compact) {
     if (u == null) {
       return Container(
         decoration: BoxDecoration(
@@ -481,7 +592,12 @@ class CardBoard extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(6, 16, 6, 5),
+                      padding: EdgeInsets.fromLTRB(
+                        6,
+                        compact ? 6 : 16,
+                        6,
+                        compact ? 3 : 5,
+                      ),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
@@ -508,15 +624,16 @@ class CardBoard extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           HpBar(ratio, height: 6),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${u.hp}/${u.maxHp}'
-                            '${cds.isEmpty ? '' : '  ⏳${cds.reduce((a, b) => a < b ? a : b)}'}',
-                            style: const TextStyle(
-                              fontSize: 9,
-                              color: Hud.boneDim,
+                          if (!compact) const SizedBox(height: 2),
+                          if (!compact)
+                            Text(
+                              '${u.hp}/${u.maxHp}'
+                              '${cds.isEmpty ? '' : '  ⏳${cds.reduce((a, b) => a < b ? a : b)}'}',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Hud.boneDim,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),

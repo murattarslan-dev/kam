@@ -574,9 +574,9 @@ class _BattleScreenState extends State<BattleScreen>
         body: SafeArea(
           child: Column(
             children: [
-              _opponentBar(_panelSide.other),
+              _narrow(_opponentBar(_panelSide.other)),
               Expanded(child: _arena()),
-              _actionPanel(sel),
+              _narrow(_actionPanel(sel)),
             ],
           ),
         ),
@@ -659,7 +659,7 @@ class _BattleScreenState extends State<BattleScreen>
               ],
             ),
           ),
-          ..._benchSlots(side, size: 34),
+          Flexible(child: _benchRow(side, size: 34)),
           const SizedBox(width: 6),
           KutOrb(st.kut, size: 36, onTap: () => _editSide(side)),
         ],
@@ -689,6 +689,25 @@ class _BattleScreenState extends State<BattleScreen>
         ),
       ),
   ];
+
+  /// Geniş ekranda (katlanabilir açık, tablet) şerit ve panel telefon
+  /// genişliğinde ortalanır; arena tüm genişliği kullanır.
+  Widget _narrow(Widget child) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: child,
+    ),
+  );
+
+  /// Yedek yuvaları; sığmazsa yana kayar.
+  Widget _benchRow(Side side, {required double size}) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: _benchSlots(side, size: size),
+    ),
+  );
 
   /// Yedektekiler ve dinlenenler (kalan sırayla).
   List<Widget> _benchSlots(Side side, {required double size}) {
@@ -832,17 +851,23 @@ class _BattleScreenState extends State<BattleScreen>
                 () => setState(() => _cardView = !_cardView),
                 _cardView ? 'Arena görünümü' : 'Kart görünümü',
               ),
-              const Spacer(),
-              IgnorePointer(
-                child: Row(
-                  children: [
-                    pill('TUR ${_s.round} / ${Rules.maxRounds}'),
-                    const SizedBox(width: 6),
-                    pill(turnText, strong: myTurn),
-                  ],
+              const SizedBox(width: 6),
+              Expanded(
+                child: IgnorePointer(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        pill('TUR ${_s.round} / ${Rules.maxRounds}'),
+                        const SizedBox(width: 6),
+                        pill(turnText, strong: myTurn),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               PopupMenuButton<String>(
                 tooltip: 'Menü',
                 color: Hud.leather,
@@ -1075,16 +1100,7 @@ class _BattleScreenState extends State<BattleScreen>
     }
     final kut = _s.sideOf(_s.current).kut;
     final cancel = _mode != _Mode.none && _mode != _Mode.attack;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Hud.leather, Hud.leatherDeep],
-        ),
-        border: Border(top: BorderSide(color: Hud.gold, width: 2)),
-      ),
+    return HudPanel(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1115,7 +1131,7 @@ class _BattleScreenState extends State<BattleScreen>
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 52,
+            height: 56,
             child: Row(
               children:
                   [
@@ -1135,10 +1151,15 @@ class _BattleScreenState extends State<BattleScreen>
             height: 52,
             child: Row(
               children: [
-                ..._benchSlots(_panelSide, size: 44),
-                const Spacer(),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _benchRow(_panelSide, size: 44),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 KutOrb(side.kut, onTap: () => _editSide(_panelSide)),
-                const Spacer(),
+                const SizedBox(width: 8),
                 HudButton(
                   onPressed: enabled ? _openMiracles : null,
                   title: 'Mucize',
@@ -1287,7 +1308,13 @@ class _BattleScreenState extends State<BattleScreen>
   Widget _tozButton(Unit? u, int i, bool enabled, int kut) {
     final t = u == null ? null : (i == 1 ? u.def.toz1 : u.def.toz2);
     if (u == null || t == null) {
-      return HudButton(onPressed: null, title: 'Töz $i', subtitle: '—');
+      return HudButton(
+        onPressed: null,
+        title: 'Töz $i',
+        subtitle: '—',
+        frames: HudFrames.toz,
+        height: 56,
+      );
     }
     final unlocked = u.tier >= i + 1;
     final cd = u.tozCooldowns[i - 1];
@@ -1300,12 +1327,20 @@ class _BattleScreenState extends State<BattleScreen>
           : (cd > 0 ? '⏳ $cd sıra' : '${t.kutCost} Kut'),
       glow: active || (unlocked && cd == 0 && kut >= t.kutCost),
       accent: active ? Hud.gold : Hud.bronze,
+      frames: HudFrames.toz,
+      height: 56,
     );
   }
 
   Widget _evolveButton(Unit? u, bool enabled, int kut) {
     if (u == null) {
-      return const HudButton(onPressed: null, title: 'Evrim', subtitle: '—');
+      return const HudButton(
+        onPressed: null,
+        title: 'Evrim',
+        subtitle: '—',
+        frames: HudFrames.toz,
+        height: 56,
+      );
     }
     final can = u.tier < u.ownedTier;
     final cost = can ? Rules.evolveCost(u.tier + 1) : 0;
@@ -1316,6 +1351,8 @@ class _BattleScreenState extends State<BattleScreen>
       title: can ? 'Evrim: ${tierRoman[u.tier]}' : 'Evrim',
       subtitle: can ? '$cost Kut' : 'en üst kademe',
       glow: can && kut >= cost,
+      frames: HudFrames.toz,
+      height: 56,
     );
   }
 }

@@ -77,7 +77,7 @@ class ArenaView extends StatelessWidget {
 
   Widget _frame(Size size) {
     final now = fx.now;
-    final w = size.width;
+    final w = arenaUnit(size);
     final scale = w * _frameToWidth / SpriteSheet.renderSize;
     final geo = _Geo(fx, size, scale, now);
     final units = fx.units.values.toList()
@@ -105,7 +105,7 @@ class ArenaView extends StatelessWidget {
   List<Widget> _overlay(ViewUnit v, _Geo geo) {
     final a = geo.anchor(v);
     final head = geo.headHeight(v);
-    final w = geo.size.width;
+    final w = geo.unit;
     final bw = w * 0.17;
     final real = battle.state.unitById(v.id);
     final ratio = v.maxHp == 0 ? 0.0 : (v.hp / v.maxHp).clamp(0.0, 1.0);
@@ -223,6 +223,11 @@ class ArenaView extends StatelessWidget {
   }
 }
 
+/// Arena birimi: dizilişin (ve kahraman boylarının) ölçüldüğü uzunluk.
+/// Telefonda alan genişliği; alan genişse (katlanabilir açık, tablet yatay)
+/// yükseklikten türetilir ki diziliş ve başlar alana sığsın.
+double arenaUnit(Size size) => math.min(size.width, size.height * 0.85);
+
 /// Ekran geometrisi: arena oranından piksele.
 class _Geo {
   _Geo(this.fx, this.size, this.scale, this.now);
@@ -235,11 +240,15 @@ class _Geo {
   /// Sıraların ortası: alanın biraz altı (üstte can çubuklarına yer kalsın).
   Offset get center => Offset(size.width / 2, size.height * 0.6);
 
-  Offset anchor(ViewUnit v) => center + v.pos(now) * size.width;
+  /// Arenanın ölçü birimi: telefonda genişlik; katlanabilir/tablet gibi
+  /// geniş ve kısa alanlarda yüksekliğe göre küçülür.
+  double get unit => arenaUnit(size);
+
+  Offset anchor(ViewUnit v) => center + v.pos(now) * unit;
 
   double headHeight(ViewUnit v) {
     final s = SpriteBank.get(v.heroId, v.tier, v.side);
-    return s == null ? size.width * 0.22 : s.ground.dy * scale * 0.95;
+    return s == null ? unit * 0.22 : s.ground.dy * scale * 0.95;
   }
 }
 
@@ -268,7 +277,7 @@ class _ArenaPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
+    final w = geo.unit;
     for (final u in units) {
       _ring(canvas, u, w);
     }
@@ -514,7 +523,7 @@ class _ArenaPainter extends CustomPainter {
     final alpha = k < 0.15
         ? k / 0.15
         : (k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1.0);
-    final w = size.width;
+    final w = arenaUnit(size);
     final tp = TextPainter(
       text: TextSpan(
         text: b.text,
