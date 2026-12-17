@@ -47,7 +47,7 @@ class Mertebe {
   final int minLevel;
 }
 
-/// Mertebeler (öneri; adlar ve eşikler Murat'ın onayını bekliyor).
+/// Mertebeler (Murat 17 Ara onayladı).
 const mertebeler = [
   Mertebe('Er', 1),
   Mertebe('Alp', 10),
