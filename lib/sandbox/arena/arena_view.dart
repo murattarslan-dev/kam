@@ -178,7 +178,7 @@ class ArenaView extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  '${tierRoman[v.tier - 1]} · ${v.hp}',
+                  '${v.hp}',
                   style: const TextStyle(
                     fontSize: 9,
                     color: Colors.white70,

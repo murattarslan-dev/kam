@@ -15,7 +15,6 @@ import '../app/widgets/nine_slice.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
 import 'heroes.dart';
-import 'texts.dart';
 
 abstract final class Hud {
   static const leather = Color(0xFF2B1B11);
@@ -682,8 +681,7 @@ class CardBoard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${heroName(u).toUpperCase()} '
-                            '${tierRoman[u.tier - 1]}',
+                            heroName(u).toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
