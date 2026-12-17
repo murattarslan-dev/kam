@@ -211,7 +211,10 @@ enum UiAsset {
   battleIconCards('battle_icon_cards.png'),
   battleIconArena('battle_icon_arena.png'),
   battleIconLog('battle_icon_log.png'),
-  battleIconRetreat('battle_icon_retreat.png');
+  battleIconRetreat('battle_icon_retreat.png'),
+
+  // Parşömen kapatma mührü (Murat 17 Ara: kılıçlı mum mühür).
+  parchmentClose('parchment_close.png');
 
   const UiAsset(this.file, {this.slice, this.scale = 1});
 
