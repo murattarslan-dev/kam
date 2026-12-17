@@ -1287,19 +1287,8 @@ class _BattleScreenState extends State<BattleScreen>
                 Row(
                   children: [
                     Flexible(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: heroName(u).toUpperCase()),
-                            TextSpan(
-                              text: ' ${tierRoman[u.tier - 1]}',
-                              style: const TextStyle(
-                                color: Hud.bone,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: Text(
+                        heroName(u).toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1314,6 +1303,8 @@ class _BattleScreenState extends State<BattleScreen>
                     ElementBadge(u.def.element, size: 20),
                     const SizedBox(width: 4),
                     RoleBadge(u.def.role, size: 20),
+                    const SizedBox(width: 4),
+                    TierBadge(u.tier, size: 20),
                   ],
                 ),
                 const SizedBox(height: 5),
