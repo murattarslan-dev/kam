@@ -55,6 +55,7 @@ class HeroEntry {
     'semruk' => const ['Kül Semruk', 'Semruk', 'Ulu Semruk'],
     'yalcuk' => const ['Kara Ay', 'Yalçuk', 'Dolunay Yalçuk'],
     'alKarisi' => const ['Al Kız', 'Al Karısı', 'Ulu Albastı'],
+    'itbarak' => const ['İt Oğlan', 'Itbarak', 'Barak Han'],
     _ => null,
   };
 
@@ -92,6 +93,7 @@ class HeroEntry {
     'semruk' => const CardFocus(x: 0.68, y: 0.10, aspect: 0.777),
     'yalcuk' => const CardFocus(x: 0.50, y: 0.08, aspect: 0.371),
     'alKarisi' => const CardFocus(x: 0.47, y: 0.06, aspect: 0.598),
+    'itbarak' => const CardFocus(x: 0.72, y: 0.10, aspect: 0.742),
     _ => null,
   };
 
