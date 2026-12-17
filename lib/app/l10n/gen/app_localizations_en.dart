@@ -793,4 +793,10 @@ class LEn extends L {
 
   @override
   String get licensesLoading => 'Reading licenses…';
+
+  @override
+  String get toggleOn => 'On';
+
+  @override
+  String get toggleOff => 'Off';
 }

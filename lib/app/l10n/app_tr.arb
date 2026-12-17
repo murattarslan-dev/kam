@@ -473,5 +473,7 @@
   "statStory": "Hikaye",
   "statArena": "Arena zaferi",
   "licensesIntro": "Oyunda kullanılan yazı tipleri, ikonlar ve yazılım paketlerinin lisansları.",
-  "licensesLoading": "Lisanslar okunuyor…"
+  "licensesLoading": "Lisanslar okunuyor…",
+  "toggleOn": "Açık",
+  "toggleOff": "Kapalı"
 }
