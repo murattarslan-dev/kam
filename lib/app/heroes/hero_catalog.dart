@@ -40,29 +40,38 @@ class HeroEntry {
   /// Kademe adları (1-3). Tasarlanmamış kahramanda yok.
   List<String>? get tierNames => switch (id) {
     'bozkurt' => const ['Börü', 'Bozkurt', 'Kök Börü'],
+    'tepegoz' => const ['Peri Oğlu', 'Tepegöz', 'Demir Dev'],
+    'dagHani' => const ['Dağ İyesi', 'Dağ Hanı', 'Ulu Dağ Han'],
+    'sahmeran' => const ['Yılan Kız', 'Şahmeran', 'Ulu Şahmeran'],
+    'arcura' => const ['Genç Arçura', 'Arçura', 'Ulu Arçura'],
     _ => null,
   };
 
-  /// Kademe görselleri (1-3). Görseli olmayan kademe yer tutucuyla çizilir.
-  List<UiAsset>? get tierArt => switch (id) {
-    'bozkurt' => const [
-      UiAsset.heroBozkurt1,
-      UiAsset.heroBozkurt2,
-      UiAsset.heroBozkurt3,
-    ],
-    _ => null,
-  };
+  /// Kademe görselinin paketteki yolu (beyaz zemini silinmiş, en uzun kenar
+  /// 1200 px). Yeni görsel için yalnız dosyayı eklemek yeter.
+  static String artPath(String id, int tier) =>
+      'assets/ui/heroes/hero_${id}_$tier.webp';
 
   /// Kademenin görseli (yoksa en yakın alt kademeninki).
-  UiAsset? art(int tier) {
-    final list = tierArt;
-    if (list == null) return null;
+  String? art(int tier) {
     for (var t = tier; t >= 1; t--) {
-      final a = list[t - 1];
-      if (UiAssets.instance.has(a)) return a;
+      final p = artPath(id, t);
+      if (UiAssets.instance.hasPath(p)) return p;
     }
     return null;
   }
+
+  /// Kahraman kartında 1. kademe görselinin nereye yakınlaşacağı. Yoksa
+  /// görselin tamamı gösterilir.
+  CardFocus? get cardFocus => switch (id) {
+    // Yan duran kurt: baş sağ üstte.
+    'bozkurt' => const CardFocus(x: 0.84, y: 0.36, aspect: 1.258, height: 1.5),
+    'tepegoz' => const CardFocus(x: 0.40, y: 0.08, aspect: 0.747),
+    'dagHani' => const CardFocus(x: 0.44, y: 0.11, aspect: 0.56),
+    'sahmeran' => const CardFocus(x: 0.38, y: 0.08, aspect: 0.644),
+    'arcura' => const CardFocus(x: 0.38, y: 0.07, aspect: 0.594),
+    _ => null,
+  };
 
   Stats stats(int tier) =>
       def.baseStats.scaled(math.pow(Rules.tierStatGrowth, tier - 1).toDouble());
@@ -173,4 +182,26 @@ String passiveDescription(L l, PassiveDef p, int tier) {
     ].join(' '),
     PassiveKind.allyAttackAura => l.passiveAllyAura(_pct(v[0])),
   };
+}
+
+/// Kart görselinde yakınlaşılacak nokta: [x], [y] görselin içinde kesir
+/// (0-1, baş), [aspect] görselin en/boy oranı, [height] görsel boyunun kart
+/// boyuna oranı, [anchorY] noktanın kartta duracağı yükseklik (kesir).
+class CardFocus {
+  const CardFocus({
+    required this.x,
+    required this.y,
+    required this.aspect,
+    this.height = 2.4,
+    this.anchorY,
+  });
+
+  final double x;
+  final double y;
+  final double aspect;
+  final double height;
+  final double? anchorY;
+
+  /// Dört ayaklılar ortada, insansılar üstte durur.
+  double get anchor => anchorY ?? (aspect > 1 ? 0.52 : 0.26);
 }

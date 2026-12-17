@@ -272,7 +272,7 @@ class _Stage extends StatelessWidget {
     final Widget child = art == null
         ? HeroArtPlaceholder(key: ValueKey(hero.id), hero: hero)
         : Image.asset(
-            art.path,
+            art,
             key: ValueKey(art),
             fit: BoxFit.contain,
             alignment: Alignment.bottomCenter,

@@ -209,20 +209,31 @@ class HeroCard extends StatelessWidget {
                       ),
                     ),
                     if (art != null)
-                      // Yan duran yaratığın başına yakınlaşır: görselde baş
-                      // sağ üstte (~%82, %27); kartın ortasına getirilir.
+                      // 1. kademe görselinde kahramanın başına yakınlaşır
+                      // (HeroEntry.cardFocus); odak yoksa görselin tamamı.
                       LayoutBuilder(
                         builder: (context, box) {
-                          final iw = box.maxHeight * 1.9;
+                          final f = hero.cardFocus;
+                          if (f == null) {
+                            return Image.asset(
+                              art,
+                              cacheWidth: 600,
+                              fit: BoxFit.contain,
+                              alignment: Alignment.bottomCenter,
+                            );
+                          }
+                          final ih = box.maxHeight * f.height;
+                          final iw = ih * f.aspect;
                           return ClipRect(
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
                                 Positioned(
-                                  left: box.maxWidth * 0.5 - iw * 0.80,
-                                  top: box.maxHeight * 0.52 - iw * 0.82 * 0.30,
+                                  left: box.maxWidth * 0.5 - iw * f.x,
+                                  top: box.maxHeight * f.anchor - ih * f.y,
                                   width: iw,
-                                  child: Image.asset(art.path, cacheWidth: 600),
+                                  height: ih,
+                                  child: Image.asset(art, cacheWidth: 600),
                                 ),
                               ],
                             ),
