@@ -88,4 +88,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'dagHani': HeroLines(
+    entry: Line(
+      'Adımı anmadan izin iste, yolcu.',
+      'Ask leave without speaking my name, traveller.',
+    ),
+    critDealt: Line(
+      'Dağ sabreder... ama bir gün çığ olur.',
+      'The mountain is patient... until it becomes an avalanche.',
+    ),
+    death: Line('Taşımı yerine koyun...', 'Put my stone back in its place...'),
+    encounters: {
+      'bayanay': Line(
+        'Ormanın avı senin, dağın avı benim. Sınırı unuttun mu?',
+        'The forest\'s game is yours, the mountain\'s is mine. Forgot the border?',
+      ),
+      'merkut': Line(
+        'Zirvemde yuva kuran kuş, kanadını bana mı açıyorsun?',
+        'Bird that nests on my peak, you spread your wings against me?',
+      ),
+    },
+  ),
 };

@@ -560,6 +560,33 @@ class LTr extends L {
   String get tozHarac => 'Haraç';
 
   @override
+  String get tozCig => 'Çığ';
+
+  @override
+  String get tozDaginSiginagi => 'Dağın Sığınağı';
+
+  @override
+  String get passiveYolcuTasi => 'Yolcu Taşı';
+
+  @override
+  String get heroDagHani => 'Dağ Hanı';
+
+  @override
+  String passiveAllyDefense(int pct) {
+    return 'Sahadayken kendisi dahil tüm dostlarının savunması +%$pct artar.';
+  }
+
+  @override
+  String effAreaDamage(String mult) {
+    return 'Sahadaki tüm düşmanlara saldırının ×$mult katı vurur.';
+  }
+
+  @override
+  String effTeamGuard(int sira, int pct) {
+    return 'Rakibin $sira sırası boyunca bütün dostlara gelen hasar %$pct azalır.';
+  }
+
+  @override
   String get tozMagaraAgzi => 'Mağara Ağzı';
 
   @override

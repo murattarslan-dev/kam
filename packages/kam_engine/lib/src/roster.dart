@@ -77,5 +77,42 @@ abstract final class Roster {
     ),
   );
 
-  static const all = [bozkurt, tepegoz];
+  /// Dağ Hanı (Yer, Toprak, Kalkan). Kademeler: Dağ İyesi, Dağ Hanı, Ulu
+  /// Dağ Han. Altay-Sayan dağ iyesi inancından: geçitteki taş yığınına
+  /// taş bırakan yolcu, saygısızlığa salınan çığ, dağın koruduğu av.
+  static const dagHani = HeroDef(
+    id: 'dagHani',
+    team: Team.yer,
+    element: HeroElement.toprak,
+    role: Role.kalkan,
+    baseStats: Stats(hp: 1550, attack: 75, defense: 40),
+    passive: PassiveDef(
+      id: 'yolcuTasi',
+      kind: PassiveKind.allyDefenseAura,
+      valuesByTier: [
+        [0.10],
+        [0.15],
+        [0.20],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'cig',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.none,
+      effects: [TozAreaDamage(multiplier: 0.6)],
+    ),
+    toz2: TozDef(
+      id: 'daginSiginagi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [
+        TozTeamGuard(reduction: 0.3, enemySira: 2),
+        TozSelfHeal(percent: 0.15),
+      ],
+    ),
+  );
+
+  static const all = [bozkurt, tepegoz, dagHani];
 }

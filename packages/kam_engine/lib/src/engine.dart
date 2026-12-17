@@ -348,6 +348,29 @@ class Battle {
           } else if (target != null && target.isAlive) {
             _hit(u, target, multiplier: k.fallbackMultiplier, cause: toz.id);
           }
+        case TozAreaDamage d:
+          for (final enemy in _sortedField(t.side.other)) {
+            if (enemy.isAlive && enemy.onField) {
+              _hit(u, enemy, multiplier: d.multiplier, cause: toz.id);
+            }
+          }
+        case TozTeamGuard g:
+          for (final ally in _sortedField(t.side)) {
+            ally.statuses.add(
+              Status(
+                kind: StatusKind.damageReduction,
+                value: g.reduction,
+                ticksLeft: g.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(
+              StatusApplied(ally.id, StatusKind.damageReduction, toz.id),
+            );
+          }
         case TozCoverAllies c:
           final kinds = [
             (StatusKind.cover, c.share),
@@ -1168,6 +1191,7 @@ class Battle {
             pct += u.hpRatio < p.threshold ? v[1] : v[0];
           case PassiveKind.extraAttackOnKill:
           case PassiveKind.firstHitReduction:
+          case PassiveKind.allyDefenseAura:
             break;
         }
       }
@@ -1194,6 +1218,14 @@ class Battle {
     var bonus = 0.0;
     for (final s in target.statuses) {
       if (s.kind == StatusKind.defenseBuff && s.value > bonus) bonus = s.value;
+    }
+    if (!state.sideOf(target.side).passivesSuppressed) {
+      for (final ally in _sortedField(target.side)) {
+        final p = ally.def.passive;
+        if (p?.kind == PassiveKind.allyDefenseAura) {
+          bonus += p!.valuesFor(ally.tier)[0];
+        }
+      }
     }
     def *= 1 + bonus;
     if (target.def.team == Team.gok && attacker.hp < target.hp) {

@@ -63,6 +63,10 @@ enum PassiveKind {
   /// Rakibin her sırasında düşmandan aldığı ilk vuruşun hasarı azalır;
   /// kritik vuruşta işlemez (Tepegöz: Peri Yüzüğü). Değerler: [azaltma].
   firstHitReduction,
+
+  /// Kahraman sahadayken kendisi dahil tüm dostların savunması artar
+  /// (Dağ Hanı: Yolcu Taşı). Değerler: [savunma artışı].
+  allyDefenseAura,
 }
 
 class PassiveDef {
@@ -175,6 +179,23 @@ class TozCoverAllies extends TozEffect {
 
   final double share;
   final double defenseBonus;
+  final int enemySira;
+}
+
+/// Sahadaki tüm düşmanlara saldırının [multiplier] katı hasar (Dağ Hanı:
+/// Çığ).
+class TozAreaDamage extends TozEffect {
+  const TozAreaDamage({required this.multiplier});
+
+  final double multiplier;
+}
+
+/// Rakibin sonraki [enemySira] sırası boyunca sahadaki tüm dostların aldığı
+/// hasar [reduction] oranında azalır (Dağ Hanı: Dağın Sığınağı).
+class TozTeamGuard extends TozEffect {
+  const TozTeamGuard({required this.reduction, required this.enemySira});
+
+  final double reduction;
   final int enemySira;
 }
 

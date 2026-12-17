@@ -40,6 +40,18 @@ const Map<String, String> _tr = {
       'Sonunda aslanın büyüttüğü Basat, onun tek gözünü kızgın şişle kör '
       'eder, koç postuna girip mağarasından kaçar ve başını yine onun kendi '
       'kılıcıyla keser.',
+  // Kaynak: A. V. Anohin, Altay Şamanizmine Ait Materyaller; W. Radloff,
+  // Sibirya'dan; Bahaeddin Ögel, Türk Mitolojisi; Abdülkadir İnan, Tarihte
+  // ve Bugün Şamanizm (Yer-Su kültü).
+  'dagHani':
+      'Altay\'da ve Sayan\'da her dağın bir iyesi vardır. Dağ iyesi o dağın '
+      'hem sahibi hem hanıdır. Av hayvanları onun sürüsü, kar ve kaya onun '
+      'öfkesidir. Avcı dağa çıkmadan önce ona saçı saçar, ateşine yağ atar. '
+      'Adını anmaz, "ulu", "hanım" diye seslenir. Yolcular geçitlerdeki taş '
+      'yığınlarına bir taş ekler, dala bir çaput bağlar. Saygı gören iye '
+      'avcının önüne av gönderir. Saygısızlık gören iye avı saklar, yolu '
+      'sise boğar, çığı salar. Kimi zaman ak sakallı bir ihtiyar, kimi zaman '
+      'dev bir han suretinde görünür.',
 };
 
 const Map<String, String> _en = {
@@ -66,4 +78,15 @@ const Map<String, String> _en = {
       'day. At last Basat, who had been raised by a lion, blinded his one '
       'eye with a red-hot spit, escaped his cave hidden in a ram\'s skin, and '
       'cut off his head with his own sword.',
+  'dagHani':
+      'In the Altai and the Sayan, every mountain has a master spirit. The '
+      'mountain spirit is both owner and khan of its mountain. The game '
+      'animals are its herd; snow and rock are its anger. Before climbing, a '
+      'hunter scatters an offering and feeds fat to its fire. He never speaks '
+      'its name, calling it only "great one" or "my khan". Travellers add a '
+      'stone to the cairns at the passes and tie a rag to a branch. A '
+      'respected spirit sends game before the hunter. A slighted one hides '
+      'the game, drowns the path in fog and lets loose the avalanche. It '
+      'appears sometimes as a white-bearded old man, sometimes as a giant '
+      'khan.',
 };

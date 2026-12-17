@@ -1099,6 +1099,48 @@ abstract class L {
   /// **'Haraç'**
   String get tozHarac;
 
+  /// No description provided for @tozCig.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çığ'**
+  String get tozCig;
+
+  /// No description provided for @tozDaginSiginagi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dağın Sığınağı'**
+  String get tozDaginSiginagi;
+
+  /// No description provided for @passiveYolcuTasi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yolcu Taşı'**
+  String get passiveYolcuTasi;
+
+  /// No description provided for @heroDagHani.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dağ Hanı'**
+  String get heroDagHani;
+
+  /// No description provided for @passiveAllyDefense.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadayken kendisi dahil tüm dostlarının savunması +%{pct} artar.'**
+  String passiveAllyDefense(int pct);
+
+  /// No description provided for @effAreaDamage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadaki tüm düşmanlara saldırının ×{mult} katı vurur.'**
+  String effAreaDamage(String mult);
+
+  /// No description provided for @effTeamGuard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin {sira} sırası boyunca bütün dostlara gelen hasar %{pct} azalır.'**
+  String effTeamGuard(int sira, int pct);
+
   /// No description provided for @tozMagaraAgzi.
   ///
   /// In tr, this message translates to:
