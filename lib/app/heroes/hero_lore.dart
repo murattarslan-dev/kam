@@ -52,6 +52,22 @@ const Map<String, String> _tr = {
       'avcının önüne av gönderir. Saygısızlık gören iye avı saklar, yolu '
       'sise boğar, çığı salar. Kimi zaman ak sakallı bir ihtiyar, kimi zaman '
       'dev bir han suretinde görünür.',
+  // Kaynak: Tarsus ve Mardin halk anlatıları (Cemşab); Binbir Gece
+  // Masalları, "Hasib Kerimeddin ve Yılanlar Kraliçesi"; Mardin cam altı
+  // resimleri.
+  'sahmeran':
+      'Anadolu\'da anlatılır: Cemşab arkadaşlarıyla bal toplarken bir kuyuda '
+      'bırakılır. Kuyunun dibinde bir delik onu yılanlar ülkesine çıkarır. '
+      'Orada belden yukarısı güzel bir kadın, belden aşağısı yılan olan '
+      'yılanların şahı Şahmeran\'la tanışır. Yıllarca yanında kalır, ondan '
+      'otların ve şifanın sırlarını öğrenir. Evine dönerken onun yerini '
+      'kimseye söylemeyeceğine söz verir. Ama padişah hastalanınca vezir, '
+      'Şahmeran\'ın etinin onu iyileştireceğini söyler. Şahmeran\'ı görenin '
+      'teni pullanır. Hamamda Cemşab\'ın sırrı ortaya çıkar ve onu '
+      'Şahmeran\'ın yerini göstermeye zorlarlar. Yakalanan Şahmeran '
+      'Cemşab\'a son sırrını söyler: "Beni kaynatın. İlk suyu vezire '
+      'içirin, ikinci suyu sen iç." İlk su zehirdir, vezir ölür. İkinci suyu '
+      'içen Cemşab, bütün otların dilini bilen Lokman Hekim olur.',
 };
 
 const Map<String, String> _en = {
@@ -89,4 +105,18 @@ const Map<String, String> _en = {
       'the game, drowns the path in fog and lets loose the avalanche. It '
       'appears sometimes as a white-bearded old man, sometimes as a giant '
       'khan.',
+  'sahmeran':
+      'They tell it in Anatolia: Jamasp is left behind in a well by the '
+      'friends he gathered honey with. A hole at the bottom leads him to the '
+      'land of serpents. There he meets Shahmaran, queen of the serpents, a '
+      'beautiful woman above the waist and a snake below. He stays with her '
+      'for years and learns the secrets of herbs and healing. When he goes '
+      'home, he promises never to reveal where she lives. But when the king '
+      'falls ill, the vizier says that Shahmaran\'s flesh will cure him. '
+      'Whoever has seen Shahmaran grows scales on his skin. At the bathhouse '
+      'Jamasp\'s secret comes out and he is forced to lead them to her. The '
+      'captured Shahmaran tells Jamasp her last secret: "Boil me. Give the '
+      'first broth to the vizier, and drink the second yourself." The first '
+      'broth is poison and the vizier dies. Jamasp drinks the second and '
+      'becomes Lokman the Healer, who knows the tongue of every herb.',
 };

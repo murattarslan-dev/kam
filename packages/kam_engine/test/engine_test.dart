@@ -971,4 +971,54 @@ void main() {
       expect(b.u('a0').hp, 500 + (b.u('a0').maxHp * 0.15).round());
     });
   });
+
+  group('Şahmeran', () {
+    Battle withSahmeran(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.sahmeran, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 9,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Otların Dili sıra başında en yaralı dostu iyileştirir', () {
+      final b = withSahmeran(1);
+      b.u('a1').hp = 400;
+      b.u('a2').hp = 900;
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      expect(b.u('a1').hp, 400 + (b.u('a1').maxHp * 0.05).round());
+      expect(b.u('a2').hp, 900);
+    });
+
+    test('İlk Su 3 sıra zehir hasarı verir', () {
+      final b = withSahmeran(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      final enemy = b.u('b0');
+      final tick = (enemy.maxHp * 0.06).round();
+      for (var i = 1; i <= 3; i++) {
+        b.must(Pass(i == 1 ? Side.a : Side.a));
+        expect(enemy.hp, enemy.maxHp - tick * i);
+        b.must(const Pass(Side.b));
+      }
+      b.must(const Pass(Side.a));
+      expect(enemy.hp, enemy.maxHp - tick * 3);
+    });
+
+    test('İkinci Su seçilen dostu iyileştirir ve korur', () {
+      final b = withSahmeran(3);
+      b.u('a1').hp = 200;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'a1'));
+      expect(b.u('a1').hp, 200 + (b.u('a1').maxHp * 0.4).round());
+      expect(b.u('a1').statusOf(StatusKind.damageReduction)?.value, 0.2);
+    });
+  });
 }

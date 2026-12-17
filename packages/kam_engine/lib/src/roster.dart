@@ -114,5 +114,42 @@ abstract final class Roster {
     ),
   );
 
-  static const all = [bozkurt, tepegoz, dagHani];
+  /// Şahmeran (Yer, Sub, Yardımcı). Kademeler: Yılan Kız, Şahmeran, Ulu
+  /// Şahmeran. Cemşab anlatısından: otların dili, zehirli ilk su, Lokman
+  /// Hekim'i yaratan ikinci su.
+  static const sahmeran = HeroDef(
+    id: 'sahmeran',
+    team: Team.yer,
+    element: HeroElement.sub,
+    role: Role.yardimci,
+    baseStats: Stats(hp: 1000, attack: 95, defense: 30),
+    passive: PassiveDef(
+      id: 'otlarinDili',
+      kind: PassiveKind.healLowestAlly,
+      valuesByTier: [
+        [0.05],
+        [0.07],
+        [0.10],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'ilkSu',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozPoison(percent: 0.06, sira: 3)],
+    ),
+    toz2: TozDef(
+      id: 'ikinciSu',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.ally,
+      effects: [
+        TozAllyHeal(percent: 0.40),
+        TozAllyGuard(reduction: 0.20, enemySira: 2),
+      ],
+    ),
+  );
+
+  static const all = [bozkurt, tepegoz, dagHani, sahmeran];
 }

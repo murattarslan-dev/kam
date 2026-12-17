@@ -1105,6 +1105,54 @@ abstract class L {
   /// **'Çığ'**
   String get tozCig;
 
+  /// No description provided for @tozIlkSu.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk Su'**
+  String get tozIlkSu;
+
+  /// No description provided for @tozIkinciSu.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkinci Su'**
+  String get tozIkinciSu;
+
+  /// No description provided for @passiveOtlarinDili.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otların Dili'**
+  String get passiveOtlarinDili;
+
+  /// No description provided for @heroSahmeran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şahmeran'**
+  String get heroSahmeran;
+
+  /// No description provided for @passiveHealLowest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her sırasının başında canı en düşük dostu, canının %{pct}\'i kadar iyileşir.'**
+  String passiveHealLowest(int pct);
+
+  /// No description provided for @effPoison.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşman zehirlenir: {sira} sıra boyunca her sırasının başında canının %{pct}\'i kadar hasar alır.'**
+  String effPoison(int sira, int pct);
+
+  /// No description provided for @effAllyHeal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dost canının %{pct}\'i kadar iyileşir.'**
+  String effAllyHeal(int pct);
+
+  /// No description provided for @effAllyGuard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin {sira} sırası boyunca o dostun aldığı hasar %{pct} azalır.'**
+  String effAllyGuard(int sira, int pct);
+
   /// No description provided for @tozDaginSiginagi.
   ///
   /// In tr, this message translates to:

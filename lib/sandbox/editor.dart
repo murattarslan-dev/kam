@@ -501,6 +501,8 @@ String _statusText(Status st) => switch (st.kind) {
     'Hasar üstlenme %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.defenseBuff =>
     'Savunma +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.poison =>
+    'Zehir %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
 };
 
 double _pow(double b, int e) {
@@ -679,6 +681,9 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozCoverAllies x => [x.share * 100, x.enemySira.toDouble()],
             TozAreaDamage x => [x.multiplier, 0.0],
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
+            TozPoison x => [x.percent * 100, x.sira.toDouble()],
+            TozAllyHeal x => [x.percent * 100, 0.0],
+            TozAllyGuard x => [x.reduction * 100, x.enemySira.toDouble()],
           },
       ],
   ];
@@ -715,6 +720,15 @@ Future<bool?> editTemplate(BuildContext context, String id) {
               amount: tozNums[i][j][1].round(),
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
+            TozPoison _ => TozPoison(
+              percent: tozNums[i][j][0] / 100,
+              sira: tozNums[i][j][1].round(),
+            ),
+            TozAllyHeal _ => TozAllyHeal(percent: tozNums[i][j][0] / 100),
+            TozAllyGuard _ => TozAllyGuard(
+              reduction: tozNums[i][j][0] / 100,
+              enemySira: tozNums[i][j][1].round(),
+            ),
             TozTeamGuard _ => TozTeamGuard(
               reduction: tozNums[i][j][0] / 100,
               enemySira: tozNums[i][j][1].round(),
@@ -841,6 +855,9 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozCoverAllies _ => 'Üstlenilen hasar %',
                   TozAreaDamage _ => 'Tüm düşmanlara hasar çarpanı',
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
+                  TozPoison _ => 'Zehir (sıra başı can %)',
+                  TozAllyHeal _ => 'Dostu iyileştirme %',
+                  TozAllyGuard _ => 'Dosta hasar azaltma %',
                 },
                 value: tozNums[i][j][0],
                 step: e is TozDamage || e is TozStealKut || e is TozAreaDamage

@@ -109,4 +109,28 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'sahmeran': HeroLines(
+    entry: Line(
+      'Sırrımı bilen çok, saklayan az.',
+      'Many know my secret. Few keep it.',
+    ),
+    critDealt: Line(
+      'Zehir de şifa da benim dilimde.',
+      'Poison and cure both live on my tongue.',
+    ),
+    death: Line(
+      'Kaynatın beni... ama ilk suyu kimse içmesin...',
+      'Boil me... but let no one drink the first broth...',
+    ),
+    encounters: {
+      'bozkurt': Line(
+        'Yaşlı kurt, o gece seni öldürmedim. Bu gece merhamet yok.',
+        'Old wolf, that night I spared you. Tonight there is no mercy.',
+      ),
+      'yelbegen': Line(
+        'Yedi başın var, bir aklın yok.',
+        'Seven heads, and not one mind among them.',
+      ),
+    },
+  ),
 };

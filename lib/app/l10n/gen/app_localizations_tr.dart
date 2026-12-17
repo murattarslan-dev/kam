@@ -563,6 +563,38 @@ class LTr extends L {
   String get tozCig => 'Çığ';
 
   @override
+  String get tozIlkSu => 'İlk Su';
+
+  @override
+  String get tozIkinciSu => 'İkinci Su';
+
+  @override
+  String get passiveOtlarinDili => 'Otların Dili';
+
+  @override
+  String get heroSahmeran => 'Şahmeran';
+
+  @override
+  String passiveHealLowest(int pct) {
+    return 'Her sırasının başında canı en düşük dostu, canının %$pct\'i kadar iyileşir.';
+  }
+
+  @override
+  String effPoison(int sira, int pct) {
+    return 'Seçilen düşman zehirlenir: $sira sıra boyunca her sırasının başında canının %$pct\'i kadar hasar alır.';
+  }
+
+  @override
+  String effAllyHeal(int pct) {
+    return 'Seçilen dost canının %$pct\'i kadar iyileşir.';
+  }
+
+  @override
+  String effAllyGuard(int sira, int pct) {
+    return 'Rakibin $sira sırası boyunca o dostun aldığı hasar %$pct azalır.';
+  }
+
+  @override
   String get tozDaginSiginagi => 'Dağın Sığınağı';
 
   @override

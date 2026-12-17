@@ -562,6 +562,38 @@ class LEn extends L {
   String get tozCig => 'Avalanche';
 
   @override
+  String get tozIlkSu => 'First Broth';
+
+  @override
+  String get tozIkinciSu => 'Second Broth';
+
+  @override
+  String get passiveOtlarinDili => 'Tongue of Herbs';
+
+  @override
+  String get heroSahmeran => 'Shahmaran';
+
+  @override
+  String passiveHealLowest(int pct) {
+    return 'At the start of each of its turns, the most wounded ally heals $pct% of its health.';
+  }
+
+  @override
+  String effPoison(int sira, int pct) {
+    return 'Poisons the chosen enemy: for $sira turns it loses $pct% of its health at the start of each of its turns.';
+  }
+
+  @override
+  String effAllyHeal(int pct) {
+    return 'The chosen ally heals $pct% of its health.';
+  }
+
+  @override
+  String effAllyGuard(int sira, int pct) {
+    return 'For the enemy\'s next $sira turns that ally takes $pct% less damage.';
+  }
+
+  @override
   String get tozDaginSiginagi => 'Mountain\'s Shelter';
 
   @override
