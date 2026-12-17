@@ -157,6 +157,9 @@ class LTr extends L {
   String get musicHeader => 'Müzik';
 
   @override
+  String get sfxHeader => 'Ses efektleri';
+
+  @override
   String get settingsTitle => 'Ayarlar';
 
   @override

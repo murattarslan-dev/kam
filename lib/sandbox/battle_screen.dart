@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/audio/hero_sfx.dart';
+import '../app/audio/sfx.dart';
+
 import 'bot.dart';
 import 'calc.dart';
 import 'editor.dart';
@@ -52,11 +55,12 @@ class _BattleScreenState extends State<BattleScreen> {
     _selected = null;
     _mode = _Mode.none;
     _endShown = false;
-    _record(_battle.openingEvents);
+    _record(_battle.openingEvents, sound: false);
     _maybeRunBot();
   }
 
-  void _record(List<BattleEvent> events) {
+  void _record(List<BattleEvent> events, {bool sound = true}) {
+    if (sound) _playSounds(events);
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
@@ -72,6 +76,37 @@ class _BattleScreenState extends State<BattleScreen> {
         default:
       }
     }
+  }
+
+  /// Olayların seslerini çalar. Bir hamle çok olay üretebilir (Kargaşa vb.);
+  /// aynı ses bir kez, en fazla dört farklı ses sırayla çalar.
+  void _playSounds(List<BattleEvent> events) {
+    final sounds = <SfxSound>{};
+    for (final e in events) {
+      switch (e) {
+        case DamageDealt d when !d.miss:
+          final src = _s.unitById(d.sourceId);
+          sounds.add(
+            d.cause == null && src != null
+                ? HeroSfx.attack(src.def.id)
+                : SfxSound.darbe,
+          );
+        case HpLost _:
+          sounds.add(SfxSound.darbe);
+        case TozUsed t:
+          sounds.add(SfxSound.toz);
+          final extra = HeroSfx.toz(t.tozId);
+          if (extra != null) sounds.add(extra);
+        case MiracleCast _:
+          sounds.add(SfxSound.toz);
+        case UnitDeployed d:
+          final u = _s.unitById(d.unitId);
+          final voice = u == null ? null : HeroSfx.deploy(u.def.id);
+          if (voice != null) sounds.add(voice);
+        default:
+      }
+    }
+    Sfx.instance.playAll(sounds.take(4));
   }
 
   bool _apply(BattleAction action, {bool fromBot = false}) {
@@ -100,6 +135,7 @@ class _BattleScreenState extends State<BattleScreen> {
   }
 
   void _showRejection(Rejection r) {
+    Sfx.instance.play(SfxSound.uyari);
     if (r.code == RejectionCode.locked) {
       HapticFeedback.heavyImpact();
       HapticFeedback.vibrate();
@@ -211,6 +247,7 @@ class _BattleScreenState extends State<BattleScreen> {
           } else {
             _selected = u.id;
             _mode = _Mode.attack;
+            Sfx.instance.play(SfxSound.kartSec);
           }
         });
       }
@@ -229,6 +266,7 @@ class _BattleScreenState extends State<BattleScreen> {
           when miracleDefs[_pendingMiracle]!.target == MiracleTarget.enemyUnit:
         _apply(CastMiracle(me, miracle: _pendingMiracle!, targetId: u.id));
       default:
+        Sfx.instance.play(SfxSound.uyari);
         _snack('Önce kendi kahramanını seç.');
     }
   }
@@ -492,21 +530,17 @@ class _BattleScreenState extends State<BattleScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          InkWell(
-            onTap: () => _editSide(side),
-            child: _KutBadge(st.kut),
-          ),
+          InkWell(onTap: () => _editSide(side), child: _KutBadge(st.kut)),
           Padding(
             padding: const EdgeInsets.only(left: 6),
-            child: Text(
-              () {
-                final f = st.field.toList();
-                final max = f.fold<int>(0, (a, u) => a + u.maxHp);
-                final hp = f.fold<int>(0, (a, u) => a + u.hp);
-                return max == 0 ? '%0' : '%${(hp * 100 / max).toStringAsFixed(0)}';
-              }(),
-              style: const TextStyle(fontSize: 11, color: Colors.white54),
-            ),
+            child: Text(() {
+              final f = st.field.toList();
+              final max = f.fold<int>(0, (a, u) => a + u.maxHp);
+              final hp = f.fold<int>(0, (a, u) => a + u.hp);
+              return max == 0
+                  ? '%0'
+                  : '%${(hp * 100 / max).toStringAsFixed(0)}';
+            }(), style: const TextStyle(fontSize: 11, color: Colors.white54)),
           ),
           for (final e in st.effects)
             Padding(
@@ -527,7 +561,11 @@ class _BattleScreenState extends State<BattleScreen> {
               padding: EdgeInsets.only(left: 4),
               child: Tooltip(
                 message: 'Kargaşa bedeli: pasifler söndü',
-                child: Icon(Icons.nightlight, size: 16, color: Colors.purpleAccent),
+                child: Icon(
+                  Icons.nightlight,
+                  size: 16,
+                  color: Colors.purpleAccent,
+                ),
               ),
             ),
           const Spacer(),
@@ -631,19 +669,22 @@ class _BattleScreenState extends State<BattleScreen> {
     if (!enabled) {
       hint = _s.isOver ? 'Savaş bitti' : 'Rakip oynuyor…';
     } else if (_mode == _Mode.swap) {
-      hint = 'Yedekten yerine geçecek kahramanı seç (yukarıdaki yedek çipleri).';
+      hint =
+          'Yedekten yerine geçecek kahramanı seç (yukarıdaki yedek çipleri).';
     } else if (_mode == _Mode.toz) {
       hint = 'Töz hedefi: düşman kahramana dokun.';
     } else if (_mode == _Mode.miracle) {
       hint = 'Mucize hedefini seç.';
-    } else if (_s.sideOf(_s.current).field.every(
-      (u) => !_battle.canAttackVisible(u.id),
-    )) {
+    } else if (_s
+        .sideOf(_s.current)
+        .field
+        .every((u) => !_battle.canAttackVisible(u.id))) {
       hint = 'Saldıracak kimse kalmadı: Töz, evrim, mucize ya da sırayı bitir.';
     } else if (mine) {
       hint = 'Saldırmak için düşmana dokun. Uzun bas: ayrıntı.';
     } else {
-      hint = "Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür. Kut'a dokun: tarafı düzenle. Uzun bas: kahramanı düzenle.";
+      hint =
+          "Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür. Kut'a dokun: tarafı düzenle. Uzun bas: kahramanı düzenle.";
     }
     Widget btn(String label, VoidCallback? onPressed, {IconData? icon}) =>
         Padding(
@@ -658,7 +699,10 @@ class _BattleScreenState extends State<BattleScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[Icon(icon, size: 15), const SizedBox(width: 3)],
+                if (icon != null) ...[
+                  Icon(icon, size: 15),
+                  const SizedBox(width: 3),
+                ],
                 Text(label, style: const TextStyle(fontSize: 12)),
               ],
             ),
@@ -888,7 +932,10 @@ class _UnitCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: teamColor(u.def.team).withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: border, width: selected || targetable ? 3 : 1.5),
+            border: Border.all(
+              color: border,
+              width: selected || targetable ? 3 : 1.5,
+            ),
           ),
           padding: const EdgeInsets.all(6),
           child: Stack(
@@ -958,7 +1005,10 @@ class _UnitCard extends StatelessWidget {
                         if (cd > 0)
                           Text(
                             'T${i + 1}⏳$cd',
-                            style: const TextStyle(fontSize: 9, color: Colors.white54),
+                            style: const TextStyle(
+                              fontSize: 9,
+                              color: Colors.white54,
+                            ),
                           ),
                     ],
                   ),

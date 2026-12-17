@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../audio/sfx.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import 'nine_slice.dart';
@@ -409,7 +410,12 @@ class _KamButtonState extends State<KamButton> {
         onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),
         onTapUp: (_) => setState(() => _down = false),
-        onTap: _enabled ? widget.onPressed : null,
+        onTap: _enabled
+            ? () {
+                Sfx.instance.play(SfxSound.tiklama);
+                widget.onPressed!();
+              }
+            : null,
         child: SizedBox(
           height: 56,
           child: Stack(
@@ -612,7 +618,10 @@ class KamIconButton extends StatelessWidget {
         button: true,
         label: tooltip,
         child: GestureDetector(
-          onTap: onPressed,
+          onTap: () {
+            Sfx.instance.play(SfxSound.tiklama);
+            onPressed();
+          },
           child: SizedBox.square(
             dimension: size,
             child: Stack(

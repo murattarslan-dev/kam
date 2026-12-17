@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/audio/sfx.dart';
 import 'battle_screen.dart';
 import 'editor.dart';
 import 'heroes.dart';
@@ -30,6 +31,7 @@ class _SetupScreenState extends State<SetupScreen> {
   List<String> get _current => _picks[_editing]!;
 
   void _toggle(String id) {
+    Sfx.instance.play(SfxSound.kartSec);
     setState(() {
       if (_current.contains(id)) {
         _current.remove(id);
@@ -191,7 +193,10 @@ class _SetupScreenState extends State<SetupScreen> {
             value: _first,
             items: const [
               DropdownMenuItem(value: FirstMove.me, child: Text('İlk: Sen')),
-              DropdownMenuItem(value: FirstMove.rival, child: Text('İlk: Rakip')),
+              DropdownMenuItem(
+                value: FirstMove.rival,
+                child: Text('İlk: Rakip'),
+              ),
               DropdownMenuItem(
                 value: FirstMove.random,
                 child: Text('İlk: Rastgele'),
@@ -308,7 +313,11 @@ class _HeroPickCard extends StatelessWidget {
                 bottom: 0,
                 child: Tooltip(
                   message: 'Rol, stat ve Töz geçici',
-                  child: Icon(Icons.construction, size: 13, color: Colors.white38),
+                  child: Icon(
+                    Icons.construction,
+                    size: 13,
+                    color: Colors.white38,
+                  ),
                 ),
               ),
           ],

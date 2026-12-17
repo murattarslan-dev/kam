@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../sandbox/main.dart' show sandboxTheme;
 import '../audio/music.dart';
+import '../audio/sfx.dart';
 import '../../sandbox/setup_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
@@ -97,7 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(child: content),
                     _BottomMenu(
                       selected: _tab,
-                      onSelect: (s) => setState(() => _tab = s),
+                      onSelect: (s) {
+                        if (s != _tab) Sfx.instance.play(SfxSound.sayfaGecis);
+                        setState(() => _tab = s);
+                      },
                     ),
                   ],
                 ),
