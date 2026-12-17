@@ -54,6 +54,13 @@ enum StatusKind {
   /// Vuran düşman verdiği hasarın [Status.value] oranında hasar alır
   /// (Börü Yüreği, olumlu).
   reflect,
+
+  /// Dostlara gelen düşman vuruşlarının [Status.value] oranını bu kahraman
+  /// üstlenir (Mağara Ağzı, olumlu).
+  cover,
+
+  /// Savunmaya yüzde ekler (Mağara Ağzı, olumlu).
+  defenseBuff,
 }
 
 class Status {
@@ -208,6 +215,9 @@ class Unit {
   /// bir daha sahaya sürülemez, savaştan o anki canıyla çıkar.
   bool banished = false;
 
+  /// Peri Yüzüğü'nün en son işlediği sıra (her rakip sırasında bir kez).
+  int? firstHitUsedSira;
+
   /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
@@ -261,7 +271,8 @@ class Unit {
           ..sacrificed = sacrificed
           ..withdrawnOnSira = withdrawnOnSira
           ..restedSira = restedSira
-          ..banished = banished;
+          ..banished = banished
+          ..firstHitUsedSira = firstHitUsedSira;
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -282,6 +293,7 @@ class Unit {
     withdrawnOnSira ?? -1,
     restedSira,
     banished ? 1 : 0,
+    firstHitUsedSira ?? -1,
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');

@@ -189,6 +189,8 @@ class ArenaView extends StatelessWidget {
                               StatusKind.rooted => Icons.grass,
                               StatusKind.taunt => Icons.campaign,
                               StatusKind.reflect => Icons.flip,
+                              StatusKind.cover => Icons.security,
+                              StatusKind.defenseBuff => Icons.shield_outlined,
                             },
                             size: 11,
                             color: st.kind == StatusKind.rooted

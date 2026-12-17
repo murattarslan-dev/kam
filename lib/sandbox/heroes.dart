@@ -111,10 +111,7 @@ const _bozkurt = Roster.bozkurt;
 final List<SandboxHero> sandboxHeroes = [
   // Yer
   SandboxHero('Bozkurt', _bozkurt, placeholder: false),
-  SandboxHero(
-    'Tepegöz',
-    _hero('tepegoz', Team.yer, HeroElement.temur, Role.kalkan),
-  ),
+  SandboxHero('Tepegöz', Roster.tepegoz, placeholder: false),
   SandboxHero(
     'Dağ Hanı',
     _hero('dagHani', Team.yer, HeroElement.toprak, Role.kalkan),

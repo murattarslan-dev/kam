@@ -329,6 +329,9 @@ class LEn extends L {
   String get heroBozkurt => 'Grey Wolf';
 
   @override
+  String get heroTepegoz => 'Tepegöz';
+
+  @override
   String get playChapter => 'Play';
 
   @override
@@ -536,6 +539,30 @@ class LEn extends L {
 
   @override
   String get passiveDisineKanDegen => 'Blood on the Fang';
+
+  @override
+  String passiveFirstHit(int pct) {
+    return 'The first attack it takes in each enemy turn deals $pct% less damage. Does not work against critical hits.';
+  }
+
+  @override
+  String effStealKut(int n, String mult) {
+    return 'Takes $n Kut from the enemy\'s pool. If the enemy has no Kut, hits the chosen enemy for ×$mult attack.';
+  }
+
+  @override
+  String effCoverAllies(int sira, int pct, int def) {
+    return 'For the enemy\'s next $sira turns it takes $pct% of the attacks aimed at its allies, and its defense rises by $def%.';
+  }
+
+  @override
+  String get tozHarac => 'Tribute';
+
+  @override
+  String get tozMagaraAgzi => 'Cave Mouth';
+
+  @override
+  String get passivePeriYuzugu => 'Fairy\'s Ring';
 
   @override
   String heroListCount(int count) {

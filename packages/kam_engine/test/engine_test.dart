@@ -848,4 +848,82 @@ void main() {
       expect(res.events.whereType<UnitDisobeyed>(), isEmpty);
     });
   });
+
+  group('Tepegöz', () {
+    test('Peri Yüzüğü rakip sırasında ilk vuruşu azaltır, sonra işlemez', () {
+      final b = battle(
+        bField: [unit(Roster.tepegoz), unit(hero('x')), unit(hero('y'))],
+      );
+      final tepegoz = b.u('b0');
+      expect(b.firstHitReductionOf(b.u('a0'), tepegoz), 0.40);
+      expect(b.firstHitReductionOf(b.u('a0'), tepegoz, crit: true), 0);
+      var seen = false;
+      for (final id in ['a0', 'a1', 'a2']) {
+        final r = b.must(Attack(Side.a, attackerId: id, targetId: 'b0'));
+        final hit = r.events.whereType<DamageDealt>().first;
+        if (!hit.miss) {
+          seen = true;
+          break;
+        }
+      }
+      expect(seen, isTrue);
+      expect(b.firstHitReductionOf(b.u('a0'), tepegoz), 0);
+    });
+
+    Battle tepegozAt(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.tepegoz, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 5,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Haraç rakipten 2 Kut alır', () {
+      final b = tepegozAt(2);
+      b.setKut(Side.a, 5);
+      b.setKut(Side.b, 4);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      expect(b.state.sideOf(Side.b).kut, 2);
+      expect(b.state.sideOf(Side.a).kut, 5 - 3 + 2);
+    });
+
+    test('Haraç: rakipte Kut yoksa vurur', () {
+      final b = tepegozAt(2);
+      b.setKut(Side.b, 0);
+      final r = b.must(
+        const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'),
+      );
+      final hit = r.events.whereType<DamageDealt>().single;
+      expect(hit.targetId, 'b0');
+      expect(hit.cause, 'harac');
+    });
+
+    test('Mağara Ağzı dostlara gelen hasarın yarısını üstlenir', () {
+      final b = tepegozAt(3);
+      final def = b.effectiveDefense(b.u('a0'), b.u('b0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      expect(
+        b.effectiveDefense(b.u('a0'), b.u('b0')),
+        closeTo(def * 1.5, 1e-9),
+      );
+      b.must(const Pass(Side.a));
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'));
+      final hits = r.events.whereType<DamageDealt>().toList();
+      if (hits.first.miss) return;
+      final onAlly = hits.firstWhere((h) => h.targetId == 'a1');
+      final onTepe = hits.firstWhere((h) => h.targetId == 'a0');
+      expect(onTepe.cause, 'magaraAgzi');
+      final total = onAlly.amount + onTepe.amount;
+      expect(onTepe.amount, (total * 0.5).floor());
+      expect(b.u('a0').hp, b.u('a0').maxHp - onTepe.amount);
+    });
+  });
 }

@@ -59,6 +59,10 @@ enum PassiveKind {
   /// Değen). Değerler: [ek saldırının hasar artışı, zincir (1 = her
   /// öldürmede yeniden, 0 = sırada bir kez)].
   extraAttackOnKill,
+
+  /// Rakibin her sırasında düşmandan aldığı ilk vuruşun hasarı azalır;
+  /// kritik vuruşta işlemez (Tepegöz: Peri Yüzüğü). Değerler: [azaltma].
+  firstHitReduction,
 }
 
 class PassiveDef {
@@ -74,7 +78,8 @@ class PassiveDef {
 
   /// Kademe başına değerler (index 0 = 1. kademe). Türüne göre yorumlanır:
   /// allyAttackAura için [tüm dostlar, eşiğin altındaki dost];
-  /// extraAttackOnKill için [ek saldırı hasar artışı, zincir].
+  /// extraAttackOnKill için [ek saldırı hasar artışı, zincir];
+  /// firstHitReduction için [azaltma].
   final List<List<double>> valuesByTier;
 
   /// Can oranı eşiği (0-1).
@@ -146,6 +151,31 @@ class TozTeamHeal extends TozEffect {
   const TozTeamHeal({required this.percent});
 
   final double percent;
+}
+
+/// Rakibin Kut havuzundan en fazla [amount] Kut alır. Rakipte hiç Kut
+/// yoksa seçilen düşmana saldırının [fallbackMultiplier] katı vurur
+/// (Tepegöz: Haraç).
+class TozStealKut extends TozEffect {
+  const TozStealKut({required this.amount, required this.fallbackMultiplier});
+
+  final int amount;
+  final double fallbackMultiplier;
+}
+
+/// Rakibin sonraki [enemySira] sırası boyunca sahadaki dostlara gelen
+/// düşman vuruşlarının [share] oranını Töz'ü kullanan üstlenir; kendi
+/// savunması [defenseBonus] oranında artar (Tepegöz: Mağara Ağzı).
+class TozCoverAllies extends TozEffect {
+  const TozCoverAllies({
+    required this.share,
+    required this.defenseBonus,
+    required this.enemySira,
+  });
+
+  final double share;
+  final double defenseBonus;
+  final int enemySira;
 }
 
 class TozDef {

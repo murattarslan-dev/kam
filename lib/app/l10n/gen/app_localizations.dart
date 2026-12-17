@@ -721,6 +721,12 @@ abstract class L {
   /// **'Bozkurt'**
   String get heroBozkurt;
 
+  /// No description provided for @heroTepegoz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tepegöz'**
+  String get heroTepegoz;
+
   /// No description provided for @playChapter.
   ///
   /// In tr, this message translates to:
@@ -1068,6 +1074,42 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Dişine Kan Değen'**
   String get passiveDisineKanDegen;
+
+  /// No description provided for @passiveFirstHit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin her sırasında aldığı ilk saldırının hasarı %{pct} azalır. Kritik vuruşta işlemez.'**
+  String passiveFirstHit(int pct);
+
+  /// No description provided for @effStealKut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin havuzundan {n} Kut alır. Rakipte Kut yoksa seçilen düşmana saldırının ×{mult} katı vurur.'**
+  String effStealKut(int n, String mult);
+
+  /// No description provided for @effCoverAllies.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin {sira} sırası boyunca dostlara gelen saldırıların %{pct}\'ini üstüne alır, savunması +%{def} artar.'**
+  String effCoverAllies(int sira, int pct, int def);
+
+  /// No description provided for @tozHarac.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haraç'**
+  String get tozHarac;
+
+  /// No description provided for @tozMagaraAgzi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mağara Ağzı'**
+  String get tozMagaraAgzi;
+
+  /// No description provided for @passivePeriYuzugu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Peri Yüzüğü'**
+  String get passivePeriYuzugu;
 
   /// No description provided for @heroListCount.
   ///

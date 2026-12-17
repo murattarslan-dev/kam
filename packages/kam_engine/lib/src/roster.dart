@@ -43,5 +43,39 @@ abstract final class Roster {
     ),
   );
 
-  static const all = [bozkurt];
+  /// Tepegöz (Yer, Temür, Kalkan). Kademeler: Peri Oğlu, Tepegöz, Demir Dev.
+  /// Dede Korkut'tan: perinin yüzüğü (ok batmaz, kılıç kesmez; gözü
+  /// tek zayıf yeri), Oğuz'dan aldığı haraç, Basat'ın kaçtığı mağara.
+  static const tepegoz = HeroDef(
+    id: 'tepegoz',
+    team: Team.yer,
+    element: HeroElement.temur,
+    role: Role.kalkan,
+    baseStats: Stats(hp: 1450, attack: 85, defense: 38),
+    passive: PassiveDef(
+      id: 'periYuzugu',
+      kind: PassiveKind.firstHitReduction,
+      valuesByTier: [
+        [0.40],
+        [0.50],
+        [0.60],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'harac',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozStealKut(amount: 2, fallbackMultiplier: 1.5)],
+    ),
+    toz2: TozDef(
+      id: 'magaraAgzi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [TozCoverAllies(share: 0.5, defenseBonus: 0.5, enemySira: 2)],
+    ),
+  );
+
+  static const all = [bozkurt, tepegoz];
 }

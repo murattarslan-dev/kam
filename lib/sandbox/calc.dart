@@ -28,7 +28,7 @@ List<(String, double)> attackParts(Battle b, Unit u) {
   if (!side.passivesSuppressed) {
     for (final a in allies) {
       final p = a.def.passive;
-      if (p == null) continue;
+      if (p == null || p.kind != PassiveKind.allyAttackAura) continue;
       final v = p.valuesFor(a.tier);
       final low = u.hpRatio < p.threshold;
       parts.add((

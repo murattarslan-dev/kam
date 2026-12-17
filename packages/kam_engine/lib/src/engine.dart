@@ -339,6 +339,34 @@ class Battle {
           }
         case TozSelfHeal h:
           _heal(u, (u.maxHp * h.percent).round(), by: u.id, cause: toz.id);
+        case TozStealKut k:
+          final enemy = state.sideOf(t.side.other);
+          final taken = k.amount.clamp(0, enemy.kut);
+          if (taken > 0) {
+            _spendKut(t.side.other, taken);
+            _gainKut(t.side, taken);
+          } else if (target != null && target.isAlive) {
+            _hit(u, target, multiplier: k.fallbackMultiplier, cause: toz.id);
+          }
+        case TozCoverAllies c:
+          final kinds = [
+            (StatusKind.cover, c.share),
+            (StatusKind.defenseBuff, c.defenseBonus),
+          ];
+          for (final (kind, value) in kinds) {
+            u.statuses.add(
+              Status(
+                kind: kind,
+                value: value,
+                ticksLeft: c.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(u.id, kind, toz.id));
+          }
         case TozTeamHeal h:
           for (final ally in _sortedField(t.side)) {
             _heal(
@@ -822,13 +850,24 @@ class Battle {
           ? Rules.gentlemanCritChance
           : Rules.baseCritChance,
     );
-    final amount = damageOf(
+    var amount = damageOf(
       attacker,
       target,
       multiplier: multiplier,
       ignoreDefense: ignoreDefense,
       crit: crit,
     );
+    if (target.side != attacker.side) {
+      if (target.def.passive?.kind == PassiveKind.firstHitReduction) {
+        target.firstHitUsedSira = state.sira;
+      }
+    }
+    final coverer = target.side == attacker.side ? null : _covererOf(target);
+    var covered = 0;
+    if (coverer != null) {
+      covered = (amount * coverer.statusOf(StatusKind.cover)!.value).floor();
+      amount -= covered;
+    }
     target.hp = (target.hp - amount).clamp(0, target.maxHp);
     _events.add(
       DamageDealt(
@@ -860,6 +899,47 @@ class Battle {
       }
     }
     _reflect(attacker, target, amount);
+    if (coverer != null && covered > 0 && coverer.isAlive) {
+      _takeCover(attacker, coverer, target, covered);
+    }
+  }
+
+  /// Mağara Ağzı: [target]'ın sahasında vuruşun bir kısmını üstlenen dost.
+  Unit? _covererOf(Unit target) {
+    for (final x in _sortedField(target.side)) {
+      if (x.id != target.id && x.statusOf(StatusKind.cover) != null) return x;
+    }
+    return null;
+  }
+
+  /// Üstlenilen hasar örtene geçer; Savunma katkısı olarak yazılır.
+  void _takeCover(Unit attacker, Unit coverer, Unit target, int amount) {
+    final source = coverer.statusOf(StatusKind.cover)!.source;
+    coverer.hp = (coverer.hp - amount).clamp(0, coverer.maxHp);
+    _events.add(
+      DamageDealt(
+        sourceId: attacker.id,
+        targetId: coverer.id,
+        amount: amount,
+        crit: false,
+        miss: false,
+        cause: source,
+      ),
+    );
+    _events.add(
+      ContributionEarned(
+        coverer.id,
+        ContributionKind.defense,
+        amount,
+        forUnitId: target.id,
+        cause: source,
+      ),
+    );
+    if (coverer.hp == 0) {
+      _kill(coverer);
+      _gainKut(attacker.side, Rules.kutPerKill);
+      _onKill(attacker);
+    }
   }
 
   /// Destek katkısı: vuruştaki ek saldırının payı, onu veren dosta yazılır
@@ -1049,8 +1129,22 @@ class Battle {
         reduction = s.value;
       }
     }
-    if (applyReduction) dmg *= 1 - reduction;
+    if (applyReduction) {
+      dmg *= 1 - reduction;
+      dmg *= 1 - firstHitReductionOf(attacker, target, crit: crit);
+    }
     return dmg.floor().clamp(1, 1 << 30);
+  }
+
+  /// Peri Yüzüğü: rakibin bu sırasında düşmandan gelen ilk kritik olmayan
+  /// vuruşun azaltması; işlemiyorsa 0.
+  double firstHitReductionOf(Unit attacker, Unit target, {bool crit = false}) {
+    final p = target.def.passive;
+    if (p == null || p.kind != PassiveKind.firstHitReduction) return 0;
+    if (crit || attacker.side == target.side) return 0;
+    if (target.firstHitUsedSira == state.sira) return 0;
+    if (state.sideOf(target.side).passivesSuppressed) return 0;
+    return p.valuesFor(target.tier)[0];
   }
 
   double effectiveAttack(Unit u) {
@@ -1073,6 +1167,7 @@ class Battle {
             final v = p.valuesFor(ally.tier);
             pct += u.hpRatio < p.threshold ? v[1] : v[0];
           case PassiveKind.extraAttackOnKill:
+          case PassiveKind.firstHitReduction:
             break;
         }
       }
@@ -1096,6 +1191,11 @@ class Battle {
 
   double effectiveDefense(Unit target, Unit attacker) {
     var def = target.stats.defense.toDouble();
+    var bonus = 0.0;
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.defenseBuff && s.value > bonus) bonus = s.value;
+    }
+    def *= 1 + bonus;
     if (target.def.team == Team.gok && attacker.hp < target.hp) {
       def *= 1 - Rules.gokKibirDefensePenalty;
     }
