@@ -31,8 +31,11 @@ class _TapSoundsState extends State<TapSounds> {
   static const _slop = 18.0;
   static const _maxPress = Duration(milliseconds: 600);
 
-  void _down(PointerDownEvent e) =>
-      _downs[e.pointer] = (e.position, e.timeStamp);
+  void _down(PointerDownEvent e) {
+    _downs[e.pointer] = (e.position, e.timeStamp);
+    // Tarayıcı sesi ilk dokunuşa dek açmaz.
+    Sfx.instance.unlock();
+  }
 
   void _up(PointerUpEvent e) {
     final d = _downs.remove(e.pointer);

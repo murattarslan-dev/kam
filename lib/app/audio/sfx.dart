@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sfx_backend.dart';
 
 /// Oyundaki ses efektleri.
 ///
@@ -34,8 +35,9 @@ enum SfxSound {
   String get asset => 'assets/audio/sfx/$file.mp3';
 }
 
-/// Ses efekti çalar. Her ses için bir oynatıcı ilk çalışta hazırlanır ve
-/// sonra baştan çalınır; aynı ses üst üste gelirse öncekini keser.
+/// Ses efekti çalar. Her ses ilk çalışta hazırlanır (telefonda oynatıcı
+/// havuzu, web'de çözülmüş Web Audio tamponu) ve her istekte baştan çalar;
+/// aynı ses üst üste gelirse öncekini kesmez.
 class Sfx extends ChangeNotifier {
   Sfx._();
 
@@ -49,7 +51,7 @@ class Sfx extends ChangeNotifier {
   /// (tıklama, sayfa, kart, parşömen, uyarı) ~-19 LUFS, tepe -1,5 dBTP.
   static const _masterVolume = 0.9;
 
-  final Map<SfxSound, AudioPlayer> _players = {};
+  final SfxBackend _backend = SfxBackend();
   final Map<SfxSound, Future<bool>> _loading = {};
   bool _enabled = true;
   double _level = 1;
@@ -80,13 +82,11 @@ class Sfx extends ChangeNotifier {
     await prefs.setBool(_enabledKey, value);
   }
 
-  /// Ses düzeyini hazır çalıcılara uygular; [save] ise telefona yazar.
+  /// Ses düzeyi sonraki çalışlardan itibaren geçerli; [save] ise telefona
+  /// yazar.
   Future<void> setLevel(double value, {bool save = true}) async {
     _level = value.clamp(0.0, 1.0);
     notifyListeners();
-    for (final e in _players.entries) {
-      unawaited(e.value.setVolume(_volumeOf(e.key)));
-    }
     if (!save) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_levelKey, _level);
@@ -124,15 +124,10 @@ class Sfx extends ChangeNotifier {
 
   Future<bool> _prepare(SfxSound sound) {
     return _loading[sound] ??= () async {
-      final player = AudioPlayer();
       try {
-        await player.setAsset(sound.asset);
-        await player.setVolume(_volumeOf(sound));
-        _players[sound] = player;
-        return true;
+        return await _backend.prepare(sound.asset);
       } catch (e) {
         debugPrint('Ses efekti yüklenemedi (${sound.asset}): $e');
-        unawaited(player.dispose());
         return false;
       }
     }();
@@ -140,18 +135,13 @@ class Sfx extends ChangeNotifier {
 
   Future<void> _play(SfxSound sound) async {
     if (!await _prepare(sound)) return;
-    final player = _players[sound]!;
     try {
-      await player.seek(Duration.zero);
-      // play() ses bitene dek tamamlanmaz; beklenmez. Tarayıcı ilk
-      // dokunuştan önce reddedebilir, sorun değil.
-      unawaited(
-        player.play().catchError((Object e) {
-          debugPrint('Ses efekti çalınamadı (${sound.file}): $e');
-        }),
-      );
+      await _backend.play(sound.asset, _volumeOf(sound));
     } catch (e) {
       debugPrint('Ses efekti çalınamadı (${sound.file}): $e');
     }
   }
+
+  /// Tarayıcı ilk dokunuştan önce sesi açmaz; dokunuşta bağlamı açar.
+  void unlock() => _backend.unlock();
 }
