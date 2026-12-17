@@ -37,12 +37,10 @@ List<(String, double)> attackParts(Battle b, Unit u) {
       ));
     }
   }
-  final feeders = allies.where(
-    (a) => elementFeeds[a.def.element] == u.def.element,
-  );
+  final feeders = b.feedersOf(u);
   if (feeders.isNotEmpty) {
     parts.add((
-      'Besleme: ${elementName(feeders.first.def.element)}→${elementName(u.def.element)}',
+      'Besleme: ${elementName(feeders.first.def.element)}→${elementName(u.def.element)}${feeders.first.onField ? '' : ' (yedekten)'}',
       Rules.elementFeedBonus,
     ));
   }
