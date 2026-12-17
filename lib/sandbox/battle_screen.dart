@@ -233,7 +233,7 @@ class _BattleScreenState extends State<BattleScreen>
       _pendingMiracle = null;
     });
     if (_apply(SiraTimeout(side), fromBot: true) && !_s.isOver) {
-      showParchmentNote(context, 'Süre doldu, sıra rakibe geçti.', warn: true);
+      _snack('Süre doldu, sıra rakibe geçti.', warn: true);
     }
   }
 
@@ -286,12 +286,7 @@ class _BattleScreenState extends State<BattleScreen>
     } else {
       HapticFeedback.selectionClick();
     }
-    showParchmentNote(
-      context,
-      rejectionText(r),
-      warn: r.code == RejectionCode.locked,
-      duration: const Duration(milliseconds: 1600),
-    );
+    _snack(rejectionText(r), warn: r.code == RejectionCode.locked);
   }
 
   // ---------------------------------------------------------------------
@@ -306,7 +301,7 @@ class _BattleScreenState extends State<BattleScreen>
     }
     if (_s.pendingRetreat != null) return;
     if (!_humanTurn || _fx.busy) {
-      showParchmentNote(context, 'Çekilmek için sıranı bekle.');
+      _snack('Çekilmek için sıranı bekle.');
       return;
     }
     final left = Rules.maxRounds - _s.round + 1;
@@ -360,12 +355,7 @@ class _BattleScreenState extends State<BattleScreen>
     _apply(RetreatAnswer(answerer, allow: allow ?? true), fromBot: true);
     // Töre cezalandırdı mı, göz mü yumdu: sonucu parşömenle göster.
     if (allow == false && mounted && _log.length > before) {
-      showParchmentNote(
-        context,
-        _log.last,
-        warn: true,
-        duration: const Duration(seconds: 4),
-      );
+      _snack(_log.last, warn: true, seconds: 3.5);
     }
   }
 
@@ -558,13 +548,70 @@ class _BattleScreenState extends State<BattleScreen>
     return null;
   }
 
-  void _snack(String text) {
-    showParchmentNote(
-      context,
+  // Toast yerine (Murat 17 Ara): arenanın ortasında yükselip solan yazı,
+  // tıpkı hasar sayıları gibi.
+  final _notes = <_Note>[];
+  int _noteSeq = 0;
+
+  void _snack(String text, {bool warn = false, double seconds = 1.8}) {
+    final n = _Note(
+      _noteSeq++,
       text,
-      duration: const Duration(milliseconds: 1400),
+      warn ? const Color(0xFFFF8A6A) : Hud.bone,
+      seconds,
     );
+    setState(() => _notes.add(n));
+    Future<void>.delayed(Duration(milliseconds: (seconds * 1000).round()), () {
+      if (mounted) setState(() => _notes.remove(n));
+    });
   }
+
+  Widget _noteLayer() => IgnorePointer(
+    child: Align(
+      alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final n in _notes)
+              TweenAnimationBuilder<double>(
+                key: ValueKey(n.id),
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(milliseconds: (n.seconds * 1000).round()),
+                builder: (context, k, child) => Transform.translate(
+                  offset: Offset(0, -46 * k),
+                  child: Opacity(
+                    opacity: k < 0.12
+                        ? k / 0.12
+                        : (k > 0.7 ? (1 - (k - 0.7) / 0.3) : 1.0),
+                    child: child,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    n.text,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 17,
+                      height: 1.2,
+                      color: n.color,
+                      shadows: const [
+                        Shadow(color: Colors.black, blurRadius: 6),
+                        Shadow(color: Colors.black, blurRadius: 2),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   void _useToz(Unit u, int index) {
     final toz = index == 1 ? u.def.toz1 : u.def.toz2;
@@ -787,7 +834,12 @@ class _BattleScreenState extends State<BattleScreen>
           child: Column(
             children: [
               _narrow(_opponentBar(_panelSide.other)),
-              Expanded(child: _arena()),
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [_arena(), _noteLayer()],
+                ),
+              ),
               _narrow(_actionPanel(sel)),
             ],
           ),
@@ -1676,14 +1728,18 @@ class _BattleScreenState extends State<BattleScreen>
     }
     final unlocked = u.tier >= i + 1;
     final cd = u.tozCooldowns[i - 1];
+    final cost = _battle.tozCost(u, i) ?? t.kutCost;
+    // Mucizedeki gibi: Kut yetmiyor ya da bekliyorsa baştan pasif
+    // (rakibin gizli kilitleri hariç, onlar denenince fark edilir).
+    final ready = _battle.tozBlocker(u, i) == null;
     final active = _mode == _Mode.toz && _tozIndex == i;
     return HudButton(
-      onPressed: enabled && unlocked ? () => _useToz(u, i) : null,
+      onPressed: enabled && ready ? () => _useToz(u, i) : null,
       title: tozName(t.id),
       subtitle: !unlocked
           ? '🔒 ${tierRoman[i]}. kademe'
-          : (cd > 0 ? '⏳ $cd sıra' : '${t.kutCost} Kut'),
-      glow: active || (unlocked && cd == 0 && kut >= t.kutCost),
+          : (cd > 0 ? '⏳ $cd sıra' : '$cost Kut'),
+      glow: active || ready,
       accent: active ? Hud.gold : Hud.bronze,
       frames: HudFrames.toz,
       height: 56,
@@ -1703,7 +1759,8 @@ class _BattleScreenState extends State<BattleScreen>
     final can = u.tier < u.ownedTier;
     final cost = can ? Rules.evolveCost(u.tier + 1) : 0;
     return HudButton(
-      onPressed: enabled && can
+      // Kut yetmiyorsa baştan pasif (Töz ve mucizeyle aynı kural).
+      onPressed: enabled && can && kut >= cost
           ? () => _apply(Evolve(_s.current, unitId: u.id))
           : null,
       title: can ? 'Evrim: ${tierRoman[u.tier]}' : 'Evrim',
@@ -1713,4 +1770,14 @@ class _BattleScreenState extends State<BattleScreen>
       height: 56,
     );
   }
+}
+
+/// Yükselip solan bildirim yazısı.
+class _Note {
+  _Note(this.id, this.text, this.color, this.seconds);
+
+  final int id;
+  final String text;
+  final Color color;
+  final double seconds;
 }

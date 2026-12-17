@@ -503,6 +503,30 @@ class Battle {
     return null;
   }
 
+  /// [u] kahramanının [index]. Töz'ünün şu anki Kut bedeli (Gök'ün
+  /// Bilgelik indirimi dahil). Töz yoksa null.
+  int? tozCost(Unit u, int index) {
+    final toz = index == 1 ? u.def.toz1 : (index == 2 ? u.def.toz2 : null);
+    return toz == null ? null : _tozCost(u, toz);
+  }
+
+  /// Töz'ü baştan pasif göstermek için görünür engel: açılmamış, bekleme
+  /// sürüyor ya da Kut yetmiyor. Rakibin kilitleri (Kök Bağı, Susturan
+  /// Toprak) bilerek dahil DEĞİL: oyuncu kilidi denediğinde fark eder.
+  Rejection? tozBlocker(Unit u, int index) {
+    final toz = index == 1 ? u.def.toz1 : (index == 2 ? u.def.toz2 : null);
+    if (toz == null || u.tier < index + 1) {
+      return const Rejection(RejectionCode.tozNotUnlocked);
+    }
+    if (u.tozCooldowns[index - 1] > 0) {
+      return const Rejection(RejectionCode.onCooldown);
+    }
+    if (state.sideOf(u.side).kut < _tozCost(u, toz)) {
+      return const Rejection(RejectionCode.notEnoughKut);
+    }
+    return null;
+  }
+
   // ---------------------------------------------------------------------
   // Mucizeler
 
