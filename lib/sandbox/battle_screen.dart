@@ -175,7 +175,18 @@ class _BattleScreenState extends State<BattleScreen>
   bool _apply(BattleAction action, {bool fromBot = false}) {
     final res = _battle.apply(action);
     if (!res.accepted) {
-      if (!fromBot) _showRejection(res.rejection!);
+      if (!fromBot) {
+        _showRejection(res.rejection!);
+        // Reddedilen mucize/Töz hedef seçiminde takılı kalmasın: seçim
+        // modundan çık (Murat 17 Ara, Kut yetmezken döngü).
+        if (_mode == _Mode.miracle || _mode == _Mode.toz) {
+          setState(() {
+            _mode = _selected == null ? _Mode.none : _Mode.attack;
+            _pendingMiracle = null;
+            _target = null;
+          });
+        }
+      }
       return false;
     }
     setState(() {
@@ -571,7 +582,6 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   Future<void> _openMiracles() async {
-    final side = _s.sideOf(_s.current);
     final picked = await showParchmentSheet<MiracleId>(
       context,
       title: 'MUCİZELER',
@@ -593,22 +603,25 @@ class _BattleScreenState extends State<BattleScreen>
               ),
             ),
             for (final m in miracleDefs.values.where((d) => d.tengri == t))
-              ParchmentRow(
-                enabled:
-                    side.availableMiracles.contains(m.id) &&
-                    !side.usedMiracles.containsKey(m.id),
-                leading: uiImage(
-                  side.kut >= m.kutCost
-                      ? UiAsset.miracleReady
-                      : UiAsset.miracleCharging,
-                  cacheWidth: 120,
-                ),
-                title:
-                    '${miracleName(m.id)} · ${m.kutCost} Kut'
-                    '${side.usedMiracles.containsKey(m.id) ? ' (kullanıldı)' : ''}',
-                subtitle: miracleDesc(m.id),
-                onTap: () => Navigator.of(ctx).pop(m.id),
-              ),
+              () {
+                // Kut'u yetmeyen, kullanılmış ya da şu an uygulanamayan
+                // mucize seçilemez; nedeni altında yazar (Murat 17 Ara).
+                final block = _battle.miracleBlocker(m.id);
+                return ParchmentRow(
+                  enabled: block == null,
+                  leading: uiImage(
+                    block == null
+                        ? UiAsset.miracleReady
+                        : UiAsset.miracleCharging,
+                    cacheWidth: 120,
+                  ),
+                  title: '${miracleName(m.id)} · ${m.kutCost} Kut',
+                  subtitle: block == null
+                      ? miracleDesc(m.id)
+                      : '${rejectionText(block)} ${miracleDesc(m.id)}',
+                  onTap: () => Navigator.of(ctx).pop(m.id),
+                );
+              }(),
           ],
         ],
       ),
