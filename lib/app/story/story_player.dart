@@ -24,7 +24,7 @@ class StoryPlayer extends StatefulWidget {
     // Hikayede sahneler kendi müziğini seçer (YAML'da `music:`); ilk sahne
     // seçmediyse sessiz başlar. Hikaye kapanınca önceki parça geri gelir.
     final music = Music.instance;
-    final before = music.track;
+    final before = music.state;
     unawaited(music.playOrSilence(null));
     final bool? done;
     try {
@@ -37,7 +37,7 @@ class StoryPlayer extends StatefulWidget {
         ),
       );
     } finally {
-      unawaited(music.playOrSilence(before));
+      unawaited(music.restore(before));
     }
     return done ?? false;
   }

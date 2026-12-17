@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,9 @@ import 'music_backend.dart';
 /// (ör. FLAC/CAF) eklenmeli.
 enum MusicTrack {
   mainMenu('ana_menu'),
+  menuJourney('menu_yol'),
+  menuHearth('menu_ocak'),
+  menuKhagan('menu_gokturk'),
   calm('sakin'),
   happy('mutlu'),
   tense('gergin'),
@@ -31,6 +35,10 @@ enum MusicTrack {
 
   String get asset => 'assets/audio/music/$key.ogg';
 
+  /// Ana menüde sırayla, rastgele çalınan parçalar ([Music.playMenu]):
+  /// aynı parçayı uzun süre dinleyen kulak sıkılmasın diye.
+  static const menu = [mainMenu, menuJourney, menuHearth, menuKhagan];
+
   /// YAML adından parça; bilinmiyorsa null.
   static MusicTrack? byKey(String key) {
     for (final t in values) {
@@ -40,7 +48,17 @@ enum MusicTrack {
   }
 }
 
-/// Tek müzik çalar: seçili parçayı döngüde çalar.
+/// Ne çaldığı: tek parça ya da ana menü listesi; [Music.restore] ile geri
+/// getirilir (hikaye/savaş kapanınca önceki müzik dönsün diye).
+class MusicState {
+  const MusicState._(this.track, this.menu);
+
+  final MusicTrack? track;
+  final bool menu;
+}
+
+/// Tek müzik çalar: seçili parçayı döngüde çalar. Parça değişince eskisinden
+/// yumuşak geçer ([_fade]).
 ///
 /// Oyun müziğidir, medya çalar değil: sistem medya bildirimi, kilit ekranı
 /// ya da denetim merkezi denetimi göstermez ([MusicBackend]).
@@ -60,12 +78,22 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   /// çalar, savaş efektleri (-14..-18 LUFS) onun üstünde duyulur.
   static const _volume = 0.6;
 
+  /// Parça değişimindeki yumuşak geçiş süresi.
+  static const _fade = Duration(milliseconds: 1500);
+
+  /// Ana menü listesinde bir parçanın çalma süresi (~2 tur), sonra başkası.
+  static const _menuTurn = Duration(seconds: 60);
+
   final MusicBackend _player = MusicBackend();
   bool _enabled = true;
   double _level = 1;
   MusicTrack? _track;
   int _suspended = 0;
   bool _foreground = true;
+  bool _menu = false;
+  Timer? _menuTimer;
+  Duration _menuPlayed = Duration.zero;
+  final _random = Random();
 
   bool get enabled => _enabled;
 
@@ -75,6 +103,12 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   /// Seçili parça (null: sessiz).
   MusicTrack? get track => _track;
 
+  /// Şu an ne çalıyor; [restore] ile geri getirilir.
+  MusicState get state => MusicState._(_track, _menu);
+
+  Future<void> restore(MusicState state) =>
+      state.menu ? playMenu() : playOrSilence(state.track);
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _enabled = prefs.getBool(_enabledKey) ?? true;
@@ -83,12 +117,49 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
     await _player.init(_volume * _level);
   }
 
-  /// [track]'i seçer ve koşullar uygunsa çalar.
-  Future<void> play(MusicTrack track) async {
+  /// [track]'i seçer ve koşullar uygunsa çalar (ana menü listesi biter).
+  Future<void> play(MusicTrack track) {
+    _stopMenu();
+    return _select(track);
+  }
+
+  /// Ana menü listesi: rastgele bir parça seçer, her [_menuTurn] çalma
+  /// süresinden sonra başka bir parçaya yumuşakça geçer. Liste zaten
+  /// çalıyorsa dokunmaz.
+  Future<void> playMenu() {
+    if (_menu) return Future.value();
+    _menu = true;
+    _menuPlayed = Duration.zero;
+    _menuTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!_player.playing) return;
+      _menuPlayed += const Duration(seconds: 1);
+      if (_menuPlayed >= _menuTurn) {
+        _menuPlayed = Duration.zero;
+        unawaited(_select(_nextMenuTrack()));
+      }
+    });
+    return _select(_nextMenuTrack());
+  }
+
+  MusicTrack _nextMenuTrack() {
+    final options = [
+      for (final t in MusicTrack.menu)
+        if (t != _track) t,
+    ];
+    return options[_random.nextInt(options.length)];
+  }
+
+  void _stopMenu() {
+    _menu = false;
+    _menuTimer?.cancel();
+    _menuTimer = null;
+  }
+
+  Future<void> _select(MusicTrack track) async {
     if (_track != track) {
       _track = track;
       try {
-        await _player.setAsset(track.asset);
+        await _player.setAsset(track.asset, fade: _fade);
       } catch (e) {
         debugPrint('Müzik yüklenemedi (${track.asset}): $e');
         _track = null;
@@ -101,6 +172,7 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   /// [track] null ise müziği keser (sessiz sahne), değilse [play].
   Future<void> playOrSilence(MusicTrack? track) async {
     if (track != null) return play(track);
+    _stopMenu();
     _track = null;
     _sync();
   }
