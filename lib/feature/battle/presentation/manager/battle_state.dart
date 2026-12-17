@@ -37,27 +37,33 @@ final class BattleInProgress extends BattleState {
   final List<HeroCardEntity> enemyTeam;
 
   // Sıra ve Tur Yönetimi
-  final int currentTurn;          // Toplam kaçıncı turdayız
-  final bool isPlayerTurn;        // Sıra oyuncuda mı yoksa düşmanda mı?
+  final int currentTurn; // Toplam kaçıncı turdayız
+  final bool isPlayerTurn; // Sıra oyuncuda mı yoksa düşmanda mı?
 
   // Aksiyon Takibi
-  final List<String> actedHeroIds; // Bu tur içerisinde hamle yapmış kahramanların ID listesi
-  final int? selectedHeroIndex;    // Oyuncunun o an tıkladığı/seçtiği kartın indeksi
-  final int? selectedTargetIndex;  // Hedef olarak seçilen düşman kartının indeksi
+  final List<String>
+  actedHeroIds; // Bu tur içerisinde hamle yapmış kahramanların ID listesi
+  final int?
+  selectedHeroIndex; // Oyuncunun o an tıkladığı/seçtiği kartın indeksi
+  final int?
+  selectedTargetIndex; // Hedef olarak seçilen düşman kartının indeksi
 
   // Loglama ve Geçmiş
-  final List<String> battleLogs;   // Savaş sırasında gerçekleşen olayların metin listesi
+  final List<String>
+  battleLogs; // Savaş sırasında gerçekleşen olayların metin listesi
 
   // İstatistik Takibi (Opsiyonel Detaylar)
-  final Map<String, double> totalDamageDealt;    // Kahraman ID bazlı toplam verilen hasar
-  final Map<String, double> totalDamageReceived; // Kahraman ID bazlı toplam alınan hasar
+  final Map<String, double>
+  totalDamageDealt; // Kahraman ID bazlı toplam verilen hasar
+  final Map<String, double>
+  totalDamageReceived; // Kahraman ID bazlı toplam alınan hasar
   // Kim kimi öldürdü kayıtları — her giriş:
   //   {killerInstanceId, killerName, victimInstanceId, victimName,
   //    victimAttack, victimDefense, turn}
   // Savaş sonunda bonus XP (atk+def toplamı) ve "seri katil" gibi unvanlar için.
   final List<Map<String, dynamic>> kills;
-  final Map<String, int> turnsSinceEffect;        // Buff/Debuff süre takibi için
-  
+  final Map<String, int> turnsSinceEffect; // Buff/Debuff süre takibi için
+
   // Yetenek Takibi
   // heroId → bu savaş boyunca o kahramanın tetiklediği buff id'leri.
   // Aynı buff farklı kahramanlarda farklı tözler olabileceği için per-hero.
@@ -67,11 +73,12 @@ final class BattleInProgress extends BattleState {
   final BattleAction? currentAction; // O an oynatılan bir animasyon varsa
 
   // Buff/Debuff Yönetimi
-  final List<BuffEntity> allBuffs;    // Firestore'dan çekilen tüm buff listesi
+  final List<BuffEntity> allBuffs; // Firestore'dan çekilen tüm buff listesi
   final List<ActiveBuff> activeBuffs; // O an aktif olan buff'lar
 
   // Yedek Kadro
-  final List<HeroCardEntity> benchHeroes; // Sahada olmayan, değiştirilebilir kahramanlar
+  final List<HeroCardEntity>
+  benchHeroes; // Sahada olmayan, değiştirilebilir kahramanlar
 
   // Firestore battle log doc id (aktif savaş kaydı)
   final String? battleId;
@@ -150,8 +157,12 @@ final class BattleInProgress extends BattleState {
       currentTurn: currentTurn ?? this.currentTurn,
       isPlayerTurn: isPlayerTurn ?? this.isPlayerTurn,
       actedHeroIds: actedHeroIds ?? this.actedHeroIds,
-      selectedHeroIndex: clearSelection ? null : (selectedHeroIndex ?? this.selectedHeroIndex),
-      selectedTargetIndex: (clearSelection || clearTarget) ? null : (selectedTargetIndex ?? this.selectedTargetIndex),
+      selectedHeroIndex: clearSelection
+          ? null
+          : (selectedHeroIndex ?? this.selectedHeroIndex),
+      selectedTargetIndex: (clearSelection || clearTarget)
+          ? null
+          : (selectedTargetIndex ?? this.selectedTargetIndex),
       battleLogs: battleLogs ?? this.battleLogs,
       totalDamageDealt: totalDamageDealt ?? this.totalDamageDealt,
       totalDamageReceived: totalDamageReceived ?? this.totalDamageReceived,
@@ -163,7 +174,9 @@ final class BattleInProgress extends BattleState {
       activeBuffs: activeBuffs ?? this.activeBuffs,
       benchHeroes: benchHeroes ?? this.benchHeroes,
       battleId: battleId ?? this.battleId,
-      floatingDeltas: clearFloatingDeltas ? const {} : (floatingDeltas ?? this.floatingDeltas),
+      floatingDeltas: clearFloatingDeltas
+          ? const {}
+          : (floatingDeltas ?? this.floatingDeltas),
       lastActionSeq: lastActionSeq ?? this.lastActionSeq,
       playerName: playerName ?? this.playerName,
       enemyName: enemyName ?? this.enemyName,
@@ -172,7 +185,8 @@ final class BattleInProgress extends BattleState {
   }
 
   // Yardımcı Getter'lar
-  bool get canEndTurn => actedHeroIds.length == playerTeam.where((h) => h.isAlive).length;
+  bool get canEndTurn =>
+      actedHeroIds.length == playerTeam.where((h) => h.isAlive).length;
 }
 
 /// Savaş bitti sinyali — UI bu sinyali görür görmez savaş ekranını kapatır

@@ -54,8 +54,7 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
         final lobby = await sl<BattleEngineDataSource>().get(mid);
         final hostArenaId = (lobby?['arena'] as Map?)?['id'] as String?;
         if (hostArenaId != null) {
-          final match =
-              arenas.where((a) => a.id == hostArenaId).firstOrNull;
+          final match = arenas.where((a) => a.id == hostArenaId).firstOrNull;
           if (match != null) initialArena = match;
         }
       }
@@ -118,11 +117,14 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
   void _startBattle() {
     final picked = _collectTeam();
     if (picked == null) return;
-    context.go('/battle', extra: {
-      'playerTeam': picked.team,
-      'benchHeroes': picked.bench,
-      'arenaId': _selectedArena?.id,
-    });
+    context.go(
+      '/battle',
+      extra: {
+        'playerTeam': picked.team,
+        'benchHeroes': picked.bench,
+        'arenaId': _selectedArena?.id,
+      },
+    );
   }
 
   /// Host: yeni maç lobisi açar ve paylaşılabilir davet kodunu gösterir.
@@ -142,9 +144,9 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
       await _showInviteDialog(lobby.inviteCode, lobby.battleId);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Maç oluşturulamadı: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Maç oluşturulamadı: $e')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -169,9 +171,9 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
       context.go('/battle?match=$matchId');
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Maça katılınamadı: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Maça katılınamadı: $e')));
         setState(() => _busy = false);
       }
     }
@@ -183,8 +185,10 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
       barrierDismissible: false,
       builder: (dContext) => AlertDialog(
         backgroundColor: const Color(0xFF0F172A),
-        title: const Text('Davet Kodu',
-            style: TextStyle(color: Colors.tealAccent, fontSize: 16)),
+        title: const Text(
+          'Davet Kodu',
+          style: TextStyle(color: Colors.tealAccent, fontSize: 16),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -200,7 +204,9 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               decoration: BoxDecoration(
                 color: Colors.black26,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.tealAccent.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: Colors.tealAccent.withValues(alpha: 0.4),
+                ),
               ),
               child: SelectableText(
                 code,
@@ -224,8 +230,10 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                 }
               },
               icon: const Icon(Icons.copy, size: 16, color: Colors.tealAccent),
-              label: const Text('Kodu Kopyala',
-                  style: TextStyle(color: Colors.tealAccent)),
+              label: const Text(
+                'Kodu Kopyala',
+                style: TextStyle(color: Colors.tealAccent),
+              ),
             ),
           ],
         ),
@@ -241,8 +249,13 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               context.go('/battle?match=$matchId');
             },
             icon: const Icon(Icons.login, size: 16, color: Colors.black),
-            label: const Text('LOBİYE GEÇ',
-                style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+            label: const Text(
+              'LOBİYE GEÇ',
+              style: TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -267,20 +280,21 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
     return Theme(
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(context).textTheme.apply(
-              bodyColor: Colors.white,
-              displayColor: Colors.white,
-              fontFamily: 'Serif',
-            ),
+          bodyColor: Colors.white,
+          displayColor: Colors.white,
+          fontFamily: 'Serif',
+        ),
       ),
       child: Scaffold(
         backgroundColor: const Color(0xFF020617),
         body: SafeArea(
           child: _isLoading
               ? const Center(
-                  child: CircularProgressIndicator(color: Colors.deepPurple))
+                  child: CircularProgressIndicator(color: Colors.deepPurple),
+                )
               : _error != null
-                  ? _buildError()
-                  : _buildBody(),
+              ? _buildError()
+              : _buildBody(),
         ),
       ),
     );
@@ -295,9 +309,11 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
           children: [
             const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
             const SizedBox(height: 16),
-            Text(_error!,
-                style: const TextStyle(color: Colors.redAccent, fontSize: 14),
-                textAlign: TextAlign.center),
+            Text(
+              _error!,
+              style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
@@ -355,7 +371,12 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(context.pagePadding + 4, 12, context.pagePadding + 4, 6),
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding + 4,
+        12,
+        context.pagePadding + 4,
+        6,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -371,7 +392,10 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
           const SizedBox(height: 2),
           Text(
             'Tıkla → ekle/çıkar  ·  Sürükle → sırala  ·  ℹ️ veya uzun bas → detay',
-            style: TextStyle(color: Colors.white38, fontSize: context.labelFont - 1),
+            style: TextStyle(
+              color: Colors.white38,
+              fontSize: context.labelFont - 1,
+            ),
           ),
         ],
       ),
@@ -440,8 +464,8 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               color: isHovered
                   ? Colors.white
                   : (hero != null
-                      ? accentColor.withValues(alpha: 0.5)
-                      : Colors.transparent),
+                        ? accentColor.withValues(alpha: 0.5)
+                        : Colors.transparent),
               width: isHovered ? 2 : 1,
             ),
             color: isHovered
@@ -509,21 +533,21 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.black54,
-                            blurRadius: 4,
-                            offset: const Offset(0, 2))
+                          color: Colors.black54,
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
                       ],
                     ),
-                    child:
-                        const Icon(Icons.close, size: 11, color: Colors.white),
+                    child: const Icon(
+                      Icons.close,
+                      size: 11,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
-              Positioned(
-                top: 14,
-                left: 6,
-                child: _infoButton(hero),
-              ),
+              Positioned(top: 14, left: 6, child: _infoButton(hero)),
             ],
           ),
           _buildStatsStrip(hero, cardWidth),
@@ -544,8 +568,11 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
           shape: BoxShape.circle,
           border: Border.all(color: Colors.tealAccent.withValues(alpha: 0.7)),
         ),
-        child: const Icon(Icons.info_outline,
-            size: 12, color: Colors.tealAccent),
+        child: const Icon(
+          Icons.info_outline,
+          size: 12,
+          color: Colors.tealAccent,
+        ),
       ),
     );
   }
@@ -563,11 +590,20 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _miniStat(
-                    Icons.flash_on, '${hero.currentAttackPower}', Colors.orangeAccent),
+                  Icons.flash_on,
+                  '${hero.currentAttackPower}',
+                  Colors.orangeAccent,
+                ),
                 _miniStat(
-                    Icons.security, '${hero.currentDefensePower}', Colors.blueAccent),
+                  Icons.security,
+                  '${hero.currentDefensePower}',
+                  Colors.blueAccent,
+                ),
                 _miniStat(
-                    Icons.favorite, '${hero.currentCp}', Colors.redAccent),
+                  Icons.favorite,
+                  '${hero.currentCp}',
+                  Colors.redAccent,
+                ),
                 _miniStat(Icons.star, '${hero.level}', Colors.purpleAccent),
               ],
             ),
@@ -593,15 +629,23 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
       children: [
         Icon(icon, size: 9, color: color),
         const SizedBox(width: 1),
-        Text(value,
-            style: TextStyle(
-                color: color, fontSize: 9, fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildEmptySlot(int index, double cardWidth,
-      {bool isDragging = false}) {
+  Widget _buildEmptySlot(
+    int index,
+    double cardWidth, {
+    bool isDragging = false,
+  }) {
     final isMain = index < 3;
     final cardH = cardWidth * 1.6;
     return SizedBox(
@@ -616,8 +660,8 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               color: isDragging
                   ? Colors.white38
                   : (isMain
-                      ? Colors.tealAccent.withValues(alpha: 0.25)
-                      : Colors.orangeAccent.withValues(alpha: 0.25)),
+                        ? Colors.tealAccent.withValues(alpha: 0.25)
+                        : Colors.orangeAccent.withValues(alpha: 0.25)),
               size: 22,
             ),
             const SizedBox(height: 4),
@@ -641,7 +685,10 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
   Widget _buildArenaPicker() {
     if (_arenas.isEmpty) {
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: context.pagePadding, vertical: 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: context.pagePadding,
+          vertical: 8,
+        ),
         child: const Text(
           'Arena yok — admin panelinden eklenebilir.',
           style: TextStyle(color: Colors.white38, fontSize: 11),
@@ -668,8 +715,11 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                 ),
                 if (_isGuest) ...[
                   const SizedBox(width: 4),
-                  const Icon(Icons.lock_outline,
-                      size: 12, color: Colors.lightBlueAccent),
+                  const Icon(
+                    Icons.lock_outline,
+                    size: 12,
+                    color: Colors.lightBlueAccent,
+                  ),
                 ],
                 Expanded(
                   child: Divider(
@@ -699,7 +749,9 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                     : _arenas;
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: context.pagePadding),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.pagePadding,
+                  ),
                   itemCount: list.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (_, i) => _buildArenaTile(list[i]),
@@ -709,7 +761,12 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
           ),
           if (_selectedArena != null)
             Padding(
-              padding: EdgeInsets.fromLTRB(context.pagePadding, 6, context.pagePadding, 0),
+              padding: EdgeInsets.fromLTRB(
+                context.pagePadding,
+                6,
+                context.pagePadding,
+                0,
+              ),
               child: _buildArenaEffectsBar(_selectedArena!),
             ),
         ],
@@ -727,9 +784,7 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected
-                ? Colors.lightBlueAccent
-                : Colors.white12,
+            color: isSelected ? Colors.lightBlueAccent : Colors.white12,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -783,10 +838,9 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
   }
 
   Widget _buildArenaEffectsBar(ArenaEntity arena) {
-    final entries = arena.elementEffects.entries
-        .where((e) => e.value != 1.0)
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final entries =
+        arena.elementEffects.entries.where((e) => e.value != 1.0).toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
     if (entries.isEmpty) {
       return const Text(
         'Tüm elementler nötr',
@@ -848,8 +902,7 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               const SizedBox(width: 8),
               Text(
                 '${_availableHeroes.length} seçilebilir',
-                style:
-                    const TextStyle(color: Colors.white24, fontSize: 10),
+                style: const TextStyle(color: Colors.white24, fontSize: 10),
               ),
             ],
           ),
@@ -864,8 +917,10 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
       return const Padding(
         padding: EdgeInsets.all(32),
         child: Center(
-          child: Text('Kahraman bulunamadı',
-              style: TextStyle(color: Colors.white24, fontSize: 13)),
+          child: Text(
+            'Kahraman bulunamadı',
+            style: TextStyle(color: Colors.white24, fontSize: 13),
+          ),
         ),
       );
     }
@@ -873,8 +928,10 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
       return const Padding(
         padding: EdgeInsets.all(32),
         child: Center(
-          child: Text('Tüm kahramanlar yerleştirildi ✓',
-              style: TextStyle(color: Colors.white38, fontSize: 13)),
+          child: Text(
+            'Tüm kahramanlar yerleştirildi ✓',
+            style: TextStyle(color: Colors.white38, fontSize: 13),
+          ),
         ),
       );
     }
@@ -905,8 +962,7 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                 Stack(
                   children: [
                     GestureDetector(
-                      onLongPress: () =>
-                          HeroDetailDialog.show(context, hero),
+                      onLongPress: () => HeroDetailDialog.show(context, hero),
                       child: KamCardWidget(
                         card: hero,
                         isSelected: false,
@@ -915,11 +971,7 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                         overrideWidth: w,
                       ),
                     ),
-                    Positioned(
-                      top: 14,
-                      left: 10,
-                      child: _infoButton(hero),
-                    ),
+                    Positioned(top: 14, left: 10, child: _infoButton(hero)),
                     if (blocked)
                       Positioned.fill(
                         child: Container(
@@ -929,12 +981,15 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Center(
-                            child: Text('DOLU',
-                                style: TextStyle(
-                                    color: Colors.white54,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1)),
+                            child: Text(
+                              'DOLU',
+                              style: TextStyle(
+                                color: Colors.white54,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -952,13 +1007,16 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
   // ── CONFIRM BAR ───────────────────────────────────────────────────────────
 
   Widget _buildConfirmBar() {
-    final mainCount =
-        _slots.sublist(0, 3).whereType<HeroCardEntity>().length;
-    final benchCount =
-        _slots.sublist(3, 5).whereType<HeroCardEntity>().length;
+    final mainCount = _slots.sublist(0, 3).whereType<HeroCardEntity>().length;
+    final benchCount = _slots.sublist(3, 5).whereType<HeroCardEntity>().length;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(context.pagePadding + 4, 10, context.pagePadding + 4, 14),
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding + 4,
+        10,
+        context.pagePadding + 4,
+        14,
+      ),
       decoration: const BoxDecoration(
         color: Color(0xFF0F172A),
         border: Border(top: BorderSide(color: Colors.white10)),
@@ -971,14 +1029,12 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
             children: [
               Text(
                 '$mainCount/3 as  ·  $benchCount/2 yedek',
-                style:
-                    const TextStyle(color: Colors.white54, fontSize: 12),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
               if (!_canStart)
                 const Text(
                   'En az 1 as kahraman seç',
-                  style:
-                      TextStyle(color: Colors.redAccent, fontSize: 10),
+                  style: TextStyle(color: Colors.redAccent, fontSize: 10),
                 ),
             ],
           ),
@@ -990,22 +1046,33 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.tealAccent,
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: _canStart && !_busy ? _joinAsGuest : null,
                 icon: _busy
                     ? const SizedBox(
-                        width: 16, height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
+                      )
                     : const Icon(Icons.login, color: Colors.black, size: 16),
                 label: const Text(
                   'MAÇA KATIL',
                   style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                      fontSize: 12),
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             )
@@ -1016,22 +1083,37 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.tealAccent),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: _canStart && !_busy ? _invite : null,
                 icon: _busy
                     ? const SizedBox(
-                        width: 16, height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.tealAccent))
-                    : const Icon(Icons.group_add, color: Colors.tealAccent, size: 16),
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.tealAccent,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.group_add,
+                        color: Colors.tealAccent,
+                        size: 16,
+                      ),
                 label: const Text(
                   'DAVET ET',
                   style: TextStyle(
-                      color: Colors.tealAccent,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                      fontSize: 12),
+                    color: Colors.tealAccent,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ),
@@ -1042,18 +1124,24 @@ class _TeamSetupScreenState extends State<TeamSetupScreen> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.redAccent,
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: _canStart ? _startBattle : null,
                 icon: const Icon(Icons.flash_on, color: Colors.white, size: 16),
                 label: const Text(
                   'SAVAŞA BAŞLA',
                   style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                      fontSize: 12),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ),

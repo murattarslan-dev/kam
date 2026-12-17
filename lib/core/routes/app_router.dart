@@ -30,9 +30,8 @@ class AppRouter {
       GoRoute(
         path: teamSetup,
         name: 'teamSetup',
-        builder: (context, state) => TeamSetupScreen(
-          inviteMatchId: state.uri.queryParameters['match'],
-        ),
+        builder: (context, state) =>
+            TeamSetupScreen(inviteMatchId: state.uri.queryParameters['match']),
       ),
       GoRoute(
         path: battle,

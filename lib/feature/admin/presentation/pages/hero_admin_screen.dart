@@ -84,15 +84,26 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
       _imageUrl = data['imageUrl'] as String? ?? '';
       _tozler
         ..clear()
-        ..addAll(((data['tozler'] as List?) ?? const [])
-            .map((e) => e.toString()));
+        ..addAll(
+          ((data['tozler'] as List?) ?? const []).map((e) => e.toString()),
+        );
     });
   }
 
   String _slugify(String s) {
     const map = {
-      'ı': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g',
-      'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c',
+      'ı': 'i',
+      'İ': 'i',
+      'ş': 's',
+      'Ş': 's',
+      'ğ': 'g',
+      'Ğ': 'g',
+      'ü': 'u',
+      'Ü': 'u',
+      'ö': 'o',
+      'Ö': 'o',
+      'ç': 'c',
+      'Ç': 'c',
     };
     final buf = StringBuffer();
     for (final ch in s.split('')) {
@@ -126,13 +137,15 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
         'tozler': List<String>.from(_tozler),
       }, SetOptions(merge: true));
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kaydedildi: $id')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Kaydedildi: $id')));
       _resetForm();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hata: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Hata: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -145,7 +158,10 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
         title: const Text('Kahraman sil'),
         content: Text('"$id" kahramanı ve skills alt-koleksiyonu silinsin mi?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           FilledButton.tonal(
             style: FilledButton.styleFrom(foregroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
@@ -214,12 +230,17 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    _editingId != null ? 'Düzenle: $_editingId' : 'Yeni kahraman',
+                    _editingId != null
+                        ? 'Düzenle: $_editingId'
+                        : 'Yeni kahraman',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ),
                 if (_editingId != null)
-                  TextButton(onPressed: _resetForm, child: const Text('Sıfırla')),
+                  TextButton(
+                    onPressed: _resetForm,
+                    child: const Text('Sıfırla'),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
@@ -244,7 +265,8 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                     key: ValueKey('name-$_editingId'),
                     initialValue: _name,
                     decoration: const InputDecoration(labelText: 'İsim'),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Zorunlu' : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Zorunlu' : null,
                     onSaved: (v) => _name = (v ?? '').trim(),
                   ),
                   const SizedBox(height: 8),
@@ -259,7 +281,9 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                   TextFormField(
                     key: ValueKey('img-$_editingId'),
                     initialValue: _imageUrl,
-                    decoration: const InputDecoration(labelText: 'Görsel URL (opsiyonel)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Görsel URL (opsiyonel)',
+                    ),
                     onSaved: (v) => _imageUrl = (v ?? '').trim(),
                   ),
                 ],
@@ -275,10 +299,14 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                       initialValue: _element,
                       decoration: const InputDecoration(labelText: 'Element'),
                       items: HeroElement.values
-                          .map((e) => DropdownMenuItem(
-                                value: e,
-                                child: Text(EnumLabels.fmt(e, EnumLabels.heroElement)),
-                              ))
+                          .map(
+                            (e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                EnumLabels.fmt(e, EnumLabels.heroElement),
+                              ),
+                            ),
+                          )
                           .toList(),
                       onChanged: (v) => setState(() => _element = v!),
                     ),
@@ -286,10 +314,14 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                       initialValue: _role,
                       decoration: const InputDecoration(labelText: 'Rol'),
                       items: HeroRole.values
-                          .map((r) => DropdownMenuItem(
-                                value: r,
-                                child: Text(EnumLabels.fmt(r, EnumLabels.heroRole)),
-                              ))
+                          .map(
+                            (r) => DropdownMenuItem(
+                              value: r,
+                              child: Text(
+                                EnumLabels.fmt(r, EnumLabels.heroRole),
+                              ),
+                            ),
+                          )
                           .toList(),
                       onChanged: (v) => setState(() => _role = v!),
                     ),
@@ -321,7 +353,8 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                         helperText: 'Toplam can',
                       ),
                       keyboardType: TextInputType.number,
-                      validator: (v) => int.tryParse(v ?? '') == null ? 'Sayı' : null,
+                      validator: (v) =>
+                          int.tryParse(v ?? '') == null ? 'Sayı' : null,
                       onSaved: (v) => _hp = int.parse(v!),
                     ),
                     right: TextFormField(
@@ -329,7 +362,8 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                       initialValue: '$_atk',
                       decoration: const InputDecoration(labelText: 'Saldırı'),
                       keyboardType: TextInputType.number,
-                      validator: (v) => int.tryParse(v ?? '') == null ? 'Sayı' : null,
+                      validator: (v) =>
+                          int.tryParse(v ?? '') == null ? 'Sayı' : null,
                       onSaved: (v) => _atk = int.parse(v!),
                     ),
                   ),
@@ -339,7 +373,8 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                     initialValue: '$_def',
                     decoration: const InputDecoration(labelText: 'Savunma'),
                     keyboardType: TextInputType.number,
-                    validator: (v) => int.tryParse(v ?? '') == null ? 'Sayı' : null,
+                    validator: (v) =>
+                        int.tryParse(v ?? '') == null ? 'Sayı' : null,
                     onSaved: (v) => _def = int.parse(v!),
                   ),
                 ],
@@ -357,7 +392,8 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
               onPressed: _saving ? null : _save,
               icon: _saving
                   ? const SizedBox(
-                      width: 16, height: 16,
+                      width: 16,
+                      height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.save),
@@ -384,8 +420,10 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
         final isSel = _tozler.contains(b.id);
         final cost = b.cost ?? 0;
         return FilterChip(
-          label: Text('${b.name} · $cost Kut',
-              style: const TextStyle(fontSize: 12)),
+          label: Text(
+            '${b.name} · $cost Kut',
+            style: const TextStyle(fontSize: 12),
+          ),
           selected: isSel,
           onSelected: (v) => setState(() {
             if (v) {
@@ -418,8 +456,10 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                 children: [
                   const Icon(Icons.list, size: 18),
                   const SizedBox(width: 8),
-                  Text('Kahramanlar (${docs.length})',
-                      style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    'Kahramanlar (${docs.length})',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                 ],
               ),
             ),
@@ -431,8 +471,12 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                 itemBuilder: (ctx, i) {
                   final doc = docs[i];
                   final data = doc.data();
-                  final element = HeroElement.fromString(data['element'] as String? ?? 'fire');
-                  final role = HeroRole.fromString(data['role'] as String? ?? 'warrior');
+                  final element = HeroElement.fromString(
+                    data['element'] as String? ?? 'fire',
+                  );
+                  final role = HeroRole.fromString(
+                    data['role'] as String? ?? 'warrior',
+                  );
                   return Card(
                     elevation: 0,
                     margin: EdgeInsets.zero,
@@ -443,7 +487,8 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                     child: ListTile(
                       dense: true,
                       leading: SizedBox(
-                        width: 36, height: 36,
+                        width: 36,
+                        height: 36,
                         child: (data['imageUrl'] as String?)?.isNotEmpty == true
                             ? ClipOval(
                                 child: Image.network(
@@ -456,15 +501,21 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                             : const Icon(Icons.shield, size: 20),
                       ),
                       title: Text(data['name'] as String? ?? doc.id),
-                      subtitle: Wrap(spacing: 4, runSpacing: 2, children: [
-                        _Chip(EnumLabels.heroElement[element] ?? element.name),
-                        _Chip(EnumLabels.heroRole[role] ?? role.name),
-                        if ((data['faction'] as String?)?.isNotEmpty ?? false)
-                          _Chip(data['faction'] as String),
-                        _Chip('hp ${data['hp'] ?? '?'}'),
-                        _Chip('atk ${data['atk'] ?? '?'}'),
-                        _Chip('def ${data['def'] ?? '?'}'),
-                      ]),
+                      subtitle: Wrap(
+                        spacing: 4,
+                        runSpacing: 2,
+                        children: [
+                          _Chip(
+                            EnumLabels.heroElement[element] ?? element.name,
+                          ),
+                          _Chip(EnumLabels.heroRole[role] ?? role.name),
+                          if ((data['faction'] as String?)?.isNotEmpty ?? false)
+                            _Chip(data['faction'] as String),
+                          _Chip('hp ${data['hp'] ?? '?'}'),
+                          _Chip('atk ${data['atk'] ?? '?'}'),
+                          _Chip('def ${data['def'] ?? '?'}'),
+                        ],
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -473,7 +524,11 @@ class _HeroAdminScreenState extends State<HeroAdminScreen> {
                             onPressed: () => _loadIntoForm(doc.id, data),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete, size: 18, color: Colors.red),
+                            icon: const Icon(
+                              Icons.delete,
+                              size: 18,
+                              color: Colors.red,
+                            ),
                             onPressed: () => _delete(doc.id),
                           ),
                         ],

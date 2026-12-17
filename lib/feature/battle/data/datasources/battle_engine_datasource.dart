@@ -94,10 +94,7 @@ abstract class BattleEngineDataSource {
 
   /// Oyuncu savaş ekranını mid-battle terk ettiğinde çağrılır.
   /// Çağıranı terk eden olarak işaretler; rakip kazanan olur.
-  Future<void> forfeitSelf({
-    required String battleId,
-    required String mySide,
-  });
+  Future<void> forfeitSelf({required String battleId, required String mySide});
 
   /// Heartbeat — sadece PvP'de anlamlı; karşı tarafın online olduğunu işaret eder.
   Future<void> heartbeat({required String battleId, required String mySide});

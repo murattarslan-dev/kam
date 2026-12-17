@@ -10,12 +10,7 @@ enum BuffType {
   damageRedirect, // Sahibinin aldığı hasarın value%'unu rakip takıma eşit yansıtır
 }
 
-enum StatType {
-  attack,
-  defense,
-  maxHealth,
-  currentHealth,
-}
+enum StatType { attack, defense, maxHealth, currentHealth }
 
 /// `value` alanının yorumlanma biçimi.
 /// - absolute: doğrudan sayı (ör. +15 saldırı).
@@ -47,10 +42,10 @@ enum BuffTriggerCondition {
   onTurnEnd,
   onHpBelowPercent,
   onTeammateHpBelowPercent, // Buff sahibinin takım arkadaşlarından biri HP eşiğini geçince
-  onTeammateDefeated,       // Buff sahibinin takım arkadaşlarından biri bayılınca
-  onEnemyDefeated,          // Buff sahibinin karşı takımındaki bir düşman bayılınca
-  onSkillUsed,              // Buff sahibinin takımında bir skill kullanılınca
-  onDamageTaken,            // Buff sahibi hasar alınca
+  onTeammateDefeated, // Buff sahibinin takım arkadaşlarından biri bayılınca
+  onEnemyDefeated, // Buff sahibinin karşı takımındaki bir düşman bayılınca
+  onSkillUsed, // Buff sahibinin takımında bir skill kullanılınca
+  onDamageTaken, // Buff sahibi hasar alınca
   passive, // Always active while prerequisites are met; re-evaluated every turn
 }
 
@@ -58,12 +53,12 @@ enum BuffPrerequisiteType {
   none,
   heroElementIs,
   heroRoleIs,
-  heroIdIs,           // kahramanın kendi ID'si eşleşmeli
-  heroIdIn,           // kahramanın ID'si listede olmalı (virgülle ayrılmış değer)
+  heroIdIs, // kahramanın kendi ID'si eşleşmeli
+  heroIdIn, // kahramanın ID'si listede olmalı (virgülle ayrılmış değer)
   heroHpBelowPercent, // kahramanın HP'si verilen yüzdenin altında olmalı (value: "5", "10" vb.)
   hasTeammateWithElement,
   hasTeammateWithRole,
-  hasTeammateWithId,  // belirli ID'ye sahip kahraman takımda olmalı
+  hasTeammateWithId, // belirli ID'ye sahip kahraman takımda olmalı
   hasEnemyWithElement,
   hasEnemyWithRole,
 }
@@ -75,7 +70,10 @@ class BuffPrerequisite {
 
   const BuffPrerequisite({required this.type, required this.value});
 
-  static const none = BuffPrerequisite(type: BuffPrerequisiteType.none, value: '');
+  static const none = BuffPrerequisite(
+    type: BuffPrerequisiteType.none,
+    value: '',
+  );
 
   factory BuffPrerequisite.fromMap(Map<String, dynamic> map) {
     return BuffPrerequisite(
@@ -88,10 +86,7 @@ class BuffPrerequisite {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'type': type.name,
-      'value': value,
-    };
+    return {'type': type.name, 'value': value};
   }
 }
 
@@ -165,7 +160,8 @@ class BuffEntity {
     // Geriye dönük: eski dokümanlarda `prerequisites` alanı targetFilter rolünü
     // üstleniyordu. Yeni alan yoksa eskisine düş.
     final rawTargetFilter =
-        (map['targetFilter'] ?? map['prerequisites']) as List<dynamic>? ?? const [];
+        (map['targetFilter'] ?? map['prerequisites']) as List<dynamic>? ??
+        const [];
 
     return BuffEntity(
       id: map['id'] as String? ?? '',

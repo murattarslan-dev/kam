@@ -8,6 +8,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'settings_sheet.dart';
+import '../widgets/parchment.dart';
 
 /// Profil: avatar, ad, kam istatistikleri, hesap bağlama, dil.
 class ProfileScreen extends StatelessWidget {
@@ -170,7 +171,7 @@ Future<void> _showRenameDialog(BuildContext context, String current) async {
     builder: (_) => _RenameDialog(session: session, current: current),
   );
   if (saved == true) {
-    messenger.showSnackBar(SnackBar(content: Text(l.saved)));
+    messenger.showSnackBar(parchmentSnack(l.saved));
   }
 }
 
@@ -221,23 +222,39 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    return AlertDialog(
-      title: Text(l.rename),
+    const ink = KamColors.ink;
+    return ParchmentDialog(
+      title: l.rename,
       content: TextField(
         controller: _controller,
         autofocus: true,
         maxLength: DisplayName.maxLength,
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _save(),
+        style: const TextStyle(color: ink, fontSize: 16),
+        cursorColor: KamColors.emberDark,
         decoration: InputDecoration(
           labelText: l.playerName,
           hintText: l.renameHint,
           errorText: _error,
+          filled: false,
+          labelStyle: const TextStyle(color: KamColors.inkDim),
+          floatingLabelStyle: const TextStyle(color: KamColors.inkDim),
+          hintStyle: const TextStyle(color: KamColors.inkDim),
+          counterStyle: const TextStyle(color: KamColors.inkDim),
+          errorStyle: const TextStyle(color: KamColors.kilimRed),
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: KamColors.inkDim),
+          ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: ink, width: 2),
+          ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          style: TextButton.styleFrom(foregroundColor: KamColors.inkDim),
           child: Text(l.cancel),
         ),
         SizedBox(
@@ -341,11 +358,11 @@ class _AccountPanelState extends State<_AccountPanel> {
         () => _confirmSwitch(context),
       );
       if (result is Linked) {
-        messenger.showSnackBar(SnackBar(content: Text(l.linkDone)));
+        messenger.showSnackBar(parchmentSnack(l.linkDone));
       }
     } catch (e) {
       debugPrint('Hesap bağlama hatası: $e');
-      messenger.showSnackBar(SnackBar(content: Text(l.linkFailed)));
+      messenger.showSnackBar(parchmentSnack(l.linkFailed));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -445,23 +462,14 @@ class _AccountPanelState extends State<_AccountPanel> {
 /// Bağlanmak istenen hesabın zaten oyunu varsa sorulur.
 Future<bool> _confirmSwitch(BuildContext context) async {
   final l = L.of(context);
-  final go = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l.switchTitle),
-      content: Text(l.switchBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l.switchStay),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(foregroundColor: KamColors.ember),
-          child: Text(l.switchGo),
-        ),
-      ],
-    ),
+  final go = await showParchmentDialog<bool>(
+    context,
+    title: l.switchTitle,
+    message: l.switchBody,
+    actions: [
+      ParchmentAction(l.switchStay, false, primary: true),
+      ParchmentAction(l.switchGo, true),
+    ],
   );
   return go ?? false;
 }

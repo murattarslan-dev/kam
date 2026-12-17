@@ -14,7 +14,7 @@ class BattleRepositoryImpl implements BattleRepository {
   UserEntity? get currentUser {
     final firebaseUser = _dataSource.currentUser;
     if (firebaseUser == null) return null;
-    
+
     return UserEntity(
       uid: firebaseUser.uid,
       email: firebaseUser.email,

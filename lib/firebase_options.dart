@@ -71,5 +71,4 @@ class DefaultFirebaseOptions {
     authDomain: 'kam-1a8ab.firebaseapp.com',
     storageBucket: 'kam-1a8ab.firebasestorage.app',
   );
-
 }

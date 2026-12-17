@@ -21,7 +21,13 @@ class BattleScreen extends StatelessWidget {
   final String? matchId;
   final String? arenaId;
 
-  const BattleScreen({super.key, this.playerTeam, this.benchHeroes, this.matchId, this.arenaId});
+  const BattleScreen({
+    super.key,
+    this.playerTeam,
+    this.benchHeroes,
+    this.matchId,
+    this.arenaId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +67,8 @@ class BattleAnimationOverlay extends StatefulWidget {
   State<BattleAnimationOverlay> createState() => _BattleAnimationOverlayState();
 }
 
-class _BattleAnimationOverlayState extends State<BattleAnimationOverlay> with TickerProviderStateMixin {
+class _BattleAnimationOverlayState extends State<BattleAnimationOverlay>
+    with TickerProviderStateMixin {
   late AnimationController _moveController;
   late AnimationController _shakeController;
   late AnimationController _flashController;
@@ -100,7 +107,10 @@ class _BattleAnimationOverlayState extends State<BattleAnimationOverlay> with Ti
       duration: const Duration(milliseconds: 200),
     );
 
-    _flashAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(_flashController);
+    _flashAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(_flashController);
 
     _startSequence();
   }
@@ -127,13 +137,18 @@ class _BattleAnimationOverlayState extends State<BattleAnimationOverlay> with Ti
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
+    final isPortrait =
+        MediaQuery.of(context).orientation == Orientation.portrait;
 
     return Stack(
       children: [
         Container(color: Colors.black45),
         AnimatedBuilder(
-          animation: Listenable.merge([_moveAnimation, _shakeAnimation, _flashAnimation]),
+          animation: Listenable.merge([
+            _moveAnimation,
+            _shakeAnimation,
+            _flashAnimation,
+          ]),
           builder: (context, child) {
             double attackerX = 0, attackerY = 0;
             double targetX = 0, targetY = 0;
@@ -160,7 +175,10 @@ class _BattleAnimationOverlayState extends State<BattleAnimationOverlay> with Ti
               }
             }
 
-            final shakeOffset = Offset(_shakeAnimation.value, _shakeAnimation.value / 2);
+            final shakeOffset = Offset(
+              _shakeAnimation.value,
+              _shakeAnimation.value / 2,
+            );
 
             return Stack(
               children: [
@@ -195,8 +213,12 @@ class _BattleAnimationOverlayState extends State<BattleAnimationOverlay> with Ti
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            Colors.white.withValues(alpha: _flashAnimation.value),
-                            Colors.blueAccent.withValues(alpha: _flashAnimation.value * 0.5),
+                            Colors.white.withValues(
+                              alpha: _flashAnimation.value,
+                            ),
+                            Colors.blueAccent.withValues(
+                              alpha: _flashAnimation.value * 0.5,
+                            ),
                             Colors.transparent,
                           ],
                         ),
@@ -244,7 +266,8 @@ class _BattleViewState extends State<BattleView> {
             children: [
               const SizedBox(height: 8),
               Container(
-                width: 36, height: 4,
+                width: 36,
+                height: 4,
                 decoration: BoxDecoration(
                   color: Colors.white24,
                   borderRadius: BorderRadius.circular(2),
@@ -258,11 +281,12 @@ class _BattleViewState extends State<BattleView> {
                     SliverToBoxAdapter(
                       child: _buildActiveEffectsSection(state),
                     ),
-                    SliverToBoxAdapter(
-                      child: _sectionHeader("SAVAŞ GÜNCESİ"),
-                    ),
+                    SliverToBoxAdapter(child: _sectionHeader("SAVAŞ GÜNCESİ")),
                     SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                       sliver: SliverList.separated(
                         itemCount: state.battleLogs.length,
                         separatorBuilder: (_, __) =>
@@ -278,7 +302,9 @@ class _BattleViewState extends State<BattleView> {
                                 fontSize: 12,
                                 color: isNewest ? Colors.white : Colors.white70,
                                 height: 1.5,
-                                fontWeight: isNewest ? FontWeight.w600 : FontWeight.normal,
+                                fontWeight: isNewest
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                               ),
                             ),
                           );
@@ -441,141 +467,168 @@ class _BattleViewState extends State<BattleView> {
 
   Widget _buildBattleContent() {
     return BlocConsumer<BattleCubit, BattleState>(
-          listenWhen: (_, c) => c is BattleFinished,
-          listener: (context, state) {
-            if (state is BattleFinished) {
-              // Savaş ekranını tamamen kapat, ana sayfaya dön ve rapor ekranını aç.
-              final battleId = state.battleId;
-              final side = state.mySide;
-              context.go('/');
-              context.push('/battle-result/$battleId?side=$side');
-            }
-          },
-          builder: (context, state) {
-            if (state is BattleInitial || state is BattleLoading) {
-              final loadingState = state as BattleLoading?;
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(color: Colors.deepPurple),
-                    if (loadingState?.message != null) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                        loadingState!.message!,
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+      listenWhen: (_, c) => c is BattleFinished,
+      listener: (context, state) {
+        if (state is BattleFinished) {
+          // Savaş ekranını tamamen kapat, ana sayfaya dön ve rapor ekranını aç.
+          final battleId = state.battleId;
+          final side = state.mySide;
+          context.go('/');
+          context.push('/battle-result/$battleId?side=$side');
+        }
+      },
+      builder: (context, state) {
+        if (state is BattleInitial || state is BattleLoading) {
+          final loadingState = state as BattleLoading?;
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(color: Colors.deepPurple),
+                if (loadingState?.message != null) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    loadingState!.message!,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }
+        if (state is BattleFinished) {
+          return const Center(
+            child: CircularProgressIndicator(color: Colors.deepPurple),
+          );
+        }
+        if (state is BattleInProgress) {
+          // Görülmemiş log sayısı: state.battleLogs.length > _seenLogCount → fark
+          final unseen = (state.battleLogs.length - _seenLogCount).clamp(
+            0,
+            999,
+          );
+          return Stack(
+            children: [
+              _buildArena(context, state),
+              Positioned(
+                bottom: 16,
+                right: 16,
+                child: FloatingActionButton.small(
+                  heroTag: 'log_fab',
+                  backgroundColor: const Color(0xFF1E293B),
+                  onPressed: () => _showBattleLog(context, state),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(
+                        Icons.history_edu,
+                        color: state.activeBuffs.isNotEmpty
+                            ? Colors.tealAccent
+                            : Colors.white70,
+                        size: 20,
                       ),
-                    ],
-                  ],
-                ),
-              );
-            }
-            if (state is BattleFinished) {
-              return const Center(child: CircularProgressIndicator(color: Colors.deepPurple));
-            }
-            if (state is BattleInProgress) {
-              // Görülmemiş log sayısı: state.battleLogs.length > _seenLogCount → fark
-              final unseen = (state.battleLogs.length - _seenLogCount).clamp(0, 999);
-              return Stack(
-                children: [
-                  _buildArena(context, state),
-                  Positioned(
-                    bottom: 16,
-                    right: 16,
-                    child: FloatingActionButton.small(
-                      heroTag: 'log_fab',
-                      backgroundColor: const Color(0xFF1E293B),
-                      onPressed: () => _showBattleLog(context, state),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Icon(
-                            Icons.history_edu,
-                            color: state.activeBuffs.isNotEmpty
-                                ? Colors.tealAccent
-                                : Colors.white70,
-                            size: 20,
-                          ),
-                          if (unseen > 0)
-                            Positioned(
-                              top: -4, right: -6,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                                decoration: BoxDecoration(
-                                  color: Colors.redAccent,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  '$unseen',
-                                  style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold),
-                                ),
+                      if (unseen > 0)
+                        Positioned(
+                          top: -4,
+                          right: -6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '$unseen',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (state.currentAction != null)
-                    BattleAnimationOverlay(
-                      action: state.currentAction!,
-                      onComplete: () => context.read<BattleCubit>().onAnimationComplete(),
-                    ),
-                  Positioned(
-                    top: 20,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: _TurnCountdown(
-                        deadline: context.read<BattleCubit>().turnDeadline,
-                        isMyTurn: state.isPlayerTurn,
-                      ),
-                    ),
-                  ),
-                  if (!state.isPlayerTurn && state.currentAction == null)
-                    Positioned(
-                      top: 60,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            "DÜŞMAN HAMLE YAPIYOR...",
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (state.currentAction != null)
+                BattleAnimationOverlay(
+                  action: state.currentAction!,
+                  onComplete: () =>
+                      context.read<BattleCubit>().onAnimationComplete(),
+                ),
+              Positioned(
+                top: 20,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: _TurnCountdown(
+                    deadline: context.read<BattleCubit>().turnDeadline,
+                    isMyTurn: state.isPlayerTurn,
+                  ),
+                ),
+              ),
+              if (!state.isPlayerTurn && state.currentAction == null)
+                Positioned(
+                  top: 60,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        "DÜŞMAN HAMLE YAPIYOR...",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
                         ),
                       ),
                     ),
-                ],
-              );
-            }
-            // BattleError veya beklenmedik durum
-            if (state is BattleError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
-                      const SizedBox(height: 16),
-                      Text(
-                        state.errorMessage,
-                        style: const TextStyle(color: Colors.redAccent, fontSize: 14),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
                   ),
                 ),
-              );
-            }
-            return const SizedBox.shrink();
-          },
-        );
+            ],
+          );
+        }
+        // BattleError veya beklenmedik durum
+        if (state is BattleError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.redAccent,
+                    size: 48,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.errorMessage,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 14,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
   }
 
   Widget _buildArena(BuildContext context, BattleInProgress state) {
@@ -592,21 +645,39 @@ class _BattleViewState extends State<BattleView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (state.selectedHeroIndex != null && state.selectedTargetIndex != null)
+                  if (state.selectedHeroIndex != null &&
+                      state.selectedTargetIndex != null)
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.redAccent,
-                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 16,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      onPressed: () => context.read<BattleCubit>().executePlayerAttack(),
+                      onPressed: () =>
+                          context.read<BattleCubit>().executePlayerAttack(),
                       icon: const Icon(Icons.flash_on, color: Colors.white),
-                      label: const Text("SALDIR", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        "SALDIR",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     )
                   else
                     Text(
                       "TUR ${state.currentTurn}",
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white24, letterSpacing: 8),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white24,
+                        letterSpacing: 8,
+                      ),
                     ),
                   const SizedBox(height: 10),
                   // Değiştir butonu: hero seçili, hedef yok, henüz saldırı yapılmamış, bench dolu
@@ -620,18 +691,38 @@ class _BattleViewState extends State<BattleView> {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.teal,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         onPressed: () => _showSwapDialog(context, state),
-                        icon: const Icon(Icons.swap_horiz, color: Colors.white, size: 18),
-                        label: const Text("DEĞİŞTİR", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        icon: const Icon(
+                          Icons.swap_horiz,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          "DEĞİŞTİR",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
-                  if (state.selectedHeroIndex == null && state.selectedTargetIndex == null)
+                  if (state.selectedHeroIndex == null &&
+                      state.selectedTargetIndex == null)
                     Icon(
-                      state.isPlayerTurn ? Icons.flash_on : Icons.shield_outlined,
-                      color: state.isPlayerTurn ? Colors.blue.withValues(alpha: 0.2) : Colors.red.withValues(alpha: 0.2),
+                      state.isPlayerTurn
+                          ? Icons.flash_on
+                          : Icons.shield_outlined,
+                      color: state.isPlayerTurn
+                          ? Colors.blue.withValues(alpha: 0.2)
+                          : Colors.red.withValues(alpha: 0.2),
                       size: 60,
                     ),
                 ],
@@ -683,9 +774,15 @@ class _BattleViewState extends State<BattleView> {
     );
   }
 
-  Widget _buildTeamRow(BuildContext context, List<dynamic> team, bool isEnemy, BattleInProgress state) {
+  Widget _buildTeamRow(
+    BuildContext context,
+    List<dynamic> team,
+    bool isEnemy,
+    BattleInProgress state,
+  ) {
     // Hedef seçili düşman (oyuncu takımı reaksiyonu için).
-    final HeroCardEntity? selectedEnemy = (state.selectedTargetIndex != null &&
+    final HeroCardEntity? selectedEnemy =
+        (state.selectedTargetIndex != null &&
             state.selectedTargetIndex! < state.enemyTeam.length)
         ? state.enemyTeam[state.selectedTargetIndex!]
         : null;
@@ -694,82 +791,99 @@ class _BattleViewState extends State<BattleView> {
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: context.pagePadding),
       child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(team.length, (index) {
-        final HeroCardEntity card = team[index];
-        final bool hasActed = !isEnemy && state.actedHeroIds.contains(card.id);
-        final bool isSelected = isEnemy ? state.selectedTargetIndex == index : state.selectedHeroIndex == index;
-        final bool isAnimating = state.currentAction?.attacker.id == card.id || state.currentAction?.target.id == card.id;
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(team.length, (index) {
+          final HeroCardEntity card = team[index];
+          final bool hasActed =
+              !isEnemy && state.actedHeroIds.contains(card.id);
+          final bool isSelected = isEnemy
+              ? state.selectedTargetIndex == index
+              : state.selectedHeroIndex == index;
+          final bool isAnimating =
+              state.currentAction?.attacker.id == card.id ||
+              state.currentAction?.target.id == card.id;
 
-        final delta = state.floatingDeltas[card.id];
-        final showFloater = delta != null &&
-            state.currentAction == null &&
-            state.lastActionSeq != null;
+          final delta = state.floatingDeltas[card.id];
+          final showFloater =
+              delta != null &&
+              state.currentAction == null &&
+              state.lastActionSeq != null;
 
-        // Element reaksiyonu: SADECE oyuncunun seçili kartı, seçili düşmana göre reaksiyon verir.
-        double? reaction;
-        if (!isEnemy && isSelected && card.isAlive && !isAnimating && selectedEnemy != null) {
-          reaction = card.element.getDamageMultiplier(selectedEnemy.element);
-        }
+          // Element reaksiyonu: SADECE oyuncunun seçili kartı, seçili düşmana göre reaksiyon verir.
+          double? reaction;
+          if (!isEnemy &&
+              isSelected &&
+              card.isAlive &&
+              !isAnimating &&
+              selectedEnemy != null) {
+            reaction = card.element.getDamageMultiplier(selectedEnemy.element);
+          }
 
-        // Arena çarpanı: kahramanın elementine göre. arenaImmunity bypass.
-        double? arenaMult;
-        if (state.arena != null) {
-          final immune = state.activeBuffs.any((ab) {
-            if (ab.targetHeroId != card.id) return false;
-            final b = state.allBuffs.where((x) => x.id == ab.buffId).firstOrNull;
-            return b?.type == BuffType.arenaImmunity;
-          });
-          if (!immune) arenaMult = state.arena!.multiplierFor(card.element);
-        }
+          // Arena çarpanı: kahramanın elementine göre. arenaImmunity bypass.
+          double? arenaMult;
+          if (state.arena != null) {
+            final immune = state.activeBuffs.any((ab) {
+              if (ab.targetHeroId != card.id) return false;
+              final b = state.allBuffs
+                  .where((x) => x.id == ab.buffId)
+                  .firstOrNull;
+              return b?.type == BuffType.arenaImmunity;
+            });
+            if (!immune) arenaMult = state.arena!.multiplierFor(card.element);
+          }
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Opacity(
-                opacity: isAnimating ? 0.0 : (card.isAlive ? (hasActed ? 0.5 : 1.0) : 0.3),
-                child: _HeroBattleSlot(
-                  card: card,
-                  isEnemy: isEnemy,
-                  isSelected: isSelected,
-                  reactionMultiplier: reaction,
-                  arenaMultiplier: arenaMult,
-                  onTap: () {
-                    if (!isEnemy && !card.isAlive) {
-                      if (state.benchHeroes.isNotEmpty && state.isPlayerTurn) {
-                        _showSwapDialogFor(context, state, index);
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Opacity(
+                  opacity: isAnimating
+                      ? 0.0
+                      : (card.isAlive ? (hasActed ? 0.5 : 1.0) : 0.3),
+                  child: _HeroBattleSlot(
+                    card: card,
+                    isEnemy: isEnemy,
+                    isSelected: isSelected,
+                    reactionMultiplier: reaction,
+                    arenaMultiplier: arenaMult,
+                    onTap: () {
+                      if (!isEnemy && !card.isAlive) {
+                        if (state.benchHeroes.isNotEmpty &&
+                            state.isPlayerTurn) {
+                          _showSwapDialogFor(context, state, index);
+                        }
+                        return;
                       }
-                      return;
-                    }
-                    context.read<BattleCubit>().selectHero(index, isEnemy);
-                  },
-                  onLongPress: () => HeroDetailDialog.show(context, card),
-                  onTozPressed: (!isEnemy && isSelected && state.isPlayerTurn)
-                      ? () => _showTozDialog(context, state)
-                      : null,
-                  activeBuffs: state.activeBuffs,
-                  allBuffs: state.allBuffs,
+                      context.read<BattleCubit>().selectHero(index, isEnemy);
+                    },
+                    onLongPress: () => HeroDetailDialog.show(context, card),
+                    onTozPressed: (!isEnemy && isSelected && state.isPlayerTurn)
+                        ? () => _showTozDialog(context, state)
+                        : null,
+                    activeBuffs: state.activeBuffs,
+                    allBuffs: state.allBuffs,
+                  ),
                 ),
-              ),
-              if (showFloater)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Center(
-                      child: FloatingNumber(
-                        key: ValueKey('floater-${card.id}-${state.lastActionSeq}'),
-                        amount: delta,
+                if (showFloater)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Center(
+                        child: FloatingNumber(
+                          key: ValueKey(
+                            'floater-${card.id}-${state.lastActionSeq}',
+                          ),
+                          amount: delta,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        );
-      }),
-    ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 
@@ -779,7 +893,11 @@ class _BattleViewState extends State<BattleView> {
     _showSwapDialogFor(context, state, heroIndex);
   }
 
-  void _showSwapDialogFor(BuildContext context, BattleInProgress state, int heroIndex) {
+  void _showSwapDialogFor(
+    BuildContext context,
+    BattleInProgress state,
+    int heroIndex,
+  ) {
     if (heroIndex < 0 || heroIndex >= state.playerTeam.length) return;
     final fieldHero = state.playerTeam[heroIndex];
     // Cubit'i dialog açılmadan önce yakala — dialog içindeki context'ler
@@ -808,11 +926,16 @@ class _BattleViewState extends State<BattleView> {
                   leading: ElementIcon(element: bench.element, size: 24),
                   title: Text(
                     dead ? "${bench.name} (ölü)" : bench.name,
-                    style: TextStyle(color: dead ? Colors.white38 : Colors.white),
+                    style: TextStyle(
+                      color: dead ? Colors.white38 : Colors.white,
+                    ),
                   ),
                   subtitle: Text(
                     "Lv ${bench.level}  ·  ATK ${bench.currentAttackPower}  ·  DEF ${bench.currentDefensePower}  ·  HP ${bench.health}/${bench.currentCp}",
-                    style: TextStyle(color: dead ? Colors.white24 : Colors.white60, fontSize: 11),
+                    style: TextStyle(
+                      color: dead ? Colors.white24 : Colors.white60,
+                      fontSize: 11,
+                    ),
                   ),
                   onTap: dead
                       ? null
@@ -846,7 +969,10 @@ class _BattleViewState extends State<BattleView> {
       builder: (dContext) {
         return AlertDialog(
           backgroundColor: const Color(0xFF0F172A),
-          title: Text("Töz'ü Açığa Çıkar - Kut: ${hero.kut}", style: const TextStyle(color: Colors.purpleAccent, fontSize: 16)),
+          title: Text(
+            "Töz'ü Açığa Çıkar - Kut: ${hero.kut}",
+            style: const TextStyle(color: Colors.purpleAccent, fontSize: 16),
+          ),
           content: SizedBox(
             width: dContext.dialogWidth(),
             height: dContext.dialogHeight(max: 320),
@@ -854,7 +980,9 @@ class _BattleViewState extends State<BattleView> {
               itemCount: hero.tozler.length,
               itemBuilder: (_, index) {
                 final buffId = hero.tozler[index];
-                final buff = state.allBuffs.where((b) => b.id == buffId).firstOrNull;
+                final buff = state.allBuffs
+                    .where((b) => b.id == buffId)
+                    .firstOrNull;
                 if (buff == null || !buff.isManual) {
                   return const SizedBox.shrink();
                 }
@@ -867,14 +995,22 @@ class _BattleViewState extends State<BattleView> {
                     !isUsed && canAfford && isUsable && state.isPlayerTurn;
 
                 return ListTile(
-                  title: Text(buff.name,
-                      style: TextStyle(
-                          color: isAvailable ? Colors.white : Colors.white24)),
-                  subtitle: Text(buff.description,
-                      style: TextStyle(
-                          color: isAvailable ? Colors.white70 : Colors.white12)),
-                  trailing: Text('$cost',
-                      style: const TextStyle(color: Colors.blueAccent)),
+                  title: Text(
+                    buff.name,
+                    style: TextStyle(
+                      color: isAvailable ? Colors.white : Colors.white24,
+                    ),
+                  ),
+                  subtitle: Text(
+                    buff.description,
+                    style: TextStyle(
+                      color: isAvailable ? Colors.white70 : Colors.white12,
+                    ),
+                  ),
+                  trailing: Text(
+                    '$cost',
+                    style: const TextStyle(color: Colors.blueAccent),
+                  ),
                   onTap: isAvailable
                       ? () {
                           Navigator.pop(dContext);
@@ -886,7 +1022,10 @@ class _BattleViewState extends State<BattleView> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dContext), child: const Text("KAPAT")),
+            TextButton(
+              onPressed: () => Navigator.pop(dContext),
+              child: const Text("KAPAT"),
+            ),
           ],
         );
       },
@@ -1126,7 +1265,8 @@ class _ArenaBackground extends StatelessWidget {
         Image.network(
           backgroundUrl,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(color: const Color(0xFF020617)),
+          errorBuilder: (_, __, ___) =>
+              Container(color: const Color(0xFF020617)),
         ),
         Container(color: Colors.black.withValues(alpha: 0.55)),
         child,

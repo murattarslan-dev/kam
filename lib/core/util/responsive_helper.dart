@@ -30,12 +30,10 @@ extension ResponsiveHelper on BuildContext {
   }
 
   /// Width for dialogs, capped to viewport on small screens.
-  double dialogWidth({double max = 400}) =>
-      math.min(max, screenWidth * 0.92);
+  double dialogWidth({double max = 400}) => math.min(max, screenWidth * 0.92);
 
   /// Height for dialogs, capped to 70% of viewport.
-  double dialogHeight({double max = 300}) =>
-      math.min(max, screenHeight * 0.7);
+  double dialogHeight({double max = 300}) => math.min(max, screenHeight * 0.7);
 
   /// Standard mobile-first font sizes.
   double get titleFont => responsive<double>(18, tablet: 20, desktop: 22);

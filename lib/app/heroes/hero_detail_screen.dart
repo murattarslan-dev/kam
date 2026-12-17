@@ -8,6 +8,7 @@ import '../widgets/kam_widgets.dart';
 import 'hero_catalog.dart';
 import 'heroes_screen.dart';
 import 'trait_row.dart';
+import '../widgets/parchment.dart';
 
 /// Kahraman detay ekranı: arkada ritüel alanı, ortadaki çemberde kahraman,
 /// altta kademe seçimi, statlar ve yetenek (pasif + 2 Töz) kartları.
@@ -374,7 +375,7 @@ class _BottomPanel extends StatelessWidget {
     final def = hero.def;
     void soon() => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.heroTrainingSoon)));
+      ..showSnackBar(parchmentSnack(l.heroTrainingSoon));
     return Padding(
       padding: EdgeInsets.fromLTRB(
         12,

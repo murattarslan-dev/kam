@@ -81,10 +81,10 @@ class _AuthScreenState extends State<AuthScreen> {
     return Theme(
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(context).textTheme.apply(
-              bodyColor: Colors.white,
-              displayColor: Colors.white,
-              fontFamily: 'Serif',
-            ),
+          bodyColor: Colors.white,
+          displayColor: Colors.white,
+          fontFamily: 'Serif',
+        ),
       ),
       child: Scaffold(
         backgroundColor: const Color(0xFF020617),
@@ -181,9 +181,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       onPressed: _busy
                           ? null
                           : () => setState(() {
-                                _signUp = !_signUp;
-                                _error = null;
-                              }),
+                              _signUp = !_signUp;
+                              _error = null;
+                            }),
                       child: Text(
                         _signUp
                             ? 'Zaten hesabın var mı? Giriş yap'

@@ -38,14 +38,15 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     required UseTozUseCase useSkill,
     required SwapHeroUseCase swap,
     required BotAi bot,
-  })  : _fs = firestore ?? FirebaseFirestore.instance,
-        _repo = repository,
-        _buffs = buffs,
-        _useSkill = useSkill,
-        _swap = swap,
-        _bot = bot;
+  }) : _fs = firestore ?? FirebaseFirestore.instance,
+       _repo = repository,
+       _buffs = buffs,
+       _useSkill = useSkill,
+       _swap = swap,
+       _bot = bot;
 
-  CollectionReference<Map<String, dynamic>> get _col => _fs.collection('battles');
+  CollectionReference<Map<String, dynamic>> get _col =>
+      _fs.collection('battles');
 
   // ── Oluşturma ────────────────────────────────────────────────────────────
 
@@ -107,7 +108,7 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         if (arena != null)
           'Savaş başladı! Arena: ${arena.name}.'
         else
-          'Savaş başladı! Düşman takımı belirlendi.'
+          'Savaş başladı! Düşman takımı belirlendi.',
       ],
       arena: arena,
     );
@@ -133,8 +134,9 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
       'actedHeroIds': const <String>[],
       'usedTozIdsByHero': const <String, dynamic>{},
       'pendingTurnBump': false,
-      'activeBuffs':
-          st.activeBuffs.map(BattleDocMapper.activeBuffToDoc).toList(),
+      'activeBuffs': st.activeBuffs
+          .map(BattleDocMapper.activeBuffToDoc)
+          .toList(),
       'totalDamageDealt': const <String, dynamic>{},
       'totalDamageReceived': const <String, dynamic>{},
       'battleLogs': st.battleLogs.take(60).toList(),
@@ -212,13 +214,19 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
   Future<String> _generateUniqueCode() async {
     const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     for (var attempt = 0; attempt < 3; attempt++) {
-      final code = List.generate(6, (_) => chars[_rng.nextInt(chars.length)]).join();
+      final code = List.generate(
+        6,
+        (_) => chars[_rng.nextInt(chars.length)],
+      ).join();
       final existing = await findLobbyByCode(code);
       if (existing == null) return code;
     }
     // Son çare: timestamp suffix
     return List.generate(4, (_) => chars[_rng.nextInt(chars.length)]).join() +
-        (DateTime.now().millisecondsSinceEpoch % 100).toString().padLeft(2, '0');
+        (DateTime.now().millisecondsSinceEpoch % 100).toString().padLeft(
+          2,
+          '0',
+        );
   }
 
   @override
@@ -253,7 +261,7 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         if (arena != null)
           'Savaş başladı! Arena: ${arena.name}.'
         else
-          'Savaş başladı! Rakibini yen.'
+          'Savaş başladı! Rakibini yen.',
       ],
       arena: arena,
     );
@@ -270,8 +278,9 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
       'guestBench': BattleDocMapper.teamToDoc(assignedBench),
       'hostTeam': BattleDocMapper.teamToDoc(st.playerTeam),
       'hostBench': BattleDocMapper.teamToDoc(st.benchHeroes),
-      'activeBuffs':
-          st.activeBuffs.map(BattleDocMapper.activeBuffToDoc).toList(),
+      'activeBuffs': st.activeBuffs
+          .map(BattleDocMapper.activeBuffToDoc)
+          .toList(),
       'battleLogs': st.battleLogs.take(60).toList(),
     });
   }
@@ -301,17 +310,18 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     final allBuffs = await _repo.fetchAllBuffs();
     final state = _buildActorState(data!, mySide, allBuffs);
 
-    final attacker =
-        state.playerTeam.where((h) => h.id == actorInstanceId).firstOrNull;
-    final target =
-        state.enemyTeam.where((h) => h.id == targetInstanceId).firstOrNull;
+    final attacker = state.playerTeam
+        .where((h) => h.id == actorInstanceId)
+        .firstOrNull;
+    final target = state.enemyTeam
+        .where((h) => h.id == targetInstanceId)
+        .firstOrNull;
     if (attacker == null || target == null) return;
     if (!attacker.isAlive || !target.isAlive) return;
     if (state.actedHeroIds.contains(attacker.id)) return;
 
-    final actorPlayerName = (mySide == 'host'
-            ? data['hostName']
-            : data['guestName']) as String? ??
+    final actorPlayerName =
+        (mySide == 'host' ? data['hostName'] : data['guestName']) as String? ??
         'Oyuncu';
     final next = _applyAttack(state, attacker, target, actorPlayerName);
     final deltas = _diffHpDeltas(state, next);
@@ -360,8 +370,12 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
 
     final raw = _useSkill.execute(state, idx, skillId);
     if (raw is! BattleInProgress) return;
-    final usedNow = (raw.usedTozIdsByHero[hero.id] ?? const []).contains(skillId);
-    final usedBefore = (state.usedTozIdsByHero[hero.id] ?? const []).contains(skillId);
+    final usedNow = (raw.usedTozIdsByHero[hero.id] ?? const []).contains(
+      skillId,
+    );
+    final usedBefore = (state.usedTozIdsByHero[hero.id] ?? const []).contains(
+      skillId,
+    );
     if (!usedNow || usedBefore) {
       return; // koşul sağlanmadıysa state değişmedi
     }
@@ -492,9 +506,9 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     final state = _buildActorState(data, forfeitedSide, allBuffs);
     final winnerSide = forfeitedSide == 'host' ? 'guest' : 'host';
     final seq = ((data['seq'] as num?)?.toInt() ?? 0) + 1;
-    final loserName = (forfeitedSide == 'host'
-            ? data['hostName']
-            : data['guestName']) as String? ??
+    final loserName =
+        (forfeitedSide == 'host' ? data['hostName'] : data['guestName'])
+            as String? ??
         'Oyuncu';
     final message = reason == 'timeout'
         ? '$loserName süreyi aştı, savaşı terk etti.'
@@ -506,9 +520,7 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
       'reason': reason,
       'message': message,
     };
-    final next = state.copyWith(
-      battleLogs: [message, ...state.battleLogs],
-    );
+    final next = state.copyWith(battleLogs: [message, ...state.battleLogs]);
     await _writeFinished(
       battleId: battleId,
       priorDoc: data,
@@ -549,10 +561,10 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     // hedefin elementi DEF'ini ölçekler. arenaImmunity buff'u taşıyan kahraman
     // kendi tarafında bypass (1.0) görür. Arena yoksa her ikisi de nötr.
     bool hasImmunity(String heroId) => state.activeBuffs.any((ab) {
-          if (ab.targetHeroId != heroId) return false;
-          final buff = state.allBuffs.where((b) => b.id == ab.buffId).firstOrNull;
-          return buff?.type == BuffType.arenaImmunity;
-        });
+      if (ab.targetHeroId != heroId) return false;
+      final buff = state.allBuffs.where((b) => b.id == ab.buffId).firstOrNull;
+      return buff?.type == BuffType.arenaImmunity;
+    });
     final attackerImmune = hasImmunity(attacker.id);
     final targetImmune = hasImmunity(target.id);
     final arenaAtkMult = (state.arena == null || attackerImmune)
@@ -562,21 +574,28 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         ? 1.0
         : state.arena!.multiplierFor(target.element);
 
-    final rawDamage =
-        (attacker.currentAttackPower * elemMult * arenaAtkMult).round();
-    final defenseReduction =
-        (target.currentDefensePower * arenaDefMult).round();
+    final rawDamage = (attacker.currentAttackPower * elemMult * arenaAtkMult)
+        .round();
+    final defenseReduction = (target.currentDefensePower * arenaDefMult)
+        .round();
     final preSoakDamage = max(1, rawDamage - defenseReduction);
 
     // Redirect önce: hedefte aktif damageRedirect buff'ı varsa, gelen hasarın
     // value%'unu rakip takıma eşit böler. Kalan kısım soak ve normal akışa devam eder.
     final redirect = _buffs.calculateDamageRedirect(
-        state, target.id, preSoakDamage,
-        isPlayerTarget: false);
+      state,
+      target.id,
+      preSoakDamage,
+      isPlayerTarget: false,
+    );
     final postRedirectDamage = redirect.remainingDamage;
 
-    final soak = _buffs.calculateDamageSoak(state, target.id, postRedirectDamage,
-        isPlayerTarget: false);
+    final soak = _buffs.calculateDamageSoak(
+      state,
+      target.id,
+      postRedirectDamage,
+      isPlayerTarget: false,
+    );
     final finalDamage = soak.remainingDamage;
     final newHealth = (target.health - finalDamage).clamp(0, target.currentCp);
     final killed = newHealth <= 0;
@@ -624,7 +643,11 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
       preSoakDamage: preSoakDamage,
       finalDamage: finalDamage,
       soakers: soak.soakers,
-      allHeroes: [...state.playerTeam, ...state.enemyTeam, ...state.benchHeroes],
+      allHeroes: [
+        ...state.playerTeam,
+        ...state.enemyTeam,
+        ...state.benchHeroes,
+      ],
       newHealth: newHealth.toInt(),
       killed: killed,
     );
@@ -687,12 +710,20 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         final isTargetInPlayer = next.playerTeam.any((h) => h.id == target.id);
         if (isTargetInPlayer) {
           final pt = next.playerTeam
-              .map((h) => h.id == target.id ? h.copyWith(kut: h.kut + 2 * redirectKills) : h)
+              .map(
+                (h) => h.id == target.id
+                    ? h.copyWith(kut: h.kut + 2 * redirectKills)
+                    : h,
+              )
               .toList();
           next = next.copyWith(playerTeam: pt);
         } else {
           final et = next.enemyTeam
-              .map((h) => h.id == target.id ? h.copyWith(kut: h.kut + 2 * redirectKills) : h)
+              .map(
+                (h) => h.id == target.id
+                    ? h.copyWith(kut: h.kut + 2 * redirectKills)
+                    : h,
+              )
               .toList();
           next = next.copyWith(enemyTeam: et);
         }
@@ -745,7 +776,7 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     final defLine = arenaDefMult == 1.0
         ? 'Hasar: $rawDamage - $defValue = $preSoakDamage'
         : 'Hasar: $rawDamage - $defValue x $arenaDefStr (arena) '
-            '= $rawDamage - $defenseReduction = $preSoakDamage';
+              '= $rawDamage - $defenseReduction = $preSoakDamage';
 
     final lines = <String>[
       '[$actorPlayerName] ${attacker.name} -> ${target.name}',
@@ -769,7 +800,9 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         lines.add('$name -> $amount');
       }
     }
-    lines.add('${target.name} -> $finalDamage (HP ${target.health} -> $newHealth)');
+    lines.add(
+      '${target.name} -> $finalDamage (HP ${target.health} -> $newHealth)',
+    );
 
     if (killed) lines.add('${attacker.name} +2 Kut kazandı');
 
@@ -777,7 +810,10 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
   }
 
   /// HP delta diff'i — sahnedeki ve yedek tüm kahramanlar için.
-  Map<String, int> _diffHpDeltas(BattleInProgress before, BattleInProgress after) {
+  Map<String, int> _diffHpDeltas(
+    BattleInProgress before,
+    BattleInProgress after,
+  ) {
     final out = <String, int>{};
     void diff(List<HeroCardEntity> b, List<HeroCardEntity> a) {
       final byId = {for (final h in b) h.id: h};
@@ -788,6 +824,7 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         if (d != 0) out[h.id] = d;
       }
     }
+
     diff(before.playerTeam, after.playerTeam);
     diff(before.enemyTeam, after.enemyTeam);
     diff(before.benchHeroes, after.benchHeroes);
@@ -841,7 +878,10 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     if (!current.isPlayerTurn) {
       current = _buffs.processTurnEnd(current);
       current = _buffs.checkHpTriggers(current);
-      current = _buffs.checkAutoBuffs(current, BuffTriggerCondition.onTurnStart);
+      current = _buffs.checkAutoBuffs(
+        current,
+        BuffTriggerCondition.onTurnStart,
+      );
       current = _buffs.checkPassiveBuffs(current);
       final updatedNewOwner = current.enemyTeam
           .map((p) => p.isAlive ? p.copyWith(kut: p.kut + 1) : p)
@@ -891,7 +931,10 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     final ref = _col.doc(battleId);
     final batch = _fs.batch();
     batch.update(ref, patch);
-    batch.set(ref.collection('events').doc(), _eventDoc(seq, current.currentTurn, actorSide, lastAction));
+    batch.set(
+      ref.collection('events').doc(),
+      _eventDoc(seq, current.currentTurn, actorSide, lastAction),
+    );
     await batch.commit();
   }
 
@@ -937,8 +980,9 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
       'currentTurn': next.currentTurn,
       'actedHeroIds': next.actedHeroIds,
       'usedTozIdsByHero': next.usedTozIdsByHero,
-      'activeBuffs':
-          next.activeBuffs.map(BattleDocMapper.activeBuffToDoc).toList(),
+      'activeBuffs': next.activeBuffs
+          .map(BattleDocMapper.activeBuffToDoc)
+          .toList(),
       'totalDamageDealt': next.totalDamageDealt,
       'totalDamageReceived': next.totalDamageReceived,
       'kills': next.kills,
@@ -973,9 +1017,11 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
 
     Map<String, double> asDoubleMap(dynamic raw) {
       final out = <String, double>{};
-      if (raw is Map) raw.forEach((k, v) => out[k.toString()] = (v as num).toDouble());
+      if (raw is Map)
+        raw.forEach((k, v) => out[k.toString()] = (v as num).toDouble());
       return out;
     }
+
     final dealt = asDoubleMap(patch['totalDamageDealt']);
     final received = asDoubleMap(patch['totalDamageReceived']);
     final killsRaw = (patch['kills'] as List?) ?? const [];
@@ -1006,13 +1052,19 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
     //  - Verilen hasar kadar XP.
     //  - KO yapan kahraman ek olarak öldürdüğü kahramanın cp'si kadar XP (koBonus).
     //  - Savaş sonunda kazanan takımın hayatta kalan kahramanları kalan canları kadar XP.
-    Map<String, dynamic> heroStat(HeroCardEntity h, String side, bool isBench, bool isWinnerSide) {
+    Map<String, dynamic> heroStat(
+      HeroCardEntity h,
+      String side,
+      bool isBench,
+      bool isWinnerSide,
+    ) {
       final dmg = (dealt[h.id] ?? 0).round();
       final killBonus = killBonusFor(h.id);
       // Forfeit ile biten savaşta hayatta kalma bonusu verilmez — aksi halde
       // ikinci hesapla savaş açıp çekilerek hızlıca XP kasma açığı oluşur.
-      final survivalBonus =
-          (forfeitedSide == null && isWinnerSide && h.isAlive) ? h.health : 0;
+      final survivalBonus = (forfeitedSide == null && isWinnerSide && h.isAlive)
+          ? h.health
+          : 0;
       final ownKills = killsByHero[h.id] ?? const [];
       return {
         'instanceId': h.id,
@@ -1103,8 +1155,12 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
     final forfeitedSide = result['forfeitedSide'] as String?;
-    await _grantOwnSideXp(battleId, heroStats, mySide,
-        skipGrant: forfeitedSide == mySide);
+    await _grantOwnSideXp(
+      battleId,
+      heroStats,
+      mySide,
+      skipGrant: forfeitedSide == mySide,
+    );
   }
 
   Future<void> _grantOwnSideXp(
@@ -1141,7 +1197,9 @@ class FirestoreBattleEngine implements BattleEngineDataSource {
       if (gain <= 0) continue;
       try {
         await _repo.updateHeroXp(uid, docId, gain);
-      } catch (_) {/* gözardı */}
+      } catch (_) {
+        /* gözardı */
+      }
     }
   }
 

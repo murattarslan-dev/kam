@@ -24,7 +24,9 @@ Future<void> setupLocator() async {
   //----------------------------------------------------------------------------
 
   // Data - DataSources
-  sl.registerLazySingleton<BattleDataSource>(() => FirebaseBattleDataSourceImpl());
+  sl.registerLazySingleton<BattleDataSource>(
+    () => FirebaseBattleDataSourceImpl(),
+  );
 
   // Data - Repositories
   sl.registerLazySingleton<BattleRepository>(() => BattleRepositoryImpl(sl()));
@@ -40,20 +42,24 @@ Future<void> setupLocator() async {
   sl.registerLazySingleton(() => BotAi());
 
   // Data - Engine (tek pipeline savaş motoru)
-  sl.registerLazySingleton<BattleEngineDataSource>(() => FirestoreBattleEngine(
-        repository: sl(),
-        buffs: sl<HandleBuffsUseCase>(),
-        useSkill: sl<UseTozUseCase>(),
-        swap: sl<SwapHeroUseCase>(),
-        bot: sl<BotAi>(),
-      ));
+  sl.registerLazySingleton<BattleEngineDataSource>(
+    () => FirestoreBattleEngine(
+      repository: sl(),
+      buffs: sl<HandleBuffsUseCase>(),
+      useSkill: sl<UseTozUseCase>(),
+      swap: sl<SwapHeroUseCase>(),
+      bot: sl<BotAi>(),
+    ),
+  );
 
   // Presentation - Cubit (tek cubit, PvE/PvP)
-  sl.registerFactory(() => BattleCubit(
-        sl<BattleEngineDataSource>(),
-        sl<BattleRepository>(),
-        sl<UseTozUseCase>(),
-      ));
+  sl.registerFactory(
+    () => BattleCubit(
+      sl<BattleEngineDataSource>(),
+      sl<BattleRepository>(),
+      sl<UseTozUseCase>(),
+    ),
+  );
 
   //----------------------------------------------------------------------------
   // CORE / EXTERNAL

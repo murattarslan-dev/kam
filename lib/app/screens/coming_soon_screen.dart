@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/parchment.dart';
 
 /// Henüz yapılmayan bölümler için geçici ekran.
 class ComingSoonScreen extends StatelessWidget {
@@ -77,8 +78,8 @@ class ComingSoonPanel extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 480),
           padding: const EdgeInsets.all(28),
-          child: KamPanel(
-            padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
+          child: ParchmentBox(
+            padding: const EdgeInsets.fromLTRB(40, 40, 40, 34),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -92,7 +93,7 @@ class ComingSoonPanel extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     fontSize: 22,
                     letterSpacing: 3,
-                    color: KamColors.gold,
+                    color: KamColors.ink,
                   ),
                 ),
                 if (title != null && body == null) ...[
@@ -102,7 +103,7 @@ class ComingSoonPanel extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       letterSpacing: 2,
-                      color: KamColors.boneDim,
+                      color: KamColors.inkDim,
                     ),
                   ),
                 ],
@@ -110,7 +111,11 @@ class ComingSoonPanel extends StatelessWidget {
                 Text(body ?? l.comingSoonBody, textAlign: TextAlign.center),
                 if (action != null) ...[const SizedBox(height: 18), action!],
                 const SizedBox(height: 16),
-                const OrhunStrip(size: 12, opacity: 0.5),
+                const OrhunStrip(
+                  size: 12,
+                  opacity: 0.5,
+                  color: KamColors.inkDim,
+                ),
               ],
             ),
           ),

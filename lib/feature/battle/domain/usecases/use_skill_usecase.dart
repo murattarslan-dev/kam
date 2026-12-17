@@ -15,7 +15,11 @@ class UseTozUseCase {
   UseTozUseCase(this._handleBuffsUseCase);
 
   /// [buffId] kahramanın `tozler` listesinde olmalı.
-  BattleState execute(BattleInProgress currentState, int heroIndex, String buffId) {
+  BattleState execute(
+    BattleInProgress currentState,
+    int heroIndex,
+    String buffId,
+  ) {
     if (!currentState.isPlayerTurn) return currentState;
 
     final hero = currentState.playerTeam[heroIndex];
@@ -23,8 +27,8 @@ class UseTozUseCase {
     if (!hero.tozler.contains(buffId)) return currentState;
 
     // Buff zaten kullanıldı mı? (per-hero × per-buff once-per-battle)
-    final alreadyUsed =
-        (currentState.usedTozIdsByHero[hero.id] ?? const []).contains(buffId);
+    final alreadyUsed = (currentState.usedTozIdsByHero[hero.id] ?? const [])
+        .contains(buffId);
     if (alreadyUsed) return currentState;
 
     final buff = currentState.allBuffs.where((b) => b.id == buffId).firstOrNull;
@@ -54,11 +58,13 @@ class UseTozUseCase {
     final header =
         "[$actor] TÖZ · ${hero.name} → ${buff.name} (-$cost Kut, kalan ${heroAfterCost.kut})";
     final detail = buff.description;
-    final updatedLogs = List<String>.from(state.battleLogs)..insert(0, "$header\n$detail");
+    final updatedLogs = List<String>.from(state.battleLogs)
+      ..insert(0, "$header\n$detail");
 
     // 4) Kullanım listesine ekle.
     final updatedUsed = Map<String, List<String>>.from(state.usedTozIdsByHero);
-    final heroList = List<String>.from(updatedUsed[hero.id] ?? const [])..add(buffId);
+    final heroList = List<String>.from(updatedUsed[hero.id] ?? const [])
+      ..add(buffId);
     updatedUsed[hero.id] = heroList;
 
     state = state.copyWith(
@@ -117,8 +123,9 @@ class UseTozUseCase {
   bool isUsable(BattleInProgress state, HeroCardEntity hero, BuffEntity buff) {
     if (buff.useRequirements.isEmpty) return true;
     final isPlayer = state.playerTeam.any((h) => h.id == hero.id);
-    return buff.useRequirements
-        .every((p) => _isUseReqMet(state, hero, isPlayer, p));
+    return buff.useRequirements.every(
+      (p) => _isUseReqMet(state, hero, isPlayer, p),
+    );
   }
 
   bool _isUseReqMet(
@@ -148,10 +155,14 @@ class UseTozUseCase {
             .contains(hero.id);
       case BuffPrerequisiteType.hasTeammateWithElement:
         final team = isPlayer ? state.playerTeam : state.enemyTeam;
-        return team.any((h) => h.id != hero.id && h.isAlive && h.element.name == p.value);
+        return team.any(
+          (h) => h.id != hero.id && h.isAlive && h.element.name == p.value,
+        );
       case BuffPrerequisiteType.hasTeammateWithRole:
         final team = isPlayer ? state.playerTeam : state.enemyTeam;
-        return team.any((h) => h.id != hero.id && h.isAlive && h.role.name == p.value);
+        return team.any(
+          (h) => h.id != hero.id && h.isAlive && h.role.name == p.value,
+        );
       case BuffPrerequisiteType.hasTeammateWithId:
         final team = isPlayer ? state.playerTeam : state.enemyTeam;
         return team.any((h) => h.id != hero.id && h.isAlive && h.id == p.value);

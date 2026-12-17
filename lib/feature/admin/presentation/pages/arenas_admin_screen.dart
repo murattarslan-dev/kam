@@ -63,8 +63,18 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
 
   String _slugify(String s) {
     const map = {
-      'ı': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g',
-      'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c',
+      'ı': 'i',
+      'İ': 'i',
+      'ş': 's',
+      'Ş': 's',
+      'ğ': 'g',
+      'Ğ': 'g',
+      'ü': 'u',
+      'Ü': 'u',
+      'ö': 'o',
+      'Ö': 'o',
+      'ç': 'c',
+      'Ç': 'c',
     };
     final buf = StringBuffer();
     for (final ch in s.split('')) {
@@ -80,7 +90,8 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     _formKey.currentState!.save();
-    final id = _editingId ?? (_id.isNotEmpty ? _id : 'arena_${_slugify(_name)}');
+    final id =
+        _editingId ?? (_id.isNotEmpty ? _id : 'arena_${_slugify(_name)}');
 
     final arena = ArenaEntity(
       id: id,
@@ -101,9 +112,9 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
       _resetForm();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kayıt hatası: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Kayıt hatası: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -117,11 +128,13 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
         content: Text('$id silinecek.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('İPTAL')),
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('İPTAL'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('SİL')),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('SİL'),
+          ),
         ],
       ),
     );
@@ -139,14 +152,14 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
     try {
       await batch.commit();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('10 demo arena yazıldı')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('10 demo arena yazıldı')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Seed hatası: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Seed hatası: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -170,24 +183,26 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
           label: const Text('Yeni'),
         ),
       ],
-      child: LayoutBuilder(builder: (context, c) {
-        final wide = c.maxWidth >= 900;
-        final list = _buildList();
-        final form = _buildForm();
-        if (wide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 2, child: list),
-              const VerticalDivider(width: 1),
-              Expanded(flex: 3, child: SingleChildScrollView(child: form)),
-            ],
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final wide = c.maxWidth >= 900;
+          final list = _buildList();
+          final form = _buildForm();
+          if (wide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 2, child: list),
+                const VerticalDivider(width: 1),
+                Expanded(flex: 3, child: SingleChildScrollView(child: form)),
+              ],
+            );
+          }
+          return SingleChildScrollView(
+            child: Column(children: [form, const Divider(), list]),
           );
-        }
-        return SingleChildScrollView(
-          child: Column(children: [form, const Divider(), list]),
-        );
-      }),
+        },
+      ),
     );
   }
 
@@ -344,10 +359,7 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SizedBox(
-            width: 80,
-            child: Text(element.label),
-          ),
+          SizedBox(width: 80, child: Text(element.label)),
           Expanded(
             child: Slider(
               value: value,
@@ -376,12 +388,10 @@ class _ArenasAdminScreenState extends State<ArenasAdminScreen> {
 /// (sabit, herkese açık). Tek bir tıkla `arenas` koleksiyonuna yazılır.
 List<ArenaEntity> _demoArenas() {
   Map<HeroElement, double> eff(Map<HeroElement, double> overrides) => {
-        for (final e in HeroElement.values) e: overrides[e] ?? 1.0,
-      };
-  String bg(String id) =>
-      'https://source.unsplash.com/1600x900/?$id';
-  String thumb(String id) =>
-      'https://source.unsplash.com/300x300/?$id';
+    for (final e in HeroElement.values) e: overrides[e] ?? 1.0,
+  };
+  String bg(String id) => 'https://source.unsplash.com/1600x900/?$id';
+  String thumb(String id) => 'https://source.unsplash.com/300x300/?$id';
 
   return [
     ArenaEntity(

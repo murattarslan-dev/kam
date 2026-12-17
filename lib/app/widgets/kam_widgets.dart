@@ -223,12 +223,18 @@ class _KilimPainter extends CustomPainter {
 /// Orhun yazısı şeridi. Kodla yazılır ki gerçek kelimeler olsun.
 /// Şimdilik "Türk" ve "Tengri" sözcükleri; metin tasarımda kesinleşecek.
 class OrhunStrip extends StatelessWidget {
-  const OrhunStrip({super.key, this.size = 16, this.opacity = 0.7});
+  const OrhunStrip({
+    super.key,
+    this.size = 16,
+    this.opacity = 0.7,
+    this.color = KamColors.gold,
+  });
 
   static const text = '𐱅𐰇𐰼𐰰 : 𐱅𐰭𐰼𐰃 : 𐱅𐰇𐰼𐰰 : 𐱅𐰭𐰼𐰃 : 𐱅𐰇𐰼𐰰';
 
   final double size;
   final double opacity;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Text(
@@ -241,7 +247,7 @@ class OrhunStrip extends StatelessWidget {
       fontFamily: KamFonts.runic,
       fontSize: size,
       letterSpacing: 3,
-      color: KamColors.gold.withValues(alpha: opacity),
+      color: color.withValues(alpha: opacity),
     ),
   );
 }

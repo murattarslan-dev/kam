@@ -48,7 +48,10 @@ class SwapHeroUseCase {
 
     return stateAfterTurnEnd.copyWith(
       isPlayerTurn: false,
-      battleLogs: ["Sıra düşmanda! Savunmaya geç!", ...stateAfterTurnEnd.battleLogs],
+      battleLogs: [
+        "Sıra düşmanda! Savunmaya geç!",
+        ...stateAfterTurnEnd.battleLogs,
+      ],
     );
   }
 }

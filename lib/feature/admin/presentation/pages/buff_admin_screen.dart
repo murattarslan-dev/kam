@@ -29,8 +29,8 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
   BuffTriggerCondition _triggerCondition = BuffTriggerCondition.passive;
   double? _triggerValue;
   int _cost = 1;
-  final List<_PrereqDraft> _prereqs = [];      // targetFilter
-  final List<_PrereqDraft> _useReqs = [];      // useRequirements (manual only)
+  final List<_PrereqDraft> _prereqs = []; // targetFilter
+  final List<_PrereqDraft> _useReqs = []; // useRequirements (manual only)
 
   bool _saving = false;
   String? _editingId;
@@ -105,8 +105,18 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
 
   String _slugify(String s) {
     const map = {
-      'ı': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g',
-      'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c',
+      'ı': 'i',
+      'İ': 'i',
+      'ş': 's',
+      'Ş': 's',
+      'ğ': 'g',
+      'Ğ': 'g',
+      'ü': 'u',
+      'Ü': 'u',
+      'ö': 'o',
+      'Ö': 'o',
+      'ç': 'c',
+      'Ç': 'c',
     };
     final buf = StringBuffer();
     for (final ch in s.split('')) {
@@ -144,9 +154,9 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
           .toList(),
       useRequirements: isManual
           ? _useReqs
-              .where((p) => p.type != BuffPrerequisiteType.none)
-              .map((p) => BuffPrerequisite(type: p.type, value: p.value))
-              .toList()
+                .where((p) => p.type != BuffPrerequisiteType.none)
+                .map((p) => BuffPrerequisite(type: p.type, value: p.value))
+                .toList()
           : const [],
     );
 
@@ -154,13 +164,15 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
     try {
       await _firestore.collection('buffs').doc(id).set(buff.toMap());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kaydedildi: $id')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Kaydedildi: $id')));
       _resetForm();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hata: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Hata: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -173,7 +185,10 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
         title: const Text('Buff sil'),
         content: Text('"$id" silinsin mi?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           FilledButton.tonal(
             style: FilledButton.styleFrom(foregroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
@@ -242,7 +257,10 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                   ),
                 ),
                 if (_editingId != null)
-                  TextButton(onPressed: _resetForm, child: const Text('Sıfırla')),
+                  TextButton(
+                    onPressed: _resetForm,
+                    child: const Text('Sıfırla'),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
@@ -267,7 +285,8 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                     key: ValueKey('name-$_editingId'),
                     initialValue: _name,
                     decoration: const InputDecoration(labelText: 'İsim'),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Zorunlu' : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Zorunlu' : null,
                     onSaved: (v) => _name = (v ?? '').trim(),
                   ),
                   const SizedBox(height: 8),
@@ -284,17 +303,20 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
             AdminSection(
               title: 'Etki',
               icon: Icons.auto_fix_high,
-              subtitle: 'Buff hangi mekanikle çalışıyor ve ne kadar değiştiriyor.',
+              subtitle:
+                  'Buff hangi mekanikle çalışıyor ve ne kadar değiştiriyor.',
               child: Column(
                 children: [
                   DropdownButtonFormField<BuffType>(
                     initialValue: _type,
                     decoration: const InputDecoration(labelText: 'Tip'),
                     items: BuffType.values
-                        .map((t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(EnumLabels.fmt(t, EnumLabels.buffType)),
-                            ))
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(EnumLabels.fmt(t, EnumLabels.buffType)),
+                          ),
+                        )
                         .toList(),
                     onChanged: (v) => setState(() => _type = v!),
                   ),
@@ -302,12 +324,18 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                     const SizedBox(height: 8),
                     DropdownButtonFormField<StatType>(
                       initialValue: _statType,
-                      decoration: const InputDecoration(labelText: 'Hangi stat'),
+                      decoration: const InputDecoration(
+                        labelText: 'Hangi stat',
+                      ),
                       items: StatType.values
-                          .map((t) => DropdownMenuItem(
-                                value: t,
-                                child: Text(EnumLabels.fmt(t, EnumLabels.statType)),
-                              ))
+                          .map(
+                            (t) => DropdownMenuItem(
+                              value: t,
+                              child: Text(
+                                EnumLabels.fmt(t, EnumLabels.statType),
+                              ),
+                            ),
+                          )
                           .toList(),
                       onChanged: (v) => setState(() => _statType = v),
                     ),
@@ -322,7 +350,8 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                         helperText: 'Negatif = debuff. damageSoak için %.',
                       ),
                       keyboardType: TextInputType.number,
-                      validator: (v) => int.tryParse(v ?? '') == null ? 'Sayı girin' : null,
+                      validator: (v) =>
+                          int.tryParse(v ?? '') == null ? 'Sayı girin' : null,
                       onSaved: (v) => _value = int.parse(v!),
                     ),
                     right: TextFormField(
@@ -333,7 +362,8 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                         helperText: '-1 = kalıcı, >0 = tur sayısı',
                       ),
                       keyboardType: TextInputType.number,
-                      validator: (v) => int.tryParse(v ?? '') == null ? 'Sayı girin' : null,
+                      validator: (v) =>
+                          int.tryParse(v ?? '') == null ? 'Sayı girin' : null,
                       onSaved: (v) => _duration = int.parse(v!),
                     ),
                   ),
@@ -346,10 +376,14 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                           'Yüzde modunda değer, temel statın (veya canın) yüzdesi olarak uygulanır.',
                     ),
                     items: ValueMode.values
-                        .map((m) => DropdownMenuItem(
-                              value: m,
-                              child: Text(EnumLabels.fmt(m, EnumLabels.valueMode)),
-                            ))
+                        .map(
+                          (m) => DropdownMenuItem(
+                            value: m,
+                            child: Text(
+                              EnumLabels.fmt(m, EnumLabels.valueMode),
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: (v) => setState(() => _valueMode = v!),
                   ),
@@ -365,10 +399,14 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                     initialValue: _targetType,
                     decoration: const InputDecoration(labelText: 'Hedef'),
                     items: BuffTargetType.values
-                        .map((t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(EnumLabels.fmt(t, EnumLabels.targetType)),
-                            ))
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(
+                              EnumLabels.fmt(t, EnumLabels.targetType),
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: (v) => setState(() => _targetType = v!),
                   ),
@@ -376,15 +414,19 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                   DropdownButtonFormField<BuffTriggerCondition>(
                     initialValue: _triggerCondition,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Tetik koşulu'),
+                    decoration: const InputDecoration(
+                      labelText: 'Tetik koşulu',
+                    ),
                     items: BuffTriggerCondition.values
-                        .map((t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(
-                                EnumLabels.fmt(t, EnumLabels.triggerCondition),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ))
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(
+                              EnumLabels.fmt(t, EnumLabels.triggerCondition),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: (v) => setState(() => _triggerCondition = v!),
                   ),
@@ -397,8 +439,12 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                         labelText: 'HP eşiği (0.0 - 1.0)',
                         helperText: '0.5 = %50',
                       ),
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (v) => double.tryParse(v ?? '') == null ? 'Ondalık sayı' : null,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      validator: (v) => double.tryParse(v ?? '') == null
+                          ? 'Ondalık sayı'
+                          : null,
                       onSaved: (v) => _triggerValue = double.parse(v!),
                     ),
                   ],
@@ -415,7 +461,8 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
-                        if (n == null || n < 0) return 'Geçerli pozitif sayı girin';
+                        if (n == null || n < 0)
+                          return 'Geçerli pozitif sayı girin';
                         return null;
                       },
                       onSaved: (v) => _cost = int.parse(v!),
@@ -446,7 +493,8 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                   onPressed: _saving ? null : _save,
                   icon: _saving
                       ? const SizedBox(
-                          width: 16, height: 16,
+                          width: 16,
+                          height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.save),
@@ -460,10 +508,12 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
     );
   }
 
-  void _addPrereq() => setState(() => _prereqs
-      .add(_PrereqDraft(BuffPrerequisiteType.heroRoleIs, 'tank')));
-  void _addUseReq() => setState(() => _useReqs
-      .add(_PrereqDraft(BuffPrerequisiteType.heroRoleIs, 'tank')));
+  void _addPrereq() => setState(
+    () => _prereqs.add(_PrereqDraft(BuffPrerequisiteType.heroRoleIs, 'tank')),
+  );
+  void _addUseReq() => setState(
+    () => _useReqs.add(_PrereqDraft(BuffPrerequisiteType.heroRoleIs, 'tank')),
+  );
 
   Widget _buildPrereqsEditor(List<_PrereqDraft> list, VoidCallback onAdd) {
     return Column(
@@ -520,8 +570,10 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                 children: [
                   const Icon(Icons.list, size: 18),
                   const SizedBox(width: 8),
-                  Text('Mevcut buff\'lar (${docs.length})',
-                      style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    'Mevcut buff\'lar (${docs.length})',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                 ],
               ),
             ),
@@ -548,14 +600,38 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(doc.id, style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                          Wrap(spacing: 4, runSpacing: 2, children: [
-                            _Chip(EnumLabels.buffType[buff.type] ?? buff.type.name),
-                            _Chip(EnumLabels.targetType[buff.targetType] ?? buff.targetType.name),
-                            _Chip(EnumLabels.triggerCondition[buff.triggerCondition] ?? buff.triggerCondition.name),
-                            _Chip('val=${buff.value}'),
-                            _Chip(buff.duration == -1 ? 'kalıcı' : '${buff.duration} tur'),
-                          ]),
+                          Text(
+                            doc.id,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 2,
+                            children: [
+                              _Chip(
+                                EnumLabels.buffType[buff.type] ??
+                                    buff.type.name,
+                              ),
+                              _Chip(
+                                EnumLabels.targetType[buff.targetType] ??
+                                    buff.targetType.name,
+                              ),
+                              _Chip(
+                                EnumLabels.triggerCondition[buff
+                                        .triggerCondition] ??
+                                    buff.triggerCondition.name,
+                              ),
+                              _Chip('val=${buff.value}'),
+                              _Chip(
+                                buff.duration == -1
+                                    ? 'kalıcı'
+                                    : '${buff.duration} tur',
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                       isThreeLine: true,
@@ -567,7 +643,11 @@ class _BuffAdminScreenState extends State<BuffAdminScreen> {
                             onPressed: () => _loadIntoForm(buff),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete, size: 18, color: Colors.red),
+                            icon: const Icon(
+                              Icons.delete,
+                              size: 18,
+                              color: Colors.red,
+                            ),
                             onPressed: () => _delete(doc.id),
                           ),
                         ],
@@ -646,15 +726,20 @@ class _PrereqRow extends StatelessWidget {
           child: DropdownButtonFormField<BuffPrerequisiteType>(
             initialValue: draft.type,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Koşul tipi', isDense: true),
+            decoration: const InputDecoration(
+              labelText: 'Koşul tipi',
+              isDense: true,
+            ),
             items: BuffPrerequisiteType.values
-                .map((t) => DropdownMenuItem(
-                      value: t,
-                      child: Text(
-                        EnumLabels.fmt(t, EnumLabels.prerequisiteType),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ))
+                .map(
+                  (t) => DropdownMenuItem(
+                    value: t,
+                    child: Text(
+                      EnumLabels.fmt(t, EnumLabels.prerequisiteType),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
                 .toList(),
             onChanged: (v) {
               draft.type = v!;
@@ -665,7 +750,10 @@ class _PrereqRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(flex: 3, child: _buildValueField()),
-        IconButton(icon: const Icon(Icons.close, size: 18), onPressed: onRemove),
+        IconButton(
+          icon: const Icon(Icons.close, size: 18),
+          onPressed: onRemove,
+        ),
       ],
     );
   }
@@ -676,10 +764,12 @@ class _PrereqRow extends StatelessWidget {
         initialValue: draft.value.isEmpty ? null : draft.value,
         decoration: const InputDecoration(labelText: 'Element', isDense: true),
         items: HeroElement.values
-            .map((e) => DropdownMenuItem(
-                  value: e.name,
-                  child: Text(EnumLabels.fmt(e, EnumLabels.heroElement)),
-                ))
+            .map(
+              (e) => DropdownMenuItem(
+                value: e.name,
+                child: Text(EnumLabels.fmt(e, EnumLabels.heroElement)),
+              ),
+            )
             .toList(),
         onChanged: (v) {
           draft.value = v ?? '';
@@ -692,10 +782,12 @@ class _PrereqRow extends StatelessWidget {
         initialValue: draft.value.isEmpty ? null : draft.value,
         decoration: const InputDecoration(labelText: 'Rol', isDense: true),
         items: HeroRole.values
-            .map((r) => DropdownMenuItem(
-                  value: r.name,
-                  child: Text(EnumLabels.fmt(r, EnumLabels.heroRole)),
-                ))
+            .map(
+              (r) => DropdownMenuItem(
+                value: r.name,
+                child: Text(EnumLabels.fmt(r, EnumLabels.heroRole)),
+              ),
+            )
             .toList(),
         onChanged: (v) {
           draft.value = v ?? '';
@@ -705,7 +797,9 @@ class _PrereqRow extends StatelessWidget {
     }
     if (_wantsHero) {
       return DropdownButtonFormField<String>(
-        initialValue: heroes.any((h) => h.id == draft.value) ? draft.value : null,
+        initialValue: heroes.any((h) => h.id == draft.value)
+            ? draft.value
+            : null,
         decoration: const InputDecoration(labelText: 'Kahraman', isDense: true),
         isExpanded: true,
         items: heroes
@@ -727,7 +821,8 @@ class _PrereqRow extends StatelessWidget {
         decoration: const InputDecoration(
           labelText: 'Kahramanlar (VEYA)',
           isDense: true,
-          helperText: 'Birden fazla seç — herhangi biri eşleşirse koşul sağlanır.',
+          helperText:
+              'Birden fazla seç — herhangi biri eşleşirse koşul sağlanır.',
         ),
         child: Wrap(
           spacing: 4,

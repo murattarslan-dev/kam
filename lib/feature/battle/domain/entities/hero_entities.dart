@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'dart:math';
+
 /// HeroElement represents the elemental affinity of a hero.
 enum HeroElement {
   fire,
@@ -15,7 +16,7 @@ enum HeroElement {
     return switch (this) {
       HeroElement.fire => switch (target) {
         HeroElement.forest => 1.5, // Strong against forest
-        HeroElement.water => 0.7,  // Weak against water
+        HeroElement.water => 0.7, // Weak against water
         HeroElement.steppe => 1.2, // Bonus in the dry steppe
         _ => 1.0,
       },
@@ -94,10 +95,12 @@ class HeroCardEntity {
   final int bonusAttack;
   final int bonusDefense;
   final int bonusMaxHealth;
+
   /// Kahramanın sahip olduğu Tözler — `buffs/{id}` referansları.
   /// Töz tetiklendiğinde buff doğrudan uygulanır; maliyet ve kullanım
   /// koşulu buff'ın kendisinden okunur.
   final List<String> tozler;
+
   /// users/{uid}/heroes/{userHeroDocId} — XP güncellemesi için saklanır.
   /// Global heroes koleksiyonundan yüklenen kahramanlarda boş kalır.
   final String userHeroDocId;
@@ -157,17 +160,17 @@ class HeroCardEntity {
 
   /// Remaining XP until the next level.
   int get xpToNextLevel {
-  final nextThreshold = 250 * level * (level + 1);
-  return nextThreshold - xp;
-}
+    final nextThreshold = 250 * level * (level + 1);
+    return nextThreshold - xp;
+  }
 
-/// Progress to next level as a fraction.
-double get xpProgress {
-  final currentThreshold = 250 * (level - 1) * level;
-  final nextThreshold = 250 * level * (level + 1);
-  final span = nextThreshold - currentThreshold;
-  return span == 0 ? 0 : (xp - currentThreshold) / span;
-}
+  /// Progress to next level as a fraction.
+  double get xpProgress {
+    final currentThreshold = 250 * (level - 1) * level;
+    final nextThreshold = 250 * level * (level + 1);
+    final span = nextThreshold - currentThreshold;
+    return span == 0 ? 0 : (xp - currentThreshold) / span;
+  }
 
   /// Calculates the potential damage output against a target,
   /// considering elemental matchup and the current attack value.
