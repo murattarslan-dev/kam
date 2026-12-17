@@ -398,6 +398,12 @@ class ArenaFx {
       floats.add(FloatText(t.id, 'ISKA', Colors.white70, now));
       return;
     }
+    // Öfke körlüğü: oyuncunun elinde olmayan sapma, vuranın üstünde yazı.
+    if (d.redirected && units.containsKey(d.sourceId)) {
+      floats.add(
+        FloatText(d.sourceId, 'Gözü karardı!', const Color(0xFFFF8A3D), now),
+      );
+    }
     t
       ..hp = math.max(0, t.hp - d.amount)
       ..hitT0 = now

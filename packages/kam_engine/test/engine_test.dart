@@ -642,6 +642,24 @@ void main() {
       },
     );
 
+    test('tozBlocker: açılmamış, Kut yetmeyen ve bekleyen Töz pasif', () {
+      final b = battle(
+        aField: [
+          unit(hero('x', team: Team.yeralti, toz1: strike), ownedTier: 2),
+        ],
+        bField: [unit(hero('y', hp: 5000)), unit(hero('z'))],
+      );
+      expect(b.tozBlocker(b.u('a0'), 1)?.code, RejectionCode.tozNotUnlocked);
+      b.must(const Evolve(Side.a, unitId: 'a0'));
+      expect(b.tozBlocker(b.u('a0'), 1), isNull);
+      expect(b.tozCost(b.u('a0'), 1), strike.kutCost);
+      b.state.sideOf(Side.a).kut = strike.kutCost - 1;
+      expect(b.tozBlocker(b.u('a0'), 1)?.code, RejectionCode.notEnoughKut);
+      b.state.sideOf(Side.a).kut = 15;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      expect(b.tozBlocker(b.u('a0'), 1)?.code, RejectionCode.onCooldown);
+    });
+
     test('Töz 1 ikinci kademede açılır, bekleme süresi işler', () {
       final b = battle(
         aField: [
