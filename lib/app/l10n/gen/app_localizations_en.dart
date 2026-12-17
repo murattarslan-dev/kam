@@ -671,7 +671,7 @@ class LEn extends L {
 
   @override
   String elementFeedCycle(int pct) {
-    return 'Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +$pct% attack while its feeder ally is on the field.';
+    return 'Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +$pct% attack while its feeder ally is on the field or on the bench (not dead or resting).';
   }
 
   @override

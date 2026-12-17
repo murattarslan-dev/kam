@@ -97,6 +97,25 @@ void main() {
       expect(b.effectiveAttack(b.u('a1')), 100);
     });
 
+    test('besleme yedekten de gelir; ölü ve dinlenen yedek beslemez', () {
+      final b = battle(
+        aField: [
+          unit(hero('x', element: HeroElement.od)),
+          unit(hero('z', element: HeroElement.sub)),
+        ],
+        aBench: [unit(hero('w', element: HeroElement.yel))],
+      );
+      expect(b.effectiveAttack(b.u('a0')), closeTo(120, 1e-9));
+      final w = b.u('a2');
+      w.location = UnitLocation.withdrawn;
+      w.restedSira = 0;
+      expect(b.effectiveAttack(b.u('a0')), 100);
+      w.restedSira = Rules.restSiraToReturn;
+      expect(b.effectiveAttack(b.u('a0')), closeTo(120, 1e-9));
+      w.location = UnitLocation.dead;
+      expect(b.effectiveAttack(b.u('a0')), 100);
+    });
+
     test('önder aurası: dostlar +%10, canı %30 altı +%25', () {
       final b = battle(
         aField: [
@@ -231,6 +250,24 @@ void main() {
       final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
       final c = r.events.whereType<ContributionEarned>().single;
       expect(c.unitId, 'a1');
+      expect(c.cause, 'besleme');
+    });
+
+    test('yedekteki besleyen de destek puanı alır', () {
+      final b = battle(
+        aField: [
+          unit(hero('od', element: HeroElement.od)),
+          unit(hero('z', element: HeroElement.sub)),
+        ],
+        aBench: [unit(hero('yel', element: HeroElement.yel))],
+        bField: [
+          unit(hero('e0', element: HeroElement.yel, hp: 100000)),
+          unit(hero('e1')),
+        ],
+      );
+      final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      final c = r.events.whereType<ContributionEarned>().single;
+      expect(c.unitId, 'a2');
       expect(c.cause, 'besleme');
     });
   });

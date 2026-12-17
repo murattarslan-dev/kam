@@ -873,9 +873,7 @@ class Battle {
         parts.add((ally.id, base * add, 'aura'));
       }
     }
-    final feeders = allies
-        .where((a) => elementFeeds[a.def.element] == u.def.element)
-        .toList();
+    final feeders = feedersOf(u);
     if (feeders.isNotEmpty) {
       pct += Rules.elementFeedBonus;
       // Besleme bir kez sayılır; birden çok besleyen varsa paylaşırlar.
@@ -1044,11 +1042,22 @@ class Battle {
         }
       }
     }
-    if (allies.any((a) => elementFeeds[a.def.element] == u.def.element)) {
+    if (feedersOf(u).isNotEmpty) {
       pct += Rules.elementFeedBonus;
     }
     return base * (1 + pct);
   }
+
+  /// [u]'yu element döngüsünde besleyen dostlar: sahadakiler ve yedekte
+  /// sahaya sürülebilir olanlar (Murat 17 Ara: yedekler de sinerji verir).
+  /// Ölüler, dinlenmesi bitmemiş çekilenler ve sürgün edilenler sayılmaz.
+  List<Unit> feedersOf(Unit u) => [
+    for (final a in [
+      ..._sortedField(u.side),
+      ...state.sideOf(u.side).deployable,
+    ])
+      if (a.id != u.id && elementFeeds[a.def.element] == u.def.element) a,
+  ];
 
   double effectiveDefense(Unit target, Unit attacker) {
     var def = target.stats.defense.toDouble();

@@ -671,7 +671,7 @@ class LTr extends L {
 
   @override
   String elementFeedCycle(int pct) {
-    return 'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahadaysa beslenen +%$pct saldırı.';
+    return 'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahada ya da yedekteyse beslenen +%$pct saldırı (ölü ve dinlenen sayılmaz).';
   }
 
   @override
