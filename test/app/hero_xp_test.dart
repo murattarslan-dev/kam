@@ -43,20 +43,30 @@ void main() {
     expect(g['a']!.total, 875 + 2625);
   });
 
-  test('seviye eğrisi: 5000, sonra ×2,5', () {
+  test('seviye eğrisi: 5000, sonra ×1,095; 50. seviyede durur', () {
     expect(xpToNext(1), 5000);
-    expect(xpToNext(2), 12500);
-    expect(xpToNext(3), 31250);
+    expect(xpToNext(2), 5475);
     expect(levelForXp(4999), 1);
     expect(levelForXp(5000), 2);
-    expect(levelForXp(17500), 3);
-    expect(xpForLevel(3), 17500);
+    expect(levelForXp(10475), 3);
+    expect(xpForLevel(3), 10475);
+    expect(xpToNext(XpRules.maxLevel), 0);
+    expect(levelForXp(1 << 40), XpRules.maxLevel);
+    expect(levelProgress(1 << 40), 1);
   });
 
-  test('seviye statlara +%2, kademe başına 10 seviye', () {
-    expect(levelStatFactor(1, 1), 1.0);
-    expect(levelStatFactor(6, 1), closeTo(1.10, 1e-9));
-    expect(levelStatFactor(15, 1), closeTo(1.18, 1e-9)); // 10'da durur
-    expect(levelStatFactor(15, 2), closeTo(1.28, 1e-9));
+  test('kademe eşikleri: 20. seviye 2. kademe, 50. seviye 3. kademe', () {
+    expect(tierForLevel(1), 1);
+    expect(tierForLevel(19), 1);
+    expect(tierForLevel(20), 2);
+    expect(tierForLevel(49), 2);
+    expect(tierForLevel(50), 3);
+  });
+
+  test('seviye statlara +%2 (50. seviye ×1,98)', () {
+    expect(levelStatFactor(1), 1.0);
+    expect(levelStatFactor(6), closeTo(1.10, 1e-9));
+    expect(levelStatFactor(50), closeTo(1.98, 1e-9));
+    expect(levelStatFactor(80), closeTo(1.98, 1e-9));
   });
 }

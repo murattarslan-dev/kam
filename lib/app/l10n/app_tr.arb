@@ -434,5 +434,21 @@
   "heroLevel": "Seviye {n}",
   "@heroLevel": {"placeholders": {"n": {"type": "int"}}},
   "heroXpProgress": "{xp} / {need} XP",
-  "@heroXpProgress": {"placeholders": {"xp": {"type": "int"}, "need": {"type": "int"}}}
+  "@heroXpProgress": {"placeholders": {"xp": {"type": "int"}, "need": {"type": "int"}}},
+  "kamLevel": "Kam seviyesi",
+  "kamLevelValue": "{level} · {mertebe}",
+  "@kamLevelValue": {"placeholders": {"level": {"type": "int"}, "mertebe": {"type": "String"}}},
+  "heroBond": "Uyum {n}",
+  "@heroBond": {"placeholders": {"n": {"type": "int"}}},
+  "temperamentLoyal": "Sadık",
+  "temperamentBalanced": "Dengeli",
+  "temperamentRebel": "Asi",
+  "heroHp": "Can {hp} / {max}",
+  "@heroHp": {"placeholders": {"hp": {"type": "int"}, "max": {"type": "int"}}},
+  "heroHpFullIn": "{s} sn'de dolar",
+  "@heroHpFullIn": {"placeholders": {"s": {"type": "int"}}},
+  "heroHpRefill": "Reklamla doldur",
+  "heroNextTier": "{tier}. kademe: seviye {level} + kam {kam}",
+  "@heroNextTier": {"placeholders": {"tier": {"type": "int"}, "level": {"type": "int"}, "kam": {"type": "int"}}},
+  "heroMaxLevel": "En yüksek seviye"
 }

@@ -14,7 +14,11 @@ import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_report.dart';
+import '../app/heroes/hero_bond.dart';
+import '../app/heroes/hero_health.dart';
+import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
+import '../app/heroes/kam_level.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
@@ -85,7 +89,7 @@ class _BattleScreenState extends State<BattleScreen>
     };
     _restart();
     _siraTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tickSira());
-    HeroXp.instance.load();
+    HeroProgress.loadAll();
     ArenaRings.load().then((_) {
       if (mounted) setState(() {});
     });
@@ -110,8 +114,41 @@ class _BattleScreenState extends State<BattleScreen>
     super.dispose();
   }
 
+  /// "Aynı takımlarla tekrar": oyuncunun kahramanları güncel gelişimiyle
+  /// (yeni seviye, uyum, savaştan kalan can) girer; sahip kademe aynı kalır.
+  BattleSetup _freshSetup() {
+    final st = widget.setup;
+    UnitSetup fresh(UnitSetup u) {
+      final p = HeroProgress.unitSetup(u.def);
+      return UnitSetup(
+        def: u.def,
+        ownedTier: u.ownedTier,
+        baseStats: p.baseStats,
+        hpRatio: p.hpRatio,
+        disobeyChance: p.disobeyChance,
+        id: u.id,
+      );
+    }
+
+    return BattleSetup(
+      mode: st.mode,
+      seed: st.seed + _restarts,
+      firstSide: st.firstSide,
+      gentleman: st.gentleman,
+      scenario: st.scenario,
+      b: st.b,
+      a: SideSetup(
+        field: [for (final u in st.a.field) fresh(u)],
+        bench: [for (final u in st.a.bench) fresh(u)],
+        miracles: st.a.miracles,
+      ),
+    );
+  }
+
+  int _restarts = 0;
+
   void _restart() {
-    _battle = Battle.start(widget.setup);
+    _battle = Battle.start(_restarts++ == 0 ? widget.setup : _freshSetup());
     _siraOf = -1;
     _siraLeft = _siraSeconds;
     _log.clear();
@@ -327,12 +364,21 @@ class _BattleScreenState extends State<BattleScreen>
     _endShown = true;
     _fx.idle().then((_) {
       if (!mounted) return;
+      final kamBefore = KamProgress.instance.level;
       final xp = _awardXp();
+      final kamAfter = KamProgress.instance.level;
       showBattleReport(
         context,
         state: _s,
         stats: _stats,
         xp: xp,
+        kam: KamResult(
+          gain: _lastKamGain,
+          levelBefore: kamBefore,
+          levelAfter: kamAfter,
+          mertebe: KamProgress.instance.mertebe.name,
+          newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
+        ),
         title: outcomeText(o),
         sideNames: {
           Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
@@ -349,11 +395,15 @@ class _BattleScreenState extends State<BattleScreen>
     });
   }
 
-  /// Maç sonu XP: yalnız oyuncunun takımı (Side.a). Seviye öncesi/sonrası
-  /// raporda gösterilir.
+  int _lastKamGain = 0;
+
+  /// Maç sonu: yalnız oyuncunun takımı (Side.a). Kahraman XP'si, kamın
+  /// payı, uyum ve savaştan çıkış canı yazılır; seviye/kademe/uyum
+  /// öncesi-sonrası raporda gösterilir.
   Map<String, XpResult> _awardXp() {
     final store = HeroXp.instance;
     final team = _s.sideOf(Side.a).units;
+    final scores = [for (final u in team) _stats.of(u.id).score];
     final gains = allocateXp([
       for (final u in team)
         XpEntrant(
@@ -363,13 +413,48 @@ class _BattleScreenState extends State<BattleScreen>
         ),
     ]);
     final before = {for (final u in team) u.def.id: store.levelOf(u.def.id)};
+    final tierBefore = {
+      for (final u in team) u.def.id: HeroProgress.ownedTier(u.def.id),
+    };
     store.add(gains);
+
+    // Kam: takım havuzunun beşte biri.
+    _lastKamGain = kamGainFromPool(teamXpPool(scores));
+    KamProgress.instance.add(_lastKamGain);
+
+    // Uyum: sahaya çıkan (yedekte hiç girmemiş olmayan) +2, kazanınca +1.
+    final won = _s.outcome?.winner == Side.a;
+    final bond = HeroBond.instance.afterBattle(
+      team: team.map((u) => u.def.id),
+      fought: {
+        for (final u in team)
+          if (u.location != UnitLocation.bench) u.def.id,
+      },
+      won: won,
+    );
+
+    // Can: kalan oranla çıkılır (yeni seviyenin canına aynı oranla);
+    // kurban edilen 1 canla, ölen 1 sn sonra 25 canla döner.
+    HeroHealth.instance.afterBattle({
+      for (final u in team)
+        u.def.id: (
+          ratio: u.sacrificed
+              ? 1 / HeroProgress.maxHp(u.def)
+              : (u.isAlive ? u.hpRatio : 0.0),
+          maxHp: HeroProgress.maxHp(u.def),
+        ),
+    });
+
     return {
       for (final e in gains.entries)
         e.key: XpResult(
           gain: e.value,
           levelBefore: before[e.key]!,
           levelAfter: levelForXp(store.xpOf(e.key)),
+          tierBefore: tierBefore[e.key]!,
+          tierAfter: HeroProgress.ownedTier(e.key),
+          bondBefore: bond[e.key]?.$1,
+          bondAfter: bond[e.key]?.$2,
         ),
     };
   }

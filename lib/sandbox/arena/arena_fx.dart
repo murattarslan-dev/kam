@@ -324,6 +324,8 @@ class ArenaFx {
             out.add(() => _withdraw(w.unitId));
           case SideRewound _:
             out.add(() async => sync());
+          case UnitDisobeyed d:
+            out.add(() => _disobey(d.unitId));
           default:
         }
       }
@@ -462,6 +464,15 @@ class ArenaFx {
     floats.add(FloatText(u.id, tozName(t.tozId), const Color(0xFFFFD36B), now));
     final s = _sheet(u);
     await _wait(s == null ? 0.5 : (s.motion('saldiri').hit ?? 8) / s.fps);
+  }
+
+  /// Uyumu düşük kahraman emri dinlemedi: başını çevirir, yazı çıkar.
+  Future<void> _disobey(String id) async {
+    final u = units[id];
+    if (u == null) return;
+    u.flashGlow(const Color(0xFF8A8A8A), now, 0.6);
+    floats.add(FloatText(u.id, 'Dinlemedi!', const Color(0xFFB0A89A), now));
+    await _wait(0.6);
   }
 
   Future<void> _miracle(MiracleCast m) async {

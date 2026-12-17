@@ -153,6 +153,7 @@ class Unit {
     required this.hp,
     required this.location,
     this.slot,
+    this.disobeyChance = 0,
   });
 
   final String id;
@@ -166,6 +167,9 @@ class Unit {
 
   /// Seviye ve ekipman dahil, 1. kademe statları.
   final Stats baseStats;
+
+  /// Saldırı emrini dinlememe olasılığı (uyum düşükse).
+  final double disobeyChance;
 
   int hp;
   UnitLocation location;
@@ -246,6 +250,7 @@ class Unit {
             hp: hp,
             location: location,
             slot: slot,
+            disobeyChance: disobeyChance,
           )
           ..flatAttackBonus = flatAttackBonus
           ..flatAttackBy.addAll(flatAttackBy)

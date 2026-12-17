@@ -1302,6 +1302,72 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'{xp} / {need} XP'**
   String heroXpProgress(int xp, int need);
+
+  /// No description provided for @kamLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kam seviyesi'**
+  String get kamLevel;
+
+  /// No description provided for @kamLevelValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{level} · {mertebe}'**
+  String kamLevelValue(int level, String mertebe);
+
+  /// No description provided for @heroBond.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyum {n}'**
+  String heroBond(int n);
+
+  /// No description provided for @temperamentLoyal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadık'**
+  String get temperamentLoyal;
+
+  /// No description provided for @temperamentBalanced.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dengeli'**
+  String get temperamentBalanced;
+
+  /// No description provided for @temperamentRebel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Asi'**
+  String get temperamentRebel;
+
+  /// No description provided for @heroHp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Can {hp} / {max}'**
+  String heroHp(int hp, int max);
+
+  /// No description provided for @heroHpFullIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{s} sn\'de dolar'**
+  String heroHpFullIn(int s);
+
+  /// No description provided for @heroHpRefill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reklamla doldur'**
+  String get heroHpRefill;
+
+  /// No description provided for @heroNextTier.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademe: seviye {level} + kam {kam}'**
+  String heroNextTier(int tier, int level, int kam);
+
+  /// No description provided for @heroMaxLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek seviye'**
+  String get heroMaxLevel;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

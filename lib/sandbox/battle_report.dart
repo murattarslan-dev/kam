@@ -174,11 +174,40 @@ class XpResult {
     required this.gain,
     required this.levelBefore,
     required this.levelAfter,
+    this.tierBefore = 1,
+    this.tierAfter = 1,
+    this.bondBefore,
+    this.bondAfter,
   });
 
   final XpGain gain;
   final int levelBefore;
   final int levelAfter;
+
+  /// Sahip olunan kademe (seviye + kam kapısı).
+  final int tierBefore;
+  final int tierAfter;
+
+  /// Uyum puanı (0-100).
+  final int? bondBefore;
+  final int? bondAfter;
+}
+
+/// Kamın maç sonu sonucu.
+class KamResult {
+  const KamResult({
+    required this.gain,
+    required this.levelBefore,
+    required this.levelAfter,
+    required this.mertebe,
+    this.newMertebe = false,
+  });
+
+  final int gain;
+  final int levelBefore;
+  final int levelAfter;
+  final String mertebe;
+  final bool newMertebe;
 }
 
 /// Savaş sonu parşömeni. true: aynı takımlarla tekrar, false: takım seçimi.
@@ -187,6 +216,7 @@ Future<bool?> showBattleReport(
   required BattleState state,
   required BattleStats stats,
   Map<String, XpResult> xp = const {},
+  KamResult? kam,
   required String title,
   required Map<Side, String> sideNames,
 }) {
@@ -199,6 +229,7 @@ Future<bool?> showBattleReport(
       stats: stats,
       sideNames: sideNames,
       xp: xp,
+      kam: kam,
     ),
     actions: const [
       ParchmentAction('Takım seçimine dön', false),
@@ -214,6 +245,7 @@ class BattleReportView extends StatelessWidget {
     required this.stats,
     required this.sideNames,
     this.xp = const {},
+    this.kam,
   });
 
   final BattleState state;
@@ -222,6 +254,9 @@ class BattleReportView extends StatelessWidget {
 
   /// Oyuncunun kahramanlarının XP'si (kahraman kimliği → sonuç).
   final Map<String, XpResult> xp;
+
+  /// Kamın kazandığı XP (yalnız oyuncu).
+  final KamResult? kam;
 
   @override
   Widget build(BuildContext context) {
@@ -241,6 +276,7 @@ class BattleReportView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: KamColors.inkDim),
         ),
+        if (kam case final k?) ...[const SizedBox(height: 4), _kamLine(k)],
         if (star != null) ...[
           const SizedBox(height: 10),
           _StarBlock(unit: star, tally: stats.of(star.id)),
@@ -714,9 +750,45 @@ Widget _xpLine(XpResult x) {
                 color: KamColors.kilimRed,
               ),
             ),
+          if (x.tierAfter > x.tierBefore)
+            TextSpan(
+              text: '  ${x.tierAfter}. kademe açıldı!',
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: KamColors.kilimRed,
+              ),
+            ),
+          if (x.bondAfter case final b? when b != x.bondBefore)
+            TextSpan(text: '  uyum ${x.bondBefore}→$b'),
         ],
       ),
       style: const TextStyle(fontSize: 11, color: KamColors.inkDim),
     ),
   );
 }
+
+/// "Kam +420 XP · Seviye 12 · Alp"
+Widget _kamLine(KamResult k) => Text.rich(
+  TextSpan(
+    children: [
+      TextSpan(
+        text: 'Kam +${k.gain} XP',
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF7A5414),
+        ),
+      ),
+      TextSpan(text: '  Seviye ${k.levelAfter} · ${k.mertebe}'),
+      if (k.levelAfter > k.levelBefore)
+        TextSpan(
+          text: k.newMertebe ? '  Yeni mertebe!' : '  Seviye atladın!',
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            color: KamColors.kilimRed,
+          ),
+        ),
+    ],
+  ),
+  textAlign: TextAlign.center,
+  style: const TextStyle(fontSize: 12, color: KamColors.inkDim),
+);

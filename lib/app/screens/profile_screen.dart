@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
 
+import '../heroes/kam_level.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
 import '../theme.dart';
@@ -58,6 +59,23 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       SectionTitle(l.statsHeader),
+                      ListenableBuilder(
+                        listenable: KamProgress.instance..load(),
+                        builder: (context, _) {
+                          final k = KamProgress.instance;
+                          final stars = k.stars;
+                          return _StatRow(
+                            asset: UiAsset.iconPower,
+                            icon: Icons.auto_awesome,
+                            label: l.kamLevel,
+                            value: l.kamLevelValue(
+                              k.level,
+                              '${k.mertebe.name}${stars > 0 ? ' ${'★' * stars}' : ''}',
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
                       _StatRow(
                         asset: UiAsset.iconPower,
                         icon: Icons.shield_moon,

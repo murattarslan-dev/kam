@@ -200,5 +200,16 @@
   "elementCycle": "Advantage cycle: Water > Fire > Iron > Wood > Soil > Wind > Water. Strong hits ×{strong}, weak ×{weak}.",
   "elementFeedCycle": "Feeding: Wind → Fire → Soil → Iron → Water → Wood → Wind. A fed hero gets +{pct}% attack while its feeder ally is on the field.",
   "heroLevel": "Level {n}",
-  "heroXpProgress": "{xp} / {need} XP"
+  "heroXpProgress": "{xp} / {need} XP",
+  "kamLevel": "Kam level",
+  "kamLevelValue": "{level} · {mertebe}",
+  "heroBond": "Bond {n}",
+  "temperamentLoyal": "Loyal",
+  "temperamentBalanced": "Balanced",
+  "temperamentRebel": "Rebellious",
+  "heroHp": "HP {hp} / {max}",
+  "heroHpFullIn": "full in {s}s",
+  "heroHpRefill": "Refill (ad)",
+  "heroNextTier": "Tier {tier}: level {level} + kam {kam}",
+  "heroMaxLevel": "Max level"
 }
