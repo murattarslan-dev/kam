@@ -157,6 +157,9 @@ class LEn extends L {
   String get musicHeader => 'Music';
 
   @override
+  String get sfxHeader => 'Sound effects';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

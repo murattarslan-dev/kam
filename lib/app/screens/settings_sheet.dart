@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../audio/music.dart';
+import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 
-/// Ayarlar: dil ve müzik. Ses efektleri gelince onlar da buraya.
+/// Ayarlar: dil, müzik ve ses efektleri.
 Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -34,6 +35,7 @@ class _SettingsSheet extends StatelessWidget {
               const LanguagePicker(),
               const SizedBox(height: 12),
               const MusicToggle(),
+              const SfxToggle(),
               const SizedBox(height: 12),
               const CreditsLink(),
             ],
@@ -115,6 +117,32 @@ class MusicToggle extends StatelessWidget {
             value: music.enabled,
             activeThumbColor: KamColors.gold,
             onChanged: music.setEnabled,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ses efektleri aç/kapa; seçim telefonda saklanır.
+class SfxToggle extends StatelessWidget {
+  const SfxToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final sfx = Sfx.instance;
+    return ListenableBuilder(
+      listenable: sfx,
+      builder: (context, _) => Row(
+        children: [
+          const Icon(Icons.volume_up, size: 22, color: KamColors.gold),
+          const SizedBox(width: 10),
+          Expanded(child: Text(l.sfxHeader)),
+          Switch(
+            value: sfx.enabled,
+            activeThumbColor: KamColors.gold,
+            onChanged: sfx.setEnabled,
           ),
         ],
       ),

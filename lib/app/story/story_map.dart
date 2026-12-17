@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -910,6 +911,7 @@ Future<void> _sheet(
 }) {
   final messenger = ScaffoldMessenger.of(context);
   final soon = L.of(context).storyComingSoon;
+  Sfx.instance.play(SfxSound.parsomenAc);
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,

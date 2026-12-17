@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import 'hero_catalog.dart';
@@ -50,7 +51,10 @@ class _HeroesTabState extends State<HeroesTab> {
                           label: t == null ? l.filterAll : teamLabel(l, t),
                           color: t == null ? KamColors.gold : teamTint(t),
                           selected: _team == t,
-                          onTap: () => setState(() => _team = t),
+                          onTap: () {
+                            Sfx.instance.play(SfxSound.tiklama);
+                            setState(() => _team = t);
+                          },
                         ),
                       ),
                     const SizedBox(width: 6),
@@ -77,12 +81,15 @@ class _HeroesTabState extends State<HeroesTab> {
                 itemCount: list.length,
                 itemBuilder: (context, i) => HeroCard(
                   hero: list[i],
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          HeroDetailScreen(heroes: list, initial: i),
-                    ),
-                  ),
+                  onTap: () {
+                    Sfx.instance.play(SfxSound.kartSec);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            HeroDetailScreen(heroes: list, initial: i),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),

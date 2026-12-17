@@ -385,6 +385,12 @@ abstract class L {
   /// **'Müzik'**
   String get musicHeader;
 
+  /// No description provided for @sfxHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses efektleri'**
+  String get sfxHeader;
+
   /// No description provided for @settingsTitle.
   ///
   /// In tr, this message translates to:
