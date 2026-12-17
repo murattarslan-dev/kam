@@ -146,6 +146,95 @@ class _BattleScreenState extends State<BattleScreen>
       );
   }
 
+  // ---------------------------------------------------------------------
+  // Savaştan çekilme
+
+  /// Çekilme isteği: önce yanlışlıkla çıkmaya karşı uyarı, sonra motorun
+  /// kuralı. Hikayede doğrudan yenilgi; insan rakipte rakibe sorulur.
+  Future<void> _askRetreat() async {
+    if (_s.isOver) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (_s.pendingRetreat != null) return;
+    if (!_humanTurn || _fx.busy) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Çekilmek için sıranı bekle.')),
+        );
+      return;
+    }
+    final left = Rules.maxRounds - _s.round + 1;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Korkaklık yapma!'),
+        content: Text(
+          'Sadece $left tur kaldı. Savaştan çekilirsen yenilmiş sayılırsın.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Yine de çekil'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Savaşa dön'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    final side = _s.current;
+    setState(() {
+      _selected = null;
+      _mode = _Mode.none;
+      _pendingMiracle = null;
+    });
+    if (!_apply(Retreat(side))) return;
+    if (_s.pendingRetreat == null) return;
+    if (widget.vsBot) {
+      // Bot töreye uyar: çekilmeye izin verir.
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (mounted)
+        _apply(RetreatAnswer(side.other, allow: true), fromBot: true);
+    } else {
+      await _askRetreatAnswer(side.other);
+    }
+  }
+
+  /// Tek cihazda iki oyuncu: telefon rakibe verilir, rakip cevaplar.
+  Future<void> _askRetreatAnswer(Side answerer) async {
+    final allow = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Rakibiniz kılıcını indirdi'),
+          content: const Text(
+            'Töre saldırmana müsaade etmez.\n\n'
+            'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
+            'yalnız en canlı kahramanınla, %3 canla kalırsın.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Yine de saldır'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Töreye uy'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _apply(RetreatAnswer(answerer, allow: allow ?? true), fromBot: true);
+  }
+
   void _checkEnd() {
     final o = _s.outcome;
     if (o == null || _endShown) return;
@@ -455,39 +544,50 @@ class _BattleScreenState extends State<BattleScreen>
   @override
   Widget build(BuildContext context) {
     final sel = _selected == null ? null : _s.unitById(_selected!);
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 44,
-        title: const Text(
-          'Savaş',
-          style: TextStyle(fontFamily: 'Cinzel', fontSize: 17),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Günlük',
-            icon: const Icon(Icons.receipt_long),
-            onPressed: _openLog,
+    return PopScope(
+      canPop: _s.isOver,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _askRetreat();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 44,
+          title: const Text(
+            'Savaş',
+            style: TextStyle(fontFamily: 'Cinzel', fontSize: 17),
           ),
-          IconButton(
-            tooltip: 'Hesaplar',
-            icon: const Icon(Icons.calculate),
-            onPressed: () => showCalc(context, _battle),
-          ),
-          IconButton(
-            tooltip: 'Yeniden başlat',
-            icon: const Icon(Icons.restart_alt),
-            onPressed: () => setState(_restart),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _sideBar(Side.b),
-            Expanded(child: _arena()),
-            _sideBar(Side.a),
-            _actionBar(sel),
+          actions: [
+            IconButton(
+              tooltip: 'Günlük',
+              icon: const Icon(Icons.receipt_long),
+              onPressed: _openLog,
+            ),
+            IconButton(
+              tooltip: 'Hesaplar',
+              icon: const Icon(Icons.calculate),
+              onPressed: () => showCalc(context, _battle),
+            ),
+            IconButton(
+              tooltip: 'Yeniden başlat',
+              icon: const Icon(Icons.restart_alt),
+              onPressed: () => setState(_restart),
+            ),
+            IconButton(
+              tooltip: 'Savaştan çekil',
+              icon: const Icon(Icons.flag_outlined),
+              onPressed: _askRetreat,
+            ),
           ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _sideBar(Side.b),
+              Expanded(child: _arena()),
+              _sideBar(Side.a),
+              _actionBar(sel),
+            ],
+          ),
         ),
       ),
     );
@@ -765,8 +865,7 @@ class _BattleScreenState extends State<BattleScreen>
     } else if (mine) {
       hint = 'Saldırmak için düşmana dokun. Uzun bas: ayrıntı.';
     } else {
-      hint =
-          "Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür. Kut'a dokun: tarafı düzenle. Uzun bas: kahramanı düzenle.";
+      hint = "Kendi kahramanını seç. Yedeğe dokun: boş yuvaya sür. Kut'a dokun: tarafı düzenle. Uzun bas: kahramanı düzenle.";
     }
     Widget btn(String label, VoidCallback? onPressed, {IconData? icon}) =>
         Padding(
