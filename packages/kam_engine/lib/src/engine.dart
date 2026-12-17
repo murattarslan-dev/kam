@@ -303,6 +303,7 @@ class Battle {
                 tickOn: t.side,
                 source: toz.id,
                 sourceSide: t.side,
+                sourceUnitId: u.id,
               ),
             );
             _events.add(StatusApplied(ally.id, StatusKind.attackBuff, toz.id));
@@ -322,6 +323,7 @@ class Battle {
                 tickOn: t.side.other,
                 source: toz.id,
                 sourceSide: t.side,
+                sourceUnitId: u.id,
               ),
             );
             _events.add(StatusApplied(u.id, kind, toz.id));
@@ -571,6 +573,8 @@ class Battle {
           for (final o in others) {
             _heal(o, share, by: victim.id, cause: MiracleId.kanBedeli.name);
             o.flatAttackBonus += attackGift;
+            o.flatAttackBy[victim.id] =
+                (o.flatAttackBy[victim.id] ?? 0) + attackGift;
           }
         }
       case MiracleId.akSu:
@@ -793,6 +797,17 @@ class Battle {
         cause: cause,
       ),
     );
+    if (target.side != attacker.side) {
+      _creditSupport(attacker, amount);
+      _creditDefense(
+        attacker,
+        target,
+        amount,
+        multiplier: multiplier,
+        ignoreDefense: ignoreDefense,
+        crit: crit,
+      );
+    }
     if (target.hp == 0) {
       _kill(target);
       if (grantsKut && target.side != attacker.side) {
@@ -801,6 +816,125 @@ class Battle {
       }
     }
     _reflect(attacker, target, amount);
+  }
+
+  /// Destek katkısı: vuruştaki ek saldırının payı, onu veren dosta yazılır
+  /// (vuran tüm hasarı zaten alır; Murat 17 Ara: ikisi de puan alır). Kendi
+  /// kendine verilen güç (Uluma'nın kendisi, Gözü kara) yazılmaz.
+  void _creditSupport(Unit attacker, int amount) {
+    final total = effectiveAttack(attacker);
+    if (total <= 0) return;
+    for (final (by, added, cause) in _attackParts(attacker)) {
+      if (by == attacker.id || added <= 0) continue;
+      final share = (amount * added / total).floor();
+      if (share <= 0) continue;
+      _events.add(
+        ContributionEarned(
+          by,
+          ContributionKind.support,
+          share,
+          forUnitId: attacker.id,
+          cause: cause,
+        ),
+      );
+    }
+  }
+
+  /// [effectiveAttack]'ın dostlardan gelen parçaları: (veren, eklenen
+  /// saldırı, sebep).
+  List<(String, double, String)> _attackParts(Unit u) {
+    final base = u.stats.attack + u.flatAttackBonus;
+    final parts = <(String, double, String)>[];
+    var pct = 0.0;
+    for (final s in u.statuses) {
+      if (s.kind != StatusKind.attackBuff) continue;
+      final v = s.valueFor(u.hpRatio);
+      pct += v;
+      if (s.sourceUnitId case final by?) parts.add((by, base * v, s.source));
+    }
+    final side = state.sideOf(u.side);
+    final allies = _sortedField(u.side).where((x) => x.id != u.id);
+    if (!side.passivesSuppressed) {
+      for (final ally in allies) {
+        final p = ally.def.passive;
+        if (p?.kind != PassiveKind.allyAttackAura) continue;
+        final v = p!.valuesFor(ally.tier);
+        final add = u.hpRatio < p.threshold ? v[1] : v[0];
+        pct += add;
+        parts.add((ally.id, base * add, 'aura'));
+      }
+    }
+    final feeders = allies
+        .where((a) => elementFeeds[a.def.element] == u.def.element)
+        .toList();
+    if (feeders.isNotEmpty) {
+      pct += Rules.elementFeedBonus;
+      // Besleme bir kez sayılır; birden çok besleyen varsa paylaşırlar.
+      for (final f in feeders) {
+        parts.add((
+          f.id,
+          base * Rules.elementFeedBonus / feeders.length,
+          'besleme',
+        ));
+      }
+    }
+    for (final e in u.flatAttackBy.entries) {
+      parts.add((e.key, e.value * (1 + pct), MiracleId.kanBedeli.name));
+    }
+    return parts;
+  }
+
+  /// Savunma katkısı: hasar azaltmayla önlenen kısım azaltmayı veren dosta
+  /// (Töz'le kendine de olsa), alayla üstüne çekilen hasar alay edene yazılır.
+  void _creditDefense(
+    Unit attacker,
+    Unit target,
+    int amount, {
+    required double multiplier,
+    required bool ignoreDefense,
+    required bool crit,
+  }) {
+    Status? best;
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.damageReduction &&
+          (best == null || s.value > best.value)) {
+        best = s;
+      }
+    }
+    if (best?.sourceUnitId case final by?) {
+      final raw = damageOf(
+        attacker,
+        target,
+        multiplier: multiplier,
+        ignoreDefense: ignoreDefense,
+        crit: crit,
+        applyReduction: false,
+      );
+      final prevented = raw - amount;
+      if (prevented > 0) {
+        _events.add(
+          ContributionEarned(
+            by,
+            ContributionKind.defense,
+            prevented,
+            forUnitId: target.id,
+            cause: best!.source,
+          ),
+        );
+      }
+    }
+    final taunt = target.statusOf(StatusKind.taunt);
+    if (taunt != null) {
+      _events.add(
+        ContributionEarned(
+          taunt.sourceUnitId ?? target.id,
+          ContributionKind.defense,
+          amount,
+          forUnitId: target.id,
+          cause: 'taunt',
+        ),
+      );
+    }
   }
 
   /// Börü Yüreği: vuran düşman verdiği hasarın bir kısmını kendisi alır.
@@ -858,6 +992,7 @@ class Battle {
     double multiplier = 1,
     bool ignoreDefense = false,
     bool crit = false,
+    bool applyReduction = true,
   }) {
     var dmg = effectiveAttack(attacker) * multiplier;
     if (!ignoreDefense) {
@@ -872,7 +1007,7 @@ class Battle {
         reduction = s.value;
       }
     }
-    dmg *= 1 - reduction;
+    if (applyReduction) dmg *= 1 - reduction;
     return dmg.floor().clamp(1, 1 << 30);
   }
 

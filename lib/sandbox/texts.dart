@@ -214,6 +214,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     '${b.side == Side.a ? 'Senin' : 'Rakibin'} geçici etkileri silindi, pasifler söndü',
   SideRewound r =>
     '${r.side == Side.a ? 'Senin' : 'Rakibin'} takımın sıra ${r.toSira}\'e geri sarıldı',
+  ContributionEarned() => null,
   ScenarioFired f => f.dialogue,
   RetreatRequested r =>
     '${r.side == Side.a ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
