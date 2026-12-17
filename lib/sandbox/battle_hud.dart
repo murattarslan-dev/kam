@@ -64,14 +64,49 @@ class HeroFace extends StatelessWidget {
         ),
       );
     }
-    return Padding(
-      padding: EdgeInsets.all(padding),
-      child: Image.asset(
-        art,
-        fit: BoxFit.contain,
-        alignment: Alignment.bottomCenter,
-        cacheHeight: cache,
-      ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        TeamBackdrop(unit.def.team),
+        Padding(
+          padding: EdgeInsets.all(padding),
+          child: Image.asset(
+            art,
+            fit: BoxFit.contain,
+            alignment: Alignment.bottomCenter,
+            cacheHeight: cache,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Takımın arka plan görseli (kahraman detayındakiyle aynı: Yer bozkır,
+/// Gök dağ yamacı, Yeraltı Tamag mağarası); ritüel çemberine ortalanır.
+class TeamBackdrop extends StatelessWidget {
+  const TeamBackdrop(this.team, {super.key});
+
+  final Team team;
+
+  static UiAsset assetOf(Team t) => switch (t) {
+    Team.yer => UiAsset.heroDetailBackground,
+    Team.gok => UiAsset.heroDetailBackgroundGok,
+    Team.yeralti => UiAsset.heroDetailBackgroundYeralti,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final a = assetOf(team);
+    if (!UiAssets.instance.has(a)) return const SizedBox.shrink();
+    return Image.asset(
+      a.path,
+      fit: BoxFit.cover,
+      alignment: const Alignment(0, -0.15),
+      // Tüm kutular aynı çözünürlüğü kullanır: önbellekte tek kopya.
+      cacheWidth: 360,
+      color: const Color(0x33000000),
+      colorBlendMode: BlendMode.darken,
     );
   }
 }
@@ -487,43 +522,74 @@ class CardBoard extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, c) {
-          // Üst kısımda tur çubuğu, altta hedef şeridi için yer bırakılır.
-          // 52 üst çubuk, 22 ayraç, 64 hedef şeridi.
-          final rowH = ((c.maxHeight - 138) / 2).clamp(40.0, 200.0);
-          final cardW = math.min((c.maxWidth - 40) / 3, rowH / 1.45);
-          final compact = rowH < 120;
+          // Üstte tur çubuğu (52), altta hedef şeridi (70) için yer kalır.
+          final h = c.maxHeight - 52 - 70;
+          final w = c.maxWidth;
+          const ratio = 1.45; // kart yüksekliği / genişliği
+          const divider = Text(
+            '◆ ◇ ◆ ◇ ◆',
+            style: TextStyle(color: Hud.bronze, letterSpacing: 6, fontSize: 11),
+          );
+          // Telefon: rakip üstte, biz altta, aralarında takımları ayıran
+          // boşluk (alanın ~%15'i). Geniş ve kısa alanda (katlanabilir açık,
+          // tablet yatay) iki takım yan yana: biz solda, rakip sağda.
+          final gapV = math.max(24.0, h * 0.15);
+          final stackedH = math
+              .min((h - gapV) / 2, (w - 40) / 3 * ratio)
+              .clamp(40.0, 180.0);
+          final gapH = math.max(32.0, w * 0.06);
+          final sideH = math
+              .min(h - 8, (w - gapH - 60) / 6 * ratio)
+              .clamp(40.0, 200.0);
+          final sideBySide = sideH > stackedH * 1.15;
+          final cardH = sideBySide ? sideH : stackedH;
+          final cardW = cardH / ratio;
+          final compact = cardH < 120;
           Widget row(Side side) => Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < Rules.fieldSlots; i++)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   child: SizedBox(
                     width: cardW,
-                    height: rowH,
+                    height: cardH,
                     child: _card(state.sideOf(side).atSlot(i), compact),
                   ),
                 ),
             ],
           );
+          if (sideBySide) {
+            return Column(
+              children: [
+                const SizedBox(height: 52),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      row(top.other),
+                      SizedBox(
+                        width: gapH,
+                        child: const Center(
+                          child: RotatedBox(quarterTurns: 1, child: divider),
+                        ),
+                      ),
+                      row(top),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 70),
+              ],
+            );
+          }
           return Column(
             children: [
               const SizedBox(height: 52),
               row(top),
-              const SizedBox(
-                height: 22,
-                child: Center(
-                  child: Text(
-                    '◆ ◇ ◆ ◇ ◆',
-                    style: TextStyle(
-                      color: Hud.bronze,
-                      letterSpacing: 6,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ),
+              // Takımlar arasında boşluk: ayraç ortada.
+              const Expanded(child: Center(child: divider)),
               row(top.other),
+              const SizedBox(height: 70),
             ],
           );
         },
@@ -577,6 +643,7 @@ class CardBoard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  TeamBackdrop(u.def.team),
                   if (heroArt(u) case final art?)
                     Positioned(
                       left: 4,
