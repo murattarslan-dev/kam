@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../badges.dart';
@@ -15,6 +16,36 @@ import 'arena_fx.dart';
 import 'sprites.dart';
 
 const arenaBackground = 'assets/battle/arena.webp';
+
+/// Murat'ın seçim (altın) ve hedef (kırmızı) halkaları. Görsel içinde
+/// elipsin merkezi ve yarıçapları (piksel) ölçüldü; arenadaki basık elipse
+/// gerilerek çizilir.
+class ArenaRings {
+  static ui.Image? select;
+  static ui.Image? target;
+  static bool _started = false;
+
+  static Future<void> load() async {
+    if (_started) return;
+    _started = true;
+    Future<ui.Image?> one(String path) async {
+      try {
+        final data = await rootBundle.load(path);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        return (await codec.getNextFrame()).image;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    select = await one('assets/ui/ring_select.png');
+    target = await one('assets/ui/ring_target.png');
+  }
+}
+
+/// (merkez x, merkez y, yarıçap x, yarıçap y) görsel pikseli.
+const _ringSelectGeo = (199.0, 151.0, 189.0, 113.0);
+const _ringTargetGeo = (199.5, 153.0, 190.5, 106.0);
 
 /// Bir 256 piksellik kare, alan genişliğinin bu oranı kadar çizilir.
 const _frameToWidth = 0.4;
@@ -285,6 +316,36 @@ class _ArenaPainter extends CustomPainter {
       rect,
       Paint()..color = Colors.black.withValues(alpha: 0.35 * o),
     );
+    final ringImg = u.id == targetId
+        ? ArenaRings.target
+        : (u.id == selectedId
+              ? ArenaRings.select
+              : (targetable.contains(u.side) ? ArenaRings.target : null));
+    if (ringImg != null) {
+      final g = ringImg == ArenaRings.target ? _ringTargetGeo : _ringSelectGeo;
+      final rx = rect.width * 0.62;
+      final ry = rect.height * 0.62;
+      final sx = rx / g.$3;
+      final sy = ry / g.$4;
+      final dst = Rect.fromLTWH(
+        a.dx - g.$1 * sx,
+        a.dy - g.$2 * sy,
+        ringImg.width * sx,
+        ringImg.height * sy,
+      );
+      // Hedeflenebilir düşmanlar soluk ve nabız gibi; seçili/hedef tam.
+      final strong = u.id == targetId || u.id == selectedId;
+      final k = strong ? 1.0 : 0.35 + 0.25 * math.sin(now * 6);
+      canvas.drawImageRect(
+        ringImg,
+        Rect.fromLTWH(0, 0, ringImg.width * 1.0, ringImg.height * 1.0),
+        dst,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..color = Colors.white.withValues(alpha: k * o),
+      );
+      return;
+    }
     Color? c;
     var width = 1.5;
     if (u.id == targetId) {
