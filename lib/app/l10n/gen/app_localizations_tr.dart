@@ -671,7 +671,7 @@ class LTr extends L {
 
   @override
   String elementFeedCycle(int pct) {
-    return 'Besleme: Yel → Od → Toprak → Temür → Sub → Ağaç → Yel. Besleyen dost sahada ya da yedekteyse beslenen +%$pct saldırı (ölü ve dinlenen sayılmaz).';
+    return 'Besleme: Yel > Od > Toprak > Temür > Sub > Ağaç > Yel. Besleyen dost sahada ya da yedekteyse beslenen +%$pct saldırı (ölü ve dinlenen sayılmaz).';
   }
 
   @override
@@ -726,4 +726,25 @@ class LTr extends L {
 
   @override
   String get heroMaxLevel => 'En yüksek seviye';
+
+  @override
+  String get sortTitle => 'Sırala';
+
+  @override
+  String get sortTeam => 'Takım';
+
+  @override
+  String get sortName => 'Ad';
+
+  @override
+  String get sortLevel => 'Seviye';
+
+  @override
+  String get sortRole => 'Rol';
+
+  @override
+  String get sortElement => 'Element';
+
+  @override
+  String get rulesShort => 'Kurallar';
 }

@@ -666,3 +666,110 @@ class KamIconButton extends StatelessWidget {
     );
   }
 }
+
+/// Temalı çerçeveli düğme/kutu: Murat'ın Töz düğmesi (bronz perçinli deri,
+/// 9-slice). Seçiliyken köz parıltılı, pasifken demir grisi. Filtre
+/// sekmeleri, kademe seçici, sıralama ve stat kutuları bunu kullanır.
+class KamFrame extends StatelessWidget {
+  const KamFrame({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.selected = false,
+    this.enabled = true,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool selected;
+  final bool enabled;
+  final EdgeInsets padding;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = !enabled
+        ? UiAsset.tozButtonLocked
+        : selected
+        ? UiAsset.tozButtonGlow
+        : UiAsset.tozButtonNormal;
+    final content = Padding(padding: padding, child: child);
+    final framed = UiAssets.instance.has(asset)
+        ? NineSlice(asset, child: content)
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? const Color(0xFF4A2A14) : KamColors.leatherDeep,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: selected ? KamColors.gold : KamColors.bronze,
+                width: selected ? 2 : 1.5,
+              ),
+            ),
+            child: content,
+          );
+    if (onTap == null) return framed;
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      label: semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? onTap : null,
+        child: framed,
+      ),
+    );
+  }
+}
+
+/// İnce temalı gösterge çubuğu (seviye, uyum, can): kararmış deri oluk,
+/// bronz kenar, renginde parlayan dolgu ve üstte ışık çizgisi.
+class KamMeter extends StatelessWidget {
+  const KamMeter({
+    super.key,
+    required this.value,
+    required this.color,
+    this.height = 7,
+  });
+
+  final double value;
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(height / 2);
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: r,
+        color: const Color(0xE6140C07),
+        border: Border.all(color: KamColors.bronze, width: 1),
+        boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 3)],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: value.clamp(0.0, 1.0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.lerp(color, Colors.white, 0.35)!,
+                  color,
+                  Color.lerp(color, Colors.black, 0.35)!,
+                ],
+                stops: const [0, 0.45, 1],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

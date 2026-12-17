@@ -40,7 +40,7 @@ List<(String, double)> attackParts(Battle b, Unit u) {
   final feeders = b.feedersOf(u);
   if (feeders.isNotEmpty) {
     parts.add((
-      'Besleme: ${elementName(feeders.first.def.element)}→${elementName(u.def.element)}${feeders.first.onField ? '' : ' (yedekten)'}',
+      'Besleme: ${elementName(feeders.first.def.element)}›${elementName(u.def.element)}${feeders.first.onField ? '' : ' (yedekten)'}',
       Rules.elementFeedBonus,
     ));
   }
@@ -174,7 +174,7 @@ Future<void> showCalc(BuildContext context, Battle b) {
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: table([
-          ['Vuran ↓ / Hedef →', for (final d in def) '${_n(d)}\n${d.hp} can'],
+          ['Vuran ↓ / Hedef ›', for (final d in def) '${_n(d)}\n${d.hp} can'],
           for (final x in atk)
             [
               '${_n(x)} (${elementName(x.def.element)})',
@@ -254,9 +254,9 @@ Future<void> showCalc(BuildContext context, Battle b) {
                 'Durum hash (PvP eşleşme kontrolü): ${s.hash.toRadixString(16)}',
                 style: const TextStyle(fontSize: 11, color: Colors.white38),
               ),
-              h('Hasar tablosu: sen → rakip'),
+              h('Hasar tablosu: sen › rakip'),
               ...damageBlock(Side.a),
-              h('Hasar tablosu: rakip → sen'),
+              h('Hasar tablosu: rakip › sen'),
               ...damageBlock(Side.b),
               h('Formül'),
               const Text(

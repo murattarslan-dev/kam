@@ -3,10 +3,14 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
+import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/parchment.dart';
 import 'hero_catalog.dart';
 
-/// Bir pasif etki satırı: ikon, küçük etiket + ad, açıklama.
+/// Bir pasif etki satırı: solda bronz halkalı simge (ya da kilim/amblem
+/// görseli), küçük etiket + ad, açıklama. Koyu zeminde Töz çerçevesi
+/// (bronz perçinli deri), parşömende mürekkep yazı ve ince ayraç.
 class TraitRow extends StatelessWidget {
   const TraitRow({
     super.key,
@@ -15,6 +19,8 @@ class TraitRow extends StatelessWidget {
     required this.label,
     required this.body,
     this.name,
+    this.image,
+    this.parchment = false,
   });
 
   final IconData icon;
@@ -23,68 +29,91 @@ class TraitRow extends StatelessWidget {
   final String? name;
   final String body;
 
+  /// Simge yerine görsel (kilim element ikonu, takım amblemi).
+  final String? image;
+
+  /// Parşömen üstünde (takım kuralları penceresi).
+  final bool parchment;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.fromLTRB(8, 7, 10, 7),
-      decoration: BoxDecoration(
-        color: const Color(0xD9120D09),
-        // Renkli sol şerit: kenarlar farklı renkte, köşe yuvarlatılamaz.
-        border: Border(
-          left: BorderSide(color: color, width: 3),
-          top: const BorderSide(color: KamColors.bronzeDark, width: 0.8),
-          right: const BorderSide(color: KamColors.bronzeDark, width: 0.8),
-          bottom: const BorderSide(color: KamColors.bronzeDark, width: 0.8),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
+    final ink = parchment ? KamColors.ink : KamColors.bone;
+    final dim = parchment ? KamColors.inkDim : KamColors.boneDim;
+    final nameColor = parchment
+        ? Color.lerp(color, KamColors.ink, 0.45)!
+        : color;
+    final leading = SizedBox.square(
+      dimension: 30,
+      child: image != null
+          ? Image.asset(image!, cacheWidth: 96)
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: parchment
+                    ? const Color(0x22000000)
+                    : KamColors.leatherDeep,
+                border: Border.all(color: KamColors.bronze, width: 1.6),
+              ),
+              child: Icon(icon, size: 17, color: parchment ? nameColor : color),
+            ),
+    );
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        leading,
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: label,
+                      style: TextStyle(fontSize: 11, color: dim),
+                    ),
+                    if (name != null) ...[
+                      const TextSpan(text: '  '),
                       TextSpan(
-                        text: label,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: KamColors.boneDim,
+                        text: kamUpper(context, name!),
+                        style: TextStyle(
+                          fontFamily: KamFonts.title,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                          color: nameColor,
                         ),
                       ),
-                      if (name != null) ...[
-                        const TextSpan(text: '  '),
-                        TextSpan(
-                          text: kamUpper(context, name!),
-                          style: TextStyle(
-                            fontFamily: KamFonts.title,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                            color: color,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  body,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    height: 1.3,
-                    color: KamColors.bone,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                body,
+                style: TextStyle(fontSize: 12.5, height: 1.3, color: ink),
+              ),
+            ],
           ),
-        ],
+        ),
+      ],
+    );
+    if (parchment) {
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: Color(0x445E4630), width: 1),
+          ),
+        ),
+        child: content,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: KamFrame(
+        padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+        child: content,
       ),
     );
   }
@@ -95,9 +124,10 @@ const flawColor = Color(0xFFD9584E);
 
 /// Takımın erdem ve kusur satırları.
 class TeamTraits extends StatelessWidget {
-  const TeamTraits({super.key, required this.team});
+  const TeamTraits({super.key, required this.team, this.parchment = false});
 
   final Team team;
+  final bool parchment;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +141,7 @@ class TeamTraits extends StatelessWidget {
           label: l.teamVirtue,
           name: t.virtue,
           body: t.virtueDesc,
+          parchment: parchment,
         ),
         TraitRow(
           icon: Icons.arrow_circle_down,
@@ -118,6 +149,7 @@ class TeamTraits extends StatelessWidget {
           label: l.teamFlaw,
           name: t.flaw,
           body: t.flawDesc,
+          parchment: parchment,
         ),
       ],
     );
@@ -128,62 +160,58 @@ class TeamTraits extends StatelessWidget {
 /// ekranındaki bilgi butonundan).
 void showTeamRulesSheet(BuildContext context) {
   final l = L.of(context);
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (context) => SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-          maxWidth: 560,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: KamPanel(
-            padding: const EdgeInsets.fromLTRB(14, 16, 14, 10),
-            child: SingleChildScrollView(
+  showParchmentSheet<void>(
+    context,
+    title: kamUpper(context, l.teamRulesTitle),
+    maxHeightFactor: 0.85,
+    builder: (context) => SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final team in const [Team.yer, Team.gok, Team.yeralti])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionTitle(l.teamRulesTitle),
-                  for (final team in const [Team.yer, Team.gok, Team.yeralti])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              kamUpper(context, teamLabel(l, team)),
-                              style: TextStyle(
-                                fontFamily: KamFonts.title,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                letterSpacing: 1.5,
-                                color: teamTint(team),
-                              ),
-                            ),
-                          ),
-                          TeamTraits(team: team),
-                        ],
+                  Row(
+                    children: [
+                      if (UiAssets.instance.has(teamEmblemAsset(team))) ...[
+                        Image.asset(
+                          teamEmblemAsset(team).path,
+                          width: 24,
+                          height: 24,
+                          cacheWidth: 64,
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      Text(
+                        kamUpper(context, teamLabel(l, team)),
+                        style: const TextStyle(
+                          fontFamily: KamFonts.title,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                          letterSpacing: 1.5,
+                          color: KamColors.kilimRed,
+                        ),
                       ),
-                    ),
-                  TraitRow(
-                    icon: Icons.sync,
-                    color: KamColors.gold,
-                    label: l.elementTitle,
-                    body:
-                        '${elementCycleText(l)}\n\n'
-                        '${l.elementFeedCycle((Rules.elementFeedBonus * 100).round())}',
+                    ],
                   ),
+                  TeamTraits(team: team, parchment: true),
                 ],
               ),
             ),
+          TraitRow(
+            icon: Icons.sync,
+            color: KamColors.gold,
+            label: l.elementTitle,
+            parchment: true,
+            body:
+                '${elementCycleText(l)}\n\n'
+                '${l.elementFeedCycle((Rules.elementFeedBonus * 100).round())}',
           ),
-        ),
+        ],
       ),
     ),
   );

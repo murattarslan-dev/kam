@@ -178,7 +178,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   DamageDealt d =>
     d.miss
         ? '${unitName(s, d.sourceId)} ıskaladı'
-        : '${unitName(s, d.sourceId)} → ${unitName(s, d.targetId)}: '
+        : '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
               '${d.amount}${d.crit ? ' KRİTİK' : ''}'
               '${d.redirected ? ' (öfke körlüğü, dostuna!)' : ''}'
               '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
