@@ -3,7 +3,8 @@
 # Oyunu öğreten bölüm. Metin anlatı belgesinden (Önsöz açılışı, "Orman"a
 # kadar) bölündü; Murat 18 Ara metni bize bıraktı. Murat 18 Ara: savaştan
 # önce anlatı sade (doğrudan bağ dersi, sonra savaş; buz anekdotu çıktı),
-# ocak ve ateş başı savaştan sonraya alındı. Kış sahnesinde tanıtım savaşı.
+# ocak ve ateş başı savaştan sonraya alındı. Oynanır bağ ritüeli çıktı
+# (Murat 18 Ara: anlamsız); satır türü duruyor. Kış sahnesinde tanıtım savaşı.
 # İngilizce metin sonra eklenecek (her satıra "en:"); yoksa TR gösterilir.
 #
 # Biçim:
@@ -59,12 +60,8 @@ scenes:
         tr: Baba ıslık çalar. Ağaçların arasından yaşlı bir bozkurt, ardından taş yüzlü bir dağ iyesi çıkar.
       - tr: Onlar babasının sırrıdır. Baba buna bağ der; obaların ak kamları ise yasak bağ.
       - who: baba
-        tr: Gel. Bu gece sen yapacaksın.
-      - ritual: bag
-        who: bozkurt
-      - who: baba
         face: 3
-        tr: Adını ver ama onu sahiplenme. Ve kimse görmemeli.
+        tr: Bağ sahiplenmek değildir; sahiplenirsen tasma olur. Ve kimse görmemeli.
 
   - id: kis
     title: { tr: Kış, en: Winter }

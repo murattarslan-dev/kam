@@ -68,39 +68,6 @@ void main() {
         var sawBattle = false;
         while (find.text(l.chapterComplete).evaluate().isEmpty) {
           expect(guard++, lessThan(200));
-          if (find.text(l.bondStep1).evaluate().isNotEmpty) {
-            await tester.tapAt(
-              tester.getCenter(find.byKey(const ValueKey('bond-target'))),
-            );
-            await tester.pump(const Duration(milliseconds: 300));
-            // Erime: parmağı avuçta tut.
-            final g = await tester.startGesture(
-              tester.getCenter(find.byKey(const ValueKey('bond-target'))),
-            );
-            for (var i = 0; i < 30; i++) {
-              await tester.pump(const Duration(milliseconds: 100));
-            }
-            await g.up();
-            await tester.pump(const Duration(milliseconds: 300));
-            expect(find.text(l.bondStep3), findsOneWidget);
-            await tester.dragFrom(
-              tester.getCenter(find.byKey(const ValueKey('bond-target'))),
-              const Offset(0, -120),
-            );
-            for (var i = 0; i < 16; i++) {
-              await tester.pump(const Duration(milliseconds: 100));
-            }
-            expect(find.text(l.bondStep4), findsOneWidget);
-            // Yanlış ad, sonra doğru ad.
-            await tester.tap(find.text('𐰃𐱃'));
-            await tester.pump(const Duration(milliseconds: 300));
-            expect(find.text(l.bondWrong), findsOneWidget);
-            await tester.tap(find.text('𐰋𐰇𐰼𐰇'));
-            await tester.pump(const Duration(milliseconds: 300));
-            expect(find.text(l.bondDone), findsOneWidget);
-            await tester.pump(const Duration(milliseconds: 1700));
-            continue;
-          }
           // Tanıtım savaşı: savaş ekranı açıldıysa kazanılmış gibi kapat.
           if (find.byType(BattleScreen).evaluate().isNotEmpty) {
             sawBattle = true;
