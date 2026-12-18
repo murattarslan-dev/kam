@@ -9,6 +9,7 @@ import 'package:kam/app/story/story_player.dart';
 import 'package:kam/app/story/story_battles.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/sandbox/battle_screen.dart';
+import 'package:kam/sandbox/battle_tutorial.dart';
 import 'package:kam/sandbox/status_info.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -125,7 +126,9 @@ void main() {
     }
   }
 
-  testWidgets('Ö1 tanıtım savaşı: baba ilk görüşte konuşur', (tester) async {
+  testWidgets('Ö1 tanıtım savaşı: adım adım öğretici baştan sona', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -146,20 +149,43 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    // Açılışta elementler.
-    expect(find.textContaining('Her canlının bir özü var'), findsOneWidget);
     expect(find.text('BABA'), findsOneWidget);
-    await tester.tap(find.textContaining('Her canlının bir özü var'));
-    await tester.pump(const Duration(milliseconds: 300));
-    // Uluma: genel "Yeni etki" yerine babanın sözü.
-    await tester.tap(find.text('KART'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.textContaining('BOZKURT').first);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('uluma'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Kurdun uluması'), findsOneWidget);
-    expect(find.textContaining('YENİ ETKİ'), findsNothing);
+    // Kutu kendiliğinden kapanmaz.
+    final first = def.coach!.tutorial.first.text;
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.text(first), findsOneWidget);
+
+    final seen = <String>{};
+    for (var i = 0; i < 200; i++) {
+      final step = def.coach!.tutorial.where(
+        (s) => find.text(s.text).evaluate().isNotEmpty,
+      );
+      if (step.isEmpty) {
+        // Bot oynuyor ya da öğretici bitti.
+        if (seen.contains(def.coach!.tutorial.last.text)) break;
+        await tester.pump(const Duration(milliseconds: 400));
+        continue;
+      }
+      seen.add(step.first.text);
+      // Öğretici sürerken genel "Yeni etki" kutusu çıkmaz.
+      expect(find.textContaining('YENİ ETKİ'), findsNothing);
+      if (find.text('DEVAM').evaluate().isNotEmpty) {
+        await tester.tap(find.text('DEVAM'));
+      } else if (step.first.anchor == TutAnchor.targetStrip) {
+        await tester.tap(find.text('SALDIR'));
+      } else {
+        await tester.tapAt(
+          tester.getCenter(find.byKey(const ValueKey('tut-hole'))),
+        );
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    for (final s in def.coach!.tutorial) {
+      if (s.skipIf != null) continue;
+      expect(seen, contains(s.text));
+    }
+    expect(seen, contains(contains('Evrim')));
+    expect(seen, contains(contains('Kurdun uluması')));
     expect(SeenStatuses.markSeen(StatusKind.attackBuff), isFalse);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

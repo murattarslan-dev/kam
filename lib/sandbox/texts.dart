@@ -91,6 +91,8 @@ String tengriName(Tengri t) => switch (t) {
 };
 
 String tozName(String id) => switch (id) {
+  'uluma' => 'Uluma',
+  'boru_yuregi' => 'Börü Yüreği',
   'harac' => 'Haraç',
   'cig' => 'Çığ',
   'ilkSu' => 'İlk Su',

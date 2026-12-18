@@ -3,6 +3,7 @@ import 'dart:ui' show Offset;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../../sandbox/battle_screen.dart';
+import '../../sandbox/battle_tutorial.dart';
 
 /// Hikaye savaşları: bölüm dosyasındaki `battle:` satırı buradan kurulur.
 ///
@@ -22,25 +23,184 @@ class StoryBattle {
   final BattleCoach? coach;
 }
 
-/// Babanın öğretici sözleri (Murat onayı, 18 Ara). Önsöz savaşlarında
-/// ilgili işaret ilk kez çıkınca genel "Yeni etki" balonu yerine gelir.
-/// Zehir sözü, düşman ilk kez zehirlendiği Önsöz savaşında çıkar.
+/// Babanın öğretici sözleri (Murat onayı, 18 Ara): elementler, roller,
+/// Uluma ve zehir. Zehir sözü, düşman ilk kez zehirlendiği Önsöz savaşında
+/// çıkar.
+const _ulumaLine =
+    'Kurdun uluması dostunun kanını kızdırır. Başının üstündeki işareti '
+    'gördün mü? Sönene dek dişi daha derin girer.';
+
+/// Kurt (a0) bu sıra evrimleşemiyorsa evrim adımları atlanır.
+bool _noEvolve(BattleState s) {
+  final u = s.unitById('a0');
+  return u == null ||
+      !u.onField ||
+      u.tier >= u.ownedTier ||
+      s.sideOf(Side.a).kut < Rules.evolveCostTier2;
+}
+
+bool _wolfGone(BattleState s) => !(s.unitById('a0')?.onField ?? false);
+
+bool _iyeGone(BattleState s) => !(s.unitById('a1')?.onField ?? false);
+
+/// Ö1 adım adım öğreticisi (Murat 18 Ara): telefonu ilk kez eline alan
+/// birine bile savaşın her düğmesini sırayla gösterir. Metinler bizim
+/// (Murat Ö1 metnini bize bıraktı).
+const _p1Tutorial = <TutStep>[
+  TutStep(
+    'Bağı tutmayı savaşta öğreneceksin. Her şeyi sırayla göstereceğim; '
+    'sözüm bitince DEVAM\'a dokun.',
+  ),
+  TutStep(
+    'En üstte düşman: adı, sahadaki toplam canı ve sağda Kut\'u. Bu can '
+    'bitince savaşı kazanırsın.',
+    anchor: TutAnchor.opponentBar,
+  ),
+  TutStep(
+    'Burası savaş alanı. Sol altta bizimkiler, sağ üstte itbaraklar. Her birinin '
+    'başında can çubuğu var; canı biten düşer.',
+    anchor: TutAnchor.arena,
+  ),
+  TutStep(
+    'Her canlının bir özü var: od, sub, ağaç, temür, toprak, yel. Su ateşi '
+    'söndürür, ateş demiri eritir. Kimi kime sürdüğüne bak.',
+  ),
+  TutStep(
+    'Kurt dişler, dağ iyesi göğsünü siper eder. Herkes kendi işini yaparsa '
+    'kimse yorulmaz.',
+  ),
+  TutStep('Önce kurdu seç: üstüne dokun.', unitId: 'a0', wait: TutSelect('a0')),
+  TutStep(
+    'Seçtiğin kahraman burada görünür: adı, özü, canı ve gücü.',
+    anchor: TutAnchor.selectedCard,
+  ),
+  TutStep(
+    'Bu yuvarlak senin Kut\'un. Her sıra bir Kut gelir, düşman düşürünce '
+    'iki. Töz\'ler ve evrim Kut harcar.',
+    anchor: TutAnchor.kut,
+  ),
+  TutStep(
+    'Töz, kahramanın kendine has gücüdür ve saldırı hakkını yemez. Kurdun '
+    'Töz\'ü Uluma; üstünde Kut bedeli yazar. Dokun.',
+    anchor: TutAnchor.toz1,
+    wait: TutAction(_isUluma),
+    skipIf: _wolfGone,
+  ),
+  TutStep(_ulumaLine, unitId: 'a0', skipIf: _wolfGone),
+  TutStep(
+    'Şimdi şu itbaraka dokun; hedefin o olur.',
+    unitId: 'b0',
+    wait: TutTarget(),
+    skipIf: _wolfGone,
+  ),
+  TutStep(
+    'Alttaki şerit kimi vuracağını, tahmini hasarı ve öz üstünlüğünü '
+    'gösterir. Kurt od, itbarak temür: ateş demiri eritir. SALDIR\'a dokun.',
+    anchor: TutAnchor.targetStrip,
+    wait: TutAction(_wolfAttacks),
+    skipIf: _wolfGone,
+  ),
+  TutStep(
+    'Her kahraman sırasında bir kez saldırır. Şimdi dağ iyesini seç.',
+    unitId: 'a1',
+    wait: TutSelect('a1'),
+    skipIf: _iyeGone,
+  ),
+  TutStep(
+    'Öbür itbaraka dokun.',
+    unitId: 'b1',
+    wait: TutTarget(),
+    skipIf: _iyeGone,
+  ),
+  TutStep(
+    'Dağ iyesi toprak, itbarak temür: üstünlük yok ama ağır vurur. SALDIR.',
+    anchor: TutAnchor.targetStrip,
+    wait: TutAction(_iyeAttacks),
+    skipIf: _iyeGone,
+  ),
+  TutStep(
+    'Bu sıra yapacağın kalmadı. SIRAYI BİTİR\'e dokun; sıra itbaraklara '
+    'geçer, onlar da vurur.',
+    anchor: TutAnchor.endTurn,
+    wait: TutAction(_isPass),
+  ),
+  TutStep(
+    'Sıra yine bizde. Kurdu seç.',
+    unitId: 'a0',
+    wait: TutSelect('a0'),
+    skipIf: _noEvolve,
+  ),
+  TutStep(
+    'Evrim: kahraman bir üst kademesine büyür, canı ve gücü artar. Üç Kut '
+    'ister. Kurdu Bozkurt\'a büyüt.',
+    anchor: TutAnchor.evolve,
+    wait: TutAction(_isEvolve),
+    skipIf: _noEvolve,
+  ),
+  TutStep(
+    'İkinci Töz, kahramanın üçüncü kademesine sahip olunca açılır. Bu '
+    'kurtta henüz kapalı.',
+    anchor: TutAnchor.toz2,
+  ),
+  TutStep(
+    'Takas: sahadaki kahramanı yedektekiyle değiştirir. Yedekler sahanın '
+    'altında durur. Bu gece yedeğimiz yok.',
+    anchor: TutAnchor.swap,
+  ),
+  TutStep(
+    'Çek: yorgun kahramanı dinlenmeye yollar. Birkaç sıra sonra biraz '
+    'iyileşip geri gelir; o arada yeri boş kalır.',
+    anchor: TutAnchor.withdraw,
+  ),
+  TutStep(
+    'Mucize tengrilerden gelir. Savaştan önce bir tengri seçersin, '
+    'mucizeleri Kut\'la buradan açılır. Bu gece tengri çağırmıyoruz.',
+    anchor: TutAnchor.miracle,
+  ),
+  TutStep(
+    'Günlük: savaşta olan her şey burada yazar. İşaretlerin anlamı da '
+    'orada.',
+    anchor: TutAnchor.log,
+  ),
+  TutStep(
+    'Bununla savaşı kartlar hâlinde görürsün; canlar ve işaretler daha açık '
+    'okunur. Bir daha dokununca arenaya dönersin.',
+    anchor: TutAnchor.viewToggle,
+  ),
+  TutStep(
+    'Bayrak savaştan çekilmektir. Çekilen yenilmiş sayılır; bu gece '
+    'çekilmek yok.',
+    anchor: TutAnchor.retreat,
+  ),
+  TutStep(
+    'Ne yapacağını unutursan en alttaki yazıya bak; sıradaki adımı söyler.',
+    anchor: TutAnchor.hint,
+  ),
+  TutStep(
+    'Bir kahramana uzun basarsan bütün bilgisini görürsün. Gerisi sende: '
+    'sürüyü dağıt.',
+  ),
+];
+
+bool _isUluma(BattleAction a) =>
+    a is UseToz && a.unitId == 'a0' && a.index == 1;
+
+bool _wolfAttacks(BattleAction a) => a is Attack && a.attackerId == 'a0';
+
+bool _iyeAttacks(BattleAction a) => a is Attack && a.attackerId == 'a1';
+
+bool _isPass(BattleAction a) => a is Pass;
+
+bool _isEvolve(BattleAction a) => a is Evolve && a.unitId == 'a0';
+
 const _babaCoach = BattleCoach(
   name: 'Baba',
   portrait: 'assets/story/portrait_baba_2.png',
   faceCenter: Offset(0.555, 0.145),
   faceSize: 0.38,
-  opening: [
-    'Her canlının bir özü var: od, sub, ağaç, temür, toprak, yel. Su ateşi '
-        'söndürür, ateş demiri eritir. Kimi kime sürdüğüne bak.',
-  ],
-  round2:
-      'Kurt dişler, dağ iyesi göğsünü siper eder. Herkes kendi işini '
-      'yaparsa kimse yorulmaz.',
+  tutorial: _p1Tutorial,
   statusLines: {
-    StatusKind.attackBuff:
-        'Kurdun uluması dostunun kanını kızdırır. Başının üstündeki işareti '
-        'gördün mü? Sönene dek dişi daha derin girer.',
+    StatusKind.attackBuff: _ulumaLine,
     StatusKind.poison:
         'Düşmanın başına da bak. Yeşil olan zehirdir, her soluğunda biraz '
         'daha eritir. Sabret, zehir senin yerine vurur.',
