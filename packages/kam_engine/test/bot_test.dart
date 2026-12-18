@@ -10,6 +10,8 @@ import 'package:test/test.dart';
   BotPersonality b, {
   required int seed,
   int tier = 3,
+  BotDifficulty da = BotDifficulty.usta,
+  BotDifficulty db = BotDifficulty.usta,
 }) {
   final rnd = Random(seed);
   final ids = Roster.all.toList()..shuffle(rnd);
@@ -32,8 +34,8 @@ import 'package:test/test.dart';
     ),
   );
   final bots = {
-    Side.a: Bot(Side.a, personality: a, seed: seed),
-    Side.b: Bot(Side.b, personality: b, seed: seed + 1),
+    Side.a: Bot(Side.a, personality: a, difficulty: da, seed: seed),
+    Side.b: Bot(Side.b, personality: b, difficulty: db, seed: seed + 1),
   };
   final counts = <String, int>{};
   var siras = 0;
@@ -89,13 +91,8 @@ void main() {
     });
 
     test('Kut biriktiren mucize için Kut ayırır', () {
-      const saver = BotPersonality(kutSaving: 1, miracle: 1, evolve: 1, toz: 1);
-      const spender = BotPersonality(
-        kutSaving: 0,
-        miracle: 1,
-        evolve: 1,
-        toz: 1,
-      );
+      const saver = BotPersonality(kutTiming: 1);
+      const spender = BotPersonality(kutTiming: -1);
       double avgKut(BotPersonality p) {
         var total = 0, n = 0;
         for (var seed = 0; seed < 8; seed++) {
@@ -159,15 +156,46 @@ void main() {
           ),
         ),
       );
-      final bot = Bot(
-        Side.a,
-        personality: BotPreset.avci.personality.copyWith(skill: 1),
-      );
+      final bot = Bot(Side.a, personality: BotPreset.avci.personality);
       final action = bot.next(battle, {});
       expect(action, isA<Attack>());
       expect(
         (action as Attack).targetId,
         battle.state.sideOf(Side.b).units[1].id,
+      );
+    });
+
+    test('acemi ustaya genelde yenilir', () {
+      var usta = 0;
+      for (var seed = 0; seed < 20; seed++) {
+        final r = duel(
+          BotPreset.bilge.personality,
+          BotPreset.bilge.personality,
+          seed: seed,
+          da: BotDifficulty.usta,
+          db: BotDifficulty.acemi,
+        );
+        if (r.state.outcome!.winner == Side.a) usta++;
+      }
+      expect(usta, greaterThan(10));
+    });
+
+    test('tözcü Töz, kademeci evrim önceler', () {
+      var tozcuToz = 0, kademeciToz = 0, tozcuEvo = 0, kademeciEvo = 0;
+      for (var seed = 0; seed < 10; seed++) {
+        final r = duel(
+          BotPreset.tozcu.personality,
+          BotPreset.kademeci.personality,
+          seed: seed,
+        );
+        tozcuToz += r.actions['aUseToz'] ?? 0;
+        kademeciToz += r.actions['bUseToz'] ?? 0;
+        tozcuEvo += r.actions['aEvolve'] ?? 0;
+        kademeciEvo += r.actions['bEvolve'] ?? 0;
+      }
+      expect(
+        tozcuToz / (tozcuEvo + 1),
+        greaterThan(kademeciToz / (kademeciEvo + 1)),
       );
     });
 

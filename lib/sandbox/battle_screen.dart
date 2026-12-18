@@ -37,6 +37,7 @@ class BattleScreen extends StatefulWidget {
     required this.setup,
     required this.vsBot,
     this.bot = const BotPersonality(),
+    this.botDifficulty = BotDifficulty.usta,
     this.botName = 'Kara Atlı',
     this.practice = false,
   });
@@ -46,6 +47,9 @@ class BattleScreen extends StatefulWidget {
 
   /// Bot rakibin kişiliği.
   final BotPersonality bot;
+
+  /// Bot rakibin zorluğu.
+  final BotDifficulty botDifficulty;
 
   /// Bot rakibin savaşta görünen adı.
   final String botName;
@@ -88,6 +92,7 @@ class _BattleScreenState extends State<BattleScreen>
   late final _bot = Bot(
     Side.b,
     personality: widget.bot,
+    difficulty: widget.botDifficulty,
     seed: widget.setup.seed,
   );
   bool _botRunning = false;

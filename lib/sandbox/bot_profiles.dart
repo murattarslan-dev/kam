@@ -17,47 +17,53 @@ String presetName(BotPreset p) => switch (p) {
   BotPreset.avci => 'Avcı',
   BotPreset.biriktirici => 'Kut Biriktiren',
   BotPreset.temkinli => 'Temkinli',
-  BotPreset.acemi => 'Acemi',
+  BotPreset.tozcu => 'Tözcü',
+  BotPreset.kademeci => 'Kademeci',
 };
 
 String presetBlurb(BotPreset p) => switch (p) {
-  BotPreset.bilge =>
-    'Dengeli ve usta. Element üstünlüğünü kollar, Kut\'u yerinde harcar.',
+  BotPreset.bilge => 'Dengeli: hiçbir yöne yaslanmaz.',
   BotPreset.akinci =>
-    'Hep saldırır. Kut\'u hemen Töz\'e ve evrime döker, asla geri çekilmez.',
-  BotPreset.avci => 'Zayıfı avlar. Önce bitirebileceği kahramanı vurur.',
-  BotPreset.biriktirici =>
-    'Sabırlı. Kut biriktirir, büyük mucizenin vaktini bekler.',
+    'Önce saldırır, Kut\'u hemen harcar, yaralısını geri çekmez.',
+  BotPreset.avci => 'Zayıfı avlar, hedefi ham hasara göre seçer.',
+  BotPreset.biriktirici => 'Kut\'u biriktirir, büyük mucizenin vaktini bekler.',
   BotPreset.temkinli =>
-    'Korunur, iyileşir, yaralıyı dinlendirir; en tehlikeli düşmanı vurur.',
-  BotPreset.acemi => 'Kararsız, sık şaşırır. Isınmak için.',
+    'Önce iyileşir ve korunur, yaralıyı dinlendirir, en güçlüyü indirir.',
+  BotPreset.tozcu => 'Kut\'u Töz\'lere harcar, evrimi sonraya bırakır.',
+  BotPreset.kademeci => 'Kut\'u evrime harcar, Töz\'leri idareli kullanır.',
 };
 
-String targetingName(BotTargeting t) => switch (t) {
-  BotTargeting.finisher => 'Zayıfı bitir',
-  BotTargeting.threat => 'Tehlikeliyi vur',
-  BotTargeting.advantage => 'Element üstünlüğü',
-  BotTargeting.balanced => 'Dengeli',
+String difficultyName(BotDifficulty d) => switch (d) {
+  BotDifficulty.acemi => 'Acemi',
+  BotDifficulty.orta => 'Orta',
+  BotDifficulty.usta => 'Usta',
 };
 
 /// Seçili rakip kişiliği: hazır biri ya da oyuncunun ayarladığı özel.
 class BotChoice {
-  const BotChoice(this.personality, {this.preset});
+  const BotChoice(
+    this.personality, {
+    this.preset,
+    this.difficulty = BotDifficulty.usta,
+  });
 
   final BotPersonality personality;
 
   /// Null ise özel ayar.
   final BotPreset? preset;
 
+  /// Aynı tarzı ne kadar iyi uyguladığı.
+  final BotDifficulty difficulty;
+
   String get name => preset == null ? 'Özel' : presetName(preset!);
 
-  /// Varsayılan rakip: Bilge.
-  static final fallback = BotChoice(
-    BotPreset.bilge.personality,
-    preset: BotPreset.bilge,
-  );
+  BotChoice withDifficulty(BotDifficulty d) =>
+      BotChoice(personality, preset: preset, difficulty: d);
 
-  static const _key = 'practice.bot.v1';
+  /// Varsayılan rakip: Usta Bilge.
+  static const fallback = BotChoice(BotPersonality(), preset: BotPreset.bilge);
+
+  static const _key = 'practice.bot.v2';
 
   static Future<BotChoice> load() async {
     try {
@@ -65,12 +71,24 @@ class BotChoice {
       final raw = prefs.getString(_key);
       if (raw == null) return fallback;
       final j = jsonDecode(raw) as Map<String, Object?>;
+      final difficulty =
+          BotDifficulty.values
+              .where((d) => d.name == j['difficulty'])
+              .firstOrNull ??
+          BotDifficulty.usta;
       final preset = BotPreset.values
           .where((p) => p.name == j['preset'])
           .firstOrNull;
-      if (preset != null) return BotChoice(preset.personality, preset: preset);
+      if (preset != null) {
+        return BotChoice(
+          preset.personality,
+          preset: preset,
+          difficulty: difficulty,
+        );
+      }
       return BotChoice(
         BotPersonality.fromJson(j['custom']! as Map<String, Object?>),
+        difficulty: difficulty,
       );
     } catch (_) {
       return fallback;
@@ -83,6 +101,7 @@ class BotChoice {
       _key,
       jsonEncode({
         'preset': preset?.name,
+        'difficulty': difficulty.name,
         if (preset == null) 'custom': personality.toJson(),
       }),
     );
@@ -115,71 +134,72 @@ class _BotPickerState extends State<_BotPicker> {
     final preset = BotPreset.values
         .where((x) => x.personality == p)
         .firstOrNull;
-    setState(() => _c = BotChoice(p, preset: preset));
+    setState(
+      () => _c = BotChoice(p, preset: preset, difficulty: _c.difficulty),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final p = _c.personality;
+    // İki kutuplu kaydırıcı: sol uç ↔ sağ uç, orta dengeli.
     Widget slider(
-      String label,
-      String low,
-      String high,
+      String left,
+      String right,
+      String hint,
       double value,
       BotPersonality Function(double) apply,
-    ) => Padding(
-      padding: const EdgeInsets.only(top: 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: KamFonts.title,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: KamColors.ink,
-                  ),
-                ),
-              ),
-              Text(
-                '${(value * 100).round()}',
-                style: const TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  color: KamColors.ink,
-                ),
-              ),
-            ],
-          ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: KamColors.ember,
-              inactiveTrackColor: KamColors.inkDim.withValues(alpha: 0.3),
-              thumbColor: KamColors.ember,
-              overlayShape: SliderComponentShape.noOverlay,
-              trackHeight: 3,
+    ) {
+      final pct = (value * 100).round();
+      final lean = pct == 0
+          ? 'dengeli'
+          : (pct < 0 ? '$left ${-pct}' : '$right $pct');
+      TextStyle end(bool on) => TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: on ? FontWeight.w900 : FontWeight.w700,
+        fontSize: 13,
+        color: on ? KamColors.ember : KamColors.ink,
+      );
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Text(left, style: end(pct < 0)),
+                const Spacer(),
+                Text(right, style: end(pct > 0)),
+              ],
             ),
-            child: Slider(
-              value: value,
-              divisions: 20,
-              onChanged: (v) => _set(apply(v)),
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: KamColors.inkDim.withValues(alpha: 0.3),
+                inactiveTrackColor: KamColors.inkDim.withValues(alpha: 0.3),
+                thumbColor: KamColors.ember,
+                overlayShape: SliderComponentShape.noOverlay,
+                tickMarkShape: SliderTickMarkShape.noTickMark,
+                trackHeight: 3,
+              ),
+              child: Slider(
+                min: -1,
+                max: 1,
+                value: value.clamp(-1.0, 1.0),
+                divisions: 20,
+                onChanged: (v) =>
+                    _set(apply(double.parse(v.toStringAsFixed(1)))),
+              ),
             ),
-          ),
-          Row(
-            children: [
-              Text(low, style: _hint),
-              const Spacer(),
-              Text(high, style: _hint),
-            ],
-          ),
-        ],
-      ),
-    );
+            Row(
+              children: [
+                Expanded(child: Text(hint, style: _hint)),
+                Text(lean, style: _hint),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -203,6 +223,7 @@ class _BotPickerState extends State<_BotPicker> {
                           () => _c = BotChoice(
                             preset.personality,
                             preset: preset,
+                            difficulty: _c.difficulty,
                           ),
                         ),
                       ),
@@ -212,8 +233,8 @@ class _BotPickerState extends State<_BotPicker> {
                 const SizedBox(height: 8),
                 Text(
                   _c.preset == null
-                      ? 'Kendi ayarladığın rakip. Bir hazır kişilikten başlayıp '
-                            'çubuklarla değiştirebilirsin.'
+                      ? 'Kendi ayarladığın tarz. Her çubuğun ortası dengeli, '
+                            'bir uca yaklaştıkça öbür uçtan vazgeçer.'
                       : presetBlurb(_c.preset!),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
@@ -224,57 +245,50 @@ class _BotPickerState extends State<_BotPicker> {
                 ),
                 const SizedBox(height: 10),
                 slider(
-                  'Saldırganlık',
-                  'önce korunur',
-                  'önce vurur',
-                  p.aggression,
-                  (v) => p.copyWith(aggression: v),
+                  'Tözcü',
+                  'Kademeci',
+                  'Kut\'u Töz\'e mi, evrime mi harcar',
+                  p.tozVsTier,
+                  (v) => p.copyWith(tozVsTier: v),
                 ),
                 slider(
-                  'Kut biriktirme',
-                  'hemen harcar',
-                  'mucizeye saklar',
-                  p.kutSaving,
-                  (v) => p.copyWith(kutSaving: v),
+                  'Anlık',
+                  'Mucizeci',
+                  'Kut\'u hemen mi kullanır, mucizeye mi saklar',
+                  p.kutTiming,
+                  (v) => p.copyWith(kutTiming: v),
                 ),
                 slider(
-                  'Evrim isteği',
-                  'geç evrimleşir',
-                  'ilk fırsatta',
-                  p.evolve,
-                  (v) => p.copyWith(evolve: v),
+                  'Zayıfı avlar',
+                  'Güçlüyü indirir',
+                  'Kimi hedef alır',
+                  p.prey,
+                  (v) => p.copyWith(prey: v),
                 ),
                 slider(
-                  'Töz isteği',
-                  'idareli',
-                  'bekleme biter bitmez',
-                  p.toz,
-                  (v) => p.copyWith(toz: v),
+                  'Elemente bakar',
+                  'Statlara bakar',
+                  'Hedefi neye göre seçer',
+                  p.basis,
+                  (v) => p.copyWith(basis: v),
                 ),
                 slider(
-                  'Mucize isteği',
-                  'hiç kullanmaz',
-                  'ilk fırsatta',
-                  p.miracle,
-                  (v) => p.copyWith(miracle: v),
+                  'Önce iyileşir',
+                  'Önce saldırır',
+                  'Şifa/kalkan mı, hasar mı önde',
+                  p.healVsAttack,
+                  (v) => p.copyWith(healVsAttack: v),
                 ),
                 slider(
-                  'Kenara çekme',
-                  'hiç çekmez',
-                  'yaralıyı dinlendirir',
-                  p.withdraw,
-                  (v) => p.copyWith(withdraw: v),
+                  'Direnir',
+                  'Dinlendirir',
+                  'Yaralıyı sahada mı tutar, kenara mı çeker',
+                  p.endureVsRest,
+                  (v) => p.copyWith(endureVsRest: v),
                 ),
-                slider(
-                  'Ustalık',
-                  'sık şaşırır',
-                  'hatasız',
-                  p.skill,
-                  (v) => p.copyWith(skill: v),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 const Text(
-                  'Hedef seçimi',
+                  'Zorluk: aynı tarzı ne kadar iyi uygular',
                   style: TextStyle(
                     fontFamily: KamFonts.title,
                     fontWeight: FontWeight.w700,
@@ -287,11 +301,11 @@ class _BotPickerState extends State<_BotPicker> {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final t in BotTargeting.values)
+                    for (final d in BotDifficulty.values)
                       _Chip(
-                        label: targetingName(t),
-                        on: p.targeting == t,
-                        onTap: () => _set(p.copyWith(targeting: t)),
+                        label: difficultyName(d),
+                        on: _c.difficulty == d,
+                        onTap: () => setState(() => _c = _c.withDifficulty(d)),
                       ),
                   ],
                 ),
@@ -305,7 +319,7 @@ class _BotPickerState extends State<_BotPicker> {
             style: FilledButton.styleFrom(backgroundColor: KamColors.ember),
             onPressed: () => Navigator.of(context).pop(_c),
             icon: const Icon(Icons.check),
-            label: Text('Rakip: ${_c.name}'),
+            label: Text('Rakip: ${_c.name} · ${difficultyName(_c.difficulty)}'),
           ),
         ),
       ],

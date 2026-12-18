@@ -16,226 +16,156 @@ import 'model.dart';
 import 'rules.dart';
 import 'state.dart';
 
-/// Botun saldırı hedefi seçme yolu.
-enum BotTargeting {
-  /// Öldürebileceğini, yoksa canı en az kalanı vurur.
-  finisher,
+/// Botun zorluğu: aynı stratejiyi ne kadar iyi uyguladığı.
+enum BotDifficulty {
+  /// Öldürebileceği hedefi hesaplamaz, sık şaşırır, Töz/evrimi unutur.
+  acemi,
 
-  /// Saldırısı en yüksek düşmanı vurur.
-  threat,
+  /// Öldürmeyi görür, ara sıra şaşırır.
+  orta,
 
-  /// Element üstünlüğü olan düşmanı vurur.
-  advantage,
+  /// Hatasız: öldürmeyi hesaplar, Töz hasarını boşa harcamaz.
+  usta;
 
-  /// Öldürme, verilen hasar ve kalan canı birlikte tartar.
-  balanced,
+  /// Hedefi ya da zamanlamayı şaşırma olasılığı.
+  double get mistakeChance => switch (this) {
+    acemi => 0.3,
+    orta => 0.1,
+    usta => 0,
+  };
 }
 
-/// Botun karar ağırlıkları. Sayılar 0-1 arasıdır.
+/// Botun tarzı: altı iki kutuplu eksen. Her eksen -1 ile 1 arasıdır; 0
+/// dengeli, uçlar bir tercihten vazgeçip öbürüne yaslanmaktır.
 class BotPersonality {
   const BotPersonality({
-    this.aggression = 0.5,
-    this.kutSaving = 0.3,
-    this.evolve = 0.5,
-    this.toz = 0.5,
-    this.miracle = 0.5,
-    this.withdraw = 0.3,
-    this.skill = 0.8,
-    this.targeting = BotTargeting.balanced,
+    this.tozVsTier = 0,
+    this.kutTiming = 0,
+    this.prey = 0,
+    this.basis = 0,
+    this.healVsAttack = 0,
+    this.endureVsRest = 0,
   });
 
-  /// Saldırganlık: yüksekse hasar Töz'leri önce, kalkan/şifa ancak can
-  /// çok düşünce; düşükse önce korunur ve iyileşir.
-  final double aggression;
+  /// -1 Tözcü (Kut'u Töz'e harcar) ↔ 1 Kademeci (Kut'u evrime harcar).
+  final double tozVsTier;
 
-  /// Kut biriktirme: mucize için ayrılan Kut payı (1 = 12 Kut).
-  final double kutSaving;
+  /// -1 Anlık (Kut'u hemen kullanır) ↔ 1 Mucizeci (büyük mucizeye saklar).
+  final double kutTiming;
 
-  /// Evrim isteği: 1 Kut yeter yetmez evrimleşir, 0 artan Kut'la.
-  final double evolve;
+  /// -1 Zayıfı avlar ↔ 1 Güçlüyü indirir.
+  final double prey;
 
-  /// Töz isteği: 1 bekleme biter bitmez kullanır, 0 artan Kut'la.
-  final double toz;
+  /// -1 Elemente bakar ↔ 1 Statlara (ham hasara) bakar.
+  final double basis;
 
-  /// Mucize isteği: 0 hiç kullanmaz, 1 ilk fırsatta.
-  final double miracle;
+  /// -1 Önce iyileşir/korunur ↔ 1 Önce saldırır.
+  final double healVsAttack;
 
-  /// Kenara çekme: canı azalan kahramanı dinlendirmek için çekme eğilimi
-  /// (0 hiç çekmez).
-  final double withdraw;
+  /// -1 Direnir (yaralıyı sahada tutar) ↔ 1 Dinlendirir (kenara çeker).
+  final double endureVsRest;
 
-  /// Ustalık: düşükse hedefi ve zamanlamayı ara ara şaşırır.
-  final double skill;
+  static double _u(double v) => (v.clamp(-1.0, 1.0) + 1) / 2;
 
-  final BotTargeting targeting;
+  /// 0-1: saldırganlık (önce saldırır).
+  double get aggression => _u(healVsAttack);
 
-  /// Mucize için ayrılan Kut.
-  int get kutReserve => (kutSaving * 12).round();
+  /// Mucize için ayrılan Kut (Anlık 0, dengeli 6, Mucizeci 12).
+  int get kutReserve => (_u(kutTiming) * 12).round();
+
+  /// Mucize isteği: Anlık da fırsat görünce kullanır ama daha seyrek.
+  double get miracleEagerness => 0.3 + 0.7 * _u(kutTiming);
+
+  /// Evrim ve Töz için harcanabilir Kut'un üstünde istenen fazladan Kut.
+  int get evolveExtra => (1.5 * (1 - tozVsTier)).round();
+  int get tozExtra => (1.5 * (1 + tozVsTier)).round();
 
   /// Bu oranın altındaki kahraman kenara çekilir (0 = hiç).
-  double get withdrawBelow => withdraw <= 0 ? 0 : 0.12 + 0.3 * withdraw;
-
-  /// Hata olasılığı (hedef ya da zamanlama şaşırma).
-  double get mistakeChance => (1 - skill).clamp(0.0, 1.0) * 0.35;
+  double get withdrawBelow {
+    final w = _u(endureVsRest);
+    return w <= 0.15 ? 0 : 0.1 + 0.32 * w;
+  }
 
   BotPersonality copyWith({
-    double? aggression,
-    double? kutSaving,
-    double? evolve,
-    double? toz,
-    double? miracle,
-    double? withdraw,
-    double? skill,
-    BotTargeting? targeting,
+    double? tozVsTier,
+    double? kutTiming,
+    double? prey,
+    double? basis,
+    double? healVsAttack,
+    double? endureVsRest,
   }) => BotPersonality(
-    aggression: aggression ?? this.aggression,
-    kutSaving: kutSaving ?? this.kutSaving,
-    evolve: evolve ?? this.evolve,
-    toz: toz ?? this.toz,
-    miracle: miracle ?? this.miracle,
-    withdraw: withdraw ?? this.withdraw,
-    skill: skill ?? this.skill,
-    targeting: targeting ?? this.targeting,
+    tozVsTier: tozVsTier ?? this.tozVsTier,
+    kutTiming: kutTiming ?? this.kutTiming,
+    prey: prey ?? this.prey,
+    basis: basis ?? this.basis,
+    healVsAttack: healVsAttack ?? this.healVsAttack,
+    endureVsRest: endureVsRest ?? this.endureVsRest,
   );
 
-  Map<String, Object> toJson() => {
-    'aggression': aggression,
-    'kutSaving': kutSaving,
-    'evolve': evolve,
-    'toz': toz,
-    'miracle': miracle,
-    'withdraw': withdraw,
-    'skill': skill,
-    'targeting': targeting.name,
+  Map<String, double> toJson() => {
+    'tozVsTier': tozVsTier,
+    'kutTiming': kutTiming,
+    'prey': prey,
+    'basis': basis,
+    'healVsAttack': healVsAttack,
+    'endureVsRest': endureVsRest,
   };
 
   factory BotPersonality.fromJson(Map<String, Object?> j) {
-    double d(String k, double def) => (j[k] as num?)?.toDouble() ?? def;
+    double d(String k) => ((j[k] as num?)?.toDouble() ?? 0).clamp(-1.0, 1.0);
     return BotPersonality(
-      aggression: d('aggression', 0.5),
-      kutSaving: d('kutSaving', 0.3),
-      evolve: d('evolve', 0.5),
-      toz: d('toz', 0.5),
-      miracle: d('miracle', 0.5),
-      withdraw: d('withdraw', 0.3),
-      skill: d('skill', 0.8),
-      targeting: BotTargeting.values.firstWhere(
-        (t) => t.name == j['targeting'],
-        orElse: () => BotTargeting.balanced,
-      ),
+      tozVsTier: d('tozVsTier'),
+      kutTiming: d('kutTiming'),
+      prey: d('prey'),
+      basis: d('basis'),
+      healVsAttack: d('healVsAttack'),
+      endureVsRest: d('endureVsRest'),
     );
   }
 
   @override
   bool operator ==(Object other) =>
       other is BotPersonality &&
-      other.aggression == aggression &&
-      other.kutSaving == kutSaving &&
-      other.evolve == evolve &&
-      other.toz == toz &&
-      other.miracle == miracle &&
-      other.withdraw == withdraw &&
-      other.skill == skill &&
-      other.targeting == targeting;
+      other.tozVsTier == tozVsTier &&
+      other.kutTiming == kutTiming &&
+      other.prey == prey &&
+      other.basis == basis &&
+      other.healVsAttack == healVsAttack &&
+      other.endureVsRest == endureVsRest;
 
   @override
   int get hashCode => Object.hash(
-    aggression,
-    kutSaving,
-    evolve,
-    toz,
-    miracle,
-    withdraw,
-    skill,
-    targeting,
+    tozVsTier,
+    kutTiming,
+    prey,
+    basis,
+    healVsAttack,
+    endureVsRest,
   );
 }
 
-/// Hazır bot kişilikleri. Adlar ve açıklamalar arayüzdedir.
+/// Hazır kişilikler: eksenlerin uçlarından. Adlar arayüzdedir.
 enum BotPreset {
-  /// Dengeli, usta: element üstünlüğünü kollar.
-  bilge(
-    BotPersonality(
-      aggression: 0.5,
-      kutSaving: 0.35,
-      evolve: 0.6,
-      toz: 0.6,
-      miracle: 0.6,
-      withdraw: 0.35,
-      skill: 1,
-      targeting: BotTargeting.advantage,
-    ),
-  ),
+  /// Bütün eksenler ortada.
+  bilge(BotPersonality()),
 
-  /// Saldırgan: Kut'u hemen harcar, hiç geri çekilmez.
-  akinci(
-    BotPersonality(
-      aggression: 0.95,
-      kutSaving: 0,
-      evolve: 0.9,
-      toz: 1,
-      miracle: 0.7,
-      withdraw: 0,
-      skill: 0.85,
-      targeting: BotTargeting.balanced,
-    ),
-  ),
+  /// Önce saldırır, Kut'u hemen harcar, geri çekilmez.
+  akinci(BotPersonality(healVsAttack: 1, kutTiming: -1, endureVsRest: -1)),
 
-  /// Zayıfı avlar: önce bitirebileceği kahramanı vurur.
-  avci(
-    BotPersonality(
-      aggression: 0.75,
-      kutSaving: 0.15,
-      evolve: 0.6,
-      toz: 0.8,
-      miracle: 0.6,
-      withdraw: 0.15,
-      skill: 0.9,
-      targeting: BotTargeting.finisher,
-    ),
-  ),
+  /// Zayıfı avlar, ham hasara bakar.
+  avci(BotPersonality(prey: -1, basis: 1, healVsAttack: 0.5)),
 
-  /// Kut biriktirir, büyük mucizeleri bekler.
-  biriktirici(
-    BotPersonality(
-      aggression: 0.45,
-      kutSaving: 0.9,
-      evolve: 0.3,
-      toz: 0.3,
-      miracle: 1,
-      withdraw: 0.3,
-      skill: 0.9,
-      targeting: BotTargeting.balanced,
-    ),
-  ),
+  /// Kut'u büyük mucizeye saklar.
+  biriktirici(BotPersonality(kutTiming: 1)),
 
-  /// Temkinli: korunur, iyileşir, yaralıyı dinlendirir, tehlikeliyi vurur.
-  temkinli(
-    BotPersonality(
-      aggression: 0.15,
-      kutSaving: 0.4,
-      evolve: 0.5,
-      toz: 0.7,
-      miracle: 0.6,
-      withdraw: 0.6,
-      skill: 0.9,
-      targeting: BotTargeting.threat,
-    ),
-  ),
+  /// Önce iyileşir, yaralıyı dinlendirir, en tehlikeliyi indirir.
+  temkinli(BotPersonality(healVsAttack: -1, endureVsRest: 1, prey: 1)),
 
-  /// Acemi: kararsız, sık şaşırır. Kolay rakip.
-  acemi(
-    BotPersonality(
-      aggression: 0.5,
-      kutSaving: 0.2,
-      evolve: 0.3,
-      toz: 0.35,
-      miracle: 0.2,
-      withdraw: 0.1,
-      skill: 0.15,
-      targeting: BotTargeting.balanced,
-    ),
-  );
+  /// Kut'u Töz'e harcar.
+  tozcu(BotPersonality(tozVsTier: -1)),
+
+  /// Kut'u evrime harcar.
+  kademeci(BotPersonality(tozVsTier: 1));
 
   const BotPreset(this.personality);
 
@@ -245,11 +175,18 @@ enum BotPreset {
 /// Kişilikli bot. Her çağrıda yapılacak tek hamleyi önerir; motor reddederse
 /// arayan aynı [tried] kümesiyle yeniden sorar.
 class Bot {
-  Bot(this.side, {this.personality = const BotPersonality(), int seed = 0})
-    : _rng = Random(seed);
+  Bot(
+    this.side, {
+    this.personality = const BotPersonality(),
+    this.difficulty = BotDifficulty.usta,
+    int seed = 0,
+  }) : _rng = Random(seed);
 
   final Side side;
   final BotPersonality personality;
+  final BotDifficulty difficulty;
+
+  double get _mistake => difficulty.mistakeChance;
 
   /// Botun kendi rastgeleliği (hata payı). Motorun paylaşılan tohumuna
   /// dokunmaz; savaşın sonucu yalnız gönderilen hamlelerle belirlenir.
@@ -272,7 +209,7 @@ class Bot {
         .toList();
     if (_mistakeSira != s.sira) {
       _mistakeSira = s.sira;
-      _forgetful = _rng.nextDouble() < _p.mistakeChance;
+      _forgetful = _rng.nextDouble() < _mistake;
     }
 
     BattleAction? pick(String key, BattleAction a) {
@@ -330,7 +267,10 @@ class Bot {
       () => _evolveChoice(me, field, pick),
       () => _tozChoice(battle, me, field, enemies, pick),
     ];
-    if (_p.toz > _p.evolve) steps.insert(0, steps.removeAt(1));
+    // Usta evrimi kaçırmaz: önce evrimi dener (eşiği kişiliğe göre).
+    if (_p.tozVsTier < 0 && difficulty != BotDifficulty.usta) {
+      steps.insert(0, steps.removeAt(1));
+    }
     if (!_forgetful) {
       for (final step in steps) {
         final a = step();
@@ -338,9 +278,14 @@ class Bot {
       }
     }
 
-    // 5. Saldırılar.
+    // 5. Saldırılar. Acemi ara sıra bir kahramanıyla saldırmayı unutur.
     for (final u in field) {
       if (!battle.canAttackVisible(u.id) || enemies.isEmpty) continue;
+      if (!tried.contains('think${u.id}')) {
+        tried.add('think${u.id}');
+        if (_rng.nextDouble() < _mistake) tried.add('skip${u.id}');
+      }
+      if (tried.contains('skip${u.id}')) continue;
       for (final t in _rankTargets(battle, u, enemies)) {
         final a = pick(
           'attack${u.id}>${t.id}',
@@ -359,7 +304,7 @@ class Bot {
     final hasMiracle = me.availableMiracles.any(
       (id) => !me.usedMiracles.containsKey(id),
     );
-    if (!hasMiracle || _p.miracle <= 0) return me.kut;
+    if (!hasMiracle) return me.kut;
     if (me.kut >= Rules.kutCap - Rules.kutPerSira) return me.kut;
     return me.kut - _p.kutReserve;
   }
@@ -369,7 +314,7 @@ class Bot {
     List<Unit> field,
     BattleAction? Function(String, BattleAction) pick,
   ) {
-    final extra = ((1 - _p.evolve) * 4).round();
+    final extra = _p.evolveExtra;
     final order = field.where((u) => u.tier < u.ownedTier).toList()
       ..sort((x, y) => y.baseStats.attack.compareTo(x.baseStats.attack));
     for (final u in order) {
@@ -389,7 +334,7 @@ class Bot {
     List<Unit> enemies,
     BattleAction? Function(String, BattleAction) pick,
   ) {
-    final extra = ((1 - _p.toz) * 3).round();
+    final extra = _p.tozExtra;
     final options = <(Unit, int, TozDef, bool)>[];
     for (final u in field) {
       for (final index in [2, 1]) {
@@ -424,7 +369,14 @@ class Bot {
       switch (toz.target) {
         case TozTarget.enemy:
           if (enemies.isEmpty) continue;
-          target = _rankTargets(battle, u, enemies).first.id;
+          var ranked = _rankTargets(battle, u, enemies);
+          // Usta, düz saldırının zaten öldüreceği düşmana hasar Töz'ü
+          // harcamaz.
+          if (difficulty == BotDifficulty.usta && !defensive) {
+            ranked = ranked.where((t) => battle.damageOf(u, t) < t.hp).toList();
+            if (ranked.isEmpty) continue;
+          }
+          target = ranked.first.id;
         case TozTarget.ally:
           final allies =
               field.where((x) => x.id != u.id || field.length == 1).toList()
@@ -476,8 +428,8 @@ class Bot {
     List<Unit> enemies,
     Set<String> tried,
   ) {
-    final e = _p.miracle;
-    if (e <= 0 || enemies.isEmpty) return null;
+    final e = _p.miracleEagerness;
+    if (enemies.isEmpty) return null;
     final round = battle.state.round;
 
     bool ready(MiracleId id) {
@@ -561,27 +513,39 @@ class Bot {
 
   /// Hedefleri kişiliğe göre sıralar; usta olmayan ara ara şaşırır.
   List<Unit> _rankTargets(Battle battle, Unit attacker, List<Unit> enemies) {
+    final maxAtk = enemies
+        .map(battle.effectiveAttack)
+        .fold<double>(1, (a, b) => max(a, b));
+    final killBonus = switch (difficulty) {
+      BotDifficulty.acemi => 0.0,
+      BotDifficulty.orta => 2.0,
+      BotDifficulty.usta => 3.0,
+    };
+    final weakW = (1 - _p.prey) / 2, threatW = (1 + _p.prey) / 2;
+    final elemW = (1 - _p.basis) / 2, statW = (1 + _p.basis) / 2;
     double score(Unit t) {
       final dmg = battle.damageOf(attacker, t);
       final kills = dmg >= t.hp;
-      return switch (_p.targeting) {
-        BotTargeting.finisher =>
-          (kills ? 100000 : 0) + (1 - t.hpRatio) * 1000 + dmg / t.maxHp * 100,
-        BotTargeting.threat =>
-          (kills ? 500 : 0) + battle.effectiveAttack(t) * 10 + dmg / t.maxHp,
-        BotTargeting.advantage =>
-          (kills ? 2000 : 0) +
-              Battle.elementMultiplier(attacker.def.element, t.def.element) *
-                  1000 +
-              dmg / t.maxHp * 100,
-        BotTargeting.balanced =>
-          (kills ? 100000 : 0) + dmg / t.maxHp * 1000 + (1 - t.hpRatio),
-      };
+      final elem =
+          Battle.elementMultiplier(attacker.def.element, t.def.element) - 0.5;
+      return (kills ? killBonus : 0) +
+          weakW * (1 - t.hpRatio) +
+          threatW * battle.effectiveAttack(t) / maxAtk +
+          elemW * elem +
+          statW * (dmg / t.maxHp).clamp(0.0, 1.0);
     }
 
     final ranked = enemies.toList()
       ..sort((x, y) => score(y).compareTo(score(x)));
-    if (ranked.length > 1 && _rng.nextDouble() < _p.mistakeChance) {
+    // Usta, başka seçenek varsa karşıt elemente (×0,5) vurmaz.
+    if (difficulty == BotDifficulty.usta) {
+      bool weak(Unit t) =>
+          Battle.elementMultiplier(attacker.def.element, t.def.element) < 1;
+      if (ranked.any((t) => !weak(t))) {
+        ranked.sort((x, y) => (weak(x) ? 1 : 0) - (weak(y) ? 1 : 0));
+      }
+    }
+    if (ranked.length > 1 && _rng.nextDouble() < _mistake) {
       ranked.insert(0, ranked.removeAt(1 + _rng.nextInt(ranked.length - 1)));
     }
     return ranked;
