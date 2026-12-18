@@ -134,6 +134,9 @@ enum RejectionCode {
   needsAnotherAlly,
   wouldEmptyField,
 
+  /// Kullananın canı Töz için fazla düşük (Gelgit).
+  hpTooLow,
+
   /// Rakibin bir etkisi engelliyor. Arayüz önce göstermez; oyuncu deneyince
   /// titreşimle reddeder, sonra [Rejection.source]'u gösterir.
   locked,

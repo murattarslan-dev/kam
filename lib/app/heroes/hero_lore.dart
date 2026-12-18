@@ -137,6 +137,15 @@ const Map<String, String> _tr = {
       'olduğunu bilir. Bekçiliği yalnız kötü ruhlar için değildir: o sulardan '
       'aşağı inen de, yukarı çıkmak isteyen de Abra\'nın gözünden kaçamaz. '
       'Kötü ruhların yeryüzüne taşmamasının bir sebebi de odur.',
+  // Kaynak: Türk, Altay ve Moğol inanışlarında deniz hanı Talay/Dalay Han
+  // (on dokuz denizin birleştiği yer).
+  'talayHan':
+      'Talay Han, Türk, Altay ve Moğol inanışlarında denizlerin ve '
+      'okyanusların hanıdır; Moğollarda Dalay Han diye anılır, "talay" da '
+      '"dalay" da deniz demektir. On dokuz denizin birleştiği yerde oturur. '
+      'Kızınca dalgalar dağ olur, gemiler yolunu yitirir; yatışınca deniz '
+      'ayna gibi durulur ve kayıp gemiler kıyıya döner. Denizciler yola '
+      'çıkmadan ona saçı saçar, dalga yatsın diye adını anarlardı.',
 };
 
 const Map<String, String> _en = {
@@ -251,4 +260,12 @@ const Map<String, String> _en = {
       'neither those going down those waters nor those trying to climb back '
       'up escape Abra\'s eye. It is one of the reasons evil spirits do not '
       'flood the earth.',
+  'talayHan':
+      'Talay Khan is the khan of the seas and oceans in Turkic, Altai and '
+      'Mongol belief; the Mongols call him Dalay Khan, and both "talay" and '
+      '"dalay" mean sea. He dwells where nineteen seas meet. When he rages '
+      'the waves turn into mountains and ships lose their way; when he calms '
+      'the sea lies still as a mirror and lost ships come home. Before '
+      'setting out, sailors made offerings to him and spoke his name so the '
+      'waves would lie down.',
 };

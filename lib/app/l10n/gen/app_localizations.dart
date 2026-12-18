@@ -1219,6 +1219,48 @@ abstract class L {
   /// **'Rakibin kenara çekilip dinlenen bir kahramanını sahaya geri çeker, dinlenmesi bozulur. Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner.'**
   String get effPullBack;
 
+  /// No description provided for @tozGelgit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelgit'**
+  String get tozGelgit;
+
+  /// No description provided for @tozKabaranDeniz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabaran Deniz'**
+  String get tozKabaranDeniz;
+
+  /// No description provided for @passiveDalgaYatistiran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dalga Yatıştıran'**
+  String get passiveDalgaYatistiran;
+
+  /// No description provided for @heroTalayHan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talay Han'**
+  String get heroTalayHan;
+
+  /// No description provided for @passiveCritDampen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadayken dostlarına gelen kritik vuruşların ek hasarı %{pct} azalır.'**
+  String passiveCritDampen(int pct);
+
+  /// No description provided for @effTransfuse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Maks canının %{give}\'i kadar canını seçilen dosta verir, dost bunun {ratio} katı iyileşir. Canı %{min} altındayken kullanılamaz.'**
+  String effTransfuse(int give, String ratio, int min);
+
+  /// No description provided for @effTeamReflect.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin {sira} sırası boyunca sahadaki tüm dostlar aldıkları vuruşun %{pct}\'ini vurana yansıtır.'**
+  String effTeamReflect(int sira, int pct);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

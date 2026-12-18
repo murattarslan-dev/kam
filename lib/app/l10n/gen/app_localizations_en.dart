@@ -630,6 +630,33 @@ class LEn extends L {
       'Drags a resting enemy hero back onto the field and breaks its rest. If the enemy field is full, the hero they deployed last returns to the bench.';
 
   @override
+  String get tozGelgit => 'Tide';
+
+  @override
+  String get tozKabaranDeniz => 'Swelling Sea';
+
+  @override
+  String get passiveDalgaYatistiran => 'Wave Calmer';
+
+  @override
+  String get heroTalayHan => 'Talay Khan';
+
+  @override
+  String passiveCritDampen(int pct) {
+    return 'While on the field, the extra damage of critical hits against its allies drops by $pct%.';
+  }
+
+  @override
+  String effTransfuse(int give, String ratio, int min) {
+    return 'Gives $give% of its max health to the chosen ally, who heals $ratio times that amount. Cannot be used below $min% health.';
+  }
+
+  @override
+  String effTeamReflect(int sira, int pct) {
+    return 'For the enemy\'s next $sira turns, all allies on the field reflect $pct% of each hit back to the attacker.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

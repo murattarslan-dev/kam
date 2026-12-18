@@ -313,8 +313,15 @@ class Battle {
       if (target == null || target.side != t.side || !target.onField) {
         return const Rejection(RejectionCode.invalidTarget);
       }
-      if (target.id == u.id && toz.effects.any((e) => e is TozResetCooldowns)) {
+      if (target.id == u.id &&
+          toz.effects.any((e) => e is TozResetCooldowns || e is TozTransfuse)) {
         return const Rejection(RejectionCode.invalidTarget);
+      }
+    }
+
+    for (final e in toz.effects) {
+      if (e is TozTransfuse && u.hpRatio < e.minHp) {
+        return const Rejection(RejectionCode.hpTooLow);
       }
     }
 
@@ -539,6 +546,28 @@ class Battle {
           }
         case TozPullBack _:
           if (target != null) _pullBack(target);
+        case TozTransfuse x:
+          if (target != null && target.isAlive) {
+            final give = (u.maxHp * x.give).round().clamp(0, u.hp - 1);
+            u.hp -= give;
+            _events.add(HpLost(u.id, give, toz.id));
+            _heal(target, (give * x.ratio).round(), by: u.id, cause: toz.id);
+          }
+        case TozTeamReflect r:
+          for (final a in _sortedField(t.side)) {
+            a.statuses.add(
+              Status(
+                kind: StatusKind.reflect,
+                value: r.percent,
+                ticksLeft: r.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(a.id, StatusKind.reflect, toz.id));
+          }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1459,7 +1488,9 @@ class Battle {
       dmg *= 100 / (100 + effectiveDefense(target, attacker));
     }
     dmg *= elementMultiplier(attacker.def.element, target.def.element);
-    if (crit) dmg *= Rules.critMultiplier;
+    if (crit) {
+      dmg *= 1 + (Rules.critMultiplier - 1) * (1 - critDampenOf(target));
+    }
     for (final s in target.statuses) {
       if (s.kind == StatusKind.marked && s.sourceSide == attacker.side) {
         dmg *= 1 + s.value;
@@ -1497,6 +1528,19 @@ class Battle {
     return p.valuesFor(target.tier)[0];
   }
 
+  /// Dalga Yatıştıran: [target]'ın sahasındaki en güçlü kritik yatıştırma.
+  double critDampenOf(Unit target) {
+    if (state.sideOf(target.side).passivesSuppressed) return 0;
+    var best = 0.0;
+    for (final x in _sortedField(target.side)) {
+      final p = x.def.passive;
+      if (p?.kind != PassiveKind.critDampen) continue;
+      final v = p!.valuesFor(x.tier)[0];
+      if (v > best) best = v;
+    }
+    return best;
+  }
+
   double effectiveAttack(Unit u) {
     final base = u.stats.attack + u.flatAttackBonus;
     var pct = 0.0;
@@ -1532,6 +1576,7 @@ class Battle {
           case PassiveKind.evade:
           case PassiveKind.critAura:
           case PassiveKind.regenLost:
+          case PassiveKind.critDampen:
             break;
         }
       }

@@ -347,6 +347,37 @@ abstract final class Roster {
     ),
   );
 
+  static const talayHan = HeroDef(
+    id: 'talayHan',
+    team: Team.gok,
+    element: HeroElement.sub,
+    role: Role.kalkan,
+    baseStats: Stats(hp: 1350, attack: 85, defense: 38),
+    passive: PassiveDef(
+      id: 'dalgaYatistiran',
+      kind: PassiveKind.critDampen,
+      valuesByTier: [
+        [0.50],
+        [0.75],
+        [1.00],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'gelgit',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.ally,
+      effects: [TozTransfuse(give: 0.15, ratio: 1.5, minHp: 0.30)],
+    ),
+    toz2: TozDef(
+      id: 'kabaranDeniz',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [TozTeamReflect(percent: 0.20, enemySira: 2)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -358,5 +389,6 @@ abstract final class Roster {
     tulpar,
     huma,
     abra,
+    talayHan,
   ];
 }

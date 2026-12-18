@@ -1396,4 +1396,79 @@ void main() {
       expect(b.u('b3').deployable, isTrue);
     });
   });
+
+  group('Talay Han', () {
+    Battle withTalay(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.talayHan, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 31,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Dalga Yatıştıran dostlara gelen kritiği yumuşatır', () {
+      final b = withTalay(1);
+      final normal = b.damageOf(b.u('b0'), b.u('a1'));
+      final crit = b.damageOf(b.u('b0'), b.u('a1'), crit: true);
+      final full = normal * Rules.critMultiplier;
+      expect(crit, lessThan(full.round()));
+      expect(crit, greaterThan(normal));
+    });
+
+    test('3. kademede kritik dostlara hiç işlemez', () {
+      final b = withTalay(3);
+      expect(
+        b.damageOf(b.u('b0'), b.u('a1'), crit: true),
+        b.damageOf(b.u('b0'), b.u('a1')),
+      );
+    });
+
+    test('Gelgit: verdiği canın 1,5 katı dosta gider', () {
+      final b = withTalay(2);
+      b.u('a1').hp = 100;
+      final before = b.u('a0').hp;
+      final give = (b.u('a0').maxHp * 0.15).round();
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'a1'));
+      expect(b.u('a0').hp, before - give);
+      expect(b.u('a1').hp, 100 + (give * 1.5).round());
+      expect(
+        b
+            .apply(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'a0'))
+            .rejection
+            ?.code,
+        isNotNull,
+      );
+    });
+
+    test('Gelgit canı %30 altındayken kullanılamaz', () {
+      final b = withTalay(2);
+      b.u('a0').hp = (b.u('a0').maxHp * 0.2).round();
+      expect(
+        b
+            .apply(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'a1'))
+            .rejection
+            ?.code,
+        RejectionCode.hpTooLow,
+      );
+    });
+
+    test('Kabaran Deniz vuruşun %20si vurana döner', () {
+      final b = withTalay(3);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      b.must(const Pass(Side.a));
+      final hp = b.u('b0').hp;
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a2'));
+      final hit = r.events.whereType<DamageDealt>().first;
+      if (hit.miss) return;
+      expect(hp - b.u('b0').hp, (hit.amount * 0.2).floor().clamp(1, 1 << 30));
+    });
+  });
 }
