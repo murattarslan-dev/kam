@@ -4,8 +4,8 @@ import 'package:kam/app/heroes/hero_xp.dart';
 void main() {
   test('yarısı eşit (girmeyen yedek dahil), yarısı katkı payına göre', () {
     final g = allocateXp([
-      const XpEntrant(heroId: 'a', score: 3000, level: 5),
-      const XpEntrant(heroId: 'b', score: 1000, level: 5),
+      const XpEntrant(heroId: 'a', score: 300000, level: 5),
+      const XpEntrant(heroId: 'b', score: 100000, level: 5),
       const XpEntrant(heroId: 'c', score: 0, level: 5),
       const XpEntrant(heroId: 'd', score: 0, level: 5),
       const XpEntrant(heroId: 'e', score: -200, level: 5),
@@ -33,9 +33,9 @@ void main() {
 
   test('havuz takımın toplam katkı puanı kadar (eksi 0 sayılır)', () {
     final g = allocateXp([
-      const XpEntrant(heroId: 'a', score: 3000, level: 1),
-      const XpEntrant(heroId: 'b', score: 1000, level: 1),
-      const XpEntrant(heroId: 'c', score: -500, level: 1),
+      const XpEntrant(heroId: 'a', score: 300000, level: 1),
+      const XpEntrant(heroId: 'b', score: 100000, level: 1),
+      const XpEntrant(heroId: 'c', score: -50000, level: 1),
       const XpEntrant(heroId: 'd', score: 0, level: 1),
     ]);
     expect(g.values.fold(0, (a, x) => a + x.total), 7000);

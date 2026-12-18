@@ -1097,6 +1097,8 @@ void main() {
   });
 
   group('Arçura', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withArcura(int tier) {
       final b = battle(
         aField: [
@@ -1472,6 +1474,8 @@ void main() {
   });
 
   group('Talay Han', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withTalay(int tier) {
       final b = battle(
         aField: [
@@ -1547,6 +1551,8 @@ void main() {
   });
 
   group('Yutpa', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withYutpa(int tier) {
       final b = battle(
         aField: [
@@ -1632,6 +1638,8 @@ void main() {
   });
 
   group('Yelbegen', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withYelbegen(int tier) {
       final b = battle(
         aField: [
@@ -1698,6 +1706,8 @@ void main() {
   });
 
   group('Semruk', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withSemruk(int tier) {
       final b = battle(
         aField: [
@@ -1772,6 +1782,8 @@ void main() {
   });
 
   group('Yalçuk ve dolunay', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withYalcuk(int tier, {List<UnitSetup>? bField}) {
       final b = battle(
         aField: [
@@ -1832,6 +1844,8 @@ void main() {
   });
 
   group('Al Karısı', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withAl(int tier, {List<UnitSetup>? bField}) {
       final b = battle(
         aField: [
@@ -1887,6 +1901,8 @@ void main() {
   });
 
   group('Itbarak', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withIt(int tier) {
       final b = battle(
         aField: [
@@ -1951,6 +1967,8 @@ void main() {
   });
 
   group('Kambar', () {
+    setUp(() => statScale = 100);
+    tearDown(() => statScale = 1);
     Battle withKambar(int tier) {
       final b = battle(
         aField: [

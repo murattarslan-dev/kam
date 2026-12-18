@@ -219,7 +219,7 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
         NumField(
           label: 'Can (en çok ${maxHpFor(tier)})',
           value: hp,
-          step: 50,
+          step: 5000,
           min: 0,
           max: maxHpFor(tier),
           onChanged: (v) => setLocal(() => hp = v.toInt()),
@@ -313,14 +313,14 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
         NumField(
           label: 'Can',
           value: baseHp,
-          step: 50,
+          step: 5000,
           min: 1,
           onChanged: (v) => setLocal(() => baseHp = v.toInt()),
         ),
         NumField(
           label: 'Saldırı',
           value: baseAtk,
-          step: 5,
+          step: 500,
           min: 0,
           onChanged: (v) => setLocal(() => baseAtk = v.toInt()),
         ),

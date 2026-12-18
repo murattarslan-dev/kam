@@ -315,7 +315,7 @@ class ArenaView extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  '${v.hp}',
+                  kamNum(v.hp),
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontSize: 9,

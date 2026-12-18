@@ -704,7 +704,7 @@ class _HeroPickCard extends StatelessWidget {
                 subtitle: () {
                   if (!mine) {
                     final st = d.baseStats;
-                    return 'Can ${st.hp} · Sld ${st.attack}';
+                    return 'Can ${kamNum(st.hp)} · Sld ${kamNum(st.attack)}';
                   }
                   final tier = tierRoman[HeroProgress.ownedTier(d.id) - 1];
                   return 'Sv ${HeroProgress.level(d.id)} · $tier · '

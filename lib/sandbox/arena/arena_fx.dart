@@ -15,6 +15,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../../app/audio/hero_sfx.dart';
 import '../../app/audio/sfx.dart';
+import '../../app/theme.dart';
 import '../texts.dart';
 import 'sprites.dart';
 
@@ -411,7 +412,7 @@ class ArenaFx {
     floats.add(
       FloatText(
         t.id,
-        '−${d.amount}${d.crit ? '!' : ''}',
+        '−${kamNum(d.amount)}${d.crit ? '!' : ''}',
         d.crit ? const Color(0xFFFFB13B) : const Color(0xFFFF5A4A),
         now,
         big: d.crit,
@@ -439,7 +440,12 @@ class ArenaFx {
             ..hitT0 = now
             ..setMotion('darbe', now);
           floats.add(
-            FloatText(t.id, '−${h.amount}', const Color(0xFFFF5A4A), now),
+            FloatText(
+              t.id,
+              '−${kamNum(h.amount)}',
+              const Color(0xFFFF5A4A),
+              now,
+            ),
           );
           sound = true;
         case UnitHealed h:
@@ -449,7 +455,12 @@ class ArenaFx {
             ..hp = math.min(t.maxHp, t.hp + h.amount)
             ..flashGlow(const Color(0xFF7CFF9B), now, 0.6);
           floats.add(
-            FloatText(t.id, '+${h.amount}', const Color(0xFF7CFF9B), now),
+            FloatText(
+              t.id,
+              '+${kamNum(h.amount)}',
+              const Color(0xFF7CFF9B),
+              now,
+            ),
           );
         default:
       }

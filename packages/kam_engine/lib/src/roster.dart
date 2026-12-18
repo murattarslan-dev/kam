@@ -12,7 +12,7 @@ abstract final class Roster {
     team: Team.yer,
     element: HeroElement.od,
     role: Role.onder,
-    baseStats: Stats(hp: 1100, attack: 105, defense: 35),
+    baseStats: Stats(hp: 110000, attack: 10500, defense: 35),
     passive: PassiveDef(
       id: 'disineKanDegen',
       kind: PassiveKind.extraAttackOnKill,
@@ -51,7 +51,7 @@ abstract final class Roster {
     team: Team.yer,
     element: HeroElement.temur,
     role: Role.kalkan,
-    baseStats: Stats(hp: 1450, attack: 85, defense: 38),
+    baseStats: Stats(hp: 145000, attack: 8500, defense: 38),
     passive: PassiveDef(
       id: 'periYuzugu',
       kind: PassiveKind.firstHitReduction,
@@ -85,7 +85,7 @@ abstract final class Roster {
     team: Team.yer,
     element: HeroElement.toprak,
     role: Role.kalkan,
-    baseStats: Stats(hp: 1550, attack: 75, defense: 40),
+    baseStats: Stats(hp: 155000, attack: 7500, defense: 40),
     passive: PassiveDef(
       id: 'yolcuTasi',
       kind: PassiveKind.allyDefenseAura,
@@ -122,7 +122,7 @@ abstract final class Roster {
     team: Team.yer,
     element: HeroElement.sub,
     role: Role.yardimci,
-    baseStats: Stats(hp: 1000, attack: 95, defense: 30),
+    baseStats: Stats(hp: 100000, attack: 9500, defense: 30),
     passive: PassiveDef(
       id: 'otlarinDili',
       kind: PassiveKind.healLowestAlly,
@@ -159,7 +159,7 @@ abstract final class Roster {
     team: Team.yer,
     element: HeroElement.agac,
     role: Role.vurucu,
-    baseStats: Stats(hp: 900, attack: 140, defense: 25),
+    baseStats: Stats(hp: 90000, attack: 14000, defense: 25),
     passive: PassiveDef(
       id: 'agacBoyu',
       kind: PassiveKind.sizeShift,
@@ -192,7 +192,7 @@ abstract final class Roster {
     team: Team.yer,
     element: HeroElement.agac,
     role: Role.vurucu,
-    baseStats: Stats(hp: 950, attack: 135, defense: 27),
+    baseStats: Stats(hp: 95000, attack: 13500, defense: 27),
     passive: PassiveDef(
       id: 'avinPayi',
       kind: PassiveKind.killReward,
@@ -225,7 +225,7 @@ abstract final class Roster {
     team: Team.gok,
     element: HeroElement.yel,
     role: Role.onder,
-    baseStats: Stats(hp: 1050, attack: 105, defense: 32),
+    baseStats: Stats(hp: 105000, attack: 10500, defense: 32),
     passive: PassiveDef(
       id: 'goguHabercisi',
       kind: PassiveKind.allyAttackAura,
@@ -259,7 +259,7 @@ abstract final class Roster {
     team: Team.gok,
     element: HeroElement.yel,
     role: Role.vurucu,
-    baseStats: Stats(hp: 900, attack: 140, defense: 25),
+    baseStats: Stats(hp: 90000, attack: 14000, defense: 25),
     passive: PassiveDef(
       id: 'gorunmezKanat',
       kind: PassiveKind.evade,
@@ -290,7 +290,7 @@ abstract final class Roster {
     team: Team.gok,
     element: HeroElement.od,
     role: Role.yardimci,
-    baseStats: Stats(hp: 1000, attack: 95, defense: 30),
+    baseStats: Stats(hp: 100000, attack: 9500, defense: 30),
     passive: PassiveDef(
       id: 'devletGolgesi',
       kind: PassiveKind.critAura,
@@ -321,7 +321,7 @@ abstract final class Roster {
     team: Team.gok,
     element: HeroElement.sub,
     role: Role.kalkan,
-    baseStats: Stats(hp: 1400, attack: 80, defense: 40),
+    baseStats: Stats(hp: 140000, attack: 8000, defense: 40),
     passive: PassiveDef(
       id: 'derinSu',
       kind: PassiveKind.regenLost,
@@ -352,7 +352,7 @@ abstract final class Roster {
     team: Team.gok,
     element: HeroElement.sub,
     role: Role.kalkan,
-    baseStats: Stats(hp: 1350, attack: 85, defense: 38),
+    baseStats: Stats(hp: 135000, attack: 8500, defense: 38),
     passive: PassiveDef(
       id: 'dalgaYatistiran',
       kind: PassiveKind.critDampen,
@@ -383,7 +383,7 @@ abstract final class Roster {
     team: Team.gok,
     element: HeroElement.od,
     role: Role.vurucu,
-    baseStats: Stats(hp: 920, attack: 145, defense: 22),
+    baseStats: Stats(hp: 92000, attack: 14500, defense: 22),
     passive: PassiveDef(
       id: 'doymayanAgiz',
       kind: PassiveKind.killStack,
@@ -414,7 +414,7 @@ abstract final class Roster {
     team: Team.yeralti,
     element: HeroElement.yel,
     role: Role.onder,
-    baseStats: Stats(hp: 1100, attack: 105, defense: 34),
+    baseStats: Stats(hp: 110000, attack: 10500, defense: 34),
     passive: PassiveDef(
       id: 'kesilenBas',
       kind: PassiveKind.woundRage,
@@ -448,7 +448,7 @@ abstract final class Roster {
     team: Team.yeralti,
     element: HeroElement.od,
     role: Role.vurucu,
-    baseStats: Stats(hp: 950, attack: 140, defense: 24),
+    baseStats: Stats(hp: 95000, attack: 14000, defense: 24),
     passive: PassiveDef(
       id: 'kullerindenDogus',
       kind: PassiveKind.rebirth,
@@ -479,7 +479,7 @@ abstract final class Roster {
     team: Team.yeralti,
     element: HeroElement.toprak,
     role: Role.kalkan,
-    baseStats: Stats(hp: 1400, attack: 80, defense: 42),
+    baseStats: Stats(hp: 140000, attack: 8000, defense: 42),
     passive: PassiveDef(
       id: 'dolunay',
       kind: PassiveKind.fullMoonGuard,
@@ -513,7 +513,7 @@ abstract final class Roster {
     team: Team.yeralti,
     element: HeroElement.sub,
     role: Role.yardimci,
-    baseStats: Stats(hp: 1000, attack: 95, defense: 30),
+    baseStats: Stats(hp: 100000, attack: 9500, defense: 30),
     passive: PassiveDef(
       id: 'alBasmasi',
       kind: PassiveKind.healCut,
@@ -544,7 +544,7 @@ abstract final class Roster {
     team: Team.yeralti,
     element: HeroElement.temur,
     role: Role.vurucu,
-    baseStats: Stats(hp: 1000, attack: 130, defense: 28),
+    baseStats: Stats(hp: 100000, attack: 13000, defense: 28),
     passive: PassiveDef(
       id: 'suru',
       kind: PassiveKind.packHunt,
@@ -575,7 +575,7 @@ abstract final class Roster {
     team: Team.yeralti,
     element: HeroElement.agac,
     role: Role.kalkan,
-    baseStats: Stats(hp: 1450, attack: 80, defense: 40),
+    baseStats: Stats(hp: 145000, attack: 8000, defense: 40),
     passive: PassiveDef(
       id: 'yilkiPiri',
       kind: PassiveKind.guardLowest,

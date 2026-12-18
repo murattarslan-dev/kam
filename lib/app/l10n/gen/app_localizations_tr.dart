@@ -1170,7 +1170,7 @@ class LTr extends L {
   String get temperamentRebel => 'Asi';
 
   @override
-  String heroHp(int hp, int max) {
+  String heroHp(String hp, String max) {
     return 'Can $hp / $max';
   }
 

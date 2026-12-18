@@ -78,36 +78,36 @@ void main() {
   });
 
   group('Can', () {
-    test('kalan canla çıkar, saniyede 25 dolar', () {
+    test('kalan canla çıkar, saniyede 2500 dolar', () {
       final h = HeroHealth.instance;
       var t = 0;
       h.now = () => t;
-      h.afterBattle({'a': (ratio: 0.5, maxHp: 1000)});
-      expect(h.hpOf('a', 1000), 500);
+      h.afterBattle({'a': (ratio: 0.5, maxHp: 100000)});
+      expect(h.hpOf('a', 100000), 50000);
       t = 4000;
-      expect(h.hpOf('a', 1000), 600);
-      expect(h.timeToFull('a', 1000), const Duration(seconds: 16));
+      expect(h.hpOf('a', 100000), 60000);
+      expect(h.timeToFull('a', 100000), const Duration(seconds: 16));
       t = 60000;
-      expect(h.hpOf('a', 1000), 1000);
+      expect(h.hpOf('a', 100000), 100000);
     });
 
-    test('ölen 1 sn sonra 25 canla dirilir; reklam/kristal doldurur', () {
+    test('ölen 1 sn sonra 2500 canla dirilir; reklam/kristal doldurur', () {
       final h = HeroHealth.instance;
       var t = 0;
       h.now = () => t;
       h.afterBattle({
-        'd': (ratio: 0, maxHp: 1000),
-        'e': (ratio: 0.1, maxHp: 1000),
+        'd': (ratio: 0, maxHp: 100000),
+        'e': (ratio: 0.1, maxHp: 100000),
       });
-      expect(h.hpOf('d', 1000), 0);
+      expect(h.hpOf('d', 100000), 0);
       t = 1000;
-      expect(h.hpOf('d', 1000), 25);
+      expect(h.hpOf('d', 100000), 2500);
       t = 2000;
-      expect(h.hpOf('d', 1000), 50);
+      expect(h.hpOf('d', 100000), 5000);
       h.fill('d');
-      expect(h.hpOf('d', 1000), 1000);
+      expect(h.hpOf('d', 100000), 100000);
       h.fillAll();
-      expect(h.hpOf('e', 1000), 1000);
+      expect(h.hpOf('e', 100000), 100000);
     });
   });
 }

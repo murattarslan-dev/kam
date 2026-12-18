@@ -710,7 +710,7 @@ class _BattleScreenState extends State<BattleScreen>
           for (final c in candidates)
             ParchmentRow(
               title: unitName(_s, c.id),
-              subtitle: '${c.hp}/${c.maxHp} can',
+              subtitle: '${kamNum(c.hp)}/${kamNum(c.maxHp)} can',
               onTap: () => Navigator.of(ctx).pop(c.id),
             ),
         ],
@@ -860,8 +860,8 @@ class _BattleScreenState extends State<BattleScreen>
               ),
               const SizedBox(height: 8),
               Text(
-                'Can ${u.hp}/${u.maxHp} · Saldırı ${_battle.effectiveAttack(u).round()} '
-                '(temel ${u.stats.attack}) · Savunma ${u.stats.defense}',
+                'Can ${kamNum(u.hp)}/${kamNum(u.maxHp)} · Saldırı ${kamNum(_battle.effectiveAttack(u))} '
+                '(temel ${kamNum(u.stats.attack)}) · Savunma ${u.stats.defense}',
               ),
               if (u.def.passive != null)
                 Text(
@@ -1378,7 +1378,10 @@ class _BattleScreenState extends State<BattleScreen>
             : (m < 1
                   ? '${elementName(me.def.element)} zayıf ×${_fmt(m)}'
                   : null);
-        info = [?adv, 'tahmini ${_battle.damageOf(me, t)} hasar'].join(' · ');
+        info = [
+          ?adv,
+          'tahmini ${kamNum(_battle.damageOf(me, t))} hasar',
+        ].join(' · ');
         // Saldırı hakkı bitmişse buton pasif; uyarı göstermeye gerek yok.
         go = _battle.canAttackVisible(me.id)
             ? () =>
@@ -1838,8 +1841,8 @@ class _BattleScreenState extends State<BattleScreen>
                 HpBar(ratio),
                 const SizedBox(height: 4),
                 Text(
-                  '${u.hp} / ${u.maxHp} can · Saldırı '
-                  '${_battle.effectiveAttack(u).round()} · Savunma ${u.stats.defense}',
+                  '${kamNum(u.hp)} / ${kamNum(u.maxHp)} can · Saldırı '
+                  '${kamNum(_battle.effectiveAttack(u))} · Savunma ${u.stats.defense}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
