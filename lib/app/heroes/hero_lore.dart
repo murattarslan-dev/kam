@@ -102,6 +102,18 @@ const Map<String, String> _tr = {
       'gelen kutu yeryüzüne o taşır. Hun ve Göktürk sanatında, hakan '
       'sancaklarında ve tamgalarında kartal hep en tepede durur. Kartalın '
       'gölgesinin düştüğü yer, göğün koruduğu yer sayılır.',
+  // Kaynak: Başkurt inanışları ve Ural Batır destanı (Akbuzat); Kırgız
+  // Manas destanı (Akkula); Kazakistan arması.
+  'tulpar':
+      'Tulpar, bozkır kahramanlarının kanatlı atıdır. Adı "yel kanat" diye '
+      'yorumlanır. Başkurtlar anlatır: Tulpar\'ın kanatlarını kimse görmez. '
+      'Kanatlarını yalnızca karanlıkta, aşılmaz dağları ve uçsuz yolları '
+      'geçerken açar. Yere indiğinde kanatları kaybolur, sıradan bir at gibi '
+      'görünür. Ural Batır destanında kuşların hanı Samrau\'nun kızı Humay, '
+      'kahramana Akbuzat adlı kanatlı atı verir. Akbuzat binicisini '
+      'denizlerin ve devlerin üstünden aşırır. Kırgızların Manas\'ının atı '
+      'Akkula da, Kazakların armasındaki iki altın at da Tulpar\'ın '
+      'soyundandır. İyi bir kahraman, Tulpar\'ını kendisinden önce doyurur.',
 };
 
 const Map<String, String> _en = {
@@ -184,4 +196,15 @@ const Map<String, String> _en = {
       'kut, the blessing from above, down to the earth. In Hun and Göktürk '
       'art, on khans\' banners and seals, the eagle always stands at the top. '
       'Where the eagle\'s shadow falls, the sky keeps watch.',
+  'tulpar':
+      'Tulpar is the winged horse of the heroes of the steppe; its name is '
+      'read as "wind wing". The Bashkirs say no one can see a Tulpar\'s '
+      'wings. It opens them only in the dark, while crossing impassable '
+      'mountains and endless roads. When it lands its wings vanish and it '
+      'looks like an ordinary horse. In the Ural Batyr epic, Humay, daughter '
+      'of Samrau the king of birds, gives the hero a winged horse named '
+      'Akbuzat, which carries its rider over seas and giants. Akkula, the '
+      'horse of the Kyrgyz hero Manas, and the two golden horses on the '
+      'Kazakh coat of arms are of Tulpar\'s line too. A good hero feeds his '
+      'Tulpar before himself.',
 };

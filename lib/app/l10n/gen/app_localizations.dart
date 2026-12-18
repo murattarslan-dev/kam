@@ -1129,6 +1129,48 @@ abstract class L {
   /// **'Kut Taşıyan'**
   String get tozKutTasiyan;
 
+  /// No description provided for @tozKaranliktaKanat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karanlıkta Kanat'**
+  String get tozKaranliktaKanat;
+
+  /// No description provided for @tozBinicisiniKurtarir.
+  ///
+  /// In tr, this message translates to:
+  /// **'Binicisini Kurtarır'**
+  String get tozBinicisiniKurtarir;
+
+  /// No description provided for @passiveGorunmezKanat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünmez Kanat'**
+  String get passiveGorunmezKanat;
+
+  /// No description provided for @heroTulpar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tulpar'**
+  String get heroTulpar;
+
+  /// No description provided for @passiveEvade.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşmandan gelen vuruşları %{pct} ihtimalle savuşturur.'**
+  String passiveEvade(int pct);
+
+  /// No description provided for @effTakeFlight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Göğe yükselir: rakibin sonraki {sira} sırası boyunca hedef alınamaz; indiğinde ilk saldırısı %{pct} güçlü vurur.'**
+  String effTakeFlight(int sira, int pct);
+
+  /// No description provided for @effDeathWard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dost, rakibin {sira} sırası boyunca ölümcül bir vuruşu bir kez 1 canla atlatır.'**
+  String effDeathWard(int sira);
+
   /// No description provided for @tozGoktenDalis.
   ///
   /// In tr, this message translates to:

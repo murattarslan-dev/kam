@@ -80,6 +80,10 @@ enum PassiveKind {
   /// Düşman öldürünce takım ek Kut kazanır, kahraman iyileşir (Bayanay:
   /// Avın Payı). Değerler: [ek Kut, maks canın iyileşme oranı].
   killReward,
+
+  /// Düşmandan gelen vuruşları bir olasılıkla savuşturur (Tulpar: Görünmez
+  /// Kanat). Değerler: [olasılık].
+  evade,
 }
 
 class PassiveDef {
@@ -280,6 +284,24 @@ class TozExecute extends TozEffect {
 /// (Merküt: Kut Taşıyan).
 class TozResetCooldowns extends TozEffect {
   const TozResetCooldowns();
+}
+
+/// Töz'ü kullanan göğe yükselir: rakibin sonraki [enemySira] sırası
+/// boyunca hedef alınamaz; indiği sıradaki ilk saldırısı [nextAttackBonus]
+/// oranında güçlü vurur (Tulpar: Karanlıkta Kanat).
+class TozTakeFlight extends TozEffect {
+  const TozTakeFlight({required this.enemySira, required this.nextAttackBonus});
+
+  final int enemySira;
+  final double nextAttackBonus;
+}
+
+/// Seçilen dost rakibin sonraki [enemySira] sırası boyunca ölümcül bir
+/// vuruşu bir kez 1 canla atlatır (Tulpar: Binicisini Kurtarır).
+class TozDeathWard extends TozEffect {
+  const TozDeathWard({required this.enemySira});
+
+  final int enemySira;
 }
 
 class TozDef {

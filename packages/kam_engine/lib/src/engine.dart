@@ -201,6 +201,9 @@ class Battle {
     if (!_tauntAllows(target)) {
       return const Rejection(RejectionCode.mustTargetTaunt);
     }
+    if (target.statusOf(StatusKind.untargetable) != null) {
+      return const Rejection(RejectionCode.invalidTarget);
+    }
 
     // Uyumu düşük kahraman emri dinlemeyebilir: saldırı hakkı yanar.
     if (u.disobeyChance > 0 && state.rng.chance(u.disobeyChance)) {
@@ -232,6 +235,11 @@ class Battle {
     }
     u.attackedThisSira = true;
     var multiplier = 1.0;
+    final empowered = u.statusOf(StatusKind.empowered);
+    if (empowered != null && u.statusOf(StatusKind.untargetable) == null) {
+      u.statuses.remove(empowered);
+      multiplier += empowered.value;
+    }
     if (u.bonusAttackPending) {
       u.bonusAttackPending = false;
       u.bonusAttacksThisSira += 1;
@@ -288,6 +296,9 @@ class Battle {
       }
       if (!_tauntAllows(target)) {
         return const Rejection(RejectionCode.mustTargetTaunt);
+      }
+      if (target.statusOf(StatusKind.untargetable) != null) {
+        return const Rejection(RejectionCode.invalidTarget);
       }
     } else if (toz.target == TozTarget.ally) {
       target = state.unitById(t.targetId ?? '');
@@ -364,7 +375,9 @@ class Battle {
           }
         case TozAreaDamage d:
           for (final enemy in _sortedField(t.side.other)) {
-            if (enemy.isAlive && enemy.onField) {
+            if (enemy.isAlive &&
+                enemy.onField &&
+                enemy.statusOf(StatusKind.untargetable) == null) {
               _hit(u, enemy, multiplier: d.multiplier, cause: toz.id);
             }
           }
@@ -445,6 +458,46 @@ class Battle {
           for (var i = 0; i < h.hits; i++) {
             if (target == null || !target.isAlive || !u.isAlive) break;
             _hit(u, target, multiplier: h.multiplier, cause: toz.id);
+          }
+        case TozTakeFlight f:
+          u.statuses
+            ..add(
+              Status(
+                kind: StatusKind.untargetable,
+                value: 1,
+                ticksLeft: f.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            )
+            ..add(
+              Status(
+                kind: StatusKind.empowered,
+                value: f.nextAttackBonus,
+                ticksLeft: f.enemySira + 1,
+                tickOn: t.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+          _events.add(StatusApplied(u.id, StatusKind.untargetable, toz.id));
+        case TozDeathWard w:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.deathWard,
+                value: 1,
+                ticksLeft: w.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.deathWard, toz.id));
           }
         case TozResetCooldowns _:
           if (target != null && target.isAlive) {
@@ -960,7 +1013,14 @@ class Battle {
     String? cause,
     bool grantsKut = true,
   }) {
-    final miss = state.rng.chance(Rules.baseMissChance);
+    var miss = state.rng.chance(Rules.baseMissChance);
+    if (!miss && target.side != attacker.side) {
+      final p = target.def.passive;
+      if (p?.kind == PassiveKind.evade &&
+          !state.sideOf(target.side).passivesSuppressed) {
+        miss = state.rng.chance(p!.valuesFor(target.tier)[0]);
+      }
+    }
     if (miss) {
       _events.add(
         DamageDealt(
@@ -999,6 +1059,7 @@ class Battle {
       amount -= covered;
     }
     target.hp = (target.hp - amount).clamp(0, target.maxHp);
+    _wardDeath(target);
     _events.add(
       DamageDealt(
         sourceId: attacker.id,
@@ -1034,6 +1095,15 @@ class Battle {
     }
   }
 
+  /// Binicisini Kurtarır: ölümcül vuruşu bir kez 1 canla atlatır.
+  void _wardDeath(Unit u) {
+    if (u.hp > 0) return;
+    final ward = u.statusOf(StatusKind.deathWard);
+    if (ward == null) return;
+    u.statuses.remove(ward);
+    u.hp = 1;
+  }
+
   /// Mağara Ağzı: [target]'ın sahasında vuruşun bir kısmını üstlenen dost.
   Unit? _covererOf(Unit target) {
     for (final x in _sortedField(target.side)) {
@@ -1046,6 +1116,7 @@ class Battle {
   void _takeCover(Unit attacker, Unit coverer, Unit target, int amount) {
     final source = coverer.statusOf(StatusKind.cover)!.source;
     coverer.hp = (coverer.hp - amount).clamp(0, coverer.maxHp);
+    _wardDeath(coverer);
     _events.add(
       DamageDealt(
         sourceId: attacker.id,
@@ -1335,6 +1406,7 @@ class Battle {
           case PassiveKind.healLowestAlly:
           case PassiveKind.sizeShift:
           case PassiveKind.killReward:
+          case PassiveKind.evade:
             break;
         }
       }
@@ -1416,6 +1488,7 @@ class Battle {
         if (st.kind != StatusKind.poison || !u.isAlive) continue;
         final amount = (u.maxHp * st.value).round().clamp(1, 1 << 30);
         u.hp = (u.hp - amount).clamp(0, u.maxHp);
+        _wardDeath(u);
         _events.add(
           DamageDealt(
             sourceId: st.sourceUnitId ?? u.id,

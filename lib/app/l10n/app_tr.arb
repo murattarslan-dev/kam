@@ -339,6 +339,37 @@
   "tozYolSasirtma": "Yol Şaşırtma",
   "tozAvIzi": "Av İzi",
   "tozKutTasiyan": "Kut Taşıyan",
+  "tozKaranliktaKanat": "Karanlıkta Kanat",
+  "tozBinicisiniKurtarir": "Binicisini Kurtarır",
+  "passiveGorunmezKanat": "Görünmez Kanat",
+  "heroTulpar": "Tulpar",
+  "passiveEvade": "Düşmandan gelen vuruşları %{pct} ihtimalle savuşturur.",
+  "@passiveEvade": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effTakeFlight": "Göğe yükselir: rakibin sonraki {sira} sırası boyunca hedef alınamaz; indiğinde ilk saldırısı %{pct} güçlü vurur.",
+  "@effTakeFlight": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effDeathWard": "Seçilen dost, rakibin {sira} sırası boyunca ölümcül bir vuruşu bir kez 1 canla atlatır.",
+  "@effDeathWard": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      }
+    }
+  },
   "tozGoktenDalis": "Gökten Dalış",
   "passiveGoguHabercisi": "Göğün Habercisi",
   "heroMerkut": "Merküt",

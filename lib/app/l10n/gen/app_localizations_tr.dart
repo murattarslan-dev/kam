@@ -575,6 +575,33 @@ class LTr extends L {
   String get tozKutTasiyan => 'Kut Taşıyan';
 
   @override
+  String get tozKaranliktaKanat => 'Karanlıkta Kanat';
+
+  @override
+  String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
+
+  @override
+  String get passiveGorunmezKanat => 'Görünmez Kanat';
+
+  @override
+  String get heroTulpar => 'Tulpar';
+
+  @override
+  String passiveEvade(int pct) {
+    return 'Düşmandan gelen vuruşları %$pct ihtimalle savuşturur.';
+  }
+
+  @override
+  String effTakeFlight(int sira, int pct) {
+    return 'Göğe yükselir: rakibin sonraki $sira sırası boyunca hedef alınamaz; indiğinde ilk saldırısı %$pct güçlü vurur.';
+  }
+
+  @override
+  String effDeathWard(int sira) {
+    return 'Seçilen dost, rakibin $sira sırası boyunca ölümcül bir vuruşu bir kez 1 canla atlatır.';
+  }
+
+  @override
   String get tozGoktenDalis => 'Gökten Dalış';
 
   @override

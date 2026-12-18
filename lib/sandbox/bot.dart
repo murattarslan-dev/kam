@@ -16,7 +16,9 @@ class SandboxBot {
     final me = s.sideOf(side);
     final foe = s.sideOf(side.other);
     final field = me.field.toList();
-    final enemies = foe.field.toList();
+    final enemies = foe.field
+        .where((u) => u.statusOf(StatusKind.untargetable) == null)
+        .toList();
 
     BattleAction? pick(String key, BattleAction a) {
       if (tried.contains(key)) return null;

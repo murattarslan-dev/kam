@@ -1177,4 +1177,69 @@ void main() {
       expect(b.u('a1').tozCooldowns, [0, 0]);
     });
   });
+
+  group('Tulpar', () {
+    Battle withTulpar(int tier, {int seed = 19}) {
+      final b = battle(
+        aField: [
+          unit(Roster.tulpar, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: seed,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Görünmez Kanat bazı vuruşları savuşturur', () {
+      var misses = 0;
+      for (var seed = 0; seed < 200; seed++) {
+        final b = withTulpar(1, seed: seed);
+        b.must(const Pass(Side.a));
+        final r = b.must(
+          const Attack(Side.b, attackerId: 'b0', targetId: 'a0'),
+        );
+        if (r.events.whereType<DamageDealt>().first.miss) misses++;
+      }
+      expect(misses, inInclusiveRange(20, 60));
+    });
+
+    test('Karanlıkta Kanat: hedef alınamaz, inişte ilk saldırı güçlü', () {
+      final b = withTulpar(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      b.must(const Pass(Side.a));
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'))
+            .rejection
+            ?.code,
+        RejectionCode.invalidTarget,
+      );
+      b.must(const Pass(Side.b));
+      expect(b.u('a0').statusOf(StatusKind.untargetable), isNull);
+      final plain = b.damageOf(b.u('a0'), b.u('b0'));
+      final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      final hit = r.events.whereType<DamageDealt>().first;
+      if (!hit.miss && !hit.crit) {
+        expect(hit.amount, greaterThan(plain));
+      }
+      expect(b.u('a0').statusOf(StatusKind.empowered), isNull);
+    });
+
+    test('Binicisini Kurtarır ölümcül vuruşu 1 canla atlatır', () {
+      final b = withTulpar(3);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'a1'));
+      b.must(const Pass(Side.a));
+      b.u('a1').hp = 1;
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      expect(b.u('a1').isAlive, isTrue);
+      expect(b.u('a1').hp, 1);
+      expect(b.u('a1').statusOf(StatusKind.deathWard), isNull);
+    });
+  });
 }
