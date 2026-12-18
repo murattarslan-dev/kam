@@ -89,6 +89,10 @@ enum PassiveKind {
   /// o sıra için ek kritik şansı verir (Hüma: Devlet Gölgesi).
   /// Değerler: [ek kritik olasılığı].
   critAura,
+
+  /// Rakip sırası boyunca kaybettiği canın bir oranını kendi sırası başında
+  /// geri kazanır (Abra: Derin Su). Değerler: [oran].
+  regenLost,
 }
 
 class PassiveDef {
@@ -115,7 +119,8 @@ class PassiveDef {
       valuesByTier[(tier - 1).clamp(0, valuesByTier.length - 1)];
 }
 
-enum TozTarget { none, enemy, ally }
+/// [enemyResting]: rakibin kenara çekilmiş (sürgün olmayan) kahramanı.
+enum TozTarget { none, enemy, ally, enemyResting }
 
 /// Töz'ün tek bir etkisi.
 sealed class TozEffect {
@@ -330,6 +335,21 @@ class TozSureCrit extends TozEffect {
   const TozSureCrit({required this.hits});
 
   final int hits;
+}
+
+/// Seçilen düşman rakibin sonraki [sira] sırası boyunca saldıramaz, Töz
+/// kullanamaz, sahadan çekilemez (Abra: Girdap).
+class TozRoot extends TozEffect {
+  const TozRoot({required this.sira});
+
+  final int sira;
+}
+
+/// Rakibin kenara çekilmiş kahramanı sahaya geri çekilir, dinlenmesi bozulur.
+/// Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner (Abra: Dip
+/// Akıntısı).
+class TozPullBack extends TozEffect {
+  const TozPullBack();
 }
 
 class TozDef {

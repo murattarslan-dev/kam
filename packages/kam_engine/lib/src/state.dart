@@ -268,6 +268,10 @@ class Unit {
   /// Peri Yüzüğü'nün en son işlediği sıra (her rakip sırasında bir kez).
   int? firstHitUsedSira;
 
+  /// Derin Su: kendi sırası bittiğindeki can; sonraki kendi sırası başında
+  /// aradaki kayıp ölçülür.
+  int? hpAtSiraEnd;
+
   /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
@@ -322,7 +326,8 @@ class Unit {
           ..withdrawnOnSira = withdrawnOnSira
           ..restedSira = restedSira
           ..banished = banished
-          ..firstHitUsedSira = firstHitUsedSira;
+          ..firstHitUsedSira = firstHitUsedSira
+          ..hpAtSiraEnd = hpAtSiraEnd;
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -344,6 +349,7 @@ class Unit {
     restedSira,
     banished ? 1 : 0,
     firstHitUsedSira ?? -1,
+    hpAtSiraEnd ?? -1,
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');

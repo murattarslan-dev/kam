@@ -1311,4 +1311,89 @@ void main() {
       expect(b.u('a1').statusOf(StatusKind.sureCrit), isNull);
     });
   });
+
+  group('Abra', () {
+    Battle withAbra(int tier, {List<UnitSetup> bBench = const []}) {
+      final b = battle(
+        aField: [
+          unit(Roster.abra, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        bBench: bBench,
+        seed: 29,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test(
+      'Derin Su rakip sırasında kaybedilen canın bir kısmını geri verir',
+      () {
+        final b = withAbra(1);
+        b.must(const Pass(Side.a));
+        final r = b.must(
+          const Attack(Side.b, attackerId: 'b0', targetId: 'a0'),
+        );
+        if (r.events.whereType<DamageDealt>().first.miss) return;
+        final hp = b.u('a0').hp;
+        final lost = b.u('a0').maxHp - hp;
+        b.must(const Pass(Side.b));
+        expect(b.u('a0').hp, hp + (lost * 0.10).round());
+      },
+    );
+
+    test('Girdap: düşman bir sıra saldıramaz ve çekilemez', () {
+      final b = withAbra(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      b.must(const Pass(Side.a));
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'))
+            .rejection
+            ?.code,
+        RejectionCode.locked,
+      );
+      expect(
+        b.apply(const Withdraw(Side.b, unitId: 'b0')).rejection?.code,
+        RejectionCode.locked,
+      );
+      b.must(const Pass(Side.b));
+      expect(b.u('b0').statusOf(StatusKind.rooted), isNull);
+    });
+
+    test('Dip Akıntısı dinlenen düşmanı boş yere geri çeker', () {
+      final b = withAbra(3);
+      b.must(const Pass(Side.a));
+      b.must(const Withdraw(Side.b, unitId: 'b1'));
+      b.must(const Pass(Side.b));
+      expect(b.u('b1').location, UnitLocation.withdrawn);
+      expect(
+        b
+            .apply(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b0'))
+            .rejection
+            ?.code,
+        RejectionCode.invalidTarget,
+      );
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b1'));
+      expect(b.u('b1').onField, isTrue);
+      expect(b.u('b1').restedSira, 0);
+    });
+
+    test('Dip Akıntısı: saha doluysa en son sürülen yedeğe döner', () {
+      final b = withAbra(3, bBench: [unit(hero('bb'))]);
+      b.must(const Pass(Side.a));
+      b.must(const Swap(Side.b, fieldUnitId: 'b1', benchUnitId: 'b3'));
+      b.must(const Pass(Side.b));
+      final slot = b.u('b3').slot;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b1'));
+      expect(b.u('b1').onField, isTrue);
+      expect(b.u('b1').slot, slot);
+      expect(b.u('b3').location, UnitLocation.bench);
+      expect(b.u('b3').deployable, isTrue);
+    });
+  });
 }

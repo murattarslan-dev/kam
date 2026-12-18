@@ -247,4 +247,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'abra': HeroLines(
+    entry: Line(
+      'Bu sulardan izinsiz kimse geçmez.',
+      'No one crosses these waters without leave.',
+    ),
+    critDealt: Line('Derin su affetmez!', 'Deep water does not forgive!'),
+    death: Line(
+      'Deniz... beni geri çağırıyor...',
+      'The sea... is calling me back...',
+    ),
+    encounters: {
+      'sahmeran': Line(
+        'Denize düşen yılana sarılır mı gerçekten?',
+        'Does one who falls into the sea really cling to a serpent?',
+      ),
+      'bozkurt': Line(
+        'Kurt suya girmez derler. Bir ilke ne dersin ufaklık?',
+        'They say a wolf won\'t go into the water. How about a first, little one?',
+      ),
+    },
+  ),
 };

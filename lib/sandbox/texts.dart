@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'girdap' => 'Girdap',
+  'dipAkintisi' => 'Dip Akıntısı',
+  'derinSu' => 'Derin Su',
   'kirkGun' => 'Kırk Gün',
   'basaKonanGolge' => 'Başa Konan Gölge',
   'devletGolgesi' => 'Devlet Gölgesi',
@@ -169,6 +172,14 @@ String tozDesc(TozDef t) {
         );
       case TozResetCooldowns _:
         parts.add('Seçilen dostun Töz bekleme süreleri sıfırlanır');
+      case TozRoot r:
+        parts.add(
+          'Seçilen düşman ${r.sira} sırası boyunca saldıramaz, Töz kullanamaz, çekilemez',
+        );
+      case TozPullBack _:
+        parts.add(
+          'Rakibin kenardaki kahramanını sahaya geri çeker; saha doluysa en son sürülen yedeğe döner',
+        );
       case TozConfuse _:
         parts.add(
           'Düşmanın sonraki sırasındaki ilk saldırısı rastgele bir dostuna gider',

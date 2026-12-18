@@ -126,6 +126,17 @@ const Map<String, String> _tr = {
       'kuğu kılığında uçar, Ural Batır\'ın yiğitliğini görünce ona yardım '
       'eder ve sonunda onunla evlenir. Hüma\'yı vuran, derler, kırk gün '
       'içinde ölür.',
+  // Kaynak: Altay inanışı (yeraltı denizinde Abra ve Yutpa); B. Ögel,
+  // Türk Mitolojisi; C. Beydili, Türk Mitolojisi Ansiklopedik Sözlüğü.
+  'abra':
+      'Altay inanışında Abra, yerin altındaki karanlık denizin derinliklerinde '
+      'yaşayan dev bir su ejderidir. Yılan gövdeli, timsah suratlı, kızıl '
+      'pençeli anlatılır; gözleri bakır gibi parlar. Eşi Yutpa ile birlikte '
+      'Erlik\'in ülkesine inen suların yolunu bekler. Kamlar yeraltına '
+      'yolculuk ederken bu denizi geçmek zorundadır ve Abra\'nın uyanık '
+      'olduğunu bilir. Bekçiliği yalnız kötü ruhlar için değildir: o sulardan '
+      'aşağı inen de, yukarı çıkmak isteyen de Abra\'nın gözünden kaçamaz. '
+      'Kötü ruhların yeryüzüne taşmamasının bir sebebi de odur.',
 };
 
 const Map<String, String> _en = {
@@ -230,4 +241,14 @@ const Map<String, String> _en = {
       'of a white swan, helps Ural Batyr when she sees his courage, and in '
       'the end marries him. Whoever shoots Hüma, they say, dies within forty '
       'days.',
+  'abra':
+      'In Altai belief, Abra is a giant water dragon living in the depths of '
+      'the dark sea beneath the earth. It is described with a serpent\'s '
+      'body, a crocodile\'s face and red claws; its eyes shine like copper. '
+      'With its mate Yutpa it guards the way of the waters that flow down to '
+      'Erlik\'s land. Kams journeying to the underworld must cross this sea, '
+      'and they know Abra is awake. Its watch is not only for evil spirits: '
+      'neither those going down those waters nor those trying to climb back '
+      'up escape Abra\'s eye. It is one of the reasons evil spirits do not '
+      'flood the earth.',
 };

@@ -695,6 +695,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
+            TozPullBack _ => [0.0, 0.0],
+            TozRoot x => [0.0, x.sira.toDouble()],
             TozResetCooldowns _ => [0.0, 0.0],
             TozTakeFlight x => [
               x.nextAttackBonus * 100,
@@ -745,6 +747,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
+            TozPullBack x => x,
+            TozRoot _ => TozRoot(sira: tozNums[i][j][1].round()),
             TozResetCooldowns x => x,
             TozTakeFlight _ => TozTakeFlight(
               nextAttackBonus: tozNums[i][j][0] / 100,
@@ -907,6 +911,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
+                  TozPullBack _ => 'Geri çekme (ayar yok)',
+                  TozRoot _ => 'Kilit (ayar yok)',
                   TozResetCooldowns _ => 'Bekleme sıfırlama (ayar yok)',
                   TozTakeFlight _ => 'İnişte ilk saldırı artışı %',
                   TozDeathWard _ => 'Ölümü atlatma (ayar yok)',

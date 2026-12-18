@@ -300,6 +300,14 @@ class Battle {
       if (target.statusOf(StatusKind.untargetable) != null) {
         return const Rejection(RejectionCode.invalidTarget);
       }
+    } else if (toz.target == TozTarget.enemyResting) {
+      target = state.unitById(t.targetId ?? '');
+      if (target == null ||
+          target.side == t.side ||
+          target.location != UnitLocation.withdrawn ||
+          target.banished) {
+        return const Rejection(RejectionCode.invalidTarget);
+      }
     } else if (toz.target == TozTarget.ally) {
       target = state.unitById(t.targetId ?? '');
       if (target == null || target.side != t.side || !target.onField) {
@@ -514,6 +522,23 @@ class Battle {
               ),
             );
           _events.add(StatusApplied(u.id, StatusKind.curseAura, toz.id));
+        case TozRoot r:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.rooted,
+                value: 1,
+                ticksLeft: r.sira,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.rooted, toz.id));
+          }
+        case TozPullBack _:
+          if (target != null) _pullBack(target);
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1136,6 +1161,36 @@ class Battle {
     }
   }
 
+  /// Dip Akıntısı: kenardaki düşman sahaya döner. Boş yer yoksa en son
+  /// sürülen düşman yedeğe geçer (dinlenmeye değil; istediğinde sürülür).
+  void _pullBack(Unit target) {
+    final enemy = state.sideOf(target.side);
+    int? slot;
+    for (var i = 0; i < Rules.fieldSlots; i++) {
+      if (enemy.atSlot(i) == null) {
+        slot = i;
+        break;
+      }
+    }
+    if (slot == null) {
+      Unit? latest;
+      for (final x in _sortedField(target.side)) {
+        if (latest == null ||
+            (x.deployedOnSira ?? -1) > (latest.deployedOnSira ?? -1)) {
+          latest = x;
+        }
+      }
+      slot = latest!.slot!;
+      latest
+        ..location = UnitLocation.bench
+        ..slot = null
+        ..statuses.clear();
+      _events.add(UnitWithdrawn(latest.id));
+    }
+    target.restedSira = 0;
+    _deployUnit(target, slot);
+  }
+
   /// Kırk Gün: lanet halesi olan kahramanı vuran düşman lanetlenir.
   void _curse(Unit attacker, Unit target) {
     final aura = target.statusOf(StatusKind.curseAura);
@@ -1476,6 +1531,7 @@ class Battle {
           case PassiveKind.killReward:
           case PassiveKind.evade:
           case PassiveKind.critAura:
+          case PassiveKind.regenLost:
             break;
         }
       }
@@ -1545,6 +1601,7 @@ class Battle {
     _tickPoison();
     _healLowestAllies();
     _castShadows();
+    _regenLost();
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
     _afterAction();
@@ -1633,8 +1690,31 @@ class Battle {
     }
   }
 
+  /// Derin Su: rakip sırasında kaybedilen canın bir oranı geri gelir.
+  void _regenLost() {
+    final side = state.active;
+    for (final u in _sortedField(state.current)) {
+      final mark = u.hpAtSiraEnd;
+      u.hpAtSiraEnd = null;
+      final p = u.def.passive;
+      if (p?.kind != PassiveKind.regenLost || side.passivesSuppressed) {
+        continue;
+      }
+      if (mark == null || !u.isAlive || mark <= u.hp) continue;
+      _heal(
+        u,
+        ((mark - u.hp) * p!.valuesFor(u.tier)[0]).round(),
+        by: u.id,
+        cause: p.id,
+      );
+    }
+  }
+
   void _endSira() {
     final ending = state.current;
+    for (final u in _sortedField(ending)) {
+      if (u.def.passive?.kind == PassiveKind.regenLost) u.hpAtSiraEnd = u.hp;
+    }
     for (final s in state.sides.values) {
       for (final u in s.units) {
         for (final st in u.statuses) {
