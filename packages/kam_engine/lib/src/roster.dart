@@ -251,6 +251,40 @@ abstract final class Roster {
     ),
   );
 
+  /// Tulpar (Gök, Yel, Vurucu). Kademeler: Tay Tulpar, Tulpar, Gök Tulpar.
+  /// Görünmez kanatlı kahraman atı: karanlıkta kanat açar, binicisini
+  /// kurtarır.
+  static const tulpar = HeroDef(
+    id: 'tulpar',
+    team: Team.gok,
+    element: HeroElement.yel,
+    role: Role.vurucu,
+    baseStats: Stats(hp: 900, attack: 140, defense: 25),
+    passive: PassiveDef(
+      id: 'gorunmezKanat',
+      kind: PassiveKind.evade,
+      valuesByTier: [
+        [0.15],
+        [0.20],
+        [0.25],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'karanliktaKanat',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.none,
+      effects: [TozTakeFlight(enemySira: 1, nextAttackBonus: 0.5)],
+    ),
+    toz2: TozDef(
+      id: 'binicisiniKurtarir',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.ally,
+      effects: [TozDeathWard(enemySira: 2)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -259,5 +293,6 @@ abstract final class Roster {
     arcura,
     bayanay,
     merkut,
+    tulpar,
   ];
 }

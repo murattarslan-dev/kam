@@ -73,6 +73,15 @@ enum StatusKind {
   /// İşaretleyen taraf bu kahramana [Status.value] oranında fazla vurur
   /// (Av İzi, olumsuz).
   marked,
+
+  /// Düşmanlar hedef alamaz (Karanlıkta Kanat, olumlu).
+  untargetable,
+
+  /// Sıradaki ilk saldırı [Status.value] oranında güçlü (olumlu).
+  empowered,
+
+  /// Ölümcül vuruşu bir kez 1 canla atlatır (Binicisini Kurtarır, olumlu).
+  deathWard,
 }
 
 class Status {

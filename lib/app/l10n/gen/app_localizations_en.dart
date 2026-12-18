@@ -574,6 +574,33 @@ class LEn extends L {
   String get tozKutTasiyan => 'Kut Bearer';
 
   @override
+  String get tozKaranliktaKanat => 'Wings in the Dark';
+
+  @override
+  String get tozBinicisiniKurtarir => 'Saves Its Rider';
+
+  @override
+  String get passiveGorunmezKanat => 'Unseen Wings';
+
+  @override
+  String get heroTulpar => 'Tulpar';
+
+  @override
+  String passiveEvade(int pct) {
+    return 'Dodges enemy hits with a $pct% chance.';
+  }
+
+  @override
+  String effTakeFlight(int sira, int pct) {
+    return 'Takes to the sky: cannot be targeted for the enemy\'s next $sira turn(s); its first attack after landing hits $pct% harder.';
+  }
+
+  @override
+  String effDeathWard(int sira) {
+    return 'For the enemy\'s next $sira turns, the chosen ally survives one fatal hit with 1 health.';
+  }
+
+  @override
   String get tozGoktenDalis => 'Sky Dive';
 
   @override

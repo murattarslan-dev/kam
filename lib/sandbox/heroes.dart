@@ -118,10 +118,7 @@ final List<SandboxHero> sandboxHeroes = [
   SandboxHero('Bayanay', Roster.bayanay, placeholder: false),
   // Gök
   SandboxHero('Merküt', Roster.merkut, placeholder: false),
-  SandboxHero(
-    'Tulpar',
-    _hero('tulpar', Team.gok, HeroElement.yel, Role.vurucu),
-  ),
+  SandboxHero('Tulpar', Roster.tulpar, placeholder: false),
   SandboxHero('Hüma', _hero('huma', Team.gok, HeroElement.od, Role.yardimci)),
   SandboxHero('Abra', _hero('abra', Team.gok, HeroElement.sub, Role.kalkan)),
   SandboxHero(

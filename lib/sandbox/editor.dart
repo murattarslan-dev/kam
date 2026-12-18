@@ -501,6 +501,10 @@ String _statusText(Status st) => switch (st.kind) {
     'Hasar üstlenme %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.defenseBuff =>
     'Savunma +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.untargetable => 'Hedef alınamaz · ${st.ticksLeft} sıra',
+  StatusKind.empowered =>
+    'İlk saldırı +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.deathWard => 'Ölümü atlatır · ${st.ticksLeft} sıra',
   StatusKind.marked =>
     'Av izi +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.confused => 'Yol şaşırma · ${st.ticksLeft} sıra',
@@ -687,6 +691,11 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
             TozResetCooldowns _ => [0.0, 0.0],
+            TozTakeFlight x => [
+              x.nextAttackBonus * 100,
+              x.enemySira.toDouble(),
+            ],
+            TozDeathWard x => [0.0, x.enemySira.toDouble()],
             TozMark x => [x.bonus * 100, x.sira.toDouble()],
             TozExecute x => [x.multiplier, x.lowMultiplier],
             TozMultiHit x => [x.multiplier, x.hits.toDouble()],
@@ -730,6 +739,11 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
             TozResetCooldowns x => x,
+            TozTakeFlight _ => TozTakeFlight(
+              nextAttackBonus: tozNums[i][j][0] / 100,
+              enemySira: tozNums[i][j][1].round(),
+            ),
+            TozDeathWard _ => TozDeathWard(enemySira: tozNums[i][j][1].round()),
             TozMark _ => TozMark(
               bonus: tozNums[i][j][0] / 100,
               sira: tozNums[i][j][1].round(),
@@ -881,6 +895,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
                   TozResetCooldowns _ => 'Bekleme sıfırlama (ayar yok)',
+                  TozTakeFlight _ => 'İnişte ilk saldırı artışı %',
+                  TozDeathWard _ => 'Ölümü atlatma (ayar yok)',
                   TozMark _ => 'İşaretliye ek hasar %',
                   TozExecute _ => 'Hasar çarpanı',
                   TozMultiHit _ => 'Vuruş başı hasar çarpanı',

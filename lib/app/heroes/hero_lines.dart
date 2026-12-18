@@ -199,4 +199,28 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'tulpar': HeroLines(
+    entry: Line(
+      'Kanadımı göremezsin, ama rüzgârını duyarsın!',
+      'You can\'t see my wings, but you\'ll hear their wind!',
+    ),
+    critDealt: Line(
+      'Rüzgârı yakalayan beni de yakalar!',
+      'Catch the wind, and then you might catch me!',
+    ),
+    death: Line(
+      'Kanadım... artık görünüyor...',
+      'My wings... they can be seen now...',
+    ),
+    encounters: {
+      'semruk': Line(
+        'Kuşların hanının soyu! Akbuzat\'ı sizin yuvanız verdi, şimdi bana mı kanat açıyorsun?',
+        'Kin of the king of birds! Your nest gave us Akbuzat, and now you spread your wings against me?',
+      ),
+      'kambar': Line(
+        'Yılkının iyesi misin? Ben göğün atıyım.',
+        'Master of the herds, are you? I am the horse of the sky.',
+      ),
+    },
+  ),
 };

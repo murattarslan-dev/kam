@@ -91,6 +91,9 @@ String tozName(String id) => switch (id) {
   'ilkSu' => 'İlk Su',
   'yolSasirtma' => 'Yol Şaşırtma',
   'kutTasiyan' => 'Kut Taşıyan',
+  'karanliktaKanat' => 'Karanlıkta Kanat',
+  'binicisiniKurtarir' => 'Binicisini Kurtarır',
+  'gorunmezKanat' => 'Görünmez Kanat',
   'goktenDalis' => 'Gökten Dalış',
   'goguHabercisi' => 'Göğün Habercisi',
   'avIzi' => 'Av İzi',
@@ -144,6 +147,14 @@ String tozDesc(TozDef t) {
       case TozExecute x:
         parts.add(
           'Düşmana ×${x.multiplier}; canı %${(x.threshold * 100).round()} altındaysa ×${x.lowMultiplier}',
+        );
+      case TozTakeFlight f:
+        parts.add(
+          'Göğe yükselir: rakibin ${f.enemySira} sırası hedef alınamaz, inişte ilk saldırı +%${(f.nextAttackBonus * 100).round()}',
+        );
+      case TozDeathWard w:
+        parts.add(
+          'Seçilen dost rakibin ${w.enemySira} sırası boyunca ölümcül vuruşu bir kez 1 canla atlatır',
         );
       case TozResetCooldowns _:
         parts.add('Seçilen dostun Töz bekleme süreleri sıfırlanır');
@@ -269,6 +280,9 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.poison => '${unitName(s, st.unitId)} zehirlendi',
     StatusKind.confused => '${unitName(s, st.unitId)} yolunu şaşırdı',
     StatusKind.marked => '${unitName(s, st.unitId)} av izine düştü',
+    StatusKind.untargetable => '${unitName(s, st.unitId)} göğe yükseldi',
+    StatusKind.empowered => '${unitName(s, st.unitId)} güçlendi',
+    StatusKind.deathWard => '${unitName(s, st.unitId)} korunuyor',
   },
   SideEffectApplied se =>
     '${se.side == Side.a ? 'Sen' : 'Rakip'}: ${switch (se.kind) {
