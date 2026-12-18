@@ -186,12 +186,12 @@ void _openSide(BuildContext context, _Side side) {
 
 /// Arena'daki geçici test savaşı: motor test akışı (takım seçimi, bot/aynı
 /// telefon, düzenleme paneli). Gerçek Arena ekranları gelince değişecek.
-/// Savaş hazırlığında gergin, savaşta destansı müzik çalar (savaş ekranı
+/// Savaş hazırlığında hazırlık, savaşta savaş müziği çalar (savaş ekranı
 /// kendisi değiştirir); çıkınca önceki parça döner.
 Future<void> _openTestBattle(BuildContext context) async {
   final music = Music.instance;
   final before = music.state;
-  unawaited(music.play(MusicTrack.tense));
+  unawaited(music.play(MusicTrack.battlePrep));
   try {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

@@ -82,7 +82,7 @@ class _BattleScreenState extends State<BattleScreen>
     super.initState();
     _ticker = createTicker((e) => _clock.value = e.inMicroseconds / 1e6)
       ..start();
-    Music.instance.play(MusicTrack.epic);
+    Music.instance.play(MusicTrack.battle);
     _fx.onIdle = () {
       if (mounted) setState(() {});
     };
@@ -112,7 +112,7 @@ class _BattleScreenState extends State<BattleScreen>
     _clock.dispose();
     SpriteBank.onLoaded = null;
     // Takım seçimine dönülür: hazırlık müziği.
-    Music.instance.play(MusicTrack.tense);
+    Music.instance.play(MusicTrack.battlePrep);
     super.dispose();
   }
 
