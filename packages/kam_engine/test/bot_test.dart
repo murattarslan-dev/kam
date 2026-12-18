@@ -184,8 +184,8 @@ void main() {
       var tozcuToz = 0, kademeciToz = 0, tozcuEvo = 0, kademeciEvo = 0;
       for (var seed = 0; seed < 10; seed++) {
         final r = duel(
-          BotPreset.tozcu.personality,
-          BotPreset.evrimci.personality,
+          const BotPersonality(tozVsMiracle: -1),
+          const BotPersonality(evolveVsSave: -1),
           seed: seed,
         );
         tozcuToz += r.actions['aUseToz'] ?? 0;

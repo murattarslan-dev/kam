@@ -168,19 +168,7 @@ enum BotPreset {
   avci(BotPersonality(prey: -1, basis: 1, healVsAttack: 0.5)),
 
   /// Önce iyileşir, yaralıyı dinlendirir, en güçlüyü indirir.
-  temkinli(BotPersonality(healVsAttack: -1, endureVsRest: 1, prey: 1)),
-
-  /// Kut'u hemen evrime harcar.
-  evrimci(BotPersonality(evolveVsSave: -1)),
-
-  /// Kut'u biriktirir, evrimi erteler.
-  biriktirici(BotPersonality(evolveVsSave: 1)),
-
-  /// Kut'u Töz'lere harcar.
-  tozcu(BotPersonality(tozVsMiracle: -1)),
-
-  /// Kut'u büyük mucizeye saklar.
-  mucizeci(BotPersonality(evolveVsSave: 0.5, tozVsMiracle: 1));
+  temkinli(BotPersonality(healVsAttack: -1, endureVsRest: 1, prey: 1));
 
   const BotPreset(this.personality);
 
