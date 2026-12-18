@@ -937,6 +937,24 @@ abstract class L {
   /// **'Savunma'**
   String get statDefense;
 
+  /// No description provided for @heroLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayede kazanılır'**
+  String get heroLocked;
+
+  /// No description provided for @debugGrantHeroes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün kahramanları ver'**
+  String get debugGrantHeroes;
+
+  /// No description provided for @debugRevokeHeroes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahramanları geri al'**
+  String get debugRevokeHeroes;
+
   /// No description provided for @heroPower.
   ///
   /// In tr, this message translates to:

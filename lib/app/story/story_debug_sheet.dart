@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../heroes/hero_collection.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/kam_widgets.dart';
@@ -139,6 +140,19 @@ class _StoryDebugSheet extends StatelessWidget {
                           ],
                         ],
                       ),
+                    const SizedBox(height: 6),
+                    ListenableBuilder(
+                      listenable: HeroCollection.instance,
+                      builder: (context, _) {
+                        final all = HeroCollection.instance.debugAll;
+                        return KamButton(
+                          label: all ? l.debugRevokeHeroes : l.debugGrantHeroes,
+                          kind: KamButtonKind.secondary,
+                          onPressed: () =>
+                              HeroCollection.instance.setDebugAll(!all),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 6),
                     KamButton(
                       label: l.debugReset,
