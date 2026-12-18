@@ -10,8 +10,10 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
+import '../../sandbox/battle_screen.dart';
 import 'bond_ritual.dart';
 import 'chapter_script.dart';
+import 'story_battles.dart';
 
 /// Hikaye oynatıcı: arka plan + konuşanın portresi + alttan diyalog kutusu,
 /// üstte Geç ve Otomatik. Bölüm sonunda `true` ile kapanır.
@@ -89,6 +91,44 @@ class _StoryPlayerState extends State<StoryPlayer>
     if (_lineData.face != null) _faces[id] = _lineData.face!;
   }
 
+  /// Satır metin değil: bağ dersi ya da savaş.
+  bool get _interactive => _lineData.ritual != null || _lineData.battle != null;
+
+  bool _inBattle = false;
+
+  /// Hikaye savaşı: kazanılınca sıradaki satıra geçer. Oyuncu kazanmadan
+  /// çıkarsa bölüm yarıda kalır (ilerleme yazılmaz).
+  Future<void> _runBattle(String id) async {
+    if (_inBattle || !mounted) return;
+    final def = storyBattles[id];
+    if (def == null) {
+      _next();
+      return;
+    }
+    _inBattle = true;
+    final won = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => BattleScreen(
+          setup: def.setup(),
+          vsBot: true,
+          botDifficulty: def.difficulty,
+          botName: def.botName,
+          practice: true,
+          story: true,
+          coach: def.coach,
+        ),
+      ),
+    );
+    _inBattle = false;
+    if (!mounted) return;
+    unawaited(Music.instance.playOrSilence(_sceneData.music));
+    if (won == true) {
+      _next();
+    } else {
+      Navigator.of(context).pop(false);
+    }
+  }
+
   ChapterScript get _script => widget.script;
   StoryScene get _sceneData => _script.scenes[_scene];
   StoryLine get _lineData => _sceneData.lines[_line];
@@ -131,6 +171,12 @@ class _StoryPlayerState extends State<StoryPlayer>
       setState(() {});
       return;
     }
+    if (_lineData.battle != null) {
+      setState(() {});
+      final id = _lineData.battle!;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _runBattle(id));
+      return;
+    }
     _typer = Timer.periodic(const Duration(milliseconds: 24), (t) {
       if (!mounted) return;
       setState(() => _shown = math.min(_shown + 1, _text.length));
@@ -143,7 +189,7 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   void _scheduleAuto() {
     _autoTimer?.cancel();
-    if (!_auto || _typing || _lineData.ritual != null || _finished) return;
+    if (!_auto || _typing || _interactive || _finished) return;
     _autoTimer = Timer(Duration(milliseconds: 1400 + _text.length * 35), _next);
   }
 
@@ -152,7 +198,7 @@ class _StoryPlayerState extends State<StoryPlayer>
       Navigator.of(context).pop(true);
       return;
     }
-    if (_lineData.ritual != null) return;
+    if (_interactive) return;
     if (_typing) {
       _typer?.cancel();
       setState(() => _shown = _text.length);
@@ -181,6 +227,16 @@ class _StoryPlayerState extends State<StoryPlayer>
   /// Geç: sahnenin sonuna atlar (son sahnede bölümü bitirir).
   void _skipScene() {
     if (_finished) return;
+    // Öğretici atlanmaz: sahnede ileride savaş ya da bağ dersi varsa Geç
+    // oraya kadar gelir.
+    final lines = _sceneData.lines;
+    for (var i = _line + 1; i < lines.length; i++) {
+      if (lines[i].ritual != null || lines[i].battle != null) {
+        setState(() => _line = i);
+        _startLine();
+        return;
+      }
+    }
     setState(() {
       if (_scene + 1 < _script.scenes.length) {
         _scene++;
@@ -205,6 +261,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     final line = _lineData;
     final speaker = line.who == null ? null : _script.cast[line.who];
     final ritual = line.ritual != null && !_finished;
+    final battle = line.battle != null && !_finished;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -235,7 +292,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                 ),
                 // Sahnedeki karakterler: kesik portreler diyalog kutusunun
                 // arkasından yükselir; konuşan öne çıkar, susan kararır.
-                if (!ritual && !_finished)
+                if (!ritual && !battle && !_finished)
                   for (final left in const [true, false])
                     if (_stage[left] != null)
                       _StageFigure(
@@ -265,7 +322,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                       onDone: _next,
                     ),
                   ),
-                if (!ritual && !_finished)
+                if (!ritual && !battle && !_finished)
                   Positioned(
                     left: 12,
                     right: 12,

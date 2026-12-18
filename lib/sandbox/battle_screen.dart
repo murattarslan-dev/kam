@@ -32,6 +32,45 @@ import 'texts.dart';
 
 enum _Mode { none, attack, toz, miracle, swap }
 
+/// Hikaye savaşında öğretici: bir karakter (Ö1'de baba) ilgili işaret ilk
+/// kez çıkınca genel "Yeni etki" balonu yerine kendi sözünü söyler.
+class BattleCoach {
+  const BattleCoach({
+    required this.name,
+    this.portrait,
+    this.opening = const [],
+    this.round2,
+    this.statusLines = const {},
+    this.faceCenter = const Offset(0.5, 0.15),
+    this.faceSize = 0.4,
+    this.portraitAspect = 900 / 576,
+  });
+
+  /// Portrenin yükseklik/genişlik oranı.
+  final double portraitAspect;
+
+  /// Portrede yüzün merkezi (genişlik/yükseklik oranı) ve yüzün genişliğe
+  /// oranı: balondaki yuvarlak yüze kırpmak için.
+  final Offset faceCenter;
+  final double faceSize;
+
+  /// Konuşanın adı (balonun başlığı).
+  final String name;
+
+  /// Kesik portre yolu; balonda yüzü yuvarlak içinde görünür.
+  final String? portrait;
+
+  /// Savaş açılınca sırayla söylenenler.
+  final List<String> opening;
+
+  /// Oyuncunun 2. turu başlarken bir kez.
+  final String? round2;
+
+  /// Etki ilk kez çıkınca. Olumsuz etkiler düşmanda, olumlular kendi
+  /// takımında çıkınca söylenir.
+  final Map<StatusKind, String> statusLines;
+}
+
 class BattleScreen extends StatefulWidget {
   const BattleScreen({
     super.key,
@@ -41,6 +80,8 @@ class BattleScreen extends StatefulWidget {
     this.botDifficulty = BotDifficulty.usta,
     this.botName = 'Kara Atlı',
     this.practice = false,
+    this.story = false,
+    this.coach,
   });
 
   final BattleSetup setup;
@@ -58,6 +99,13 @@ class BattleScreen extends StatefulWidget {
   /// Hazırlık maçı: XP, kam payı, uyum ve can yazılmaz; tekrar savaşta
   /// takımlar aynı kurulumla (tam canla) girer.
   final bool practice;
+
+  /// Hikaye savaşı: gelişime dokunmaz (practice ile birlikte verilir), rapor
+  /// başlığında "Hazırlık maçı" yazmaz. Ekran kazanınca `true` ile kapanır.
+  final bool story;
+
+  /// Öğretici sözler (hikaye savaşında).
+  final BattleCoach? coach;
 
   @override
   State<BattleScreen> createState() => _BattleScreenState();
@@ -200,6 +248,11 @@ class _BattleScreenState extends State<BattleScreen>
     _stats.reset();
     _speech.reset();
     _record(_battle.openingEvents, sound: false);
+    final coach = widget.coach;
+    if (coach != null && _restarts == 1) {
+      _tips.addAll([for (final l in coach.opening) _Tip(null, l)]);
+      if (_tip == null && _tips.isNotEmpty) _nextTip();
+    }
     _maybeRunBot();
   }
 
@@ -218,31 +271,62 @@ class _BattleScreenState extends State<BattleScreen>
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
-      if (sound && e is StatusApplied && SeenStatuses.markSeen(e.kind)) {
-        _tips.add(e.kind);
+      if (sound && e is StatusApplied) {
+        final said = _coachStatus(e);
+        if (said != null) {
+          SeenStatuses.markSeen(e.kind);
+          _tips.add(_Tip(e.kind, said));
+        } else if (SeenStatuses.markSeen(e.kind)) {
+          _tips.add(_Tip(e.kind));
+        }
       }
+    }
+    final coach = widget.coach;
+    if (coach?.round2 != null &&
+        !_round2Said &&
+        _s.round >= 2 &&
+        _s.current == Side.a) {
+      _round2Said = true;
+      _tips.add(_Tip(null, coach!.round2));
     }
     if (_tips.isNotEmpty && _tip == null) _nextTip();
   }
 
+  final _coachSaid = <StatusKind>{};
+  bool _round2Said = false;
+
+  /// Öğreticinin bu etki için sözü (bir kez); yoksa null.
+  String? _coachStatus(StatusApplied e) {
+    final line = widget.coach?.statusLines[e.kind];
+    if (line == null || _coachSaid.contains(e.kind)) return null;
+    final side = _s.unitById(e.unitId)?.side;
+    if (side != (statusIsBad(e.kind) ? Side.b : Side.a)) return null;
+    _coachSaid.add(e.kind);
+    return line;
+  }
+
   // İlk görüş ipucu (Murat 18 Ara): bir etki oyuncunun karşısına ilk kez
   // çıkınca arenanın üstünde adı ve anlamı. Dokununca ya da 6 sn sonra kapanır.
-  final _tips = <StatusKind>[];
-  StatusKind? _tip;
+  final _tips = <_Tip>[];
+  _Tip? _tip;
   int _tipSeq = 0;
 
   void _nextTip() {
     _tip = _tips.isEmpty ? null : _tips.removeAt(0);
     if (_tip == null) return;
     final seq = ++_tipSeq;
-    Future<void>.delayed(const Duration(seconds: 6), () {
+    // Öğreticinin sözü daha uzun durur: okunacak cümle var.
+    final secs = _tip!.coach == null ? 6 : 12;
+    Future<void>.delayed(Duration(seconds: secs), () {
       if (mounted && seq == _tipSeq) setState(_nextTip);
     });
   }
 
   Widget _tipLayer() {
-    final k = _tip;
-    if (k == null) return const SizedBox.shrink();
+    final tip = _tip;
+    if (tip == null) return const SizedBox.shrink();
+    if (tip.coach != null) return _coachTip(tip);
+    final k = tip.kind!;
     return Positioned(
       top: 58,
       left: 16,
@@ -295,6 +379,87 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
+  Widget _coachTip(_Tip tip) {
+    final coach = widget.coach!;
+    return Positioned(
+      top: 58,
+      left: 12,
+      right: 12,
+      child: Center(
+        child: GestureDetector(
+          onTap: () => setState(_nextTip),
+          child: Container(
+            key: ValueKey('coach-${tip.coach.hashCode}'),
+            constraints: const BoxConstraints(maxWidth: 420),
+            padding: const EdgeInsets.fromLTRB(8, 8, 12, 10),
+            decoration: BoxDecoration(
+              color: Hud.leatherDeep.withValues(alpha: 0.95),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Hud.gold, width: 1.4),
+              boxShadow: const [
+                BoxShadow(blurRadius: 10, color: Colors.black54),
+              ],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Hud.leather,
+                    border: Border.all(color: Hud.gold, width: 1.5),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: coach.portrait == null
+                      ? const Icon(Icons.person, color: Hud.boneDim)
+                      : _CoachFace(coach),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            coach.name.toUpperCase(),
+                            style: const TextStyle(
+                              fontFamily: 'Cinzel',
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                              color: Hud.gold,
+                            ),
+                          ),
+                          if (tip.kind != null) ...[
+                            const SizedBox(width: 6),
+                            statusGlyph(tip.kind!, size: 18),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tip.coach!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
+                          fontStyle: FontStyle.italic,
+                          color: Hud.bone,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   bool _apply(BattleAction action, {bool fromBot = false}) {
     final res = _battle.apply(action);
     if (!res.accepted) {
@@ -335,7 +500,8 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   void _tickSira() {
-    if (!mounted || _s.isOver || !_humanTurn) return;
+    // Hikayede sıra süresi yok (PvP kararı yalnız PvP ve testler için).
+    if (!mounted || widget.story || _s.isOver || !_humanTurn) return;
     if (_s.sira != _siraOf) {
       setState(() {
         _siraOf = _s.sira;
@@ -419,7 +585,7 @@ class _BattleScreenState extends State<BattleScreen>
   /// kuralı. Hikayede doğrudan yenilgi; insan rakipte rakibe sorulur.
   Future<void> _askRetreat() async {
     if (_s.isOver) {
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(_s.outcome?.winner == Side.a);
       return;
     }
     if (_s.pendingRetreat != null) return;
@@ -506,7 +672,7 @@ class _BattleScreenState extends State<BattleScreen>
                 mertebe: KamProgress.instance.mertebe.name,
                 newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
               ),
-        title: widget.practice
+        title: widget.practice && !widget.story
             ? '${outcomeText(o)} · Hazırlık maçı'
             : outcomeText(o),
         sideNames: {
@@ -518,7 +684,7 @@ class _BattleScreenState extends State<BattleScreen>
         if (again == true) {
           setState(_restart);
         } else {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(_s.outcome?.winner == Side.a);
         }
       });
     });
@@ -1378,7 +1544,7 @@ class _BattleScreenState extends State<BattleScreen>
                           const SizedBox(width: 6),
                         ],
                         pill(turnText, strong: myTurn),
-                        if (_humanTurn && !_s.isOver) ...[
+                        if (_humanTurn && !_s.isOver && !widget.story) ...[
                           const SizedBox(width: 6),
                           _siraRing(),
                         ],
@@ -2081,4 +2247,43 @@ class _Note {
   final String text;
   final Color color;
   final double seconds;
+}
+
+/// Kuyruktaki ipucu: genel etki balonu ya da öğreticinin sözü.
+class _Tip {
+  const _Tip(this.kind, [this.coach]);
+
+  final StatusKind? kind;
+  final String? coach;
+}
+
+/// Kesik portreden yüzü 52 noktalık yuvarlağa kırpar.
+class _CoachFace extends StatelessWidget {
+  const _CoachFace(this.coach);
+
+  final BattleCoach coach;
+
+  @override
+  Widget build(BuildContext context) {
+    const d = 52.0;
+    final w = d / coach.faceSize;
+    return LayoutBuilder(
+      builder: (context, _) => Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned(
+            left: d / 2 - coach.faceCenter.dx * w,
+            top: d / 2 - coach.faceCenter.dy * w * coach.portraitAspect,
+            width: w,
+            child: Image.asset(
+              coach.portrait!,
+              fit: BoxFit.fitWidth,
+              errorBuilder: (_, _, _) =>
+                  const Icon(Icons.person, color: Hud.boneDim),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

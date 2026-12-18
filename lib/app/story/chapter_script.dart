@@ -66,6 +66,7 @@ class ChapterScript {
             show: show,
             text: lm.containsKey('tr') ? Tr.from(lm) : null,
             ritual: lm['ritual'] as String?,
+            battle: lm['battle'] as String?,
             face: lm['face'] as int?,
             fx: switch (lm['fx']) {
               'shake' => LineFx.shake,
@@ -190,6 +191,7 @@ class StoryLine {
     this.show,
     this.text,
     this.ritual,
+    this.battle,
     this.face,
     this.fx = LineFx.none,
   });
@@ -203,6 +205,9 @@ class StoryLine {
 
   /// Oynanır etkileşim (şimdilik yalnız "bag": bağ dersi).
   final String? ritual;
+
+  /// Hikaye savaşı kimliği (story_battles.dart); kazanılınca devam edilir.
+  final String? battle;
 
   /// Karakterin ifadesi (1'den); null ise önceki ifade sürer.
   final int? face;
