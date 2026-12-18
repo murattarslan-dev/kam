@@ -4,6 +4,7 @@ import 'package:kam/app/ui_assets.dart';
 import 'package:kam/app/widgets/parchment.dart';
 import 'package:kam/sandbox/battle_screen.dart';
 import 'package:kam/sandbox/setup_screen.dart';
+import 'package:kam/sandbox/status_info.dart';
 import 'package:kam/sandbox/heroes.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -95,6 +96,51 @@ void main() {
     expect(find.byTooltip('Test araçları'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('yeni etki ilk kez çıkınca ipucu, dokununca açıklama, sözlük', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SeenStatuses.debugSet({});
+    addTearDown(() => SeenStatuses.debugSet(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattleScreen(setup: setup(), vsBot: true, practice: true),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('KART'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.textContaining('BOZKURT').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Evrim: II'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('uluma'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('YENİ ETKİ · SALDIRI ARTIŞI'), findsOneWidget);
+    // Aynı etki ikinci kez ipucu vermez.
+    expect(SeenStatuses.markSeen(StatusKind.attackBuff), isFalse);
+    await tester.tap(find.byType(StatusChip).first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('kalan'), findsOneWidget);
+    expect(find.text('Saldırısı artar.'), findsWidgets);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byTooltip('Günlük'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('İŞARETLER'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('İYİ ETKİLER'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 7));
   });
 
   testWidgets('mucize parşömeni kapanır; Kut yetmeyen mucize seçilemez', (
