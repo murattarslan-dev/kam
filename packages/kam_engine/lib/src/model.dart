@@ -76,6 +76,10 @@ enum PassiveKind {
   /// Canı eşiğin üstündeyken saldırısı artar, altındayken aldığı hasar
   /// azalır (Arçura: Ağaç Boyu). Değerler: [saldırı artışı, hasar azaltma].
   sizeShift,
+
+  /// Düşman öldürünce takım ek Kut kazanır, kahraman iyileşir (Bayanay:
+  /// Avın Payı). Değerler: [ek Kut, maks canın iyileşme oranı].
+  killReward,
 }
 
 class PassiveDef {
@@ -247,6 +251,29 @@ class TozMultiHit extends TozEffect {
 
   final int hits;
   final double multiplier;
+}
+
+/// Seçilen düşman işaretlenir: [sira] kendi sırası boyunca bütün dostlar
+/// ona [bonus] oranında fazla vurur (Bayanay: Av İzi).
+class TozMark extends TozEffect {
+  const TozMark({required this.bonus, required this.sira});
+
+  final double bonus;
+  final int sira;
+}
+
+/// Seçilen düşmana saldırının [multiplier] katı; hedefin canı
+/// [threshold] oranının altındaysa [lowMultiplier] katı (Bayanay: Son Ok).
+class TozExecute extends TozEffect {
+  const TozExecute({
+    required this.multiplier,
+    required this.threshold,
+    required this.lowMultiplier,
+  });
+
+  final double multiplier;
+  final double threshold;
+  final double lowMultiplier;
 }
 
 class TozDef {

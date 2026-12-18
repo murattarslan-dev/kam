@@ -443,6 +443,32 @@ class Battle {
             if (target == null || !target.isAlive || !u.isAlive) break;
             _hit(u, target, multiplier: h.multiplier, cause: toz.id);
           }
+        case TozMark k:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.marked,
+                value: k.bonus,
+                ticksLeft: k.sira,
+                tickOn: t.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.marked, toz.id));
+          }
+        case TozExecute x:
+          if (target != null && target.isAlive) {
+            _hit(
+              u,
+              target,
+              multiplier: target.hpRatio < x.threshold
+                  ? x.lowMultiplier
+                  : x.multiplier,
+              cause: toz.id,
+            );
+          }
         case TozCoverAllies c:
           final kinds = [
             (StatusKind.cover, c.share),
@@ -1193,6 +1219,21 @@ class Battle {
   /// Dişine Kan Değen: öldüren kahraman o sırada yeniden saldırabilir.
   void _onKill(Unit killer) {
     final p = killer.def.passive;
+    if (p != null &&
+        p.kind == PassiveKind.killReward &&
+        !state.sideOf(killer.side).passivesSuppressed) {
+      final v = p.valuesFor(killer.tier);
+      _gainKut(killer.side, v[0].round());
+      if (v[1] > 0 && killer.isAlive) {
+        _heal(
+          killer,
+          (killer.maxHp * v[1]).round(),
+          by: killer.id,
+          cause: p.id,
+        );
+      }
+      return;
+    }
     if (p == null || p.kind != PassiveKind.extraAttackOnKill) return;
     if (state.sideOf(killer.side).passivesSuppressed) return;
     if (killer.side != state.current || !killer.onField) return;
@@ -1217,6 +1258,12 @@ class Battle {
     }
     dmg *= elementMultiplier(attacker.def.element, target.def.element);
     if (crit) dmg *= Rules.critMultiplier;
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.marked && s.sourceSide == attacker.side) {
+        dmg *= 1 + s.value;
+        break;
+      }
+    }
     if (target.def.team == Team.yer) dmg *= 1 - Rules.yerTevazuReduction;
     var reduction = 0.0;
     for (final s in target.statuses) {
@@ -1278,6 +1325,7 @@ class Battle {
           case PassiveKind.allyDefenseAura:
           case PassiveKind.healLowestAlly:
           case PassiveKind.sizeShift:
+          case PassiveKind.killReward:
             break;
         }
       }

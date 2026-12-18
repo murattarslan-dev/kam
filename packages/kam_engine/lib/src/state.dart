@@ -69,6 +69,10 @@ enum StatusKind {
   /// Sıradaki ilk saldırısı rastgele bir dosta gider (Yol Şaşırtma,
   /// olumsuz).
   confused,
+
+  /// İşaretleyen taraf bu kahramana [Status.value] oranında fazla vurur
+  /// (Av İzi, olumsuz).
+  marked,
 }
 
 class Status {

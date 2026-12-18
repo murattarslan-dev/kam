@@ -1087,4 +1087,54 @@ void main() {
       expect(hits, hasLength(3));
     });
   });
+
+  group('Bayanay', () {
+    Battle withBayanay(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.bayanay, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 13,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Avın Payı öldürmede ek Kut ve şifa verir', () {
+      final b = withBayanay(2);
+      b.setKut(Side.a, 0);
+      b.u('a0').hp = 300;
+      b.u('b0').hp = 1;
+      final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      expect(b.state.sideOf(Side.a).kut, Rules.kutPerKill + 1);
+      expect(b.u('a0').hp, 300 + (b.u('a0').maxHp * 0.10).round());
+    });
+
+    test('Av İzi dostların o düşmana hasarını artırır', () {
+      final b = withBayanay(2);
+      final before = b.damageOf(b.u('a1'), b.u('b0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      final after = b.damageOf(b.u('a1'), b.u('b0'));
+      expect(after, (before * 1.25).floor());
+      expect(b.damageOf(b.u('b1'), b.u('b0')), isNot(after));
+    });
+
+    test('Son Ok canı düşük hedefe ×3 vurur', () {
+      final b = withBayanay(3);
+      final full = b.damageOf(b.u('a0'), b.u('b0'), multiplier: 2);
+      b.u('b0').hp = (b.u('b0').maxHp * 0.2).round();
+      final r = b.must(
+        const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b0'),
+      );
+      final hit = r.events.whereType<DamageDealt>().first;
+      if (hit.miss || hit.crit) return;
+      expect(hit.amount, greaterThan(full));
+    });
+  });
 }

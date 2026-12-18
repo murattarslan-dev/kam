@@ -568,6 +568,38 @@ class LEn extends L {
   String get tozYolSasirtma => 'Lead Astray';
 
   @override
+  String get tozAvIzi => 'Hunter\'s Mark';
+
+  @override
+  String get tozSonOk => 'Last Arrow';
+
+  @override
+  String get passiveAvinPayi => 'Hunter\'s Share';
+
+  @override
+  String get heroBayanay => 'Bayanay';
+
+  @override
+  String passiveKillReward(int kut) {
+    return 'After a kill, its team gains $kut more Kut.';
+  }
+
+  @override
+  String passiveKillRewardHeal(int pct) {
+    return 'It heals $pct% of its health.';
+  }
+
+  @override
+  String effMark(int sira, int pct) {
+    return 'Marks the chosen enemy: for $sira turns all allies deal $pct% more damage to it.';
+  }
+
+  @override
+  String effExecute(String mult, int thr, String low) {
+    return 'Hits the chosen enemy for ×$mult attack, or ×$low if its health is below $thr%.';
+  }
+
+  @override
   String get tozGidiklama => 'Tickle';
 
   @override

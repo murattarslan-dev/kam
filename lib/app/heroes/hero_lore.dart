@@ -80,6 +80,18 @@ const Map<String, String> _tr = {
       'Ormanda ıslık çalmak, onun adını anmak tehlikelidir. Tatarlar ona '
       'Şüreli der. Tukay\'ın şiirinde oduncu, Arçura\'nın parmaklarını yarık '
       'kütüğe sıkıştırıp kurtulur.',
+  // Kaynak: A. Ye. Kulakovskiy ve G. V. Ksenofontov'un Saha inanç
+  // derlemeleri; Bahaeddin Ögel, Türk Mitolojisi; Celal Beydili, Türk
+  // Mitolojisi Ansiklopedik Sözlük.
+  'bayanay':
+      'Saha (Yakut) Türklerinin av ve orman iyesidir, adı saygıyla "Baay '
+      'Bayanay", yani zengin Bayanay diye anılır. Ormanın bütün hayvanları '
+      'onundur. Avı avcıya o verir, dilerse de saklar. Avcı ava çıkmadan '
+      'önce ateşe yağ ve et atarak onu doyurur, ilk avın payını ona ayırır. '
+      'Avda böbürlenmek, gereğinden fazla öldürmek, avı paylaşmamak '
+      'Bayanay\'ı küstürür. Küsen Bayanay\'ın ormanında avcı eli boş döner. '
+      'Bu yüzden Sahalarda avcı, vurduğunu obasıyla paylaşır ve Bayanay\'ın '
+      'adını ancak alçak sesle anar.',
 };
 
 const Map<String, String> _en = {
@@ -142,4 +154,15 @@ const Map<String, String> _en = {
       'dangerous to whistle in the forest or to speak its name. The Tatars '
       'call it Shurale. In Tukay\'s poem a woodcutter escapes by trapping its '
       'fingers in a split log.',
+  'bayanay':
+      'Bayanay is the spirit of the hunt and the forest among the Sakha '
+      '(Yakut) Turks, named with respect as "Baay Bayanay", rich Bayanay. '
+      'Every animal of the forest is hers. She gives the game to the hunter, '
+      'or hides it if she wishes. Before the hunt, the hunter feeds her by '
+      'throwing fat and meat into the fire, and sets aside her share of the '
+      'first kill. Boasting on the hunt, killing more than is needed or '
+      'refusing to share the catch offends Bayanay. In the forest of an '
+      'offended Bayanay the hunter comes home empty-handed. So among the '
+      'Sakha a hunter shares what he kills with his camp, and speaks '
+      'Bayanay\'s name only in a low voice.',
 };

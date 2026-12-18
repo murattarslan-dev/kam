@@ -1117,6 +1117,54 @@ abstract class L {
   /// **'Yol Şaşırtma'**
   String get tozYolSasirtma;
 
+  /// No description provided for @tozAvIzi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Av İzi'**
+  String get tozAvIzi;
+
+  /// No description provided for @tozSonOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son Ok'**
+  String get tozSonOk;
+
+  /// No description provided for @passiveAvinPayi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avın Payı'**
+  String get passiveAvinPayi;
+
+  /// No description provided for @heroBayanay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bayanay'**
+  String get heroBayanay;
+
+  /// No description provided for @passiveKillReward.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşman öldürünce takımı {kut} Kut daha kazanır.'**
+  String passiveKillReward(int kut);
+
+  /// No description provided for @passiveKillRewardHeal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendisi canının %{pct}\'i kadar iyileşir.'**
+  String passiveKillRewardHeal(int pct);
+
+  /// No description provided for @effMark.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmanı işaretler: {sira} sıra boyunca bütün dostlar ona %{pct} fazla vurur.'**
+  String effMark(int sira, int pct);
+
+  /// No description provided for @effExecute.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmana saldırının ×{mult} katı vurur; canı %{thr}\'un altındaysa ×{low} katı.'**
+  String effExecute(String mult, int thr, String low);
+
   /// No description provided for @tozGidiklama.
   ///
   /// In tr, this message translates to:

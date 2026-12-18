@@ -185,5 +185,38 @@ abstract final class Roster {
     ),
   );
 
-  static const all = [bozkurt, tepegoz, dagHani, sahmeran, arcura];
+  /// Bayanay (Yer, Ağaç, Vurucu). Kademeler: Genç Bayanay, Bayanay Hatun,
+  /// Ulu Bayanay Ana. Saha av iyesi: avın payı, iz sürme, son ok.
+  static const bayanay = HeroDef(
+    id: 'bayanay',
+    team: Team.yer,
+    element: HeroElement.agac,
+    role: Role.vurucu,
+    baseStats: Stats(hp: 950, attack: 135, defense: 27),
+    passive: PassiveDef(
+      id: 'avinPayi',
+      kind: PassiveKind.killReward,
+      valuesByTier: [
+        [1, 0],
+        [1, 0.10],
+        [2, 0.10],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'avIzi',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozMark(bonus: 0.25, sira: 2)],
+    ),
+    toz2: TozDef(
+      id: 'sonOk',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.enemy,
+      effects: [TozExecute(multiplier: 2, threshold: 0.3, lowMultiplier: 3)],
+    ),
+  );
+
+  static const all = [bozkurt, tepegoz, dagHani, sahmeran, arcura, bayanay];
 }
