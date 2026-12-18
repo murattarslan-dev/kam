@@ -111,6 +111,10 @@ enum StatusKind {
 
   /// Kenara çekilemez, takas edilemez (Diş Geçirme, olumsuz).
   held,
+
+  /// Saldırı ve Töz'le yalnız etkiyi veren kahramanı hedefleyebilir
+  /// (Kuruk, olumsuz).
+  lassoed,
 }
 
 class Status {
@@ -157,7 +161,8 @@ class Status {
     StatusKind.cursed ||
     StatusKind.blinded ||
     StatusKind.defenseDown ||
-    StatusKind.held => false,
+    StatusKind.held ||
+    StatusKind.lassoed => false,
     _ => true,
   };
 

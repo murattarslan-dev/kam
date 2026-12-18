@@ -515,6 +515,7 @@ String _statusText(Status st) => switch (st.kind) {
   StatusKind.regen =>
     'Şifa %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.held => 'Tutuldu · ${st.ticksLeft} sıra',
+  StatusKind.lassoed => 'Kuruklandı · ${st.ticksLeft} sıra',
   StatusKind.counter => 'Karşı vuruş ×${st.value} · ${st.ticksLeft} sıra',
   StatusKind.blinded =>
     'Tutulma: ıska %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
@@ -704,6 +705,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
             TozHold x => [0.0, x.sira.toDouble()],
+            TozLasso x => [0.0, x.sira.toDouble()],
+            TozAreaWeaken x => [x.attackDown * 100, x.sira.toDouble()],
             TozPackAttack x => [x.multiplier, 0.0],
             TozDrain x => [x.percent * 100, 0.0],
             TozExhaust x => [x.attackDown * 100, x.sira.toDouble()],
@@ -768,6 +771,11 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
             TozHold _ => TozHold(sira: tozNums[i][j][1].round()),
+            TozLasso _ => TozLasso(sira: tozNums[i][j][1].round()),
+            TozAreaWeaken _ => TozAreaWeaken(
+              attackDown: tozNums[i][j][0] / 100,
+              sira: tozNums[i][j][1].round(),
+            ),
             TozPackAttack _ => TozPackAttack(multiplier: tozNums[i][j][0]),
             TozDrain _ => TozDrain(percent: tozNums[i][j][0] / 100),
             TozExhaust x => TozExhaust(
@@ -970,6 +978,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
                   TozHold _ => 'Tutma (ayar yok)',
+                  TozLasso _ => 'Kuruk (ayar yok)',
+                  TozAreaWeaken _ => 'Saldırı düşüşü %',
                   TozPackAttack _ => 'Vuruş çarpanı',
                   TozDrain _ => 'Sökülen can (maks can %)',
                   TozExhaust _ => 'Saldırı düşüşü %',

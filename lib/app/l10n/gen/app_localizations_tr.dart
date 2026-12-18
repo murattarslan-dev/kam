@@ -810,6 +810,33 @@ class LTr extends L {
   }
 
   @override
+  String get tozKuruk => 'Kuruk';
+
+  @override
+  String get tozYilkiAkini => 'Yılkı Akını';
+
+  @override
+  String get passiveYilkiPiri => 'Yılkı Piri';
+
+  @override
+  String get heroKambar => 'Kambar';
+
+  @override
+  String passiveGuardLowest(int pct) {
+    return 'Kendi sırası başında canı en azalmış dostu (kendisi hariç) korur: o dost rakibin sonraki sırasında %$pct az hasar alır.';
+  }
+
+  @override
+  String effLasso(int sira) {
+    return 'Seçilen düşmanı kurukla bağlar: düşman kendi $sira sırası boyunca, Kambar sahadayken saldırı ve Töz\'le yalnız Kambar\'ı hedefleyebilir.';
+  }
+
+  @override
+  String effAreaWeaken(int sira, int pct) {
+    return 'Sahadaki tüm düşmanların saldırısı kendi $sira sırası boyunca %$pct düşer.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

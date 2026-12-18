@@ -17,93 +17,6 @@ class SandboxHero {
   final bool placeholder;
 }
 
-const _statsByRole = {
-  Role.onder: Stats(hp: 1050, attack: 105, defense: 32),
-  Role.vurucu: Stats(hp: 900, attack: 140, defense: 25),
-  Role.kalkan: Stats(hp: 1400, attack: 80, defense: 40),
-  Role.yardimci: Stats(hp: 950, attack: 95, defense: 30),
-};
-
-const _tozByRole = {
-  Role.onder: (
-    TozDef(
-      id: 'gecici_cagri',
-      kutCost: 3,
-      cooldown: 3,
-      target: TozTarget.none,
-      effects: [TozTeamAttackBuff(percent: 0.20, sira: 2)],
-    ),
-    TozDef(
-      id: 'gecici_onderDarbesi',
-      kutCost: 4,
-      cooldown: 4,
-      target: TozTarget.enemy,
-      effects: [TozDamage(multiplier: 1.8, ignoreDefense: true)],
-    ),
-  ),
-  Role.vurucu: (
-    TozDef(
-      id: 'gecici_agirVurus',
-      kutCost: 3,
-      cooldown: 3,
-      target: TozTarget.enemy,
-      effects: [TozDamage(multiplier: 1.6)],
-    ),
-    TozDef(
-      id: 'gecici_yokEden',
-      kutCost: 5,
-      cooldown: 4,
-      target: TozTarget.enemy,
-      effects: [TozDamage(multiplier: 2.2, ignoreDefense: true)],
-    ),
-  ),
-  Role.kalkan: (
-    TozDef(
-      id: 'gecici_siper',
-      kutCost: 3,
-      cooldown: 3,
-      target: TozTarget.none,
-      effects: [TozTeamHeal(percent: 0.10)],
-    ),
-    TozDef(
-      id: 'gecici_karsiVurus',
-      kutCost: 4,
-      cooldown: 4,
-      target: TozTarget.enemy,
-      effects: [TozDamage(multiplier: 1.5)],
-    ),
-  ),
-  Role.yardimci: (
-    TozDef(
-      id: 'gecici_sifa',
-      kutCost: 3,
-      cooldown: 3,
-      target: TozTarget.none,
-      effects: [TozTeamHeal(percent: 0.15)],
-    ),
-    TozDef(
-      id: 'gecici_cosku',
-      kutCost: 4,
-      cooldown: 4,
-      target: TozTarget.none,
-      effects: [TozTeamAttackBuff(percent: 0.25, sira: 2)],
-    ),
-  ),
-};
-
-HeroDef _hero(String id, Team team, HeroElement element, Role role) {
-  final toz = _tozByRole[role]!;
-  return HeroDef(
-    id: id,
-    team: team,
-    element: element,
-    role: role,
-    baseStats: _statsByRole[role]!,
-    toz1: toz.$1,
-    toz2: toz.$2,
-  );
-}
-
 /// Bozkurt: kiti tamam (pasif Dişine Kan Değen, Töz'ler Uluma ve Börü
 /// Yüreği), doğrudan motorun Roster'ından.
 const _bozkurt = Roster.bozkurt;
@@ -129,10 +42,7 @@ final List<SandboxHero> sandboxHeroes = [
   SandboxHero('Yalçuk', Roster.yalcuk, placeholder: false),
   SandboxHero('Al Karısı', Roster.alKarisi, placeholder: false),
   SandboxHero('Itbarak', Roster.itbarak, placeholder: false),
-  SandboxHero(
-    'Kambar',
-    _hero('kambar', Team.yeralti, HeroElement.agac, Role.kalkan),
-  ),
+  SandboxHero('Kambar', Roster.kambar, placeholder: false),
 ];
 
 final Map<String, SandboxHero> heroById = {

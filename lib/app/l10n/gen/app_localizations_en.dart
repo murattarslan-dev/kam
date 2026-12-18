@@ -809,6 +809,33 @@ class LEn extends L {
   }
 
   @override
+  String get tozKuruk => 'Kuruk Lasso';
+
+  @override
+  String get tozYilkiAkini => 'Stampede of the Herd';
+
+  @override
+  String get passiveYilkiPiri => 'Patron of the Herd';
+
+  @override
+  String get heroKambar => 'Kambar';
+
+  @override
+  String passiveGuardLowest(int pct) {
+    return 'At the start of each of its turns, shields the most wounded ally (not itself): that ally takes $pct% less damage during the enemy\'s next turn.';
+  }
+
+  @override
+  String effLasso(int sira) {
+    return 'Lassoes the chosen enemy: for its next $sira turn(s), while Kambar is on the field, its attacks and Töz can target only Kambar.';
+  }
+
+  @override
+  String effAreaWeaken(int sira, int pct) {
+    return 'Every enemy on the field has its attack reduced by $pct% for its next $sira turn(s).';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

@@ -412,4 +412,22 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'kambar': HeroLines(
+    entry: Line(
+      'Yılkı benim sürüm, bozkır benim yurdum!',
+      'The wild herd is my flock, the steppe my homeland!',
+    ),
+    critDealt: Line('Toynağın altında kal!', 'Stay under the hoof!'),
+    death: Line('Yılkı... dağılmasın...', 'The herd... must not scatter...'),
+    encounters: {
+      'tulpar': Line(
+        'Göğün atı da olsan yılkıdan doğdun, tay.',
+        'Sky horse or not, you were born of the herd, foal.',
+      ),
+      'bayanay': Line(
+        'Orman senin olsun, bozkır benim; avcını yılkımdan uzak tut.',
+        'Keep the forest, the steppe is mine; keep your hunters from my herd.',
+      ),
+    },
+  ),
 };

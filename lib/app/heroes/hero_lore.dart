@@ -215,6 +215,19 @@ const Map<String, String> _tr = {
       'dolaşır, sürü halinde saldırırlar; bir avın peşine düştüklerinde '
       'dişlerini geçirip bırakmazlar. Kurdun soyundan gelen Oğuz boyları için '
       'Itbarak, bozkırın en eski düşmanlarından biridir.',
+  // Kaynak: Kazak, Kırgız ve Özbek halk inanışları (Kambar Ata, yılkı piri;
+  // yılkıcıların duası ve kuruk geleneği).
+  'kambar':
+      'Kambar Ata, Kazak, Kırgız ve Özbek inanışlarında yılkının, yani '
+      'bozkırda serbest dolaşan at sürülerinin piridir. Her hayvanın bir '
+      'koruyucusu olduğuna inanılırdı; koyunun Çopan Ata\'sı, devenin Oysıl '
+      'Kara\'sı varsa atın da Kambar Ata\'sı vardı. Yılkıcılar sürüyü otlağa '
+      'salarken, tay doğarken ya da at kaybolunca ona dua eder, adını '
+      'anarak kuruklarını, yani uzun sırığın ucuna bağlı ilmekli ipi '
+      'savururlardı. Kambar Ata sürüyü kurttan, hırsızdan ve kara kıştan '
+      'korur, en zayıf tayı bile geride bırakmaz. Ama sürüsüne el uzatana '
+      'acımaz: kızan yılkı bir sel gibi akar, önüne çıkanı toynakları altında '
+      'ezer.',
 };
 
 const Map<String, String> _en = {
@@ -402,4 +415,16 @@ const Map<String, String> _en = {
       'prey they sink their teeth in and never let go. For the Oghuz tribes, '
       'descended from the wolf, the Itbarak is one of the oldest enemies of '
       'the steppe.',
+  'kambar':
+      'In Kazakh, Kyrgyz and Uzbek belief, Kambar Ata is the patron of the '
+      'yılkı, the horse herds that roam the steppe free. Every animal was '
+      'believed to have a guardian: as sheep had Chopan Ata and camels Oysıl '
+      'Kara, horses had Kambar Ata. Herders prayed to him when they let the '
+      'herd out to pasture, when a foal was born or when a horse went '
+      'missing, and swung their kuruk, the looped rope tied to the end of a '
+      'long pole, in his name. Kambar Ata guards the herd from wolves, '
+      'thieves and the black winter, and never leaves even the weakest foal '
+      'behind. But he shows no mercy to anyone who lays a hand on his herd: '
+      'an angry herd flows like a flood and tramples whatever stands in its '
+      'way.',
 };

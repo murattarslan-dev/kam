@@ -854,6 +854,7 @@ class _BattleScreenState extends State<BattleScreen>
                     StatusKind.defenseDown => 'savunma −%${(st.value * 100).round()}',
                     StatusKind.regen => 'ay ışığı: sıra başı %${(st.value * 100).round()} şifa',
                     StatusKind.held => 'diş geçirildi: çekilemez, takas edilemez',
+                    StatusKind.lassoed => 'kuruk: yalnız Kambar\'ı hedefleyebilir',
                     StatusKind.counter => 'yedi ağız: dostu vurana karşılık verir',
                     StatusKind.blinded => 'tutulma: saldırılar %${(st.value * 100).round()} ıskalar',
                     StatusKind.marked => 'av izi: dostlar ona +%${(st.value * 100).round()} vurur',

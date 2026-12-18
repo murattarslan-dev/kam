@@ -122,6 +122,10 @@ enum PassiveKind {
   /// Aynı sırada başka bir dostun vurduğu düşmana fazla vurur (Itbarak:
   /// Sürü). Değerler: [hasar artışı].
   packHunt,
+
+  /// Kendi sırası başında canı oranca en düşük dostu (kendisi hariç) rakibin
+  /// sonraki sırası için korur (Kambar: Yılkı Piri). Değerler: [hasar azaltma].
+  guardLowest,
 }
 
 class PassiveDef {
@@ -498,6 +502,23 @@ class TozPackAttack extends TozEffect {
   const TozPackAttack({required this.multiplier});
 
   final double multiplier;
+}
+
+/// Seçilen düşman kendi sonraki [sira] sırası boyunca saldırı ve Töz'le
+/// yalnız kullananı hedefleyebilir (Kambar: Kuruk).
+class TozLasso extends TozEffect {
+  const TozLasso({required this.sira});
+
+  final int sira;
+}
+
+/// Sahadaki tüm düşmanların saldırısı kendi [sira] sırası boyunca
+/// [attackDown] düşer (Kambar: Yılkı Akını).
+class TozAreaWeaken extends TozEffect {
+  const TozAreaWeaken({required this.attackDown, required this.sira});
+
+  final double attackDown;
+  final int sira;
 }
 
 class TozDef {

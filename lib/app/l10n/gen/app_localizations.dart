@@ -1501,6 +1501,48 @@ abstract class L {
   /// **'Sahadaki tüm dostlar seçilen düşmana kendi saldırılarıyla {mult} birer vuruş yapar; saldırı hakları harcanmaz.'**
   String effPackAttack(String mult);
 
+  /// No description provided for @tozKuruk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuruk'**
+  String get tozKuruk;
+
+  /// No description provided for @tozYilkiAkini.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yılkı Akını'**
+  String get tozYilkiAkini;
+
+  /// No description provided for @passiveYilkiPiri.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yılkı Piri'**
+  String get passiveYilkiPiri;
+
+  /// No description provided for @heroKambar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kambar'**
+  String get heroKambar;
+
+  /// No description provided for @passiveGuardLowest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi sırası başında canı en azalmış dostu (kendisi hariç) korur: o dost rakibin sonraki sırasında %{pct} az hasar alır.'**
+  String passiveGuardLowest(int pct);
+
+  /// No description provided for @effLasso.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmanı kurukla bağlar: düşman kendi {sira} sırası boyunca, Kambar sahadayken saldırı ve Töz\'le yalnız Kambar\'ı hedefleyebilir.'**
+  String effLasso(int sira);
+
+  /// No description provided for @effAreaWeaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadaki tüm düşmanların saldırısı kendi {sira} sırası boyunca %{pct} düşer.'**
+  String effAreaWeaken(int sira, int pct);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:
