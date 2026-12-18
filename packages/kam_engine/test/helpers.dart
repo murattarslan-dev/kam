@@ -38,6 +38,7 @@ Battle battle({
   List<ScenarioEvent> scenario = const [],
   Side? gentleman,
   bool miracleRoundLock = false,
+  Side? toreExempt,
 }) {
   List<UnitSetup> neutral(String p) => [
     for (var i = 0; i < 3; i++) unit(hero('$p$i')),
@@ -49,6 +50,7 @@ Battle battle({
       firstSide: first,
       gentleman: gentleman,
       miracleRoundLock: miracleRoundLock,
+      toreExempt: toreExempt,
       a: SideSetup(
         field: aField ?? neutral('ha'),
         bench: aBench,

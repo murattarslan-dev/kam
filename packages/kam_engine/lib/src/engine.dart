@@ -13,7 +13,13 @@ import 'setup.dart';
 import 'state.dart';
 
 class Battle {
-  Battle._(this.state, this.scenario, this.gentleman, this.miracleRoundLock);
+  Battle._(
+    this.state,
+    this.scenario,
+    this.gentleman,
+    this.miracleRoundLock,
+    this.toreExempt,
+  );
 
   /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
   factory Battle.start(BattleSetup setup) {
@@ -38,6 +44,7 @@ class Battle {
       setup.scenario,
       setup.gentleman,
       setup.miracleRoundLock,
+      setup.toreExempt,
     );
     battle.openingEvents = battle._startSira();
     return battle;
@@ -64,6 +71,9 @@ class Battle {
 
   /// Mucizelerin tur kilidi açık mı (BattleSetup.miracleRoundLock).
   final bool miracleRoundLock;
+
+  /// Töre cezasından muaf taraf (BattleSetup.toreExempt).
+  final Side? toreExempt;
 
   /// [id] mucizesinin kullanılabileceği ilk tur.
   int miracleOpensAtRound(MiracleId id) =>
@@ -963,6 +973,11 @@ class Battle {
     // Töre: çekilen düşmana saldırılmaz. Saldıran %35 olasılıkla (paylaşılan
     // tohumdan) cezalanır: tek kahramanla, %3 canla kalır; diğerleri savaş
     // dışı kalır (canlarıyla çıkar). Ceza çıkmazsa savaş olduğu gibi sürer.
+    // Son 24 saatte aynı rakibi bağışlamış taraf muaftır: zar atılmaz.
+    if (a.side == toreExempt) {
+      _events.add(RetreatDenied(a.side, null, exempt: true));
+      return null;
+    }
     if (!state.rng.chance(Rules.retreatDenyPunishChance)) {
       _events.add(RetreatDenied(a.side, null));
       return null;

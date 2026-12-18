@@ -351,7 +351,7 @@ class UnitDisobeyed extends BattleEvent {
 }
 
 class RetreatDenied extends BattleEvent {
-  const RetreatDenied(this.side, this.keptUnitId);
+  const RetreatDenied(this.side, this.keptUnitId, {this.exempt = false});
 
   /// İzin vermeyen (saldırmayı seçen) taraf.
   final Side side;
@@ -359,6 +359,10 @@ class RetreatDenied extends BattleEvent {
   /// Ceza çıktıysa sahada kalan tek kahraman; töre bu sefer cezalandırmadıysa
   /// null (savaş olduğu gibi sürer).
   final String? keptUnitId;
+
+  /// Bu taraf son 24 saatte aynı rakibi bağışladığı için töre cezası zarı
+  /// hiç atılmadı (BattleSetup.toreExempt).
+  final bool exempt;
 
   bool get punished => keptUnitId != null;
 }
