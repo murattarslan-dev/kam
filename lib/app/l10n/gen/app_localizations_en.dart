@@ -706,6 +706,28 @@ class LEn extends L {
   }
 
   @override
+  String get tozAlevKanat => 'Flame Wing';
+
+  @override
+  String get tozYeraltindanTasima => 'Out of the Underworld';
+
+  @override
+  String get passiveKullerindenDogus => 'Reborn from Ashes';
+
+  @override
+  String get heroSemruk => 'Semruk';
+
+  @override
+  String passiveRebirth(int pct) {
+    return 'The first time it dies in a battle, it is reborn with $pct% health at the start of its next turn (to the bench if its place is taken).';
+  }
+
+  @override
+  String effCarry(int pct, int sira) {
+    return 'Carries the chosen ally on its back: negative effects are removed, it heals $pct% of its max health and cannot be targeted for the enemy\'s next $sira turn(s).';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

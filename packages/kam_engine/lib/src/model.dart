@@ -106,6 +106,10 @@ enum PassiveKind {
   /// dostlar savaş sonuna dek saldırı kazanır (Yelbegen: Kesilen Baş).
   /// Değerler: [saldırı artışı].
   woundRage,
+
+  /// Savaşta ilk ölümünde kendi sonraki sırası başında maks canının bir
+  /// oranıyla yeniden doğar (Semruk: Küllerinden Doğuş). Değerler: [can oranı].
+  rebirth,
 }
 
 class PassiveDef {
@@ -413,6 +417,16 @@ class TozCounter extends TozEffect {
   const TozCounter({required this.multiplier, required this.enemySira});
 
   final double multiplier;
+  final int enemySira;
+}
+
+/// Seçilen dostun olumsuz etkileri silinir, maks canının [heal] oranı
+/// iyileşir ve rakibin sonraki [enemySira] sırası boyunca hedef alınamaz
+/// (Semruk: Yeraltından Taşıma).
+class TozCarry extends TozEffect {
+  const TozCarry({required this.heal, required this.enemySira});
+
+  final double heal;
   final int enemySira;
 }
 

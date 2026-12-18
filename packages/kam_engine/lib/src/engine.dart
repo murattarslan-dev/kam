@@ -615,6 +615,30 @@ class Battle {
               ),
             );
           _events.add(StatusApplied(u.id, StatusKind.counter, toz.id));
+        case TozCarry c:
+          if (target != null && target.isAlive) {
+            target.statuses.removeWhere((st) => !st.isPositive);
+            _heal(
+              target,
+              (target.maxHp * c.heal).round(),
+              by: u.id,
+              cause: toz.id,
+            );
+            target.statuses.add(
+              Status(
+                kind: StatusKind.untargetable,
+                value: 1,
+                ticksLeft: c.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(
+              StatusApplied(target.id, StatusKind.untargetable, toz.id),
+            );
+          }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1701,6 +1725,7 @@ class Battle {
           case PassiveKind.critDampen:
           case PassiveKind.killStack:
           case PassiveKind.woundRage:
+          case PassiveKind.rebirth:
             break;
         }
       }
@@ -1767,6 +1792,7 @@ class Battle {
         _heal(u, (u.maxHp * Rules.restHealPercent).round(), cause: 'rest');
       }
     }
+    _rebirths();
     _tickPoison();
     _healLowestAllies();
     _castShadows();
@@ -1775,6 +1801,33 @@ class Battle {
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
     _afterAction();
     return List.unmodifiable(_events);
+  }
+
+  /// Küllerinden Doğuş: sırası başlayan taraftaki bekleyenler yeniden doğar;
+  /// boş yer yoksa yedeğe döner.
+  void _rebirths() {
+    final side = state.active;
+    for (final u in side.units) {
+      if (!u.rebirthPending || u.location != UnitLocation.dead) continue;
+      u
+        ..rebirthPending = false
+        ..reborn = true;
+      final p = u.def.passive!;
+      u.hp = (u.maxHp * p.valuesFor(u.tier)[0]).round().clamp(1, u.maxHp);
+      int? slot;
+      for (var i = 0; i < Rules.fieldSlots; i++) {
+        if (side.atSlot(i) == null) {
+          slot = i;
+          break;
+        }
+      }
+      if (slot == null) {
+        u.location = UnitLocation.bench;
+      } else {
+        _deployUnit(u, slot);
+      }
+      _events.add(UnitHealed(u.id, u.hp, cause: p.id));
+    }
   }
 
   /// İlk Su: sırası başlayan taraftaki zehirliler hasar alır.
@@ -2107,6 +2160,12 @@ class Battle {
   }
 
   void _kill(Unit u, {bool sacrificed = false}) {
+    if (!sacrificed &&
+        !u.reborn &&
+        u.def.passive?.kind == PassiveKind.rebirth &&
+        !state.sideOf(u.side).passivesSuppressed) {
+      u.rebirthPending = true;
+    }
     u.hp = 0;
     u.location = UnitLocation.dead;
     u.slot = null;

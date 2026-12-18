@@ -1622,4 +1622,78 @@ void main() {
       expect(b.u('a1').statusOf(StatusKind.attackBuff), isNotNull);
     });
   });
+
+  group('Semruk', () {
+    Battle withSemruk(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.semruk, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 43,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Küllerinden Doğuş: bir kez yeniden doğar', () {
+      final b = withSemruk(1);
+      b.must(const Pass(Side.a));
+      b.u('a0').hp = 1;
+      var r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      expect(b.u('a0').isAlive, isFalse);
+      b.must(const Pass(Side.b));
+      expect(b.u('a0').onField, isTrue);
+      expect(b.u('a0').hp, (b.u('a0').maxHp * 0.2).round());
+      b.must(const Pass(Side.a));
+      b.u('a0').hp = 1;
+      r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      b.must(const Pass(Side.b));
+      expect(b.u('a0').isAlive, isFalse);
+    });
+
+    test('Alev Kanat vurur ve yakar', () {
+      final b = withSemruk(2);
+      final r = b.must(
+        const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'),
+      );
+      expect(r.events.whereType<DamageDealt>(), isNotEmpty);
+      expect(b.u('b0').statusOf(StatusKind.poison), isNotNull);
+    });
+
+    test('Yeraltından Taşıma arındırır, iyileştirir, gizler', () {
+      final b = withSemruk(3);
+      b.u('a1').hp = 100;
+      b
+          .u('a1')
+          .statuses
+          .add(
+            Status(
+              kind: StatusKind.poison,
+              value: 0.05,
+              ticksLeft: 2,
+              tickOn: Side.a,
+              source: 'test',
+              sourceSide: Side.b,
+            ),
+          );
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'a1'));
+      expect(b.u('a1').statusOf(StatusKind.poison), isNull);
+      expect(b.u('a1').hp, 100 + (b.u('a1').maxHp * 0.25).round());
+      b.must(const Pass(Side.a));
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'))
+            .rejection
+            ?.code,
+        RejectionCode.invalidTarget,
+      );
+    });
+  });
 }

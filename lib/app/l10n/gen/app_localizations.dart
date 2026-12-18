@@ -1339,6 +1339,42 @@ abstract class L {
   /// **'Rakibin sonraki {sira} sırası boyunca dostlarını vuran her düşmana {mult} karşı vuruş yapar.'**
   String effCounter(int sira, String mult);
 
+  /// No description provided for @tozAlevKanat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alev Kanat'**
+  String get tozAlevKanat;
+
+  /// No description provided for @tozYeraltindanTasima.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeraltından Taşıma'**
+  String get tozYeraltindanTasima;
+
+  /// No description provided for @passiveKullerindenDogus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Küllerinden Doğuş'**
+  String get passiveKullerindenDogus;
+
+  /// No description provided for @heroSemruk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Semruk'**
+  String get heroSemruk;
+
+  /// No description provided for @passiveRebirth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savaşta ilk öldüğünde kendi sonraki sırası başında %{pct} canla yeniden doğar (yeri doluysa yedeğe döner).'**
+  String passiveRebirth(int pct);
+
+  /// No description provided for @effCarry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dostu sırtında taşır: olumsuz etkileri silinir, maks canının %{pct}\'i iyileşir ve rakibin sonraki {sira} sırası boyunca hedef alınamaz.'**
+  String effCarry(int pct, int sira);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:
