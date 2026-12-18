@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kam/sandbox/bot.dart';
 import 'package:kam/sandbox/heroes.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -28,7 +27,7 @@ void main() {
           b: side(b),
         ),
       );
-      final bots = {Side.a: SandboxBot(Side.a), Side.b: SandboxBot(Side.b)};
+      final bots = {Side.a: Bot(Side.a), Side.b: Bot(Side.b)};
       var steps = 0;
       var sira = -1;
       var tried = <String>{};

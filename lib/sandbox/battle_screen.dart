@@ -24,7 +24,6 @@ import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
 import '../app/widgets/parchment.dart';
-import 'bot.dart';
 import 'calc.dart';
 import 'editor.dart';
 import 'heroes.dart';
@@ -33,10 +32,27 @@ import 'texts.dart';
 enum _Mode { none, attack, toz, miracle, swap }
 
 class BattleScreen extends StatefulWidget {
-  const BattleScreen({super.key, required this.setup, required this.vsBot});
+  const BattleScreen({
+    super.key,
+    required this.setup,
+    required this.vsBot,
+    this.bot = const BotPersonality(),
+    this.botName = 'Kara Atlı',
+    this.practice = false,
+  });
 
   final BattleSetup setup;
   final bool vsBot;
+
+  /// Bot rakibin kişiliği.
+  final BotPersonality bot;
+
+  /// Bot rakibin savaşta görünen adı.
+  final String botName;
+
+  /// Hazırlık maçı: XP, kam payı, uyum ve can yazılmaz; tekrar savaşta
+  /// takımlar aynı kurulumla (tam canla) girer.
+  final bool practice;
 
   @override
   State<BattleScreen> createState() => _BattleScreenState();
@@ -69,7 +85,11 @@ class _BattleScreenState extends State<BattleScreen>
 
   /// Arena yerine 2D kart görünümü.
   bool _cardView = false;
-  final _bot = SandboxBot(Side.b);
+  late final _bot = Bot(
+    Side.b,
+    personality: widget.bot,
+    seed: widget.setup.seed,
+  );
   bool _botRunning = false;
   bool _endShown = false;
 
@@ -120,6 +140,17 @@ class _BattleScreenState extends State<BattleScreen>
   /// (yeni seviye, uyum, savaştan kalan can) girer; sahip kademe aynı kalır.
   BattleSetup _freshSetup() {
     final st = widget.setup;
+    if (widget.practice) {
+      return BattleSetup(
+        mode: st.mode,
+        seed: st.seed + _restarts,
+        firstSide: st.firstSide,
+        gentleman: st.gentleman,
+        scenario: st.scenario,
+        a: st.a,
+        b: st.b,
+      );
+    }
     UnitSetup fresh(UnitSetup u) {
       final p = HeroProgress.unitSetup(u.def);
       return UnitSetup(
@@ -376,25 +407,30 @@ class _BattleScreenState extends State<BattleScreen>
     _endShown = true;
     _fx.idle().then((_) {
       if (!mounted) return;
+      // Hazırlık maçı yalnız strateji içindir: gelişime dokunmaz.
       final kamBefore = KamProgress.instance.level;
-      final xp = _awardXp();
+      final xp = widget.practice ? const <String, XpResult>{} : _awardXp();
       final kamAfter = KamProgress.instance.level;
       showBattleReport(
         context,
         state: _s,
         stats: _stats,
         xp: xp,
-        kam: KamResult(
-          gain: _lastKamGain,
-          levelBefore: kamBefore,
-          levelAfter: kamAfter,
-          mertebe: KamProgress.instance.mertebe.name,
-          newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
-        ),
-        title: outcomeText(o),
+        kam: widget.practice
+            ? null
+            : KamResult(
+                gain: _lastKamGain,
+                levelBefore: kamBefore,
+                levelAfter: kamAfter,
+                mertebe: KamProgress.instance.mertebe.name,
+                newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
+              ),
+        title: widget.practice
+            ? '${outcomeText(o)} · Hazırlık maçı'
+            : outcomeText(o),
         sideNames: {
           Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
-          Side.b: widget.vsBot ? 'Kara Atlı' : '2. oyuncu',
+          Side.b: widget.vsBot ? widget.botName : '2. oyuncu',
         },
       ).then((again) {
         if (!mounted) return;
@@ -931,7 +967,7 @@ class _BattleScreenState extends State<BattleScreen>
         : (st.units.isEmpty ? null : st.units.first);
     final lost = st.units.where((u) => u.location == UnitLocation.dead).length;
     final name = widget.vsBot
-        ? 'KARA ATLI'
+        ? kamUpper(context, widget.botName)
         : (side == Side.a ? '1. OYUNCU' : '2. OYUNCU');
     final row = Row(
       children: [

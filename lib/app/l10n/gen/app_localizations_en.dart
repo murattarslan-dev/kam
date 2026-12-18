@@ -210,7 +210,21 @@ class LEn extends L {
 
   @override
   String get arenaIntro =>
-      'Tournaments, friendly matches, ranked battles and the leaderboard will live here. For now you can open the engine test battle.';
+      'Friendly matches, practice matches and ranked play live here. In a practice match you set the bot\'s personality and team yourself; it does not affect XP, bond or health.';
+
+  @override
+  String get arenaPractice => 'Practice match';
+
+  @override
+  String get arenaFriendly => 'Friendly match';
+
+  @override
+  String get arenaRanked => 'Ranked';
+
+  @override
+  String arenaModeSoon(String mode) {
+    return '$mode opens soon.';
+  }
 
   @override
   String get resYada => 'Yada Stone';

@@ -210,7 +210,21 @@ class LTr extends L {
 
   @override
   String get arenaIntro =>
-      'Turnuva, dostluk maçı, sıralı savaş ve sıralama burada olacak. Şimdilik motor test savaşını açabilirsin.';
+      'Dostluk maçı, hazırlık maçı ve sıralama burada. Hazırlık maçında rakip botun kişiliğini ve takımını sen kurarsın; XP, uyum ve cana etki etmez.';
+
+  @override
+  String get arenaPractice => 'Hazırlık maçı';
+
+  @override
+  String get arenaFriendly => 'Dostluk maçı';
+
+  @override
+  String get arenaRanked => 'Sıralama';
+
+  @override
+  String arenaModeSoon(String mode) {
+    return '$mode yakında açılacak.';
+  }
 
   @override
   String get resYada => 'Yada Taşı';

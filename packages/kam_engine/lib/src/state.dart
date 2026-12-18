@@ -28,7 +28,12 @@ enum BattleMode {
   friendly,
 
   /// Turnuva: dostluk gibi.
-  tournament;
+  tournament,
+
+  /// Hazırlık maçı: oyuncu, kişiliğini ve takımını kendi ayarladığı bota
+  /// karşı sınırsız savaşır. Şarja dokunmaz (her mucize maçta bir kez);
+  /// XP, uyum ve cana etki etmez (arayüz yazmaz).
+  practice;
 
   bool get usesCharge => this == story || this == sideStory || this == pvp;
 
