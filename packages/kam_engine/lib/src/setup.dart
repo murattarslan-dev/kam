@@ -62,6 +62,7 @@ class BattleSetup {
     this.scenario = const [],
     this.gentleman,
     this.miracleRoundLock = true,
+    this.kutBonuses = true,
     this.toreExempt,
   });
 
@@ -80,6 +81,10 @@ class BattleSetup {
   /// Mucizeler [MiracleDef.unlockAfterRound] turundan önce kilitli mi?
   /// Yalnız testler ve deneme aracı kapatır.
   final bool miracleRoundLock;
+
+  /// Biriktirme ödülleri açık mı: Kut faizi (Rules.kutInterestThreshold) ve
+  /// elde tutulan Kut'un gücü (Rules.kutPowerPerKut). Yalnız testler kapatır.
+  final bool kutBonuses;
 
   /// Töre muafiyeti (Murat 18 Ara): bu taraf aynı rakibin çekilmesine son
   /// [Rules.toreExemptWindow] içinde izin verdiyse (merhamet gösterdiyse),

@@ -135,14 +135,14 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
 
 /// Mucize sayıları.
 abstract final class MiracleRules {
-  static const olumCagrisiThreshold = 0.25;
+  static const olumCagrisiThreshold = 0.33;
   static const olumCagrisiCostPerKill = 0.10;
-  static const kanBedeliAttackShare = 0.5;
-  static const akSuHeal = 0.35;
-  static const akOrtuReduction = 0.40;
+  static const kanBedeliAttackShare = 0.75;
+  static const akSuHeal = 0.50;
+  static const akOrtuReduction = 0.50;
   static const akOrtuSira = 3;
   static const yazgiBukumuRounds = 3;
   static const toprakMuhruRounds = 5;
-  static const susturanToprakRounds = 3;
-  static const kokBagiRounds = 3;
+  static const susturanToprakRounds = 4;
+  static const kokBagiRounds = 4;
 }

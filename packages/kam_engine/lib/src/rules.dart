@@ -13,7 +13,18 @@ abstract final class Rules {
   static const secondPlayerBonusKut = 1;
   static const kutPerSira = 1;
   static const kutPerKill = 2;
-  static const kutCap = 15;
+  static const kutCap = 20;
+
+  // Biriktirme ödülleri (Murat 18 Ara: biriktirmek ödüllendirilsin).
+
+  /// Sıra başında elinde en az bu kadar Kut olan +[kutInterest] ek Kut
+  /// kazanır (biriktirme faizi).
+  static const kutInterestThreshold = 8;
+  static const kutInterest = 1;
+
+  /// Elde tutulan her Kut, sahadaki dostların düşmana verdiği hasarı bu
+  /// oranda artırır ve düşmandan aldığı hasarı bu oranda azaltır.
+  static const kutPowerPerKut = 0.015;
 
   static const evolveCostTier2 = 3;
   static const evolveCostTier3 = 3;

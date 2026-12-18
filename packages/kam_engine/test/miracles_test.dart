@@ -129,7 +129,7 @@ void main() {
       expect(b.u('a0').hp, 1);
     });
 
-    test('Kan Bedeli: kurban ölür, dostlar canını ve saldırısının yarısını '
+    test('Kan Bedeli: kurban ölür, dostlar canını ve saldırı payını '
         'alır, kurban 1 canla çıkar', () {
       final b = withMiracle(
         MiracleId.kanBedeli,
@@ -144,7 +144,10 @@ void main() {
       );
       expect(b.u('a0').isAlive, isFalse);
       expect(b.u('a1').hp, 900);
-      expect(b.u('a1').flatAttackBonus, 50);
+      expect(
+        b.u('a1').flatAttackBonus,
+        (100 * MiracleRules.kanBedeliAttackShare).round(),
+      );
       // Rakibe Kut gitmez (ikinci başlayan başlangıç + 1).
       expect(b.state.sideOf(Side.b).kut, Rules.startingKut + 1);
       b.state.outcome = const BattleOutcome(
@@ -158,7 +161,7 @@ void main() {
   });
 
   group('Ülgen', () {
-    test('Ak Su: %35 iyileşir, olumsuz etkiler silinir', () {
+    test('Ak Su: iyileştirir, olumsuz etkiler silinir', () {
       final b = withMiracle(
         MiracleId.akSu,
         aField: [unit(hero('x'), hpRatio: 0.5), unit(hero('w'))],
@@ -177,15 +180,18 @@ void main() {
             ),
           );
       b.must(const CastMiracle(Side.a, miracle: MiracleId.akSu));
-      expect(b.u('a0').hp, 850);
+      expect(b.u('a0').hp, 500 + (1000 * MiracleRules.akSuHeal).round());
       expect(b.u('a0').isRooted, isFalse);
     });
 
-    test('Ak Örtü: rakibin 3 sırası boyunca hasar %40 azalır', () {
+    test('Ak Örtü: rakibin 3 sırası boyunca hasar azalır', () {
       final b = withMiracle(MiracleId.akOrtu);
       b.must(const CastMiracle(Side.a, miracle: MiracleId.akOrtu));
       final normal = (100 * 100 / 130).floor();
-      expect(b.damageOf(b.u('b0'), b.u('a0')), (100 * 100 / 130 * 0.6).floor());
+      expect(
+        b.damageOf(b.u('b0'), b.u('a0')),
+        (100 * 100 / 130 * (1 - MiracleRules.akOrtuReduction)).floor(),
+      );
       for (var i = 0; i < 3; i++) {
         b.must(Pass(b.state.current));
         b.must(Pass(b.state.current));
@@ -277,7 +283,7 @@ void main() {
       expect(b.state.sideOf(Side.b).kut, kut);
     });
 
-    test('Kök Bağı: hedef saldıramaz, çekilemez; 3 sırası sonra çözülür', () {
+    test('Kök Bağı: hedef saldıramaz, çekilemez; süresi bitince çözülür', () {
       final b = battle(
         aMiracles: {MiracleId.kokBagi},
         bBench: [unit(hero('yb'))],
@@ -287,7 +293,7 @@ void main() {
         const CastMiracle(Side.a, miracle: MiracleId.kokBagi, targetId: 'b0'),
       );
       b.must(const Pass(Side.a));
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < MiracleRules.kokBagiRounds; i++) {
         final attack = b.apply(
           const Attack(Side.b, attackerId: 'b0', targetId: 'a0'),
         );
