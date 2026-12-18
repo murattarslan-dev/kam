@@ -505,6 +505,11 @@ String _statusText(Status st) => switch (st.kind) {
   StatusKind.empowered =>
     'İlk saldırı +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.deathWard => 'Ölümü atlatır · ${st.ticksLeft} sıra',
+  StatusKind.curseAura => 'Kırk Gün halesi · ${st.ticksLeft} sıra',
+  StatusKind.cursed =>
+    'Lanetli: saldırı −%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.shadowed => 'Kritik +%${(st.value * 100).round()} · bu sıra',
+  StatusKind.sureCrit => 'Kesin kritik ×${st.value.round()}',
   StatusKind.marked =>
     'Av izi +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.confused => 'Yol şaşırma · ${st.ticksLeft} sıra',
@@ -696,6 +701,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
               x.enemySira.toDouble(),
             ],
             TozDeathWard x => [0.0, x.enemySira.toDouble()],
+            TozCurse x => [x.attackDown * 100, x.enemySira.toDouble()],
+            TozSureCrit x => [x.hits.toDouble(), 0.0],
             TozMark x => [x.bonus * 100, x.sira.toDouble()],
             TozExecute x => [x.multiplier, x.lowMultiplier],
             TozMultiHit x => [x.multiplier, x.hits.toDouble()],
@@ -744,6 +751,12 @@ Future<bool?> editTemplate(BuildContext context, String id) {
               enemySira: tozNums[i][j][1].round(),
             ),
             TozDeathWard _ => TozDeathWard(enemySira: tozNums[i][j][1].round()),
+            TozCurse x => TozCurse(
+              attackDown: tozNums[i][j][0] / 100,
+              enemySira: tozNums[i][j][1].round(),
+              curseSira: x.curseSira,
+            ),
+            TozSureCrit _ => TozSureCrit(hits: tozNums[i][j][0].round()),
             TozMark _ => TozMark(
               bonus: tozNums[i][j][0] / 100,
               sira: tozNums[i][j][1].round(),
@@ -897,6 +910,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozResetCooldowns _ => 'Bekleme sıfırlama (ayar yok)',
                   TozTakeFlight _ => 'İnişte ilk saldırı artışı %',
                   TozDeathWard _ => 'Ölümü atlatma (ayar yok)',
+                  TozCurse _ => 'Lanetlinin saldırı düşüşü %',
+                  TozSureCrit _ => 'Kesin kritik vuruş sayısı',
                   TozMark _ => 'İşaretliye ek hasar %',
                   TozExecute _ => 'Hasar çarpanı',
                   TozMultiHit _ => 'Vuruş başı hasar çarpanı',

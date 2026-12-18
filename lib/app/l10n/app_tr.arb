@@ -340,6 +340,40 @@
   "tozAvIzi": "Av İzi",
   "tozKutTasiyan": "Kut Taşıyan",
   "tozKaranliktaKanat": "Karanlıkta Kanat",
+  "tozKirkGun": "Kırk Gün",
+  "tozBasaKonanGolge": "Başa Konan Gölge",
+  "passiveDevletGolgesi": "Devlet Gölgesi",
+  "heroHuma": "Hüma",
+  "passiveCritAura": "Kendi sırası başında gölgesi sahadaki en yüksek saldırılı dostunun üstüne düşer: o dost bu sıra %{pct} daha yüksek kritik şansı kazanır.",
+  "@passiveCritAura": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effCurse": "Rakibin {sira} sırası boyunca Hüma'yı vuran her düşman lanetlenir: kendi sonraki {curse} sırası boyunca saldırısı %{pct} düşer.",
+  "@effCurse": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "curse": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effSureCrit": "Seçilen dostun sonraki {hits} isabetli vuruşu kesin kritik olur.",
+  "@effSureCrit": {
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

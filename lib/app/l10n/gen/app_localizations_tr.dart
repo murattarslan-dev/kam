@@ -578,6 +578,33 @@ class LTr extends L {
   String get tozKaranliktaKanat => 'Karanlıkta Kanat';
 
   @override
+  String get tozKirkGun => 'Kırk Gün';
+
+  @override
+  String get tozBasaKonanGolge => 'Başa Konan Gölge';
+
+  @override
+  String get passiveDevletGolgesi => 'Devlet Gölgesi';
+
+  @override
+  String get heroHuma => 'Hüma';
+
+  @override
+  String passiveCritAura(int pct) {
+    return 'Kendi sırası başında gölgesi sahadaki en yüksek saldırılı dostunun üstüne düşer: o dost bu sıra %$pct daha yüksek kritik şansı kazanır.';
+  }
+
+  @override
+  String effCurse(int sira, int curse, int pct) {
+    return 'Rakibin $sira sırası boyunca Hüma\'yı vuran her düşman lanetlenir: kendi sonraki $curse sırası boyunca saldırısı %$pct düşer.';
+  }
+
+  @override
+  String effSureCrit(int hits) {
+    return 'Seçilen dostun sonraki $hits isabetli vuruşu kesin kritik olur.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

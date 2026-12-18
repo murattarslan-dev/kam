@@ -577,6 +577,33 @@ class LEn extends L {
   String get tozKaranliktaKanat => 'Wings in the Dark';
 
   @override
+  String get tozKirkGun => 'Forty Days';
+
+  @override
+  String get tozBasaKonanGolge => 'Shadow on the Head';
+
+  @override
+  String get passiveDevletGolgesi => 'Shadow of Fortune';
+
+  @override
+  String get heroHuma => 'Hüma';
+
+  @override
+  String passiveCritAura(int pct) {
+    return 'At the start of its turn its shadow falls on the ally with the highest attack on the field: that ally gains $pct% more critical chance this turn.';
+  }
+
+  @override
+  String effCurse(int sira, int curse, int pct) {
+    return 'For the enemy\'s next $sira turns, every enemy that hits Hüma is cursed: its attack drops $pct% for its next $curse turns.';
+  }
+
+  @override
+  String effSureCrit(int hits) {
+    return 'The chosen ally\'s next $hits hits that land are sure criticals.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

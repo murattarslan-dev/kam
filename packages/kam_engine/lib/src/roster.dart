@@ -285,6 +285,37 @@ abstract final class Roster {
     ),
   );
 
+  static const huma = HeroDef(
+    id: 'huma',
+    team: Team.gok,
+    element: HeroElement.od,
+    role: Role.yardimci,
+    baseStats: Stats(hp: 1000, attack: 95, defense: 30),
+    passive: PassiveDef(
+      id: 'devletGolgesi',
+      kind: PassiveKind.critAura,
+      valuesByTier: [
+        [0.10],
+        [0.15],
+        [0.20],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'kirkGun',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.none,
+      effects: [TozCurse(attackDown: 0.25, enemySira: 2, curseSira: 3)],
+    ),
+    toz2: TozDef(
+      id: 'basaKonanGolge',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.ally,
+      effects: [TozSureCrit(hits: 2)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -294,5 +325,6 @@ abstract final class Roster {
     bayanay,
     merkut,
     tulpar,
+    huma,
   ];
 }
