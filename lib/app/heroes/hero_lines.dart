@@ -394,4 +394,22 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'itbarak': HeroLines(
+    entry: Line(
+      'Sürü geldi, kaçan kurtulmaz!',
+      'The pack is here; no one who runs gets away!',
+    ),
+    critDealt: Line('Demir diş, demir pençe!', 'Iron fang, iron claw!'),
+    death: Line('Sürü... beni bırakma...', 'Pack... don\'t leave me...'),
+    encounters: {
+      'bozkurt': Line(
+        'Kurt, it sürüsünden kaçamaz; dişini dişime değdir.',
+        'A wolf can\'t outrun the pack; set your fangs against mine.',
+      ),
+      'merkut': Line(
+        'Neden yere inmiyorsun, korkuyor musun?',
+        'Why won\'t you come down? Are you afraid?',
+      ),
+    },
+  ),
 };

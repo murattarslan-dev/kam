@@ -783,6 +783,33 @@ class LTr extends L {
   }
 
   @override
+  String get tozDisGecirme => 'Diş Geçirme';
+
+  @override
+  String get tozSuruSaldirisi => 'Sürü Saldırısı';
+
+  @override
+  String get passiveSuru => 'Sürü';
+
+  @override
+  String get heroItbarak => 'Itbarak';
+
+  @override
+  String passivePackHunt(int pct) {
+    return 'Aynı sırada başka bir dostun vurduğu düşmana %$pct fazla vurur.';
+  }
+
+  @override
+  String effHold(int sira) {
+    return 'Hedef kendi $sira sırası boyunca kenara çekilemez, takas edilemez.';
+  }
+
+  @override
+  String effPackAttack(String mult) {
+    return 'Sahadaki tüm dostlar seçilen düşmana kendi saldırılarıyla $mult birer vuruş yapar; saldırı hakları harcanmaz.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

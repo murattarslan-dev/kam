@@ -1459,6 +1459,48 @@ abstract class L {
   /// **'Seçilen düşmanın Töz bekleme süreleri {cd} sıra uzar ve kendi {sira} sırası boyunca saldırısı %{pct} düşer.'**
   String effExhaust(int cd, int sira, int pct);
 
+  /// No description provided for @tozDisGecirme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diş Geçirme'**
+  String get tozDisGecirme;
+
+  /// No description provided for @tozSuruSaldirisi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürü Saldırısı'**
+  String get tozSuruSaldirisi;
+
+  /// No description provided for @passiveSuru.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürü'**
+  String get passiveSuru;
+
+  /// No description provided for @heroItbarak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Itbarak'**
+  String get heroItbarak;
+
+  /// No description provided for @passivePackHunt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı sırada başka bir dostun vurduğu düşmana %{pct} fazla vurur.'**
+  String passivePackHunt(int pct);
+
+  /// No description provided for @effHold.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef kendi {sira} sırası boyunca kenara çekilemez, takas edilemez.'**
+  String effHold(int sira);
+
+  /// No description provided for @effPackAttack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadaki tüm dostlar seçilen düşmana kendi saldırılarıyla {mult} birer vuruş yapar; saldırı hakları harcanmaz.'**
+  String effPackAttack(String mult);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

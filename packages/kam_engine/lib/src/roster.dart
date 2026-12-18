@@ -539,6 +539,37 @@ abstract final class Roster {
     ),
   );
 
+  static const itbarak = HeroDef(
+    id: 'itbarak',
+    team: Team.yeralti,
+    element: HeroElement.temur,
+    role: Role.vurucu,
+    baseStats: Stats(hp: 1000, attack: 130, defense: 28),
+    passive: PassiveDef(
+      id: 'suru',
+      kind: PassiveKind.packHunt,
+      valuesByTier: [
+        [0.15],
+        [0.20],
+        [0.25],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'disGecirme',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozDamage(multiplier: 1.0), TozHold(sira: 2)],
+    ),
+    toz2: TozDef(
+      id: 'suruSaldirisi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.enemy,
+      effects: [TozPackAttack(multiplier: 0.5)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -556,5 +587,6 @@ abstract final class Roster {
     semruk,
     yalcuk,
     alKarisi,
+    itbarak,
   ];
 }

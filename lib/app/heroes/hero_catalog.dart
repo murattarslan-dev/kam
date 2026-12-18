@@ -50,6 +50,7 @@ class HeroEntry {
     'semruk' => l.heroSemruk,
     'yalcuk' => l.heroYalcuk,
     'alKarisi' => l.heroAlKarisi,
+    'itbarak' => l.heroItbarak,
     _ => source.name,
   };
 
@@ -218,6 +219,8 @@ String tozLabel(L l, String id) => switch (id) {
   'alevKanat' => l.tozAlevKanat,
   'hilalBoynuz' => l.tozHilalBoynuz,
   'cigerCalma' => l.tozCigerCalma,
+  'disGecirme' => l.tozDisGecirme,
+  'suruSaldirisi' => l.tozSuruSaldirisi,
   'geceBinisi' => l.tozGeceBinisi,
   'ayIsigi' => l.tozAyIsigi,
   'yeraltindanTasima' => l.tozYeraltindanTasima,
@@ -252,6 +255,7 @@ String passiveLabel(L l, String id) => switch (id) {
   'kullerindenDogus' => l.passiveKullerindenDogus,
   'dolunay' => l.passiveDolunay,
   'alBasmasi' => l.passiveAlBasmasi,
+  'suru' => l.passiveSuru,
   _ => id,
 };
 
@@ -277,6 +281,8 @@ String tozDescription(L l, TozDef t) => [
       TozConfuse _ => l.effConfuse,
       TozRoot r => l.effRoot(r.sira),
       TozPullBack _ => l.effPullBack,
+      TozHold h => l.effHold(h.sira),
+      TozPackAttack p => l.effPackAttack(_mult(l, p.multiplier)),
       TozDrain d => l.effDrain(_pct(d.percent)),
       TozExhaust x => l.effExhaust(x.cooldownAdd, x.sira, _pct(x.attackDown)),
       TozArmorBreak a => l.effArmorBreak(a.sira, _pct(a.percent)),
@@ -337,6 +343,7 @@ String passiveDescription(L l, PassiveDef p, int tier) {
     PassiveKind.critAura => l.passiveCritAura(_pct(v[0])),
     PassiveKind.regenLost => l.passiveRegenLost(_pct(v[0])),
     PassiveKind.critDampen => l.passiveCritDampen(_pct(v[0])),
+    PassiveKind.packHunt => l.passivePackHunt(_pct(v[0])),
     PassiveKind.healCut => l.passiveHealCut(_pct(v[0])),
     PassiveKind.fullMoonGuard => l.passiveFullMoon(Rules.moonCycle, _pct(v[0])),
     PassiveKind.rebirth => l.passiveRebirth(_pct(v[0])),

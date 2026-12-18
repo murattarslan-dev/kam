@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'disGecirme' => 'Diş Geçirme',
+  'suruSaldirisi' => 'Sürü Saldırısı',
+  'suru' => 'Sürü',
   'cigerCalma' => 'Ciğer Çalma',
   'geceBinisi' => 'Gece Binişi',
   'alBasmasi' => 'Al Basması',
@@ -238,6 +241,12 @@ String tozDesc(TozDef t) {
         parts.add(
           'Düşmanın Töz beklemeleri +${x.cooldownAdd}, ${x.sira} sıra saldırısı −%${(x.attackDown * 100).round()}',
         );
+      case TozHold h:
+        parts.add('Hedef ${h.sira} sıra kenara çekilemez, takas edilemez');
+      case TozPackAttack p:
+        parts.add(
+          'Tüm dostlar hedefe ×${p.multiplier} vurur (saldırı hakkı harcanmaz)',
+        );
       case TozConfuse _:
         parts.add(
           'Düşmanın sonraki sırasındaki ilk saldırısı rastgele bir dostuna gider',
@@ -373,6 +382,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.sureCrit => '${unitName(s, st.unitId)} bahtlı: kesin kritik',
     StatusKind.defenseDown => '${unitName(s, st.unitId)} savunması kırıldı',
     StatusKind.regen => '${unitName(s, st.unitId)} ay ışığında',
+    StatusKind.held => '${unitName(s, st.unitId)} dişe geçirildi',
     StatusKind.counter => '${unitName(s, st.unitId)} başlarını uzattı',
     StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
   },

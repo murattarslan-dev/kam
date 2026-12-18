@@ -782,6 +782,33 @@ class LEn extends L {
   }
 
   @override
+  String get tozDisGecirme => 'Sink the Teeth';
+
+  @override
+  String get tozSuruSaldirisi => 'Pack Assault';
+
+  @override
+  String get passiveSuru => 'The Pack';
+
+  @override
+  String get heroItbarak => 'Itbarak';
+
+  @override
+  String passivePackHunt(int pct) {
+    return 'Deals $pct% more damage to an enemy another ally has hit this turn.';
+  }
+
+  @override
+  String effHold(int sira) {
+    return 'The target cannot withdraw or be swapped for its next $sira turns.';
+  }
+
+  @override
+  String effPackAttack(String mult) {
+    return 'Every ally on the field strikes the chosen enemy once with its own attack, dealing $mult; their attacks are not spent.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override
