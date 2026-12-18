@@ -60,6 +60,9 @@ abstract final class Rules {
   /// Arçura'nın Ağaç Boyu pasifinin can eşiği.
   static const sizeShiftThreshold = 0.5;
 
+  /// Doymayan Ağız yığınının üst sınırı.
+  static const killStackMax = 5;
+
   static int evolveCost(int toTier) =>
       toTier == 2 ? evolveCostTier2 : evolveCostTier3;
 }

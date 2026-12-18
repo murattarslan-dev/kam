@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'birLokma' => 'Bir Lokma',
+  'gunTutulmasi' => 'Gün Tutulması',
+  'doymayanAgiz' => 'Doymayan Ağız',
   'gelgit' => 'Gelgit',
   'kabaranDeniz' => 'Kabaran Deniz',
   'dalgaYatistiran' => 'Dalga Yatıştıran',
@@ -190,6 +193,14 @@ String tozDesc(TozDef t) {
       case TozTeamReflect r:
         parts.add(
           'Rakibin ${r.enemySira} sırası boyunca tüm dostlar vuruşun %${(r.percent * 100).round()}\'ini yansıtır',
+        );
+      case TozDevour d:
+        parts.add(
+          'Seçilen düşmanın olumlu etkilerini yutar, ×${d.multiplier} vurur',
+        );
+      case TozEclipse e:
+        parts.add(
+          'Rakibin ${e.enemySira} sırası boyunca düşman saldırıları %${(e.missChance * 100).round()} ıskalar',
         );
       case TozConfuse _:
         parts.add(
@@ -323,6 +334,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.shadowed =>
       'Devlet Gölgesi ${unitName(s, st.unitId)} üstüne düştü',
     StatusKind.sureCrit => '${unitName(s, st.unitId)} bahtlı: kesin kritik',
+    StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
   },
   SideEffectApplied se =>
     '${se.side == Side.a ? 'Sen' : 'Rakip'}: ${switch (se.kind) {

@@ -268,6 +268,7 @@ class ArenaView extends StatelessWidget {
                               StatusKind.cursed => Icons.heart_broken,
                               StatusKind.shadowed => Icons.wb_twilight,
                               StatusKind.sureCrit => Icons.flare,
+                              StatusKind.blinded => Icons.dark_mode,
                             },
                             size: 11,
                             color: switch (st.kind) {

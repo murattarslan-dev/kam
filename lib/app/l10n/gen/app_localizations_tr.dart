@@ -658,6 +658,33 @@ class LTr extends L {
   }
 
   @override
+  String get tozBirLokma => 'Bir Lokma';
+
+  @override
+  String get tozGunTutulmasi => 'Gün Tutulması';
+
+  @override
+  String get passiveDoymayanAgiz => 'Doymayan Ağız';
+
+  @override
+  String get heroYutpa => 'Yutpa';
+
+  @override
+  String passiveKillStack(int pct, int max) {
+    return 'Her öldürmede saldırısı savaş sonuna dek %$pct artar (en fazla $max kez).';
+  }
+
+  @override
+  String effDevour(String mult) {
+    return 'Seçilen düşmanın tüm olumlu etkilerini yutar, sonra $mult vurur.';
+  }
+
+  @override
+  String effEclipse(int sira, int pct) {
+    return 'Güneşi yutar: rakibin sonraki $sira sırası boyunca tüm düşman saldırıları %$pct ihtimalle ıskalar.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

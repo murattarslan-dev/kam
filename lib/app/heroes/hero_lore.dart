@@ -146,6 +146,17 @@ const Map<String, String> _tr = {
       'Kızınca dalgalar dağ olur, gemiler yolunu yitirir; yatışınca deniz '
       'ayna gibi durulur ve kayıp gemiler kıyıya döner. Denizciler yola '
       'çıkmadan ona saçı saçar, dalga yatsın diye adını anarlardı.',
+  // Kaynak: Altay inanışı (yeraltı denizinde Abra ve "ker yutpa"); Türk
+  // boylarında tutulmada ışığı yutan canavar inanışı ve gürültüyle kovma.
+  'yutpa':
+      'Altay inanışında Yutpa, yerin altındaki denizde Abra\'nın yanında '
+      'yaşayan dev ejderdir; adı "yutmak"tan gelir, Altaylılar onu "her şeyi '
+      'yutan" diye anar. Doymak bilmez: önüne çıkan suyu, balığı, gemiyi, '
+      'yolunu şaşırmış ruhu bir lokmada yutar. Türk boylarının bildiği eski '
+      'bir inanışa göre gökte Güneş ya da Ay kararınca onu dev bir canavar '
+      'yutmaya çalışıyordur; halk davul döver, kazan çalar, havaya ok atar, '
+      'canavar korkup ışığı geri bıraksın diye. Gök kararıp yeniden '
+      'aydınlandığında, yutulan ışık canavarın boğazında kalmamış demektir.',
 };
 
 const Map<String, String> _en = {
@@ -268,4 +279,15 @@ const Map<String, String> _en = {
       'the sea lies still as a mirror and lost ships come home. Before '
       'setting out, sailors made offerings to him and spoke his name so the '
       'waves would lie down.',
+  'yutpa':
+      'In Altai belief, Yutpa is a giant dragon living beside Abra in the sea '
+      'beneath the earth; its name comes from "to swallow", and the Altai '
+      'people call it "the one that swallows everything". It is never '
+      'full: water, fish, ships and lost souls all go down in a single bite. '
+      'An old belief known among the Turkic tribes says that when the Sun or '
+      'the Moon darkens, a giant monster is trying to swallow it; people beat '
+      'drums, bang cauldrons and shoot arrows into the air so the monster '
+      'takes fright and lets the light go. When the sky darkens and then '
+      'brightens again, the swallowed light did not stay in the monster\'s '
+      'throat.',
 };
