@@ -303,4 +303,76 @@ void main() {
       expect(b.u('b0').isRooted, isFalse);
     });
   });
+
+  group('etki grupları turla açılır (10/15/20. tur sonrası)', () {
+    Battle locked() {
+      final b = battle(
+        aMiracles: MiracleId.values.toSet(),
+        miracleRoundLock: true,
+      );
+      b.setKut(Side.a, 15);
+      return b;
+    }
+
+    test('gruplar doğru', () {
+      expect(
+        {
+          for (final d in miracleDefs.values)
+            if (d.unlockAfterRound == 10) d.id,
+        },
+        {MiracleId.kanBedeli, MiracleId.akSu, MiracleId.akOrtu},
+      );
+      expect(
+        {
+          for (final d in miracleDefs.values)
+            if (d.unlockAfterRound == 15) d.id,
+        },
+        {MiracleId.toprakMuhru, MiracleId.susturanToprak, MiracleId.kokBagi},
+      );
+      expect(
+        {
+          for (final d in miracleDefs.values)
+            if (d.unlockAfterRound == 20) d.id,
+        },
+        {MiracleId.kargasa, MiracleId.olumCagrisi, MiracleId.yazgiBukumu},
+      );
+    });
+
+    test('vakti gelmeden reddedilir, Kut harcanmaz', () {
+      final b = locked();
+      final r = b.apply(const CastMiracle(Side.a, miracle: MiracleId.akSu));
+      expect(r.rejection?.code, RejectionCode.miracleLocked);
+      expect(b.state.sideOf(Side.a).kut, 15);
+      expect(b.miracleOpensAtRound(MiracleId.akSu), 11);
+      expect(b.miracleOpensAtRound(MiracleId.kokBagi), 16);
+      expect(b.miracleOpensAtRound(MiracleId.kargasa), 21);
+    });
+
+    test('tur sayısına göre kademeli açılır', () {
+      final b = locked();
+      Set<MiracleId> open() => {
+        for (final id in MiracleId.values)
+          if (b.miracleBlocker(id)?.code != RejectionCode.miracleLocked) id,
+      };
+      b.state.round = 10;
+      expect(open(), isEmpty);
+      b.state.round = 11;
+      expect(open(), {MiracleId.kanBedeli, MiracleId.akSu, MiracleId.akOrtu});
+      b.state.round = 16;
+      expect(open().length, 6);
+      expect(open(), contains(MiracleId.kokBagi));
+      b.state.round = 21;
+      expect(open(), MiracleId.values.toSet());
+    });
+
+    test('10. tur oynanıp bitince destek mucizesi kullanılabilir', () {
+      final b = locked();
+      while (b.state.round <= 10) {
+        b.must(Pass(b.state.current));
+      }
+      expect(b.state.current, Side.a);
+      b.setKut(Side.a, 15);
+      b.must(const CastMiracle(Side.a, miracle: MiracleId.akSu));
+    });
+  });
 }

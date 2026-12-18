@@ -130,6 +130,9 @@ enum RejectionCode {
   maxTier,
   miracleUnavailable,
   miracleAlreadyUsed,
+
+  /// Mucizenin etki grubu henüz açılmadı (10/15/20. tur sonrası).
+  miracleLocked,
   needsTwoEnemies,
   needsAnotherAlly,
   wouldEmptyField,

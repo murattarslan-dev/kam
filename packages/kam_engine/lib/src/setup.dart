@@ -61,6 +61,7 @@ class BattleSetup {
     required this.b,
     this.scenario = const [],
     this.gentleman,
+    this.miracleRoundLock = true,
   });
 
   final BattleMode mode;
@@ -74,6 +75,10 @@ class BattleSetup {
   final SideSetup a;
   final SideSetup b;
   final List<ScenarioEvent> scenario;
+
+  /// Mucizeler [MiracleDef.unlockAfterRound] turundan önce kilitli mi?
+  /// Yalnız testler ve deneme aracı kapatır.
+  final bool miracleRoundLock;
 }
 
 /// Hikaye savaşına yazılan sürpriz: koşul gerçekleşince sonuçlar bir kez

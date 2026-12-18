@@ -13,7 +13,7 @@ import 'setup.dart';
 import 'state.dart';
 
 class Battle {
-  Battle._(this.state, this.scenario, this.gentleman);
+  Battle._(this.state, this.scenario, this.gentleman, this.miracleRoundLock);
 
   /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
   factory Battle.start(BattleSetup setup) {
@@ -33,7 +33,12 @@ class Battle {
       firstSide: setup.firstSide,
       rng: BattleRng(setup.seed),
     );
-    final battle = Battle._(state, setup.scenario, setup.gentleman);
+    final battle = Battle._(
+      state,
+      setup.scenario,
+      setup.gentleman,
+      setup.miracleRoundLock,
+    );
     battle.openingEvents = battle._startSira();
     return battle;
   }
@@ -56,6 +61,13 @@ class Battle {
 
   /// Sırayı rakibe veren taraf (PvP centilmenliği); gizli kritik bonusu alır.
   final Side? gentleman;
+
+  /// Mucizelerin tur kilidi açık mı (BattleSetup.miracleRoundLock).
+  final bool miracleRoundLock;
+
+  /// [id] mucizesinin kullanılabileceği ilk tur.
+  int miracleOpensAtRound(MiracleId id) =>
+      miracleRoundLock ? miracleDefs[id]!.unlockAfterRound + 1 : 1;
 
   /// İlk sıranın açılış olayları.
   List<BattleEvent> openingEvents = const [];
@@ -858,6 +870,9 @@ class Battle {
     }
     if (side.usedMiracles.containsKey(id)) {
       return const Rejection(RejectionCode.miracleAlreadyUsed);
+    }
+    if (state.round < miracleOpensAtRound(id)) {
+      return const Rejection(RejectionCode.miracleLocked);
     }
     if (side.kut < def.kutCost) {
       return const Rejection(RejectionCode.notEnoughKut);
