@@ -63,6 +63,9 @@ abstract final class Rules {
   /// Doymayan Ağız yığınının üst sınırı.
   static const killStackMax = 5;
 
+  /// Kesilen Baş eşikleri (can oranı).
+  static const headThresholds = [0.75, 0.5, 0.25];
+
   static int evolveCost(int toTier) =>
       toTier == 2 ? evolveCostTier2 : evolveCostTier3;
 }

@@ -466,6 +466,29 @@
       }
     }
   },
+  "tozYediAgiz": "Yedi Ağız",
+  "tozYenidenBitenBas": "Yeniden Biten Baş",
+  "passiveKesilenBas": "Kesilen Baş",
+  "heroYelbegen": "Yelbegen",
+  "passiveWoundRage": "Canı %75, %50 ve %25'in altına ilk düştüğünde (her baş kesilişinde) sahadaki dostlar savaş sonuna dek %{pct} saldırı kazanır.",
+  "@passiveWoundRage": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effCounter": "Rakibin sonraki {sira} sırası boyunca dostlarını vuran her düşmana {mult} karşı vuruş yapar.",
+  "@effCounter": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

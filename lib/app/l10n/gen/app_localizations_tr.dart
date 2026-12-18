@@ -685,6 +685,28 @@ class LTr extends L {
   }
 
   @override
+  String get tozYediAgiz => 'Yedi Ağız';
+
+  @override
+  String get tozYenidenBitenBas => 'Yeniden Biten Baş';
+
+  @override
+  String get passiveKesilenBas => 'Kesilen Baş';
+
+  @override
+  String get heroYelbegen => 'Yelbegen';
+
+  @override
+  String passiveWoundRage(int pct) {
+    return 'Canı %75, %50 ve %25\'in altına ilk düştüğünde (her baş kesilişinde) sahadaki dostlar savaş sonuna dek %$pct saldırı kazanır.';
+  }
+
+  @override
+  String effCounter(int sira, String mult) {
+    return 'Rakibin sonraki $sira sırası boyunca dostlarını vuran her düşmana $mult karşı vuruş yapar.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

@@ -157,6 +157,18 @@ const Map<String, String> _tr = {
       'yutmaya çalışıyordur; halk davul döver, kazan çalar, havaya ok atar, '
       'canavar korkup ışığı geri bıraksın diye. Gök kararıp yeniden '
       'aydınlandığında, yutulan ışık canavarın boğazında kalmamış demektir.',
+  // Kaynak: Altay (Alıp Manaş), Hakas, Başkurt (Ural Batır), Kazak
+  // destanlarında çok başlı yamyam dev Yelbegen/Jalmauyz.
+  'yelbegen':
+      'Yelbegen, Altay, Hakas, Başkurt ve Kazak destanlarının çok başlı '
+      'yamyam devidir; kimi anlatıda üç, kimisinde yedi, kimisinde dokuz '
+      'başlıdır. Ormanların ve dağların ardında yaşar, obaları basar, insan '
+      've hayvan yer. Kahramanlar ona karşı yalnız kılıçla değil akılla da '
+      'savaşır, çünkü kesilen başı yerine yeniden bitebilir ve başlarından '
+      'biri hep uyanıktır. Altay destanında Alıp Manaş, Başkurt destanında '
+      'Ural Batır gibi yiğitler en zorlu sınavlarını Yelbegen\'le verir. '
+      'Masallarda bazen Güneş\'i ve Ay\'ı yutmak ister, bazen de bir kızı '
+      'kaçırıp kahramanı yedi başının önüne çağırır.',
 };
 
 const Map<String, String> _en = {
@@ -290,4 +302,14 @@ const Map<String, String> _en = {
       'takes fright and lets the light go. When the sky darkens and then '
       'brightens again, the swallowed light did not stay in the monster\'s '
       'throat.',
+  'yelbegen':
+      'Yelbegen is the many-headed man-eating giant of Altai, Khakas, Bashkir '
+      'and Kazakh epics; in some tales it has three heads, in others seven or '
+      'nine. It lives beyond forests and mountains, raids camps and devours '
+      'people and beasts. Heroes fight it with wits as much as swords, for a '
+      'severed head can grow back and one of its heads is always awake. '
+      'Heroes like Alyp Manash in the Altai epic and Ural Batyr in the '
+      'Bashkir epic face their hardest trial against Yelbegen. In tales it '
+      'sometimes tries to swallow the Sun and the Moon, and sometimes it '
+      'carries off a maiden and calls the hero before its seven heads.',
 };

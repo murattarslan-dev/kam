@@ -684,6 +684,28 @@ class LEn extends L {
   }
 
   @override
+  String get tozYediAgiz => 'Seven Maws';
+
+  @override
+  String get tozYenidenBitenBas => 'Regrown Head';
+
+  @override
+  String get passiveKesilenBas => 'Severed Head';
+
+  @override
+  String get heroYelbegen => 'Yelbegen';
+
+  @override
+  String passiveWoundRage(int pct) {
+    return 'The first time its health drops below 75%, 50% and 25% (each severed head), allies on the field gain $pct% attack until the end of the battle.';
+  }
+
+  @override
+  String effCounter(int sira, String mult) {
+    return 'For the enemy\'s next $sira turn(s), it strikes back at every enemy that hits its allies, dealing $mult.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

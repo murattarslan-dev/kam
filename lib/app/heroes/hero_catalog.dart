@@ -46,6 +46,7 @@ class HeroEntry {
     'abra' => l.heroAbra,
     'talayHan' => l.heroTalayHan,
     'yutpa' => l.heroYutpa,
+    'yelbegen' => l.heroYelbegen,
     _ => source.name,
   };
 
@@ -210,6 +211,8 @@ String tozLabel(L l, String id) => switch (id) {
   'girdap' => l.tozGirdap,
   'gelgit' => l.tozGelgit,
   'birLokma' => l.tozBirLokma,
+  'yediAgiz' => l.tozYediAgiz,
+  'yenidenBitenBas' => l.tozYenidenBitenBas,
   'gunTutulmasi' => l.tozGunTutulmasi,
   'kabaranDeniz' => l.tozKabaranDeniz,
   'dipAkintisi' => l.tozDipAkintisi,
@@ -236,6 +239,7 @@ String passiveLabel(L l, String id) => switch (id) {
   'derinSu' => l.passiveDerinSu,
   'dalgaYatistiran' => l.passiveDalgaYatistiran,
   'doymayanAgiz' => l.passiveDoymayanAgiz,
+  'kesilenBas' => l.passiveKesilenBas,
   _ => id,
 };
 
@@ -261,6 +265,7 @@ String tozDescription(L l, TozDef t) => [
       TozConfuse _ => l.effConfuse,
       TozRoot r => l.effRoot(r.sira),
       TozPullBack _ => l.effPullBack,
+      TozCounter c => l.effCounter(c.enemySira, _mult(l, c.multiplier)),
       TozDevour d => l.effDevour(_mult(l, d.multiplier)),
       TozEclipse e => l.effEclipse(e.enemySira, _pct(e.missChance)),
       TozTransfuse x => l.effTransfuse(
@@ -315,6 +320,7 @@ String passiveDescription(L l, PassiveDef p, int tier) {
     PassiveKind.critAura => l.passiveCritAura(_pct(v[0])),
     PassiveKind.regenLost => l.passiveRegenLost(_pct(v[0])),
     PassiveKind.critDampen => l.passiveCritDampen(_pct(v[0])),
+    PassiveKind.woundRage => l.passiveWoundRage(_pct(v[0])),
     PassiveKind.killStack => l.passiveKillStack(_pct(v[0]), Rules.killStackMax),
     PassiveKind.killReward => [
       l.passiveKillReward(v[0].round()),

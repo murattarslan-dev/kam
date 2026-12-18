@@ -409,6 +409,40 @@ abstract final class Roster {
     ),
   );
 
+  static const yelbegen = HeroDef(
+    id: 'yelbegen',
+    team: Team.yeralti,
+    element: HeroElement.yel,
+    role: Role.onder,
+    baseStats: Stats(hp: 1100, attack: 105, defense: 34),
+    passive: PassiveDef(
+      id: 'kesilenBas',
+      kind: PassiveKind.woundRage,
+      valuesByTier: [
+        [0.05],
+        [0.07],
+        [0.10],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'yediAgiz',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.none,
+      effects: [TozCounter(multiplier: 0.4, enemySira: 1)],
+    ),
+    toz2: TozDef(
+      id: 'yenidenBitenBas',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [
+        TozSelfHeal(percent: 0.30),
+        TozTeamAttackBuff(percent: 0.20, sira: 2),
+      ],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -422,5 +456,6 @@ abstract final class Roster {
     abra,
     talayHan,
     yutpa,
+    yelbegen,
   ];
 }

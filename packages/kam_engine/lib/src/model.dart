@@ -101,6 +101,11 @@ enum PassiveKind {
   /// Her öldürmede saldırı savaş sonuna dek artar, [Rules.killStackMax]
   /// kez birikir (Yutpa: Doymayan Ağız). Değerler: [yığın başı artış].
   killStack,
+
+  /// Canı her [Rules.headThresholds] eşiğinin altına ilk düşüşünde sahadaki
+  /// dostlar savaş sonuna dek saldırı kazanır (Yelbegen: Kesilen Baş).
+  /// Değerler: [saldırı artışı].
+  woundRage,
 }
 
 class PassiveDef {
@@ -398,6 +403,16 @@ class TozEclipse extends TozEffect {
   const TozEclipse({required this.missChance, required this.enemySira});
 
   final double missChance;
+  final int enemySira;
+}
+
+/// Rakibin sonraki [enemySira] sırası boyunca dostlara gelen her isabetli
+/// vuruşa kullanan, saldırısının [multiplier] katıyla karşılık verir
+/// (Yelbegen: Yedi Ağız).
+class TozCounter extends TozEffect {
+  const TozCounter({required this.multiplier, required this.enemySira});
+
+  final double multiplier;
   final int enemySira;
 }
 

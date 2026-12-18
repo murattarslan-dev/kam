@@ -588,6 +588,21 @@ class Battle {
             );
             _events.add(StatusApplied(x.id, StatusKind.blinded, toz.id));
           }
+        case TozCounter c:
+          u.statuses
+            ..removeWhere((st) => st.kind == StatusKind.counter)
+            ..add(
+              Status(
+                kind: StatusKind.counter,
+                value: c.multiplier,
+                ticksLeft: c.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+          _events.add(StatusApplied(u.id, StatusKind.counter, toz.id));
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1209,6 +1224,7 @@ class Battle {
       }
     }
     _reflect(attacker, target, amount);
+    _counter(attacker, target);
     if (coverer != null && covered > 0 && coverer.isAlive) {
       _takeCover(attacker, coverer, target, covered);
     }
@@ -1242,6 +1258,64 @@ class Battle {
     }
     target.restedSira = 0;
     _deployUnit(target, slot);
+  }
+
+  /// Yedi Ağız: [target]'ın sahasında karşı vuruş hazırlayan dost, vurana
+  /// karşılık verir (rastgelesiz, kritiksiz).
+  void _counter(Unit attacker, Unit target) {
+    if (target.side == attacker.side || !attacker.isAlive) return;
+    for (final x in _sortedField(target.side)) {
+      final st = x.statusOf(StatusKind.counter);
+      if (st == null || !x.isAlive) continue;
+      final amount = damageOf(x, attacker, multiplier: st.value);
+      attacker.hp = (attacker.hp - amount).clamp(0, attacker.maxHp);
+      _wardDeath(attacker);
+      _events.add(
+        DamageDealt(
+          sourceId: x.id,
+          targetId: attacker.id,
+          amount: amount,
+          crit: false,
+          miss: false,
+          cause: st.source,
+        ),
+      );
+      if (attacker.hp == 0) {
+        _kill(attacker);
+        _gainKut(x.side, Rules.kutPerKill);
+        return;
+      }
+    }
+  }
+
+  /// Kesilen Baş: eşik altına ilk düşüşte dostlar kalıcı saldırı kazanır.
+  void _checkHeadsLost() {
+    for (final side in Side.values) {
+      for (final u in _sortedField(side)) {
+        final p = u.def.passive;
+        if (p?.kind != PassiveKind.woundRage || !u.isAlive) continue;
+        final crossed = Rules.headThresholds.where((t) => u.hpRatio < t).length;
+        while (u.headsLost < crossed) {
+          u.headsLost += 1;
+          if (state.sideOf(side).passivesSuppressed) continue;
+          for (final a in _sortedField(side)) {
+            if (a.id == u.id) continue;
+            a.statuses.add(
+              Status(
+                kind: StatusKind.attackBuff,
+                value: p!.valuesFor(u.tier)[0],
+                ticksLeft: 1 << 20,
+                tickOn: side,
+                source: p.id,
+                sourceSide: side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(a.id, StatusKind.attackBuff, p.id));
+          }
+        }
+      }
+    }
   }
 
   /// Kırk Gün: lanet halesi olan kahramanı vuran düşman lanetlenir.
@@ -1611,6 +1685,7 @@ class Battle {
           case PassiveKind.regenLost:
           case PassiveKind.critDampen:
           case PassiveKind.killStack:
+          case PassiveKind.woundRage:
             break;
         }
       }
@@ -1844,6 +1919,7 @@ class Battle {
 
   void _afterAction() {
     if (state.isOver) return;
+    _checkHeadsLost();
     _runScenario();
     if (state.isOver) return;
     final aEmpty = state.sideOf(Side.a).field.isEmpty;
