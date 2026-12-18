@@ -566,6 +566,32 @@ class LTr extends L {
   String get tozIlkSu => 'İlk Su';
 
   @override
+  String get tozYolSasirtma => 'Yol Şaşırtma';
+
+  @override
+  String get tozGidiklama => 'Gıdıklama';
+
+  @override
+  String get passiveAgacBoyu => 'Ağaç Boyu';
+
+  @override
+  String get heroArcura => 'Arçura';
+
+  @override
+  String passiveSizeShift(int thr, int atk, int red) {
+    return 'Canı %$thr\'nin üstündeyken saldırısı +%$atk artar; altına düşünce aldığı hasar %$red azalır.';
+  }
+
+  @override
+  String get effConfuse =>
+      'Seçilen düşman yolunu şaşırır: bir sonraki sırasındaki ilk saldırısı kendi takımından rastgele bir dosta gider.';
+
+  @override
+  String effMultiHit(int n, String mult) {
+    return 'Seçilen düşmana art arda $n kez saldırının ×$mult katı vurur.';
+  }
+
+  @override
   String get tozIkinciSu => 'İkinci Su';
 
   @override

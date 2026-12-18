@@ -258,6 +258,7 @@ class ArenaView extends StatelessWidget {
                               StatusKind.cover => Icons.security,
                               StatusKind.defenseBuff => Icons.shield_outlined,
                               StatusKind.poison => Icons.science,
+                              StatusKind.confused => Icons.help_outline,
                             },
                             size: 11,
                             color: switch (st.kind) {

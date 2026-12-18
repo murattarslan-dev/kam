@@ -501,6 +501,7 @@ String _statusText(Status st) => switch (st.kind) {
     'Hasar üstlenme %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.defenseBuff =>
     'Savunma +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.confused => 'Yol şaşırma · ${st.ticksLeft} sıra',
   StatusKind.poison =>
     'Zehir %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
 };
@@ -682,6 +683,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozAreaDamage x => [x.multiplier, 0.0],
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
+            TozConfuse _ => [0.0, 0.0],
+            TozMultiHit x => [x.multiplier, x.hits.toDouble()],
             TozAllyHeal x => [x.percent * 100, 0.0],
             TozAllyGuard x => [x.reduction * 100, x.enemySira.toDouble()],
           },
@@ -720,6 +723,11 @@ Future<bool?> editTemplate(BuildContext context, String id) {
               amount: tozNums[i][j][1].round(),
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
+            TozConfuse x => x,
+            TozMultiHit _ => TozMultiHit(
+              multiplier: tozNums[i][j][0],
+              hits: tozNums[i][j][1].round(),
+            ),
             TozPoison _ => TozPoison(
               percent: tozNums[i][j][0] / 100,
               sira: tozNums[i][j][1].round(),
@@ -856,15 +864,24 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozAreaDamage _ => 'Tüm düşmanlara hasar çarpanı',
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
                   TozPoison _ => 'Zehir (sıra başı can %)',
+                  TozConfuse _ => 'Yol şaşırtma (ayar yok)',
+                  TozMultiHit _ => 'Vuruş başı hasar çarpanı',
                   TozAllyHeal _ => 'Dostu iyileştirme %',
                   TozAllyGuard _ => 'Dosta hasar azaltma %',
                 },
                 value: tozNums[i][j][0],
-                step: e is TozDamage || e is TozStealKut || e is TozAreaDamage
+                step:
+                    e is TozDamage ||
+                        e is TozStealKut ||
+                        e is TozAreaDamage ||
+                        e is TozMultiHit
                     ? 0.1
                     : 5,
                 decimals:
-                    e is TozDamage || e is TozStealKut || e is TozAreaDamage
+                    e is TozDamage ||
+                        e is TozStealKut ||
+                        e is TozAreaDamage ||
+                        e is TozMultiHit
                     ? 1
                     : 0,
                 onChanged: (v) =>

@@ -57,6 +57,9 @@ abstract final class Rules {
   static const gokBilgelikDiscount = 1;
   static const gokKibirDefensePenalty = 0.25;
 
+  /// Arçura'nın Ağaç Boyu pasifinin can eşiği.
+  static const sizeShiftThreshold = 0.5;
+
   static int evolveCost(int toTier) =>
       toTier == 2 ? evolveCostTier2 : evolveCostTier3;
 }

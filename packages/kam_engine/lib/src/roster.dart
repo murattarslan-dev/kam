@@ -151,5 +151,39 @@ abstract final class Roster {
     ),
   );
 
-  static const all = [bozkurt, tepegoz, dagHani, sahmeran];
+  /// Arçura (Yer, Ağaç, Vurucu). Kademeler: Genç Arçura, Arçura, Ulu
+  /// Arçura. İdil boyu orman iyesi: ağaç boyu büyüyüp ot boyu küçülür,
+  /// yolcuyu yolundan şaşırtır, yakaladığını gıdıklayarak öldürür.
+  static const arcura = HeroDef(
+    id: 'arcura',
+    team: Team.yer,
+    element: HeroElement.agac,
+    role: Role.vurucu,
+    baseStats: Stats(hp: 900, attack: 140, defense: 25),
+    passive: PassiveDef(
+      id: 'agacBoyu',
+      kind: PassiveKind.sizeShift,
+      valuesByTier: [
+        [0.15, 0.15],
+        [0.20, 0.20],
+        [0.25, 0.25],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'yolSasirtma',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozConfuse()],
+    ),
+    toz2: TozDef(
+      id: 'gidiklama',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.enemy,
+      effects: [TozMultiHit(hits: 3, multiplier: 0.7)],
+    ),
+  );
+
+  static const all = [bozkurt, tepegoz, dagHani, sahmeran, arcura];
 }

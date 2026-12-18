@@ -565,6 +565,32 @@ class LEn extends L {
   String get tozIlkSu => 'First Broth';
 
   @override
+  String get tozYolSasirtma => 'Lead Astray';
+
+  @override
+  String get tozGidiklama => 'Tickle';
+
+  @override
+  String get passiveAgacBoyu => 'Tree-Tall';
+
+  @override
+  String get heroArcura => 'Archura';
+
+  @override
+  String passiveSizeShift(int thr, int atk, int red) {
+    return 'Above $thr% health its attack rises by $atk%; below it, it takes $red% less damage.';
+  }
+
+  @override
+  String get effConfuse =>
+      'The chosen enemy loses its way: its first attack next turn hits a random ally of its own.';
+
+  @override
+  String effMultiHit(int n, String mult) {
+    return 'Hits the chosen enemy $n times in a row for ×$mult attack.';
+  }
+
+  @override
   String get tozIkinciSu => 'Second Broth';
 
   @override

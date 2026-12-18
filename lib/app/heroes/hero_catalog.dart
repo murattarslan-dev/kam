@@ -38,6 +38,7 @@ class HeroEntry {
     'tepegoz' => l.heroTepegoz,
     'dagHani' => l.heroDagHani,
     'sahmeran' => l.heroSahmeran,
+    'arcura' => l.heroArcura,
     _ => source.name,
   };
 
@@ -193,6 +194,8 @@ String tozLabel(L l, String id) => switch (id) {
   'harac' => l.tozHarac,
   'cig' => l.tozCig,
   'ilkSu' => l.tozIlkSu,
+  'yolSasirtma' => l.tozYolSasirtma,
+  'gidiklama' => l.tozGidiklama,
   'ikinciSu' => l.tozIkinciSu,
   'daginSiginagi' => l.tozDaginSiginagi,
   'magaraAgzi' => l.tozMagaraAgzi,
@@ -204,6 +207,7 @@ String passiveLabel(L l, String id) => switch (id) {
   'periYuzugu' => l.passivePeriYuzugu,
   'yolcuTasi' => l.passiveYolcuTasi,
   'otlarinDili' => l.passiveOtlarinDili,
+  'agacBoyu' => l.passiveAgacBoyu,
   _ => id,
 };
 
@@ -226,6 +230,8 @@ String tozDescription(L l, TozDef t) => [
       TozTeamHeal h => l.effTeamHeal(_pct(h.percent)),
       TozSelfHeal h => l.effSelfHeal(_pct(h.percent)),
       TozStealKut k => l.effStealKut(k.amount, _mult(l, k.fallbackMultiplier)),
+      TozConfuse _ => l.effConfuse,
+      TozMultiHit h => l.effMultiHit(h.hits, _mult(l, h.multiplier)),
       TozPoison p => l.effPoison(p.sira, _pct(p.percent)),
       TozAllyHeal h => l.effAllyHeal(_pct(h.percent)),
       TozAllyGuard g => l.effAllyGuard(g.enemySira, _pct(g.reduction)),
@@ -256,6 +262,11 @@ String passiveDescription(L l, PassiveDef p, int tier) {
     PassiveKind.firstHitReduction => l.passiveFirstHit(_pct(v[0])),
     PassiveKind.allyDefenseAura => l.passiveAllyDefense(_pct(v[0])),
     PassiveKind.healLowestAlly => l.passiveHealLowest(_pct(v[0])),
+    PassiveKind.sizeShift => l.passiveSizeShift(
+      _pct(Rules.sizeShiftThreshold),
+      _pct(v[0]),
+      _pct(v[1]),
+    ),
   };
 }
 

@@ -1111,6 +1111,48 @@ abstract class L {
   /// **'İlk Su'**
   String get tozIlkSu;
 
+  /// No description provided for @tozYolSasirtma.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol Şaşırtma'**
+  String get tozYolSasirtma;
+
+  /// No description provided for @tozGidiklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gıdıklama'**
+  String get tozGidiklama;
+
+  /// No description provided for @passiveAgacBoyu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağaç Boyu'**
+  String get passiveAgacBoyu;
+
+  /// No description provided for @heroArcura.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arçura'**
+  String get heroArcura;
+
+  /// No description provided for @passiveSizeShift.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canı %{thr}\'nin üstündeyken saldırısı +%{atk} artar; altına düşünce aldığı hasar %{red} azalır.'**
+  String passiveSizeShift(int thr, int atk, int red);
+
+  /// No description provided for @effConfuse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşman yolunu şaşırır: bir sonraki sırasındaki ilk saldırısı kendi takımından rastgele bir dosta gider.'**
+  String get effConfuse;
+
+  /// No description provided for @effMultiHit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmana art arda {n} kez saldırının ×{mult} katı vurur.'**
+  String effMultiHit(int n, String mult);
+
   /// No description provided for @tozIkinciSu.
   ///
   /// In tr, this message translates to:

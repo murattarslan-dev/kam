@@ -68,6 +68,18 @@ const Map<String, String> _tr = {
       'Cemşab\'a son sırrını söyler: "Beni kaynatın. İlk suyu vezire '
       'içirin, ikinci suyu sen iç." İlk su zehirdir, vezir ölür. İkinci suyu '
       'içen Cemşab, bütün otların dilini bilen Lokman Hekim olur.',
+  // Kaynak: Celal Beydili, Türk Mitolojisi Ansiklopedik Sözlük; Abdullah
+  // Tukay, "Şüreli" (1907); Bahaeddin Ögel, Türk Mitolojisi.
+  'arcura':
+      'İdil boyu Türkleri, Çuvaşlar ve Tatarlar anlatır: ormanın sahibi '
+      'Arçura\'dır. Uzun saçlı, uzun parmaklı, ayakları ters dönük bir orman '
+      'iyesidir. İstediğinde en yüksek ağaçlar kadar boylanır, istediğinde '
+      'otların arasına gizlenecek kadar küçülür. Ormanda yalnız kalan yolcuyu '
+      'adıyla çağırır, sesini yankıya karıştırır, onu yolundan şaşırtıp '
+      'ormanın derinine çeker. Yakaladığını gıdıklayarak gülmekten öldürür. '
+      'Ormanda ıslık çalmak, onun adını anmak tehlikelidir. Tatarlar ona '
+      'Şüreli der. Tukay\'ın şiirinde oduncu, Arçura\'nın parmaklarını yarık '
+      'kütüğe sıkıştırıp kurtulur.',
 };
 
 const Map<String, String> _en = {
@@ -119,4 +131,15 @@ const Map<String, String> _en = {
       'first broth to the vizier, and drink the second yourself." The first '
       'broth is poison and the vizier dies. Jamasp drinks the second and '
       'becomes Lokman the Healer, who knows the tongue of every herb.',
+  'arcura':
+      'The Turks of the Volga, the Chuvash and the Tatars tell it: the master '
+      'of the forest is Archura. It is a forest spirit with long hair, long '
+      'fingers and feet that turn backwards. When it wishes it grows as tall '
+      'as the highest trees, and when it wishes it shrinks small enough to '
+      'hide in the grass. It calls the lone traveller by name, blends its '
+      'voice with the echo, leads him astray and draws him deep into the '
+      'woods. Whoever it catches, it tickles until they die laughing. It is '
+      'dangerous to whistle in the forest or to speak its name. The Tatars '
+      'call it Shurale. In Tukay\'s poem a woodcutter escapes by trapping its '
+      'fingers in a split log.',
 };
