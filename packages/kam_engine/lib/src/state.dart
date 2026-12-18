@@ -98,6 +98,9 @@ enum StatusKind {
 
   /// Saldırıları [Status.value] olasılıkla ıskalar (Gün Tutulması, olumsuz).
   blinded,
+
+  /// Dostlara gelen saldırıya karşı vuruş yapar (Yedi Ağız, olumlu).
+  counter,
 }
 
 class Status {
@@ -279,6 +282,9 @@ class Unit {
   /// Doymayan Ağız: bu savaşta öldürmelerden biriken saldırı yığını.
   int killStacks = 0;
 
+  /// Kesilen Baş: canın düştüğü %75/%50/%25 eşiklerinden kaçının işlendiği.
+  int headsLost = 0;
+
   /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
@@ -335,7 +341,8 @@ class Unit {
           ..banished = banished
           ..firstHitUsedSira = firstHitUsedSira
           ..hpAtSiraEnd = hpAtSiraEnd
-          ..killStacks = killStacks;
+          ..killStacks = killStacks
+          ..headsLost = headsLost;
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -359,6 +366,7 @@ class Unit {
     firstHitUsedSira ?? -1,
     hpAtSiraEnd ?? -1,
     killStacks,
+    headsLost,
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');

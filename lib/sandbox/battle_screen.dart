@@ -847,6 +847,7 @@ class _BattleScreenState extends State<BattleScreen>
                     StatusKind.cursed => 'lanetli: saldırı −%${(st.value * 100).round()}',
                     StatusKind.shadowed => 'devlet gölgesi: kritik +%${(st.value * 100).round()}',
                     StatusKind.sureCrit => 'sonraki ${st.value.round()} vuruş kesin kritik',
+                    StatusKind.counter => 'yedi ağız: dostu vurana karşılık verir',
                     StatusKind.blinded => 'tutulma: saldırılar %${(st.value * 100).round()} ıskalar',
                     StatusKind.marked => 'av izi: dostlar ona +%${(st.value * 100).round()} vurur',
                     StatusKind.confused => 'yolunu şaşırdı: ilk saldırısı bir dostuna gider',

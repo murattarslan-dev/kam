@@ -510,6 +510,7 @@ String _statusText(Status st) => switch (st.kind) {
     'Lanetli: saldırı −%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.shadowed => 'Kritik +%${(st.value * 100).round()} · bu sıra',
   StatusKind.sureCrit => 'Kesin kritik ×${st.value.round()}',
+  StatusKind.counter => 'Karşı vuruş ×${st.value} · ${st.ticksLeft} sıra',
   StatusKind.blinded =>
     'Tutulma: ıska %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.marked =>
@@ -697,6 +698,7 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
+            TozCounter x => [x.multiplier, x.enemySira.toDouble()],
             TozDevour x => [x.multiplier, 0.0],
             TozEclipse x => [x.missChance * 100, x.enemySira.toDouble()],
             TozTransfuse x => [x.give * 100, 0.0],
@@ -753,6 +755,10 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
+            TozCounter _ => TozCounter(
+              multiplier: tozNums[i][j][0],
+              enemySira: tozNums[i][j][1].round(),
+            ),
             TozDevour _ => TozDevour(multiplier: tozNums[i][j][0]),
             TozEclipse _ => TozEclipse(
               missChance: tozNums[i][j][0] / 100,
@@ -931,6 +937,7 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
+                  TozCounter _ => 'Karşı vuruş çarpanı',
                   TozDevour _ => 'Hasar çarpanı',
                   TozEclipse _ => 'Iska olasılığı %',
                   TozTransfuse _ => 'Verilen can (maks can %)',

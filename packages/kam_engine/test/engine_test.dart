@@ -1556,4 +1556,70 @@ void main() {
       expect(misses, inInclusiveRange(50, 100));
     });
   });
+
+  group('Yelbegen', () {
+    Battle withYelbegen(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.yelbegen, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 41,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    double rage(Battle b, String id) => b
+        .u(id)
+        .statuses
+        .where((s) => s.source == 'kesilenBas')
+        .fold(0.0, (v, s) => v + s.value);
+
+    test('Kesilen Baş her eşikte bir kez dostlara öfke verir', () {
+      final b = withYelbegen(1);
+      b.must(const Pass(Side.a));
+      b.u('a0').hp = (b.u('a0').maxHp * 0.6).round();
+      b.must(const Pass(Side.b));
+      expect(b.u('a0').headsLost, 1);
+      expect(rage(b, 'a1'), closeTo(0.05, 1e-9));
+      expect(rage(b, 'a0'), 0);
+      b.u('a0').hp = (b.u('a0').maxHp * 0.2).round();
+      b.must(const Pass(Side.a));
+      expect(b.u('a0').headsLost, 3);
+      expect(rage(b, 'a2'), closeTo(0.15, 1e-9));
+      b.u('a0').hp = b.u('a0').maxHp;
+      b.must(const Pass(Side.b));
+      b.u('a0').hp = (b.u('a0').maxHp * 0.6).round();
+      b.must(const Pass(Side.a));
+      expect(rage(b, 'a1'), closeTo(0.15, 1e-9));
+    });
+
+    test('Yedi Ağız dostu vurana karşılık verir', () {
+      final b = withYelbegen(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      b.must(const Pass(Side.a));
+      final hp = b.u('b0').hp;
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      expect(
+        hp - b.u('b0').hp,
+        b.damageOf(b.u('a0'), b.u('b0'), multiplier: 0.4),
+      );
+      b.must(const Pass(Side.b));
+      expect(b.u('a0').statusOf(StatusKind.counter), isNull);
+    });
+
+    test('Yeniden Biten Baş iyileştirir ve dostları güçlendirir', () {
+      final b = withYelbegen(3);
+      b.u('a0').hp = 100;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      expect(b.u('a0').hp, 100 + (b.u('a0').maxHp * 0.3).round());
+      expect(b.u('a1').statusOf(StatusKind.attackBuff), isNotNull);
+    });
+  });
 }

@@ -1303,6 +1303,42 @@ abstract class L {
   /// **'Güneşi yutar: rakibin sonraki {sira} sırası boyunca tüm düşman saldırıları %{pct} ihtimalle ıskalar.'**
   String effEclipse(int sira, int pct);
 
+  /// No description provided for @tozYediAgiz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedi Ağız'**
+  String get tozYediAgiz;
+
+  /// No description provided for @tozYenidenBitenBas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden Biten Baş'**
+  String get tozYenidenBitenBas;
+
+  /// No description provided for @passiveKesilenBas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kesilen Baş'**
+  String get passiveKesilenBas;
+
+  /// No description provided for @heroYelbegen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yelbegen'**
+  String get heroYelbegen;
+
+  /// No description provided for @passiveWoundRage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canı %75, %50 ve %25\'in altına ilk düştüğünde (her baş kesilişinde) sahadaki dostlar savaş sonuna dek %{pct} saldırı kazanır.'**
+  String passiveWoundRage(int pct);
+
+  /// No description provided for @effCounter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin sonraki {sira} sırası boyunca dostlarını vuran her düşmana {mult} karşı vuruş yapar.'**
+  String effCounter(int sira, String mult);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

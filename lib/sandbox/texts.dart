@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'yediAgiz' => 'Yedi Ağız',
+  'yenidenBitenBas' => 'Yeniden Biten Baş',
+  'kesilenBas' => 'Kesilen Baş',
   'birLokma' => 'Bir Lokma',
   'gunTutulmasi' => 'Gün Tutulması',
   'doymayanAgiz' => 'Doymayan Ağız',
@@ -201,6 +204,10 @@ String tozDesc(TozDef t) {
       case TozEclipse e:
         parts.add(
           'Rakibin ${e.enemySira} sırası boyunca düşman saldırıları %${(e.missChance * 100).round()} ıskalar',
+        );
+      case TozCounter c:
+        parts.add(
+          'Rakibin ${c.enemySira} sırası boyunca dostları vurana ×${c.multiplier} karşı vuruş',
         );
       case TozConfuse _:
         parts.add(
@@ -334,6 +341,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.shadowed =>
       'Devlet Gölgesi ${unitName(s, st.unitId)} üstüne düştü',
     StatusKind.sureCrit => '${unitName(s, st.unitId)} bahtlı: kesin kritik',
+    StatusKind.counter => '${unitName(s, st.unitId)} başlarını uzattı',
     StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
   },
   SideEffectApplied se =>

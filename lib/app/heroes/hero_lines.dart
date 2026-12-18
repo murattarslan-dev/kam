@@ -310,4 +310,28 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'yelbegen': HeroLines(
+    entry: Line(
+      'Yedi başım var, yedisi de aç!',
+      'I have seven heads, and all seven are hungry!',
+    ),
+    critDealt: Line(
+      'Bir baş ısırır, altısı güler!',
+      'One head bites, the other six laugh!',
+    ),
+    death: Line(
+      'Başlarım... birer birer... söndü...',
+      'My heads... one by one... gone dark...',
+    ),
+    encounters: {
+      'merkut': Line(
+        'Kanadın yedi başıma yetmez, kartal.',
+        'Your wings are not enough for my seven heads, eagle.',
+      ),
+      'talayHan': Line(
+        'Denizini içerim de susuzluğum geçmez, han.',
+        'I could drink your sea and still be thirsty, khan.',
+      ),
+    },
+  ),
 };
