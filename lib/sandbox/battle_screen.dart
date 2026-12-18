@@ -1236,6 +1236,12 @@ class _BattleScreenState extends State<BattleScreen>
           child: Row(
             children: [
               HudSquare(
+                tooltip: 'Savaştan çekil',
+                onTap: _askRetreat,
+                child: _hudIcon(UiAsset.battleIconRetreat, Icons.flag),
+              ),
+              const SizedBox(width: 6),
+              HudSquare(
                 tooltip: _cardView ? 'Arena görünümü' : 'Kart görünümü',
                 onTap: () => setState(() => _cardView = !_cardView),
                 child: Row(
@@ -1307,10 +1313,18 @@ class _BattleScreenState extends State<BattleScreen>
               ),
               const SizedBox(width: 6),
               HudSquare(
-                tooltip: 'Menü',
-                onTap: _openMenu,
-                child: const Icon(Icons.menu, size: 20, color: Hud.gold),
+                tooltip: 'Günlük',
+                onTap: _openLog,
+                child: _hudIcon(UiAsset.battleIconLog, Icons.menu_book),
               ),
+              if (_debugTools) ...[
+                const SizedBox(width: 6),
+                HudSquare(
+                  tooltip: 'Test araçları',
+                  onTap: _openMenu,
+                  child: const Icon(Icons.build, size: 18, color: Hud.gold),
+                ),
+              ],
             ],
           ),
         ),
@@ -1320,55 +1334,43 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  /// Savaş menüsü: parşömen üstünde simgeli satırlar.
+  Widget _hudIcon(UiAsset a, IconData fallback) => SizedBox.square(
+    dimension: 30,
+    child:
+        uiImage(a, cacheWidth: 120) ??
+        Icon(fallback, size: 18, color: Hud.gold),
+  );
+
+  /// Test araçları (yalnız test savaşında): hesaplar ve yeniden başlat.
+  /// Günlük ve çekilme üst şeritte.
   Future<void> _openMenu() async {
-    Widget icon(UiAsset a, IconData fallback) =>
-        uiImage(a, cacheWidth: 100) ?? Icon(fallback, color: KamColors.ink);
     final v = await showParchmentSheet<String>(
       context,
-      title: 'SAVAŞ',
+      title: 'TEST',
       builder: (ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           ParchmentRow(
-            leading: icon(UiAsset.battleIconLog, Icons.menu_book),
-            title: 'Günlük',
-            subtitle: 'Savaşta olan her şey',
-            onTap: () => Navigator.of(ctx).pop('log'),
+            leading: const Icon(Icons.calculate, color: KamColors.ink),
+            title: 'Hesaplar',
+            subtitle: 'Hasar ve çarpanlar',
+            onTap: () => Navigator.of(ctx).pop('calc'),
           ),
-          if (_debugTools)
-            ParchmentRow(
-              leading: const Icon(Icons.calculate, color: KamColors.ink),
-              title: 'Hesaplar',
-              subtitle: 'Hasar ve çarpanlar',
-              onTap: () => Navigator.of(ctx).pop('calc'),
-            ),
-          if (_debugTools)
-            ParchmentRow(
-              leading: const Icon(Icons.replay, color: KamColors.ink),
-              title: 'Yeniden başlat',
-              subtitle: 'Aynı takımlarla baştan (test)',
-              onTap: () => Navigator.of(ctx).pop('restart'),
-            ),
           ParchmentRow(
-            leading: icon(UiAsset.battleIconRetreat, Icons.flag),
-            title: 'Savaştan çekil',
-            danger: true,
-            onTap: () => Navigator.of(ctx).pop('retreat'),
+            leading: const Icon(Icons.replay, color: KamColors.ink),
+            title: 'Yeniden başlat',
+            subtitle: 'Aynı takımlarla baştan',
+            onTap: () => Navigator.of(ctx).pop('restart'),
           ),
         ],
       ),
     );
     if (!mounted || v == null) return;
     switch (v) {
-      case 'log':
-        _openLog();
       case 'calc':
         showCalc(context, _battle);
       case 'restart':
         setState(_restart);
-      default:
-        _askRetreat();
     }
   }
 

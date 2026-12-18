@@ -72,7 +72,9 @@ void main() {
     });
   }
 
-  testWidgets('hazırlık maçında test araçları ve hesaplar yok', (tester) async {
+  testWidgets('hazırlık maçında menü yok; çekil ve günlük üst şeritte', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -87,11 +89,10 @@ void main() {
     await tester.longPress(find.textContaining('TULPAR').first);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Düzenle'), findsNothing);
-    await tester.tap(find.byTooltip('Menü'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Günlük'), findsOneWidget);
-    expect(find.text('Hesaplar'), findsNothing);
-    expect(find.text('Yeniden başlat'), findsNothing);
+    // Menü yok: çekilme ve günlük üst şeritte, test araçları gizli.
+    expect(find.byTooltip('Savaştan çekil'), findsOneWidget);
+    expect(find.byTooltip('Günlük'), findsOneWidget);
+    expect(find.byTooltip('Test araçları'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
   });
