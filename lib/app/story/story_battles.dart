@@ -39,6 +39,8 @@ bool _noEvolve(BattleState s) {
       s.sideOf(Side.a).kut < Rules.evolveCostTier2;
 }
 
+bool _noRound2Wolf(BattleState s) => _noEvolve(s) && _noToz2(s);
+
 bool _wolfGone(BattleState s) => !(s.unitById('a0')?.onField ?? false);
 
 bool _iyeGone(BattleState s) => !(s.unitById('a1')?.onField ?? false);
@@ -81,7 +83,7 @@ const _p1Tutorial = <TutStep>[
   ),
   TutStep(
     'Töz, kahramanın kendine has gücüdür ve saldırı hakkını yemez. Kurdun '
-    'Töz\'ü Uluma; üstünde Kut bedeli yazar. Dokun.',
+    'ilk Töz\'ü Uluma; üstünde Kut bedeli yazar. Dokun.',
     anchor: TutAnchor.toz1,
     wait: TutAction(_isUluma),
     skipIf: _wolfGone,
@@ -128,19 +130,22 @@ const _p1Tutorial = <TutStep>[
     'Sıra yine bizde. Kurdu seç.',
     unitId: 'a0',
     wait: TutSelect('a0'),
-    skipIf: _noEvolve,
+    skipIf: _noRound2Wolf,
   ),
   TutStep(
-    'Evrim: kahraman bir üst kademesine büyür, canı ve gücü artar. Üç Kut '
-    'ister. Kurdu Bozkurt\'a büyüt.',
+    'Evrim: kahraman savaşta bir üst kademesine büyür, canı ve gücü artar. '
+    'Üç Kut ister. Kurdu Bozkurt\'a büyüt.',
     anchor: TutAnchor.evolve,
     wait: TutAction(_isEvolve),
     skipIf: _noEvolve,
   ),
   TutStep(
-    'İkinci Töz, kahramanın üçüncü kademesine sahip olunca açılır. Bu '
-    'kurtta henüz kapalı.',
+    'Töz\'ler kahramanın sahip olduğun kademesiyle açılır, sahada kaçıncı '
+    'kademede olduğuyla değil. Yaşlı kurdun üç kademesi de bizde, ikinci '
+    'Töz\'ü Börü Yüreği açık. Dokun.',
     anchor: TutAnchor.toz2,
+    wait: TutAction(_isBoruYuregi),
+    skipIf: _noToz2,
   ),
   TutStep(
     'Takas: sahadaki kahramanı yedektekiyle değiştirir. Yedekler sahanın '
@@ -153,8 +158,9 @@ const _p1Tutorial = <TutStep>[
     anchor: TutAnchor.withdraw,
   ),
   TutStep(
-    'Mucize tengrilerden gelir. Savaştan önce bir tengri seçersin, '
-    'mucizeleri Kut\'la buradan açılır. Bu gece tengri çağırmıyoruz.',
+    'Mucizeler tengrilerden gelir. Savaşın beşinci, onuncu ve on beşinci '
+    'turlarından sonra sırayla açılır, Kut\'la buradan çağrılır; her biri '
+    'savaşta bir kez. Bu gece mucize yok, iş bağda.',
     anchor: TutAnchor.miracle,
   ),
   TutStep(
@@ -193,6 +199,12 @@ bool _isPass(BattleAction a) => a is Pass;
 
 bool _isEvolve(BattleAction a) => a is Evolve && a.unitId == 'a0';
 
+bool _isBoruYuregi(BattleAction a) =>
+    a is UseToz && a.unitId == 'a0' && a.index == 2;
+
+bool _noToz2(BattleState s) =>
+    _wolfGone(s) || s.sideOf(Side.a).kut < Roster.bozkurt.toz2!.kutCost;
+
 const _babaCoach = BattleCoach(
   name: 'Baba',
   portrait: 'assets/story/portrait_baba_2.png',
@@ -220,9 +232,9 @@ final Map<String, StoryBattle> storyBattles = {
       firstSide: Side.a,
       a: const SideSetup(
         field: [
-          // Yaşlı kurt: Bozkurt kademesine evrimleşebilir (evrimi de
-          // öğretir); Dağ İyesi ilk kademesinde.
-          UnitSetup(def: Roster.bozkurt, ownedTier: 2),
+          // Yaşlı kurt: üç kademesi de babanın (Töz 2 açık), savaşa Börü
+          // olarak girer ve evrimleşir; Dağ İyesi ilk kademesinde.
+          UnitSetup(def: Roster.bozkurt, ownedTier: 3),
           UnitSetup(def: Roster.dagHani),
         ],
         bench: [],

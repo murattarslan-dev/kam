@@ -198,9 +198,8 @@ class Battle {
       state.sideOf(action.side).consecutiveTimeouts = 0;
     }
     _afterAction();
-    if (!state.isOver && action is Attack && !_canStillAct(state.active)) {
-      _endSira();
-    }
+    // Sıra kendiliğinden bitmez (Murat 18 Ara): saldırılar bitse de oyuncu
+    // Töz, evrim ya da mucize kullanabilir; sırayı Pass (SIRAYI BİTİR) bitirir.
     return ActionResult.accepted(List.unmodifiable(_events));
   }
 
@@ -2365,14 +2364,6 @@ class Battle {
 
   bool _justDeployedYer(Unit u) =>
       u.def.team == Team.yer && u.deployedOnSira == state.sira;
-
-  bool _canStillAct(SideState side) {
-    final anyAttacker = side.field.any(
-      (u) => !u.attackedThisSira && !u.isRooted && !_justDeployedYer(u),
-    );
-    final anyFreeSlotOrBench = side.deployable.isNotEmpty;
-    return anyAttacker || anyFreeSlotOrBench;
-  }
 
   int _tozCost(Unit u, TozDef toz) {
     var cost = toz.kutCost;

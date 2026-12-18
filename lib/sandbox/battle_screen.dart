@@ -330,139 +330,31 @@ class _BattleScreenState extends State<BattleScreen>
   Widget _tipLayer() {
     final tip = _tip;
     if (tip == null) return const SizedBox.shrink();
-    if (tip.coach != null) return _coachTip(tip);
-    final k = tip.kind!;
-    return Positioned(
-      top: 58,
-      left: 16,
-      right: 16,
-      child: Center(
-        child: GestureDetector(
-          onTap: () => setState(_nextTip),
-          child: Container(
-            key: ValueKey('tip-${k.name}'),
-            constraints: const BoxConstraints(maxWidth: 380),
-            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-            decoration: BoxDecoration(
-              color: Hud.leatherDeep.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Hud.gold, width: 1.2),
-              boxShadow: const [
-                BoxShadow(blurRadius: 8, color: Colors.black54),
-              ],
-            ),
-            child: Row(
-              children: [
-                statusGlyph(k, size: 30),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'YENİ ETKİ · ${statusName(k).toUpperCase()}',
-                        style: const TextStyle(
-                          fontFamily: 'Cinzel',
-                          fontWeight: FontWeight.w900,
-                          fontSize: 12,
-                          color: Hud.gold,
-                        ),
-                      ),
-                      Text(
-                        statusDesc(k),
-                        style: const TextStyle(fontSize: 12, color: Hud.bone),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _coachTip(_Tip tip) {
-    final coach = widget.coach!;
-    return Positioned(
-      top: 58,
-      left: 12,
-      right: 12,
-      child: Center(
-        child: GestureDetector(
-          onTap: () => setState(_nextTip),
-          child: Container(
+    final coach = widget.coach;
+    final k = tip.kind;
+    // Kutu kendiliğinden kapanmaz: TAMAM'a (ya da kutuya) dokununca ya da
+    // hamle yapınca kapanır (Murat 18 Ara). Hikayedeki parşömen kutu.
+    final Widget box = tip.coach != null && coach != null
+        ? CoachSpeech(
             key: ValueKey('coach-${tip.coach.hashCode}'),
-            constraints: const BoxConstraints(maxWidth: 420),
-            padding: const EdgeInsets.fromLTRB(8, 8, 12, 10),
-            decoration: BoxDecoration(
-              color: Hud.leatherDeep.withValues(alpha: 0.95),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Hud.gold, width: 1.4),
-              boxShadow: const [
-                BoxShadow(blurRadius: 10, color: Colors.black54),
-              ],
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Hud.leather,
-                    border: Border.all(color: Hud.gold, width: 1.5),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: coach.portrait == null
-                      ? const Icon(Icons.person, color: Hud.boneDim)
-                      : _CoachFace(coach),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            coach.name.toUpperCase(),
-                            style: const TextStyle(
-                              fontFamily: 'Cinzel',
-                              fontWeight: FontWeight.w900,
-                              fontSize: 12,
-                              color: Hud.gold,
-                            ),
-                          ),
-                          if (tip.kind != null) ...[
-                            const SizedBox(width: 6),
-                            statusGlyph(tip.kind!, size: 18),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        tip.coach!,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.3,
-                          fontStyle: FontStyle.italic,
-                          color: Hud.bone,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+            speaker: coach.name,
+            face: coach.portrait == null
+                ? const Icon(Icons.person, color: Hud.boneDim)
+                : _CoachFace(coach),
+            text: tip.coach!,
+            leading: k == null ? null : statusGlyph(k, size: 18),
+            onNext: () => setState(_nextTip),
+            nextLabel: 'TAMAM',
+          )
+        : CoachSpeech(
+            key: ValueKey('tip-${k!.name}'),
+            speaker: 'Yeni etki · ${statusName(k)}',
+            face: Center(child: statusGlyph(k, size: 32)),
+            text: statusDesc(k),
+            onNext: () => setState(_nextTip),
+            nextLabel: 'TAMAM',
+          );
+    return Positioned(top: 50, left: 8, right: 8, child: Center(child: box));
   }
 
   bool _apply(BattleAction action, {bool fromBot = false}) {
