@@ -36,7 +36,7 @@ abstract final class Rules {
   static const restSiraToReturn = 2;
 
   /// Dinlenirken her kendi sırasında maks canın bu oranı kadar iyileşir.
-  static const restHealPercent = 0.05;
+  static const restHealPercent = 0.02;
 
   /// Çekilmeye izin vermeyenin kalan tek kahramanının can oranı.
   static const retreatDenyHpPercent = 0.03;
