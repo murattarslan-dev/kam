@@ -508,6 +508,37 @@ abstract final class Roster {
     ),
   );
 
+  static const alKarisi = HeroDef(
+    id: 'alKarisi',
+    team: Team.yeralti,
+    element: HeroElement.sub,
+    role: Role.yardimci,
+    baseStats: Stats(hp: 1000, attack: 95, defense: 30),
+    passive: PassiveDef(
+      id: 'alBasmasi',
+      kind: PassiveKind.healCut,
+      valuesByTier: [
+        [0.20],
+        [0.30],
+        [0.40],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'cigerCalma',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozDrain(percent: 0.10)],
+    ),
+    toz2: TozDef(
+      id: 'geceBinisi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.enemy,
+      effects: [TozExhaust(cooldownAdd: 2, attackDown: 0.25, sira: 2)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -524,5 +555,6 @@ abstract final class Roster {
     yelbegen,
     semruk,
     yalcuk,
+    alKarisi,
   ];
 }

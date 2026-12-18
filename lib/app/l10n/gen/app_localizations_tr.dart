@@ -756,6 +756,33 @@ class LTr extends L {
   }
 
   @override
+  String get tozCigerCalma => 'Ciğer Çalma';
+
+  @override
+  String get tozGeceBinisi => 'Gece Binişi';
+
+  @override
+  String get passiveAlBasmasi => 'Al Basması';
+
+  @override
+  String get heroAlKarisi => 'Al Karısı';
+
+  @override
+  String passiveHealCut(int pct) {
+    return 'Sahadayken düşmanların aldığı tüm şifa %$pct azalır.';
+  }
+
+  @override
+  String effDrain(int pct) {
+    return 'Seçilen düşmandan maks canının %$pct\'i kadar can söker (savunmadan etkilenmez) ve canı en düşük dostuna verir.';
+  }
+
+  @override
+  String effExhaust(int cd, int sira, int pct) {
+    return 'Seçilen düşmanın Töz bekleme süreleri $cd sıra uzar ve kendi $sira sırası boyunca saldırısı %$pct düşer.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override
