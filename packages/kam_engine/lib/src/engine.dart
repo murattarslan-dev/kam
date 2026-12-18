@@ -212,7 +212,18 @@ class Battle {
 
     var actual = target;
     var redirected = false;
-    if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
+    final confused = u.statusOf(StatusKind.confused);
+    if (confused != null) {
+      u.statuses.remove(confused);
+      final allies = _sortedField(a.side).where((x) => x.id != u.id).toList();
+      if (allies.isNotEmpty) {
+        actual = allies[state.rng.nextInt(allies.length)];
+        redirected = true;
+      }
+    }
+    if (!redirected &&
+        u.def.team == Team.yeralti &&
+        u.hpRatio < Rules.yeraltiLowHpThreshold) {
       final allies = _sortedField(a.side).where((x) => x.id != u.id).toList();
       if (allies.isNotEmpty && state.rng.chance(Rules.yeraltiOfkeChance)) {
         actual = allies[state.rng.nextInt(allies.length)];
@@ -411,6 +422,26 @@ class Battle {
             _events.add(
               StatusApplied(target.id, StatusKind.damageReduction, toz.id),
             );
+          }
+        case TozConfuse _:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.confused,
+                value: 1,
+                ticksLeft: 1,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.confused, toz.id));
+          }
+        case TozMultiHit h:
+          for (var i = 0; i < h.hits; i++) {
+            if (target == null || !target.isAlive || !u.isAlive) break;
+            _hit(u, target, multiplier: h.multiplier, cause: toz.id);
           }
         case TozCoverAllies c:
           final kinds = [
@@ -1196,6 +1227,12 @@ class Battle {
     if (applyReduction) {
       dmg *= 1 - reduction;
       dmg *= 1 - firstHitReductionOf(attacker, target, crit: crit);
+      final tp = target.def.passive;
+      if (tp?.kind == PassiveKind.sizeShift &&
+          !state.sideOf(target.side).passivesSuppressed &&
+          target.hpRatio <= Rules.sizeShiftThreshold) {
+        dmg *= 1 - tp!.valuesFor(target.tier)[1];
+      }
     }
     return dmg.floor().clamp(1, 1 << 30);
   }
@@ -1221,6 +1258,12 @@ class Battle {
       pct += Rules.yeraltiGozuKaraBonus;
     }
     final side = state.sideOf(u.side);
+    final own = u.def.passive;
+    if (own?.kind == PassiveKind.sizeShift &&
+        !side.passivesSuppressed &&
+        u.hpRatio > Rules.sizeShiftThreshold) {
+      pct += own!.valuesFor(u.tier)[0];
+    }
     final allies = _sortedField(u.side).where((x) => x.id != u.id);
     if (!side.passivesSuppressed) {
       for (final ally in allies) {
@@ -1234,6 +1277,7 @@ class Battle {
           case PassiveKind.firstHitReduction:
           case PassiveKind.allyDefenseAura:
           case PassiveKind.healLowestAlly:
+          case PassiveKind.sizeShift:
             break;
         }
       }

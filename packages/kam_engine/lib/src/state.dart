@@ -65,6 +65,10 @@ enum StatusKind {
   /// Her kendi sırası başında maks canın [Status.value] oranı kadar hasar
   /// (İlk Su, olumsuz).
   poison,
+
+  /// Sıradaki ilk saldırısı rastgele bir dosta gider (Yol Şaşırtma,
+  /// olumsuz).
+  confused,
 }
 
 class Status {

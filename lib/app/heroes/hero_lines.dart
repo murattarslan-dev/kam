@@ -133,4 +133,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'arcura': HeroLines(
+    entry: Line(
+      'Orman benim, yol da benim. Kaybolmak istemiyorsan geri dön.',
+      'The forest is mine, and so is the path. Turn back if you want to be found.',
+    ),
+    critDealt: Line('Gül bakalım! Gül, gül!', 'Laugh now! Laugh, laugh!'),
+    death: Line(
+      'Bir ağaç devrildi... orman yine de durur.',
+      'One tree has fallen... the forest still stands.',
+    ),
+    encounters: {
+      'semruk': Line(
+        'Ateş kuşu! Ormanımda kanadını bile yakma!',
+        'Fire bird! Don\'t so much as singe a wing in my forest!',
+      ),
+      'kambar': Line(
+        'Kökü çürümüş ağaç, ormanımdan çık!',
+        'Rotten-rooted tree, get out of my forest!',
+      ),
+    },
+  ),
 };

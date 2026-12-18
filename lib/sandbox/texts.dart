@@ -89,6 +89,9 @@ String tozName(String id) => switch (id) {
   'harac' => 'Haraç',
   'cig' => 'Çığ',
   'ilkSu' => 'İlk Su',
+  'yolSasirtma' => 'Yol Şaşırtma',
+  'gidiklama' => 'Gıdıklama',
+  'agacBoyu' => 'Ağaç Boyu',
   'ikinciSu' => 'İkinci Su',
   'otlarinDili' => 'Otların Dili',
   'daginSiginagi' => 'Dağın Sığınağı',
@@ -128,6 +131,12 @@ String tozDesc(TozDef t) {
         parts.add(
           'Rakipten ${k.amount} Kut alır; rakipte Kut yoksa düşmana ×${k.fallbackMultiplier} hasar',
         );
+      case TozConfuse _:
+        parts.add(
+          'Düşmanın sonraki sırasındaki ilk saldırısı rastgele bir dostuna gider',
+        );
+      case TozMultiHit h:
+        parts.add('Düşmana art arda ${h.hits} kez ×${h.multiplier} hasar');
       case TozPoison p:
         parts.add(
           'Düşman ${p.sira} sıra boyunca her sırası başında canının %${(p.percent * 100).round()}\'i kadar zehir hasarı alır',
@@ -242,6 +251,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.cover => '${unitName(s, st.unitId)} dostlarını sırtlandı',
     StatusKind.defenseBuff => '${unitName(s, st.unitId)} savunma artışı',
     StatusKind.poison => '${unitName(s, st.unitId)} zehirlendi',
+    StatusKind.confused => '${unitName(s, st.unitId)} yolunu şaşırdı',
   },
   SideEffectApplied se =>
     '${se.side == Side.a ? 'Sen' : 'Rakip'}: ${switch (se.kind) {

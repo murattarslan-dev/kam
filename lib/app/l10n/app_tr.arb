@@ -336,6 +336,36 @@
   "tozHarac": "Haraç",
   "tozCig": "Çığ",
   "tozIlkSu": "İlk Su",
+  "tozYolSasirtma": "Yol Şaşırtma",
+  "tozGidiklama": "Gıdıklama",
+  "passiveAgacBoyu": "Ağaç Boyu",
+  "heroArcura": "Arçura",
+  "passiveSizeShift": "Canı %{thr}'nin üstündeyken saldırısı +%{atk} artar; altına düşünce aldığı hasar %{red} azalır.",
+  "@passiveSizeShift": {
+    "placeholders": {
+      "thr": {
+        "type": "int"
+      },
+      "atk": {
+        "type": "int"
+      },
+      "red": {
+        "type": "int"
+      }
+    }
+  },
+  "effConfuse": "Seçilen düşman yolunu şaşırır: bir sonraki sırasındaki ilk saldırısı kendi takımından rastgele bir dosta gider.",
+  "effMultiHit": "Seçilen düşmana art arda {n} kez saldırının ×{mult} katı vurur.",
+  "@effMultiHit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
   "tozIkinciSu": "İkinci Su",
   "passiveOtlarinDili": "Otların Dili",
   "heroSahmeran": "Şahmeran",

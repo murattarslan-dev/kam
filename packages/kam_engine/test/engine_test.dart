@@ -1021,4 +1021,70 @@ void main() {
       expect(b.u('a1').statusOf(StatusKind.damageReduction)?.value, 0.2);
     });
   });
+
+  group('Arçura', () {
+    Battle withArcura(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.arcura, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 11,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Ağaç Boyu: canı yüksekken saldırı artar, düşükken hasar azalır', () {
+      final b = withArcura(1);
+      final arcura = b.u('a0');
+      expect(
+        b.effectiveAttack(arcura),
+        closeTo(arcura.stats.attack * 1.15, 1e-9),
+      );
+      final full = b.damageOf(b.u('b0'), arcura);
+      arcura.hp = (arcura.maxHp * 0.4).round();
+      expect(
+        b.effectiveAttack(arcura),
+        closeTo(arcura.stats.attack * 1.0, 1e-9),
+      );
+      expect(b.damageOf(b.u('b0'), arcura), lessThan(full));
+    });
+
+    test('Yol Şaşırtma: düşmanın ilk saldırısı kendi dostuna gider', () {
+      final b = withArcura(2);
+      final r = b.must(
+        const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'),
+      );
+      expect(r.events.whereType<DamageDealt>(), isEmpty);
+      b.must(const Pass(Side.a));
+      final first = b.must(
+        const Attack(Side.b, attackerId: 'b0', targetId: 'a1'),
+      );
+      final hit = first.events.whereType<DamageDealt>().first;
+      expect(hit.redirected, isTrue);
+      expect(['b1', 'b2'], contains(hit.targetId));
+      expect(b.u('b0').statusOf(StatusKind.confused), isNull);
+      final second = b.must(
+        const Attack(Side.b, attackerId: 'b1', targetId: 'a1'),
+      );
+      expect(second.events.whereType<DamageDealt>().first.targetId, 'a1');
+    });
+
+    test('Gıdıklama art arda 3 kez vurur', () {
+      final b = withArcura(3);
+      final r = b.must(
+        const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b0'),
+      );
+      final hits = r.events
+          .whereType<DamageDealt>()
+          .where((h) => h.cause == 'gidiklama')
+          .toList();
+      expect(hits, hasLength(3));
+    });
+  });
 }

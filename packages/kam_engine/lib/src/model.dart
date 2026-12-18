@@ -72,6 +72,10 @@ enum PassiveKind {
   /// canının bir oranı kadar iyileşir (Şahmeran: Otların Dili). Değerler:
   /// [iyileşme].
   healLowestAlly,
+
+  /// Canı eşiğin üstündeyken saldırısı artar, altındayken aldığı hasar
+  /// azalır (Arçura: Ağaç Boyu). Değerler: [saldırı artışı, hasar azaltma].
+  sizeShift,
 }
 
 class PassiveDef {
@@ -228,6 +232,21 @@ class TozAllyGuard extends TozEffect {
 
   final double reduction;
   final int enemySira;
+}
+
+/// Seçilen düşman yolunu şaşırır: bir sonraki sırasındaki ilk saldırısı
+/// kendi sahasından rastgele bir dosta gider (Arçura: Yol Şaşırtma).
+class TozConfuse extends TozEffect {
+  const TozConfuse();
+}
+
+/// Seçilen düşmana art arda [hits] kez saldırının [multiplier] katı;
+/// her vuruşun kendi ıska/kritik şansı var (Arçura: Gıdıklama).
+class TozMultiHit extends TozEffect {
+  const TozMultiHit({required this.hits, required this.multiplier});
+
+  final int hits;
+  final double multiplier;
 }
 
 class TozDef {
