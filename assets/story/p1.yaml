@@ -1,8 +1,9 @@
 # Önsöz 1 · Buzlu nehir
 #
 # Oyunu öğreten bölüm. Metin anlatı belgesinden (Önsöz açılışı, "Orman"a
-# kadar) bölündü; Murat 18 Ara metni bize bıraktı, kesin sayılır. Kış
-# sahnesinde tanıtım savaşı var (babanın öğretici sözleri savaşta).
+# kadar) bölündü; Murat 18 Ara metni bize bıraktı. Murat 18 Ara: savaştan
+# önce anlatı sade (doğrudan bağ dersi, sonra savaş; buz anekdotu çıktı),
+# ocak ve ateş başı savaştan sonraya alındı. Kış sahnesinde tanıtım savaşı.
 # İngilizce metin sonra eklenecek (her satıra "en:"); yoksa TR gösterilir.
 #
 # Biçim:
@@ -45,116 +46,60 @@ cast:
     side: right
 
 scenes:
-  - id: buz
-    title: { tr: Buz çatlar, en: The ice cracks }
-    music: gergin
-    bg: bg_p1_nehir.jpg
-    tint: '#4E6A78'
-    lines:
-      - tr: Buz çatlar.
-        fx: shake
-      - tr: Çocuk nehrin ortasındadır ve sesi önce ayaklarıyla duyar, sonra kulaklarıyla.
-      - tr: Ayağının altında, buzun yeşil camının ardında, kara su ağır ağır akar. Bir an, bütün ömrünün bu suyun akışından ibaret olduğunu sanır.
-      - tr: Düşer.
-        fx: flash
-      - show: cocuk
-        face: 3
-        tr: Bir el yakasından tutar, onu bir kuzu gibi buzun üstüne fırlatır.
-      - show: baba
-        face: 1
-        tr: Babası. Gülüyor; sakalına buz tutmuş, gözlerinin kenarı kırış kırış.
-      - who: baba
-        face: 1
-        tr: Bastığın yere bakma. Gideceğin yere bak.
-      - tr: Çocuk bu sözü o gün bir azar sanır. Yıllar sonra, bastığı yerin altında dokuz kat karanlık olduğunda, bunun babasının bildiği tek dua olduğunu anlayacaktır.
-
-  - id: ocak
-    title: { tr: Ocak, en: The hearth }
-    music: sakin
-    bg: bg_p1_ocak.jpg
-    tint: '#7A3F1C'
-    lines:
-      - tr: Onların evi yoktur, yalnızca ocakları vardır. Bir keçe, iki kazık, bir kazan, bir kopuz; akşam nerede konaklarlarsa ocak orada yanar ve orası ev olur.
-      - tr: Baba ilk kıvılcıma bir parça yağ atar. Ateşin dili ağarınca mırıldanır.
-      - who: baba
-        face: 2
-        tr: Od Ana, ocağımız sönmesin.
-      - tr: Bozkırda her çocuğun bildiğini o da bilir. Ocak bir evin canıdır; kapının eşiğine basılmaz, ateşe su dökülmez, yere düşen ekmek öpülüp alına konur.
-      - tr: Ama bir şeyi bozkırın hiçbir çocuğu bilmez, ve o bilir.
-
   - id: bag
     title: { tr: Bağ, en: The bond }
     music: gizemli
     bg: bg_p1_cember.jpg
     tint: '#1E2A44'
     lines:
-      - tr: Gece, nehrin karşı kıyısında, baba iki parmağını ağzına koyup ıslık çalar.
+      - who: baba
+        face: 1
+        tr: Hadi evlat, artık öğrenme zamanın geldi.
       - show: bozkurt
-        tr: Ağaçların arasından yaşlı bir bozkurt çıkar. Kara tüylerine kır düşmüş, yürüyüşünde acele yoktur.
-      - tr: Ardından taş yüzlü, ağır adımlı bir dağ iyesi iner; bastığı yerde kar gıcırdamaz, kaya gıcırdar.
-      - tr: Onlar babasının sırrıdır. Baba onlara buyurmaz, onlar da babaya boyun eğmez. Aralarında bir soluk, bir ad, bir söz vardır. Baba buna bağ der.
-      - tr: Obaların ak kamları ise buna yasak bağ der. Bir insanın bir yaratıkla soluk paylaşması göğe el uzatmaktır, ve göğe el uzatanın Kut'u kirlenir.
+        tr: Baba ıslık çalar. Ağaçların arasından yaşlı bir bozkurt, ardından taş yüzlü bir dağ iyesi çıkar.
+      - tr: Onlar babasının sırrıdır. Baba buna bağ der; obaların ak kamları ise yasak bağ.
       - who: baba
         tr: Gel. Bu gece sen yapacaksın.
       - ritual: bag
         who: bozkurt
       - who: baba
-        face: 2
-        tr: Adını ver ama onu sahiplenme. Sahiplenirsen tasma olur, bağ olmaz.
-      - show: cocuk
-        face: 1
-        tr: Çocuk kurdun boynuna sarılıp güler.
-      - who: baba
         face: 3
-        tr: Kimse görmemeli.
+        tr: Adını ver ama onu sahiplenme. Ve kimse görmemeli.
 
-  - id: atesbasi
+  - id: kis
+    title: { tr: Kış, en: Winter }
+    music: gergin
+    bg: bg_p1_nehir.jpg
+    tint: '#6D7F86'
+    lines:
+      - tr: Bir gece dere boyundaki yılkı sürüsüne köpek başlı itbaraklar dadanır.
+        fx: shake
+      - who: baba
+        face: 2
+        tr: Bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
+      - battle: p1_yilki
+      - tr: Sürü dağılır. Sabah yılkıcılar karda kurt izlerini görür, Gök Tengri'ye şükreder.
+      - who: baba
+        face: 1
+        tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
+
+  - id: ocak
     title: { tr: Ateş başı, en: By the fire }
     music: sakin
     bg: bg_p1_ocak.jpg
     tint: '#5A2C14'
     lines:
+      - tr: Onların evi yoktur, yalnızca ocakları vardır. Baba ateşe bir parça yağ atar.
+      - who: baba
+        face: 2
+        tr: Od Ana, ocağımız sönmesin.
       - who: cocuk
         face: 2
         tr: Neden saklıyoruz? Kötü bir şey yapmıyoruz ki.
-      - show: baba
-        face: 2
-        tr: Baba uzun süre ateşe bakar. Babası ateşe baktığında çocuk onun başka bir yere baktığını bilir; o yere çocuk hiç girememiştir.
       - who: baba
         face: 2
-        tr: İnsanlar gözlerinin önünde kurtulmaktan korkmazlar, oğul. Kendilerini kimin kurtardığını öğrenmekten korkarlar.
-      - tr: Çocuk bunu da anlamaz. Ama babasının ona "oğul" dediği nadir gecelerden biri olduğu için sözü aklında tutar.
-
-  - id: kis
-    title: { tr: Kış, en: Winter }
-    music: mutlu
-    bg: bg_p1_nehir.jpg
-    tint: '#6D7F86'
-    lines:
-      - tr: O kış böyle geçer. Baba ile oğul obadan obaya değil, ıssızdan ıssıza göçer.
-      - tr: Bir gece karın sessizliğini bir kişneme yırtar. Aşağıda, dere boyunda bir yılkı sürüsü; çevresinde karanlıkta yanan gözler. Köpek başlı itbarak sürüsü.
-        fx: shake
-      - who: baba
-        face: 3
-        tr: Yılkıcılar uyuyor. Kimse görmeyecek.
-      - who: baba
-        face: 2
-        tr: Bu gece bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
-      - battle: p1_yilki
-      - tr: Sürü dağılır. Bozkurt bir kez uluyup karanlığa karışır; dağ iyesi yeniden kayaya döner.
-      - tr: Sabah yılkıcılar karda kurt izlerini görür, ellerini göğe açıp Gök Tengri'ye şükreder.
-      - who: baba
-        face: 1
-        tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
-      - tr: Bir sabah çığ altında kalmış bir çobanı dağ iyesi omzunda taşıyıp yurdunun kapısına bırakır. Çoban bunu ak sakallı bir ermişin işi sanar.
-      - who: cocuk
-        face: 2
-        tr: Ama ermiş değildi ki...
-      - who: baba
-        face: 1
-        tr: Varsın ermiş olsun. Ermiş iyi bir şeydir.
-      - tr: Mutlu bir zamandır. Mutluluğun en sinsi yanı da budur; içindeyken adını koydurmaz.
-      - tr: Ve her yolculukta, uzakta, bir kayın dalında tek bir ak kuş onları izler. Hiç ötmez. Kanatları karın içinde kaybolacak kadar beyaz, yalnız gözleri karadır.
+        tr: İnsanlar kurtulmaktan korkmazlar, oğul. Kendilerini kimin kurtardığını öğrenmekten korkarlar.
+      - tr: Ve uzakta, bir kayın dalında tek bir ak kuş onları izler. Hiç ötmez.
       - who: cocuk
         face: 1
         tr: Bak, yine geldi.
