@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
 
+import '../heroes/hero_catalog.dart';
+import '../heroes/hero_progress.dart';
 import '../heroes/kam_level.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
@@ -543,7 +545,10 @@ class _Records extends StatelessWidget {
         children: [
           SectionTitle(l.statsHeader),
           ListenableBuilder(
-            listenable: StoryProgress.instance..load(),
+            listenable: Listenable.merge([
+              StoryProgress.instance..load(),
+              HeroProgress.listenable,
+            ]),
             builder: (context, _) {
               final story = StoryProgress.instance;
               final tiles = [
@@ -551,7 +556,7 @@ class _Records extends StatelessWidget {
                   asset: UiAsset.iconPower,
                   icon: Icons.shield_moon,
                   label: l.warPower,
-                  value: _grouped(session.warPower),
+                  value: _grouped(accountWarPower()),
                 ),
                 _RecordTile(
                   asset: UiAsset.iconHeroCount,

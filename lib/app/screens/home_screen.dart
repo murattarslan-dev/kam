@@ -14,6 +14,8 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'profile_screen.dart';
+import '../heroes/hero_catalog.dart';
+import '../heroes/hero_progress.dart';
 import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
@@ -38,6 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // Tüm sekmelerde ana menü listesi; sekme değişince müzik kesintisiz sürer.
     Music.instance.playMenu();
+    // Savaş gücü bütün kahramanların gelişiminden hesaplanır.
+    HeroProgress.loadAll();
   }
 
   @override
@@ -303,13 +307,16 @@ class _TopBar extends StatelessWidget {
                 const SizedBox(height: 4),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: compact ? 110 : 130),
-                  child: _PlateBadge(
-                    asset: UiAsset.iconPower,
-                    icon: Icons.shield_moon,
-                    value: session.warPower,
-                    label: l.warPower,
-                    height: resH,
-                    color: KamColors.gold,
+                  child: ListenableBuilder(
+                    listenable: HeroProgress.listenable,
+                    builder: (context, _) => _PlateBadge(
+                      asset: UiAsset.iconPower,
+                      icon: Icons.shield_moon,
+                      value: accountWarPower(),
+                      label: l.warPower,
+                      height: resH,
+                      color: KamColors.gold,
+                    ),
                   ),
                 ),
               ],
@@ -424,7 +431,9 @@ class _PlateBadge extends StatelessWidget {
           children: [
             SlotIcon(asset, icon, size: 16),
             const SizedBox(width: 5),
-            text,
+            Flexible(
+              child: FittedBox(fit: BoxFit.scaleDown, child: text),
+            ),
           ],
         ),
       ),
