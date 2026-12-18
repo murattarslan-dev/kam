@@ -72,9 +72,7 @@ void main() {
     });
   }
 
-  testWidgets('hazırlık maçında test araçları yok, hesaplayıcı var', (
-    tester,
-  ) async {
+  testWidgets('hazırlık maçında test araçları ve hesaplar yok', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -91,7 +89,8 @@ void main() {
     expect(find.text('Düzenle'), findsNothing);
     await tester.tap(find.byTooltip('Menü'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Hesaplar'), findsOneWidget);
+    expect(find.text('Günlük'), findsOneWidget);
+    expect(find.text('Hesaplar'), findsNothing);
     expect(find.text('Yeniden başlat'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));

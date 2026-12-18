@@ -805,8 +805,8 @@ class _BattleScreenState extends State<BattleScreen>
     setState(() => _log.add(note));
   }
 
-  /// Test araçları (birim detayı/düzenleme, Kut düzenleme, yeniden başlat)
-  /// hazırlık maçında kapalı; hesaplayıcı bilgi verdiği için kalır.
+  /// Test araçları (birim detayı/düzenleme, Kut düzenleme, hesaplar,
+  /// yeniden başlat) hazırlık maçında kapalı.
   bool get _debugTools => !widget.practice;
 
   void _showDetails(Unit u) {
@@ -1336,12 +1336,13 @@ class _BattleScreenState extends State<BattleScreen>
             subtitle: 'Savaşta olan her şey',
             onTap: () => Navigator.of(ctx).pop('log'),
           ),
-          ParchmentRow(
-            leading: const Icon(Icons.calculate, color: KamColors.ink),
-            title: 'Hesaplar',
-            subtitle: 'Hasar ve çarpanlar',
-            onTap: () => Navigator.of(ctx).pop('calc'),
-          ),
+          if (_debugTools)
+            ParchmentRow(
+              leading: const Icon(Icons.calculate, color: KamColors.ink),
+              title: 'Hesaplar',
+              subtitle: 'Hasar ve çarpanlar',
+              onTap: () => Navigator.of(ctx).pop('calc'),
+            ),
           if (_debugTools)
             ParchmentRow(
               leading: const Icon(Icons.replay, color: KamColors.ink),
