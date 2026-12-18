@@ -39,19 +39,20 @@ enum BotDifficulty {
 /// dengeli, uçlar bir tercihten vazgeçip öbürüne yaslanmaktır.
 class BotPersonality {
   const BotPersonality({
-    this.tozVsTier = 0,
-    this.kutTiming = 0,
+    this.evolveVsSave = 0,
+    this.tozVsMiracle = 0,
     this.prey = 0,
     this.basis = 0,
     this.healVsAttack = 0,
     this.endureVsRest = 0,
   });
 
-  /// -1 Tözcü (Kut'u Töz'e harcar) ↔ 1 Kademeci (Kut'u evrime harcar).
-  final double tozVsTier;
+  /// -1 Evrimci (Kut'u hemen evrime harcar) ↔ 1 Biriktiren (Kut'u Töz ve
+  /// mucize için biriktirir).
+  final double evolveVsSave;
 
-  /// -1 Anlık (Kut'u hemen kullanır) ↔ 1 Mucizeci (büyük mucizeye saklar).
-  final double kutTiming;
+  /// -1 Tözcü (biriktirdiğini Töz'e harcar) ↔ 1 Mucizeci (mucizeye saklar).
+  final double tozVsMiracle;
 
   /// -1 Zayıfı avlar ↔ 1 Güçlüyü indirir.
   final double prey;
@@ -70,15 +71,19 @@ class BotPersonality {
   /// 0-1: saldırganlık (önce saldırır).
   double get aggression => _u(healVsAttack);
 
-  /// Mucize için ayrılan Kut (Anlık 0, dengeli 6, Mucizeci 12).
-  int get kutReserve => (_u(kutTiming) * 12).round();
+  /// Mucize için ayrılan Kut: Mucizeci ve Biriktiren olduğu ölçüde (en çok
+  /// 12), Tözcü hiç ayırmaz.
+  int get kutReserve =>
+      (12 * _u(tozVsMiracle) * (0.5 + 0.5 * _u(evolveVsSave))).round();
 
-  /// Mucize isteği: Anlık da fırsat görünce kullanır ama daha seyrek.
-  double get miracleEagerness => 0.3 + 0.7 * _u(kutTiming);
+  /// Mucize isteği: Tözcü de fırsat görünce kullanır ama daha seyrek.
+  double get miracleEagerness => 0.3 + 0.7 * _u(tozVsMiracle);
 
   /// Evrim ve Töz için harcanabilir Kut'un üstünde istenen fazladan Kut.
-  int get evolveExtra => (1.5 * (1 - tozVsTier)).round();
-  int get tozExtra => (1.5 * (1 + tozVsTier)).round();
+  /// Evrimci hemen evrimleşir; Biriktiren evrimi erteler. Tözcü Töz'ü hemen
+  /// kullanır; Mucizeci Töz'e ancak bol Kut'ta harcar.
+  int get evolveExtra => (4 * _u(evolveVsSave)).round();
+  int get tozExtra => (3 * _u(tozVsMiracle)).round();
 
   /// Bu oranın altındaki kahraman kenara çekilir (0 = hiç).
   double get withdrawBelow {
@@ -87,15 +92,15 @@ class BotPersonality {
   }
 
   BotPersonality copyWith({
-    double? tozVsTier,
-    double? kutTiming,
+    double? evolveVsSave,
+    double? tozVsMiracle,
     double? prey,
     double? basis,
     double? healVsAttack,
     double? endureVsRest,
   }) => BotPersonality(
-    tozVsTier: tozVsTier ?? this.tozVsTier,
-    kutTiming: kutTiming ?? this.kutTiming,
+    evolveVsSave: evolveVsSave ?? this.evolveVsSave,
+    tozVsMiracle: tozVsMiracle ?? this.tozVsMiracle,
     prey: prey ?? this.prey,
     basis: basis ?? this.basis,
     healVsAttack: healVsAttack ?? this.healVsAttack,
@@ -103,8 +108,8 @@ class BotPersonality {
   );
 
   Map<String, double> toJson() => {
-    'tozVsTier': tozVsTier,
-    'kutTiming': kutTiming,
+    'evolveVsSave': evolveVsSave,
+    'tozVsMiracle': tozVsMiracle,
     'prey': prey,
     'basis': basis,
     'healVsAttack': healVsAttack,
@@ -114,8 +119,8 @@ class BotPersonality {
   factory BotPersonality.fromJson(Map<String, Object?> j) {
     double d(String k) => ((j[k] as num?)?.toDouble() ?? 0).clamp(-1.0, 1.0);
     return BotPersonality(
-      tozVsTier: d('tozVsTier'),
-      kutTiming: d('kutTiming'),
+      evolveVsSave: d('evolveVsSave'),
+      tozVsMiracle: d('tozVsMiracle'),
       prey: d('prey'),
       basis: d('basis'),
       healVsAttack: d('healVsAttack'),
@@ -126,8 +131,8 @@ class BotPersonality {
   @override
   bool operator ==(Object other) =>
       other is BotPersonality &&
-      other.tozVsTier == tozVsTier &&
-      other.kutTiming == kutTiming &&
+      other.evolveVsSave == evolveVsSave &&
+      other.tozVsMiracle == tozVsMiracle &&
       other.prey == prey &&
       other.basis == basis &&
       other.healVsAttack == healVsAttack &&
@@ -135,8 +140,8 @@ class BotPersonality {
 
   @override
   int get hashCode => Object.hash(
-    tozVsTier,
-    kutTiming,
+    evolveVsSave,
+    tozVsMiracle,
     prey,
     basis,
     healVsAttack,
@@ -149,23 +154,33 @@ enum BotPreset {
   /// Bütün eksenler ortada.
   bilge(BotPersonality()),
 
-  /// Önce saldırır, Kut'u hemen harcar, geri çekilmez.
-  akinci(BotPersonality(healVsAttack: 1, kutTiming: -1, endureVsRest: -1)),
+  /// Önce saldırır, Kut'u hemen evrime ve Töz'e döker, geri çekilmez.
+  akinci(
+    BotPersonality(
+      healVsAttack: 1,
+      evolveVsSave: -0.5,
+      tozVsMiracle: -1,
+      endureVsRest: -1,
+    ),
+  ),
 
   /// Zayıfı avlar, ham hasara bakar.
   avci(BotPersonality(prey: -1, basis: 1, healVsAttack: 0.5)),
 
-  /// Kut'u büyük mucizeye saklar.
-  biriktirici(BotPersonality(kutTiming: 1)),
-
-  /// Önce iyileşir, yaralıyı dinlendirir, en tehlikeliyi indirir.
+  /// Önce iyileşir, yaralıyı dinlendirir, en güçlüyü indirir.
   temkinli(BotPersonality(healVsAttack: -1, endureVsRest: 1, prey: 1)),
 
-  /// Kut'u Töz'e harcar.
-  tozcu(BotPersonality(tozVsTier: -1)),
+  /// Kut'u hemen evrime harcar.
+  evrimci(BotPersonality(evolveVsSave: -1)),
 
-  /// Kut'u evrime harcar.
-  kademeci(BotPersonality(tozVsTier: 1));
+  /// Kut'u biriktirir, evrimi erteler.
+  biriktirici(BotPersonality(evolveVsSave: 1)),
+
+  /// Kut'u Töz'lere harcar.
+  tozcu(BotPersonality(tozVsMiracle: -1)),
+
+  /// Kut'u büyük mucizeye saklar.
+  mucizeci(BotPersonality(evolveVsSave: 0.5, tozVsMiracle: 1));
 
   const BotPreset(this.personality);
 
@@ -268,7 +283,7 @@ class Bot {
       () => _tozChoice(battle, me, field, enemies, pick),
     ];
     // Usta evrimi kaçırmaz: önce evrimi dener (eşiği kişiliğe göre).
-    if (_p.tozVsTier < 0 && difficulty != BotDifficulty.usta) {
+    if (_p.evolveVsSave > 0 && difficulty != BotDifficulty.usta) {
       steps.insert(0, steps.removeAt(1));
     }
     if (!_forgetful) {
@@ -319,7 +334,7 @@ class Bot {
     final order = field.where((u) => u.tier < u.ownedTier).toList()
       ..sort((x, y) {
         final t = x.tier.compareTo(y.tier);
-        if (t != 0 && _p.tozVsTier < 0) return t;
+        if (t != 0 && _p.evolveVsSave > 0) return t;
         return y.baseStats.attack.compareTo(x.baseStats.attack);
       });
     for (final u in order) {

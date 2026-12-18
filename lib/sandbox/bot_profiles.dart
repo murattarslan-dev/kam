@@ -15,22 +15,25 @@ String presetName(BotPreset p) => switch (p) {
   BotPreset.bilge => 'Bilge',
   BotPreset.akinci => 'Akıncı',
   BotPreset.avci => 'Avcı',
-  BotPreset.biriktirici => 'Kut Biriktiren',
   BotPreset.temkinli => 'Temkinli',
+  BotPreset.evrimci => 'Evrimci',
+  BotPreset.biriktirici => 'Kut Biriktiren',
   BotPreset.tozcu => 'Tözcü',
-  BotPreset.kademeci => 'Kademeci',
+  BotPreset.mucizeci => 'Mucizeci',
 };
 
 String presetBlurb(BotPreset p) => switch (p) {
   BotPreset.bilge => 'Dengeli: hiçbir yöne yaslanmaz.',
   BotPreset.akinci =>
-    'Önce saldırır, Kut\'u hemen harcar, yaralısını geri çekmez.',
+    'Önce saldırır, Kut\'u hemen evrime ve Töz\'e döker, yaralısını geri çekmez.',
   BotPreset.avci => 'Zayıfı avlar, hedefi ham hasara göre seçer.',
-  BotPreset.biriktirici => 'Kut\'u biriktirir, büyük mucizenin vaktini bekler.',
   BotPreset.temkinli =>
     'Önce iyileşir ve korunur, yaralıyı dinlendirir, en güçlüyü indirir.',
-  BotPreset.tozcu => 'Kut\'u Töz\'lere harcar, evrimi sonraya bırakır.',
-  BotPreset.kademeci => 'Kut\'u evrime harcar, Töz\'leri idareli kullanır.',
+  BotPreset.evrimci => 'Kut\'u hemen evrime harcar.',
+  BotPreset.biriktirici =>
+    'Kut\'u biriktirir, evrimi erteler; Töz ve mucize için saklar.',
+  BotPreset.tozcu => 'Kut\'unu Töz\'lere harcar.',
+  BotPreset.mucizeci => 'Kut\'u biriktirip büyük mucizenin vaktini bekler.',
 };
 
 String difficultyName(BotDifficulty d) => switch (d) {
@@ -63,7 +66,7 @@ class BotChoice {
   /// Varsayılan rakip: Usta Bilge.
   static const fallback = BotChoice(BotPersonality(), preset: BotPreset.bilge);
 
-  static const _key = 'practice.bot.v2';
+  static const _key = 'practice.bot.v3';
 
   static Future<BotChoice> load() async {
     try {
@@ -245,18 +248,18 @@ class _BotPickerState extends State<_BotPicker> {
                 ),
                 const SizedBox(height: 10),
                 slider(
-                  'Tözcü',
-                  'Kademeci',
-                  'Kut\'u Töz\'e mi, evrime mi harcar',
-                  p.tozVsTier,
-                  (v) => p.copyWith(tozVsTier: v),
+                  'Evrimci',
+                  'Biriktiren',
+                  'Kut\'u hemen evrime mi harcar, Töz ve mucize için mi biriktirir',
+                  p.evolveVsSave,
+                  (v) => p.copyWith(evolveVsSave: v),
                 ),
                 slider(
-                  'Anlık',
+                  'Tözcü',
                   'Mucizeci',
-                  'Kut\'u hemen mi kullanır, mucizeye mi saklar',
-                  p.kutTiming,
-                  (v) => p.copyWith(kutTiming: v),
+                  'Biriktirdiğini Töz\'e mi, mucizeye mi harcar',
+                  p.tozVsMiracle,
+                  (v) => p.copyWith(tozVsMiracle: v),
                 ),
                 slider(
                   'Zayıfı avlar',
