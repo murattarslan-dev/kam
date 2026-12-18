@@ -710,8 +710,8 @@ void main() {
         b.must(const Evolve(Side.a, unitId: 'a0'));
         final x = b.u('a0');
         expect(x.tier, 2);
-        expect(x.maxHp, 1300);
-        expect(x.hp, 780);
+        expect(x.maxHp, (1000 * Rules.tierStatGrowth).round());
+        expect(x.hp, (x.maxHp * 0.6).round());
         expect(b.state.sideOf(Side.a).kut, Rules.startingKut + 1 - 3);
         expect(
           b.apply(const Evolve(Side.a, unitId: 'a0')).rejection?.code,

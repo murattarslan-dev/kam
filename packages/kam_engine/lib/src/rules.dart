@@ -28,7 +28,7 @@ abstract final class Rules {
 
   static const evolveCostTier2 = 3;
   static const evolveCostTier3 = 3;
-  static const tierStatGrowth = 1.3;
+  static const tierStatGrowth = 1.15;
 
   static const baseCritChance = 0.03;
 
