@@ -570,6 +570,40 @@ abstract final class Roster {
     ),
   );
 
+  static const kambar = HeroDef(
+    id: 'kambar',
+    team: Team.yeralti,
+    element: HeroElement.agac,
+    role: Role.kalkan,
+    baseStats: Stats(hp: 1450, attack: 80, defense: 40),
+    passive: PassiveDef(
+      id: 'yilkiPiri',
+      kind: PassiveKind.guardLowest,
+      valuesByTier: [
+        [0.15],
+        [0.20],
+        [0.25],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'kuruk',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozLasso(sira: 1)],
+    ),
+    toz2: TozDef(
+      id: 'yilkiAkini',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [
+        TozAreaDamage(multiplier: 0.5),
+        TozAreaWeaken(attackDown: 0.20, sira: 1),
+      ],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -588,5 +622,6 @@ abstract final class Roster {
     yalcuk,
     alKarisi,
     itbarak,
+    kambar,
   ];
 }

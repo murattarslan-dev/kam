@@ -611,6 +611,37 @@
       }
     }
   },
+  "tozKuruk": "Kuruk",
+  "tozYilkiAkini": "Yılkı Akını",
+  "passiveYilkiPiri": "Yılkı Piri",
+  "heroKambar": "Kambar",
+  "passiveGuardLowest": "Kendi sırası başında canı en azalmış dostu (kendisi hariç) korur: o dost rakibin sonraki sırasında %{pct} az hasar alır.",
+  "@passiveGuardLowest": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effLasso": "Seçilen düşmanı kurukla bağlar: düşman kendi {sira} sırası boyunca, Kambar sahadayken saldırı ve Töz'le yalnız Kambar'ı hedefleyebilir.",
+  "@effLasso": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      }
+    }
+  },
+  "effAreaWeaken": "Sahadaki tüm düşmanların saldırısı kendi {sira} sırası boyunca %{pct} düşer.",
+  "@effAreaWeaken": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

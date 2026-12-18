@@ -210,7 +210,7 @@ class Battle {
     if (target == null || target.side == a.side || !target.onField) {
       return const Rejection(RejectionCode.invalidTarget);
     }
-    if (!_tauntAllows(target)) {
+    if (!_tauntAllows(target, u)) {
       return const Rejection(RejectionCode.mustTargetTaunt);
     }
     if (target.statusOf(StatusKind.untargetable) != null) {
@@ -306,7 +306,7 @@ class Battle {
       if (target == null || target.side == t.side || !target.onField) {
         return const Rejection(RejectionCode.invalidTarget);
       }
-      if (!_tauntAllows(target)) {
+      if (!_tauntAllows(target, u)) {
         return const Rejection(RejectionCode.mustTargetTaunt);
       }
       if (target.statusOf(StatusKind.untargetable) != null) {
@@ -742,6 +742,37 @@ class Battle {
             if (target == null || !target.isAlive) break;
             if (!a.isAlive) continue;
             _hit(a, target, multiplier: p.multiplier, cause: toz.id);
+          }
+        case TozLasso l:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.lassoed,
+                value: 1,
+                ticksLeft: l.sira,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.lassoed, toz.id));
+          }
+        case TozAreaWeaken w:
+          for (final x in _sortedField(t.side.other)) {
+            if (!x.isAlive) continue;
+            x.statuses.add(
+              Status(
+                kind: StatusKind.cursed,
+                value: w.attackDown,
+                ticksLeft: w.sira,
+                tickOn: x.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(x.id, StatusKind.cursed, toz.id));
           }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
@@ -1688,7 +1719,12 @@ class Battle {
 
   /// Rakipte saldırıyı üstüne çeken canlı bir kahraman varsa yalnız o
   /// hedeflenebilir.
-  bool _tauntAllows(Unit target) {
+  bool _tauntAllows(Unit target, Unit attacker) {
+    final lasso = attacker.statusOf(StatusKind.lassoed);
+    if (lasso != null) {
+      final holder = state.unitById(lasso.sourceUnitId ?? '');
+      if (holder != null && holder.onField) return target.id == holder.id;
+    }
     final taunters = _sortedField(
       target.side,
     ).where((x) => x.statusOf(StatusKind.taunt) != null);
@@ -1865,6 +1901,7 @@ class Battle {
           case PassiveKind.fullMoonGuard:
           case PassiveKind.healCut:
           case PassiveKind.packHunt:
+          case PassiveKind.guardLowest:
             break;
         }
       }
@@ -1938,6 +1975,7 @@ class Battle {
     _tickRegen();
     _tickPoison();
     _healLowestAllies();
+    _guardLowest();
     _castShadows();
     _regenLost();
     state.snapshots[state.sira] = side.copy();
@@ -2035,6 +2073,34 @@ class Battle {
         by: healer.id,
         cause: p.id,
       );
+    }
+  }
+
+  /// Yılkı Piri: sırası başlayan tarafta pasifi olan her kahraman, canı
+  /// oranca en düşük dostunu rakibin sonraki sırası için korur.
+  void _guardLowest() {
+    if (state.active.passivesSuppressed) return;
+    for (final g in _sortedField(state.current)) {
+      final p = g.def.passive;
+      if (p?.kind != PassiveKind.guardLowest || !g.isAlive) continue;
+      Unit? lowest;
+      for (final a in _sortedField(state.current)) {
+        if (a.id == g.id || !a.isAlive) continue;
+        if (lowest == null || a.hpRatio < lowest.hpRatio) lowest = a;
+      }
+      if (lowest == null) continue;
+      lowest.statuses.add(
+        Status(
+          kind: StatusKind.damageReduction,
+          value: p!.valuesFor(g.tier)[0],
+          ticksLeft: 1,
+          tickOn: state.current.other,
+          source: p.id,
+          sourceSide: state.current,
+          sourceUnitId: g.id,
+        ),
+      );
+      _events.add(StatusApplied(lowest.id, StatusKind.damageReduction, p.id));
     }
   }
 

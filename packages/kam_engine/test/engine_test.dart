@@ -1875,4 +1875,72 @@ void main() {
       expect(b.canAttackVisible('a1'), isTrue);
     });
   });
+
+  group('Kambar', () {
+    Battle withKambar(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.kambar, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 61,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Yılkı Piri en zayıf dostu korur', () {
+      final b = withKambar(1);
+      b.u('a2').hp = 100;
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      final st = b.u('a2').statusOf(StatusKind.damageReduction);
+      expect(st?.value, 0.15);
+      expect(b.u('a1').statusOf(StatusKind.damageReduction), isNull);
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      expect(b.u('a2').statusOf(StatusKind.damageReduction)?.value, 0.15);
+    });
+
+    test('Kuruk: düşman yalnız Kambar\'ı hedefleyebilir', () {
+      final b = withKambar(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      b.must(const Pass(Side.a));
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'))
+            .rejection
+            ?.code,
+        RejectionCode.mustTargetTaunt,
+      );
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b1', targetId: 'a1'))
+            .accepted,
+        isTrue,
+      );
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'))
+            .accepted,
+        isTrue,
+      );
+    });
+
+    test('Yılkı Akını tüm düşmanlara vurur, saldırılarını düşürür', () {
+      final b = withKambar(3);
+      final atk = b.effectiveAttack(b.u('b2'));
+      final r = b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      final hit = r.events
+          .whereType<DamageDealt>()
+          .map((e) => e.targetId)
+          .toSet();
+      expect(hit.containsAll(['b0', 'b1', 'b2']), isTrue);
+      expect(b.effectiveAttack(b.u('b2')), lessThan(atk));
+    });
+  });
 }

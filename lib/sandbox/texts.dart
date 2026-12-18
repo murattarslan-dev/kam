@@ -95,6 +95,9 @@ String tozName(String id) => switch (id) {
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
   'disGecirme' => 'Diş Geçirme',
+  'kuruk' => 'Kuruk',
+  'yilkiAkini' => 'Yılkı Akını',
+  'yilkiPiri' => 'Yılkı Piri',
   'suruSaldirisi' => 'Sürü Saldırısı',
   'suru' => 'Sürü',
   'cigerCalma' => 'Ciğer Çalma',
@@ -241,6 +244,14 @@ String tozDesc(TozDef t) {
         parts.add(
           'Düşmanın Töz beklemeleri +${x.cooldownAdd}, ${x.sira} sıra saldırısı −%${(x.attackDown * 100).round()}',
         );
+      case TozLasso l:
+        parts.add(
+          'Düşman ${l.sira} sıra yalnız kullananı hedefleyebilir (sahadayken)',
+        );
+      case TozAreaWeaken w:
+        parts.add(
+          'Tüm düşmanların saldırısı ${w.sira} sıra −%${(w.attackDown * 100).round()}',
+        );
       case TozHold h:
         parts.add('Hedef ${h.sira} sıra kenara çekilemez, takas edilemez');
       case TozPackAttack p:
@@ -383,6 +394,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.defenseDown => '${unitName(s, st.unitId)} savunması kırıldı',
     StatusKind.regen => '${unitName(s, st.unitId)} ay ışığında',
     StatusKind.held => '${unitName(s, st.unitId)} dişe geçirildi',
+    StatusKind.lassoed => '${unitName(s, st.unitId)} kuruklandı',
     StatusKind.counter => '${unitName(s, st.unitId)} başlarını uzattı',
     StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
   },
