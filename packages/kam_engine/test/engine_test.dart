@@ -610,7 +610,7 @@ void main() {
       b.must(const Pass(Side.a));
       b.must(const Pass(Side.b));
       // 1. dinlenme: %5 can, henüz dönemez.
-      expect(b.u('a0').hp, 550);
+      expect(b.u('a0').hp, 500 + (1000 * Rules.restHealPercent).round());
       expect(
         b
             .apply(const Swap(Side.a, fieldUnitId: 'a1', benchUnitId: 'a0'))
@@ -621,7 +621,7 @@ void main() {
       b.must(const Pass(Side.a));
       b.must(const Pass(Side.b));
       // 2. dinlenme bitti: geri döner.
-      expect(b.u('a0').hp, 600);
+      expect(b.u('a0').hp, 500 + 2 * (1000 * Rules.restHealPercent).round());
       b.must(const Swap(Side.a, fieldUnitId: 'a1', benchUnitId: 'a0'));
       expect(b.u('a0').onField, isTrue);
       expect(b.u('a1').location, UnitLocation.withdrawn);

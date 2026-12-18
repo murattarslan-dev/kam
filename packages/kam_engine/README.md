@@ -56,7 +56,7 @@ günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
   başlar. Sırayı veren savaş boyu %5 kritik şansı alır (ıska %3 kalır) ve
   ikinci başlayan olarak +1 Kut'u da alır.
 - Dinlenme (Murat 16 Ara): kenara çekilen kahraman her kendi sırasının
-  başında maks canının %5'i kadar iyileşir; 2 kendi sırası dinlenince yeniden
+  başında maks canının %2'si kadar iyileşir; 2 kendi sırası dinlenince yeniden
   sürülebilir (takasla ya da boş yuvaya). Çekilirken Töz/mucize etkileri
   silinir. Bir sırada en fazla bir kenara çekme (takas dahil).
 - Çekilme (Murat 17 Ara): `Retreat` yalnız kendi sırasında. Hikayede savaş
