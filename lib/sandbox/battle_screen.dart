@@ -908,14 +908,26 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '%${(ratio * 100).round()}'
-                    '${lost > 0 ? '  ✝$lost' : ''}',
+                    '%${(ratio * 100).round()}',
                     style: const TextStyle(
                       fontFamily: KamFonts.title,
                       fontSize: 11,
                       color: Hud.boneDim,
                     ),
                   ),
+                  if (lost > 0) ...[
+                    const SizedBox(width: 8),
+                    const BalbalIcon(size: 13),
+                    const SizedBox(width: 2),
+                    Text(
+                      '$lost',
+                      style: const TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontSize: 11,
+                        color: Hud.boneDim,
+                      ),
+                    ),
+                  ],
                   ..._sideEffects(st),
                 ],
               ),
