@@ -181,6 +181,17 @@ const Map<String, String> _tr = {
       'Semruk bunu anlar, eti dilinin altında saklar ve yeryüzüne varınca '
       'yerine yapıştırır. Kimi anlatıda yaşlanınca ateşe girer, küllerinden '
       'yeniden doğar.',
+  // Kaynak: eski Türk inanışında Ay tanrıçası Yalçuk (Güneş Koyaş'ın eşi,
+  // yedi katlı gök evi, hilal boynuz); yeni aya selam, tutulmada gürültü.
+  'yalcuk':
+      'Yalçuk, eski Türk inanışında Ay\'ın tanrıçasıdır; Güneş Koyaş\'ın eşi '
+      'sayılır. Göğün yedi katlı evinde oturur, başında hilal biçimli '
+      'boynuzlar taşır. Ay\'ın büyüyüp küçülmesi onun yüzünü gösterip '
+      'saklamasıdır; Türkler zamanı, ekimi, yolculuğu ve doğumu Ay\'ın '
+      'evrelerine göre ölçerdi, yeni ayı görünce dilek tutar, ona selam '
+      'verirdi. Ay tutulunca bir kötü ruhun onu yutmaya çalıştığına inanılır, '
+      'halk gürültüyle o ruhu kovardı. Kararan Ay yeniden dolduğunda Yalçuk '
+      'karanlıktan dönmüş demektir.',
 };
 
 const Map<String, String> _en = {
@@ -335,4 +346,14 @@ const Map<String, String> _en = {
       'calf. Semruk understands, hides the flesh under its tongue and puts '
       'it back in place when they reach the world above. In some tellings, '
       'when it grows old it walks into fire and is reborn from its ashes.',
+  'yalcuk':
+      'Yalçuk is the goddess of the Moon in old Turkic belief, counted as the '
+      'wife of Koyash the Sun. She dwells in the seven-storied house of the '
+      'sky and wears crescent-shaped horns. The waxing and waning of the '
+      'Moon is her showing and hiding her face; the Turks measured time, '
+      'sowing, journeys and births by the phases of the Moon, and on seeing '
+      'the new moon they made a wish and greeted her. When the Moon was '
+      'eclipsed, people believed an evil spirit was trying to swallow her and '
+      'drove it away with noise. When the darkened Moon fills again, Yalçuk '
+      'has come back from the dark.',
 };

@@ -66,6 +66,9 @@ abstract final class Rules {
   /// Kesilen Baş eşikleri (can oranı).
   static const headThresholds = [0.75, 0.5, 0.25];
 
+  /// Ay her bu kadar turda bir dolar (dolunay turu: tur % moonCycle == 0).
+  static const moonCycle = 4;
+
   static int evolveCost(int toTier) =>
       toTier == 2 ? evolveCostTier2 : evolveCostTier3;
 }

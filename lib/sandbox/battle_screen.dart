@@ -851,6 +851,8 @@ class _BattleScreenState extends State<BattleScreen>
                     StatusKind.cursed => 'lanetli: saldırı −%${(st.value * 100).round()}',
                     StatusKind.shadowed => 'devlet gölgesi: kritik +%${(st.value * 100).round()}',
                     StatusKind.sureCrit => 'sonraki ${st.value.round()} vuruş kesin kritik',
+                    StatusKind.defenseDown => 'savunma −%${(st.value * 100).round()}',
+                    StatusKind.regen => 'ay ışığı: sıra başı %${(st.value * 100).round()} şifa',
                     StatusKind.counter => 'yedi ağız: dostu vurana karşılık verir',
                     StatusKind.blinded => 'tutulma: saldırılar %${(st.value * 100).round()} ıskalar',
                     StatusKind.marked => 'av izi: dostlar ona +%${(st.value * 100).round()} vurur',
@@ -1225,6 +1227,22 @@ class _BattleScreenState extends State<BattleScreen>
                       children: [
                         pill('TUR ${_s.round} / ${Rules.maxRounds}'),
                         const SizedBox(width: 6),
+                        // Yalçuk sahadaysa ay evresi görünür (Dolunay pasifi).
+                        if ([
+                          ..._s.sideOf(Side.a).field,
+                          ..._s.sideOf(Side.b).field,
+                        ].any(
+                          (u) =>
+                              u.def.passive?.kind == PassiveKind.fullMoonGuard,
+                        )) ...[
+                          pill(
+                            _battle.isFullMoon
+                                ? 'DOLUNAY'
+                                : 'DOLUNAYA ${Rules.moonCycle - _s.round % Rules.moonCycle}',
+                            strong: _battle.isFullMoon,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         pill(turnText, strong: myTurn),
                         if (_humanTurn && !_s.isOver) ...[
                           const SizedBox(width: 6),

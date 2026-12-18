@@ -728,6 +728,33 @@ class LEn extends L {
   }
 
   @override
+  String get tozHilalBoynuz => 'Crescent Horn';
+
+  @override
+  String get tozAyIsigi => 'Moonlight';
+
+  @override
+  String get passiveDolunay => 'Full Moon';
+
+  @override
+  String get heroYalcuk => 'Yalçuk';
+
+  @override
+  String passiveFullMoon(int cycle, int pct) {
+    return 'The moon is full every $cycle rounds. On a full-moon round Yalçuk and allies on the field take $pct% less damage.';
+  }
+
+  @override
+  String effArmorBreak(int sira, int pct) {
+    return 'The target\'s defense drops by $pct% for its next $sira turn(s).';
+  }
+
+  @override
+  String effRegen(int sira, int pct) {
+    return 'All allies on the field heal $pct% of their max health at the start of their next $sira turns.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

@@ -1696,4 +1696,64 @@ void main() {
       );
     });
   });
+
+  group('Yalçuk ve dolunay', () {
+    Battle withYalcuk(int tier, {List<UnitSetup>? bField}) {
+      final b = battle(
+        aField: [
+          unit(Roster.yalcuk, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        bField: bField,
+        seed: 47,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    void toRound(Battle b, int round) {
+      while (b.state.round < round) {
+        b.must(Pass(b.state.current));
+      }
+    }
+
+    test('Dolunay turunda Yalçuk takımı daha az hasar alır', () {
+      final b = withYalcuk(1);
+      final normal = b.damageOf(b.u('b0'), b.u('a1'));
+      toRound(b, 4);
+      expect(b.isFullMoon, isTrue);
+      expect(b.damageOf(b.u('b0'), b.u('a1')), lessThan(normal));
+      toRound(b, 5);
+      expect(b.damageOf(b.u('b0'), b.u('a1')), normal);
+    });
+
+    test('Hilal Boynuz savunmayı düşürür', () {
+      final b = withYalcuk(2);
+      final def = b.effectiveDefense(b.u('b0'), b.u('a0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      expect(
+        b.effectiveDefense(b.u('b0'), b.u('a0')),
+        closeTo(def * 0.7, 0.01),
+      );
+    });
+
+    test('Ay Işığı üç sıra iyileştirir', () {
+      final b = withYalcuk(3);
+      b.u('a1').hp = 100;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+      final heal = (b.u('a1').maxHp * 0.08).round();
+      for (var i = 1; i <= 3; i++) {
+        b.must(const Pass(Side.a));
+        b.must(const Pass(Side.b));
+        expect(b.u('a1').hp, 100 + heal * i);
+      }
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      expect(b.u('a1').hp, 100 + heal * 3);
+    });
+  });
 }
