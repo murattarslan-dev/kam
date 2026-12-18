@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'kirkGun' => 'Kırk Gün',
+  'basaKonanGolge' => 'Başa Konan Gölge',
+  'devletGolgesi' => 'Devlet Gölgesi',
   'goktenDalis' => 'Gökten Dalış',
   'goguHabercisi' => 'Göğün Habercisi',
   'avIzi' => 'Av İzi',
@@ -155,6 +158,14 @@ String tozDesc(TozDef t) {
       case TozDeathWard w:
         parts.add(
           'Seçilen dost rakibin ${w.enemySira} sırası boyunca ölümcül vuruşu bir kez 1 canla atlatır',
+        );
+      case TozCurse c:
+        parts.add(
+          'Rakibin ${c.enemySira} sırası boyunca onu vuran düşman lanetlenir: ${c.curseSira} sıra saldırısı −%${(c.attackDown * 100).round()}',
+        );
+      case TozSureCrit c:
+        parts.add(
+          'Seçilen dostun sonraki ${c.hits} isabetli vuruşu kesin kritik',
         );
       case TozResetCooldowns _:
         parts.add('Seçilen dostun Töz bekleme süreleri sıfırlanır');
@@ -283,6 +294,12 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.untargetable => '${unitName(s, st.unitId)} göğe yükseldi',
     StatusKind.empowered => '${unitName(s, st.unitId)} güçlendi',
     StatusKind.deathWard => '${unitName(s, st.unitId)} korunuyor',
+    StatusKind.curseAura =>
+      '${unitName(s, st.unitId)} Kırk Gün lanetini taşıyor',
+    StatusKind.cursed => '${unitName(s, st.unitId)} lanetlendi',
+    StatusKind.shadowed =>
+      'Devlet Gölgesi ${unitName(s, st.unitId)} üstüne düştü',
+    StatusKind.sureCrit => '${unitName(s, st.unitId)} bahtlı: kesin kritik',
   },
   SideEffectApplied se =>
     '${se.side == Side.a ? 'Sen' : 'Rakip'}: ${switch (se.kind) {

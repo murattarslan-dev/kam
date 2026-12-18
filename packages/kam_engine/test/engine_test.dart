@@ -1242,4 +1242,73 @@ void main() {
       expect(b.u('a1').statusOf(StatusKind.deathWard), isNull);
     });
   });
+
+  group('Hüma', () {
+    Battle withHuma(int tier, {int seed = 23}) {
+      final b = battle(
+        aField: [
+          unit(Roster.huma, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: seed,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Devlet Gölgesi sıra başında en güçlü dosta kritik şansı verir', () {
+      final b = withHuma(1);
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      final shadowed = [
+        for (final id in ['a0', 'a1', 'a2'])
+          if (b.u(id).statusOf(StatusKind.shadowed) != null) id,
+      ];
+      expect(shadowed, hasLength(1));
+      expect(shadowed.single, isNot('a0'));
+      expect(b.u(shadowed.single).statusOf(StatusKind.shadowed)!.value, 0.10);
+      b.must(const Pass(Side.a));
+      expect(b.u(shadowed.single).statusOf(StatusKind.shadowed), isNull);
+    });
+
+    test('Kırk Gün: Hüma\'yı vuran düşmanın saldırısı düşer', () {
+      final b = withHuma(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1));
+      b.must(const Pass(Side.a));
+      final before = b.effectiveAttack(b.u('b0'));
+      final r = b.must(const Attack(Side.b, attackerId: 'b0', targetId: 'a0'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      final curse = b.u('b0').statusOf(StatusKind.cursed)!;
+      expect(curse.value, 0.25);
+      expect(curse.ticksLeft, 3);
+      expect(b.effectiveAttack(b.u('b0')), lessThan(before));
+    });
+
+    test('Başa Konan Gölge iki isabetli vuruşu kritik yapar', () {
+      final b = withHuma(3);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'a1'));
+      var crits = 0;
+      for (var i = 0; i < 4 && crits < 2; i++) {
+        final r = b.must(
+          const Attack(Side.a, attackerId: 'a1', targetId: 'b0'),
+        );
+        final hit = r.events.whereType<DamageDealt>().first;
+        if (!hit.miss) {
+          expect(hit.crit, isTrue);
+          crits++;
+        }
+        if (crits < 2) {
+          b.must(const Pass(Side.a));
+          b.must(const Pass(Side.b));
+          b.u('b0').hp = b.u('b0').maxHp;
+        }
+      }
+      expect(crits, 2);
+      expect(b.u('a1').statusOf(StatusKind.sureCrit), isNull);
+    });
+  });
 }

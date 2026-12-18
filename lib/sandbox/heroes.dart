@@ -119,7 +119,7 @@ final List<SandboxHero> sandboxHeroes = [
   // Gök
   SandboxHero('Merküt', Roster.merkut, placeholder: false),
   SandboxHero('Tulpar', Roster.tulpar, placeholder: false),
-  SandboxHero('Hüma', _hero('huma', Team.gok, HeroElement.od, Role.yardimci)),
+  SandboxHero('Hüma', Roster.huma, placeholder: false),
   SandboxHero('Abra', _hero('abra', Team.gok, HeroElement.sub, Role.kalkan)),
   SandboxHero(
     'Talay Han',

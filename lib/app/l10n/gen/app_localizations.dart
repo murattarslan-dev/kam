@@ -1135,6 +1135,48 @@ abstract class L {
   /// **'Karanlıkta Kanat'**
   String get tozKaranliktaKanat;
 
+  /// No description provided for @tozKirkGun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kırk Gün'**
+  String get tozKirkGun;
+
+  /// No description provided for @tozBasaKonanGolge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başa Konan Gölge'**
+  String get tozBasaKonanGolge;
+
+  /// No description provided for @passiveDevletGolgesi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devlet Gölgesi'**
+  String get passiveDevletGolgesi;
+
+  /// No description provided for @heroHuma.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hüma'**
+  String get heroHuma;
+
+  /// No description provided for @passiveCritAura.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi sırası başında gölgesi sahadaki en yüksek saldırılı dostunun üstüne düşer: o dost bu sıra %{pct} daha yüksek kritik şansı kazanır.'**
+  String passiveCritAura(int pct);
+
+  /// No description provided for @effCurse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin {sira} sırası boyunca Hüma\'yı vuran her düşman lanetlenir: kendi sonraki {curse} sırası boyunca saldırısı %{pct} düşer.'**
+  String effCurse(int sira, int curse, int pct);
+
+  /// No description provided for @effSureCrit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dostun sonraki {hits} isabetli vuruşu kesin kritik olur.'**
+  String effSureCrit(int hits);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

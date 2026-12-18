@@ -114,6 +114,18 @@ const Map<String, String> _tr = {
       'denizlerin ve devlerin üstünden aşırır. Kırgızların Manas\'ının atı '
       'Akkula da, Kazakların armasındaki iki altın at da Tulpar\'ın '
       'soyundandır. İyi bir kahraman, Tulpar\'ını kendisinden önce doyurur.',
+  // Kaynak: Türk ve İran devlet kuşu inanışı (Hüma/Hümay); Başkurt Ural
+  // Batır destanı (Samrau'nun kızı Humay); "Hüma'yı vuran kırk günde ölür".
+  'huma':
+      'Hüma, Türk ve İran dünyasının devlet kuşudur. Gölgesi kimin başına '
+      'düşerse ona baht ve taht gelir derler; hanlar tahta çıkarken '
+      'başlarında Hüma\'nın kanadını hayal ederdi. Hiçbir zaman yere konmaz, '
+      'ömrünü göklerde geçirir. Yumurtasını uçarken bırakır; yumurta yere '
+      'düşmeden çatlar ve yavru kanatlanıp annesinin yanına yükselir. Başkurt '
+      'destanında Kuş Padişahı Samrau\'nun kızı Humay\'dır: gündüzleri ak '
+      'kuğu kılığında uçar, Ural Batır\'ın yiğitliğini görünce ona yardım '
+      'eder ve sonunda onunla evlenir. Hüma\'yı vuran, derler, kırk gün '
+      'içinde ölür.',
 };
 
 const Map<String, String> _en = {
@@ -207,4 +219,15 @@ const Map<String, String> _en = {
       'horse of the Kyrgyz hero Manas, and the two golden horses on the '
       'Kazakh coat of arms are of Tulpar\'s line too. A good hero feeds his '
       'Tulpar before himself.',
+  'huma':
+      'Hüma is the bird of fortune of the Turkic and Persian worlds. They '
+      'say whoever its shadow falls upon is granted fortune and a throne; '
+      'khans taking the throne imagined Hüma\'s wing above their heads. It '
+      'never lands and spends its whole life in the sky. It lays its egg in '
+      'flight; the egg hatches before it reaches the ground and the chick '
+      'takes wing to rise beside its mother. In the Bashkir epic it is Humay, '
+      'daughter of Samrau the king of birds: by day she flies in the shape '
+      'of a white swan, helps Ural Batyr when she sees his courage, and in '
+      'the end marries him. Whoever shoots Hüma, they say, dies within forty '
+      'days.',
 };

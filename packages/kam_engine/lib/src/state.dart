@@ -82,6 +82,19 @@ enum StatusKind {
 
   /// Ölümcül vuruşu bir kez 1 canla atlatır (Binicisini Kurtarır, olumlu).
   deathWard,
+
+  /// Bu kahramanı vuran düşman lanetlenir (Kırk Gün, olumlu).
+  curseAura,
+
+  /// Saldırı [Status.value] oranında düşer (Kırk Gün laneti, olumsuz).
+  cursed,
+
+  /// Bu sıra kritik şansına [Status.value] eklenir (Devlet Gölgesi, olumlu).
+  shadowed,
+
+  /// Sonraki [Status.value] isabetli vuruşu kesin kritik (Başa Konan Gölge,
+  /// olumlu).
+  sureCrit,
 }
 
 class Status {
@@ -120,11 +133,27 @@ class Status {
   /// katkı puanı (destek, savunma) buna yazılır.
   final String? sourceUnitId;
 
-  bool get isPositive =>
-      kind == StatusKind.attackBuff ||
-      kind == StatusKind.damageReduction ||
-      kind == StatusKind.taunt ||
-      kind == StatusKind.reflect;
+  bool get isPositive => switch (kind) {
+    StatusKind.rooted ||
+    StatusKind.poison ||
+    StatusKind.confused ||
+    StatusKind.marked ||
+    StatusKind.cursed => false,
+    _ => true,
+  };
+
+  /// Aynı etkinin değeri değişmiş kopyası (kalkan azalması, kritik hakkı).
+  Status withValue(double v) => Status(
+    kind: kind,
+    value: v,
+    ticksLeft: ticksLeft,
+    tickOn: tickOn,
+    source: source,
+    sourceSide: sourceSide,
+    lowHpValue: lowHpValue,
+    lowHpThreshold: lowHpThreshold,
+    sourceUnitId: sourceUnitId,
+  );
 
   Status copy() => Status(
     kind: kind,

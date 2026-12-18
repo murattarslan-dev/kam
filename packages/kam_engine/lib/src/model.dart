@@ -84,6 +84,11 @@ enum PassiveKind {
   /// Düşmandan gelen vuruşları bir olasılıkla savuşturur (Tulpar: Görünmez
   /// Kanat). Değerler: [olasılık].
   evade,
+
+  /// Kendi sırası başında sahadaki en yüksek saldırılı dosta (kendisi hariç)
+  /// o sıra için ek kritik şansı verir (Hüma: Devlet Gölgesi).
+  /// Değerler: [ek kritik olasılığı].
+  critAura,
 }
 
 class PassiveDef {
@@ -302,6 +307,29 @@ class TozDeathWard extends TozEffect {
   const TozDeathWard({required this.enemySira});
 
   final int enemySira;
+}
+
+/// Rakibin sonraki [enemySira] sırası boyunca kullananı vuran her düşman
+/// lanetlenir: kendi sonraki [curseSira] sırası boyunca saldırısı
+/// [attackDown] oranında düşer (Hüma: Kırk Gün).
+class TozCurse extends TozEffect {
+  const TozCurse({
+    required this.attackDown,
+    required this.enemySira,
+    required this.curseSira,
+  });
+
+  final double attackDown;
+  final int enemySira;
+  final int curseSira;
+}
+
+/// Seçilen dostun sonraki [hits] isabetli vuruşu kesin kritik olur
+/// (Hüma: Başa Konan Gölge).
+class TozSureCrit extends TozEffect {
+  const TozSureCrit({required this.hits});
+
+  final int hits;
 }
 
 class TozDef {

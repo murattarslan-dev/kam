@@ -499,6 +499,38 @@ class Battle {
             );
             _events.add(StatusApplied(target.id, StatusKind.deathWard, toz.id));
           }
+        case TozCurse c:
+          u.statuses
+            ..removeWhere((st) => st.kind == StatusKind.curseAura)
+            ..add(
+              Status(
+                kind: StatusKind.curseAura,
+                value: c.attackDown,
+                ticksLeft: c.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+          _events.add(StatusApplied(u.id, StatusKind.curseAura, toz.id));
+        case TozSureCrit c:
+          if (target != null && target.isAlive) {
+            target.statuses
+              ..removeWhere((st) => st.kind == StatusKind.sureCrit)
+              ..add(
+                Status(
+                  kind: StatusKind.sureCrit,
+                  value: c.hits.toDouble(),
+                  ticksLeft: 1 << 20,
+                  tickOn: t.side,
+                  source: toz.id,
+                  sourceSide: t.side,
+                  sourceUnitId: u.id,
+                ),
+              );
+            _events.add(StatusApplied(target.id, StatusKind.sureCrit, toz.id));
+          }
         case TozResetCooldowns _:
           if (target != null && target.isAlive) {
             target.tozCooldowns
@@ -1035,11 +1067,19 @@ class Battle {
       );
       return;
     }
-    final crit = state.rng.chance(
-      attacker.side == gentleman
-          ? Rules.gentlemanCritChance
-          : Rules.baseCritChance,
+    final shadow = attacker.statusOf(StatusKind.shadowed)?.value ?? 0;
+    var crit = state.rng.chance(
+      (attacker.side == gentleman
+              ? Rules.gentlemanCritChance
+              : Rules.baseCritChance) +
+          shadow,
     );
+    final sure = attacker.statusOf(StatusKind.sureCrit);
+    if (sure != null && target.side != attacker.side) {
+      crit = true;
+      attacker.statuses.remove(sure);
+      if (sure.value > 1) attacker.statuses.add(sure.withValue(sure.value - 1));
+    }
     var amount = damageOf(
       attacker,
       target,
@@ -1072,6 +1112,7 @@ class Battle {
       ),
     );
     if (target.side != attacker.side) {
+      _curse(attacker, target);
       _creditSupport(attacker, amount);
       _creditDefense(
         attacker,
@@ -1093,6 +1134,32 @@ class Battle {
     if (coverer != null && covered > 0 && coverer.isAlive) {
       _takeCover(attacker, coverer, target, covered);
     }
+  }
+
+  /// Kırk Gün: lanet halesi olan kahramanı vuran düşman lanetlenir.
+  void _curse(Unit attacker, Unit target) {
+    final aura = target.statusOf(StatusKind.curseAura);
+    if (aura == null) return;
+    var sira = 3;
+    for (final t in [target.def.toz1, target.def.toz2]) {
+      for (final e in t?.effects ?? const <TozEffect>[]) {
+        if (e is TozCurse) sira = e.curseSira;
+      }
+    }
+    attacker.statuses
+      ..removeWhere((st) => st.kind == StatusKind.cursed)
+      ..add(
+        Status(
+          kind: StatusKind.cursed,
+          value: aura.value,
+          ticksLeft: sira,
+          tickOn: attacker.side,
+          source: aura.source,
+          sourceSide: target.side,
+          sourceUnitId: target.id,
+        ),
+      );
+    _events.add(StatusApplied(attacker.id, StatusKind.cursed, aura.source));
   }
 
   /// Binicisini Kurtarır: ölümcül vuruşu bir kez 1 canla atlatır.
@@ -1380,6 +1447,7 @@ class Battle {
     var pct = 0.0;
     for (final s in u.statuses) {
       if (s.kind == StatusKind.attackBuff) pct += s.valueFor(u.hpRatio);
+      if (s.kind == StatusKind.cursed) pct -= s.value;
     }
     if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
       pct += Rules.yeraltiGozuKaraBonus;
@@ -1407,6 +1475,7 @@ class Battle {
           case PassiveKind.sizeShift:
           case PassiveKind.killReward:
           case PassiveKind.evade:
+          case PassiveKind.critAura:
             break;
         }
       }
@@ -1475,6 +1544,7 @@ class Battle {
     }
     _tickPoison();
     _healLowestAllies();
+    _castShadows();
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
     _afterAction();
@@ -1529,6 +1599,37 @@ class Battle {
         by: healer.id,
         cause: p.id,
       );
+    }
+  }
+
+  /// Devlet Gölgesi: sırası başlayan tarafta pasifi olan her kahraman,
+  /// sahadaki en yüksek saldırılı dostuna bu sıra ek kritik şansı verir.
+  void _castShadows() {
+    final side = state.active;
+    if (side.passivesSuppressed) return;
+    for (final caster in _sortedField(state.current)) {
+      final p = caster.def.passive;
+      if (p?.kind != PassiveKind.critAura || !caster.isAlive) continue;
+      Unit? best;
+      for (final a in _sortedField(state.current)) {
+        if (a.id == caster.id || !a.isAlive) continue;
+        if (best == null || effectiveAttack(a) > effectiveAttack(best)) {
+          best = a;
+        }
+      }
+      if (best == null) continue;
+      best.statuses.add(
+        Status(
+          kind: StatusKind.shadowed,
+          value: p!.valuesFor(caster.tier)[0],
+          ticksLeft: 1,
+          tickOn: state.current,
+          source: p.id,
+          sourceSide: state.current,
+          sourceUnitId: caster.id,
+        ),
+      );
+      _events.add(StatusApplied(best.id, StatusKind.shadowed, p.id));
     }
   }
 

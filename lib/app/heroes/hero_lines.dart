@@ -223,4 +223,28 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'huma': HeroLines(
+    entry: Line(
+      'Gölgem kimin üstüne düşerse, bugün onun günü.',
+      'Whoever my shadow falls upon, today is their day.',
+    ),
+    critDealt: Line(
+      'Taht da kanat da gökten iner!',
+      'Thrones and wings alike come down from the sky!',
+    ),
+    death: Line(
+      'Kanatlarım yoruldu... Baht sizinle olsun.',
+      'My wings are weary... May fortune be with you.',
+    ),
+    encounters: {
+      'alKarisi': Line(
+        'Anaların ve yavruların üstünde benim kanadım var, sana yer yok.',
+        'My wing is over the mothers and their young; there is no room for you.',
+      ),
+      'yalcuk': Line(
+        'Sen Ay\'ı kararttın, ben sabahı getiririm.',
+        'You darkened the Moon; I bring the morning.',
+      ),
+    },
+  ),
 };

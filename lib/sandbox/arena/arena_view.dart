@@ -264,6 +264,10 @@ class ArenaView extends StatelessWidget {
                               StatusKind.empowered =>
                                 Icons.keyboard_double_arrow_up,
                               StatusKind.deathWard => Icons.favorite_border,
+                              StatusKind.curseAura => Icons.hourglass_bottom,
+                              StatusKind.cursed => Icons.heart_broken,
+                              StatusKind.shadowed => Icons.wb_twilight,
+                              StatusKind.sureCrit => Icons.flare,
                             },
                             size: 11,
                             color: switch (st.kind) {
