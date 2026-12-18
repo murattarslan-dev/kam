@@ -24,7 +24,7 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'uluma',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.none,
       effects: [
@@ -34,7 +34,7 @@ abstract final class Roster {
     ),
     toz2: TozDef(
       id: 'boru_yuregi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [
@@ -63,14 +63,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'harac',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozStealKut(amount: 2, fallbackMultiplier: 1.5)],
     ),
     toz2: TozDef(
       id: 'magaraAgzi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [TozCoverAllies(share: 0.5, defenseBonus: 0.5, enemySira: 2)],
@@ -97,14 +97,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'cig',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.none,
       effects: [TozAreaDamage(multiplier: 0.6)],
     ),
     toz2: TozDef(
       id: 'daginSiginagi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [
@@ -134,14 +134,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'ilkSu',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozPoison(percent: 0.06, sira: 3)],
     ),
     toz2: TozDef(
       id: 'ikinciSu',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.ally,
       effects: [
@@ -171,14 +171,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'yolSasirtma',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozConfuse()],
     ),
     toz2: TozDef(
       id: 'gidiklama',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.enemy,
       effects: [TozMultiHit(hits: 3, multiplier: 0.7)],
@@ -204,14 +204,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'avIzi',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozMark(bonus: 0.25, sira: 2)],
     ),
     toz2: TozDef(
       id: 'sonOk',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.enemy,
       effects: [TozExecute(multiplier: 2, threshold: 0.3, lowMultiplier: 3)],
@@ -237,14 +237,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'kutTasiyan',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.ally,
       effects: [TozResetCooldowns()],
     ),
     toz2: TozDef(
       id: 'goktenDalis',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.enemy,
       effects: [TozDamage(multiplier: 1.8, ignoreDefense: true)],
@@ -271,14 +271,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'karanliktaKanat',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.none,
       effects: [TozTakeFlight(enemySira: 1, nextAttackBonus: 0.5)],
     ),
     toz2: TozDef(
       id: 'binicisiniKurtarir',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.ally,
       effects: [TozDeathWard(enemySira: 2)],
@@ -302,14 +302,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'kirkGun',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.none,
       effects: [TozCurse(attackDown: 0.25, enemySira: 2, curseSira: 3)],
     ),
     toz2: TozDef(
       id: 'basaKonanGolge',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.ally,
       effects: [TozSureCrit(hits: 2)],
@@ -333,14 +333,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'girdap',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozRoot(sira: 1)],
     ),
     toz2: TozDef(
       id: 'dipAkintisi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.enemyResting,
       effects: [TozPullBack()],
@@ -364,14 +364,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'gelgit',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.ally,
       effects: [TozTransfuse(give: 0.15, ratio: 1.5, minHp: 0.30)],
     ),
     toz2: TozDef(
       id: 'kabaranDeniz',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [TozTeamReflect(percent: 0.20, enemySira: 2)],
@@ -395,14 +395,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'birLokma',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozDevour(multiplier: 1.2)],
     ),
     toz2: TozDef(
       id: 'gunTutulmasi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [TozEclipse(missChance: 0.35, enemySira: 1)],
@@ -426,14 +426,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'yediAgiz',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.none,
       effects: [TozCounter(multiplier: 0.4, enemySira: 1)],
     ),
     toz2: TozDef(
       id: 'yenidenBitenBas',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [
@@ -460,14 +460,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'alevKanat',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozDamage(multiplier: 1.3), TozPoison(percent: 0.05, sira: 2)],
     ),
     toz2: TozDef(
       id: 'yeraltindanTasima',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.ally,
       effects: [TozCarry(heal: 0.25, enemySira: 1)],
@@ -491,7 +491,7 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'hilalBoynuz',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [
@@ -501,7 +501,7 @@ abstract final class Roster {
     ),
     toz2: TozDef(
       id: 'ayIsigi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [TozRegen(percent: 0.08, sira: 3)],
@@ -525,14 +525,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'cigerCalma',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozDrain(percent: 0.10)],
     ),
     toz2: TozDef(
       id: 'geceBinisi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.enemy,
       effects: [TozExhaust(cooldownAdd: 2, attackDown: 0.25, sira: 2)],
@@ -556,14 +556,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'disGecirme',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozDamage(multiplier: 1.0), TozHold(sira: 2)],
     ),
     toz2: TozDef(
       id: 'suruSaldirisi',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.enemy,
       effects: [TozPackAttack(multiplier: 0.5)],
@@ -587,14 +587,14 @@ abstract final class Roster {
     ),
     toz1: TozDef(
       id: 'kuruk',
-      kutCost: 3,
+      kutCost: 2,
       cooldown: 3,
       target: TozTarget.enemy,
       effects: [TozLasso(sira: 1)],
     ),
     toz2: TozDef(
       id: 'yilkiAkini',
-      kutCost: 4,
+      kutCost: 3,
       cooldown: 4,
       target: TozTarget.none,
       effects: [

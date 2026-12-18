@@ -5,11 +5,11 @@ import 'helpers.dart';
 
 void main() {
   group('Kut', () {
-    test('savaş 5 Kut ile başlar, sıra başında +1, ikinci başlayan +1', () {
+    test('savaş 8 Kut ile başlar, sıra başında +1, ikinci başlayan +1', () {
       final b = battle();
-      expect(b.state.sideOf(Side.a).kut, 6);
+      expect(b.state.sideOf(Side.a).kut, Rules.startingKut + 1);
       b.must(const Pass(Side.a));
-      expect(b.state.sideOf(Side.b).kut, 7);
+      expect(b.state.sideOf(Side.b).kut, Rules.startingKut + 2);
     });
 
     test('tavan 15', () {
@@ -678,7 +678,7 @@ void main() {
         expect(x.tier, 2);
         expect(x.maxHp, 1300);
         expect(x.hp, 780);
-        expect(b.state.sideOf(Side.a).kut, 6 - 3);
+        expect(b.state.sideOf(Side.a).kut, Rules.startingKut + 1 - 3);
         expect(
           b.apply(const Evolve(Side.a, unitId: 'a0')).rejection?.code,
           RejectionCode.maxTier,
@@ -936,7 +936,7 @@ void main() {
       b.setKut(Side.b, 4);
       b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
       expect(b.state.sideOf(Side.b).kut, 2);
-      expect(b.state.sideOf(Side.a).kut, 5 - 3 + 2);
+      expect(b.state.sideOf(Side.a).kut, 5 - 2 + 2);
     });
 
     test('Haraç: rakipte Kut yoksa vurur', () {

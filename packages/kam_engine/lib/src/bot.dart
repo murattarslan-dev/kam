@@ -314,11 +314,17 @@ class Bot {
     List<Unit> field,
     BattleAction? Function(String, BattleAction) pick,
   ) {
-    final extra = _p.evolveExtra;
+    // 2. kademe ilk Töz'ü açar: Tözcü bile oraya erken çıkar, 3. kademeyi
+    // erteler.
     final order = field.where((u) => u.tier < u.ownedTier).toList()
-      ..sort((x, y) => y.baseStats.attack.compareTo(x.baseStats.attack));
+      ..sort((x, y) {
+        final t = x.tier.compareTo(y.tier);
+        if (t != 0 && _p.tozVsTier < 0) return t;
+        return y.baseStats.attack.compareTo(x.baseStats.attack);
+      });
     for (final u in order) {
       final cost = Rules.evolveCost(u.tier + 1);
+      final extra = u.tier == 1 ? min(1, _p.evolveExtra) : _p.evolveExtra;
       if (_spendable(me) >= cost + extra) {
         final a = pick('evolve${u.id}', Evolve(side, unitId: u.id));
         if (a != null) return a;

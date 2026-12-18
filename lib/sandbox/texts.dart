@@ -431,7 +431,7 @@ String outcomeText(BattleOutcome o) {
       : (o.winner == Side.a ? 'Kazandın!' : 'Kaybettin');
   final why = switch (o.reason) {
     OutcomeReason.fieldCleared => 'saha boşaldı',
-    OutcomeReason.roundLimit => '25 tur doldu, can yüzdeleri',
+    OutcomeReason.roundLimit => '${Rules.maxRounds} tur doldu, can yüzdeleri',
     OutcomeReason.timeout => 'süre',
     OutcomeReason.scenario => 'senaryo',
     OutcomeReason.retreated => 'savaştan çekilme',

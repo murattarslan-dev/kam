@@ -145,8 +145,8 @@ void main() {
       expect(b.u('a0').isAlive, isFalse);
       expect(b.u('a1').hp, 900);
       expect(b.u('a1').flatAttackBonus, 50);
-      // Rakibe Kut gitmez (ikinci başlayan 5 + 1).
-      expect(b.state.sideOf(Side.b).kut, 6);
+      // Rakibe Kut gitmez (ikinci başlayan başlangıç + 1).
+      expect(b.state.sideOf(Side.b).kut, Rules.startingKut + 1);
       b.state.outcome = const BattleOutcome(
         winner: Side.a,
         reason: OutcomeReason.scenario,
