@@ -9,6 +9,7 @@ import '../app/heroes/hero_catalog.dart';
 import '../app/heroes/hero_bond.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
+import '../app/heroes/hero_xp.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
@@ -16,6 +17,7 @@ import '../app/widgets/nine_slice.dart';
 import 'arena/sprites.dart';
 import 'battle_hud.dart';
 import 'battle_screen.dart';
+import 'bot_profiles.dart';
 import 'editor.dart';
 import 'heroes.dart';
 import 'texts.dart';
@@ -25,7 +27,12 @@ enum Opponent { bot, hotseat }
 enum FirstMove { me, rival, random }
 
 class SetupScreen extends StatefulWidget {
-  const SetupScreen({super.key});
+  const SetupScreen({super.key, this.practice = false});
+
+  /// Hazırlık maçı: rakip her zaman bot; oyuncu botun kişiliğini, takımını,
+  /// kademesini ve seviyesini ayarlar. Savaş XP, uyum ve cana dokunmaz;
+  /// oyuncunun kahramanları tam canla girer.
+  final bool practice;
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -40,6 +47,15 @@ class _SetupScreenState extends State<SetupScreen> {
   /// Sahip olunan kademe: 0 = kendi gelişimi (kahraman + kam seviyesi),
   /// 1-3 = test için hepsini o kademeye zorla.
   int _tier = 0;
+
+  /// Hazırlık maçında rakibin kişiliği, sahip kademesi (0 = senin en
+  /// yükseğin) ve seviyesi.
+  BotChoice _bot = BotChoice.fallback;
+  int _rivalTierSetting = 0;
+  int _rivalLevel = 1;
+  static const _levelSteps = [1, 10, 20, 30, 40, 50];
+
+  bool get _practice => widget.practice;
   Timer? _hpTimer;
   final _rnd = Random();
 
@@ -58,6 +74,12 @@ class _SetupScreenState extends State<SetupScreen> {
       if (mounted) setState(() {});
     });
     HeroProgress.listenable.addListener(_onProgress);
+    if (_practice) {
+      _opponent = Opponent.bot;
+      BotChoice.load().then((c) {
+        if (mounted) setState(() => _bot = c);
+      });
+    }
     // Canlar saniyede 25 dolar: kartlardaki can çubuğu canlı görünsün.
     _hpTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
@@ -80,9 +102,24 @@ class _SetupScreenState extends State<SetupScreen> {
   UnitSetup _unit(Side side, String id) {
     final def = currentDef(id);
     if (side == Side.a) {
-      return HeroProgress.unitSetup(
+      final u = HeroProgress.unitSetup(
         def,
         tierOverride: _tier == 0 ? null : _tier,
+      );
+      if (!_practice) return u;
+      // Hazırlıkta can harcanmaz: herkes tam canla girer.
+      return UnitSetup(
+        def: def,
+        ownedTier: u.ownedTier,
+        baseStats: u.baseStats,
+        disobeyChance: u.disobeyChance,
+      );
+    }
+    if (_practice) {
+      return UnitSetup(
+        def: def,
+        ownedTier: _rivalTierSetting == 0 ? _rivalTier() : _rivalTierSetting,
+        baseStats: def.baseStats.scaled(levelStatFactor(_rivalLevel)),
       );
     }
     return UnitSetup(def: def, ownedTier: _rivalTier());
@@ -134,7 +171,7 @@ class _SetupScreenState extends State<SetupScreen> {
       FirstMove.random => _rnd.nextBool() ? Side.a : Side.b,
     };
     final setup = BattleSetup(
-      mode: BattleMode.friendly,
+      mode: _practice ? BattleMode.practice : BattleMode.friendly,
       seed: _rnd.nextInt(1 << 31),
       firstSide: first,
       a: build(Side.a, _picks[Side.a]!),
@@ -142,10 +179,23 @@ class _SetupScreenState extends State<SetupScreen> {
     );
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            BattleScreen(setup: setup, vsBot: _opponent == Opponent.bot),
+        builder: (_) => BattleScreen(
+          setup: setup,
+          vsBot: _opponent == Opponent.bot,
+          bot: _bot.personality,
+          botName: _practice ? _bot.name : 'Kara Atlı',
+          practice: _practice,
+        ),
       ),
     );
+  }
+
+  /// Kişilik penceresi; seçim saklanır (bir sonraki hazırlıkta hatırlanır).
+  Future<void> _pickBot() async {
+    final c = await showBotPicker(context, _bot);
+    if (c == null || !mounted) return;
+    setState(() => _bot = c);
+    unawaited(c.save());
   }
 
   @override
@@ -244,7 +294,7 @@ class _SetupScreenState extends State<SetupScreen> {
           )
         else
           const SizedBox(width: 38),
-        const Expanded(
+        Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
@@ -253,8 +303,8 @@ class _SetupScreenState extends State<SetupScreen> {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'SAVAŞ HAZIRLIĞI',
-                    style: TextStyle(
+                    widget.practice ? 'HAZIRLIK MAÇI' : 'SAVAŞ HAZIRLIĞI',
+                    style: const TextStyle(
                       fontFamily: KamFonts.title,
                       fontWeight: FontWeight.w900,
                       fontSize: 18,
@@ -265,8 +315,10 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
                 Text(
-                  'Test savaşı · takımını kur',
-                  style: TextStyle(
+                  widget.practice
+                      ? 'Rakibini kur · XP, uyum ve can etkilenmez'
+                      : 'Test savaşı · takımını kur',
+                  style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontSize: 11,
                     color: KamColors.boneDim,
@@ -514,22 +566,48 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      option(
-                        'RAKİP',
-                        _opponent == Opponent.bot ? 'BOT' : 'AYNI TELEFON',
-                        () => _opponent = cycle(Opponent.values, _opponent),
-                      ),
+                      if (_practice) ...[
+                        option(
+                          'KİŞİLİK',
+                          kamUpper(context, _bot.name),
+                          _pickBot,
+                        ),
+                        option(
+                          'RAKİP KADEME',
+                          _rivalTierSetting == 0
+                              ? 'SENİNKİ'
+                              : tierRoman[_rivalTierSetting - 1],
+                          () => _rivalTierSetting = cycle(const [
+                            0,
+                            1,
+                            2,
+                            3,
+                          ], _rivalTierSetting),
+                        ),
+                        option(
+                          'RAKİP SEVİYE',
+                          '$_rivalLevel',
+                          () => _rivalLevel = cycle(_levelSteps, _rivalLevel),
+                        ),
+                      ] else
+                        option(
+                          'RAKİP',
+                          _opponent == Opponent.bot ? 'BOT' : 'AYNI TELEFON',
+                          () => _opponent = cycle(Opponent.values, _opponent),
+                        ),
                       option('İLK HAMLE', switch (_first) {
                         FirstMove.me => 'SEN',
                         FirstMove.rival => 'RAKİP',
                         FirstMove.random => 'RASTGELE',
                       }, () => _first = cycle(FirstMove.values, _first)),
-                      option(
-                        'SAHİP KADEME',
-                        _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
-                        () => _tier = cycle(const [0, 1, 2, 3], _tier),
-                      ),
-                      option('CANLAR', 'DOLDUR', HeroHealth.instance.fillAll),
+                      if (!_practice) ...[
+                        option(
+                          'SAHİP KADEME',
+                          _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
+                          () => _tier = cycle(const [0, 1, 2, 3], _tier),
+                        ),
+                        option('CANLAR', 'DOLDUR', HeroHealth.instance.fillAll),
+                      ],
                     ],
                   ),
                 ),

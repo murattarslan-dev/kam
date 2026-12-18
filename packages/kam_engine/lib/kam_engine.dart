@@ -6,6 +6,7 @@
 library;
 
 export 'src/actions.dart';
+export 'src/bot.dart';
 export 'src/charge.dart';
 export 'src/engine.dart';
 export 'src/miracles.dart';

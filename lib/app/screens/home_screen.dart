@@ -53,10 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
         asset: asset,
         icon: icon,
         body: l.arenaIntro,
-        action: KamButton(
-          label: l.arenaTestBattle,
-          icon: Icons.local_fire_department,
-          onPressed: () => _openTestBattle(context),
+        action: _ArenaModes(
+          onPractice: () => _openTestBattle(context, practice: true),
+          onTest: () => _openTestBattle(context),
         ),
       ),
       _ => ComingSoonPanel(
@@ -188,14 +187,23 @@ void _openSide(BuildContext context, _Side side) {
 /// telefon, düzenleme paneli). Gerçek Arena ekranları gelince değişecek.
 /// Savaş hazırlığında hazırlık, savaşta savaş müziği çalar (savaş ekranı
 /// kendisi değiştirir); çıkınca önceki parça döner.
-Future<void> _openTestBattle(BuildContext context) async {
+///
+/// [practice]: hazırlık maçı (rakip botun kişiliği ve takımı ayarlanır,
+/// gelişime etkisi yok).
+Future<void> _openTestBattle(
+  BuildContext context, {
+  bool practice = false,
+}) async {
   final music = Music.instance;
   final before = music.state;
   unawaited(music.play(MusicTrack.battlePrep));
   try {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => Theme(data: sandboxTheme(), child: const SetupScreen()),
+        builder: (_) => Theme(
+          data: sandboxTheme(),
+          child: SetupScreen(practice: practice),
+        ),
       ),
     );
   } finally {
@@ -891,6 +899,60 @@ class _ChatPlate extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
         child: child,
       ),
+    );
+  }
+}
+
+/// Arena modları: dostluk, hazırlık, sıralama. Şimdilik yalnız hazırlık
+/// açık; altta motor test savaşı.
+class _ArenaModes extends StatelessWidget {
+  const _ArenaModes({required this.onPractice, required this.onTest});
+
+  final VoidCallback onPractice;
+  final VoidCallback onTest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    void soon(String mode) => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(parchmentSnack(l.arenaModeSoon(mode)));
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KamButton(
+          label: l.arenaFriendly,
+          icon: Icons.handshake,
+          kind: KamButtonKind.secondary,
+          onPressed: () => soon(l.arenaFriendly),
+        ),
+        const SizedBox(height: 10),
+        KamButton(
+          label: l.arenaPractice,
+          icon: Icons.sports_martial_arts,
+          onPressed: onPractice,
+        ),
+        const SizedBox(height: 10),
+        KamButton(
+          label: l.arenaRanked,
+          icon: Icons.emoji_events,
+          kind: KamButtonKind.secondary,
+          onPressed: () => soon(l.arenaRanked),
+        ),
+        const SizedBox(height: 6),
+        TextButton.icon(
+          onPressed: onTest,
+          icon: const Icon(Icons.build, size: 16, color: KamColors.inkDim),
+          label: Text(
+            kamUpper(context, l.arenaTestBattle),
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              color: KamColors.inkDim,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
