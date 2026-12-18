@@ -572,6 +572,22 @@ class LTr extends L {
   String get tozAvIzi => 'Av İzi';
 
   @override
+  String get tozKutTasiyan => 'Kut Taşıyan';
+
+  @override
+  String get tozGoktenDalis => 'Gökten Dalış';
+
+  @override
+  String get passiveGoguHabercisi => 'Göğün Habercisi';
+
+  @override
+  String get heroMerkut => 'Merküt';
+
+  @override
+  String get effResetCooldowns =>
+      'Seçilen dostun (kendisi değil) Töz bekleme süreleri sıfırlanır.';
+
+  @override
   String get tozSonOk => 'Son Ok';
 
   @override

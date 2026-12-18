@@ -178,4 +178,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'merkut': HeroLines(
+    entry: Line('Ülgen\'in gözü üstünüzde!', 'Ülgen\'s eye is upon you!'),
+    critDealt: Line(
+      'Gökten bakan, kaçanı görür.',
+      'Who watches from the sky sees those who flee.',
+    ),
+    death: Line(
+      'Kanadım kırıldı... kutu göğe kim taşıyacak...',
+      'My wing is broken... who will carry the kut now...',
+    ),
+    encounters: {
+      'semruk': Line(
+        'Kül kuşu! Gök senin değil.',
+        'Ash bird! The sky is not yours.',
+      ),
+      'yelbegen': Line(
+        'Yedi başına yedi pençe yeter.',
+        'Seven heads, seven talons. Enough.',
+      ),
+    },
+  ),
 };

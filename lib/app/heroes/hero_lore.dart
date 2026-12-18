@@ -92,6 +92,16 @@ const Map<String, String> _tr = {
       'Bayanay\'ı küstürür. Küsen Bayanay\'ın ormanında avcı eli boş döner. '
       'Bu yüzden Sahalarda avcı, vurduğunu obasıyla paylaşır ve Bayanay\'ın '
       'adını ancak alçak sesle anar.',
+  // Kaynak: Bahaeddin Ögel, Türk Mitolojisi; Celal Beydili, Türk Mitolojisi
+  // Ansiklopedik Sözlük; Anohin'in Altay kam duaları derlemesi.
+  'merkut':
+      'Merküt, kimi boylarda Bürküt diye anılan kutsal kartaldır. Türkler '
+      'yırtıcı kuşları göğün habercisi sayar. Kartal da bunların en ulusudur, '
+      'gücün ve gök tanrının simgesidir. Altay kamlarının dualarında Merküt '
+      'göğün kuşudur. Kam göğe yükselirken onun kanatlarına sığınır, yukarıdan '
+      'gelen kutu yeryüzüne o taşır. Hun ve Göktürk sanatında, hakan '
+      'sancaklarında ve tamgalarında kartal hep en tepede durur. Kartalın '
+      'gölgesinin düştüğü yer, göğün koruduğu yer sayılır.',
 };
 
 const Map<String, String> _en = {
@@ -165,4 +175,13 @@ const Map<String, String> _en = {
       'offended Bayanay the hunter comes home empty-handed. So among the '
       'Sakha a hunter shares what he kills with his camp, and speaks '
       'Bayanay\'s name only in a low voice.',
+  'merkut':
+      'Merküt, called Bürküt among some tribes, is the sacred eagle. The '
+      'Turks held birds of prey to be heralds of the sky, and the eagle is '
+      'the greatest of them, a sign of power and of the sky god. In the '
+      'prayers of the Altai kams, Merküt is the bird of the sky. As the kam '
+      'rises to the heavens he shelters beneath its wings, and it carries '
+      'kut, the blessing from above, down to the earth. In Hun and Göktürk '
+      'art, on khans\' banners and seals, the eagle always stands at the top. '
+      'Where the eagle\'s shadow falls, the sky keeps watch.',
 };

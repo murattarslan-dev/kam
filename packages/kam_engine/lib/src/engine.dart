@@ -294,6 +294,9 @@ class Battle {
       if (target == null || target.side != t.side || !target.onField) {
         return const Rejection(RejectionCode.invalidTarget);
       }
+      if (target.id == u.id && toz.effects.any((e) => e is TozResetCooldowns)) {
+        return const Rejection(RejectionCode.invalidTarget);
+      }
     }
 
     _spendKut(t.side, cost);
@@ -442,6 +445,12 @@ class Battle {
           for (var i = 0; i < h.hits; i++) {
             if (target == null || !target.isAlive || !u.isAlive) break;
             _hit(u, target, multiplier: h.multiplier, cause: toz.id);
+          }
+        case TozResetCooldowns _:
+          if (target != null && target.isAlive) {
+            target.tozCooldowns
+              ..[0] = 0
+              ..[1] = 0;
           }
         case TozMark k:
           if (target != null && target.isAlive) {

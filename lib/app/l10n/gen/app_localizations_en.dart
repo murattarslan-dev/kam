@@ -571,6 +571,22 @@ class LEn extends L {
   String get tozAvIzi => 'Hunter\'s Mark';
 
   @override
+  String get tozKutTasiyan => 'Kut Bearer';
+
+  @override
+  String get tozGoktenDalis => 'Sky Dive';
+
+  @override
+  String get passiveGoguHabercisi => 'Herald of the Sky';
+
+  @override
+  String get heroMerkut => 'Merküt';
+
+  @override
+  String get effResetCooldowns =>
+      'Resets the Töz cooldowns of the chosen ally (not itself).';
+
+  @override
   String get tozSonOk => 'Last Arrow';
 
   @override

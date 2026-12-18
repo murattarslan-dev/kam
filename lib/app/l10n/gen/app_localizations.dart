@@ -1123,6 +1123,36 @@ abstract class L {
   /// **'Av İzi'**
   String get tozAvIzi;
 
+  /// No description provided for @tozKutTasiyan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kut Taşıyan'**
+  String get tozKutTasiyan;
+
+  /// No description provided for @tozGoktenDalis.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gökten Dalış'**
+  String get tozGoktenDalis;
+
+  /// No description provided for @passiveGoguHabercisi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Göğün Habercisi'**
+  String get passiveGoguHabercisi;
+
+  /// No description provided for @heroMerkut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Merküt'**
+  String get heroMerkut;
+
+  /// No description provided for @effResetCooldowns.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dostun (kendisi değil) Töz bekleme süreleri sıfırlanır.'**
+  String get effResetCooldowns;
+
   /// No description provided for @tozSonOk.
   ///
   /// In tr, this message translates to:

@@ -40,6 +40,7 @@ class HeroEntry {
     'sahmeran' => l.heroSahmeran,
     'arcura' => l.heroArcura,
     'bayanay' => l.heroBayanay,
+    'merkut' => l.heroMerkut,
     _ => source.name,
   };
 
@@ -197,6 +198,8 @@ String tozLabel(L l, String id) => switch (id) {
   'ilkSu' => l.tozIlkSu,
   'yolSasirtma' => l.tozYolSasirtma,
   'avIzi' => l.tozAvIzi,
+  'kutTasiyan' => l.tozKutTasiyan,
+  'goktenDalis' => l.tozGoktenDalis,
   'sonOk' => l.tozSonOk,
   'gidiklama' => l.tozGidiklama,
   'ikinciSu' => l.tozIkinciSu,
@@ -212,6 +215,7 @@ String passiveLabel(L l, String id) => switch (id) {
   'otlarinDili' => l.passiveOtlarinDili,
   'agacBoyu' => l.passiveAgacBoyu,
   'avinPayi' => l.passiveAvinPayi,
+  'goguHabercisi' => l.passiveGoguHabercisi,
   _ => id,
 };
 
@@ -235,6 +239,7 @@ String tozDescription(L l, TozDef t) => [
       TozSelfHeal h => l.effSelfHeal(_pct(h.percent)),
       TozStealKut k => l.effStealKut(k.amount, _mult(l, k.fallbackMultiplier)),
       TozConfuse _ => l.effConfuse,
+      TozResetCooldowns _ => l.effResetCooldowns,
       TozMark k => l.effMark(k.sira, _pct(k.bonus)),
       TozExecute x => l.effExecute(
         _mult(l, x.multiplier),

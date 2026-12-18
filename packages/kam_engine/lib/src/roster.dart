@@ -218,5 +218,46 @@ abstract final class Roster {
     ),
   );
 
-  static const all = [bozkurt, tepegoz, dagHani, sahmeran, arcura, bayanay];
+  /// Merküt (Gök, Yel, Önder). Kademeler: Ak Merküt, Merküt, Gök Merküt.
+  /// Kutsal kartal (Bürküt): göğün habercisi, kutu yeryüzüne taşıyan kuş.
+  static const merkut = HeroDef(
+    id: 'merkut',
+    team: Team.gok,
+    element: HeroElement.yel,
+    role: Role.onder,
+    baseStats: Stats(hp: 1050, attack: 105, defense: 32),
+    passive: PassiveDef(
+      id: 'goguHabercisi',
+      kind: PassiveKind.allyAttackAura,
+      valuesByTier: [
+        [0.10, 0.10],
+        [0.15, 0.15],
+        [0.20, 0.20],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'kutTasiyan',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.ally,
+      effects: [TozResetCooldowns()],
+    ),
+    toz2: TozDef(
+      id: 'goktenDalis',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.enemy,
+      effects: [TozDamage(multiplier: 1.8, ignoreDefense: true)],
+    ),
+  );
+
+  static const all = [
+    bozkurt,
+    tepegoz,
+    dagHani,
+    sahmeran,
+    arcura,
+    bayanay,
+    merkut,
+  ];
 }
