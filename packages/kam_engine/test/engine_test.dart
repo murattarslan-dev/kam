@@ -1811,4 +1811,68 @@ void main() {
       expect(b.effectiveAttack(b.u('b0')), lessThan(atk));
     });
   });
+
+  group('Itbarak', () {
+    Battle withIt(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.itbarak, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        bBench: [unit(hero('bb'))],
+        seed: 59,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Sürü: dostun vurduğu düşmana fazla vurur', () {
+      final b = withIt(1);
+      final plain = b.damageOf(b.u('a0'), b.u('b0'));
+      final r = b.must(const Attack(Side.a, attackerId: 'a1', targetId: 'b0'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      expect(b.damageOf(b.u('a0'), b.u('b0')), greaterThan(plain));
+    });
+
+    test('Diş Geçirme: hedef çekilemez, takas edilemez', () {
+      final b = withIt(2);
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      b.must(const Pass(Side.a));
+      expect(
+        b.apply(const Withdraw(Side.b, unitId: 'b0')).rejection?.code,
+        RejectionCode.locked,
+      );
+      expect(
+        b
+            .apply(const Swap(Side.b, fieldUnitId: 'b0', benchUnitId: 'b3'))
+            .rejection
+            ?.code,
+        RejectionCode.locked,
+      );
+      expect(
+        b
+            .apply(const Attack(Side.b, attackerId: 'b0', targetId: 'a1'))
+            .accepted,
+        isTrue,
+      );
+    });
+
+    test('Sürü Saldırısı: tüm dostlar vurur, saldırı hakkı kalır', () {
+      final b = withIt(3);
+      final r = b.must(
+        const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b0'),
+      );
+      final hits = r.events
+          .whereType<DamageDealt>()
+          .where((e) => e.targetId == 'b0')
+          .map((e) => e.sourceId)
+          .toSet();
+      expect(hits, {'a0', 'a1', 'a2'});
+      expect(b.canAttackVisible('a1'), isTrue);
+    });
+  });
 }

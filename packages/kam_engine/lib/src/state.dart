@@ -108,6 +108,9 @@ enum StatusKind {
   /// Her kendi sırası başında maks canın [Status.value] oranı iyileşir
   /// (Ay Işığı, olumlu).
   regen,
+
+  /// Kenara çekilemez, takas edilemez (Diş Geçirme, olumsuz).
+  held,
 }
 
 class Status {
@@ -153,7 +156,8 @@ class Status {
     StatusKind.marked ||
     StatusKind.cursed ||
     StatusKind.blinded ||
-    StatusKind.defenseDown => false,
+    StatusKind.defenseDown ||
+    StatusKind.held => false,
     _ => true,
   };
 
@@ -298,6 +302,10 @@ class Unit {
   bool reborn = false;
   bool rebirthPending = false;
 
+  /// Sürü: bu kahramanı [hitBySira] sırasında vuran düşmanlar.
+  int? hitBySira;
+  final List<String> hitBy = [];
+
   /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
@@ -357,7 +365,9 @@ class Unit {
           ..killStacks = killStacks
           ..headsLost = headsLost
           ..reborn = reborn
-          ..rebirthPending = rebirthPending;
+          ..rebirthPending = rebirthPending
+          ..hitBySira = hitBySira;
+    u.hitBy.addAll(hitBy);
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -384,6 +394,8 @@ class Unit {
     headsLost,
     reborn ? 1 : 0,
     rebirthPending ? 1 : 0,
+    hitBySira ?? -1,
+    hitBy.join(','),
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');

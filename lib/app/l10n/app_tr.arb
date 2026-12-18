@@ -583,6 +583,34 @@
       }
     }
   },
+  "tozDisGecirme": "Diş Geçirme",
+  "tozSuruSaldirisi": "Sürü Saldırısı",
+  "passiveSuru": "Sürü",
+  "heroItbarak": "Itbarak",
+  "passivePackHunt": "Aynı sırada başka bir dostun vurduğu düşmana %{pct} fazla vurur.",
+  "@passivePackHunt": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effHold": "Hedef kendi {sira} sırası boyunca kenara çekilemez, takas edilemez.",
+  "@effHold": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      }
+    }
+  },
+  "effPackAttack": "Sahadaki tüm dostlar seçilen düşmana kendi saldırılarıyla {mult} birer vuruş yapar; saldırı hakları harcanmaz.",
+  "@effPackAttack": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

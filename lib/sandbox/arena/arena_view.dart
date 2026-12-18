@@ -270,6 +270,7 @@ class ArenaView extends StatelessWidget {
                               StatusKind.sureCrit => Icons.flare,
                               StatusKind.blinded => Icons.dark_mode,
                               StatusKind.counter => Icons.reply_all,
+                              StatusKind.held => Icons.link,
                               StatusKind.defenseDown => Icons.broken_image,
                               StatusKind.regen => Icons.nightlight_round,
                             },

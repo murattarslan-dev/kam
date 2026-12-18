@@ -204,6 +204,17 @@ const Map<String, String> _tr = {
       'bıçak ya da makas konur, başına al kurdele bağlanır. Yakalanıp '
       'saçından bir tel ya da iğnesi alınırsa kul olur, söz verdirilmeden '
       'bırakılmaz. Anaları ve bebekleri koruyan Umay\'ın en eski düşmanıdır.',
+  // Kaynak: Uygur harfli Oğuz Kağan Destanı (It-Barak seferi); Ebulgazi
+  // Bahadır Han, Şecere-i Terakime (it suratlı erkekler).
+  'itbarak':
+      'Itbaraklar, Türk destanlarının it başlı halkıdır. Oğuz Kağan '
+      'Destanı\'nda Oğuz, kuzeydeki It-Barak ülkesine sefer eder; it başlı, '
+      'kıllı, demir kadar sert savaşçılarla büyük bir savaş verir ve onları '
+      'yener. Sonraki anlatılara göre bu ülkenin erkekleri it suratlı, köpek '
+      'bacaklı ve sık tüylüdür, kadınları ise insan gibidir. Sürü halinde '
+      'dolaşır, sürü halinde saldırırlar; bir avın peşine düştüklerinde '
+      'dişlerini geçirip bırakmazlar. Kurdun soyundan gelen Oğuz boyları için '
+      'Itbarak, bozkırın en eski düşmanlarından biridir.',
 };
 
 const Map<String, String> _en = {
@@ -381,4 +392,14 @@ const Map<String, String> _en = {
       'and a strand of her hair or her needle is taken, she becomes a '
       'servant and is not let go until she swears an oath. She is the oldest '
       'enemy of Umay, who protects mothers and babies.',
+  'itbarak':
+      'The Itbaraks are the dog-headed people of the Turkic epics. In the '
+      'Oghuz Khagan epic, Oghuz marches north against the land of It-Barak '
+      'and fights a great battle against dog-headed, shaggy warriors hard as '
+      'iron, and defeats them. Later tellings say the men of that land have '
+      'dogs\' faces, dogs\' legs and thick fur, while the women look human. '
+      'They roam in packs and attack in packs; once they are on the trail of '
+      'prey they sink their teeth in and never let go. For the Oghuz tribes, '
+      'descended from the wolf, the Itbarak is one of the oldest enemies of '
+      'the steppe.',
 };

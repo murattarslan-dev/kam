@@ -722,6 +722,27 @@ class Battle {
             );
             _events.add(StatusApplied(target.id, StatusKind.cursed, toz.id));
           }
+        case TozHold h:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.held,
+                value: 1,
+                ticksLeft: h.sira,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.held, toz.id));
+          }
+        case TozPackAttack p:
+          for (final a in _sortedField(t.side)) {
+            if (target == null || !target.isAlive) break;
+            if (!a.isAlive) continue;
+            _hit(a, target, multiplier: p.multiplier, cause: toz.id);
+          }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -830,7 +851,8 @@ class Battle {
     final incoming = state.unitById(s.benchUnitId);
     final notReady = _notDeployable(incoming, s.side);
     if (notReady != null) return notReady;
-    final rooted = out.statusOf(StatusKind.rooted);
+    final rooted =
+        out.statusOf(StatusKind.rooted) ?? out.statusOf(StatusKind.held);
     if (rooted != null) {
       return Rejection(
         RejectionCode.locked,
@@ -865,7 +887,7 @@ class Battle {
     final found = _ownFieldUnit(w.side, w.unitId);
     if (found is Rejection) return found;
     final u = found as Unit;
-    final rooted = u.statusOf(StatusKind.rooted);
+    final rooted = u.statusOf(StatusKind.rooted) ?? u.statusOf(StatusKind.held);
     if (rooted != null) {
       return Rejection(
         RejectionCode.locked,
@@ -1327,6 +1349,12 @@ class Battle {
       ),
     );
     if (target.side != attacker.side) {
+      if (target.hitBySira != state.sira) {
+        target
+          ..hitBySira = state.sira
+          ..hitBy.clear();
+      }
+      if (!target.hitBy.contains(attacker.id)) target.hitBy.add(attacker.id);
       _curse(attacker, target);
       _creditSupport(attacker, amount);
       _creditDefense(
@@ -1723,6 +1751,14 @@ class Battle {
         break;
       }
     }
+    final ap = attacker.def.passive;
+    if (ap?.kind == PassiveKind.packHunt &&
+        !state.sideOf(attacker.side).passivesSuppressed &&
+        target.side != attacker.side &&
+        target.hitBySira == state.sira &&
+        target.hitBy.any((id) => id != attacker.id)) {
+      dmg *= 1 + ap!.valuesFor(attacker.tier)[0];
+    }
     if (target.def.team == Team.yer) dmg *= 1 - Rules.yerTevazuReduction;
     var reduction = 0.0;
     for (final s in target.statuses) {
@@ -1828,6 +1864,7 @@ class Battle {
           case PassiveKind.rebirth:
           case PassiveKind.fullMoonGuard:
           case PassiveKind.healCut:
+          case PassiveKind.packHunt:
             break;
         }
       }

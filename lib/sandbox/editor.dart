@@ -514,6 +514,7 @@ String _statusText(Status st) => switch (st.kind) {
     'Savunma −%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.regen =>
     'Şifa %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
+  StatusKind.held => 'Tutuldu · ${st.ticksLeft} sıra',
   StatusKind.counter => 'Karşı vuruş ×${st.value} · ${st.ticksLeft} sıra',
   StatusKind.blinded =>
     'Tutulma: ıska %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
@@ -702,6 +703,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
+            TozHold x => [0.0, x.sira.toDouble()],
+            TozPackAttack x => [x.multiplier, 0.0],
             TozDrain x => [x.percent * 100, 0.0],
             TozExhaust x => [x.attackDown * 100, x.sira.toDouble()],
             TozArmorBreak x => [x.percent * 100, x.sira.toDouble()],
@@ -764,6 +767,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
+            TozHold _ => TozHold(sira: tozNums[i][j][1].round()),
+            TozPackAttack _ => TozPackAttack(multiplier: tozNums[i][j][0]),
             TozDrain _ => TozDrain(percent: tozNums[i][j][0] / 100),
             TozExhaust x => TozExhaust(
               cooldownAdd: x.cooldownAdd,
@@ -964,6 +969,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
+                  TozHold _ => 'Tutma (ayar yok)',
+                  TozPackAttack _ => 'Vuruş çarpanı',
                   TozDrain _ => 'Sökülen can (maks can %)',
                   TozExhaust _ => 'Saldırı düşüşü %',
                   TozArmorBreak _ => 'Savunma düşüşü %',

@@ -118,6 +118,10 @@ enum PassiveKind {
   /// Sahadayken düşmanların aldığı şifa azalır (Al Karısı: Al Basması).
   /// Değerler: [azalma oranı].
   healCut,
+
+  /// Aynı sırada başka bir dostun vurduğu düşmana fazla vurur (Itbarak:
+  /// Sürü). Değerler: [hasar artışı].
+  packHunt,
 }
 
 class PassiveDef {
@@ -477,6 +481,23 @@ class TozExhaust extends TozEffect {
   final int cooldownAdd;
   final double attackDown;
   final int sira;
+}
+
+/// Seçilen düşman kendi [sira] sırası boyunca kenara çekilemez, takas
+/// edilemez (Itbarak: Diş Geçirme).
+class TozHold extends TozEffect {
+  const TozHold({required this.sira});
+
+  final int sira;
+}
+
+/// Sahadaki tüm dostlar (kullanan dahil) seçilen düşmana kendi saldırılarının
+/// [multiplier] katıyla birer kez vurur; saldırı hakkı harcanmaz (Itbarak:
+/// Sürü Saldırısı).
+class TozPackAttack extends TozEffect {
+  const TozPackAttack({required this.multiplier});
+
+  final double multiplier;
 }
 
 class TozDef {
