@@ -1170,7 +1170,7 @@ class LEn extends L {
   String get temperamentRebel => 'Rebellious';
 
   @override
-  String heroHp(int hp, int max) {
+  String heroHp(String hp, String max) {
     return 'HP $hp / $max';
   }
 

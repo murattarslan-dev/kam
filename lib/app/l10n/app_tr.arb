@@ -973,7 +973,7 @@
   "temperamentBalanced": "Dengeli",
   "temperamentRebel": "Asi",
   "heroHp": "Can {hp} / {max}",
-  "@heroHp": {"placeholders": {"hp": {"type": "int"}, "max": {"type": "int"}}},
+  "@heroHp": {"placeholders": {"hp": {"type": "String"}, "max": {"type": "String"}}},
   "heroHpFullIn": "{s} sn'de dolar",
   "@heroHpFullIn": {"placeholders": {"s": {"type": "int"}}},
   "heroHpRefill": "Reklamla doldur",

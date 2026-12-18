@@ -944,7 +944,7 @@ class CardBoard extends StatelessWidget {
                           if (!compact) const SizedBox(height: 2),
                           if (!compact)
                             Text(
-                              '${u.hp}/${u.maxHp}'
+                              '${kamNum(u.hp)}/${kamNum(u.maxHp)}'
                               '${cds.isEmpty ? '' : '  ⏳${cds.reduce((a, b) => a < b ? a : b)}'}',
                               style: const TextStyle(
                                 fontFamily: KamFonts.title,

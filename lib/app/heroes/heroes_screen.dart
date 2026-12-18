@@ -54,10 +54,10 @@ class _HeroesTabState extends State<HeroesTab> {
     Stats st() => h.stats(tier, level: level, bond: bond);
     return switch (_sort) {
       HeroSort.power =>
-        '${l.heroPower} ${h.power(tier, level: level, bond: bond)}',
+        '${l.heroPower} ${kamNum(h.power(tier, level: level, bond: bond))}',
       HeroSort.level => l.heroLevel(level),
-      HeroSort.hp => '${l.statHp} ${st().hp}',
-      HeroSort.attack => '${l.statAttack} ${st().attack}',
+      HeroSort.hp => '${l.statHp} ${kamNum(st().hp)}',
+      HeroSort.attack => '${l.statAttack} ${kamNum(st().attack)}',
       HeroSort.defense => '${l.statDefense} ${st().defense}',
       HeroSort.element => elementLabel(l, h.element),
       _ => null,

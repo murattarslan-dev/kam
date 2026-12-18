@@ -419,7 +419,7 @@ class _BondHpBarsState extends State<_BondHpBars> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l.heroHp(hp, maxHp), style: small),
+                Text(l.heroHp(kamNum(hp), kamNum(maxHp)), style: small),
                 if (!full) ...[
                   const SizedBox(width: 8),
                   Text(
@@ -843,7 +843,7 @@ class _StatTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                '$value',
+                kamNum(value),
                 style: const TextStyle(
                   fontFamily: KamFonts.title,
                   fontWeight: FontWeight.w700,

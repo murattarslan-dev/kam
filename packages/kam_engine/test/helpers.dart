@@ -1,5 +1,9 @@
 import 'package:kam_engine/kam_engine.dart';
 
+/// Test kahramanlarının can/saldırı çarpanı. Roster kahramanları ×100
+/// ölçekte (Murat 18 Ara); onlarla dövüşen grup testleri setUp'ta 100 yapar.
+int statScale = 1;
+
 HeroDef hero(
   String id, {
   Team team = Team.gok,
@@ -15,7 +19,7 @@ HeroDef hero(
   team: team,
   element: element,
   role: Role.vurucu,
-  baseStats: Stats(hp: hp, attack: atk, defense: def),
+  baseStats: Stats(hp: hp * statScale, attack: atk * statScale, defense: def),
   passive: passive,
   toz1: toz1,
   toz2: toz2,

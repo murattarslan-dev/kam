@@ -128,3 +128,15 @@ String kamUpper(BuildContext context, String text) {
   }
   return text.toUpperCase();
 }
+
+/// Büyük sayıları binlik ayraçla yazar: 110000 → "110.000".
+String kamNum(num value) {
+  final v = value.round();
+  final digits = v.abs().toString();
+  final buf = StringBuffer(v < 0 ? '-' : '');
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) buf.write('.');
+    buf.write(digits[i]);
+  }
+  return buf.toString();
+}

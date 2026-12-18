@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/theme.dart';
 import 'heroes.dart';
 
 String teamName(Team t) => switch (t) {
@@ -357,14 +358,14 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     d.miss
         ? '${unitName(s, d.sourceId)} ıskaladı'
         : '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
-              '${d.amount}${d.crit ? ' KRİTİK' : ''}'
+              '${kamNum(d.amount)}${d.crit ? ' KRİTİK' : ''}'
               '${d.redirected ? ' (öfke körlüğü, dostuna!)' : ''}'
               '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
   UnitDied u =>
     '${unitName(s, u.unitId)} ${u.sacrificed ? 'kurban edildi' : 'öldü'}',
-  UnitHealed h => '${unitName(s, h.unitId)} +${h.amount} can',
+  UnitHealed h => '${unitName(s, h.unitId)} +${kamNum(h.amount)} can',
   HpLost h =>
-    '${unitName(s, h.unitId)} −${h.amount} can (${sourceName(h.cause)})',
+    '${unitName(s, h.unitId)} −${kamNum(h.amount)} can (${sourceName(h.cause)})',
   KutChanged k when k.delta > 1 =>
     '${k.side == Side.a ? 'Sen' : 'Rakip'} +${k.delta} Kut',
   KutChanged _ => null,

@@ -23,7 +23,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// XP sayıları (başlangıç değerleri, dengelenecek).
 abstract final class XpRules {
   /// Takım havuzu = takımın toplam katkı puanı × bu çarpan.
-  static const poolPerScore = 1.75;
+  /// Statlar ×100 ölçekte (Murat 18 Ara), katkı puanı da ×100: çarpan
+  /// 1,75'ten 0,0175'e indi, XP aynı kaldı.
+  static const poolPerScore = 0.0175;
 
   /// Havuzun eşit dağıtılan kısmı; kalanı katkı payına göre.
   static const equalShare = 0.5;

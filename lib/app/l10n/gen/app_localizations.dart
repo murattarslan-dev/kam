@@ -2075,7 +2075,7 @@ abstract class L {
   ///
   /// In tr, this message translates to:
   /// **'Can {hp} / {max}'**
-  String heroHp(int hp, int max);
+  String heroHp(String hp, String max);
 
   /// No description provided for @heroHpFullIn.
   ///

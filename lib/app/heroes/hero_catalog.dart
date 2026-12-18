@@ -132,7 +132,11 @@ class HeroEntry {
         (def.passive != null ? 1 : 0) +
         (tier >= 2 ? 1 : 0) +
         (tier >= 3 ? 1 : 0);
-    return (s.hp / 10 + s.attack * 2 + s.defense * 3 + abilities * 50).round();
+    // Statlar ×100 ölçekte (Murat 18 Ara): 1. sv 1. kademe bir kahraman
+    // ~45 bin, 50. sv 3. kademe ~125 bin; 5 kişilik takım ~600 bine çıkar.
+    // Ekipman, tılsım ve araştırma eklenince milyonlara uzanır.
+    return (s.hp / 10 + s.attack * 2 + s.defense * 300 + abilities * 5000)
+        .round();
   }
 }
 

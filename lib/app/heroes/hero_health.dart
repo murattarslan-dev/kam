@@ -1,8 +1,8 @@
 /// Savaşlar arası can (Murat 12 Ara, güncel hız 17:12).
 ///
 /// - Kahraman savaştan kalan canıyla çıkar, sonraki savaşa o canla girer.
-/// - Can 25/sn dolar (herkes için aynı; araştırma düğümleri sonra).
-/// - Ayrı "ölü" durumu yok: ölen kahraman savaş bittikten 1 sn sonra 25
+/// - Can 2500/sn dolar (statlar ×100 ölçekte, Murat 18 Ara) (herkes için aynı; araştırma düğümleri sonra).
+/// - Ayrı "ölü" durumu yok: ölen kahraman savaş bittikten 1 sn sonra 2500
 ///   canla dirilir, canı ne kadarsa onunla savaşa alınabilir.
 /// - Savaş içi evrimde can yüzdesi korunur; çıkışta 1. kademe canına aynı
 ///   oranla döner.
@@ -18,9 +18,9 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract final class HealthRules {
-  static const regenPerSecond = 25.0;
+  static const regenPerSecond = 2500.0;
   static const reviveDelayMs = 1000;
-  static const reviveHp = 25;
+  static const reviveHp = 2500;
 }
 
 class _Record {
@@ -39,7 +39,7 @@ class HeroHealth extends ChangeNotifier {
 
   static final HeroHealth instance = HeroHealth._();
 
-  static const _key = 'hero_health';
+  static const _key = 'hero_health.v2'; // v2: can ×100 ölçek
 
   final Map<String, _Record> _records = {};
   bool _loaded = false;
@@ -94,7 +94,7 @@ class HeroHealth extends ChangeNotifier {
   }
 
   /// Savaş sonu: kahraman kalan can oranıyla çıkar; ölü (oran 0) ise
-  /// 1 sn sonra 25 canla dirilir.
+  /// 1 sn sonra 2500 canla dirilir.
   void afterBattle(Map<String, ({double ratio, int maxHp})> exits) {
     final t = now();
     for (final e in exits.entries) {

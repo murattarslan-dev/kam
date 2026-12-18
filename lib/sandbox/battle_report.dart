@@ -323,12 +323,12 @@ class _StarBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = [
-      'Katkı puanı ${tally.score.round()}',
-      'Saldırı ${tally.attackPts}'
+      'Katkı puanı ${kamNum(tally.score)}',
+      'Saldırı ${kamNum(tally.attackPts)}'
           '${tally.kills > 0 ? ' (${tally.kills} düşürme)' : ''}',
-      if (tally.supportPts > 0) 'Destek ${tally.supportPts}',
-      if (tally.defensePts > 0) 'Savunma ${tally.defensePts}',
-      if (tally.minusPts > 0) 'Eksi −${tally.minusPts} (dosta hasar)',
+      if (tally.supportPts > 0) 'Destek ${kamNum(tally.supportPts)}',
+      if (tally.defensePts > 0) 'Savunma ${kamNum(tally.defensePts)}',
+      if (tally.minusPts > 0) 'Eksi −${kamNum(tally.minusPts)} (dosta hasar)',
     ];
     return Container(
       padding: const EdgeInsets.all(8),
@@ -527,7 +527,7 @@ class _UnitRowState extends State<_UnitRow> {
             ),
             TextSpan(
               text: [
-                for (final r in rows) '${nameOf(r.key)} ${r.value}',
+                for (final r in rows) '${nameOf(r.key)} ${kamNum(r.value)}',
               ].join(' · '),
             ),
           ],
@@ -561,7 +561,7 @@ class _UnitRowState extends State<_UnitRow> {
               ),
               const SizedBox(width: 5),
               Text(
-                '$v',
+                kamNum(v),
                 style: TextStyle(
                   fontFamily: KamFonts.title,
                   fontSize: 10.5,
@@ -666,7 +666,7 @@ class _UnitRowState extends State<_UnitRow> {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Puan ${tally.score.round()}  ',
+                              text: 'Puan ${kamNum(tally.score)}  ',
                               style: const TextStyle(
                                 fontFamily: KamFonts.title,
                                 fontWeight: FontWeight.w800,
@@ -675,13 +675,13 @@ class _UnitRowState extends State<_UnitRow> {
                             ),
                             TextSpan(
                               text: [
-                                'Saldırı ${tally.attackPts}',
+                                'Saldırı ${kamNum(tally.attackPts)}',
                                 if (tally.supportPts > 0)
-                                  'Destek ${tally.supportPts}',
+                                  'Destek ${kamNum(tally.supportPts)}',
                                 if (tally.defensePts > 0)
-                                  'Savunma ${tally.defensePts}',
+                                  'Savunma ${kamNum(tally.defensePts)}',
                                 if (tally.minusPts > 0)
-                                  'Eksi −${tally.minusPts}',
+                                  'Eksi −${kamNum(tally.minusPts)}',
                               ].join(' · '),
                             ),
                           ],
