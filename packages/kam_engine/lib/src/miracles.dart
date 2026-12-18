@@ -28,6 +28,7 @@ class MiracleDef {
     required this.kutCost,
     required this.chargeRounds,
     required this.target,
+    required this.unlockAfterRound,
   });
 
   final MiracleId id;
@@ -37,6 +38,24 @@ class MiracleDef {
   /// Savaşlar arası taşınan şarj süresi, tur cinsinden.
   final int chargeRounds;
   final MiracleTarget target;
+
+  /// Savaşta bu tur bitmeden kullanılamaz; [unlockAfterRound] + 1. turdan
+  /// itibaren açılır. Mucizeler etki gruplarıyla kademeli açılır
+  /// (Murat 18 Ara): 10. tur sonrası destek, 15. tur sonrası engelleme,
+  /// 20. tur sonrası yıkım ve geri alma.
+  final int unlockAfterRound;
+}
+
+/// Mucizelerin etki grupları ve açıldıkları tur (o tur bittikten sonra).
+abstract final class MiracleUnlock {
+  /// Destek: Kan Bedeli, Ak Su, Ak Örtü.
+  static const support = 10;
+
+  /// Engelleme: Toprak Mührü, Susturan Toprak, Kök Bağı.
+  static const control = 15;
+
+  /// Yıkım ve geri alma: Kargaşa, Ölüm Çağrısı, Yazgı Bükümü.
+  static const finisher = 20;
 }
 
 const Map<MiracleId, MiracleDef> miracleDefs = {
@@ -46,6 +65,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 12,
     chargeRounds: 40,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.finisher,
   ),
   MiracleId.olumCagrisi: MiracleDef(
     id: MiracleId.olumCagrisi,
@@ -53,6 +73,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 11,
     chargeRounds: 30,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.finisher,
   ),
   MiracleId.kanBedeli: MiracleDef(
     id: MiracleId.kanBedeli,
@@ -60,6 +81,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 10,
     chargeRounds: 25,
     target: MiracleTarget.ownUnit,
+    unlockAfterRound: MiracleUnlock.support,
   ),
   MiracleId.akSu: MiracleDef(
     id: MiracleId.akSu,
@@ -67,6 +89,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 10,
     chargeRounds: 45,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.support,
   ),
   MiracleId.akOrtu: MiracleDef(
     id: MiracleId.akOrtu,
@@ -74,6 +97,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 10,
     chargeRounds: 50,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.support,
   ),
   MiracleId.yazgiBukumu: MiracleDef(
     id: MiracleId.yazgiBukumu,
@@ -81,6 +105,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 12,
     chargeRounds: 80,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.finisher,
   ),
   MiracleId.toprakMuhru: MiracleDef(
     id: MiracleId.toprakMuhru,
@@ -88,6 +113,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 11,
     chargeRounds: 50,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.control,
   ),
   MiracleId.susturanToprak: MiracleDef(
     id: MiracleId.susturanToprak,
@@ -95,6 +121,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 10,
     chargeRounds: 45,
     target: MiracleTarget.none,
+    unlockAfterRound: MiracleUnlock.control,
   ),
   MiracleId.kokBagi: MiracleDef(
     id: MiracleId.kokBagi,
@@ -102,6 +129,7 @@ const Map<MiracleId, MiracleDef> miracleDefs = {
     kutCost: 10,
     chargeRounds: 40,
     target: MiracleTarget.enemyUnit,
+    unlockAfterRound: MiracleUnlock.control,
   ),
 };
 

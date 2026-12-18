@@ -716,6 +716,10 @@ class _BattleScreenState extends State<BattleScreen>
                   title: '${miracleName(m.id)} · ${m.kutCost} Kut',
                   subtitle: block == null
                       ? miracleDesc(m.id)
+                      : block.code == RejectionCode.miracleLocked
+                      // Etki grupları 10/15/20. tur sonrası açılır.
+                      ? '${_battle.miracleOpensAtRound(m.id)}. turda açılır. '
+                            '${miracleDesc(m.id)}'
                       : '${rejectionText(block)} ${miracleDesc(m.id)}',
                   onTap: () => Navigator.of(ctx).pop(m.id),
                 );

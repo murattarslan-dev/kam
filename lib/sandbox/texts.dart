@@ -280,6 +280,7 @@ String rejectionText(Rejection r) => switch (r.code) {
   RejectionCode.maxTier => 'Daha fazla evrimleşemez.',
   RejectionCode.miracleUnavailable => 'Bu mucize kullanılamaz.',
   RejectionCode.miracleAlreadyUsed => 'Bu mucize bu savaşta kullanıldı.',
+  RejectionCode.miracleLocked => 'Bu mucizenin vakti henüz gelmedi.',
   RejectionCode.needsTwoEnemies => 'Rakip sahada en az iki kahraman olmalı.',
   RejectionCode.needsAnotherAlly => 'Sahada başka bir dost olmalı.',
   RejectionCode.hpTooLow => 'Canı bu Töz için çok düşük.',
