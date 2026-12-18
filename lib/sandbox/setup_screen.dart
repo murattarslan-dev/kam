@@ -183,6 +183,7 @@ class _SetupScreenState extends State<SetupScreen> {
           setup: setup,
           vsBot: _opponent == Opponent.bot,
           bot: _bot.personality,
+          botDifficulty: _bot.difficulty,
           botName: _practice ? _bot.name : 'Kara Atlı',
           practice: _practice,
         ),
@@ -571,6 +572,16 @@ class _SetupScreenState extends State<SetupScreen> {
                           'KİŞİLİK',
                           kamUpper(context, _bot.name),
                           _pickBot,
+                        ),
+                        option(
+                          'ZORLUK',
+                          kamUpper(context, difficultyName(_bot.difficulty)),
+                          () {
+                            _bot = _bot.withDifficulty(
+                              cycle(BotDifficulty.values, _bot.difficulty),
+                            );
+                            unawaited(_bot.save());
+                          },
                         ),
                         option(
                           'RAKİP KADEME',
