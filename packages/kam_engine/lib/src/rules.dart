@@ -4,19 +4,19 @@ abstract final class Rules {
   static const fieldSlots = 3;
   static const benchSize = 2;
 
-  static const maxRounds = 25;
+  static const maxRounds = 30;
 
   /// Can yüzdeleri farkı bundan azsa berabere (yüzde puanı).
   static const drawMarginPercent = 5.0;
 
-  static const startingKut = 5;
+  static const startingKut = 8;
   static const secondPlayerBonusKut = 1;
   static const kutPerSira = 1;
   static const kutPerKill = 2;
   static const kutCap = 15;
 
   static const evolveCostTier2 = 3;
-  static const evolveCostTier3 = 5;
+  static const evolveCostTier3 = 3;
   static const tierStatGrowth = 1.3;
 
   static const baseCritChance = 0.03;

@@ -496,7 +496,7 @@ enum OutcomeReason {
   /// Rakibin sahasında canlı kahraman kalmadı.
   fieldCleared,
 
-  /// 25 tur bitti, can yüzdeleriyle karar verildi.
+  /// Tur sınırı (Rules.maxRounds) doldu, can yüzdeleriyle karar verildi.
   roundLimit,
 
   /// Üst üste sıra kaçırıldı.
