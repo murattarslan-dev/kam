@@ -26,6 +26,7 @@ import '../app/widgets/nine_slice.dart';
 import '../app/widgets/parchment.dart';
 import 'calc.dart';
 import 'editor.dart';
+import 'status_info.dart';
 import 'heroes.dart';
 import 'texts.dart';
 
@@ -105,6 +106,7 @@ class _BattleScreenState extends State<BattleScreen>
   @override
   void initState() {
     super.initState();
+    SeenStatuses.load();
     _ticker = createTicker((e) => _clock.value = e.inMicroseconds / 1e6)
       ..start();
     Music.instance.play(MusicTrack.battle);
@@ -216,7 +218,81 @@ class _BattleScreenState extends State<BattleScreen>
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
+      if (sound && e is StatusApplied && SeenStatuses.markSeen(e.kind)) {
+        _tips.add(e.kind);
+      }
     }
+    if (_tips.isNotEmpty && _tip == null) _nextTip();
+  }
+
+  // İlk görüş ipucu (Murat 18 Ara): bir etki oyuncunun karşısına ilk kez
+  // çıkınca arenanın üstünde adı ve anlamı. Dokununca ya da 6 sn sonra kapanır.
+  final _tips = <StatusKind>[];
+  StatusKind? _tip;
+  int _tipSeq = 0;
+
+  void _nextTip() {
+    _tip = _tips.isEmpty ? null : _tips.removeAt(0);
+    if (_tip == null) return;
+    final seq = ++_tipSeq;
+    Future<void>.delayed(const Duration(seconds: 6), () {
+      if (mounted && seq == _tipSeq) setState(_nextTip);
+    });
+  }
+
+  Widget _tipLayer() {
+    final k = _tip;
+    if (k == null) return const SizedBox.shrink();
+    return Positioned(
+      top: 58,
+      left: 16,
+      right: 16,
+      child: Center(
+        child: GestureDetector(
+          onTap: () => setState(_nextTip),
+          child: Container(
+            key: ValueKey('tip-${k.name}'),
+            constraints: const BoxConstraints(maxWidth: 380),
+            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+            decoration: BoxDecoration(
+              color: Hud.leatherDeep.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Hud.gold, width: 1.2),
+              boxShadow: const [
+                BoxShadow(blurRadius: 8, color: Colors.black54),
+              ],
+            ),
+            child: Row(
+              children: [
+                statusGlyph(k, size: 30),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'YENİ ETKİ · ${statusName(k).toUpperCase()}',
+                        style: const TextStyle(
+                          fontFamily: 'Cinzel',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          color: Hud.gold,
+                        ),
+                      ),
+                      Text(
+                        statusDesc(k),
+                        style: const TextStyle(fontSize: 12, color: Hud.bone),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   bool _apply(BattleAction action, {bool fromBot = false}) {
@@ -954,7 +1030,7 @@ class _BattleScreenState extends State<BattleScreen>
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
-                  children: [_arena(), _noteLayer()],
+                  children: [_arena(), _noteLayer(), _tipLayer()],
                 ),
               ),
               _narrow(_actionPanel(sel)),
@@ -1459,6 +1535,8 @@ class _BattleScreenState extends State<BattleScreen>
                     ElementBadge(t.def.element, size: 16),
                     const SizedBox(width: 3),
                     RoleBadge(t.def.role, size: 16),
+                    for (final st in t.statuses.take(4))
+                      StatusChip(st, size: 18),
                   ],
                 ),
                 Text(
@@ -1541,12 +1619,64 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  void _openLog() {
+  /// Günlük ve İşaretler sözlüğü aynı parşömende, üstte iki sekme.
+  void _openLog({bool glossary = false}) {
+    var showGlossary = glossary;
     showParchmentSheet<void>(
       context,
-      title: 'GÜNLÜK',
-      maxHeightFactor: 0.6,
-      builder: (ctx) => _logView(),
+      maxHeightFactor: 0.7,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) {
+          Widget tab(String t, bool on, VoidCallback go) => Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: go,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: on ? KamColors.kilimRed : Colors.black26,
+                      width: on ? 2.5 : 1,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  t,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Cinzel',
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14,
+                    color: on ? KamColors.kilimRed : KamColors.ink,
+                  ),
+                ),
+              ),
+            ),
+          );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  tab(
+                    'GÜNLÜK',
+                    !showGlossary,
+                    () => set(() => showGlossary = false),
+                  ),
+                  tab(
+                    'İŞARETLER',
+                    showGlossary,
+                    () => set(() => showGlossary = true),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Flexible(child: showGlossary ? const GlossaryView() : _logView()),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -1591,7 +1721,9 @@ class _BattleScreenState extends State<BattleScreen>
         .every((u) => !_battle.canAttackVisible(u.id))) {
       hint = 'Saldıracak kimse kalmadı: Töz, evrim, mucize ya da sırayı bitir.';
     } else if (mine) {
-      hint = 'Hedefe dokun, sonra Saldır · uzun bas: ayrıntı';
+      hint = _debugTools
+          ? 'Hedefe dokun, sonra Saldır · uzun bas: ayrıntı'
+          : 'Hedefe dokun, sonra Saldır';
     } else {
       hint = 'Kendi kahramanını seç · yedeğe dokun: boş yuvaya sür';
     }
@@ -1867,6 +1999,15 @@ class _BattleScreenState extends State<BattleScreen>
                     color: Hud.boneDim,
                   ),
                 ),
+                if (u.statuses.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final st in u.statuses) StatusChip(st, size: 16),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

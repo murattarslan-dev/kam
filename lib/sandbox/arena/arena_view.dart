@@ -12,6 +12,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../../app/theme.dart';
 import '../badges.dart';
+import '../status_info.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
 import 'speech.dart';
@@ -249,38 +250,9 @@ class ArenaView extends StatelessWidget {
                       if (real != null)
                         for (final st in real.statuses.take(3))
                           Icon(
-                            switch (st.kind) {
-                              StatusKind.attackBuff => Icons.arrow_upward,
-                              StatusKind.damageReduction => Icons.shield,
-                              StatusKind.rooted => Icons.grass,
-                              StatusKind.taunt => Icons.campaign,
-                              StatusKind.reflect => Icons.flip,
-                              StatusKind.cover => Icons.security,
-                              StatusKind.defenseBuff => Icons.shield_outlined,
-                              StatusKind.poison => Icons.science,
-                              StatusKind.confused => Icons.help_outline,
-                              StatusKind.marked => Icons.gps_fixed,
-                              StatusKind.untargetable => Icons.cloud,
-                              StatusKind.empowered =>
-                                Icons.keyboard_double_arrow_up,
-                              StatusKind.deathWard => Icons.favorite_border,
-                              StatusKind.curseAura => Icons.hourglass_bottom,
-                              StatusKind.cursed => Icons.heart_broken,
-                              StatusKind.shadowed => Icons.wb_twilight,
-                              StatusKind.sureCrit => Icons.flare,
-                              StatusKind.blinded => Icons.dark_mode,
-                              StatusKind.counter => Icons.reply_all,
-                              StatusKind.held => Icons.link,
-                              StatusKind.lassoed => Icons.gesture,
-                              StatusKind.defenseDown => Icons.broken_image,
-                              StatusKind.regen => Icons.nightlight_round,
-                            },
+                            statusIcon(st.kind),
                             size: 11,
-                            color: switch (st.kind) {
-                              StatusKind.rooted => Colors.brown.shade200,
-                              StatusKind.poison => Colors.lightGreenAccent,
-                              _ => Colors.lightBlueAccent,
-                            },
+                            color: statusColor(st.kind),
                             shadows: const [Shadow(blurRadius: 3)],
                           ),
                     ],

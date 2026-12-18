@@ -1384,10 +1384,8 @@ class BalbalIcon extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        size: Size(size * 0.6, size),
-        painter: _BalbalPainter(color),
-      );
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size(size * 0.6, size), painter: _BalbalPainter(color));
 }
 
 class _BalbalPainter extends CustomPainter {
