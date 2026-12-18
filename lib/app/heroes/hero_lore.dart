@@ -169,6 +169,18 @@ const Map<String, String> _tr = {
       'Ural Batır gibi yiğitler en zorlu sınavlarını Yelbegen\'le verir. '
       'Masallarda bazen Güneş\'i ve Ay\'ı yutmak ister, bazen de bir kızı '
       'kaçırıp kahramanı yedi başının önüne çağırır.',
+  // Kaynak: Türk ve İran masallarında Simurg/Zümrüdüanka (yeraltından
+  // yiğidi taşıyan kuş, baldır eti); Başkurt Ural Batır'da Samrau; Kaf Dağı.
+  'semruk':
+      'Semruk, Türk ve İran masallarının dev kuşudur; Başkurtlar ona kuşların '
+      'padişahı Samrau der. Kaf Dağı\'nın ardında, hayat ağacının tepesindeki '
+      'yuvasında yaşar. Masalda yeraltına düşen yiğit, Semruk\'un '
+      'yavrularını her yıl onları yiyen ejderhadan kurtarır; Semruk da '
+      'borcunu ödemek için onu sırtında yeryüzüne taşır. Yol uzundur, kuş '
+      'acıktıkça et ister; et bitince yiğit kendi baldırından keser verir. '
+      'Semruk bunu anlar, eti dilinin altında saklar ve yeryüzüne varınca '
+      'yerine yapıştırır. Kimi anlatıda yaşlanınca ateşe girer, küllerinden '
+      'yeniden doğar.',
 };
 
 const Map<String, String> _en = {
@@ -312,4 +324,15 @@ const Map<String, String> _en = {
       'Bashkir epic face their hardest trial against Yelbegen. In tales it '
       'sometimes tries to swallow the Sun and the Moon, and sometimes it '
       'carries off a maiden and calls the hero before its seven heads.',
+  'semruk':
+      'Semruk is the giant bird of Turkic and Persian tales; the Bashkirs '
+      'call it Samrau, king of birds. It lives beyond Mount Kaf, in its nest '
+      'atop the tree of life. In the tale, a hero who has fallen into the '
+      'underworld saves Semruk\'s chicks from the dragon that eats them every '
+      'year, and Semruk repays the debt by carrying him on its back to the '
+      'surface. The way is long and the bird asks for meat whenever it grows '
+      'hungry; when the meat runs out, the hero cuts a piece from his own '
+      'calf. Semruk understands, hides the flesh under its tongue and puts '
+      'it back in place when they reach the world above. In some tellings, '
+      'when it grows old it walks into fire and is reborn from its ashes.',
 };

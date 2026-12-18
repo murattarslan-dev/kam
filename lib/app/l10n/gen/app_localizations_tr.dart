@@ -707,6 +707,28 @@ class LTr extends L {
   }
 
   @override
+  String get tozAlevKanat => 'Alev Kanat';
+
+  @override
+  String get tozYeraltindanTasima => 'Yeraltından Taşıma';
+
+  @override
+  String get passiveKullerindenDogus => 'Küllerinden Doğuş';
+
+  @override
+  String get heroSemruk => 'Semruk';
+
+  @override
+  String passiveRebirth(int pct) {
+    return 'Savaşta ilk öldüğünde kendi sonraki sırası başında %$pct canla yeniden doğar (yeri doluysa yedeğe döner).';
+  }
+
+  @override
+  String effCarry(int pct, int sira) {
+    return 'Seçilen dostu sırtında taşır: olumsuz etkileri silinir, maks canının %$pct\'i iyileşir ve rakibin sonraki $sira sırası boyunca hedef alınamaz.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

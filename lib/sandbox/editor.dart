@@ -698,6 +698,7 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
+            TozCarry x => [x.heal * 100, x.enemySira.toDouble()],
             TozCounter x => [x.multiplier, x.enemySira.toDouble()],
             TozDevour x => [x.multiplier, 0.0],
             TozEclipse x => [x.missChance * 100, x.enemySira.toDouble()],
@@ -755,6 +756,10 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
+            TozCarry _ => TozCarry(
+              heal: tozNums[i][j][0] / 100,
+              enemySira: tozNums[i][j][1].round(),
+            ),
             TozCounter _ => TozCounter(
               multiplier: tozNums[i][j][0],
               enemySira: tozNums[i][j][1].round(),
@@ -937,6 +942,7 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
+                  TozCarry _ => 'Şifa %',
                   TozCounter _ => 'Karşı vuruş çarpanı',
                   TozDevour _ => 'Hasar çarpanı',
                   TozEclipse _ => 'Iska olasılığı %',

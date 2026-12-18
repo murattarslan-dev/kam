@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'alevKanat' => 'Alev Kanat',
+  'yeraltindanTasima' => 'Yeraltından Taşıma',
+  'kullerindenDogus' => 'Küllerinden Doğuş',
   'yediAgiz' => 'Yedi Ağız',
   'yenidenBitenBas' => 'Yeniden Biten Baş',
   'kesilenBas' => 'Kesilen Baş',
@@ -208,6 +211,10 @@ String tozDesc(TozDef t) {
       case TozCounter c:
         parts.add(
           'Rakibin ${c.enemySira} sırası boyunca dostları vurana ×${c.multiplier} karşı vuruş',
+        );
+      case TozCarry c:
+        parts.add(
+          'Seçilen dostu taşır: olumsuz etkiler silinir, %${(c.heal * 100).round()} şifa, rakibin ${c.enemySira} sırası hedef alınamaz',
         );
       case TozConfuse _:
         parts.add(

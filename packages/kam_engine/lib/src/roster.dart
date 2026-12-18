@@ -443,6 +443,37 @@ abstract final class Roster {
     ),
   );
 
+  static const semruk = HeroDef(
+    id: 'semruk',
+    team: Team.yeralti,
+    element: HeroElement.od,
+    role: Role.vurucu,
+    baseStats: Stats(hp: 950, attack: 140, defense: 24),
+    passive: PassiveDef(
+      id: 'kullerindenDogus',
+      kind: PassiveKind.rebirth,
+      valuesByTier: [
+        [0.20],
+        [0.30],
+        [0.40],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'alevKanat',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozDamage(multiplier: 1.3), TozPoison(percent: 0.05, sira: 2)],
+    ),
+    toz2: TozDef(
+      id: 'yeraltindanTasima',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.ally,
+      effects: [TozCarry(heal: 0.25, enemySira: 1)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -457,5 +488,6 @@ abstract final class Roster {
     talayHan,
     yutpa,
     yelbegen,
+    semruk,
   ];
 }

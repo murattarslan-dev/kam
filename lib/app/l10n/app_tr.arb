@@ -489,6 +489,29 @@
       }
     }
   },
+  "tozAlevKanat": "Alev Kanat",
+  "tozYeraltindanTasima": "Yeraltından Taşıma",
+  "passiveKullerindenDogus": "Küllerinden Doğuş",
+  "heroSemruk": "Semruk",
+  "passiveRebirth": "Savaşta ilk öldüğünde kendi sonraki sırası başında %{pct} canla yeniden doğar (yeri doluysa yedeğe döner).",
+  "@passiveRebirth": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effCarry": "Seçilen dostu sırtında taşır: olumsuz etkileri silinir, maks canının %{pct}'i iyileşir ve rakibin sonraki {sira} sırası boyunca hedef alınamaz.",
+  "@effCarry": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "sira": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

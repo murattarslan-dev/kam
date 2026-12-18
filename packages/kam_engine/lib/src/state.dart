@@ -285,6 +285,11 @@ class Unit {
   /// Kesilen Baş: canın düştüğü %75/%50/%25 eşiklerinden kaçının işlendiği.
   int headsLost = 0;
 
+  /// Küllerinden Doğuş: savaşta bir kez; ölünce sonraki kendi sırası başında
+  /// doğmayı bekler.
+  bool reborn = false;
+  bool rebirthPending = false;
+
   /// Kenarda dinlendiği kendi sıra sayısı; [Rules.restSiraToReturn] olunca
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
@@ -342,7 +347,9 @@ class Unit {
           ..firstHitUsedSira = firstHitUsedSira
           ..hpAtSiraEnd = hpAtSiraEnd
           ..killStacks = killStacks
-          ..headsLost = headsLost;
+          ..headsLost = headsLost
+          ..reborn = reborn
+          ..rebirthPending = rebirthPending;
     u.statuses.addAll(statuses.map((s) => s.copy()));
     u.tozCooldowns
       ..[0] = tozCooldowns[0]
@@ -367,6 +374,8 @@ class Unit {
     hpAtSiraEnd ?? -1,
     killStacks,
     headsLost,
+    reborn ? 1 : 0,
+    rebirthPending ? 1 : 0,
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');

@@ -334,4 +334,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'semruk': HeroLines(
+    entry: Line(
+      'Kaf Dağı\'ndan indim, ateşim yanımda!',
+      'I came down from Mount Kaf, and my fire is with me!',
+    ),
+    critDealt: Line('Kanadım değen yanar!', 'Whatever my wing touches burns!'),
+    death: Line(
+      'Küllerim soğumadan dönerim.',
+      'I will return before my ashes cool.',
+    ),
+    encounters: {
+      'huma': Line(
+        'Ak kuş, senin gölgen bana düşmez; ben ateşin kuşuyum.',
+        'White bird, your shadow cannot fall on me; I am the bird of fire.',
+      ),
+      'tulpar': Line(
+        'Akbuzat bizim yuvadan uçtu, tay. Kanadını kime borçlu olduğunu unutma.',
+        'Akbuzat flew from our nest, foal. Don\'t forget who you owe your wings to.',
+      ),
+    },
+  ),
 };
