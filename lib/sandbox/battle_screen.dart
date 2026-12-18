@@ -2194,16 +2194,37 @@ class _BattleScreenState extends State<BattleScreen>
                 const SizedBox(height: 5),
                 HpBar(ratio),
                 const SizedBox(height: 4),
-                Text(
-                  '${kamNum(u.hp)} / ${kamNum(u.maxHp)} can · Saldırı '
-                  '${kamNum(_battle.effectiveAttack(u))} · Savunma ${u.stats.defense}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: KamFonts.title,
-                    fontSize: 10.5,
-                    color: Hud.boneDim,
-                  ),
+                // Can, saldırı, savunma simgeli ve kendi alanında küçülerek
+                // sığar; hiçbiri noktayla kesilmez (Murat 18 Ara).
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: _statCell(
+                        Icons.favorite,
+                        KamColors.kilimRed,
+                        '${kamNum(u.hp)} / ${kamNum(u.maxHp)}',
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 3,
+                      child: _statCell(
+                        Icons.colorize,
+                        KamColors.ember,
+                        kamNum(_battle.effectiveAttack(u)),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 2,
+                      child: _statCell(
+                        Icons.shield,
+                        Hud.bone,
+                        '${u.stats.defense}',
+                      ),
+                    ),
+                  ],
                 ),
                 if (u.statuses.isNotEmpty)
                   SingleChildScrollView(
@@ -2221,6 +2242,29 @@ class _BattleScreenState extends State<BattleScreen>
       ),
     );
   }
+
+  Widget _statCell(IconData icon, Color color, String value) => Row(
+    children: [
+      Icon(icon, size: 13, color: color),
+      const SizedBox(width: 3),
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: Hud.bone,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 
   Widget _tozButton(Unit? u, int i, bool enabled, int kut) {
     final t = u == null ? null : (i == 1 ? u.def.toz1 : u.def.toz2);

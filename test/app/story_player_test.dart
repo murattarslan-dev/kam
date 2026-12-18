@@ -116,7 +116,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Baba'), findsOneWidget);
+    expect(find.text('BABA'), findsOneWidget);
     // Kutu kendiliğinden kapanmaz.
     final first = def.coach!.tutorial.first.text;
     await tester.pump(const Duration(seconds: 20));
@@ -135,7 +135,7 @@ void main() {
       }
       seen.add(step.first.text);
       // Öğretici sürerken genel "Yeni etki" kutusu çıkmaz.
-      expect(find.textContaining('Yeni etki'), findsNothing);
+      expect(find.textContaining('YENİ ETKİ'), findsNothing);
       if (find.text('DEVAM').evaluate().isNotEmpty) {
         await tester.tap(find.text('DEVAM'));
       } else if (step.first.anchor == TutAnchor.targetStrip) {

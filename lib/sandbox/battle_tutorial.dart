@@ -11,8 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../app/theme.dart';
-import '../app/ui_assets.dart';
-import '../app/widgets/kam_dialog.dart';
 import 'battle_hud.dart';
 
 /// Öğreticinin gösterebileceği yerler. Savaş ekranı her birini bir
@@ -170,8 +168,8 @@ class TutorialOverlay extends StatelessWidget {
   }
 }
 
-/// Öğreticinin konuşma kutusu: hikayedeki rulo parşömen ve isim etiketi,
-/// solda yuvarlak yüz. [onNext] verilirse DEVAM düğmesi, yoksa [hint] yazar
+/// Öğreticinin konuşma kutusu: koyu deri zemin, altın kenar, solda
+/// yuvarlak yüz. [onNext] verilirse DEVAM düğmesi, yoksa [hint] yazar
 /// (ör. "Parlayan yere dokun"). Savaştaki öğretici sözleri de bunu kullanır.
 class CoachSpeech extends StatelessWidget {
   const CoachSpeech({
@@ -197,121 +195,55 @@ class CoachSpeech extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parchment = UiAssets.instance.has(UiAsset.dialogBox);
-    final ink = parchment ? KamColors.ink : KamColors.bone;
+    // Murat 18 Ara: savaştaki konuşmalar parşömen değil, koyu deri zemin ve
+    // altın kenar (önceki kutu); düğme savaşın tema düğmesi.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onNext ?? () {},
-      child: ConstrainedBox(
+      child: Container(
         key: ValueKey('tut-$text'),
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              KamDialogBox(
-                padding: parchment
-                    ? const EdgeInsets.fromLTRB(32, 36, 32, 30)
-                    : const EdgeInsets.fromLTRB(16, 22, 16, 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Hud.leather,
-                        border: Border.all(color: KamColors.bronze, width: 2),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: face,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            text,
-                            style: TextStyle(
-                              fontFamily: KamFonts.body,
-                              fontSize: 14,
-                              height: 1.35,
-                              color: ink,
-                            ),
-                          ),
-                          if (onNext != null)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: HudButton(
-                                  onPressed: onNext,
-                                  title: nextLabel,
-                                  width: 104,
-                                  height: 40,
-                                  fill: const [
-                                    Color(0xFFC8892E),
-                                    Color(0xFF8A5420),
-                                  ],
-                                  accent: Hud.gold,
-                                  textColor: Hud.gold,
-                                  frames: HudFrames.toz,
-                                ),
-                              ),
-                            )
-                          else if (hint != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.touch_app,
-                                    size: 15,
-                                    color: parchment
-                                        ? KamColors.emberDark
-                                        : Hud.gold,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      hint!,
-                                      style: TextStyle(
-                                        fontFamily: KamFonts.title,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: parchment
-                                            ? KamColors.emberDark
-                                            : Hud.gold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+        constraints: const BoxConstraints(maxWidth: 440),
+        padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: Hud.leatherDeep.withValues(alpha: 0.97),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Hud.gold, width: 1.5),
+          boxShadow: const [BoxShadow(blurRadius: 12, color: Colors.black)],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Hud.leather,
+                border: Border.all(color: Hud.gold, width: 1.5),
               ),
-              Positioned(
-                left: parchment ? 34 : 14,
-                top: -16,
-                child: KamNamePlate(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+              clipBehavior: Clip.antiAlias,
+              child: face,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        speaker,
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                          color: KamColors.gold,
+                      Flexible(
+                        child: Text(
+                          speaker
+                              .replaceAll('i', 'İ')
+                              .replaceAll('ı', 'I')
+                              .toUpperCase(),
+                          style: const TextStyle(
+                            fontFamily: KamFonts.title,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                            color: Hud.gold,
+                          ),
                         ),
                       ),
                       if (leading != null) ...[
@@ -320,10 +252,60 @@ class CoachSpeech extends StatelessWidget {
                       ],
                     ],
                   ),
-                ),
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.35,
+                      color: Hud.bone,
+                    ),
+                  ),
+                  if (onNext != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: HudButton(
+                          onPressed: onNext,
+                          title: nextLabel,
+                          width: 104,
+                          height: 40,
+                          fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
+                          accent: Hud.gold,
+                          textColor: Hud.gold,
+                          frames: HudFrames.toz,
+                        ),
+                      ),
+                    )
+                  else if (hint != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.touch_app,
+                            size: 14,
+                            color: Hud.gold,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              hint!,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontStyle: FontStyle.italic,
+                                color: Hud.gold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

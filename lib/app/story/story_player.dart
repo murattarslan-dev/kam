@@ -545,11 +545,15 @@ class _StageFigure extends StatelessWidget {
     // kutusunun arkasında kalır.
     final h = math.min(size.height * 0.5, size.width * 1.25);
     final path = member.portraitFor(face)!;
+    // Kahraman görselleri yatay olabilir (kurt): ekranın yarısını aşmasın,
+    // kendi kenarına yaslansın ki karşıdaki karakteri örtmesin.
+    final hero = !(member.portrait?.contains('{face}') ?? false);
     return Positioned(
       left: left ? -size.width * 0.06 : null,
       right: left ? null : -size.width * 0.06,
       bottom: bottomPad + 70,
       height: h,
+      width: hero ? size.width * 0.72 : null,
       child: AnimatedScale(
         duration: dur,
         scale: active ? 1.04 : 0.97,
@@ -575,7 +579,9 @@ class _StageFigure extends StatelessWidget {
               key: ValueKey(path),
               height: h,
               fit: BoxFit.contain,
-              alignment: Alignment.bottomCenter,
+              alignment: hero
+                  ? (left ? Alignment.bottomLeft : Alignment.bottomRight)
+                  : Alignment.bottomCenter,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => Align(
                 alignment: Alignment.bottomCenter,
