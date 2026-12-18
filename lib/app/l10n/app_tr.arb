@@ -337,6 +337,51 @@
   "tozCig": "Çığ",
   "tozIlkSu": "İlk Su",
   "tozYolSasirtma": "Yol Şaşırtma",
+  "tozAvIzi": "Av İzi",
+  "tozSonOk": "Son Ok",
+  "passiveAvinPayi": "Avın Payı",
+  "heroBayanay": "Bayanay",
+  "passiveKillReward": "Düşman öldürünce takımı {kut} Kut daha kazanır.",
+  "@passiveKillReward": {
+    "placeholders": {
+      "kut": {
+        "type": "int"
+      }
+    }
+  },
+  "passiveKillRewardHeal": "Kendisi canının %{pct}'i kadar iyileşir.",
+  "@passiveKillRewardHeal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effMark": "Seçilen düşmanı işaretler: {sira} sıra boyunca bütün dostlar ona %{pct} fazla vurur.",
+  "@effMark": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effExecute": "Seçilen düşmana saldırının ×{mult} katı vurur; canı %{thr}'un altındaysa ×{low} katı.",
+  "@effExecute": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      },
+      "thr": {
+        "type": "int"
+      },
+      "low": {
+        "type": "String"
+      }
+    }
+  },
   "tozGidiklama": "Gıdıklama",
   "passiveAgacBoyu": "Ağaç Boyu",
   "heroArcura": "Arçura",

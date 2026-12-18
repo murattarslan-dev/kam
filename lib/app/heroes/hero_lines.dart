@@ -154,4 +154,28 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'bayanay': HeroLines(
+    entry: Line(
+      'Ormanın payını verdin mi, avcı?',
+      'Did you give the forest its share, hunter?',
+    ),
+    critDealt: Line(
+      'Tek ok, tek av. Fazlası açgözlülük.',
+      'One arrow, one kill. More is greed.',
+    ),
+    death: Line(
+      'Ateşe yağ atın... beni unutmayın...',
+      'Feed fat to the fire... do not forget me...',
+    ),
+    encounters: {
+      'dagHani': Line(
+        'Dağın avı senin olsun. Ormana adım atarsan av sensin.',
+        'Keep the mountain\'s game. Step into my forest and you are the prey.',
+      ),
+      'itbarak': Line(
+        'Köpek sürüsü ormanı kirletir. Avım sensin.',
+        'A dog pack fouls the forest. You are my prey.',
+      ),
+    },
+  ),
 };

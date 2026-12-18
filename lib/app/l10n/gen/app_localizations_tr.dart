@@ -569,6 +569,38 @@ class LTr extends L {
   String get tozYolSasirtma => 'Yol Şaşırtma';
 
   @override
+  String get tozAvIzi => 'Av İzi';
+
+  @override
+  String get tozSonOk => 'Son Ok';
+
+  @override
+  String get passiveAvinPayi => 'Avın Payı';
+
+  @override
+  String get heroBayanay => 'Bayanay';
+
+  @override
+  String passiveKillReward(int kut) {
+    return 'Düşman öldürünce takımı $kut Kut daha kazanır.';
+  }
+
+  @override
+  String passiveKillRewardHeal(int pct) {
+    return 'Kendisi canının %$pct\'i kadar iyileşir.';
+  }
+
+  @override
+  String effMark(int sira, int pct) {
+    return 'Seçilen düşmanı işaretler: $sira sıra boyunca bütün dostlar ona %$pct fazla vurur.';
+  }
+
+  @override
+  String effExecute(String mult, int thr, String low) {
+    return 'Seçilen düşmana saldırının ×$mult katı vurur; canı %$thr\'un altındaysa ×$low katı.';
+  }
+
+  @override
   String get tozGidiklama => 'Gıdıklama';
 
   @override
