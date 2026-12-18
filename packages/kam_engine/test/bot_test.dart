@@ -91,8 +91,8 @@ void main() {
     });
 
     test('Kut biriktiren mucize için Kut ayırır', () {
-      const saver = BotPersonality(kutTiming: 1);
-      const spender = BotPersonality(kutTiming: -1);
+      const saver = BotPersonality(evolveVsSave: 1, tozVsMiracle: 1);
+      const spender = BotPersonality(evolveVsSave: -1, tozVsMiracle: -1);
       double avgKut(BotPersonality p) {
         var total = 0, n = 0;
         for (var seed = 0; seed < 8; seed++) {
@@ -180,12 +180,12 @@ void main() {
       expect(usta, greaterThan(10));
     });
 
-    test('tözcü Töz, kademeci evrim önceler', () {
+    test('tözcü Töz, evrimci evrim önceler', () {
       var tozcuToz = 0, kademeciToz = 0, tozcuEvo = 0, kademeciEvo = 0;
       for (var seed = 0; seed < 10; seed++) {
         final r = duel(
           BotPreset.tozcu.personality,
-          BotPreset.kademeci.personality,
+          BotPreset.evrimci.personality,
           seed: seed,
         );
         tozcuToz += r.actions['aUseToz'] ?? 0;
