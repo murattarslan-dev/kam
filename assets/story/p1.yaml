@@ -11,7 +11,8 @@
 #   cast: konuşanlar. portre dosyası assets/story/ altında; adında {face}
 #         varsa yeşil ekrandan kesilmiş, ifadeli boy portresidir (faces:
 #         ifade sayısı), side: sahnedeki yeri (left/right). Dosya yoksa
-#         kodla yer tutucu çizilir.
+#         kodla yer tutucu çizilir. cutout: true ise saydam zeminli boy
+#         görseli (ör. ../ui/heroes/ kahraman görselleri).
 #   scenes: sırayla sahneler; her sahnenin arka planı (bg, yoksa "tint"
 #           renginde kodla yer tutucu) ve satırları
 #   satır: { tr: ... }            anlatıcı (isim plakası yok)
@@ -40,10 +41,24 @@ cast:
     portrait: portrait_cocuk_{face}.png  # 1 gülen, 2 meraklı, 3 korkmuş
     faces: 3
     side: right
+  # Yaratıklar kahraman görselleriyle (Murat 18 Ara): kesik boy görseli.
   bozkurt:
     tr: Yaşlı bozkurt
     en: Old Grey Wolf
-    portrait: ../ui/portrait_bozkurt.jpg
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+  dagiyesi:
+    tr: Dağ iyesi
+    en: Mountain Spirit
+    portrait: ../ui/heroes/hero_dagHani_1.webp
+    cutout: true
+    side: right
+  itbarak:
+    tr: Itbarak
+    en: Itbarak
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
     side: right
 
 scenes:
@@ -57,7 +72,9 @@ scenes:
         face: 1
         tr: Hadi evlat, artık öğrenme zamanın geldi.
       - show: bozkurt
-        tr: Baba ıslık çalar. Ağaçların arasından yaşlı bir bozkurt, ardından taş yüzlü bir dağ iyesi çıkar.
+        tr: Baba ıslık çalar. Ağaçların arasından yaşlı bir bozkurt çıkar.
+      - show: dagiyesi
+        tr: Ardından taş yüzlü bir dağ iyesi iner; bastığı yerde kar değil, kaya gıcırdar.
       - tr: Onlar babasının sırrıdır. Baba buna bağ der; obaların ak kamları ise yasak bağ.
       - who: baba
         face: 3
@@ -69,7 +86,8 @@ scenes:
     bg: bg_p1_nehir.jpg
     tint: '#6D7F86'
     lines:
-      - tr: Bir gece dere boyundaki yılkı sürüsüne köpek başlı itbaraklar dadanır.
+      - show: itbarak
+        tr: Bir gece dere boyundaki yılkı sürüsüne köpek başlı itbaraklar dadanır.
         fx: shake
       - who: baba
         face: 2

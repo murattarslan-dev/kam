@@ -45,6 +45,7 @@ class ChapterScript {
         portrait: _path(m['portrait'] as String?),
         faces: (m['faces'] as int?) ?? 1,
         left: m['side'] != 'right',
+        isCutout: m['cutout'] == true,
       );
     }
     final scenes = <StoryScene>[];
@@ -135,10 +136,14 @@ class CastMember {
     this.portrait,
     this.faces = 1,
     this.left = true,
+    this.isCutout = false,
   });
 
   final String id;
   final Tr name;
+
+  /// Kesik (saydam zeminli) boy görseli, ör. kahraman görselleri.
+  final bool isCutout;
 
   /// Paket yolu; dosya yoksa yer tutucu çizilir. İçinde `{face}` varsa
   /// yeşil ekrandan kesilmiş ifadeli boy portresidir.
@@ -150,7 +155,7 @@ class CastMember {
   /// Sahnede solda mı (sağda değilse).
   final bool left;
 
-  bool get cutout => portrait?.contains('{face}') ?? false;
+  bool get cutout => isCutout || (portrait?.contains('{face}') ?? false);
 
   String? portraitFor(int face) =>
       portrait?.replaceAll('{face}', '${face.clamp(1, faces)}');
