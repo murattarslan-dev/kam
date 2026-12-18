@@ -41,21 +41,21 @@ class MiracleDef {
 
   /// Savaşta bu tur bitmeden kullanılamaz; [unlockAfterRound] + 1. turdan
   /// itibaren açılır. Mucizeler etki gruplarıyla kademeli açılır
-  /// (Murat 18 Ara): 10. tur sonrası destek, 15. tur sonrası engelleme,
-  /// 20. tur sonrası yıkım ve geri alma.
+  /// (Murat 18 Ara, güncel): 5. tur sonrası destek, 10. tur sonrası
+  /// engelleme, 15. tur sonrası yıkım ve geri alma.
   final int unlockAfterRound;
 }
 
 /// Mucizelerin etki grupları ve açıldıkları tur (o tur bittikten sonra).
 abstract final class MiracleUnlock {
   /// Destek: Kan Bedeli, Ak Su, Ak Örtü.
-  static const support = 10;
+  static const support = 5;
 
   /// Engelleme: Toprak Mührü, Susturan Toprak, Kök Bağı.
-  static const control = 15;
+  static const control = 10;
 
   /// Yıkım ve geri alma: Kargaşa, Ölüm Çağrısı, Yazgı Bükümü.
-  static const finisher = 20;
+  static const finisher = 15;
 }
 
 const Map<MiracleId, MiracleDef> miracleDefs = {

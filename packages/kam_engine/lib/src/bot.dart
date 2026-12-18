@@ -83,7 +83,7 @@ class BotPersonality {
   /// Evrimci hemen evrimleşir; Biriktiren evrimi erteler. Tözcü Töz'ü hemen
   /// kullanır; Mucizeci Töz'e ancak bol Kut'ta harcar.
   int get evolveExtra => (4 * _u(evolveVsSave)).round();
-  int get tozExtra => (3 * _u(tozVsMiracle)).round();
+  int get tozExtra => _u(tozVsMiracle).round();
 
   /// Bu oranın altındaki kahraman kenara çekilir (0 = hiç).
   double get withdrawBelow {
@@ -279,7 +279,7 @@ class Bot {
 
     // 4. Evrim ve Töz: isteği büyük olan önce.
     final steps = <BattleAction? Function()>[
-      () => _evolveChoice(me, field, pick),
+      () => _evolveChoice(battle, me, field, pick),
       () => _tozChoice(battle, me, field, enemies, pick),
     ];
     // Usta evrimi kaçırmaz: önce evrimi dener (eşiği kişiliğe göre).
@@ -315,16 +315,26 @@ class Bot {
 
   /// Harcanabilir Kut: mucize için ayrılan pay düşülür. Kullanılabilecek
   /// mucize kalmadıysa ya da tavan taşacaksa pay ayrılmaz.
-  int _spendable(SideState me) {
-    final hasMiracle = me.availableMiracles.any(
-      (id) => !me.usedMiracles.containsKey(id),
-    );
-    if (!hasMiracle) return me.kut;
+  ///
+  /// Pay, sıradaki mucizenin açılmasına 4 tur kala birikmeye başlar; o
+  /// zamana dek Mucizeci de Kut'unu Töz'e ve evrime harcar. Pay hiçbir
+  /// zaman en ucuz Töz'e yer bırakmayacak kadar büyümez.
+  int _spendable(Battle battle, SideState me) {
+    final waiting = me.availableMiracles
+        .where((id) => !me.usedMiracles.containsKey(id))
+        .toList();
+    if (waiting.isEmpty) return me.kut;
     if (me.kut >= Rules.kutCap - Rules.kutPerSira) return me.kut;
-    return me.kut - _p.kutReserve;
+    final soonest = waiting
+        .map((id) => battle.miracleOpensAtRound(id) - battle.state.round)
+        .reduce(min);
+    final ramp = soonest <= 0 ? 1.0 : max(0.0, 1 - soonest / 4);
+    final reserve = min(_p.kutReserve * ramp, Rules.kutCap - 7.0).round();
+    return me.kut - reserve;
   }
 
   BattleAction? _evolveChoice(
+    Battle battle,
     SideState me,
     List<Unit> field,
     BattleAction? Function(String, BattleAction) pick,
@@ -340,7 +350,7 @@ class Bot {
     for (final u in order) {
       final cost = Rules.evolveCost(u.tier + 1);
       final extra = u.tier == 1 ? min(1, _p.evolveExtra) : _p.evolveExtra;
-      if (_spendable(me) >= cost + extra) {
+      if (_spendable(battle, me) >= cost + extra) {
         final a = pick('evolve${u.id}', Evolve(side, unitId: u.id));
         if (a != null) return a;
       }
@@ -360,7 +370,7 @@ class Bot {
     for (final u in field) {
       for (final index in [2, 1]) {
         final toz = index == 1 ? u.def.toz1 : u.def.toz2;
-        if (toz == null || u.tier < index + 1) continue;
+        if (toz == null || u.ownedTier < index + 1) continue;
         if (u.tozCooldowns[index - 1] > 0) continue;
         options.add((u, index, toz, isDefensiveToz(toz)));
       }
@@ -383,7 +393,7 @@ class Bot {
       if (u.def.team == Team.gok) cost = max(1, cost - 1); // Bilgelik
       var need = cost + extra;
       if (!defensive && _p.aggression < 0.3) need += 1;
-      if (_spendable(me) < need) continue;
+      if (_spendable(battle, me) < need) continue;
       if (defensive && min(avgHp, minHp + 0.15) > guardLine) continue;
 
       String? target;

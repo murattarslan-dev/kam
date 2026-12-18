@@ -758,7 +758,7 @@ class _BattleScreenState extends State<BattleScreen>
                   subtitle: block == null
                       ? miracleDesc(m.id)
                       : block.code == RejectionCode.miracleLocked
-                      // Etki grupları 10/15/20. tur sonrası açılır.
+                      // Etki grupları 5/10/15. tur sonrası açılır.
                       ? '${_battle.miracleOpensAtRound(m.id)}. turda açılır. '
                             '${miracleDesc(m.id)}'
                       : '${rejectionText(block)} ${miracleDesc(m.id)}',

@@ -109,14 +109,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('MUCİZELER'), findsNothing);
 
-    // 1. tur: Kargaşa 20. tur bitmeden açılmaz, seçilemez, parşömen açık
+    // 1. tur: Kargaşa 15. tur bitmeden açılmaz, seçilemez, parşömen açık
     // kalır.
     await open();
     await tester.tap(find.textContaining('Kargaşa').first, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('MUCİZELER'), findsOneWidget);
-    expect(find.textContaining('21. turda açılır'), findsWidgets);
-    expect(find.textContaining('11. turda açılır'), findsWidgets);
+    expect(find.textContaining('16. turda açılır'), findsWidgets);
+    expect(find.textContaining('6. turda açılır'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
