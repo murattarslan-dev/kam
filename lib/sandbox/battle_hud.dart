@@ -1373,3 +1373,75 @@ class HudMark extends StatelessWidget {
     ),
   );
 }
+
+/// Ölen kahraman sayısının yanındaki balbal: bozkırda ölünün anısına dikilen,
+/// iki eliyle göğsünde kap tutan taş insan heykeli (Murat 18 Ara: haç
+/// konsepte aykırı). Kodla çizilir; yüz ve eller oyma çizgiyle.
+class BalbalIcon extends StatelessWidget {
+  const BalbalIcon({super.key, this.size = 12, this.color = Hud.boneDim});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: Size(size * 0.6, size),
+        painter: _BalbalPainter(color),
+      );
+}
+
+class _BalbalPainter extends CustomPainter {
+  _BalbalPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width, h = s.height;
+    final fill = Paint()..color = color;
+    final ink = Paint()..color = Hud.leatherDeep;
+    // Baş ve omuzları yuvarlak, aşağı inen dikili taş gövde.
+    c.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * 0.5, h * 0.2),
+        width: w * 0.6,
+        height: h * 0.4,
+      ),
+      fill,
+    );
+    final body = Path()
+      ..moveTo(w * 0.08, h)
+      ..lineTo(w * 0.1, h * 0.46)
+      ..quadraticBezierTo(w * 0.12, h * 0.36, w * 0.32, h * 0.36)
+      ..lineTo(w * 0.68, h * 0.36)
+      ..quadraticBezierTo(w * 0.88, h * 0.36, w * 0.9, h * 0.46)
+      ..lineTo(w * 0.92, h)
+      ..close();
+    c.drawPath(body, fill);
+    // Oyma: çatık kaşlar, bıyık; kollar göğüste kabı tutar.
+    final cut = Paint()
+      ..color = Hud.leatherDeep
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.8, w * 0.07)
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(Offset(w * 0.34, h * 0.15), Offset(w * 0.45, h * 0.17), cut);
+    c.drawLine(Offset(w * 0.66, h * 0.15), Offset(w * 0.55, h * 0.17), cut);
+    c.drawLine(Offset(w * 0.4, h * 0.27), Offset(w * 0.6, h * 0.27), cut);
+    final arms = Path()
+      ..moveTo(w * 0.14, h * 0.5)
+      ..quadraticBezierTo(w * 0.16, h * 0.74, w * 0.38, h * 0.74)
+      ..moveTo(w * 0.86, h * 0.5)
+      ..quadraticBezierTo(w * 0.84, h * 0.74, w * 0.62, h * 0.74);
+    c.drawPath(arms, cut);
+    final cup = Path()
+      ..moveTo(w * 0.34, h * 0.6)
+      ..lineTo(w * 0.66, h * 0.6)
+      ..lineTo(w * 0.58, h * 0.78)
+      ..lineTo(w * 0.42, h * 0.78)
+      ..close();
+    c.drawPath(cup, ink);
+  }
+
+  @override
+  bool shouldRepaint(_BalbalPainter old) => old.color != color;
+}
