@@ -97,6 +97,10 @@ enum PassiveKind {
   /// Sahadayken dostlarına (kendisi dahil) gelen kritiklerin ek hasarı
   /// azalır (Talay Han: Dalga Yatıştıran). Değerler: [azalma oranı].
   critDampen,
+
+  /// Her öldürmede saldırı savaş sonuna dek artar, [Rules.killStackMax]
+  /// kez birikir (Yutpa: Doymayan Ağız). Değerler: [yığın başı artış].
+  killStack,
 }
 
 class PassiveDef {
@@ -377,6 +381,23 @@ class TozTeamReflect extends TozEffect {
   const TozTeamReflect({required this.percent, required this.enemySira});
 
   final double percent;
+  final int enemySira;
+}
+
+/// Seçilen düşmanın olumlu etkileri silinir, sonra saldırının
+/// [multiplier] katı vurulur (Yutpa: Bir Lokma).
+class TozDevour extends TozEffect {
+  const TozDevour({required this.multiplier});
+
+  final double multiplier;
+}
+
+/// Sahadaki tüm düşmanların saldırıları rakibin sonraki [enemySira] sırası
+/// boyunca [missChance] olasılıkla ıskalar (Yutpa: Gün Tutulması).
+class TozEclipse extends TozEffect {
+  const TozEclipse({required this.missChance, required this.enemySira});
+
+  final double missChance;
   final int enemySira;
 }
 

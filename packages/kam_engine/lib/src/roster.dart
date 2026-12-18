@@ -378,6 +378,37 @@ abstract final class Roster {
     ),
   );
 
+  static const yutpa = HeroDef(
+    id: 'yutpa',
+    team: Team.gok,
+    element: HeroElement.od,
+    role: Role.vurucu,
+    baseStats: Stats(hp: 920, attack: 145, defense: 22),
+    passive: PassiveDef(
+      id: 'doymayanAgiz',
+      kind: PassiveKind.killStack,
+      valuesByTier: [
+        [0.05],
+        [0.07],
+        [0.10],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'birLokma',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozDevour(multiplier: 1.2)],
+    ),
+    toz2: TozDef(
+      id: 'gunTutulmasi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [TozEclipse(missChance: 0.35, enemySira: 1)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -390,5 +421,6 @@ abstract final class Roster {
     huma,
     abra,
     talayHan,
+    yutpa,
   ];
 }

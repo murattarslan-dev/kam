@@ -432,6 +432,40 @@
       }
     }
   },
+  "tozBirLokma": "Bir Lokma",
+  "tozGunTutulmasi": "Gün Tutulması",
+  "passiveDoymayanAgiz": "Doymayan Ağız",
+  "heroYutpa": "Yutpa",
+  "passiveKillStack": "Her öldürmede saldırısı savaş sonuna dek %{pct} artar (en fazla {max} kez).",
+  "@passiveKillStack": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "effDevour": "Seçilen düşmanın tüm olumlu etkilerini yutar, sonra {mult} vurur.",
+  "@effDevour": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "effEclipse": "Güneşi yutar: rakibin sonraki {sira} sırası boyunca tüm düşman saldırıları %{pct} ihtimalle ıskalar.",
+  "@effEclipse": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

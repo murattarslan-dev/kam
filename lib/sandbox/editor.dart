@@ -510,6 +510,8 @@ String _statusText(Status st) => switch (st.kind) {
     'Lanetli: saldırı −%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.shadowed => 'Kritik +%${(st.value * 100).round()} · bu sıra',
   StatusKind.sureCrit => 'Kesin kritik ×${st.value.round()}',
+  StatusKind.blinded =>
+    'Tutulma: ıska %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.marked =>
     'Av izi +%${(st.value * 100).round()} · ${st.ticksLeft} sıra',
   StatusKind.confused => 'Yol şaşırma · ${st.ticksLeft} sıra',
@@ -695,6 +697,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             TozTeamGuard x => [x.reduction * 100, x.enemySira.toDouble()],
             TozPoison x => [x.percent * 100, x.sira.toDouble()],
             TozConfuse _ => [0.0, 0.0],
+            TozDevour x => [x.multiplier, 0.0],
+            TozEclipse x => [x.missChance * 100, x.enemySira.toDouble()],
             TozTransfuse x => [x.give * 100, 0.0],
             TozTeamReflect x => [x.percent * 100, x.enemySira.toDouble()],
             TozPullBack _ => [0.0, 0.0],
@@ -749,6 +753,11 @@ Future<bool?> editTemplate(BuildContext context, String id) {
             ),
             TozAreaDamage _ => TozAreaDamage(multiplier: tozNums[i][j][0]),
             TozConfuse x => x,
+            TozDevour _ => TozDevour(multiplier: tozNums[i][j][0]),
+            TozEclipse _ => TozEclipse(
+              missChance: tozNums[i][j][0] / 100,
+              enemySira: tozNums[i][j][1].round(),
+            ),
             TozTransfuse x => TozTransfuse(
               give: tozNums[i][j][0] / 100,
               ratio: x.ratio,
@@ -922,6 +931,8 @@ Future<bool?> editTemplate(BuildContext context, String id) {
                   TozTeamGuard _ => 'Dostlara hasar azaltma %',
                   TozPoison _ => 'Zehir (sıra başı can %)',
                   TozConfuse _ => 'Yol şaşırtma (ayar yok)',
+                  TozDevour _ => 'Hasar çarpanı',
+                  TozEclipse _ => 'Iska olasılığı %',
                   TozTransfuse _ => 'Verilen can (maks can %)',
                   TozTeamReflect _ => 'Yansıtma %',
                   TozPullBack _ => 'Geri çekme (ayar yok)',

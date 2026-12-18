@@ -289,4 +289,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'yutpa': HeroLines(
+    entry: Line(
+      'Karnım aç, gün daha yüksekte.',
+      'I\'m hungry, and the sun is still high.',
+    ),
+    critDealt: Line('Bir lokmada!', 'In one bite!'),
+    death: Line(
+      'Güneş... boğazımda kaldı...',
+      'The sun... is stuck in my throat...',
+    ),
+    encounters: {
+      'arcura': Line(
+        'Ağaç boyu olsan da bir lokmasın.',
+        'Tall as a tree or not, you are one bite.',
+      ),
+      'bayanay': Line(
+        'Avcı mısın, av mı? Ona midem karar verir.',
+        'Hunter or prey? My stomach will decide.',
+      ),
+    },
+  ),
 };

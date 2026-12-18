@@ -568,6 +568,26 @@ class Battle {
             );
             _events.add(StatusApplied(a.id, StatusKind.reflect, toz.id));
           }
+        case TozDevour d:
+          if (target != null && target.isAlive) {
+            target.statuses.removeWhere((st) => st.isPositive);
+            _hit(u, target, multiplier: d.multiplier, cause: toz.id);
+          }
+        case TozEclipse e:
+          for (final x in _sortedField(t.side.other)) {
+            x.statuses.add(
+              Status(
+                kind: StatusKind.blinded,
+                value: e.missChance,
+                ticksLeft: e.enemySira,
+                tickOn: t.side.other,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(x.id, StatusKind.blinded, toz.id));
+          }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1100,6 +1120,10 @@ class Battle {
     bool grantsKut = true,
   }) {
     var miss = state.rng.chance(Rules.baseMissChance);
+    final blind = attacker.statusOf(StatusKind.blinded);
+    if (!miss && blind != null && target.side != attacker.side) {
+      miss = state.rng.chance(blind.value);
+    }
     if (!miss && target.side != attacker.side) {
       final p = target.def.passive;
       if (p?.kind == PassiveKind.evade &&
@@ -1465,6 +1489,12 @@ class Battle {
       }
       return;
     }
+    if (p != null &&
+        p.kind == PassiveKind.killStack &&
+        killer.killStacks < Rules.killStackMax) {
+      killer.killStacks += 1;
+      return;
+    }
     if (p == null || p.kind != PassiveKind.extraAttackOnKill) return;
     if (state.sideOf(killer.side).passivesSuppressed) return;
     if (killer.side != state.current || !killer.onField) return;
@@ -1558,6 +1588,9 @@ class Battle {
         u.hpRatio > Rules.sizeShiftThreshold) {
       pct += own!.valuesFor(u.tier)[0];
     }
+    if (own?.kind == PassiveKind.killStack && !side.passivesSuppressed) {
+      pct += u.killStacks * own!.valuesFor(u.tier)[0];
+    }
     final allies = _sortedField(u.side).where((x) => x.id != u.id);
     if (!side.passivesSuppressed) {
       for (final ally in allies) {
@@ -1577,6 +1610,7 @@ class Battle {
           case PassiveKind.critAura:
           case PassiveKind.regenLost:
           case PassiveKind.critDampen:
+          case PassiveKind.killStack:
             break;
         }
       }

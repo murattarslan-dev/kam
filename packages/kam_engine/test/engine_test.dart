@@ -1471,4 +1471,89 @@ void main() {
       expect(hp - b.u('b0').hp, (hit.amount * 0.2).floor().clamp(1, 1 << 30));
     });
   });
+
+  group('Yutpa', () {
+    Battle withYutpa(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.yutpa, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        seed: 37,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Doymayan Ağız öldürmede saldırıyı artırır, 5 kez birikir', () {
+      final b = withYutpa(1);
+      final base = b.effectiveAttack(b.u('a0'));
+      b.u('b0').hp = 1;
+      final r = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      if (r.events.whereType<DamageDealt>().first.miss) return;
+      expect(b.u('a0').killStacks, 1);
+      expect(
+        b.effectiveAttack(b.u('a0')),
+        closeTo(base + b.u('a0').stats.attack * 0.05, 0.01),
+      );
+      b.u('a0').killStacks = 5;
+      b.u('b1').hp = 1;
+      b.must(const Pass(Side.a));
+      b.must(const Pass(Side.b));
+      final r2 = b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
+      if (r2.events.whereType<DamageDealt>().first.miss) return;
+      expect(b.u('a0').killStacks, 5);
+    });
+
+    test('Bir Lokma olumlu etkileri yutar', () {
+      final b = withYutpa(2);
+      b
+          .u('b0')
+          .statuses
+          .add(
+            Status(
+              kind: StatusKind.reflect,
+              value: 0.5,
+              ticksLeft: 2,
+              tickOn: Side.a,
+              source: 'test',
+              sourceSide: Side.b,
+            ),
+          );
+      final hp = b.u('a0').hp;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      expect(b.u('b0').statusOf(StatusKind.reflect), isNull);
+      expect(b.u('a0').hp, hp);
+    });
+
+    test('Gün Tutulması düşman saldırılarını sık ıskalatır', () {
+      var misses = 0;
+      for (var seed = 0; seed < 200; seed++) {
+        final b = battle(
+          aField: [
+            unit(Roster.yutpa, ownedTier: 3),
+            unit(hero('x')),
+            unit(hero('y')),
+          ],
+          seed: seed,
+        );
+        b.setKut(Side.a, 15);
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+        b.must(const UseToz(Side.a, unitId: 'a0', index: 2));
+        b.must(const Pass(Side.a));
+        final r = b.must(
+          const Attack(Side.b, attackerId: 'b0', targetId: 'a1'),
+        );
+        if (r.events.whereType<DamageDealt>().first.miss) misses++;
+        b.must(const Pass(Side.b));
+        expect(b.u('b0').statusOf(StatusKind.blinded), isNull);
+      }
+      expect(misses, inInclusiveRange(50, 100));
+    });
+  });
 }

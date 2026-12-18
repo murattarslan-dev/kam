@@ -1261,6 +1261,48 @@ abstract class L {
   /// **'Rakibin {sira} sırası boyunca sahadaki tüm dostlar aldıkları vuruşun %{pct}\'ini vurana yansıtır.'**
   String effTeamReflect(int sira, int pct);
 
+  /// No description provided for @tozBirLokma.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir Lokma'**
+  String get tozBirLokma;
+
+  /// No description provided for @tozGunTutulmasi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün Tutulması'**
+  String get tozGunTutulmasi;
+
+  /// No description provided for @passiveDoymayanAgiz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doymayan Ağız'**
+  String get passiveDoymayanAgiz;
+
+  /// No description provided for @heroYutpa.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yutpa'**
+  String get heroYutpa;
+
+  /// No description provided for @passiveKillStack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her öldürmede saldırısı savaş sonuna dek %{pct} artar (en fazla {max} kez).'**
+  String passiveKillStack(int pct, int max);
+
+  /// No description provided for @effDevour.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmanın tüm olumlu etkilerini yutar, sonra {mult} vurur.'**
+  String effDevour(String mult);
+
+  /// No description provided for @effEclipse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güneşi yutar: rakibin sonraki {sira} sırası boyunca tüm düşman saldırıları %{pct} ihtimalle ıskalar.'**
+  String effEclipse(int sira, int pct);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

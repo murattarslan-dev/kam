@@ -657,6 +657,33 @@ class LEn extends L {
   }
 
   @override
+  String get tozBirLokma => 'One Bite';
+
+  @override
+  String get tozGunTutulmasi => 'Eclipse';
+
+  @override
+  String get passiveDoymayanAgiz => 'Insatiable Maw';
+
+  @override
+  String get heroYutpa => 'Yutpa';
+
+  @override
+  String passiveKillStack(int pct, int max) {
+    return 'Each kill raises its attack by $pct% until the end of the battle (up to $max times).';
+  }
+
+  @override
+  String effDevour(String mult) {
+    return 'Swallows all positive effects on the chosen enemy, then hits $mult.';
+  }
+
+  @override
+  String effEclipse(int sira, int pct) {
+    return 'Swallows the sun: for the enemy\'s next $sira turn(s), every enemy attack misses with a $pct% chance.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override
