@@ -84,6 +84,18 @@ class SandboxBot {
           target = _bestTarget(battle, u, enemies).id;
         } else if (toz.target == TozTarget.ally) {
           target = field.first.id;
+        } else if (toz.target == TozTarget.enemyResting) {
+          final resting = battle.state
+              .sideOf(side.other)
+              .units
+              .where(
+                (x) =>
+                    x.location == UnitLocation.withdrawn &&
+                    !x.banished &&
+                    x.isAlive,
+              );
+          if (resting.isEmpty) continue;
+          target = resting.first.id;
         }
         final a = pick(
           'toz${u.id}$index',

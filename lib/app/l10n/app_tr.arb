@@ -374,6 +374,27 @@
       }
     }
   },
+  "tozGirdap": "Girdap",
+  "tozDipAkintisi": "Dip Akıntısı",
+  "passiveDerinSu": "Derin Su",
+  "heroAbra": "Abra",
+  "passiveRegenLost": "Rakip sırasında kaybettiği canın %{pct}'i kendi sırası başında geri gelir.",
+  "@passiveRegenLost": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effRoot": "Seçilen düşman rakibin sonraki {sira} sırası boyunca saldıramaz, Töz kullanamaz, sahadan çekilemez.",
+  "@effRoot": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      }
+    }
+  },
+  "effPullBack": "Rakibin kenara çekilip dinlenen bir kahramanını sahaya geri çeker, dinlenmesi bozulur. Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner.",
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

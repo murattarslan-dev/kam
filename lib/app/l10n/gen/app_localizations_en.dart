@@ -604,6 +604,32 @@ class LEn extends L {
   }
 
   @override
+  String get tozGirdap => 'Whirlpool';
+
+  @override
+  String get tozDipAkintisi => 'Undertow';
+
+  @override
+  String get passiveDerinSu => 'Deep Water';
+
+  @override
+  String get heroAbra => 'Abra';
+
+  @override
+  String passiveRegenLost(int pct) {
+    return 'At the start of its turn it regains $pct% of the health it lost during the enemy\'s turn.';
+  }
+
+  @override
+  String effRoot(int sira) {
+    return 'For the enemy\'s next $sira turn(s), the chosen enemy cannot attack, use Töz or withdraw.';
+  }
+
+  @override
+  String get effPullBack =>
+      'Drags a resting enemy hero back onto the field and breaks its rest. If the enemy field is full, the hero they deployed last returns to the bench.';
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

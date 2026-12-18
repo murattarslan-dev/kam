@@ -605,6 +605,32 @@ class LTr extends L {
   }
 
   @override
+  String get tozGirdap => 'Girdap';
+
+  @override
+  String get tozDipAkintisi => 'Dip Akıntısı';
+
+  @override
+  String get passiveDerinSu => 'Derin Su';
+
+  @override
+  String get heroAbra => 'Abra';
+
+  @override
+  String passiveRegenLost(int pct) {
+    return 'Rakip sırasında kaybettiği canın %$pct\'i kendi sırası başında geri gelir.';
+  }
+
+  @override
+  String effRoot(int sira) {
+    return 'Seçilen düşman rakibin sonraki $sira sırası boyunca saldıramaz, Töz kullanamaz, sahadan çekilemez.';
+  }
+
+  @override
+  String get effPullBack =>
+      'Rakibin kenara çekilip dinlenen bir kahramanını sahaya geri çeker, dinlenmesi bozulur. Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner.';
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

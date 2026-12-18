@@ -1177,6 +1177,48 @@ abstract class L {
   /// **'Seçilen dostun sonraki {hits} isabetli vuruşu kesin kritik olur.'**
   String effSureCrit(int hits);
 
+  /// No description provided for @tozGirdap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girdap'**
+  String get tozGirdap;
+
+  /// No description provided for @tozDipAkintisi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dip Akıntısı'**
+  String get tozDipAkintisi;
+
+  /// No description provided for @passiveDerinSu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin Su'**
+  String get passiveDerinSu;
+
+  /// No description provided for @heroAbra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abra'**
+  String get heroAbra;
+
+  /// No description provided for @passiveRegenLost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip sırasında kaybettiği canın %{pct}\'i kendi sırası başında geri gelir.'**
+  String passiveRegenLost(int pct);
+
+  /// No description provided for @effRoot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşman rakibin sonraki {sira} sırası boyunca saldıramaz, Töz kullanamaz, sahadan çekilemez.'**
+  String effRoot(int sira);
+
+  /// No description provided for @effPullBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin kenara çekilip dinlenen bir kahramanını sahaya geri çeker, dinlenmesi bozulur. Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner.'**
+  String get effPullBack;
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

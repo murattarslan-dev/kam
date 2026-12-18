@@ -634,9 +634,49 @@ class _BattleScreenState extends State<BattleScreen>
         _target = null;
       });
       _snack('${tozName(toz.id)}: hedef düşmanı seç.');
+    } else if (toz.target == TozTarget.ally ||
+        toz.target == TozTarget.enemyResting) {
+      _pickTozTarget(u, index, toz);
     } else {
       _apply(UseToz(_s.current, unitId: u.id, index: index));
     }
+  }
+
+  /// Dost ya da kenardaki düşman hedefli Töz: aday listesi parşömende.
+  Future<void> _pickTozTarget(Unit u, int index, TozDef toz) async {
+    final candidates = toz.target == TozTarget.ally
+        ? _s.sideOf(u.side).field.toList()
+        : _s
+              .sideOf(u.side.other)
+              .units
+              .where(
+                (x) =>
+                    x.location == UnitLocation.withdrawn &&
+                    !x.banished &&
+                    x.isAlive,
+              )
+              .toList();
+    if (candidates.isEmpty) {
+      _snack('${tozName(toz.id)}: uygun hedef yok.');
+      return;
+    }
+    final picked = await showParchmentSheet<String>(
+      context,
+      title: tozName(toz.id).toUpperCase(),
+      builder: (ctx) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final c in candidates)
+            ParchmentRow(
+              title: unitName(_s, c.id),
+              subtitle: '${c.hp}/${c.maxHp} can',
+              onTap: () => Navigator.of(ctx).pop(c.id),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _apply(UseToz(_s.current, unitId: u.id, index: index, targetId: picked));
   }
 
   Future<void> _openMiracles() async {

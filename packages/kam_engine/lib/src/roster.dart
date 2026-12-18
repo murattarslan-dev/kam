@@ -316,6 +316,37 @@ abstract final class Roster {
     ),
   );
 
+  static const abra = HeroDef(
+    id: 'abra',
+    team: Team.gok,
+    element: HeroElement.sub,
+    role: Role.kalkan,
+    baseStats: Stats(hp: 1400, attack: 80, defense: 40),
+    passive: PassiveDef(
+      id: 'derinSu',
+      kind: PassiveKind.regenLost,
+      valuesByTier: [
+        [0.10],
+        [0.15],
+        [0.20],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'girdap',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [TozRoot(sira: 1)],
+    ),
+    toz2: TozDef(
+      id: 'dipAkintisi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.enemyResting,
+      effects: [TozPullBack()],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -326,5 +357,6 @@ abstract final class Roster {
     merkut,
     tulpar,
     huma,
+    abra,
   ];
 }
