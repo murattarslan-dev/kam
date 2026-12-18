@@ -26,9 +26,6 @@ class AppSession extends ChangeNotifier {
   AccountService? account;
   String displayName = '';
 
-  /// Kahramanlar gelince telefonda hesaplanacak (en güçlü 5 kahraman).
-  int warPower = 0;
-
   /// Satın alma gelene kadar 0.
   int crystals = 0;
 

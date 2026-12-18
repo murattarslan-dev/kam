@@ -16,7 +16,10 @@ import '../../sandbox/heroes.dart';
 import '../../sandbox/texts.dart' as sandbox;
 import '../l10n/gen/app_localizations.dart';
 import '../ui_assets.dart';
+import 'hero_bond.dart';
+import 'hero_progress.dart';
 import 'hero_xp.dart';
+import 'kam_level.dart';
 
 /// Ekranlarda gösterilen kahraman.
 class HeroEntry {
@@ -143,6 +146,24 @@ class HeroEntry {
 final List<HeroEntry> heroCatalog = [
   for (final h in sandboxHeroes) HeroEntry(h),
 ];
+
+/// Kam seviyesi başına hesap savaş gücüne eklenen puan.
+const kamPowerPerLevel = 10000;
+
+/// Ana sayfa ve profildeki savaş gücü (Murat 18 Ara): sahip olunan bütün
+/// kahramanların gücü (sahip kademe, seviye, uyum) + kam seviyesi katkısı.
+/// Ekipman, tılsım ve araştırma gelince onlar da eklenecek.
+int accountWarPower() {
+  var total = KamProgress.instance.level * kamPowerPerLevel;
+  for (final h in heroCatalog) {
+    total += h.power(
+      HeroProgress.ownedTier(h.id),
+      level: HeroProgress.level(h.id),
+      bond: HeroBond.instance.statFactorOf(h.id),
+    );
+  }
+  return total;
+}
 
 String teamLabel(L l, Team t) => switch (t) {
   Team.yer => l.teamYer,
