@@ -183,8 +183,9 @@ void main() {
       expect(b.state.current, Side.a);
       b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
       expect(b.u('b1').isAlive, isFalse);
-      // 1. kademede zincir yok: üçüncü saldırı yok, sıra geçti.
-      expect(b.state.current, Side.b);
+      // 1. kademede zincir yok: üçüncü saldırı yok.
+      final r = b.apply(const Attack(Side.a, attackerId: 'a0', targetId: 'b2'));
+      expect(r.rejection?.code, RejectionCode.alreadyActed);
     });
 
     test('3. kademede her öldürmede yeniden saldırır', () {
@@ -579,11 +580,14 @@ void main() {
       expect(r.rejection?.code, RejectionCode.alreadyActed);
     });
 
-    test('saldıracak kimse kalmayınca sıra rakibe geçer', () {
+    test('saldırılar bitse de sıra SIRAYI BİTİR\'e dek sürer', () {
+      // Murat 18 Ara: sıra kendiliğinden bitmez.
       final b = battle(seed: 3);
       for (final id in ['a0', 'a1', 'a2']) {
         b.must(Attack(Side.a, attackerId: id, targetId: 'b0'));
       }
+      expect(b.state.current, Side.a);
+      b.must(const Pass(Side.a));
       expect(b.state.current, Side.b);
     });
 
@@ -752,7 +756,9 @@ void main() {
       b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
       // Töz saldırı hakkını harcamaz: aynı sırada saldırabilir.
       b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
-      // Tek kahraman saldırdı, yedek yok: sıra kendiliğinden geçer.
+      // Sıra kendiliğinden bitmez; oyuncu bitirir.
+      expect(b.state.current, Side.a);
+      b.must(const Pass(Side.a));
       expect(b.state.current, Side.b);
       b.must(const Pass(Side.b));
       for (var i = 0; i < 2; i++) {

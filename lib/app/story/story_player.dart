@@ -8,6 +8,7 @@ import '../audio/tap_sound.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
+import '../widgets/kam_dialog.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../../sandbox/battle_screen.dart';
@@ -706,7 +707,7 @@ class _DialogBox extends StatelessWidget {
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 150),
-          child: _BoxFrame(
+          child: KamDialogBox(
             child: SizedBox(
               width: double.infinity,
               child: Text(
@@ -726,7 +727,7 @@ class _DialogBox extends StatelessWidget {
           Positioned(
             left: parchment ? 40 : 16,
             top: -18,
-            child: _NamePlate(
+            child: KamNamePlate(
               child: Text(
                 name!,
                 style: const TextStyle(
@@ -831,61 +832,6 @@ class _TopChip extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Konuşma kutusu: Murat'ın görseli varsa 9-slice, yoksa genel panel.
-class _BoxFrame extends StatelessWidget {
-  const _BoxFrame({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!UiAssets.instance.has(UiAsset.dialogBox)) {
-      return KamPanel(
-        padding: const EdgeInsets.fromLTRB(18, 22, 18, 16),
-        child: child,
-      );
-    }
-    return NineSlice(
-      UiAsset.dialogBox,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(40, 42, 40, 38),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _NamePlate extends StatelessWidget {
-  const _NamePlate({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!UiAssets.instance.has(UiAsset.namePlate)) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-        decoration: BoxDecoration(
-          color: KamColors.leatherDeep,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: KamColors.gold, width: 1.5),
-        ),
-        child: child,
-      );
-    }
-    return SizedBox(
-      height: 38,
-      child: NineSlice(
-        UiAsset.namePlate,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 30),
-          child: Center(widthFactor: 1, child: child),
         ),
       ),
     );
