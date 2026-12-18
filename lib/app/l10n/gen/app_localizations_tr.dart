@@ -729,6 +729,33 @@ class LTr extends L {
   }
 
   @override
+  String get tozHilalBoynuz => 'Hilal Boynuz';
+
+  @override
+  String get tozAyIsigi => 'Ay Işığı';
+
+  @override
+  String get passiveDolunay => 'Dolunay';
+
+  @override
+  String get heroYalcuk => 'Yalçuk';
+
+  @override
+  String passiveFullMoon(int cycle, int pct) {
+    return 'Ay her $cycle turda bir dolar. Dolunay turunda Yalçuk ve sahadaki dostları %$pct daha az hasar alır.';
+  }
+
+  @override
+  String effArmorBreak(int sira, int pct) {
+    return 'Hedefin savunması kendi $sira sırası boyunca %$pct düşer.';
+  }
+
+  @override
+  String effRegen(int sira, int pct) {
+    return 'Sahadaki tüm dostlar sonraki $sira kendi sırası başında maks canlarının %$pct\'i iyileşir.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

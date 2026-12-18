@@ -101,6 +101,13 @@ enum StatusKind {
 
   /// Dostlara gelen saldırıya karşı vuruş yapar (Yedi Ağız, olumlu).
   counter,
+
+  /// Savunma [Status.value] oranında düşer (Hilal Boynuz, olumsuz).
+  defenseDown,
+
+  /// Her kendi sırası başında maks canın [Status.value] oranı iyileşir
+  /// (Ay Işığı, olumlu).
+  regen,
 }
 
 class Status {
@@ -145,7 +152,8 @@ class Status {
     StatusKind.confused ||
     StatusKind.marked ||
     StatusKind.cursed ||
-    StatusKind.blinded => false,
+    StatusKind.blinded ||
+    StatusKind.defenseDown => false,
     _ => true,
   };
 

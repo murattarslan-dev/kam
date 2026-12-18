@@ -48,6 +48,7 @@ class HeroEntry {
     'yutpa' => l.heroYutpa,
     'yelbegen' => l.heroYelbegen,
     'semruk' => l.heroSemruk,
+    'yalcuk' => l.heroYalcuk,
     _ => source.name,
   };
 
@@ -214,6 +215,8 @@ String tozLabel(L l, String id) => switch (id) {
   'birLokma' => l.tozBirLokma,
   'yediAgiz' => l.tozYediAgiz,
   'alevKanat' => l.tozAlevKanat,
+  'hilalBoynuz' => l.tozHilalBoynuz,
+  'ayIsigi' => l.tozAyIsigi,
   'yeraltindanTasima' => l.tozYeraltindanTasima,
   'yenidenBitenBas' => l.tozYenidenBitenBas,
   'gunTutulmasi' => l.tozGunTutulmasi,
@@ -244,6 +247,7 @@ String passiveLabel(L l, String id) => switch (id) {
   'doymayanAgiz' => l.passiveDoymayanAgiz,
   'kesilenBas' => l.passiveKesilenBas,
   'kullerindenDogus' => l.passiveKullerindenDogus,
+  'dolunay' => l.passiveDolunay,
   _ => id,
 };
 
@@ -269,6 +273,8 @@ String tozDescription(L l, TozDef t) => [
       TozConfuse _ => l.effConfuse,
       TozRoot r => l.effRoot(r.sira),
       TozPullBack _ => l.effPullBack,
+      TozArmorBreak a => l.effArmorBreak(a.sira, _pct(a.percent)),
+      TozRegen r => l.effRegen(r.sira, _pct(r.percent)),
       TozCarry c => l.effCarry(_pct(c.heal), c.enemySira),
       TozCounter c => l.effCounter(c.enemySira, _mult(l, c.multiplier)),
       TozDevour d => l.effDevour(_mult(l, d.multiplier)),
@@ -325,6 +331,7 @@ String passiveDescription(L l, PassiveDef p, int tier) {
     PassiveKind.critAura => l.passiveCritAura(_pct(v[0])),
     PassiveKind.regenLost => l.passiveRegenLost(_pct(v[0])),
     PassiveKind.critDampen => l.passiveCritDampen(_pct(v[0])),
+    PassiveKind.fullMoonGuard => l.passiveFullMoon(Rules.moonCycle, _pct(v[0])),
     PassiveKind.rebirth => l.passiveRebirth(_pct(v[0])),
     PassiveKind.woundRage => l.passiveWoundRage(_pct(v[0])),
     PassiveKind.killStack => l.passiveKillStack(_pct(v[0]), Rules.killStackMax),

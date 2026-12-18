@@ -512,6 +512,43 @@
       }
     }
   },
+  "tozHilalBoynuz": "Hilal Boynuz",
+  "tozAyIsigi": "Ay Işığı",
+  "passiveDolunay": "Dolunay",
+  "heroYalcuk": "Yalçuk",
+  "passiveFullMoon": "Ay her {cycle} turda bir dolar. Dolunay turunda Yalçuk ve sahadaki dostları %{pct} daha az hasar alır.",
+  "@passiveFullMoon": {
+    "placeholders": {
+      "cycle": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effArmorBreak": "Hedefin savunması kendi {sira} sırası boyunca %{pct} düşer.",
+  "@effArmorBreak": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effRegen": "Sahadaki tüm dostlar sonraki {sira} kendi sırası başında maks canlarının %{pct}'i iyileşir.",
+  "@effRegen": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

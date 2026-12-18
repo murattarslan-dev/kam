@@ -639,6 +639,40 @@ class Battle {
               StatusApplied(target.id, StatusKind.untargetable, toz.id),
             );
           }
+        case TozArmorBreak a:
+          if (target != null && target.isAlive) {
+            target.statuses.add(
+              Status(
+                kind: StatusKind.defenseDown,
+                value: a.percent,
+                ticksLeft: a.sira,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(
+              StatusApplied(target.id, StatusKind.defenseDown, toz.id),
+            );
+          }
+        case TozRegen r:
+          for (final a in _sortedField(t.side)) {
+            a.statuses.add(
+              Status(
+                kind: StatusKind.regen,
+                value: r.percent,
+                // Kullanıldığı sıranın sonunda bir azalır; sonraki [sira]
+                // sıra başında iyileştirir.
+                ticksLeft: r.sira + 1,
+                tickOn: t.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(a.id, StatusKind.regen, toz.id));
+          }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1649,6 +1683,7 @@ class Battle {
     }
     if (applyReduction) {
       dmg *= 1 - reduction;
+      dmg *= 1 - fullMoonGuardOf(target);
       dmg *= 1 - firstHitReductionOf(attacker, target, crit: crit);
       final tp = target.def.passive;
       if (tp?.kind == PassiveKind.sizeShift &&
@@ -1658,6 +1693,22 @@ class Battle {
       }
     }
     return dmg.floor().clamp(1, 1 << 30);
+  }
+
+  /// Dolunay turu mu (arenanın ortak ay döngüsü).
+  bool get isFullMoon => state.round % Rules.moonCycle == 0;
+
+  /// Dolunay: [target]'ın sahasındaki en güçlü dolunay koruması.
+  double fullMoonGuardOf(Unit target) {
+    if (!isFullMoon || state.sideOf(target.side).passivesSuppressed) return 0;
+    var best = 0.0;
+    for (final x in _sortedField(target.side)) {
+      final p = x.def.passive;
+      if (p?.kind != PassiveKind.fullMoonGuard) continue;
+      final v = p!.valuesFor(x.tier)[0];
+      if (v > best) best = v;
+    }
+    return best;
   }
 
   /// Peri Yüzüğü: rakibin bu sırasında düşmandan gelen ilk kritik olmayan
@@ -1726,6 +1777,7 @@ class Battle {
           case PassiveKind.killStack:
           case PassiveKind.woundRage:
           case PassiveKind.rebirth:
+          case PassiveKind.fullMoonGuard:
             break;
         }
       }
@@ -1761,6 +1813,9 @@ class Battle {
         }
       }
     }
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.defenseDown) bonus -= s.value;
+    }
     def *= 1 + bonus;
     if (target.def.team == Team.gok && attacker.hp < target.hp) {
       def *= 1 - Rules.gokKibirDefensePenalty;
@@ -1793,6 +1848,7 @@ class Battle {
       }
     }
     _rebirths();
+    _tickRegen();
     _tickPoison();
     _healLowestAllies();
     _castShadows();
@@ -1827,6 +1883,20 @@ class Battle {
         _deployUnit(u, slot);
       }
       _events.add(UnitHealed(u.id, u.hp, cause: p.id));
+    }
+  }
+
+  /// Ay Işığı: sırası başlayan taraftaki iyileşme etkileri işler.
+  void _tickRegen() {
+    for (final u in _sortedField(state.current)) {
+      final st = u.statusOf(StatusKind.regen);
+      if (st == null || !u.isAlive) continue;
+      _heal(
+        u,
+        (u.maxHp * st.value).round(),
+        by: st.sourceUnitId,
+        cause: st.source,
+      );
     }
   }
 

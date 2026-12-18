@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'hilalBoynuz' => 'Hilal Boynuz',
+  'ayIsigi' => 'Ay Işığı',
+  'dolunay' => 'Dolunay',
   'alevKanat' => 'Alev Kanat',
   'yeraltindanTasima' => 'Yeraltından Taşıma',
   'kullerindenDogus' => 'Küllerinden Doğuş',
@@ -215,6 +218,14 @@ String tozDesc(TozDef t) {
       case TozCarry c:
         parts.add(
           'Seçilen dostu taşır: olumsuz etkiler silinir, %${(c.heal * 100).round()} şifa, rakibin ${c.enemySira} sırası hedef alınamaz',
+        );
+      case TozArmorBreak a:
+        parts.add(
+          'Hedefin savunması ${a.sira} sıra %${(a.percent * 100).round()} düşer',
+        );
+      case TozRegen r:
+        parts.add(
+          'Tüm dostlar ${r.sira} sıra başında %${(r.percent * 100).round()} iyileşir',
         );
       case TozConfuse _:
         parts.add(
@@ -349,6 +360,8 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.shadowed =>
       'Devlet Gölgesi ${unitName(s, st.unitId)} üstüne düştü',
     StatusKind.sureCrit => '${unitName(s, st.unitId)} bahtlı: kesin kritik',
+    StatusKind.defenseDown => '${unitName(s, st.unitId)} savunması kırıldı',
+    StatusKind.regen => '${unitName(s, st.unitId)} ay ışığında',
     StatusKind.counter => '${unitName(s, st.unitId)} başlarını uzattı',
     StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
   },

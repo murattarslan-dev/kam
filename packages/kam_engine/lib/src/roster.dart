@@ -474,6 +474,40 @@ abstract final class Roster {
     ),
   );
 
+  static const yalcuk = HeroDef(
+    id: 'yalcuk',
+    team: Team.yeralti,
+    element: HeroElement.toprak,
+    role: Role.kalkan,
+    baseStats: Stats(hp: 1400, attack: 80, defense: 42),
+    passive: PassiveDef(
+      id: 'dolunay',
+      kind: PassiveKind.fullMoonGuard,
+      valuesByTier: [
+        [0.10],
+        [0.15],
+        [0.20],
+      ],
+    ),
+    toz1: TozDef(
+      id: 'hilalBoynuz',
+      kutCost: 3,
+      cooldown: 3,
+      target: TozTarget.enemy,
+      effects: [
+        TozDamage(multiplier: 1.0),
+        TozArmorBreak(percent: 0.30, sira: 2),
+      ],
+    ),
+    toz2: TozDef(
+      id: 'ayIsigi',
+      kutCost: 4,
+      cooldown: 4,
+      target: TozTarget.none,
+      effects: [TozRegen(percent: 0.08, sira: 3)],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
@@ -489,5 +523,6 @@ abstract final class Roster {
     yutpa,
     yelbegen,
     semruk,
+    yalcuk,
   ];
 }

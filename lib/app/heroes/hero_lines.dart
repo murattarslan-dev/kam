@@ -355,4 +355,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'yalcuk': HeroLines(
+    entry: Line(
+      'Ay karardı, ben doğdum.',
+      'The moon went dark, and I was born.',
+    ),
+    critDealt: Line('Hilal keser!', 'The crescent cuts!'),
+    death: Line(
+      'Ay... yine karanlığa gömülüyor...',
+      'The moon... sinks into darkness again...',
+    ),
+    encounters: {
+      'yutpa': Line(
+        'Ay\'ı yutacak boğaz daha doğmadı.',
+        'The throat that can swallow the Moon has not been born.',
+      ),
+      'abra': Line(
+        'Gelgiti ben çekerim, ejder; denizin bana bakar.',
+        'I pull the tides, dragon; your sea answers to me.',
+      ),
+    },
+  ),
 };

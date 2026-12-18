@@ -110,6 +110,10 @@ enum PassiveKind {
   /// Savaşta ilk ölümünde kendi sonraki sırası başında maks canının bir
   /// oranıyla yeniden doğar (Semruk: Küllerinden Doğuş). Değerler: [can oranı].
   rebirth,
+
+  /// Dolunay turunda kendisi ve sahadaki dostları daha az hasar alır
+  /// (Yalçuk: Dolunay). Değerler: [hasar azaltma].
+  fullMoonGuard,
 }
 
 class PassiveDef {
@@ -428,6 +432,24 @@ class TozCarry extends TozEffect {
 
   final double heal;
   final int enemySira;
+}
+
+/// Seçilen düşmanın savunması kendi [sira] sırası boyunca [percent] düşer
+/// (Yalçuk: Hilal Boynuz).
+class TozArmorBreak extends TozEffect {
+  const TozArmorBreak({required this.percent, required this.sira});
+
+  final double percent;
+  final int sira;
+}
+
+/// Sahadaki tüm dostlar sonraki [sira] kendi sırası başında maks canlarının
+/// [percent] oranı iyileşir (Yalçuk: Ay Işığı).
+class TozRegen extends TozEffect {
+  const TozRegen({required this.percent, required this.sira});
+
+  final double percent;
+  final int sira;
 }
 
 class TozDef {

@@ -1375,6 +1375,48 @@ abstract class L {
   /// **'Seçilen dostu sırtında taşır: olumsuz etkileri silinir, maks canının %{pct}\'i iyileşir ve rakibin sonraki {sira} sırası boyunca hedef alınamaz.'**
   String effCarry(int pct, int sira);
 
+  /// No description provided for @tozHilalBoynuz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hilal Boynuz'**
+  String get tozHilalBoynuz;
+
+  /// No description provided for @tozAyIsigi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay Işığı'**
+  String get tozAyIsigi;
+
+  /// No description provided for @passiveDolunay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dolunay'**
+  String get passiveDolunay;
+
+  /// No description provided for @heroYalcuk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalçuk'**
+  String get heroYalcuk;
+
+  /// No description provided for @passiveFullMoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay her {cycle} turda bir dolar. Dolunay turunda Yalçuk ve sahadaki dostları %{pct} daha az hasar alır.'**
+  String passiveFullMoon(int cycle, int pct);
+
+  /// No description provided for @effArmorBreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedefin savunması kendi {sira} sırası boyunca %{pct} düşer.'**
+  String effArmorBreak(int sira, int pct);
+
+  /// No description provided for @effRegen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadaki tüm dostlar sonraki {sira} kendi sırası başında maks canlarının %{pct}\'i iyileşir.'**
+  String effRegen(int sira, int pct);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:
