@@ -805,7 +805,12 @@ class _BattleScreenState extends State<BattleScreen>
     setState(() => _log.add(note));
   }
 
+  /// Test araçları (birim detayı/düzenleme, Kut düzenleme, yeniden başlat)
+  /// hazırlık maçında kapalı; hesaplayıcı bilgi verdiği için kalır.
+  bool get _debugTools => !widget.practice;
+
   void _showDetails(Unit u) {
+    if (!_debugTools) return;
     final h = heroById[u.def.id];
     showParchmentSheet<void>(
       context,
@@ -1032,7 +1037,11 @@ class _BattleScreenState extends State<BattleScreen>
         ),
         Flexible(child: _benchRow(side, size: 34)),
         const SizedBox(width: 6),
-        KutOrb(st.kut, size: 36, onTap: () => _editSide(side)),
+        KutOrb(
+          st.kut,
+          size: 36,
+          onTap: _debugTools ? () => _editSide(side) : null,
+        ),
       ],
     );
     // Murat'ın savaş üst şeridi: deri, altta kilim ve perçinli bronz şerit.
@@ -1330,15 +1339,16 @@ class _BattleScreenState extends State<BattleScreen>
           ParchmentRow(
             leading: const Icon(Icons.calculate, color: KamColors.ink),
             title: 'Hesaplar',
-            subtitle: 'Hasar ve çarpanlar (test)',
+            subtitle: 'Hasar ve çarpanlar',
             onTap: () => Navigator.of(ctx).pop('calc'),
           ),
-          ParchmentRow(
-            leading: const Icon(Icons.replay, color: KamColors.ink),
-            title: 'Yeniden başlat',
-            subtitle: 'Aynı takımlarla baştan (test)',
-            onTap: () => Navigator.of(ctx).pop('restart'),
-          ),
+          if (_debugTools)
+            ParchmentRow(
+              leading: const Icon(Icons.replay, color: KamColors.ink),
+              title: 'Yeniden başlat',
+              subtitle: 'Aynı takımlarla baştan (test)',
+              onTap: () => Navigator.of(ctx).pop('restart'),
+            ),
           ParchmentRow(
             leading: icon(UiAsset.battleIconRetreat, Icons.flag),
             title: 'Savaştan çekil',
@@ -1642,7 +1652,10 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                KutOrb(side.kut, onTap: () => _editSide(_panelSide)),
+                KutOrb(
+                  side.kut,
+                  onTap: _debugTools ? () => _editSide(_panelSide) : null,
+                ),
                 const SizedBox(width: 8),
                 _miracleButton(enabled),
                 const SizedBox(width: 6),

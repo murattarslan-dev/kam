@@ -72,6 +72,31 @@ void main() {
     });
   }
 
+  testWidgets('hazırlık maçında test araçları yok, hesaplayıcı var', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattleScreen(setup: setup(), vsBot: true, practice: true),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('KART'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.longPress(find.textContaining('TULPAR').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Düzenle'), findsNothing);
+    await tester.tap(find.byTooltip('Menü'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Hesaplar'), findsOneWidget);
+    expect(find.text('Yeniden başlat'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('mucize parşömeni kapanır; Kut yetmeyen mucize seçilemez', (
     tester,
   ) async {
