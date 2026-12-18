@@ -62,6 +62,7 @@ class BattleSetup {
     this.scenario = const [],
     this.gentleman,
     this.miracleRoundLock = true,
+    this.toreExempt,
   });
 
   final BattleMode mode;
@@ -79,6 +80,14 @@ class BattleSetup {
   /// Mucizeler [MiracleDef.unlockAfterRound] turundan önce kilitli mi?
   /// Yalnız testler ve deneme aracı kapatır.
   final bool miracleRoundLock;
+
+  /// Töre muafiyeti (Murat 18 Ara): bu taraf aynı rakibin çekilmesine son
+  /// [Rules.toreExemptWindow] içinde izin verdiyse (merhamet gösterdiyse),
+  /// bu savaşta rakip yine çekilmek isteyince izin vermeyip saldırabilir ve
+  /// töre cezası zarı atılmaz. Yalnız merhamet gösteren taraf muaftır; roller
+  /// tersine dönerse ceza normal işler. Motor geçmişi bilmez: eşleşmede
+  /// sunucu son bağışlamanın zamanına bakıp doldurur.
+  final Side? toreExempt;
 }
 
 /// Hikaye savaşına yazılan sürpriz: koşul gerçekleşince sonuçlar bir kez

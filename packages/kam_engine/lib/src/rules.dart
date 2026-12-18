@@ -34,6 +34,11 @@ abstract final class Rules {
   /// (Murat 17 Ara); olasılık paylaşılan tohumdan çekilir, iki cihazda aynı.
   static const retreatDenyPunishChance = 0.35;
 
+  /// Çekilene izin veren (bağışlayan) taraf, bağışlamadan sonraki bu süre
+  /// içinde aynı rakiple yeniden savaşırsa töre cezasından muaftır
+  /// (BattleSetup.toreExempt; Murat 18 Ara: takvim günü değil, 24 saat).
+  static const toreExemptWindow = Duration(hours: 24);
+
   /// Bir sırada en fazla bu kadar kenara çekme (takas dahil).
   static const withdrawalsPerSira = 1;
 

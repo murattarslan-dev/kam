@@ -416,6 +416,9 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   RetreatDenied(:final side, keptUnitId: final kept?) =>
     '${side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı, '
         'töre cezalandırdı: yalnız ${unitName(s, kept)} kaldı, %3 canla',
+  RetreatDenied(:final side, exempt: true) =>
+    '${side == Side.a ? 'Sen' : 'Rakip'} çekilene izin vermedi; '
+        'son 24 saatte onu bağışladığı için töre ses çıkarmadı, savaş sürüyor',
   RetreatDenied r =>
     '${r.side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı; '
         'töre bu sefer göz yumdu, savaş sürüyor',

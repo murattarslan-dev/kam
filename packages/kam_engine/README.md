@@ -67,3 +67,10 @@ günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
   veren sahada en canlı tek kahramanla %3 canla kalır, diğerleri savaş dışı
   kalıp canlarıyla çıkar; kalan %65'te ceza çıkmaz, savaş olduğu gibi sürer.
   Her iki durumda sıra çekilmek isteyende sürer. Yazgı Bükümü bu cezayı geri sarmaz.
+- Töre muafiyeti (Murat 18 Ara): aynı rakibin çekilmesine izin veren
+  (bağışlayan) taraf, bağışlamadan sonraki 24 saat içinde o rakiple yeniden
+  savaşırsa `BattleSetup.toreExempt` olur: rakip yine çekilmek isteyince izin
+  vermeyip saldırabilir, ceza zarı atılmaz (`RetreatDenied.exempt`). Yalnız
+  bağışlayan muaftır; roller tersine dönerse ceza normal işler. Süre takvim
+  günü değil, `Rules.toreExemptWindow` (24 saat). Motor geçmişi bilmez;
+  eşleşmede sunucu son bağışlamanın zamanına bakıp doldurur.

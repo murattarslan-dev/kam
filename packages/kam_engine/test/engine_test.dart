@@ -484,6 +484,50 @@ void main() {
       b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b1'));
     });
 
+    test('töre muafı (24 saat içinde bağışlayan) hiç cezalanmaz', () {
+      final seed = seedWhere(true);
+      final b = battle(
+        seed: seed,
+        mode: BattleMode.pvp,
+        toreExempt: Side.b,
+        bField: [
+          unit(hero('hb0'), hpRatio: 0.5),
+          unit(hero('hb1'), hpRatio: 0.9),
+          unit(hero('hb2'), hpRatio: 0.7),
+        ],
+        bBench: [unit(hero('yb'))],
+      );
+      b.must(const Retreat(Side.a));
+      final r = b.must(const RetreatAnswer(Side.b, allow: false));
+      final denied = r.events.whereType<RetreatDenied>().single;
+      expect(denied.exempt, isTrue);
+      expect(denied.punished, isFalse);
+      for (final id in ['b0', 'b1', 'b2']) {
+        expect(b.u(id).onField, isTrue);
+      }
+      expect(b.state.isOver, isFalse);
+      expect(b.state.current, Side.a);
+    });
+
+    test('roller tersine dönünce muafiyet işlemez', () {
+      // B muaf; ama çekilmek isteyen B, izin vermeyen A ise zar atılır.
+      var punished = 0;
+      for (var seed = 1; seed <= 200; seed++) {
+        final b = battle(
+          seed: seed,
+          mode: BattleMode.pvp,
+          first: Side.b,
+          toreExempt: Side.b,
+        );
+        b.must(const Retreat(Side.b));
+        final r = b.must(const RetreatAnswer(Side.a, allow: false));
+        final denied = r.events.whereType<RetreatDenied>().single;
+        expect(denied.exempt, isFalse);
+        if (denied.punished) punished++;
+      }
+      expect(punished, greaterThan(0));
+    });
+
     test('cevaplanacak istek yoksa cevap reddedilir', () {
       final b = battle(mode: BattleMode.pvp);
       expect(
