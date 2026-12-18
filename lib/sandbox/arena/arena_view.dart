@@ -741,3 +741,21 @@ class _PlaceholderGround extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+/// Bir kahramanın arenada kapladığı alan (can çubuğu dahil), arena
+/// alanının koordinatlarında. Öğretici bu alanı aydınlatır.
+Rect? arenaUnitBounds(ArenaFx fx, Size size, String id) {
+  final v = fx.units[id];
+  if (v == null) return null;
+  final w = arenaUnit(size);
+  final scale = w * _frameToWidth / SpriteSheet.renderSize;
+  final geo = _Geo(fx, size, scale, fx.now);
+  final a = geo.anchor(v);
+  final head = geo.headHeight(v);
+  return Rect.fromLTRB(
+    a.dx - w * 0.12,
+    a.dy - head - 32,
+    a.dx + w * 0.12,
+    a.dy + w * 0.05,
+  );
+}

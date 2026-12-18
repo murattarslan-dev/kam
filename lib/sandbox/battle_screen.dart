@@ -27,6 +27,7 @@ import '../app/widgets/parchment.dart';
 import 'calc.dart';
 import 'editor.dart';
 import 'status_info.dart';
+import 'battle_tutorial.dart';
 import 'heroes.dart';
 import 'texts.dart';
 
@@ -44,7 +45,12 @@ class BattleCoach {
     this.faceCenter = const Offset(0.5, 0.15),
     this.faceSize = 0.4,
     this.portraitAspect = 900 / 576,
+    this.tutorial = const [],
   });
+
+  /// Adım adım öğretici (Murat 18 Ara): savaşın her düğmesi sırayla
+  /// gösterilir; her adım Devam ya da istenen hamleyle geçer.
+  final List<TutStep> tutorial;
 
   /// Portrenin yükseklik/genişlik oranı.
   final double portraitAspect;
@@ -271,7 +277,11 @@ class _BattleScreenState extends State<BattleScreen>
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
-      if (sound && e is StatusApplied) {
+      if (sound && e is StatusApplied && _tutStep != null) {
+        // Öğretici sürerken işaretleri öğretici anlatır.
+        SeenStatuses.markSeen(e.kind);
+        _coachSaid.add(e.kind);
+      } else if (sound && e is StatusApplied) {
         final said = _coachStatus(e);
         if (said != null) {
           SeenStatuses.markSeen(e.kind);
@@ -306,20 +316,15 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   // İlk görüş ipucu (Murat 18 Ara): bir etki oyuncunun karşısına ilk kez
-  // çıkınca arenanın üstünde adı ve anlamı. Dokununca ya da 6 sn sonra kapanır.
+  // çıkınca arenanın üstünde adı ve anlamı. Dokununca ya da hamle yapınca
+  // kapanır.
   final _tips = <_Tip>[];
   _Tip? _tip;
-  int _tipSeq = 0;
 
+  // Kutu kendiliğinden kapanmaz (Murat 18 Ara): oyuncu dokununca ya da bir
+  // hamle yapınca sıradakine geçer.
   void _nextTip() {
     _tip = _tips.isEmpty ? null : _tips.removeAt(0);
-    if (_tip == null) return;
-    final seq = ++_tipSeq;
-    // Öğreticinin sözü daha uzun durur: okunacak cümle var.
-    final secs = _tip!.coach == null ? 6 : 12;
-    Future<void>.delayed(Duration(seconds: secs), () {
-      if (mounted && seq == _tipSeq) setState(_nextTip);
-    });
   }
 
   Widget _tipLayer() {
@@ -461,6 +466,8 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   bool _apply(BattleAction action, {bool fromBot = false}) {
+    // Hamle yapan oyuncu açık ipucunu okumuş sayılır.
+    if (!fromBot && _tip != null) setState(_nextTip);
     final res = _battle.apply(action);
     if (!res.accepted) {
       if (!fromBot) {
@@ -492,6 +499,7 @@ class _BattleScreenState extends State<BattleScreen>
         } else {
           _mode = _Mode.attack;
         }
+        _tutOnAction(action);
       }
     });
     _checkEnd();
@@ -1181,29 +1189,126 @@ class _BattleScreenState extends State<BattleScreen>
 
   @override
   Widget build(BuildContext context) {
+    _tutOnUi();
     final sel = _selected == null ? null : _s.unitById(_selected!);
     return PopScope(
       canPop: _s.isOver,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _askRetreat();
       },
-      child: Scaffold(
-        backgroundColor: Hud.leatherDeep,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _narrow(_opponentBar(_panelSide.other)),
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [_arena(), _noteLayer(), _tipLayer()],
-                ),
-              ),
-              _narrow(_actionPanel(sel)),
-            ],
-          ),
-        ),
+      child: Stack(
+        key: _tutStackKey,
+        children: [
+          _scaffold(sel),
+          if (widget.coach?.tutorial.isNotEmpty ?? false) _tutLayer(),
+        ],
       ),
+    );
+  }
+
+  Widget _scaffold(Unit? sel) => Scaffold(
+    backgroundColor: Hud.leatherDeep,
+    body: SafeArea(
+      child: Column(
+        children: [
+          _narrow(
+            _tutMark(TutAnchor.opponentBar, _opponentBar(_panelSide.other)),
+          ),
+          Expanded(
+            child: Stack(
+              key: _tutKeys[TutAnchor.arena],
+              fit: StackFit.expand,
+              children: [_arena(), _noteLayer(), _tipLayer()],
+            ),
+          ),
+          _narrow(_actionPanel(sel)),
+        ],
+      ),
+    ),
+  );
+
+  // ---------------------------------------------------------------------
+  // Adım adım öğretici
+
+  final _tutKeys = {for (final a in TutAnchor.values) a: GlobalKey()};
+  final _tutStackKey = GlobalKey();
+  int _tut = 0;
+
+  Widget _tutMark(TutAnchor a, Widget child) =>
+      KeyedSubtree(key: _tutKeys[a], child: child);
+
+  /// Sıradaki öğretici adımı; durumu tutmayan adımlar atlanır. Yalnız ilk
+  /// savaşta (yeniden başlatınca öğretici yok).
+  TutStep? get _tutStep {
+    final steps = widget.coach?.tutorial ?? const <TutStep>[];
+    if (_restarts != 1) return null;
+    while (_tut < steps.length && (steps[_tut].skipIf?.call(_s) ?? false)) {
+      _tut++;
+    }
+    return _tut < steps.length ? steps[_tut] : null;
+  }
+
+  void _tutOnAction(BattleAction a) {
+    if (_tutStep?.wait case TutAction(:final test) when test(a)) _tut++;
+  }
+
+  /// Seçim/hedef adımları: durum istenene geldiyse geçer.
+  void _tutOnUi() {
+    switch (_tutStep?.wait) {
+      case TutSelect(:final unitId) when _selected == unitId:
+        _tut++;
+      case TutTarget() when _target != null:
+        _tut++;
+      default:
+    }
+  }
+
+  Rect? _tutHole(TutStep st) {
+    final root = _tutStackKey.currentContext?.findRenderObject();
+    if (root is! RenderBox || !root.hasSize) return null;
+    Rect? of(TutAnchor a) {
+      final b = _tutKeys[a]!.currentContext?.findRenderObject();
+      if (b is! RenderBox || !b.attached || !b.hasSize) return null;
+      return b.localToGlobal(Offset.zero, ancestor: root) & b.size;
+    }
+
+    if (st.unitId case final id? when !_cardView) {
+      final area = of(TutAnchor.arena);
+      final r = area == null ? null : arenaUnitBounds(_fx, area.size, id);
+      if (r != null) return r.shift(area!.topLeft);
+    }
+    final a = st.anchor ?? (st.unitId != null ? TutAnchor.arena : null);
+    if (a == null) return null;
+    // Düğme ekranda yoksa (ör. hedef kalkınca şerit kaybolur) hamle için
+    // arena açık kalır ki oyuncu yeniden seçebilsin.
+    return of(a) ?? (st.wait is TutNext ? null : of(TutAnchor.arena));
+  }
+
+  Widget _tutLayer() {
+    final coach = widget.coach!;
+    return ValueListenableBuilder<double>(
+      valueListenable: _clock,
+      builder: (context, t, _) {
+        final st = _tutStep;
+        if (st == null || !_humanTurn || _fx.busy || _s.isOver) {
+          return const SizedBox.shrink();
+        }
+        return Positioned.fill(
+          child: Material(
+            type: MaterialType.transparency,
+            child: TutorialOverlay(
+              step: st,
+              hole: _tutHole(st),
+              speaker: coach.name,
+              face: coach.portrait == null
+                  ? const Icon(Icons.person, color: Hud.boneDim)
+                  : _CoachFace(coach),
+              onNext: () => setState(() => _tut++),
+              pulse: (t % 1.4) / 1.4,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1477,44 +1582,50 @@ class _BattleScreenState extends State<BattleScreen>
           right: 10,
           child: Row(
             children: [
-              HudSquare(
-                tooltip: 'Savaştan çekil',
-                onTap: _askRetreat,
-                child: _hudIcon(UiAsset.battleIconRetreat, Icons.flag),
+              _tutMark(
+                TutAnchor.retreat,
+                HudSquare(
+                  tooltip: 'Savaştan çekil',
+                  onTap: _askRetreat,
+                  child: _hudIcon(UiAsset.battleIconRetreat, Icons.flag),
+                ),
               ),
               const SizedBox(width: 6),
-              HudSquare(
-                tooltip: _cardView ? 'Arena görünümü' : 'Kart görünümü',
-                onTap: () => setState(() => _cardView = !_cardView),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox.square(
-                      dimension: 20,
-                      child:
-                          uiImage(
-                            _cardView
-                                ? UiAsset.battleIconArena
-                                : UiAsset.battleIconCards,
-                            cacheWidth: 80,
-                          ) ??
-                          Icon(
-                            _cardView ? Icons.landscape : Icons.style,
-                            size: 15,
-                            color: Hud.bone,
-                          ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      _cardView ? 'ARENA' : 'KART',
-                      style: const TextStyle(
-                        fontFamily: 'Cinzel',
-                        fontWeight: FontWeight.w900,
-                        fontSize: 11,
-                        color: Hud.gold,
+              _tutMark(
+                TutAnchor.viewToggle,
+                HudSquare(
+                  tooltip: _cardView ? 'Arena görünümü' : 'Kart görünümü',
+                  onTap: () => setState(() => _cardView = !_cardView),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox.square(
+                        dimension: 20,
+                        child:
+                            uiImage(
+                              _cardView
+                                  ? UiAsset.battleIconArena
+                                  : UiAsset.battleIconCards,
+                              cacheWidth: 80,
+                            ) ??
+                            Icon(
+                              _cardView ? Icons.landscape : Icons.style,
+                              size: 15,
+                              color: Hud.bone,
+                            ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        _cardView ? 'ARENA' : 'KART',
+                        style: const TextStyle(
+                          fontFamily: 'Cinzel',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 11,
+                          color: Hud.gold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -1554,10 +1665,13 @@ class _BattleScreenState extends State<BattleScreen>
                 ),
               ),
               const SizedBox(width: 6),
-              HudSquare(
-                tooltip: 'Günlük',
-                onTap: _openLog,
-                child: _hudIcon(UiAsset.battleIconLog, Icons.menu_book),
+              _tutMark(
+                TutAnchor.log,
+                HudSquare(
+                  tooltip: 'Günlük',
+                  onTap: _openLog,
+                  child: _hudIcon(UiAsset.battleIconLog, Icons.menu_book),
+                ),
               ),
               if (_debugTools) ...[
                 const SizedBox(width: 6),
@@ -1571,7 +1685,12 @@ class _BattleScreenState extends State<BattleScreen>
           ),
         ),
         if (_targetUnit case final t?)
-          Positioned(left: 0, right: 0, bottom: 0, child: _targetStrip(t)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _tutMark(TutAnchor.targetStrip, _targetStrip(t)),
+          ),
       ],
     );
   }
@@ -1903,20 +2022,34 @@ class _BattleScreenState extends State<BattleScreen>
             height: 74,
             child: Row(
               children: [
-                Expanded(child: _selectedCard(mine ? sel : null)),
+                Expanded(
+                  child: _tutMark(
+                    TutAnchor.selectedCard,
+                    _selectedCard(mine ? sel : null),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Column(
                   children: [
-                    Expanded(child: _swapButton(mine, enabled, cancel)),
+                    Expanded(
+                      child: _tutMark(
+                        TutAnchor.swap,
+                        _swapButton(mine, enabled, cancel),
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Expanded(
-                      child: HudButton(
-                        onPressed: enabled && mine && !cancel
-                            ? () => _apply(Withdraw(_s.current, unitId: sel.id))
-                            : null,
-                        title: 'Çek',
-                        width: 70,
-                        height: double.infinity,
+                      child: _tutMark(
+                        TutAnchor.withdraw,
+                        HudButton(
+                          onPressed: enabled && mine && !cancel
+                              ? () =>
+                                    _apply(Withdraw(_s.current, unitId: sel.id))
+                              : null,
+                          title: 'Çek',
+                          width: 70,
+                          height: double.infinity,
+                        ),
                       ),
                     ),
                   ],
@@ -1932,10 +2065,16 @@ class _BattleScreenState extends State<BattleScreen>
                   [
                       for (final i in [1, 2])
                         Expanded(
-                          child: _tozButton(mine ? sel : null, i, enabled, kut),
+                          child: _tutMark(
+                            i == 1 ? TutAnchor.toz1 : TutAnchor.toz2,
+                            _tozButton(mine ? sel : null, i, enabled, kut),
+                          ),
                         ),
                       Expanded(
-                        child: _evolveButton(mine ? sel : null, enabled, kut),
+                        child: _tutMark(
+                          TutAnchor.evolve,
+                          _evolveButton(mine ? sel : null, enabled, kut),
+                        ),
                       ),
                     ].expand((w) => [w, const SizedBox(width: 8)]).toList()
                     ..removeLast(),
@@ -1953,49 +2092,58 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                KutOrb(
-                  side.kut,
-                  onTap: _debugTools ? () => _editSide(_panelSide) : null,
+                _tutMark(
+                  TutAnchor.kut,
+                  KutOrb(
+                    side.kut,
+                    onTap: _debugTools ? () => _editSide(_panelSide) : null,
+                  ),
                 ),
                 const SizedBox(width: 8),
-                _miracleButton(enabled),
+                _tutMark(TutAnchor.miracle, _miracleButton(enabled)),
                 const SizedBox(width: 6),
-                HudButton(
-                  onPressed: enabled
-                      ? () {
-                          setState(() {
-                            _selected = null;
-                            _target = null;
-                            _mode = _Mode.none;
-                          });
-                          _apply(Pass(_s.current));
-                        }
-                      : null,
-                  title: 'SIRAYI BİTİR',
-                  width: 108,
-                  height: 52,
-                  fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
-                  accent: Hud.gold,
-                  textColor: Hud.gold,
-                  frames: HudFrames.toz,
-                  // Saldıracak kimse kalmayınca sırayı bitirmeye çağırır.
-                  glow: _s
-                      .sideOf(_s.current)
-                      .field
-                      .every((u) => !_battle.canAttackVisible(u.id)),
+                _tutMark(
+                  TutAnchor.endTurn,
+                  HudButton(
+                    onPressed: enabled
+                        ? () {
+                            setState(() {
+                              _selected = null;
+                              _target = null;
+                              _mode = _Mode.none;
+                            });
+                            _apply(Pass(_s.current));
+                          }
+                        : null,
+                    title: 'SIRAYI BİTİR',
+                    width: 108,
+                    height: 52,
+                    fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
+                    accent: Hud.gold,
+                    textColor: Hud.gold,
+                    frames: HudFrames.toz,
+                    // Saldıracak kimse kalmayınca sırayı bitirmeye çağırır.
+                    glow: _s
+                        .sideOf(_s.current)
+                        .field
+                        .every((u) => !_battle.canAttackVisible(u.id)),
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            hint,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: KamFonts.title,
-              fontSize: 10.5,
-              color: Hud.boneDim,
+          _tutMark(
+            TutAnchor.hint,
+            Text(
+              hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontSize: 10.5,
+                color: Hud.boneDim,
+              ),
             ),
           ),
         ],
@@ -2193,7 +2341,8 @@ class _BattleScreenState extends State<BattleScreen>
         height: 56,
       );
     }
-    final unlocked = u.tier >= i + 1;
+    // Töz sahip olunan kademeyle açılır (motor kuralı, Murat 18 Ara).
+    final unlocked = u.ownedTier >= i + 1;
     final cd = u.tozCooldowns[i - 1];
     final cost = _battle.tozCost(u, i) ?? t.kutCost;
     // Mucizedeki gibi: Kut yetmiyor ya da bekliyorsa baştan pasif

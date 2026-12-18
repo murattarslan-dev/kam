@@ -118,7 +118,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Evrim: II'));
     await tester.pump(const Duration(seconds: 2));
-    await tester.tap(find.text('uluma'));
+    await tester.tap(find.text('Uluma'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('YENİ ETKİ · SALDIRI ARTIŞI'), findsOneWidget);
     // Aynı etki ikinci kez ipucu vermez.
