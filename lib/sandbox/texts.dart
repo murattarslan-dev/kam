@@ -325,7 +325,8 @@ String rejectionText(Rejection r) => switch (r.code) {
     'Önce düşmanı üstüne çeken kahramanı hedeflemelisin.',
   RejectionCode.notEnoughKut => 'Yeterli Kut yok.',
   RejectionCode.onCooldown => 'Töz bekleme süresinde.',
-  RejectionCode.tozNotUnlocked => 'Bu Töz bu kademede açık değil.',
+  RejectionCode.tozNotUnlocked =>
+    'Bu Töz için kahramanın o kademeye sahip olması gerek.',
   RejectionCode.maxTier => 'Daha fazla evrimleşemez.',
   RejectionCode.miracleUnavailable => 'Bu mucize kullanılamaz.',
   RejectionCode.miracleAlreadyUsed => 'Bu mucize bu savaşta kullanıldı.',

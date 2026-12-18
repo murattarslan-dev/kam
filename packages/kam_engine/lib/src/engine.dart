@@ -282,8 +282,11 @@ class Battle {
       return const Rejection(RejectionCode.tozNotUnlocked);
     }
     final toz = t.index == 1 ? u.def.toz1 : u.def.toz2;
+    // Töz sahip olunan kademeyle açılır; savaş içi evrim gerekmez
+    // (Murat 18 Ara): 3. kademeye sahip kahraman 1. kademede de Töz 2'yi
+    // kullanır.
     final neededTier = t.index + 1;
-    if (toz == null || u.tier < neededTier) {
+    if (toz == null || u.ownedTier < neededTier) {
       return const Rejection(RejectionCode.tozNotUnlocked);
     }
     // Töz saldırı hakkını harcamaz: saldırıdan önce ya da sonra kullanılabilir.
@@ -1034,7 +1037,7 @@ class Battle {
   /// Toprak) bilerek dahil DEĞİL: oyuncu kilidi denediğinde fark eder.
   Rejection? tozBlocker(Unit u, int index) {
     final toz = index == 1 ? u.def.toz1 : (index == 2 ? u.def.toz2 : null);
-    if (toz == null || u.tier < index + 1) {
+    if (toz == null || u.ownedTier < index + 1) {
       return const Rejection(RejectionCode.tozNotUnlocked);
     }
     if (u.tozCooldowns[index - 1] > 0) {

@@ -949,7 +949,7 @@ Future<bool?> editTemplate(BuildContext context, String id) {
         for (var i = 0; i < 2; i++)
           if (toz[i] != null) ...[
             _section(
-              'Töz ${i + 1}: ${tozName(toz[i]!.id)} (${i + 2}. kademede açılır)',
+              'Töz ${i + 1}: ${tozName(toz[i]!.id)} (${i + 2}. kademeye sahip olunca)',
             ),
             NumField(
               label: 'Kut',

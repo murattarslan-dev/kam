@@ -689,36 +689,32 @@ void main() {
     test('tozBlocker: açılmamış, Kut yetmeyen ve bekleyen Töz pasif', () {
       final b = battle(
         aField: [
-          unit(hero('x', team: Team.yeralti, toz1: strike), ownedTier: 2),
+          unit(hero('x', team: Team.yeralti, toz1: strike), ownedTier: 1),
+          unit(hero('w', team: Team.yeralti, toz1: strike), ownedTier: 2),
         ],
         bField: [unit(hero('y', hp: 5000)), unit(hero('z'))],
       );
+      // Sahip olunan kademe 1: Töz 1 kapalı. Kademe 2: evrimsiz açık.
       expect(b.tozBlocker(b.u('a0'), 1)?.code, RejectionCode.tozNotUnlocked);
-      b.must(const Evolve(Side.a, unitId: 'a0'));
-      expect(b.tozBlocker(b.u('a0'), 1), isNull);
+      expect(b.tozBlocker(b.u('a1'), 1), isNull);
+      b.must(const Evolve(Side.a, unitId: 'a1'));
+      expect(b.tozBlocker(b.u('a1'), 1), isNull);
       expect(b.tozCost(b.u('a0'), 1), strike.kutCost);
       b.state.sideOf(Side.a).kut = strike.kutCost - 1;
-      expect(b.tozBlocker(b.u('a0'), 1)?.code, RejectionCode.notEnoughKut);
+      expect(b.tozBlocker(b.u('a1'), 1)?.code, RejectionCode.notEnoughKut);
       b.state.sideOf(Side.a).kut = 15;
-      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
-      expect(b.tozBlocker(b.u('a0'), 1)?.code, RejectionCode.onCooldown);
+      b.must(const UseToz(Side.a, unitId: 'a1', index: 1, targetId: 'b0'));
+      expect(b.tozBlocker(b.u('a1'), 1)?.code, RejectionCode.onCooldown);
     });
 
-    test('Töz 1 ikinci kademede açılır, bekleme süresi işler', () {
+    test('Töz 1 sahip olunan 2. kademeyle evrimsiz açılır, bekleme işler', () {
       final b = battle(
         aField: [
           unit(hero('x', team: Team.yeralti, toz1: strike), ownedTier: 2),
         ],
         bField: [unit(hero('y', hp: 5000)), unit(hero('z'))],
       );
-      expect(
-        b
-            .apply(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'))
-            .rejection
-            ?.code,
-        RejectionCode.tozNotUnlocked,
-      );
-      b.must(const Evolve(Side.a, unitId: 'a0'));
+      expect(b.u('a0').tier, 1);
       b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
       // Töz saldırı hakkını harcamaz: aynı sırada saldırabilir.
       b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
