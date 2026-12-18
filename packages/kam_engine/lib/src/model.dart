@@ -114,6 +114,10 @@ enum PassiveKind {
   /// Dolunay turunda kendisi ve sahadaki dostları daha az hasar alır
   /// (Yalçuk: Dolunay). Değerler: [hasar azaltma].
   fullMoonGuard,
+
+  /// Sahadayken düşmanların aldığı şifa azalır (Al Karısı: Al Basması).
+  /// Değerler: [azalma oranı].
+  healCut,
 }
 
 class PassiveDef {
@@ -449,6 +453,29 @@ class TozRegen extends TozEffect {
   const TozRegen({required this.percent, required this.sira});
 
   final double percent;
+  final int sira;
+}
+
+/// Seçilen düşmandan maks canının [percent] oranı kadar can sökülür
+/// (savunmasız) ve canı oranca en düşük dosta verilir (Al Karısı: Ciğer
+/// Çalma).
+class TozDrain extends TozEffect {
+  const TozDrain({required this.percent});
+
+  final double percent;
+}
+
+/// Seçilen düşmanın Töz beklemeleri [cooldownAdd] sıra uzar ve kendi [sira]
+/// sırası boyunca saldırısı [attackDown] düşer (Al Karısı: Gece Binişi).
+class TozExhaust extends TozEffect {
+  const TozExhaust({
+    required this.cooldownAdd,
+    required this.attackDown,
+    required this.sira,
+  });
+
+  final int cooldownAdd;
+  final double attackDown;
   final int sira;
 }
 

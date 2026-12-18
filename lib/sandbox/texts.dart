@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'cigerCalma' => 'Ciğer Çalma',
+  'geceBinisi' => 'Gece Binişi',
+  'alBasmasi' => 'Al Basması',
   'hilalBoynuz' => 'Hilal Boynuz',
   'ayIsigi' => 'Ay Işığı',
   'dolunay' => 'Dolunay',
@@ -226,6 +229,14 @@ String tozDesc(TozDef t) {
       case TozRegen r:
         parts.add(
           'Tüm dostlar ${r.sira} sıra başında %${(r.percent * 100).round()} iyileşir',
+        );
+      case TozDrain d:
+        parts.add(
+          'Düşmandan maks canının %${(d.percent * 100).round()}\'ini söker, en zayıf dosta verir',
+        );
+      case TozExhaust x:
+        parts.add(
+          'Düşmanın Töz beklemeleri +${x.cooldownAdd}, ${x.sira} sıra saldırısı −%${(x.attackDown * 100).round()}',
         );
       case TozConfuse _:
         parts.add(

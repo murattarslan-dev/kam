@@ -1756,4 +1756,59 @@ void main() {
       expect(b.u('a1').hp, 100 + heal * 3);
     });
   });
+
+  group('Al Karısı', () {
+    Battle withAl(int tier, {List<UnitSetup>? bField}) {
+      final b = battle(
+        aField: [
+          unit(Roster.alKarisi, ownedTier: tier),
+          unit(hero('x')),
+          unit(hero('y')),
+        ],
+        bField: bField,
+        seed: 53,
+      );
+      b.setKut(Side.a, 15);
+      b.setKut(Side.b, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Al Basması düşman şifasını azaltır', () {
+      final b = withAl(
+        1,
+        bField: [
+          unit(Roster.talayHan, ownedTier: 2),
+          unit(hero('p')),
+          unit(hero('q')),
+        ],
+      );
+      b.must(const Pass(Side.a));
+      b.must(const Evolve(Side.b, unitId: 'b0'));
+      b.u('b1').hp = 100;
+      final give = (b.u('b0').maxHp * 0.15).round();
+      b.must(const UseToz(Side.b, unitId: 'b0', index: 1, targetId: 'b1'));
+      expect(b.u('b1').hp, 100 + ((give * 1.5).round() * 0.8).round());
+    });
+
+    test('Ciğer Çalma can söker, en zayıf dosta verir', () {
+      final b = withAl(2);
+      b.u('a1').hp = 50;
+      final hp = b.u('b0').hp;
+      final amount = (b.u('b0').maxHp * 0.10).round();
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'b0'));
+      expect(b.u('b0').hp, hp - amount);
+      expect(b.u('a1').hp, 50 + amount);
+    });
+
+    test('Gece Binişi beklemeleri uzatır, saldırıyı düşürür', () {
+      final b = withAl(3);
+      final atk = b.effectiveAttack(b.u('b0'));
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b0'));
+      expect(b.u('b0').tozCooldowns, [2, 2]);
+      expect(b.effectiveAttack(b.u('b0')), lessThan(atk));
+    });
+  });
 }

@@ -755,6 +755,33 @@ class LEn extends L {
   }
 
   @override
+  String get tozCigerCalma => 'Liver Theft';
+
+  @override
+  String get tozGeceBinisi => 'Night Ride';
+
+  @override
+  String get passiveAlBasmasi => 'Al\'s Grip';
+
+  @override
+  String get heroAlKarisi => 'Al Karısı';
+
+  @override
+  String passiveHealCut(int pct) {
+    return 'While on the field, all healing enemies receive is reduced by $pct%.';
+  }
+
+  @override
+  String effDrain(int pct) {
+    return 'Tears out $pct% of the chosen enemy\'s max health (ignores defense) and gives it to its weakest ally.';
+  }
+
+  @override
+  String effExhaust(int cd, int sira, int pct) {
+    return 'The chosen enemy\'s Töz cooldowns grow by $cd turns and its attack drops by $pct% for its next $sira turns.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Saves Its Rider';
 
   @override

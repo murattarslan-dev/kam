@@ -376,4 +376,22 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'alKarisi': HeroLines(
+    entry: Line(
+      'Gece benim, sessizlik benim.',
+      'The night is mine, the silence is mine.',
+    ),
+    critDealt: Line('Nefesini aldım!', 'I took your breath!'),
+    death: Line('Demir... kokusu geliyor...', 'I smell... iron...'),
+    encounters: {
+      'tulpar': Line(
+        'Ne güzel bir at! Benim olsun mu?',
+        'What a beautiful horse! Shall it be mine?',
+      ),
+      'huma': Line(
+        'Kanadın her beşiğe yetmez, ak kuş.',
+        'Your wing cannot cover every cradle, white bird.',
+      ),
+    },
+  ),
 };

@@ -192,6 +192,18 @@ const Map<String, String> _tr = {
       'verirdi. Ay tutulunca bir kötü ruhun onu yutmaya çalıştığına inanılır, '
       'halk gürültüyle o ruhu kovardı. Kararan Ay yeniden dolduğunda Yalçuk '
       'karanlıktan dönmüş demektir.',
+  // Kaynak: Anadolu ve Orta Asya Albastı/Al Karısı inanışı (lohusa ve
+  // bebek, ciğer, at yelesi, demir, al kurdele, saç teli/iğne ile kul olma).
+  'alKarisi':
+      'Al Karısı, Anadolu\'da Albastı, Orta Asya\'da Albastı ya da Almastı '
+      'diye bilinen kötü ruhtur. Lohusa kadınlara ve yeni doğan bebeklere '
+      'musallat olur, geceleri gelip ciğerlerini söküp suya götürmek ister; '
+      'lohusalığın ateşli hastalığına bu yüzden "al basması" denir. Atları '
+      'da sever: gece ahıra girip biner, yelelerini örer, sabah hayvanlar ter '
+      'içinde bulunur. Demirden korkar; bu yüzden lohusanın yastığının altına '
+      'bıçak ya da makas konur, başına al kurdele bağlanır. Yakalanıp '
+      'saçından bir tel ya da iğnesi alınırsa kul olur, söz verdirilmeden '
+      'bırakılmaz. Anaları ve bebekleri koruyan Umay\'ın en eski düşmanıdır.',
 };
 
 const Map<String, String> _en = {
@@ -356,4 +368,17 @@ const Map<String, String> _en = {
       'eclipsed, people believed an evil spirit was trying to swallow her and '
       'drove it away with noise. When the darkened Moon fills again, Yalçuk '
       'has come back from the dark.',
+  'alKarisi':
+      'Al Karısı is the evil spirit known in Anatolia as Albastı and in '
+      'Central Asia as Albasty or Almasty. She preys on women who have just '
+      'given birth and on newborn babies, coming at night to tear out their '
+      'livers and carry them to the water; that is why the fever after '
+      'childbirth is called "al basması", Al\'s grip. She loves horses too: '
+      'she slips into the stable at night, rides them and braids their '
+      'manes, and in the morning the animals are found drenched in sweat. '
+      'She fears iron, so a knife or scissors is laid under the new '
+      'mother\'s pillow and a red ribbon tied on her head. If she is caught '
+      'and a strand of her hair or her needle is taken, she becomes a '
+      'servant and is not let go until she swears an oath. She is the oldest '
+      'enemy of Umay, who protects mothers and babies.',
 };

@@ -673,6 +673,55 @@ class Battle {
             );
             _events.add(StatusApplied(a.id, StatusKind.regen, toz.id));
           }
+        case TozDrain d:
+          if (target != null && target.isAlive) {
+            final amount = (target.maxHp * d.percent).round().clamp(
+              1,
+              target.hp,
+            );
+            target.hp -= amount;
+            _wardDeath(target);
+            _events.add(
+              DamageDealt(
+                sourceId: u.id,
+                targetId: target.id,
+                amount: amount,
+                crit: false,
+                miss: false,
+                cause: toz.id,
+              ),
+            );
+            if (target.hp == 0) {
+              _kill(target);
+              _gainKut(t.side, Rules.kutPerKill);
+              _onKill(u);
+            }
+            Unit? lowest;
+            for (final a in _sortedField(t.side)) {
+              if (lowest == null || a.hpRatio < lowest.hpRatio) lowest = a;
+            }
+            if (lowest != null) {
+              _heal(lowest, amount, by: u.id, cause: toz.id);
+            }
+          }
+        case TozExhaust x:
+          if (target != null && target.isAlive) {
+            for (var i = 0; i < target.tozCooldowns.length; i++) {
+              target.tozCooldowns[i] += x.cooldownAdd;
+            }
+            target.statuses.add(
+              Status(
+                kind: StatusKind.cursed,
+                value: x.attackDown,
+                ticksLeft: x.sira,
+                tickOn: target.side,
+                source: toz.id,
+                sourceSide: t.side,
+                sourceUnitId: u.id,
+              ),
+            );
+            _events.add(StatusApplied(target.id, StatusKind.cursed, toz.id));
+          }
         case TozSureCrit c:
           if (target != null && target.isAlive) {
             target.statuses
@@ -1778,6 +1827,7 @@ class Battle {
           case PassiveKind.woundRage:
           case PassiveKind.rebirth:
           case PassiveKind.fullMoonGuard:
+          case PassiveKind.healCut:
             break;
         }
       }
@@ -2244,11 +2294,27 @@ class Battle {
   }
 
   void _heal(Unit u, int amount, {String? by, String? cause}) {
+    final cut = _healCutOn(u);
+    if (cut > 0) amount = (amount * (1 - cut)).round();
     final before = u.hp;
     u.hp = (u.hp + amount).clamp(0, u.maxHp);
     if (u.hp > before) {
       _events.add(UnitHealed(u.id, u.hp - before, sourceId: by, cause: cause));
     }
+  }
+
+  /// Al Basması: [u]'nun rakip sahasındaki en güçlü şifa kesintisi.
+  double _healCutOn(Unit u) {
+    final enemy = u.side.other;
+    if (state.sideOf(enemy).passivesSuppressed) return 0;
+    var best = 0.0;
+    for (final x in _sortedField(enemy)) {
+      final p = x.def.passive;
+      if (p?.kind != PassiveKind.healCut) continue;
+      final v = p!.valuesFor(x.tier)[0];
+      if (v > best) best = v;
+    }
+    return best;
   }
 
   void _gainKut(Side side, int amount) {

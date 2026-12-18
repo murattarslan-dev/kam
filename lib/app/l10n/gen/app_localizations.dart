@@ -1417,6 +1417,48 @@ abstract class L {
   /// **'Sahadaki tüm dostlar sonraki {sira} kendi sırası başında maks canlarının %{pct}\'i iyileşir.'**
   String effRegen(int sira, int pct);
 
+  /// No description provided for @tozCigerCalma.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ciğer Çalma'**
+  String get tozCigerCalma;
+
+  /// No description provided for @tozGeceBinisi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece Binişi'**
+  String get tozGeceBinisi;
+
+  /// No description provided for @passiveAlBasmasi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Al Basması'**
+  String get passiveAlBasmasi;
+
+  /// No description provided for @heroAlKarisi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Al Karısı'**
+  String get heroAlKarisi;
+
+  /// No description provided for @passiveHealCut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadayken düşmanların aldığı tüm şifa %{pct} azalır.'**
+  String passiveHealCut(int pct);
+
+  /// No description provided for @effDrain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmandan maks canının %{pct}\'i kadar can söker (savunmadan etkilenmez) ve canı en düşük dostuna verir.'**
+  String effDrain(int pct);
+
+  /// No description provided for @effExhaust.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmanın Töz bekleme süreleri {cd} sıra uzar ve kendi {sira} sırası boyunca saldırısı %{pct} düşer.'**
+  String effExhaust(int cd, int sira, int pct);
+
   /// No description provided for @tozBinicisiniKurtarir.
   ///
   /// In tr, this message translates to:

@@ -549,6 +549,40 @@
       }
     }
   },
+  "tozCigerCalma": "Ciğer Çalma",
+  "tozGeceBinisi": "Gece Binişi",
+  "passiveAlBasmasi": "Al Basması",
+  "heroAlKarisi": "Al Karısı",
+  "passiveHealCut": "Sahadayken düşmanların aldığı tüm şifa %{pct} azalır.",
+  "@passiveHealCut": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effDrain": "Seçilen düşmandan maks canının %{pct}'i kadar can söker (savunmadan etkilenmez) ve canı en düşük dostuna verir.",
+  "@effDrain": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effExhaust": "Seçilen düşmanın Töz bekleme süreleri {cd} sıra uzar ve kendi {sira} sırası boyunca saldırısı %{pct} düşer.",
+  "@effExhaust": {
+    "placeholders": {
+      "cd": {
+        "type": "int"
+      },
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",
