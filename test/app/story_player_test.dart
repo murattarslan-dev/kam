@@ -6,7 +6,11 @@ import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/story/chapter_script.dart';
 import 'package:kam/app/story/story_map_data.dart';
 import 'package:kam/app/story/story_player.dart';
+import 'package:kam/app/story/story_battles.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam/sandbox/battle_screen.dart';
+import 'package:kam/sandbox/status_info.dart';
+import 'package:kam_engine/kam_engine.dart';
 
 /// Bölüm dosyaları ayrıştırılır ve Ö1 baştan sona (bağ dersi dahil)
 /// oynanır; küçük ve büyük ekranda taşma olmamalı.
@@ -60,6 +64,7 @@ void main() {
             ? lookupL(const Locale('en'))
             : lookupL(const Locale('tr'));
         var guard = 0;
+        var sawBattle = false;
         while (find.text(l.chapterComplete).evaluate().isEmpty) {
           expect(guard++, lessThan(200));
           if (find.text(l.bondStep1).evaluate().isNotEmpty) {
@@ -95,6 +100,15 @@ void main() {
             await tester.pump(const Duration(milliseconds: 1700));
             continue;
           }
+          // Tanıtım savaşı: savaş ekranı açıldıysa kazanılmış gibi kapat.
+          if (find.byType(BattleScreen).evaluate().isNotEmpty) {
+            sawBattle = true;
+            final nav = tester.state<NavigatorState>(find.byType(Navigator));
+            nav.pop(true);
+            await tester.pump(const Duration(milliseconds: 500));
+            await tester.pump(const Duration(milliseconds: 500));
+            continue;
+          }
           // Satırı tamamla, sonra geç.
           await tester.tapAt(Offset(size.width / 2, size.height * 0.4));
           await tester.pump(const Duration(milliseconds: 50));
@@ -104,7 +118,51 @@ void main() {
         await tester.tapAt(Offset(size.width / 2, size.height / 2));
         await tester.pump(const Duration(milliseconds: 700));
         expect(result, isTrue);
+        expect(sawBattle, isTrue);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 13));
       });
     }
   }
+
+  testWidgets('Ö1 tanıtım savaşı: baba ilk görüşte konuşur', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SeenStatuses.debugSet({});
+    addTearDown(() => SeenStatuses.debugSet(null));
+    final def = storyBattles['p1_yilki']!;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattleScreen(
+          setup: def.setup(),
+          vsBot: true,
+          botDifficulty: def.difficulty,
+          botName: def.botName,
+          practice: true,
+          story: true,
+          coach: def.coach,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    // Açılışta elementler.
+    expect(find.textContaining('Her canlının bir özü var'), findsOneWidget);
+    expect(find.text('BABA'), findsOneWidget);
+    await tester.tap(find.textContaining('Her canlının bir özü var'));
+    await tester.pump(const Duration(milliseconds: 300));
+    // Uluma: genel "Yeni etki" yerine babanın sözü.
+    await tester.tap(find.text('KART'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.textContaining('BOZKURT').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('uluma'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Kurdun uluması'), findsOneWidget);
+    expect(find.textContaining('YENİ ETKİ'), findsNothing);
+    expect(SeenStatuses.markSeen(StatusKind.attackBuff), isFalse);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 13));
+  });
 }

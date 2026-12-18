@@ -1,8 +1,9 @@
 # Önsöz 1 · Buzlu nehir
 #
-# TASLAK: metin anlatı belgesinden (Önsöz açılışı, "Orman"a kadar) bölündü,
-# Murat onaylayana kadar kesin değil. İngilizce metin TR kesinleşince eklenir
-# (her satıra "en:" anahtarı); yoksa TR gösterilir.
+# Oyunu öğreten bölüm. Metin anlatı belgesinden (Önsöz açılışı, "Orman"a
+# kadar) bölündü; Murat 18 Ara metni bize bıraktı, kesin sayılır. Kış
+# sahnesinde tanıtım savaşı var (babanın öğretici sözleri savaşta).
+# İngilizce metin sonra eklenecek (her satıra "en:"); yoksa TR gösterilir.
 #
 # Biçim:
 #   cast: konuşanlar. portre dosyası assets/story/ altında; adında {face}
@@ -15,6 +16,8 @@
 #          { who: baba, tr: ... } konuşma
 #          { show: bozkurt, tr: ... } anlatıcı, portre görünür
 #          { ritual: bag, who: bozkurt }  oynanır bağ dersi
+#          { battle: p1_yilki }   hikaye savaşı (story_battles.dart);
+#                                 kazanılınca devam eder, Geç atlamaz
 #          face: 2                ifade (karakter sahne boyunca bu ifadede
 #                                 kalır, yeni sahnede 1'e döner)
 #          fx: shake | flash      satırla birlikte ekran etkisi
@@ -129,7 +132,20 @@ scenes:
     tint: '#6D7F86'
     lines:
       - tr: O kış böyle geçer. Baba ile oğul obadan obaya değil, ıssızdan ıssıza göçer.
-      - tr: Bir gece bir yılkı sürüsünü kurtlardan, kimse görmeden, bozkurdun tek bir uluması korur. Sabah yılkıcılar ellerini göğe açıp Gök Tengri'ye şükreder.
+      - tr: Bir gece karın sessizliğini bir kişneme yırtar. Aşağıda, dere boyunda bir yılkı sürüsü; çevresinde karanlıkta yanan gözler. Köpek başlı itbarak sürüsü.
+        fx: shake
+      - who: baba
+        face: 3
+        tr: Yılkıcılar uyuyor. Kimse görmeyecek.
+      - who: baba
+        face: 2
+        tr: Bu gece bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
+      - battle: p1_yilki
+      - tr: Sürü dağılır. Bozkurt bir kez uluyup karanlığa karışır; dağ iyesi yeniden kayaya döner.
+      - tr: Sabah yılkıcılar karda kurt izlerini görür, ellerini göğe açıp Gök Tengri'ye şükreder.
+      - who: baba
+        face: 1
+        tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
       - tr: Bir sabah çığ altında kalmış bir çobanı dağ iyesi omzunda taşıyıp yurdunun kapısına bırakır. Çoban bunu ak sakallı bir ermişin işi sanar.
       - who: cocuk
         face: 2
