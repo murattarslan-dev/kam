@@ -213,9 +213,9 @@ const Map<String, HeroLines> heroLines = {
       'My wings... they can be seen now...',
     ),
     encounters: {
-      'semruk': Line(
-        'Kuşların hanının soyu! Akbuzat\'ı sizin yuvanız verdi, şimdi bana mı kanat açıyorsun?',
-        'Kin of the king of birds! Your nest gave us Akbuzat, and now you spread your wings against me?',
+      'itbarak': Line(
+        'Havla bakalım it oğlu, rüzgârı ısırabilirsen.',
+        'Bark away, son of a hound, if you can bite the wind.',
       ),
       'kambar': Line(
         'Yılkının iyesi misin? Ben göğün atıyım.',
