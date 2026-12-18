@@ -93,6 +93,10 @@ enum PassiveKind {
   /// Rakip sırası boyunca kaybettiği canın bir oranını kendi sırası başında
   /// geri kazanır (Abra: Derin Su). Değerler: [oran].
   regenLost,
+
+  /// Sahadayken dostlarına (kendisi dahil) gelen kritiklerin ek hasarı
+  /// azalır (Talay Han: Dalga Yatıştıran). Değerler: [azalma oranı].
+  critDampen,
 }
 
 class PassiveDef {
@@ -350,6 +354,30 @@ class TozRoot extends TozEffect {
 /// Akıntısı).
 class TozPullBack extends TozEffect {
   const TozPullBack();
+}
+
+/// Kullanan maks canının [give] oranı kadar canını seçilen dosta verir, dost
+/// bunun [ratio] katı iyileşir; canı [minHp] oranının altındaysa kullanılamaz
+/// (Talay Han: Gelgit).
+class TozTransfuse extends TozEffect {
+  const TozTransfuse({
+    required this.give,
+    required this.ratio,
+    required this.minHp,
+  });
+
+  final double give;
+  final double ratio;
+  final double minHp;
+}
+
+/// Sahadaki tüm dostlar rakibin sonraki [enemySira] sırası boyunca aldıkları
+/// vuruşun [percent] oranını vurana yansıtır (Talay Han: Kabaran Deniz).
+class TozTeamReflect extends TozEffect {
+  const TozTeamReflect({required this.percent, required this.enemySira});
+
+  final double percent;
+  final int enemySira;
 }
 
 class TozDef {

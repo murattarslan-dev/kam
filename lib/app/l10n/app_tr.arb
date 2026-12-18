@@ -395,6 +395,43 @@
     }
   },
   "effPullBack": "Rakibin kenara çekilip dinlenen bir kahramanını sahaya geri çeker, dinlenmesi bozulur. Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner.",
+  "tozGelgit": "Gelgit",
+  "tozKabaranDeniz": "Kabaran Deniz",
+  "passiveDalgaYatistiran": "Dalga Yatıştıran",
+  "heroTalayHan": "Talay Han",
+  "passiveCritDampen": "Sahadayken dostlarına gelen kritik vuruşların ek hasarı %{pct} azalır.",
+  "@passiveCritDampen": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "effTransfuse": "Maks canının %{give}'i kadar canını seçilen dosta verir, dost bunun {ratio} katı iyileşir. Canı %{min} altındayken kullanılamaz.",
+  "@effTransfuse": {
+    "placeholders": {
+      "give": {
+        "type": "int"
+      },
+      "ratio": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "effTeamReflect": "Rakibin {sira} sırası boyunca sahadaki tüm dostlar aldıkları vuruşun %{pct}'ini vurana yansıtır.",
+  "@effTeamReflect": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "tozBinicisiniKurtarir": "Binicisini Kurtarır",
   "passiveGorunmezKanat": "Görünmez Kanat",
   "heroTulpar": "Tulpar",

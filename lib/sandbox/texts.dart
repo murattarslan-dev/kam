@@ -94,6 +94,9 @@ String tozName(String id) => switch (id) {
   'karanliktaKanat' => 'Karanlıkta Kanat',
   'binicisiniKurtarir' => 'Binicisini Kurtarır',
   'gorunmezKanat' => 'Görünmez Kanat',
+  'gelgit' => 'Gelgit',
+  'kabaranDeniz' => 'Kabaran Deniz',
+  'dalgaYatistiran' => 'Dalga Yatıştıran',
   'girdap' => 'Girdap',
   'dipAkintisi' => 'Dip Akıntısı',
   'derinSu' => 'Derin Su',
@@ -180,6 +183,14 @@ String tozDesc(TozDef t) {
         parts.add(
           'Rakibin kenardaki kahramanını sahaya geri çeker; saha doluysa en son sürülen yedeğe döner',
         );
+      case TozTransfuse x:
+        parts.add(
+          'Maks canının %${(x.give * 100).round()}\'ini seçilen dosta verir, dost ${x.ratio}× iyileşir (canı %${(x.minHp * 100).round()} altındaysa olmaz)',
+        );
+      case TozTeamReflect r:
+        parts.add(
+          'Rakibin ${r.enemySira} sırası boyunca tüm dostlar vuruşun %${(r.percent * 100).round()}\'ini yansıtır',
+        );
       case TozConfuse _:
         parts.add(
           'Düşmanın sonraki sırasındaki ilk saldırısı rastgele bir dostuna gider',
@@ -253,6 +264,7 @@ String rejectionText(Rejection r) => switch (r.code) {
   RejectionCode.miracleAlreadyUsed => 'Bu mucize bu savaşta kullanıldı.',
   RejectionCode.needsTwoEnemies => 'Rakip sahada en az iki kahraman olmalı.',
   RejectionCode.needsAnotherAlly => 'Sahada başka bir dost olmalı.',
+  RejectionCode.hpTooLow => 'Canı bu Töz için çok düşük.',
   RejectionCode.wouldEmptyField => 'Saha boş kalamaz.',
   RejectionCode.locked =>
     'Engellendi: ${r.source == null ? 'rakibin etkisi' : sourceName(r.source!)}',

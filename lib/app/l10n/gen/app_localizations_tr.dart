@@ -631,6 +631,33 @@ class LTr extends L {
       'Rakibin kenara çekilip dinlenen bir kahramanını sahaya geri çeker, dinlenmesi bozulur. Saha doluysa rakibin en son sürdüğü kahraman yedeğe döner.';
 
   @override
+  String get tozGelgit => 'Gelgit';
+
+  @override
+  String get tozKabaranDeniz => 'Kabaran Deniz';
+
+  @override
+  String get passiveDalgaYatistiran => 'Dalga Yatıştıran';
+
+  @override
+  String get heroTalayHan => 'Talay Han';
+
+  @override
+  String passiveCritDampen(int pct) {
+    return 'Sahadayken dostlarına gelen kritik vuruşların ek hasarı %$pct azalır.';
+  }
+
+  @override
+  String effTransfuse(int give, String ratio, int min) {
+    return 'Maks canının %$give\'i kadar canını seçilen dosta verir, dost bunun $ratio katı iyileşir. Canı %$min altındayken kullanılamaz.';
+  }
+
+  @override
+  String effTeamReflect(int sira, int pct) {
+    return 'Rakibin $sira sırası boyunca sahadaki tüm dostlar aldıkları vuruşun %$pct\'ini vurana yansıtır.';
+  }
+
+  @override
   String get tozBinicisiniKurtarir => 'Binicisini Kurtarır';
 
   @override

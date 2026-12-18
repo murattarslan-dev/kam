@@ -268,4 +268,25 @@ const Map<String, HeroLines> heroLines = {
       ),
     },
   ),
+  'talayHan': HeroLines(
+    entry: Line(
+      'On dokuz denizin hanı geldi; dalgalar, susun!',
+      'The khan of nineteen seas has come; waves, be still!',
+    ),
+    critDealt: Line(
+      'Deniz kızınca gemi batar!',
+      'When the sea rages, ships go down!',
+    ),
+    death: Line('Dalgalar... yatışıyor...', 'The waves... are calming...'),
+    encounters: {
+      'tepegoz': Line(
+        'Tek gözünle denizin dibini göremezsin.',
+        'With one eye you will never see the bottom of the sea.',
+      ),
+      'dagHani': Line(
+        'Dağ da olsan ayağın ıslanır, kardeş.',
+        'Mountain or not, your feet get wet, brother.',
+      ),
+    },
+  ),
 };
