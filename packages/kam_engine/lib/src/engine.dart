@@ -19,6 +19,7 @@ class Battle {
     this.gentleman,
     this.miracleRoundLock,
     this.toreExempt,
+    this.kutBonuses,
   );
 
   /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
@@ -45,6 +46,7 @@ class Battle {
       setup.gentleman,
       setup.miracleRoundLock,
       setup.toreExempt,
+      setup.kutBonuses,
     );
     battle.openingEvents = battle._startSira();
     return battle;
@@ -74,6 +76,9 @@ class Battle {
 
   /// Töre cezasından muaf taraf (BattleSetup.toreExempt).
   final Side? toreExempt;
+
+  /// Kut faizi ve Kut gücü açık mı (BattleSetup.kutBonuses).
+  final bool kutBonuses;
 
   /// [id] mucizesinin kullanılabileceği ilk tur.
   int miracleOpensAtRound(MiracleId id) =>
@@ -1814,6 +1819,10 @@ class Battle {
       dmg *= 1 + ap!.valuesFor(attacker.tier)[0];
     }
     if (target.def.team == Team.yer) dmg *= 1 - Rules.yerTevazuReduction;
+    if (attacker.side != target.side) {
+      dmg *= 1 + kutPowerOf(attacker.side);
+      dmg *= 1 - kutPowerOf(target.side);
+    }
     var reduction = 0.0;
     for (final s in target.statuses) {
       if (s.kind == StatusKind.damageReduction && s.value > reduction) {
@@ -1833,6 +1842,11 @@ class Battle {
     }
     return dmg.floor().clamp(1, 1 << 30);
   }
+
+  /// Elde tutulan Kut'un gücü: düşmana hasar artışı ve düşmandan hasar
+  /// azaltması oranı.
+  double kutPowerOf(Side side) =>
+      kutBonuses ? state.sideOf(side).kut * Rules.kutPowerPerKut : 0;
 
   /// Dolunay turu mu (arenanın ortak ay döngüsü).
   bool get isFullMoon => state.round % Rules.moonCycle == 0;
@@ -1976,6 +1990,9 @@ class Battle {
 
   List<BattleEvent> _startSira() {
     final side = state.active;
+    if (kutBonuses && side.kut >= Rules.kutInterestThreshold) {
+      _gainKut(state.current, Rules.kutInterest);
+    }
     _gainKut(state.current, Rules.kutPerSira);
     for (final u in side.units) {
       u.attackedThisSira = false;

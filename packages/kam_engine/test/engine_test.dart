@@ -12,12 +12,46 @@ void main() {
       expect(b.state.sideOf(Side.b).kut, Rules.startingKut + 2);
     });
 
-    test('tavan 15', () {
+    test('tavan', () {
       final b = battle();
-      b.setKut(Side.a, 15);
+      b.setKut(Side.a, Rules.kutCap);
       b.must(const Pass(Side.a));
       b.must(const Pass(Side.b));
-      expect(b.state.sideOf(Side.a).kut, 15);
+      expect(b.state.sideOf(Side.a).kut, Rules.kutCap);
+    });
+
+    test('faiz: sıra başında elinde eşik kadar Kut olan +1 ek alır', () {
+      final b = battle(kutBonuses: true);
+      // Başlangıç Kut'u eşiğe eşit: ilk sırada faiz işler.
+      expect(Rules.startingKut, Rules.kutInterestThreshold);
+      expect(
+        b.state.sideOf(Side.a).kut,
+        Rules.startingKut + Rules.kutPerSira + Rules.kutInterest,
+      );
+      b.must(const Pass(Side.a));
+      b.setKut(Side.a, Rules.kutInterestThreshold - 1);
+      b.must(const Pass(Side.b));
+      expect(
+        b.state.sideOf(Side.a).kut,
+        Rules.kutInterestThreshold - 1 + Rules.kutPerSira,
+      );
+    });
+
+    test('elde tutulan Kut verilen hasarı artırır, alınanı azaltır', () {
+      final b = battle(kutBonuses: true);
+      final x = b.u('a0'), y = b.u('b0');
+      b.setKut(Side.a, 0);
+      b.setKut(Side.b, 0);
+      expect(b.damageOf(x, y), (100 * 100 / 130).floor());
+      b.setKut(Side.a, 10);
+      expect(
+        b.damageOf(x, y),
+        (100 * 100 / 130 * (1 + 10 * Rules.kutPowerPerKut)).floor(),
+      );
+      expect(
+        b.damageOf(y, x),
+        (100 * 100 / 130 * (1 - 10 * Rules.kutPowerPerKut)).floor(),
+      );
     });
 
     test('öldürme +2 Kut, kenara çekmek rakibe Kut vermez', () {

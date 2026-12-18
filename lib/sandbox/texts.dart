@@ -65,18 +65,22 @@ String miracleDesc(MiracleId m) => switch (m) {
     'Rakibin sahadakileri birbirine saldırır, biri kalana dek. Bedel: '
         'kendi Töz/tılsım etkilerin silinir, pasiflerin söner.',
   MiracleId.olumCagrisi =>
-    'Rakipte canı %25 altındaki herkes ölür. Bedel: her ölü için kendi '
+    'Rakipte canı %${(MiracleRules.olumCagrisiThreshold * 100).round()} altındaki herkes ölür. Bedel: her ölü için kendi '
         'sahandakiler canının %10\'unu kaybeder.',
   MiracleId.kanBedeli =>
     'Kendi kahramanını kurban et; dostlar onun canı kadar iyileşir, '
-        'saldırıları onun saldırısının %50\'si kadar artar.',
-  MiracleId.akSu => 'Tüm dostlar %35 iyileşir, olumsuz etkiler silinir.',
-  MiracleId.akOrtu => 'Rakibin 3 sırası boyunca dostlar %40 az hasar alır.',
+        'saldırıları onun saldırısının %${(MiracleRules.kanBedeliAttackShare * 100).round()}\'i kadar artar.',
+  MiracleId.akSu =>
+    'Tüm dostlar %${(MiracleRules.akSuHeal * 100).round()} iyileşir, olumsuz etkiler silinir.',
+  MiracleId.akOrtu =>
+    'Rakibin ${MiracleRules.akOrtuSira} sırası boyunca dostlar '
+        '%${(MiracleRules.akOrtuReduction * 100).round()} az hasar alır.',
   MiracleId.yazgiBukumu => 'Kendi takımın 3 tur önceye döner, ölüler dirilir.',
   MiracleId.toprakMuhru => '5 tur boyunca rakibin ilk mucizesi boşa düşer.',
-  MiracleId.susturanToprak => 'Rakip 3 tur Töz kullanamaz.',
+  MiracleId.susturanToprak =>
+    'Rakip ${MiracleRules.susturanToprakRounds} tur Töz kullanamaz.',
   MiracleId.kokBagi =>
-    'Seçilen düşman 3 tur saldıramaz, Töz kullanamaz, çekilemez.',
+    'Seçilen düşman ${MiracleRules.kokBagiRounds} tur saldıramaz, Töz kullanamaz, çekilemez.',
 };
 
 String tengriName(Tengri t) => switch (t) {
