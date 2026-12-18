@@ -448,6 +448,15 @@ class LTr extends L {
   String get statDefense => 'Savunma';
 
   @override
+  String get heroLocked => 'Hikayede kazanılır';
+
+  @override
+  String get debugGrantHeroes => 'Bütün kahramanları ver';
+
+  @override
+  String get debugRevokeHeroes => 'Kahramanları geri al';
+
+  @override
   String get heroPower => 'Güç';
 
   @override

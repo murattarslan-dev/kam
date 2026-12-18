@@ -150,12 +150,13 @@ final List<HeroEntry> heroCatalog = [
 /// Kam seviyesi başına hesap savaş gücüne eklenen puan.
 const kamPowerPerLevel = 10000;
 
-/// Ana sayfa ve profildeki savaş gücü (Murat 18 Ara): sahip olunan bütün
+/// Ana sayfa ve profildeki savaş gücü (Murat 18 Ara): YALNIZ sahip olunan
 /// kahramanların gücü (sahip kademe, seviye, uyum) + kam seviyesi katkısı.
 /// Ekipman, tılsım ve araştırma gelince onlar da eklenecek.
 int accountWarPower() {
   var total = KamProgress.instance.level * kamPowerPerLevel;
   for (final h in heroCatalog) {
+    if (!HeroProgress.owns(h.id)) continue;
     total += h.power(
       HeroProgress.ownedTier(h.id),
       level: HeroProgress.level(h.id),

@@ -447,6 +447,15 @@ class LEn extends L {
   String get statDefense => 'Defense';
 
   @override
+  String get heroLocked => 'Earned in the story';
+
+  @override
+  String get debugGrantHeroes => 'Grant all heroes';
+
+  @override
+  String get debugRevokeHeroes => 'Take heroes back';
+
+  @override
   String get heroPower => 'Power';
 
   @override

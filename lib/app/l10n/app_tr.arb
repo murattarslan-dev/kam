@@ -185,6 +185,9 @@
   "statHp": "Can",
   "statAttack": "Saldırı",
   "statDefense": "Savunma",
+  "heroLocked": "Hikayede kazanılır",
+  "debugGrantHeroes": "Bütün kahramanları ver",
+  "debugRevokeHeroes": "Kahramanları geri al",
   "heroPower": "Güç",
   "tierN": "{tier}. kademe",
   "@tierN": {

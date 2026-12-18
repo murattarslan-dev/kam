@@ -85,6 +85,9 @@ class _HeroesTabState extends State<HeroesTab> {
     final order = {for (final (i, h) in heroCatalog.indexed) h.id: i};
     final out = [...list];
     out.sort((a, b) {
+      // Sahip olunanlar önde; hikayede kazanılacaklar arkada, kilitli.
+      final oa = HeroProgress.owns(a.id), ob = HeroProgress.owns(b.id);
+      if (oa != ob) return oa ? -1 : 1;
       final c = switch (_sort) {
         HeroSort.team => 0,
         HeroSort.name => a.name(l).compareTo(b.name(l)),
@@ -294,7 +297,10 @@ class _HeroesTabState extends State<HeroesTab> {
                 itemCount: list.length,
                 itemBuilder: (context, i) => HeroCard(
                   hero: list[i],
-                  subtitle: _sortValue(l, list[i]),
+                  owned: HeroProgress.owns(list[i].id),
+                  subtitle: HeroProgress.owns(list[i].id)
+                      ? _sortValue(l, list[i])
+                      : l.heroLocked,
                   onTap: () {
                     Sfx.instance.play(SfxSound.kartSec);
                     Navigator.of(context).push(
@@ -322,10 +328,14 @@ class HeroCard extends StatelessWidget {
     required this.hero,
     required this.onTap,
     this.subtitle,
+    this.owned = true,
   });
 
   final HeroEntry hero;
   final VoidCallback onTap;
+
+  /// Sahip olunmayan kahraman soluk ve gri, kilitli gösterilir.
+  final bool owned;
 
   /// Rol yerine alt satırda gösterilecek metin (ör. sıralanan stat).
   final String? subtitle;
@@ -334,25 +344,28 @@ class HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final tint = teamTint(hero.team);
-    final art = hero.art(1);
+    // Portre sahip olunan son kademenin görseli (Murat 18 Ara); kart odağı
+    // 1. kademe görseline göre ayarlı, üst kademede görselin tamamı.
+    final tier = owned ? HeroProgress.ownedTier(hero.id) : 1;
+    final art = hero.art(tier);
+    final focus = art == hero.art(1) ? hero.cardFocus : null;
     if (HeroFrameCard.available) {
       // Savaşın kart görünümüyle aynı tasarım (Murat 17 Ara).
+      Widget card = HeroFrameCard(
+        team: hero.team,
+        element: hero.element,
+        role: hero.role,
+        name: hero.name(l),
+        art: art,
+        focus: art == null ? null : focus,
+        subtitle: subtitle ?? roleLabel(l, hero.role),
+        placeholder: _ArtPlaceholder(hero: hero, compact: true),
+      );
+      if (!owned) card = _Locked(child: card);
       return Semantics(
         button: true,
-        label: hero.name(l),
-        child: GestureDetector(
-          onTap: onTap,
-          child: HeroFrameCard(
-            team: hero.team,
-            element: hero.element,
-            role: hero.role,
-            name: hero.name(l),
-            art: art,
-            focus: art == null ? null : hero.cardFocus,
-            subtitle: subtitle ?? roleLabel(l, hero.role),
-            placeholder: _ArtPlaceholder(hero: hero, compact: true),
-          ),
-        ),
+        label: owned ? hero.name(l) : '${hero.name(l)}, ${l.heroLocked}',
+        child: GestureDetector(onTap: onTap, child: card),
       );
     }
     return Semantics(
@@ -406,7 +419,7 @@ class HeroCard extends StatelessWidget {
                       // (HeroEntry.cardFocus); odak yoksa görselin tamamı.
                       LayoutBuilder(
                         builder: (context, box) {
-                          final f = hero.cardFocus;
+                          final f = focus;
                           if (f == null) {
                             return Image.asset(
                               art,
@@ -589,6 +602,39 @@ class HeroArtPlaceholder extends StatelessWidget {
         Text(
           l.heroArtSoon,
           style: const TextStyle(fontSize: 12, color: KamColors.boneDim),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kilitli kahraman: gri, soluk, ortada kilit.
+class _Locked extends StatelessWidget {
+  const _Locked({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Opacity(
+          opacity: 0.55,
+          child: ColorFiltered(
+            colorFilter: const ColorFilter.matrix([
+              0.33, 0.33, 0.33, 0, 0, //
+              0.33, 0.33, 0.33, 0, 0, //
+              0.33, 0.33, 0.33, 0, 0, //
+              0, 0, 0, 1, 0, //
+            ]),
+            child: child,
+          ),
+        ),
+        const Positioned.fill(
+          child: Center(
+            child: Icon(Icons.lock, size: 28, color: KamColors.boneDim),
+          ),
         ),
       ],
     );

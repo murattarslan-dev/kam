@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import 'hero_bond.dart';
+import 'hero_collection.dart';
 import 'hero_health.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
@@ -16,6 +17,7 @@ abstract final class HeroProgress {
     KamProgress.instance,
     HeroBond.instance,
     HeroHealth.instance,
+    HeroCollection.instance,
   ]);
 
   static Future<void> loadAll() => Future.wait([
@@ -23,7 +25,10 @@ abstract final class HeroProgress {
     KamProgress.instance.load(),
     HeroBond.instance.load(),
     HeroHealth.instance.load(),
+    HeroCollection.instance.load(),
   ]);
+
+  static bool owns(String id) => HeroCollection.instance.owns(id);
 
   static int level(String id) => HeroXp.instance.levelOf(id);
 
