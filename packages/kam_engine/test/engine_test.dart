@@ -1137,4 +1137,44 @@ void main() {
       expect(hit.amount, greaterThan(full));
     });
   });
+
+  group('Merküt', () {
+    Battle withMerkut(int tier) {
+      final b = battle(
+        aField: [
+          unit(Roster.merkut, ownedTier: tier),
+          unit(Roster.bozkurt, ownedTier: 2),
+          unit(hero('y')),
+        ],
+        seed: 17,
+      );
+      b.setKut(Side.a, 15);
+      for (var t = 1; t < tier; t++) {
+        b.must(const Evolve(Side.a, unitId: 'a0'));
+      }
+      return b;
+    }
+
+    test('Göğün Habercisi dostların saldırısını artırır', () {
+      final b = withMerkut(1);
+      final ally = b.u('a2');
+      expect(b.effectiveAttack(ally), closeTo(ally.stats.attack * 1.10, 1e-9));
+    });
+
+    test('Kut Taşıyan dostun Töz beklemesini sıfırlar, kendini seçemez', () {
+      final b = withMerkut(2);
+      b.must(const Evolve(Side.a, unitId: 'a1'));
+      b.must(const UseToz(Side.a, unitId: 'a1', index: 1));
+      expect(b.u('a1').tozCooldowns[0], greaterThan(0));
+      expect(
+        b
+            .apply(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'a0'))
+            .rejection
+            ?.code,
+        RejectionCode.invalidTarget,
+      );
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'a1'));
+      expect(b.u('a1').tozCooldowns, [0, 0]);
+    });
+  });
 }

@@ -276,6 +276,12 @@ class TozExecute extends TozEffect {
   final double lowMultiplier;
 }
 
+/// Seçilen dostun (kendisi olamaz) Töz bekleme süreleri sıfırlanır
+/// (Merküt: Kut Taşıyan).
+class TozResetCooldowns extends TozEffect {
+  const TozResetCooldowns();
+}
+
 class TozDef {
   const TozDef({
     required this.id,

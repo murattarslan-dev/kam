@@ -90,6 +90,9 @@ String tozName(String id) => switch (id) {
   'cig' => 'Çığ',
   'ilkSu' => 'İlk Su',
   'yolSasirtma' => 'Yol Şaşırtma',
+  'kutTasiyan' => 'Kut Taşıyan',
+  'goktenDalis' => 'Gökten Dalış',
+  'goguHabercisi' => 'Göğün Habercisi',
   'avIzi' => 'Av İzi',
   'sonOk' => 'Son Ok',
   'avinPayi' => 'Avın Payı',
@@ -142,6 +145,8 @@ String tozDesc(TozDef t) {
         parts.add(
           'Düşmana ×${x.multiplier}; canı %${(x.threshold * 100).round()} altındaysa ×${x.lowMultiplier}',
         );
+      case TozResetCooldowns _:
+        parts.add('Seçilen dostun Töz bekleme süreleri sıfırlanır');
       case TozConfuse _:
         parts.add(
           'Düşmanın sonraki sırasındaki ilk saldırısı rastgele bir dostuna gider',
