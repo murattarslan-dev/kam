@@ -15,6 +15,7 @@ import '../widgets/parchment.dart';
 import '../pvp/pvp_lobby.dart';
 import '../pvp/pvp_service.dart';
 import 'settings_screen.dart';
+import '../profile/player_avatar.dart';
 
 /// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
 /// ve hesap. Ayarlar sağ üstteki çarktan açılır. Geniş ekranda (açık Fold,
@@ -103,7 +104,42 @@ class _Identity extends StatelessWidget {
     final short = MediaQuery.sizeOf(context).height < 600;
     return Column(
       children: [
-        KamAvatar(name: session.displayName, size: short ? 120 : 156),
+        // Avatara dokununca profil resmi seçilir (sahip olunan kahraman
+        // portreleri; Murat 19 Ara).
+        Semantics(
+          button: true,
+          label: L.of(context).avatarChange,
+          child: GestureDetector(
+            onTap: () => showAvatarPicker(context, session.displayName),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PlayerAvatar(
+                  playerId: session.account?.playerId,
+                  name: session.displayName,
+                  size: short ? 120 : 156,
+                ),
+                Positioned(
+                  right: 6,
+                  bottom: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: KamColors.leatherDeep,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: KamColors.bronze, width: 1.5),
+                    ),
+                    child: const Icon(
+                      Icons.edit,
+                      size: 16,
+                      color: KamColors.gold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 6),
         _NamePlate(name: session.displayName),
       ],
@@ -686,7 +722,11 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
       title: name.isEmpty ? l.profileTitle : name,
       maxWidth: 600,
       children: [
-        KamAvatar(name: name, size: short ? 110 : 140),
+        PlayerAvatar(
+          playerId: widget.playerId,
+          name: name,
+          size: short ? 110 : 140,
+        ),
         const SizedBox(height: 6),
         Center(child: _NamePlate(name: name, editable: false)),
         const SizedBox(height: 8),

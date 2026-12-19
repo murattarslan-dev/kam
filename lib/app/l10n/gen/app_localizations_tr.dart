@@ -240,12 +240,24 @@ class LTr extends L {
   String get chatNoMessages => 'Henüz mesaj yok. İlk sözü sen söyle.';
 
   @override
-  String chatOnline(int count) {
-    return '$count kam çevrimiçi';
-  }
+  String get chatChannelGeneral => 'Genel';
 
   @override
-  String get chatChannelGeneral => 'Genel';
+  String get avatarPick => 'Profil resmi';
+
+  @override
+  String get avatarHint =>
+      'Sahip olduğun kahramanların açtığın kademe portrelerinden birini seç. Diğer kamlar da bunu görür.';
+
+  @override
+  String get avatarDefault => 'Varsayılan';
+
+  @override
+  String get avatarFailed =>
+      'Profil resmi kaydedilemedi. Bağlantını kontrol et.';
+
+  @override
+  String get avatarChange => 'Profil resmini değiştir';
 
   @override
   String get navMail => 'Posta';

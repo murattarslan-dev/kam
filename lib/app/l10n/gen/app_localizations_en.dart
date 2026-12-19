@@ -240,12 +240,24 @@ class LEn extends L {
   String get chatNoMessages => 'No messages yet. Say the first word.';
 
   @override
-  String chatOnline(int count) {
-    return '$count shamans online';
-  }
+  String get chatChannelGeneral => 'General';
 
   @override
-  String get chatChannelGeneral => 'General';
+  String get avatarPick => 'Profile picture';
+
+  @override
+  String get avatarHint =>
+      'Pick a portrait from the tiers you\'ve unlocked on heroes you own. Other shamans see it too.';
+
+  @override
+  String get avatarDefault => 'Default';
+
+  @override
+  String get avatarFailed =>
+      'Profile picture couldn\'t be saved. Check your connection.';
+
+  @override
+  String get avatarChange => 'Change profile picture';
 
   @override
   String get navMail => 'Mail';

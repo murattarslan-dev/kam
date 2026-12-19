@@ -11,10 +11,14 @@ import '../ui_assets.dart';
 /// kendi boyunda kalıp içerik dışarı taşıyordu. Burada dokuz parça tek tek
 /// `drawImageRect` ile çizilir; her platformda aynı sonuç.
 class NineSlice extends StatefulWidget {
-  const NineSlice(this.asset, {super.key, this.child});
+  const NineSlice(this.asset, {super.key, this.child, this.scale});
 
   final UiAsset asset;
   final Widget? child;
+
+  /// Görselin kendi ölçeği yerine (ör. aynı paneli daha ince kenarlı küçük
+  /// bir kutuda kullanmak için).
+  final double? scale;
 
   @override
   State<NineSlice> createState() => _NineSliceState();
@@ -56,7 +60,11 @@ class _NineSliceState extends State<NineSlice> {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _NineSlicePainter(_image, widget.asset.slice!, widget.asset.scale),
+    painter: _NineSlicePainter(
+      _image,
+      widget.asset.slice!,
+      widget.scale ?? widget.asset.scale,
+    ),
     child: widget.child,
   );
 }

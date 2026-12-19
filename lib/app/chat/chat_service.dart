@@ -57,6 +57,10 @@ class ChatService {
 
   static String? get myId => _playerId;
 
+  /// Testlerde "kendi" mesajlarını göstermek için.
+  @visibleForTesting
+  static set debugMyId(String? id) => _playerId = id;
+
   /// Ana sayfa açılınca bir kez: son mesajları çeker, yenileri dinler.
   static void start(SupabaseClient db, String? playerId) {
     if (playerId == null || _live != null) return;

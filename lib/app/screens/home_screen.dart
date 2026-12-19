@@ -26,6 +26,7 @@ import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
+import '../profile/player_avatar.dart';
 import '../pvp/pvp_lobby.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
@@ -60,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
       PowerRanking.startSync(account.client, account.playerId);
       // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
       ChatService.start(account.client, account.playerId);
+      PlayerAvatars.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -327,7 +329,8 @@ class _TopBar extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: openProfile,
-              child: KamAvatar(
+              child: PlayerAvatar(
+                playerId: session.account?.playerId,
                 name: session.displayName,
                 size: compact ? 46 : 54,
               ),
