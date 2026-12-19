@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/audio/music.dart';
 import 'package:kam/app/kam_app.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/screens/home_screen.dart';
@@ -35,6 +38,13 @@ Finder _tab(String label) => find.byWidgetPredicate(
 );
 
 void main() {
+  // Ana menü müzik listesi tekil bir zamanlayıcı başlatır; testin sahte
+  // zamanında başlarsa ilk ana sayfa testi "Timer still pending" ile düşer.
+  // Burada gerçek zamanda başlatılır (testte ses eklentisi yok, hatası yutulur).
+  setUpAll(() {
+    runZonedGuarded(Music.instance.playMenu, (_, _) {});
+  });
+
   testWidgets('sunucu ayarı yoksa açılış hata ve tekrar dene gösterir', (
     tester,
   ) async {
