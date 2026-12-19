@@ -263,9 +263,6 @@ class LTr extends L {
   String get navMail => 'Posta';
 
   @override
-  String get arenaTestBattle => 'Test savaşı';
-
-  @override
   String get arenaIntro =>
       'Dostluk maçı, hazırlık maçı ve sıralama burada. Hazırlık maçında rakip botun kişiliğini ve takımını sen kurarsın; XP, uyum ve cana etki etmez.';
 
@@ -415,42 +412,8 @@ class LTr extends L {
   String get chapterDone => 'Tamamlandı';
 
   @override
-  String get debugTitle => 'Test aracı';
-
-  @override
-  String get debugHint =>
-      'Yalnız test derlemesinde. Haritaya uzun basınca açılır.';
-
-  @override
-  String debugChaptersDone(int done, int total) {
-    return 'Geçilen bölüm: $done / $total';
-  }
-
-  @override
-  String debugNext(String chapter) {
-    return 'Sıradaki: $chapter';
-  }
-
-  @override
-  String get debugAllDone => 'Hikaye bitti';
-
-  @override
-  String get debugSideLocked => 'Çıpa bölümü geçilmedi';
-
-  @override
-  String get debugReset => 'Sıfırla';
-
-  @override
-  String get debugAll => 'Hepsi';
-
-  @override
   String sideEpisode(int done, int total) {
     return '$done/$total. bölüm';
-  }
-
-  @override
-  String debugSideEpisodes(int done, int total) {
-    return 'Geçilen yan bölüm: $done / $total';
   }
 
   @override
@@ -506,12 +469,6 @@ class LTr extends L {
 
   @override
   String get heroLocked => 'Hikayede kazanılır';
-
-  @override
-  String get debugGrantHeroes => 'Bütün kahramanları ver';
-
-  @override
-  String get debugRevokeHeroes => 'Kahramanları geri al';
 
   @override
   String get heroPower => 'Güç';
@@ -1246,9 +1203,6 @@ class LTr extends L {
   }
 
   @override
-  String get heroHpRefill => 'Reklamla doldur';
-
-  @override
   String heroNextTier(int tier, int level, int kam) {
     return '$tier. kademe: seviye $level + kam $kam';
   }
@@ -1419,10 +1373,6 @@ class LTr extends L {
   }
 
   @override
-  String get debugGrantLoot =>
-      'Ganimet ver (5000 akçe, her kahramana 30 parça)';
-
-  @override
   String get heroTierUp => 'Kademe atlat';
 
   @override
@@ -1449,9 +1399,6 @@ class LTr extends L {
   String heroCondKam(int have, int need) {
     return 'Kam $have/$need';
   }
-
-  @override
-  String get debugMaxLevels => 'Kahramanlar ve kam seviye 50';
 
   @override
   String get gearKozYuregi => 'Köz Yüreği';

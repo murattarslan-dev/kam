@@ -11,7 +11,6 @@ import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
 import '../app/session.dart';
-import '../app/story/story_progress.dart' show kamDebugTools;
 import '../app/widgets/parchment.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
@@ -58,10 +57,6 @@ class _SetupScreenState extends State<SetupScreen> {
   Side _editing = Side.a;
   Opponent _opponent = Opponent.bot;
   FirstMove _first = FirstMove.me;
-
-  /// Sahip olunan kademe: 0 = kendi gelişimi (kahraman + kam seviyesi),
-  /// 1-3 = test için hepsini o kademeye zorla.
-  int _tier = 0;
 
   /// Hazırlık maçında rakibin kişiliği, sahip kademesi (0 = senin en
   /// yükseğin) ve seviyesi.
@@ -135,10 +130,7 @@ class _SetupScreenState extends State<SetupScreen> {
   UnitSetup _unit(Side side, String id) {
     final def = currentDef(id);
     if (side == Side.a) {
-      final u = HeroProgress.unitSetup(
-        def,
-        tierOverride: _tier == 0 ? null : _tier,
-      );
+      final u = HeroProgress.unitSetup(def);
       if (!_practice) return u;
       // Hazırlıkta can harcanmaz: herkes tam canla girer.
       return UnitSetup(
@@ -161,7 +153,6 @@ class _SetupScreenState extends State<SetupScreen> {
   /// "Kendi" modunda rakip, oyuncunun seçtiği kahramanların en yüksek
   /// kademesiyle girer (denk rakip).
   int _rivalTier() {
-    if (_tier != 0) return _tier;
     var t = 1;
     for (final id in _picks[Side.a]!) {
       final o = HeroProgress.ownedTier(id);
@@ -193,22 +184,14 @@ class _SetupScreenState extends State<SetupScreen> {
     final cost = _healCost();
     if (cost == 0) return;
     final messenger = ScaffoldMessenger.of(context);
-    String msg;
-    if (kamDebugTools) {
-      // Test derlemesi: kristal satışı yok, doldurma ücretsiz.
-      msg = 'Canlar doldu (test: $cost kristal ücretsiz)';
-    } else {
-      final session = context
-          .getInheritedWidgetOfExactType<AppScope>()
-          ?.notifier;
-      if (session == null || !session.spendCrystals(cost)) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(parchmentSnack('Yetersiz kristal ($cost gerekli)'));
-        return;
-      }
-      msg = 'Canlar doldu (−$cost kristal)';
+    final session = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
+    if (session == null || !session.spendCrystals(cost)) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(parchmentSnack('Yetersiz kristal ($cost gerekli)'));
+      return;
     }
+    final msg = 'Canlar doldu (−$cost kristal)';
     HeroHealth.instance.fillAll();
     messenger
       ..hideCurrentSnackBar()
@@ -696,32 +679,12 @@ class _SetupScreenState extends State<SetupScreen> {
                             '$_rivalLevel',
                             () => _rivalLevel = cycle(_levelSteps, _rivalLevel),
                           ),
-                        ] else
-                          option(
-                            'RAKİP',
-                            _opponent == Opponent.bot ? 'BOT' : 'AYNI TELEFON',
-                            () => _opponent = cycle(Opponent.values, _opponent),
-                          ),
+                        ],
                         option('İLK HAMLE', switch (_first) {
                           FirstMove.me => 'SEN',
                           FirstMove.rival => 'RAKİP',
                           FirstMove.random => 'RASTGELE',
                         }, () => _first = cycle(FirstMove.values, _first)),
-                        if (!_practice) ...[
-                          option(
-                            'SAHİP KADEME',
-                            _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
-                            () => _tier = cycle(const [0, 1, 2, 3], _tier),
-                          ),
-                          () {
-                            final cost = _healCost();
-                            return option(
-                              'CANLAR',
-                              cost == 0 ? 'DOLU' : '$cost KRİSTAL',
-                              _healAll,
-                            );
-                          }(),
-                        ],
                       ],
                     ),
                   ),

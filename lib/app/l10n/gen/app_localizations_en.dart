@@ -263,9 +263,6 @@ class LEn extends L {
   String get navMail => 'Mail';
 
   @override
-  String get arenaTestBattle => 'Test battle';
-
-  @override
   String get arenaIntro =>
       'Friendly matches, practice matches and ranked play live here. In a practice match you set the bot\'s personality and team yourself; it does not affect XP, bond or health.';
 
@@ -415,41 +412,8 @@ class LEn extends L {
   String get chapterDone => 'Completed';
 
   @override
-  String get debugTitle => 'Test tool';
-
-  @override
-  String get debugHint => 'Test builds only. Long-press the map to open.';
-
-  @override
-  String debugChaptersDone(int done, int total) {
-    return 'Chapters completed: $done / $total';
-  }
-
-  @override
-  String debugNext(String chapter) {
-    return 'Next: $chapter';
-  }
-
-  @override
-  String get debugAllDone => 'Story finished';
-
-  @override
-  String get debugSideLocked => 'Anchor chapter not completed';
-
-  @override
-  String get debugReset => 'Reset';
-
-  @override
-  String get debugAll => 'All';
-
-  @override
   String sideEpisode(int done, int total) {
     return 'Episode $done/$total';
-  }
-
-  @override
-  String debugSideEpisodes(int done, int total) {
-    return 'Side episodes completed: $done / $total';
   }
 
   @override
@@ -505,12 +469,6 @@ class LEn extends L {
 
   @override
   String get heroLocked => 'Earned in the story';
-
-  @override
-  String get debugGrantHeroes => 'Grant all heroes';
-
-  @override
-  String get debugRevokeHeroes => 'Take heroes back';
 
   @override
   String get heroPower => 'Power';
@@ -1246,9 +1204,6 @@ class LEn extends L {
   }
 
   @override
-  String get heroHpRefill => 'Refill (ad)';
-
-  @override
   String heroNextTier(int tier, int level, int kam) {
     return 'Tier $tier: level $level + kam $kam';
   }
@@ -1421,9 +1376,6 @@ class LEn extends L {
   }
 
   @override
-  String get debugGrantLoot => 'Grant loot (5000 akche, 30 shards per hero)';
-
-  @override
   String get heroTierUp => 'Tier up';
 
   @override
@@ -1450,9 +1402,6 @@ class LEn extends L {
   String heroCondKam(int have, int need) {
     return 'Kam $have/$need';
   }
-
-  @override
-  String get debugMaxLevels => 'Heroes and kam to level 50';
 
   @override
   String get gearKozYuregi => 'Ember Heart';

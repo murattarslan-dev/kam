@@ -92,7 +92,8 @@ void main() {
     await tester.tap(_tab('Arena'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.text('TEST SAVAŞI'), findsOneWidget);
+    expect(find.text('HAZIRLIK MAÇI'), findsOneWidget);
+    expect(find.text('TEST SAVAŞI'), findsNothing);
     expect(_tab('Hikaye'), findsOneWidget);
   });
 

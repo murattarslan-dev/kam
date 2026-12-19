@@ -23,9 +23,13 @@ void main() {
     final bozkurt = heroCatalog.firstWhere((h) => h.id == 'bozkurt');
     expect(HeroProgress.owns('bozkurt'), isTrue);
     expect(accountWarPower(), kam + bozkurt.power(1));
+  });
 
-    await HeroCollection.instance.setDebugAll(true);
-    expect(heroCatalog.every((h) => HeroProgress.owns(h.id)), isTrue);
-    expect(accountWarPower(), greaterThan(kam + bozkurt.power(1) * 10));
+  test('eski test aracının "hepsini ver" bayrağı sahiplik vermez', () async {
+    SharedPreferences.setMockInitialValues({'heroes_debug_all': true});
+    await HeroProgress.loadAll();
+    expect(heroCatalog.where((h) => HeroProgress.owns(h.id)), isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey('heroes_debug_all'), isFalse);
   });
 }

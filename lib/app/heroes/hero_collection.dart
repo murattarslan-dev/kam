@@ -1,7 +1,6 @@
 /// Oyuncunun sahip olduğu kahramanlar (Murat 18 Ara): oyuna kahramansız
 /// başlanır. Kahraman yan hikayesi bitince ya da 10 parçası birikince
-/// (Murat 19 Ara; yan hikaye 10 parçaya denk) kazanılır; test aracı
-/// hepsini birden verebilir.
+/// (Murat 19 Ara; yan hikaye 10 parçaya denk) kazanılır.
 ///
 /// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
 library;
@@ -22,17 +21,14 @@ class HeroCollection extends ChangeNotifier {
   static final HeroCollection instance = HeroCollection._();
 
   static const _grantedKey = 'heroes_granted';
-  static const _allKey = 'heroes_debug_all';
+  // Eski test aracının "bütün kahramanları ver" bayrağı; yüklemede silinir.
+  static const _legacyAllKey = 'heroes_debug_all';
 
   final Set<String> _granted = {};
-  bool _debugAll = false;
   bool _loaded = false;
 
-  /// Test aracı: bütün kahramanlar verilmiş mi.
-  bool get debugAll => _debugAll;
-
   bool owns(String id) {
-    if (_debugAll || _granted.contains(id)) return true;
+    if (_granted.contains(id)) return true;
     // Murat 19 Ara: 10 parça kahramanı açar.
     if (HeroShards.instance.unlocked(id)) return true;
     for (final s in sideStories) {
@@ -54,7 +50,7 @@ class HeroCollection extends ChangeNotifier {
       _granted
         ..clear()
         ..addAll(prefs.getStringList(_grantedKey) ?? const []);
-      _debugAll = prefs.getBool(_allKey) ?? false;
+      await prefs.remove(_legacyAllKey);
     } catch (_) {
       return;
     }
@@ -68,17 +64,10 @@ class HeroCollection extends ChangeNotifier {
     await _save();
   }
 
-  Future<void> setDebugAll(bool value) async {
-    _debugAll = value;
-    notifyListeners();
-    await _save();
-  }
-
   Future<void> _save() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_grantedKey, _granted.toList());
-      await prefs.setBool(_allKey, _debugAll);
     } catch (_) {
       // Kayıt yapılamazsa yalnız bu oturumda geçerli kalır.
     }
@@ -87,7 +76,6 @@ class HeroCollection extends ChangeNotifier {
   @visibleForTesting
   void debugReset() {
     _granted.clear();
-    _debugAll = false;
     _loaded = false;
     notifyListeners();
   }

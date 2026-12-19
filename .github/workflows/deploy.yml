@@ -39,7 +39,6 @@ jobs:
           --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
           --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
-          --dart-define=KAM_DEBUG=true
 
       - name: Drop old app web assets
         # web/heroes ve web/arenas eski (Firebase) uygulamaya ait, yeni uygulama kullanmıyor.
