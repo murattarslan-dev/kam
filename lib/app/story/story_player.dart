@@ -703,8 +703,9 @@ class _DialogBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrator = name == null;
-    // Parşömen açık renkli: metin koyu mürekkeple yazılır.
-    final parchment = UiAssets.instance.has(UiAsset.dialogBox);
+    // Koyu deri kutu (Murat 19 Ara); parşömen dalları ileride gerekirse diye
+    // duruyor.
+    const parchment = false;
     final textColor = parchment
         ? (narrator ? KamColors.inkDim : KamColors.ink)
         : (narrator ? KamColors.boneDim : KamColors.bone);

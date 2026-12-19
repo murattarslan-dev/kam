@@ -1634,20 +1634,16 @@ class _BattleScreenState extends State<BattleScreen>
     final enabled = _humanTurn && !_s.isOver && !_fx.busy;
     String label;
     String? info;
+    // Saldırıda öz çarpanı ve tahmini hasar ayrı hücrelerde (Murat 18 Ara:
+    // tek satırda noktayla kesiliyordu).
+    double? mult;
+    String? dmg;
     VoidCallback? go;
     switch (_mode) {
       case _Mode.attack when me != null:
         label = 'SALDIR';
-        final m = Battle.elementMultiplier(me.def.element, t.def.element);
-        final adv = m > 1
-            ? '${elementName(me.def.element)} üstün ×${_fmt(m)}'
-            : (m < 1
-                  ? '${elementName(me.def.element)} zayıf ×${_fmt(m)}'
-                  : null);
-        info = [
-          ?adv,
-          'tahmini ${kamNum(_battle.damageOf(me, t))} hasar',
-        ].join(' · ');
+        mult = Battle.elementMultiplier(me.def.element, t.def.element);
+        dmg = kamNum(_battle.damageOf(me, t));
         // Saldırı hakkı bitmişse buton pasif; uyarı göstermeye gerek yok.
         go = _battle.canAttackVisible(me.id)
             ? () =>
@@ -1716,12 +1712,45 @@ class _BattleScreenState extends State<BattleScreen>
                       StatusChip(st, size: 18),
                   ],
                 ),
-                Text(
-                  'Can %${(ratio * 100).round()}'
-                  '${info == null ? '' : ' · $info'}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11, color: Hud.bone),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: _statCell(
+                        Icons.favorite,
+                        KamColors.kilimRed,
+                        '%${(ratio * 100).round()}',
+                      ),
+                    ),
+                    if (mult != null && mult != 1) ...[
+                      const SizedBox(width: 4),
+                      Expanded(
+                        flex: 3,
+                        child: _statCell(
+                          mult > 1 ? Icons.arrow_upward : Icons.arrow_downward,
+                          mult > 1
+                              ? const Color(0xFF7FD06A)
+                              : const Color(0xFFE0704A),
+                          '${elementName(me!.def.element)} ×${_fmt(mult)}',
+                        ),
+                      ),
+                    ],
+                    if (dmg != null) ...[
+                      const SizedBox(width: 4),
+                      Expanded(
+                        flex: 3,
+                        child: _statCell(Icons.colorize, KamColors.ember, dmg),
+                      ),
+                    ],
+                    if (info != null) ...[
+                      const SizedBox(width: 4),
+                      Expanded(
+                        flex: 4,
+                        child: _statCell(Icons.auto_awesome, Hud.gold, info),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

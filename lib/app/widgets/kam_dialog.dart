@@ -1,5 +1,5 @@
-/// Hikaye ve savaştaki konuşma kutusu ile isim etiketi (Murat'ın rulo
-/// parşömeni ve kırmızı deri etiketi; görsel yoksa genel panel).
+/// Hikayedeki konuşma kutusu (koyu deri panel) ve isim etiketi (Murat'ın
+/// kırmızı deri etiketi; görsel yoksa genel çerçeve).
 library;
 
 import 'package:flutter/material.dart';
@@ -9,32 +9,22 @@ import '../ui_assets.dart';
 import 'kam_widgets.dart';
 import 'nine_slice.dart';
 
-/// Konuşma kutusu: Murat'ın görseli varsa 9-slice, yoksa genel panel.
+/// Konuşma kutusu: koyu deri panel (Murat 19 Ara: hikayede parşömen değil,
+/// önceki deri zemin). Rulo parşömen görseli (UiAsset.dialogBox) yalnız
+/// parşömen diyaloglarında.
 class KamDialogBox extends StatelessWidget {
   const KamDialogBox({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(40, 42, 40, 38),
+    this.padding = const EdgeInsets.fromLTRB(18, 22, 18, 16),
   });
 
   final Widget child;
-
-  /// İç boşluk (parşömen görseli varken rulo ve kilim şeritlerine göre).
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) {
-    if (!UiAssets.instance.has(UiAsset.dialogBox)) {
-      return KamPanel(
-        padding: const EdgeInsets.fromLTRB(18, 22, 18, 16),
-        child: child,
-      );
-    }
-    return NineSlice(
-      UiAsset.dialogBox,
-      child: Padding(padding: padding, child: child),
-    );
-  }
+  Widget build(BuildContext context) =>
+      KamPanel(padding: padding, child: child);
 }
 
 class KamNamePlate extends StatelessWidget {
