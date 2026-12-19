@@ -24,6 +24,8 @@ import '../story/story_progress.dart';
 import '../widgets/parchment.dart';
 import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
+import '../chat/chat_screen.dart';
+import '../chat/chat_service.dart';
 import '../pvp/pvp_lobby.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
@@ -56,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final account = AppScope.of(context).account;
     if (account != null) {
       PowerRanking.startSync(account.client, account.playerId);
+      // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
+      ChatService.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -196,8 +200,8 @@ enum _Section { story, heroes, battle, market, inventory }
 
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
 /// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
-/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama dışındakiler
-/// şimdilik "yakında".
+/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama ve sohbet
+/// dışındakiler şimdilik "yakında".
 enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -217,6 +221,12 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    return;
+  }
+  if (side == _Side.chat) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen()));
     return;
   }
   final (title, asset, icon) = _sideInfo(L.of(context), side);
@@ -846,15 +856,22 @@ class _SideButton extends StatelessWidget {
 }
 
 /// Alt menünün hemen üstündeki sohbet şeridi: son iki mesaj görünür,
-/// dokununca sohbet açılır. Sohbet altyapısı gelene kadar boş durum.
+/// dokununca sohbet açılır. Yeni mesaj gelince anında güncellenir.
 class _ChatStrip extends StatelessWidget {
   const _ChatStrip();
 
-  /// Son mesajlar (gönderen, metin); sohbet bağlanınca doldurulacak.
-  static const List<(String, String)> _last = [];
-
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<List<ChatMessage>>(
+      valueListenable: ChatService.messages,
+      builder: (context, msgs, _) => _build(context, [
+        for (final m in msgs.reversed.take(2).toList().reversed)
+          (m.name, m.body),
+      ]),
+    );
+  }
+
+  Widget _build(BuildContext context, List<(String, String)> last) {
     final l = L.of(context);
     const style = TextStyle(fontSize: 12, height: 1.3, color: KamColors.bone);
     return Semantics(
@@ -879,7 +896,7 @@ class _ChatStrip extends StatelessWidget {
                 ),
                 const SizedBox(width: 18),
                 Expanded(
-                  child: _last.isEmpty
+                  child: last.isEmpty
                       ? Text(
                           l.chatEmpty,
                           maxLines: 2,
@@ -890,7 +907,7 @@ class _ChatStrip extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            for (final (who, text) in _last.take(2))
+                            for (final (who, text) in last)
                               Text.rich(
                                 TextSpan(
                                   children: [

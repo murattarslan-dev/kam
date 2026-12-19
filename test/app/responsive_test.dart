@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/chat/chat_screen.dart';
+import 'package:kam/app/chat/chat_service.dart';
 import 'package:kam/app/heroes/hero_catalog.dart';
 import 'package:kam/app/heroes/hero_detail_screen.dart';
 import 'package:kam/app/heroes/heroes_screen.dart';
@@ -102,6 +104,25 @@ void main() {
         ],
       ),
     ),
+    'sohbet (boş)': () {
+      ChatService.messages.value = const [];
+      return const ChatScreen();
+    },
+    'sohbet (mesajlar)': () {
+      ChatService.messages.value = [
+        for (var i = 0; i < 14; i++)
+          ChatMessage(
+            id: i,
+            playerId: 'p${i ~/ 2}',
+            name: i.isEven ? 'Yirmi dört harflik bir ad' : 'Kam${1000 + i}',
+            body: i % 3 == 0
+                ? 'Selam kamlar! ' * 14
+                : 'Bugün Şahmeran bölümünü geçen var mı?',
+            at: DateTime(2026, 12, 19, 14, i),
+          ),
+      ];
+      return const ChatScreen();
+    },
     'yakında': () => const ComingSoonScreen(
       title: 'Kahramanlar',
       asset: UiAsset.iconHeroes,
