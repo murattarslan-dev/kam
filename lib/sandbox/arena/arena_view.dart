@@ -79,7 +79,6 @@ class ArenaView extends StatelessWidget {
     required this.targetable,
     required this.ready,
     required this.onTap,
-    required this.onLongPress,
     this.speech,
   });
 
@@ -100,7 +99,6 @@ class ArenaView extends StatelessWidget {
   /// Bu sırada saldırabilecek kahramanlar.
   final Set<String> ready;
   final void Function(String id) onTap;
-  final void Function(String id) onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -308,7 +306,6 @@ class ArenaView extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onTap(v.id),
-          onLongPress: () => onLongPress(v.id),
         ),
       ),
     ];

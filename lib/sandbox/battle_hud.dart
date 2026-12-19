@@ -387,7 +387,6 @@ class BenchSlot extends StatelessWidget {
     this.highlight = false,
     this.resting,
     this.onTap,
-    this.onLongPress,
   });
 
   final Unit unit;
@@ -397,7 +396,6 @@ class BenchSlot extends StatelessWidget {
   /// Dinleniyorsa geri dönmesine kalan sıra.
   final int? resting;
   final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +412,6 @@ class BenchSlot extends StatelessWidget {
         message: 'Yedek: ${heroName(unit)}',
         child: GestureDetector(
           onTap: onTap,
-          onLongPress: onLongPress,
           child: SizedBox(
             width: size + 4,
             height: size + 4,
@@ -471,7 +468,6 @@ class BenchSlot extends StatelessWidget {
       message: 'Yedek: ${heroName(unit)}',
       child: GestureDetector(
         onTap: onTap,
-        onLongPress: onLongPress,
         child: SizedBox(
           width: size + 4,
           height: size + 4,
@@ -748,7 +744,6 @@ class CardBoard extends StatelessWidget {
     required this.targetable,
     required this.ready,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final BattleState state;
@@ -760,7 +755,6 @@ class CardBoard extends StatelessWidget {
   final Set<Side> targetable;
   final Set<String> ready;
   final void Function(Unit u) onTap;
-  final void Function(Unit u) onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -890,7 +884,6 @@ class CardBoard extends StatelessWidget {
     }
     return GestureDetector(
       onTap: () => onTap(u),
-      onLongPress: () => onLongPress(u),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -1037,7 +1030,6 @@ class CardBoard extends StatelessWidget {
     final marked = glow || border != Hud.bronze;
     return GestureDetector(
       onTap: () => onTap(u),
-      onLongPress: () => onLongPress(u),
       child: HeroFrameCard(
         team: u.def.team,
         element: u.def.element,
