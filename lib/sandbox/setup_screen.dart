@@ -637,9 +637,14 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 }
 
-String? _artOf(String id) {
-  final p = 'assets/ui/heroes/hero_${id}_1.webp';
-  return SpriteBank.hasAsset(p) ? p : null;
+/// Kartta gösterilecek kademe görseli: oyuncunun kahramanında sahip olunan
+/// kademe (portresi kartta), rakipte 1. kademe.
+String? _artOf(String id, {int tier = 1}) {
+  for (var t = tier; t >= 1; t--) {
+    final p = 'assets/ui/heroes/hero_${id}_$t.webp';
+    if (SpriteBank.hasAsset(p)) return p;
+  }
+  return null;
 }
 
 CardFocus? _focusOf(String id) {
@@ -684,7 +689,10 @@ class _HeroPickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = def;
     final selected = order >= 0;
-    final art = _artOf(d.id);
+    final art = _artOf(
+      d.id,
+      tier: mine ? HeroProgress.ownedTier(d.id) : 1,
+    );
     return GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -700,7 +708,7 @@ class _HeroPickCard extends StatelessWidget {
                 role: d.role,
                 name: hero.name,
                 art: art,
-                focus: art == null ? null : _focusOf(d.id),
+                focus: art == _artOf(d.id) ? _focusOf(d.id) : null,
                 subtitle: () {
                   if (!mine) {
                     final st = d.baseStats;

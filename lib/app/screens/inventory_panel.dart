@@ -15,6 +15,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../../sandbox/battle_hud.dart';
 
 /// Cevher ikonunun yolu (`assets/ui/icon_ore_<element>.png`); yoksa null.
 String? oreIconPath(HeroElement e) {
@@ -148,21 +149,22 @@ class _Faded extends StatelessWidget {
   }
 }
 
-/// Kahraman parçası: kırık tılsım çerçevesinde kahramanın portresi (1.
-/// kademe görselinde başa yakınlaşır), altında elde duran parça. Açılmamış
-/// kahraman soluk (Murat 19 Ara: yalnız ikon ve sayı).
+/// Kahraman parçası: Kahramanlar ekranındaki kartın küçüğü (takım
+/// çerçevesi, takım arka planı, sahip olunan kademenin portresi), altında
+/// elde duran parça. Açılmamış kahraman soluk, 1. kademe portresiyle.
 class _ShardTile extends StatelessWidget {
   const _ShardTile({required this.hero, required this.count});
 
   final HeroEntry hero;
   final int count;
 
-  static const _size = 76.0;
+  static const _width = 74.0;
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final owned = HeroProgress.owns(hero.id);
+    final art = hero.art(owned ? HeroProgress.ownedTier(hero.id) : 1);
     return Semantics(
       button: true,
       label: '${hero.name(l)}, $count',
@@ -173,92 +175,69 @@ class _ShardTile extends StatelessWidget {
           ),
         ),
         child: SizedBox(
-          width: _size,
+          width: _width,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                width: _size,
-                height: _size,
-                child: Stack(
-                  children: [
-                    // Çerçevenin iç oyuğu (512 px görselde x 157-355,
-                    // y 116-395); portre kenar altına biraz taşar.
-                    Positioned(
-                      left: _size * 0.28,
-                      right: _size * 0.28,
-                      top: _size * 0.2,
-                      bottom: _size * 0.2,
-                      child: Opacity(
-                        opacity: owned ? 1 : 0.4,
-                        child: HeroPortrait(hero: hero),
-                      ),
-                    ),
-                    if (UiAssets.instance.has(UiAsset.shardFrame))
-                      const Positioned.fill(
+                width: _width,
+                height: _width * HeroFrameCard.ratio,
+                child: Opacity(
+                  opacity: owned ? 1 : 0.45,
+                  child: HeroFrameCard.available
+                      ? HeroFrameCard(
+                          team: hero.team,
+                          element: hero.element,
+                          role: hero.role,
+                          name: hero.name(l),
+                          art: art,
+                          focus: art == hero.art(1) ? hero.cardFocus : null,
+                          compact: true,
+                          placeholder: Icon(
+                            Icons.pets,
+                            color: teamTint(hero.team),
+                          ),
+                        )
+                      : KamFrame(
+                          padding: const EdgeInsets.all(4),
+                          child: art == null
+                              ? const SizedBox.expand()
+                              : FocusedArt(art, focus: hero.cardFocus),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (UiAssets.instance.has(UiAsset.iconShard))
+                    const Padding(
+                      padding: EdgeInsets.only(right: 3),
+                      child: SizedBox(
+                        width: 14,
+                        height: 14,
                         child: AssetOr(
-                          UiAsset.shardFrame,
+                          UiAsset.iconShard,
                           fit: BoxFit.contain,
                           fallback: SizedBox.shrink(),
                         ),
                       ),
-                  ],
-                ),
-              ),
-              Text(
-                kamNum(count),
-                style: TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: owned ? KamColors.bone : KamColors.boneDim,
-                ),
+                    ),
+                  Text(
+                    kamNum(count),
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: owned ? KamColors.bone : KamColors.boneDim,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Kahramanın baş portresi: 1. kademe görselinde [HeroEntry.cardFocus]
-/// noktası kutunun ortasına gelir. Odak yoksa görselin tamamı.
-class HeroPortrait extends StatelessWidget {
-  const HeroPortrait({super.key, required this.hero, this.zoom = 1.2});
-
-  final HeroEntry hero;
-
-  /// Kart yakınlaşmasına göre ek çarpan (kart portreden daha geniş gösterir).
-  final double zoom;
-
-  @override
-  Widget build(BuildContext context) {
-    final art = hero.art(1);
-    if (art == null) {
-      return Icon(Icons.pets, color: teamTint(hero.team));
-    }
-    final f = hero.cardFocus;
-    if (f == null) return Image.asset(art, fit: BoxFit.cover, cacheWidth: 300);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final ih = box.maxHeight * f.height * zoom * (f.aspect > 1 ? 1.6 : 1);
-        final iw = ih * f.aspect;
-        return ClipRect(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: box.maxWidth * 0.5 - iw * f.x,
-                top: box.maxHeight * 0.5 - ih * f.y,
-                width: iw,
-                height: ih,
-                child: Image.asset(art, cacheWidth: 400),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

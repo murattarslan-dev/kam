@@ -42,6 +42,15 @@ String? heroArt(Unit u) {
   return SpriteBank.hasAsset(p) ? p : null;
 }
 
+/// Kademe görselinin kart portresi (`portrait_<id>_<kademe>.webp`, Murat 19
+/// Ara): yüz ortada, kenarlarda en az %10 boşluk, kart oyuğu oranında
+/// (1:1,48). Yoksa null; o zaman eski odak/tam görsel yolu kullanılır.
+String? heroPortrait(String art) {
+  final p = art.replaceFirst('/hero_', '/portrait_');
+  if (p == art) return null;
+  return UiAssets.instance.hasPath(p) || SpriteBank.hasAsset(p) ? p : null;
+}
+
 String heroName(Unit u) => heroById[u.def.id]?.name ?? u.def.id;
 
 /// Kahraman listesindeki gibi yakın portre odağı (Murat 17 Ara: savaşta
@@ -66,6 +75,14 @@ class FocusedArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (heroPortrait(art) case final p?) {
+      return Image.asset(
+        p,
+        fit: BoxFit.cover,
+        cacheWidth: cache < 360 ? 360 : cache,
+        filterQuality: FilterQuality.medium,
+      );
+    }
     final f = focus;
     if (f == null) {
       return Image.asset(
@@ -189,8 +206,8 @@ class HeroFace extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         TeamBackdrop(unit.def.team),
-        if (heroFocus(unit) case final f?)
-          FocusedArt(art, focus: f)
+        if (heroFocus(unit) != null || heroPortrait(art) != null)
+          FocusedArt(art, focus: heroFocus(unit))
         else
           Padding(
             padding: EdgeInsets.all(padding),
@@ -1139,7 +1156,8 @@ class HeroFrameCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     TeamBackdrop(team),
-                    if (art case final a? when focus != null)
+                    if (art case final a?
+                        when focus != null || heroPortrait(a) != null)
                       FocusedArt(a, focus: focus)
                     else if (art case final a?)
                       Padding(
