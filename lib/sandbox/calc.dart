@@ -138,7 +138,7 @@ Future<void> showCalc(BuildContext context, Battle b) {
       out.add(
         Text(
           'Can ${u.hp}/${u.maxHp} (%${(u.hpRatio * 100).toStringAsFixed(1)}) · '
-          'temel ${u.baseStats.hp}×${Rules.tierStatGrowth}^${u.tier - 1}\n'
+          'temel ${u.baseStats.hp}×${Rules.tierStatFactor(u.tier, bonusStars: u.bonusStars).toStringAsFixed(2)}\n'
           'Saldırı: ${u.stats.attack}'
           '${u.flatAttackBonus != 0 ? ' + ${u.flatAttackBonus} (ek)' : ''}'
           ' × (1 ${_pct(sumPct)}) = ${(base * (1 + sumPct)).toStringAsFixed(1)}'

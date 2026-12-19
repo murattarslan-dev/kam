@@ -7,8 +7,6 @@
 /// adı, görsel eklenir.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -122,15 +120,17 @@ class HeroEntry {
 
   /// [tier] kademede, [level] seviyedeki statlar (seviye başına +%2);
   /// [bond] uyum çarpanı (70 üstü uyum +%10'a kadar).
-  Stats stats(int tier, {int level = 1, double bond = 1}) => def.baseStats
-      .scaled(levelStatFactor(level) * bond)
-      .scaled(math.pow(Rules.tierStatGrowth, tier - 1).toDouble());
+  /// [bonusStars]: 3. kademeden sonraki ek yıldızlar.
+  Stats stats(int tier, {int level = 1, double bond = 1, int bonusStars = 0}) =>
+      def.baseStats
+          .scaled(levelStatFactor(level) * bond)
+          .scaled(Rules.tierStatFactor(tier, bonusStars: bonusStars));
 
   /// Kahraman başına savaş gücü. GEÇİCİ formül (karar: son statların
   /// ağırlıklı toplamı + açık Töz/pasif başına sabit puan); ekonomi
   /// dengelenince değişecek.
-  int power(int tier, {int level = 1, double bond = 1}) {
-    final s = stats(tier, level: level, bond: bond);
+  int power(int tier, {int level = 1, double bond = 1, int bonusStars = 0}) {
+    final s = stats(tier, level: level, bond: bond, bonusStars: bonusStars);
     final abilities =
         (def.passive != null ? 1 : 0) +
         (tier >= 2 ? 1 : 0) +
@@ -161,6 +161,7 @@ int accountWarPower() {
       HeroProgress.ownedTier(h.id),
       level: HeroProgress.level(h.id),
       bond: HeroBond.instance.statFactorOf(h.id),
+      bonusStars: HeroProgress.bonusStars(h.id),
     );
   }
   return total;

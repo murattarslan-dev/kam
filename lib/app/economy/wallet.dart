@@ -1,0 +1,85 @@
+/// Oyuncunun akçesi ve altı element cevheri (Murat 19 Ara). Kristal
+/// [Session.crystals]'ta.
+///
+/// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:kam_engine/kam_engine.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class Wallet extends ChangeNotifier {
+  Wallet._();
+
+  static final Wallet instance = Wallet._();
+
+  static const _akceKey = 'wallet_akce';
+  static String _oreKey(HeroElement e) => 'wallet_ore_${e.name}';
+
+  int _akce = 0;
+  final Map<HeroElement, int> _ore = {};
+  bool _loaded = false;
+
+  int get akce => _akce;
+  int oreOf(HeroElement e) => _ore[e] ?? 0;
+
+  Future<void> load() async {
+    if (_loaded) return;
+    _loaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _akce = prefs.getInt(_akceKey) ?? 0;
+      for (final e in HeroElement.values) {
+        _ore[e] = prefs.getInt(_oreKey(e)) ?? 0;
+      }
+    } catch (_) {
+      return;
+    }
+    notifyListeners();
+  }
+
+  Future<void> addAkce(int n) async {
+    if (n == 0) return;
+    _akce = (_akce + n).clamp(0, 1 << 40);
+    notifyListeners();
+    await _save();
+  }
+
+  /// Yeterliyse harcar.
+  Future<bool> spendAkce(int n) async {
+    if (_akce < n) return false;
+    _akce -= n;
+    notifyListeners();
+    await _save();
+    return true;
+  }
+
+  Future<void> addOre(Map<HeroElement, int> ore) async {
+    if (ore.isEmpty) return;
+    for (final e in ore.entries) {
+      _ore[e.key] = oreOf(e.key) + e.value;
+    }
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> _save() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_akceKey, _akce);
+      for (final e in HeroElement.values) {
+        await prefs.setInt(_oreKey(e), oreOf(e));
+      }
+    } catch (_) {
+      // Kayıt yapılamazsa yalnız bu oturumda geçerli kalır.
+    }
+  }
+
+  @visibleForTesting
+  void debugReset() {
+    _akce = 0;
+    _ore.clear();
+    _loaded = false;
+    notifyListeners();
+  }
+}

@@ -2250,6 +2250,150 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Kapalı'**
   String get toggleOff;
+
+  /// No description provided for @resAkce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akçe'**
+  String get resAkce;
+
+  /// No description provided for @heroStars.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldızlar'**
+  String get heroStars;
+
+  /// No description provided for @heroStarBonus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldız statı +%{pct}'**
+  String heroStarBonus(int pct);
+
+  /// No description provided for @heroShardsUnlock.
+  ///
+  /// In tr, this message translates to:
+  /// **'{have}/{need} parça: {need} parçada açılır'**
+  String heroShardsUnlock(int have, int need);
+
+  /// No description provided for @heroShardsHave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elde {n} parça'**
+  String heroShardsHave(int n);
+
+  /// No description provided for @heroStarCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki yıldız: {shards} parça + {akce} akçe'**
+  String heroStarCost(int shards, String akce);
+
+  /// No description provided for @heroFillStar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldız doldur'**
+  String get heroFillStar;
+
+  /// No description provided for @heroStarMaxed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün yıldızlar dolu'**
+  String get heroStarMaxed;
+
+  /// No description provided for @heroStarTierLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki yıldızlar {tier}. kademede açılır'**
+  String heroStarTierLocked(int tier);
+
+  /// No description provided for @heroStarNoShards.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parça yetmiyor: savaşlardan rastgele düşer.'**
+  String get heroStarNoShards;
+
+  /// No description provided for @heroStarNoAkce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akçe yetmiyor.'**
+  String get heroStarNoAkce;
+
+  /// No description provided for @heroStarFilled.
+  ///
+  /// In tr, this message translates to:
+  /// **'{star}. yıldız doldu!'**
+  String heroStarFilled(int star);
+
+  /// No description provided for @heroNextTierStars.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademe: {stars} yıldız + seviye {level} + kam {kam}'**
+  String heroNextTierStars(int tier, int stars, int level, int kam);
+
+  /// No description provided for @invShards.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahraman parçaları'**
+  String get invShards;
+
+  /// No description provided for @invOres.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevherler'**
+  String get invOres;
+
+  /// No description provided for @invToz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töz\'ler'**
+  String get invToz;
+
+  /// No description provided for @invChests.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sandıklar'**
+  String get invChests;
+
+  /// No description provided for @invShardsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz parça yok. Savaşlardan rastgele düşer.'**
+  String get invShardsEmpty;
+
+  /// No description provided for @invTozEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töz üretimi araştırmalarla açılacak.'**
+  String get invTozEmpty;
+
+  /// No description provided for @invChestsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılmamış sandık yok.'**
+  String get invChestsEmpty;
+
+  /// No description provided for @invUnlockProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{have}/{need} · açılmadı'**
+  String invUnlockProgress(int have, int need);
+
+  /// No description provided for @invStarProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{stars} yıldız · {have}/{need}'**
+  String invStarProgress(int stars, int have, int need);
+
+  /// No description provided for @oreOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{element} cevheri'**
+  String oreOf(String element);
+
+  /// No description provided for @debugGrantLoot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ganimet ver (5000 akçe, her kahramana 30 parça)'**
+  String get debugGrantLoot;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -1,0 +1,115 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/economy/economy_rules.dart';
+import 'package:kam/app/economy/loot.dart';
+import 'package:kam/app/economy/wallet.dart';
+import 'package:kam/app/heroes/hero_collection.dart';
+import 'package:kam/app/heroes/hero_shards.dart';
+import 'package:kam/app/heroes/kam_level.dart';
+import 'package:kam/sandbox/heroes.dart';
+import 'package:kam_engine/kam_engine.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    HeroShards.instance.debugReset();
+    Wallet.instance.debugReset();
+    HeroCollection.instance.debugReset();
+    await HeroShards.instance.load();
+    await Wallet.instance.load();
+  });
+
+  test('yıldız bedelleri: 5×10, 5×20, 5×30 parça (toplam 300)', () {
+    var total = 0;
+    for (var s = 1; s <= EconomyRules.maxStars; s++) {
+      total += EconomyRules.starShardCost(s);
+    }
+    expect(total, 300);
+    expect(EconomyRules.starShardCost(5), 10);
+    expect(EconomyRules.starShardCost(6), 20);
+    expect(EconomyRules.starShardCost(11), 30);
+  });
+
+  test('kademe statı yıldızdan: 2. kademe +%20, 3. +%40, ek yıldız +%4', () {
+    expect(Rules.tierStatFactor(1), 1);
+    expect(Rules.tierStatFactor(2), closeTo(1.2, 1e-9));
+    expect(Rules.tierStatFactor(3), closeTo(1.4, 1e-9));
+    expect(Rules.tierStatFactor(3, bonusStars: 5), closeTo(1.6, 1e-9));
+    expect(Rules.tierStatFactor(2, bonusStars: 5), closeTo(1.2, 1e-9));
+  });
+
+  test('kademe için yıldız + seviye + kam kapısı birlikte', () {
+    expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 4), 1);
+    expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 5), 2);
+    expect(ownedTierFor(heroLevel: 19, kamLevel: 99, stars: 5), 1);
+    expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 10), 3);
+    expect(ownedTierFor(heroLevel: 49, kamLevel: 99, stars: 15), 2);
+  });
+
+  test('10 parça kahramanı açar, artan parça elde kalır', () async {
+    final opened = HeroShards.instance.add({
+      'bozkurt': 7,
+    }, owned: HeroCollection.instance.owns);
+    expect(opened, isEmpty);
+    expect(HeroCollection.instance.owns('bozkurt'), isFalse);
+    final opened2 = HeroShards.instance.add({
+      'bozkurt': 5,
+    }, owned: HeroCollection.instance.owns);
+    expect(opened2, {'bozkurt'});
+    expect(HeroCollection.instance.owns('bozkurt'), isTrue);
+    expect(HeroShards.instance.shardsOf('bozkurt'), 2);
+  });
+
+  test('yıldız parça + akçe harcar, kademe yolu sırayla açılır', () async {
+    final s = HeroShards.instance;
+    s.add({'bozkurt': 10 + 60}, owned: (_) => false);
+    await Wallet.instance.addAkce(100000);
+    for (var i = 0; i < 5; i++) {
+      expect(await s.fillStar('bozkurt', ownedTier: 1), isTrue);
+    }
+    expect(s.starsOf('bozkurt'), 5);
+    expect(s.shardsOf('bozkurt'), 10);
+    // 6. yıldız 3. kademe yolu: 2. kademe gerekir.
+    expect(s.blockFor('bozkurt', ownedTier: 1), StarBlock.tierLocked);
+    expect(s.blockFor('bozkurt', ownedTier: 2), StarBlock.shards);
+    expect(
+      Wallet.instance.akce,
+      100000 -
+          [1, 2, 3, 4, 5].fold(0, (a, i) => a + EconomyRules.starAkceCost(i)),
+    );
+  });
+
+  test('parça rolü ağırlıkla seçilir: Önder nadir', () {
+    final pool = [for (final h in sandboxHeroes) h.def];
+    final rng = Random(7);
+    final byRole = <Role, int>{};
+    const n = 20000;
+    for (var i = 0; i < n; i++) {
+      final h = pickShardHero(rng, pool)!;
+      byRole[h.role] = (byRole[h.role] ?? 0) + 1;
+    }
+    expect(byRole[Role.onder]! / n, closeTo(0.10, 0.02));
+    expect(byRole[Role.vurucu]! / n, closeTo(0.30, 0.03));
+  });
+
+  test('ganimet: galibiyet daha çok, cevher yenilenin elementinden', () {
+    final pool = [for (final h in sandboxHeroes) h.def];
+    final win = rollLoot(
+      rng: Random(1),
+      won: true,
+      pool: pool,
+      defeated: [HeroElement.od, HeroElement.od, HeroElement.yel],
+    );
+    expect(win.shards.values.fold(0, (a, b) => a + b), EconomyRules.winShards);
+    expect(win.akce, EconomyRules.winAkce);
+    expect(win.ore.keys.toSet(), {HeroElement.od, HeroElement.yel});
+    expect(win.ore[HeroElement.od]!, inInclusiveRange(2, 6));
+    final loss = rollLoot(rng: Random(1), won: false, pool: pool, defeated: []);
+    expect(loss.akce, EconomyRules.lossAkce);
+    expect(loss.ore, isEmpty);
+  });
+}

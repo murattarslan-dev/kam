@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../economy/economy_rules.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -12,6 +13,7 @@ import 'hero_bond.dart';
 import 'hero_health.dart';
 import 'hero_lore.dart';
 import 'hero_progress.dart';
+import 'star_path.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
 import 'heroes_screen.dart';
@@ -450,8 +452,9 @@ class _BondHpBarsState extends State<_BondHpBars> {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                l.heroNextTier(
+                l.heroNextTierStars(
                   owned + 1,
+                  EconomyRules.starsForTier(owned + 1),
                   XpRules.tierLevels[owned],
                   KamRules.tierGate[owned],
                 ),
@@ -586,10 +589,12 @@ class _BottomPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final level = HeroXp.instance.levelOf(hero.id);
+    final bonusStars = HeroProgress.bonusStars(hero.id);
     final s = hero.stats(
       tier,
       level: level,
       bond: HeroBond.instance.statFactorOf(hero.id),
+      bonusStars: bonusStars,
     );
     final def = hero.def;
     void soon() => ScaffoldMessenger.of(context)
@@ -606,6 +611,9 @@ class _BottomPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _TierSelector(hero: hero, tier: tier, onTier: onTier),
+          const SizedBox(height: 10),
+          SectionTitle(l.heroStars),
+          StarPath(heroId: hero.id),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -624,6 +632,7 @@ class _BottomPanel extends StatelessWidget {
                   tier,
                   level: level,
                   bond: HeroBond.instance.statFactorOf(hero.id),
+                  bonusStars: bonusStars,
                 ),
                 KamColors.gold,
               ),

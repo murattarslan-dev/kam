@@ -1271,4 +1271,98 @@ class LEn extends L {
 
   @override
   String get toggleOff => 'Off';
+
+  @override
+  String get resAkce => 'Akche';
+
+  @override
+  String get heroStars => 'Stars';
+
+  @override
+  String heroStarBonus(int pct) {
+    return 'Star stats +$pct%';
+  }
+
+  @override
+  String heroShardsUnlock(int have, int need) {
+    return '$have/$need shards: unlocks at $need';
+  }
+
+  @override
+  String heroShardsHave(int n) {
+    return '$n shards on hand';
+  }
+
+  @override
+  String heroStarCost(int shards, String akce) {
+    return 'Next star: $shards shards + $akce akche';
+  }
+
+  @override
+  String get heroFillStar => 'Fill star';
+
+  @override
+  String get heroStarMaxed => 'All stars filled';
+
+  @override
+  String heroStarTierLocked(int tier) {
+    return 'Next stars open at tier $tier';
+  }
+
+  @override
+  String get heroStarNoShards =>
+      'Not enough shards: they drop randomly from battles.';
+
+  @override
+  String get heroStarNoAkce => 'Not enough akche.';
+
+  @override
+  String heroStarFilled(int star) {
+    return 'Star $star filled!';
+  }
+
+  @override
+  String heroNextTierStars(int tier, int stars, int level, int kam) {
+    return 'Tier $tier: $stars stars + level $level + kam $kam';
+  }
+
+  @override
+  String get invShards => 'Hero shards';
+
+  @override
+  String get invOres => 'Ores';
+
+  @override
+  String get invToz => 'Töz';
+
+  @override
+  String get invChests => 'Chests';
+
+  @override
+  String get invShardsEmpty =>
+      'No shards yet. They drop randomly from battles.';
+
+  @override
+  String get invTozEmpty => 'Töz crafting unlocks through research.';
+
+  @override
+  String get invChestsEmpty => 'No unopened chests.';
+
+  @override
+  String invUnlockProgress(int have, int need) {
+    return '$have/$need · locked';
+  }
+
+  @override
+  String invStarProgress(int stars, int have, int need) {
+    return '$stars stars · $have/$need';
+  }
+
+  @override
+  String oreOf(String element) {
+    return '$element ore';
+  }
+
+  @override
+  String get debugGrantLoot => 'Grant loot (5000 akche, 30 shards per hero)';
 }

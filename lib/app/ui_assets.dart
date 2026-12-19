@@ -57,6 +57,14 @@ enum UiAsset {
   iconCrystal('icon_crystal.png'), // 2.6
   iconYada('icon_yada.png'), // 2.6 (henüz yok)
   iconBitig('icon_bitig.png'), // 2.6 (henüz yok)
+  // Ekonomi (Murat 19 Ara; promptlar "Ekonomiyi tasarla" thread'inde).
+  // Görsel yoksa kodla yer tutucu. Cevherler `assets/ui/icon_ore_<element>.png`.
+  iconAkce('icon_akce.png'),
+  iconShard('icon_shard.png'),
+  starEmpty('star_empty.png'),
+  starBronze('star_bronze.png'),
+  starGold('star_gold.png'),
+  starSpirit('star_spirit.png'),
   // 2.6: 800×270, solda yuva, sağda + düğmesi; yüksekliğe oturur.
   crystalCounter(
     'counter_plate_plus.png',
