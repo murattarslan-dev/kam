@@ -589,12 +589,6 @@ abstract class L {
   /// **'Posta'**
   String get navMail;
 
-  /// No description provided for @arenaTestBattle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Test savaşı'**
-  String get arenaTestBattle;
-
   /// No description provided for @arenaIntro.
   ///
   /// In tr, this message translates to:
@@ -883,65 +877,11 @@ abstract class L {
   /// **'Tamamlandı'**
   String get chapterDone;
 
-  /// No description provided for @debugTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Test aracı'**
-  String get debugTitle;
-
-  /// No description provided for @debugHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yalnız test derlemesinde. Haritaya uzun basınca açılır.'**
-  String get debugHint;
-
-  /// No description provided for @debugChaptersDone.
-  ///
-  /// In tr, this message translates to:
-  /// **'Geçilen bölüm: {done} / {total}'**
-  String debugChaptersDone(int done, int total);
-
-  /// No description provided for @debugNext.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sıradaki: {chapter}'**
-  String debugNext(String chapter);
-
-  /// No description provided for @debugAllDone.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hikaye bitti'**
-  String get debugAllDone;
-
-  /// No description provided for @debugSideLocked.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çıpa bölümü geçilmedi'**
-  String get debugSideLocked;
-
-  /// No description provided for @debugReset.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sıfırla'**
-  String get debugReset;
-
-  /// No description provided for @debugAll.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hepsi'**
-  String get debugAll;
-
   /// No description provided for @sideEpisode.
   ///
   /// In tr, this message translates to:
   /// **'{done}/{total}. bölüm'**
   String sideEpisode(int done, int total);
-
-  /// No description provided for @debugSideEpisodes.
-  ///
-  /// In tr, this message translates to:
-  /// **'Geçilen yan bölüm: {done} / {total}'**
-  String debugSideEpisodes(int done, int total);
 
   /// No description provided for @filterAll.
   ///
@@ -1050,18 +990,6 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Hikayede kazanılır'**
   String get heroLocked;
-
-  /// No description provided for @debugGrantHeroes.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bütün kahramanları ver'**
-  String get debugGrantHeroes;
-
-  /// No description provided for @debugRevokeHeroes.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kahramanları geri al'**
-  String get debugRevokeHeroes;
 
   /// No description provided for @heroPower.
   ///
@@ -2209,12 +2137,6 @@ abstract class L {
   /// **'{s} sn\'de dolar'**
   String heroHpFullIn(int s);
 
-  /// No description provided for @heroHpRefill.
-  ///
-  /// In tr, this message translates to:
-  /// **'Reklamla doldur'**
-  String get heroHpRefill;
-
   /// No description provided for @heroNextTier.
   ///
   /// In tr, this message translates to:
@@ -2497,12 +2419,6 @@ abstract class L {
   /// **'{element} cevheri'**
   String oreOf(String element);
 
-  /// No description provided for @debugGrantLoot.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ganimet ver (5000 akçe, her kahramana 30 parça)'**
-  String get debugGrantLoot;
-
   /// No description provided for @heroTierUp.
   ///
   /// In tr, this message translates to:
@@ -2538,12 +2454,6 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Kam {have}/{need}'**
   String heroCondKam(int have, int need);
-
-  /// No description provided for @debugMaxLevels.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kahramanlar ve kam seviye 50'**
-  String get debugMaxLevels;
 
   /// No description provided for @gearKozYuregi.
   ///

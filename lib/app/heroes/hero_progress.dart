@@ -86,15 +86,15 @@ abstract final class HeroProgress {
   static double hpRatio(HeroDef def) =>
       HeroHealth.instance.ratioOf(def.id, maxHp(def));
 
-  /// Oyuncunun kahramanının savaş kurulumu. [tierOverride] test içindir.
-  static UnitSetup unitSetup(HeroDef def, {int? tierOverride}) => UnitSetup(
+  /// Oyuncunun kahramanının savaş kurulumu.
+  static UnitSetup unitSetup(HeroDef def) => UnitSetup(
     def: def,
-    ownedTier: tierOverride ?? ownedTier(def.id),
+    ownedTier: ownedTier(def.id),
     bonusStars: bonusStars(def.id),
-    baseStats: baseStats(def, tier: tierOverride),
+    baseStats: baseStats(def),
     // Motor en az 1 canla başlatır; 0 canlı kahraman seçimde engellenir.
     hpRatio: hpRatio(def),
     disobeyChance: HeroBond.instance.disobeyChanceOf(def.id),
-    gear: TozForge.instance.gearOf(def.id, tierOverride ?? ownedTier(def.id)),
+    gear: TozForge.instance.gearOf(def.id, ownedTier(def.id)),
   );
 }

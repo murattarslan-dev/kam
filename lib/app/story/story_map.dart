@@ -13,7 +13,6 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'chapter_script.dart';
-import 'story_debug_sheet.dart';
 import 'story_map_data.dart';
 import 'story_player.dart';
 import 'story_progress.dart';
@@ -189,15 +188,10 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
               maxScale: 1,
               boundaryMargin: _margin,
               onInteractionStart: (_) => _pan.stop(),
-              child: GestureDetector(
-                onLongPress: kamDebugTools
-                    ? () => showStoryDebugSheet(context)
-                    : null,
-                child: _MapContent(
-                  size: _map,
-                  progress: _progress,
-                  pulse: _pulse,
-                ),
+              child: _MapContent(
+                size: _map,
+                progress: _progress,
+                pulse: _pulse,
               ),
             ),
             Positioned.fill(

@@ -461,17 +461,6 @@ class _BondHpBarsState extends State<_BondHpBars> {
                     ),
                     style: small,
                   ),
-                  const SizedBox(width: 6),
-                  GestureDetector(
-                    onTap: () => HeroHealth.instance.fill(id),
-                    child: Text(
-                      l.heroHpRefill,
-                      style: small.copyWith(
-                        color: KamColors.gold,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
                 ],
               ],
             ),

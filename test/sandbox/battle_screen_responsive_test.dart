@@ -198,7 +198,9 @@ void main() {
       tester.view.physicalSize = e.value;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: SetupScreen()));
+      await tester.pumpWidget(
+        const MaterialApp(home: SetupScreen(practice: true)),
+      );
       await tester.pump(const Duration(milliseconds: 300));
       for (final name in ['BOZKURT', 'TEPEGÖZ', 'DAĞ HANI']) {
         final f = find.textContaining(name);
@@ -206,9 +208,9 @@ void main() {
         await tester.tap(f.first, warnIfMissed: false);
         await tester.pump(const Duration(milliseconds: 100));
       }
-      await tester.tap(find.text('BOT'));
+      await tester.tap(find.text('SEN'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('AYNI TELEFON'), findsOneWidget);
+      expect(find.text('RAKİP'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

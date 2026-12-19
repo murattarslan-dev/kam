@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../sandbox/main.dart' show sandboxTheme;
 import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../../sandbox/setup_screen.dart';
@@ -83,8 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
         body: l.arenaIntro,
         action: _ArenaModes(
           onFriendly: () => PvpLobby.openFriendly(context),
-          onPractice: () => _openTestBattle(context, practice: true),
-          onTest: () => _openTestBattle(context),
+          onPractice: () => _openPractice(context),
         ),
       ),
       _ => ComingSoonPanel(
@@ -239,17 +237,10 @@ void _openSide(BuildContext context, _Side side) {
   );
 }
 
-/// Arena'daki geçici test savaşı: motor test akışı (takım seçimi, bot/aynı
-/// telefon, düzenleme paneli). Gerçek Arena ekranları gelince değişecek.
-/// Savaş hazırlığında hazırlık, savaşta savaş müziği çalar (savaş ekranı
-/// kendisi değiştirir); çıkınca önceki parça döner.
-///
-/// [practice]: hazırlık maçı (rakip botun kişiliği ve takımı ayarlanır,
-/// gelişime etkisi yok).
-Future<void> _openTestBattle(
-  BuildContext context, {
-  bool practice = false,
-}) async {
+/// Arena'daki hazırlık maçı (rakip botun kişiliği ve takımı ayarlanır,
+/// gelişime etkisi yok). Savaş hazırlığında hazırlık, savaşta savaş müziği
+/// çalar (savaş ekranı kendisi değiştirir); çıkınca önceki parça döner.
+Future<void> _openPractice(BuildContext context) async {
   final music = Music.instance;
   final before = music.state;
   unawaited(music.play(MusicTrack.battlePrep));
@@ -257,8 +248,8 @@ Future<void> _openTestBattle(
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Theme(
-          data: sandboxTheme(),
-          child: SetupScreen(practice: practice),
+          data: buildKamTheme(),
+          child: const SetupScreen(practice: true),
         ),
       ),
     );
@@ -969,18 +960,12 @@ class _ChatPlate extends StatelessWidget {
   }
 }
 
-/// Arena modları: dostluk, hazırlık, sıralama. Şimdilik yalnız hazırlık
-/// açık; altta motor test savaşı.
+/// Arena modları: dostluk, hazırlık, sıralama (sıralama yakında).
 class _ArenaModes extends StatelessWidget {
-  const _ArenaModes({
-    required this.onFriendly,
-    required this.onPractice,
-    required this.onTest,
-  });
+  const _ArenaModes({required this.onFriendly, required this.onPractice});
 
   final VoidCallback onFriendly;
   final VoidCallback onPractice;
-  final VoidCallback onTest;
 
   @override
   Widget build(BuildContext context) {
@@ -1010,18 +995,6 @@ class _ArenaModes extends StatelessWidget {
           icon: Icons.emoji_events,
           kind: KamButtonKind.secondary,
           onPressed: () => soon(l.arenaRanked),
-        ),
-        const SizedBox(height: 6),
-        TextButton.icon(
-          onPressed: onTest,
-          icon: const Icon(Icons.build, size: 16, color: KamColors.inkDim),
-          label: Text(
-            kamUpper(context, l.arenaTestBattle),
-            style: const TextStyle(
-              fontFamily: KamFonts.title,
-              color: KamColors.inkDim,
-            ),
-          ),
         ),
       ],
     );

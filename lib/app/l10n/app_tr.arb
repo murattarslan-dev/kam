@@ -82,7 +82,6 @@
   "avatarFailed": "Profil resmi kaydedilemedi. Bağlantını kontrol et.",
   "avatarChange": "Profil resmini değiştir",
   "navMail": "Posta",
-  "arenaTestBattle": "Test savaşı",
   "arenaIntro": "Dostluk maçı, hazırlık maçı ve sıralama burada. Hazırlık maçında rakip botun kişiliğini ve takımını sen kurarsın; XP, uyum ve cana etki etmez.",
   "arenaPractice": "Hazırlık maçı",
   "arenaFriendly": "Dostluk maçı",
@@ -139,44 +138,8 @@
   "replayChapter": "Yeniden oyna",
   "storyComingSoon": "Hikaye ekranı yakında.",
   "chapterDone": "Tamamlandı",
-  "debugTitle": "Test aracı",
-  "debugHint": "Yalnız test derlemesinde. Haritaya uzun basınca açılır.",
-  "debugChaptersDone": "Geçilen bölüm: {done} / {total}",
-  "@debugChaptersDone": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "debugNext": "Sıradaki: {chapter}",
-  "@debugNext": {
-    "placeholders": {
-      "chapter": {
-        "type": "String"
-      }
-    }
-  },
-  "debugAllDone": "Hikaye bitti",
-  "debugSideLocked": "Çıpa bölümü geçilmedi",
-  "debugReset": "Sıfırla",
-  "debugAll": "Hepsi",
   "sideEpisode": "{done}/{total}. bölüm",
-  "debugSideEpisodes": "Geçilen yan bölüm: {done} / {total}",
   "@sideEpisode": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@debugSideEpisodes": {
     "placeholders": {
       "done": {
         "type": "int"
@@ -204,8 +167,6 @@
   "statAttack": "Saldırı",
   "statDefense": "Savunma",
   "heroLocked": "Hikayede kazanılır",
-  "debugGrantHeroes": "Bütün kahramanları ver",
-  "debugRevokeHeroes": "Kahramanları geri al",
   "heroPower": "Güç",
   "tierN": "{tier}. kademe",
   "@tierN": {
@@ -997,7 +958,6 @@
   "@heroHp": {"placeholders": {"hp": {"type": "String"}, "max": {"type": "String"}}},
   "heroHpFullIn": "{s} sn'de dolar",
   "@heroHpFullIn": {"placeholders": {"s": {"type": "int"}}},
-  "heroHpRefill": "Reklamla doldur",
   "heroNextTier": "{tier}. kademe: seviye {level} + kam {kam}",
   "@heroNextTier": {"placeholders": {"tier": {"type": "int"}, "level": {"type": "int"}, "kam": {"type": "int"}}},
   "heroMaxLevel": "En yüksek seviye",
@@ -1059,7 +1019,6 @@
   "@invStarProgress": {"placeholders": {"stars": {"type": "int"}, "have": {"type": "int"}, "need": {"type": "int"}}},
   "oreOf": "{element} cevheri",
   "@oreOf": {"placeholders": {"element": {"type": "String"}}},
-  "debugGrantLoot": "Ganimet ver (5000 akçe, her kahramana 30 parça)",
   "heroTierUp": "Kademe atlat",
   "heroTierUpTitle": "{tier}. kademeye geçiş",
   "@heroTierUpTitle": {"placeholders": {"tier": {"type": "int"}}},
@@ -1071,7 +1030,6 @@
   "@heroCondLevel": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
   "heroCondKam": "Kam {have}/{need}",
   "@heroCondKam": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
-  "debugMaxLevels": "Kahramanlar ve kam seviye 50",
   "gearKozYuregi": "Köz Yüreği",
   "gearPinarGozu": "Pınar Gözü",
   "gearKayaSirti": "Kaya Sırtı",

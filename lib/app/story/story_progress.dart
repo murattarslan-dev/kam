@@ -5,16 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_map_data.dart';
 
-/// Test aracı açık mı: geliştirme derlemesi ya da test APK'sı
-/// (--dart-define=KAM_DEBUG=true). Mağaza derlemesinde kapalı.
-const bool kamDebugTools = kDebugMode || bool.fromEnvironment('KAM_DEBUG');
-
 enum SideStoryState { hidden, open, done }
 
 /// Hikaye ilerlemesi: kaç bölüm geçildi, hangi yan hikayeler bitti.
 ///
 /// Şimdilik telefonda tutulur; gerçek ilerleme hikaye ekranı ve Supabase
-/// kaydı gelince oradan dolacak. Test aracı bu değerleri değiştirir.
+/// kaydı gelince oradan dolacak.
 class StoryProgress extends ChangeNotifier {
   StoryProgress._();
 
