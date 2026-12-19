@@ -252,6 +252,42 @@ class PvpService {
     }
   }
 
+  /// Oyuncu profili (sıralama ve sohbetten açılan ekran için); yoksa null.
+  static Future<PlayerCard?> card(String playerId) async {
+    try {
+      final r = await _db
+          .from('profiles')
+          .select('display_name, war_power, san')
+          .eq('id', playerId)
+          .maybeSingle();
+      if (r == null) return null;
+      final wins = await _db
+          .from('battles')
+          .select('id')
+          .eq('kind', 'pvp')
+          .eq('winner', playerId)
+          .count(CountOption.exact);
+      final played = await _db
+          .from('battles')
+          .select('id')
+          .eq('kind', 'pvp')
+          .eq('status', 'bitti')
+          .or('player_a.eq.$playerId,player_b.eq.$playerId')
+          .count(CountOption.exact);
+      return PlayerCard(
+        id: playerId,
+        name: r['display_name'] as String? ?? '?',
+        power: (r['war_power'] as num?)?.toInt() ?? 0,
+        san: (r['san'] as num?)?.toInt() ?? 1000,
+        wins: wins.count,
+        played: played.count,
+      );
+    } catch (e) {
+      debugPrint('PvP: profil okunamadı: $e');
+      return null;
+    }
+  }
+
   /// Oyuncunun Şan puanı (sütun yoksa null).
   static Future<int?> sanOf(String playerId) async {
     try {
@@ -305,6 +341,27 @@ class PvpService {
       ],
     );
   }
+}
+
+/// Başka bir oyuncunun profilde gösterilen bilgileri.
+class PlayerCard {
+  const PlayerCard({
+    required this.id,
+    required this.name,
+    required this.power,
+    required this.san,
+    required this.wins,
+    required this.played,
+  });
+
+  final String id;
+  final String name;
+  final int power;
+  final int san;
+
+  /// Meydan okuma (ganimetli PvP) zaferi ve biten maç sayısı.
+  final int wins;
+  final int played;
 }
 
 class PvpError implements Exception {
