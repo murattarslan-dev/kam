@@ -9,9 +9,7 @@ import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
-import '../pvp/pvp_lobby.dart';
-import '../pvp/pvp_service.dart';
-import '../widgets/parchment.dart';
+import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import 'power_ranking.dart';
 
 /// Ana sayfadaki Sıralama düğmesinin ekranı: oyundaki tüm oyuncuların genel
@@ -126,7 +124,8 @@ class _RankingScreenState extends State<RankingScreen> {
           ),
           RankingBody(
             data: data,
-            onTap: (e) => showPlayerCard(context, e, mine: e.id == data.me?.id),
+            onTap: (e) =>
+                PlayerProfileScreen.open(context, playerId: e.id, name: e.name),
           ),
         ],
       ],
@@ -312,66 +311,13 @@ class _RankRow extends StatelessWidget {
   }
 }
 
-/// Oyuncu kartı (sıralamadan): Şan, güç, çevrimiçi durumu ve Meydan oku.
+/// Oyuncu profilini açar (sıralama ve sohbet). Eski imza korunur; artık
+/// küçük kart değil tam profil ekranı (Murat 19 Ara).
 Future<void> showPlayerCard(
   BuildContext context,
   RankEntry e, {
-  required bool mine,
-}) => showParchmentSheet<void>(
-  context,
-  title: e.name,
-  builder: (ctx) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ValueListenableBuilder<Set<String>>(
-        valueListenable: PvpService.online,
-        builder: (_, online, _) {
-          final on = mine || online.contains(e.id);
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.circle,
-                size: 12,
-                color: on ? const Color(0xFF5BC26A) : const Color(0xFF7A6F62),
-              ),
-              const SizedBox(width: 6),
-              Text(on ? 'Çevrimiçi' : 'Çevrimdışı'),
-            ],
-          );
-        },
-      ),
-      const SizedBox(height: 12),
-      Text(
-        'Güç: ${groupThousands(e.power)}    Şan: ${groupThousands(e.san)}',
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 16),
-      if (!mine)
-        FilledButton.icon(
-          icon: const Icon(Icons.sports_kabaddi),
-          label: const Text('Meydan oku'),
-          onPressed: () {
-            Navigator.of(ctx).pop();
-            PvpLobby.challenge(context, targetId: e.id, targetName: e.name);
-          },
-        ),
-      if (!mine)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-            'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, ganimet '
-            've Şan kazanılır. Değilse ya da reddederse dijital kopyasıyla '
-            'ganimetsiz savaşabilirsin.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12),
-          ),
-        ),
-    ],
-  ),
-);
+  bool mine = false,
+}) => PlayerProfileScreen.open(context, playerId: e.id, name: e.name);
 
 /// 1234567 → "1.234.567".
 String groupThousands(int n) {

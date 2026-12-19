@@ -12,6 +12,8 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import '../pvp/pvp_lobby.dart';
+import '../pvp/pvp_service.dart';
 import 'settings_screen.dart';
 
 /// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
@@ -205,9 +207,12 @@ String _grouped(int n) {
 
 /// Ad kırmızı deri şeridin üstünde; sağda düzenleme düğmesi.
 class _NamePlate extends StatelessWidget {
-  const _NamePlate({required this.name});
+  const _NamePlate({required this.name, this.editable = true});
 
   final String name;
+
+  /// Başka oyuncunun profilinde ad düzenlenmez.
+  final bool editable;
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +237,7 @@ class _NamePlate extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Düzenleme düğmesinin karşısında eşit boşluk: ad ortada kalsın.
-          const SizedBox(width: 42),
+          if (editable) const SizedBox(width: 42),
           Flexible(
             child: SizedBox(
               height: 50,
@@ -257,14 +262,16 @@ class _NamePlate extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(width: 6),
-          KamIconButton(
-            asset: UiAsset.iconEdit,
-            icon: Icons.edit,
-            tooltip: l.rename,
-            size: 36,
-            onPressed: () => _showRenameDialog(context, name),
-          ),
+          if (editable) ...[
+            const SizedBox(width: 6),
+            KamIconButton(
+              asset: UiAsset.iconEdit,
+              icon: Icons.edit,
+              tooltip: l.rename,
+              size: 36,
+              onPressed: () => _showRenameDialog(context, name),
+            ),
+          ],
         ],
       ),
     );
@@ -570,13 +577,8 @@ class _Records extends StatelessWidget {
                   label: l.statStory,
                   value: '${story.done} / ${story.total}',
                 ),
-                // Arena (PvP) henüz açılmadı: sayı yerine çizgi.
-                _RecordTile(
-                  asset: UiAsset.iconPvp,
-                  icon: Icons.sports_kabaddi,
-                  label: l.statArena,
-                  value: '—',
-                ),
+                // Arena: Şan puanı (Murat 19 Ara).
+                _SanTile(playerId: PvpService.myId),
               ];
               return Column(
                 children: [
@@ -604,6 +606,184 @@ class _Records extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Oyuncunun Şan puanı (sunucudan; bağlantı yoksa çizgi).
+class _SanTile extends StatelessWidget {
+  const _SanTile({required this.playerId});
+
+  final String? playerId;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = playerId;
+    return FutureBuilder<int?>(
+      future: id == null ? Future.value() : PvpService.sanOf(id),
+      builder: (context, snap) => _RecordTile(
+        asset: UiAsset.iconPvp,
+        icon: Icons.sports_kabaddi,
+        label: 'Şan',
+        value: snap.data == null ? '—' : _grouped(snap.data!),
+      ),
+    );
+  }
+}
+
+/// Başka bir oyuncunun profili (Murat 19 Ara): sıralamadan ve sohbetten
+/// açılır. Kimlik, güç, Şan, meydan okuma kaydı, çevrimiçi durumu ve
+/// "Meydan oku". Kendi kimliğinle açılırsa kendi profilin gösterilir.
+class PlayerProfileScreen extends StatefulWidget {
+  const PlayerProfileScreen({super.key, required this.playerId, this.name});
+
+  final String playerId;
+
+  /// Yüklenene kadar gösterilecek ad (sıralamadaki satırdan).
+  final String? name;
+
+  /// Oyuncu profilini açar; kendi kimliğinse kendi profil ekranını.
+  static Future<void> open(
+    BuildContext context, {
+    required String playerId,
+    String? name,
+  }) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => playerId == PvpService.myId
+          ? const ProfileScreen()
+          : PlayerProfileScreen(playerId: playerId, name: name),
+    ),
+  );
+
+  @override
+  State<PlayerProfileScreen> createState() => _PlayerProfileScreenState();
+}
+
+class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
+  PlayerCard? _card;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PvpService.card(widget.playerId).then((c) {
+      if (mounted) {
+        setState(() {
+          _card = c;
+          _loaded = true;
+        });
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final c = _card;
+    final name = c?.name ?? widget.name ?? '';
+    final short = MediaQuery.sizeOf(context).height < 600;
+    return KamPage(
+      title: name.isEmpty ? l.profileTitle : name,
+      maxWidth: 600,
+      children: [
+        KamAvatar(name: name, size: short ? 110 : 140),
+        const SizedBox(height: 6),
+        Center(child: _NamePlate(name: name, editable: false)),
+        const SizedBox(height: 8),
+        ValueListenableBuilder<Set<String>>(
+          valueListenable: PvpService.online,
+          builder: (_, online, _) {
+            final on = online.contains(widget.playerId);
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.circle,
+                  size: 12,
+                  color: on ? const Color(0xFF5BC26A) : const Color(0xFF7A6F62),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  on ? 'Çevrimiçi' : 'Çevrimdışı',
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    color: KamColors.bone,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        if (!_loaded)
+          const Center(child: CircularProgressIndicator(color: KamColors.gold))
+        else if (c == null)
+          Text(
+            l.rankingUnavailable,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: KamColors.boneDim),
+          )
+        else
+          KamPanel(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionTitle(l.statsHeader),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _RecordTile(
+                          asset: UiAsset.iconPower,
+                          icon: Icons.shield_moon,
+                          label: l.warPower,
+                          value: _grouped(c.power),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _RecordTile(
+                          asset: UiAsset.iconPvp,
+                          icon: Icons.sports_kabaddi,
+                          label: 'Şan',
+                          value: _grouped(c.san),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _RecordTile(
+                  asset: UiAsset.iconPvp,
+                  icon: Icons.military_tech,
+                  label: 'Meydan okuma zaferi',
+                  value: '${c.wins} / ${c.played}',
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 18),
+        KamButton(
+          label: 'Meydan oku',
+          icon: Icons.sports_kabaddi,
+          onPressed: () => PvpLobby.challenge(
+            context,
+            targetId: widget.playerId,
+            targetName: name,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, ganimet ve '
+          'Şan kazanılır. Değilse ya da reddederse dijital kopyasıyla '
+          'ganimetsiz savaşabilirsin.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: KamColors.boneDim),
+        ),
+      ],
     );
   }
 }
