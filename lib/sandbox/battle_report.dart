@@ -230,7 +230,7 @@ class LootResult {
   final List<String> opened;
 }
 
-/// Savaş sonu parşömeni. true: aynı takımlarla tekrar, false: takım seçimi.
+/// Savaş sonu parşömeni; tek düğme "Çıkış" (false döner).
 Future<bool?> showBattleReport(
   BuildContext context, {
   required BattleState state,
@@ -254,8 +254,8 @@ Future<bool?> showBattleReport(
       loot: loot,
     ),
     actions: const [
-      ParchmentAction('Takım seçimine dön', false),
-      ParchmentAction('Aynı takımlarla tekrar', true, primary: true),
+      // Murat 19 Ara: tek "Çıkış" yeter (tekrar/takım seçimi kalktı).
+      ParchmentAction('Çıkış', false, primary: true),
     ],
   );
 }
