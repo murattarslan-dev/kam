@@ -466,7 +466,9 @@ class KamAvatar extends StatelessWidget {
     required this.name,
     this.size = 52,
     this.portrait,
-    this.tint,
+    this.crop = (0.5, 0.36, 0.86),
+    this.portraitAspect = 532 / 360,
+    this.background,
   });
 
   final String name;
@@ -475,8 +477,13 @@ class KamAvatar extends StatelessWidget {
   /// Seçili profil resminin paketteki yolu (kahraman portresi).
   final String? portrait;
 
-  /// Portrenin arkasındaki zeminin rengi (kahramanın takımı).
-  final Color? tint;
+  /// Portrede dairede gösterilecek kare (merkez x, merkez y, kenar /
+  /// genişlik).
+  final (double, double, double) crop;
+  final double portraitAspect;
+
+  /// Portrenin arkasındaki zemin görseli (kahramanın takımı).
+  final UiAsset? background;
 
   @override
   Widget build(BuildContext context) {
@@ -490,7 +497,13 @@ class KamAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: inner,
         child: portrait != null
-            ? _PortraitFace(portrait!, size: inner, tint: tint)
+            ? _PortraitFace(
+                portrait!,
+                size: inner,
+                crop: crop,
+                aspect: portraitAspect,
+                background: background,
+              )
             : AssetOr(
                 UiAsset.avatarDefault,
                 fallback: DecoratedBox(
@@ -537,44 +550,61 @@ class KamAvatar extends StatelessWidget {
   }
 }
 
-/// Avatar içindeki kahraman portresi: takım renginde ışıklı zemin, portre
-/// biraz küçültülüp ortalanır (baş üstte boşluk kalır, omuzlar alttan
-/// kesilir). Portreler 360×532, arka planı şeffaf.
+/// Avatar içindeki kahraman portresi: arkada takımın zemin görseli,
+/// önde portre; [crop] karesi (merkez x, merkez y, kenar; portreye oranla)
+/// daireyi doldurur, yüz ortada durur.
 class _PortraitFace extends StatelessWidget {
-  const _PortraitFace(this.path, {required this.size, this.tint});
+  const _PortraitFace(
+    this.path, {
+    required this.size,
+    required this.crop,
+    required this.aspect,
+    this.background,
+  });
 
   final String path;
   final double size;
-  final Color? tint;
+  final (double, double, double) crop;
+
+  /// Portrenin yükseklik / genişlik oranı.
+  final double aspect;
+  final UiAsset? background;
 
   @override
   Widget build(BuildContext context) {
-    final c = tint ?? KamColors.bronze;
-    final w = size * 0.92;
+    final (cx, cy, side) = crop;
+    final w = size / side;
+    final h = w * aspect;
+    final bg = background;
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
         Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, -0.25),
-                radius: 0.85,
-                colors: [
-                  Color.lerp(c, KamColors.leatherLight, 0.35)!,
-                  Color.lerp(c, KamColors.leatherDeep, 0.8)!,
-                ],
-              ),
-            ),
-          ),
+          child: bg != null && UiAssets.instance.has(bg)
+              ? Image.asset(
+                  bg.path,
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -0.15),
+                  cacheWidth: 360,
+                  color: const Color(0x33000000),
+                  colorBlendMode: BlendMode.darken,
+                )
+              : const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: [Color(0xFF3B2A1C), KamColors.leatherDeep],
+                    ),
+                  ),
+                ),
         ),
         Positioned(
-          left: (size - w) / 2,
-          top: size * 0.04,
+          left: size / 2 - cx * w,
+          top: size / 2 - cy * h,
           width: w,
+          height: h,
           child: Image.asset(
             path,
-            fit: BoxFit.fitWidth,
+            fit: BoxFit.fill,
             cacheWidth: (w * 3).round().clamp(96, 360),
             filterQuality: FilterQuality.medium,
           ),

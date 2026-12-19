@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:kam_engine/kam_engine.dart' show Team;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../heroes/hero_catalog.dart';
@@ -10,6 +11,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import 'portrait_crops.dart';
 
 /// Profil resimleri (Murat 19 Ara): şimdilik sahip olunan kahramanların
 /// kademe portreleri; ileride başka özelleştirmeler eklenecek. Değer
@@ -68,15 +70,26 @@ class PlayerAvatars {
     _batch ??= Timer(const Duration(milliseconds: 60), _fetch);
   }
 
-  /// Portrenin zemin rengi: kahramanın takımı.
-  static Color? tint(String? key) {
+  static HeroEntry? _hero(String? key) {
     if (key == null) return null;
     final id = key.split('_').first;
     for (final h in heroCatalog) {
-      if (h.id == id) return teamTint(h.team);
+      if (h.id == id) return h;
     }
     return null;
   }
+
+  /// Portrenin arkasındaki zemin: kahraman kartlarındaki takım görseli.
+  static UiAsset? background(String? key) => switch (_hero(key)?.team) {
+    Team.yer => UiAsset.heroDetailBackground,
+    Team.gok => UiAsset.heroDetailBackgroundGok,
+    Team.yeralti => UiAsset.heroDetailBackgroundYeralti,
+    null => null,
+  };
+
+  /// Yüzü dairede ortalayan kırpım.
+  static (double, double, double) crop(String? key) =>
+      portraitCrops[key] ?? defaultPortraitCrop;
 
   /// Portre dosyası (pakette yoksa null).
   static String? path(String? key) {
@@ -188,7 +201,8 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
           name: widget.name,
           size: widget.size,
           portrait: PlayerAvatars.path(map[widget.playerId]),
-          tint: PlayerAvatars.tint(map[widget.playerId]),
+          crop: PlayerAvatars.crop(map[widget.playerId]),
+          background: PlayerAvatars.background(map[widget.playerId]),
         ),
       );
 }
@@ -236,14 +250,15 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
                     ),
                     child: KamAvatar(
                       name: name,
-                      size: 64,
+                      size: 80,
                       portrait: PlayerAvatars.path(key),
-                      tint: PlayerAvatars.tint(key),
+                      crop: PlayerAvatars.crop(key),
+                      background: PlayerAvatars.background(key),
                     ),
                   ),
                   const SizedBox(height: 2),
                   SizedBox(
-                    width: 76,
+                    width: 88,
                     child: Text(
                       label,
                       maxLines: 2,
