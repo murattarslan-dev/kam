@@ -14,6 +14,8 @@ import 'hero_health.dart';
 import 'hero_lore.dart';
 import 'hero_progress.dart';
 import 'star_path.dart';
+import 'toz_slots.dart';
+import '../economy/toz_gear.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
 import 'heroes_screen.dart';
@@ -619,11 +621,16 @@ class _BottomPanel extends StatelessWidget {
     final l = L.of(context);
     final level = HeroXp.instance.levelOf(hero.id);
     final bonusStars = HeroProgress.bonusStars(hero.id);
-    final s = hero.stats(
-      tier,
-      level: level,
-      bond: HeroBond.instance.statFactorOf(hero.id),
-      bonusStars: bonusStars,
+    // Takılı Töz'lerin saldırı/can artışı da dahil (Murat 19 Ara).
+    final s = TozForge.instance.applyStats(
+      hero.stats(
+        tier,
+        level: level,
+        bond: HeroBond.instance.statFactorOf(hero.id),
+        bonusStars: bonusStars,
+      ),
+      hero.id,
+      HeroProgress.ownedTier(hero.id),
     );
     final def = hero.def;
     void soon() => ScaffoldMessenger.of(context)
@@ -643,6 +650,9 @@ class _BottomPanel extends StatelessWidget {
           const SizedBox(height: 10),
           SectionTitle(l.heroStars),
           StarPath(heroId: hero.id),
+          const SizedBox(height: 10),
+          SectionTitle(l.tozSlots),
+          TozSlots(hero: hero),
           const SizedBox(height: 10),
           Row(
             children: [

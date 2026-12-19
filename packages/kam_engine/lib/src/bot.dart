@@ -356,9 +356,9 @@ class Bot {
     final extra = _p.tozExtra;
     final options = <(Unit, int, TozDef, bool)>[];
     for (final u in field) {
-      for (final index in [2, 1]) {
-        final toz = index == 1 ? u.def.toz1 : u.def.toz2;
-        if (toz == null || u.ownedTier < index + 1) continue;
+      for (final index in [3, 2, 1]) {
+        final toz = u.tozAt(index);
+        if (toz == null || !u.tozUnlocked(index)) continue;
         if (u.tozCooldowns[index - 1] > 0) continue;
         options.add((u, index, toz, isDefensiveToz(toz)));
       }

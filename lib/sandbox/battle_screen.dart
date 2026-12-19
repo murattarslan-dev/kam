@@ -844,7 +844,7 @@ class _BattleScreenState extends State<BattleScreen>
   );
 
   void _useToz(Unit u, int index) {
-    final toz = index == 1 ? u.def.toz1 : u.def.toz2;
+    final toz = u.tozAt(index);
     if (toz == null) return;
     if (toz.target == TozTarget.enemy) {
       setState(() {
@@ -1050,6 +1050,11 @@ class _BattleScreenState extends State<BattleScreen>
                 Text(
                   'Pasif: ${tozName(u.def.passive!.id)} — '
                   '${u.def.passive!.valuesFor(u.tier).map((v) => v <= 1 ? '%${(v * 100).round()}' : '$v').join(' / ')}',
+                ),
+              if (u.gear.manual case final g?)
+                Text(
+                  'Takılı Töz: ${tozName(g.id)} — ${g.kutCost} Kut, savaşta '
+                  'bir kez. ${tozDesc(g)}',
                 ),
               for (final (i, t) in [u.def.toz1, u.def.toz2].indexed)
                 if (t != null)
@@ -1686,7 +1691,7 @@ class _BattleScreenState extends State<BattleScreen>
                   _apply(Attack(_s.current, attackerId: me.id, targetId: t.id))
             : null;
       case _Mode.toz when me != null:
-        final toz = _tozIndex == 1 ? me.def.toz1 : me.def.toz2;
+        final toz = me.tozAt(_tozIndex);
         label = 'TÖZ';
         info = toz == null ? null : tozName(toz.id);
         go = () => _apply(
@@ -2027,6 +2032,9 @@ class _BattleScreenState extends State<BattleScreen>
                             _tozButton(mine ? sel : null, i, enabled, kut),
                           ),
                         ),
+                      // Takılı takım Töz'ü (Murat 19 Ara) yalnız varsa.
+                      if (mine && sel.gear.manual != null)
+                        Expanded(child: _tozButton(sel, 3, enabled, kut)),
                       Expanded(
                         child: _tutMark(
                           TutAnchor.evolve,
@@ -2332,7 +2340,7 @@ class _BattleScreenState extends State<BattleScreen>
   );
 
   Widget _tozButton(Unit? u, int i, bool enabled, int kut) {
-    final t = u == null ? null : (i == 1 ? u.def.toz1 : u.def.toz2);
+    final t = u?.tozAt(i);
     if (u == null || t == null) {
       return HudButton(
         onPressed: null,
@@ -2343,7 +2351,7 @@ class _BattleScreenState extends State<BattleScreen>
       );
     }
     // Töz sahip olunan kademeyle açılır (motor kuralı, Murat 18 Ara).
-    final unlocked = u.ownedTier >= i + 1;
+    final unlocked = u.tozUnlocked(i);
     final cd = u.tozCooldowns[i - 1];
     final cost = _battle.tozCost(u, i) ?? t.kutCost;
     // Mucizedeki gibi: Kut yetmiyor ya da bekliyorsa baştan pasif
@@ -2355,7 +2363,9 @@ class _BattleScreenState extends State<BattleScreen>
       title: tozName(t.id),
       subtitle: !unlocked
           ? '🔒 ${tierRoman[i]}. kademe'
-          : (cd > 0 ? '⏳ $cd sıra' : '$cost Kut'),
+          : (cd > 0
+                ? (i == 3 ? 'kullanıldı' : '⏳ $cd sıra')
+                : '$cost Kut'),
       glow: active || ready,
       accent: active ? Hud.gold : Hud.bronze,
       frames: HudFrames.toz,

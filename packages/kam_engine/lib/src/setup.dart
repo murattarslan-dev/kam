@@ -13,8 +13,12 @@ class UnitSetup {
     this.baseStats,
     this.hpRatio = 1.0,
     this.disobeyChance = 0,
+    this.gear = TozGear.none,
     this.id,
   });
+
+  /// Takılı Töz'lerin savaş etkileri.
+  final TozGear gear;
 
   final HeroDef def;
 

@@ -521,6 +521,39 @@ class TozAreaWeaken extends TozEffect {
   final int sira;
 }
 
+/// Kahramana takılan Töz'lerin savaş etkileri (Murat 19 Ara): element
+/// Töz'leri pasif değiştiriciler, takım Töz'ü elle kullanılan 3. Töz.
+/// Saldırı ve can Töz'leri kurulumda [UnitSetup.baseStats]'a işlenir.
+class TozGear {
+  const TozGear({
+    this.siraHeal = 0,
+    this.damageTaken = 0,
+    this.critBonus = 0,
+    this.evade = 0,
+    this.manual,
+  });
+
+  /// Kendi sırası başında en yüksek canının bu oranı kadar iyileşir.
+  final double siraHeal;
+
+  /// Düşmandan aldığı hasarın azalma oranı.
+  final double damageTaken;
+
+  /// Ek kritik olasılığı.
+  final double critBonus;
+
+  /// Düşman vuruşunu savuşturma olasılığı.
+  final double evade;
+
+  /// Elle kullanılan takılı Töz (Töz 3); kademe şartı yok.
+  final TozDef? manual;
+
+  static const none = TozGear();
+
+  String canonical() =>
+      '$siraHeal,$damageTaken,$critBonus,$evade,${manual?.id ?? ''}';
+}
+
 class TozDef {
   const TozDef({
     required this.id,

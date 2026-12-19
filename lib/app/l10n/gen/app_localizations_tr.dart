@@ -1411,4 +1411,114 @@ class LTr extends L {
 
   @override
   String get debugMaxLevels => 'Kahramanlar ve kam seviye 50';
+
+  @override
+  String get gearKozYuregi => 'Köz Yüreği';
+
+  @override
+  String get gearPinarGozu => 'Pınar Gözü';
+
+  @override
+  String get gearKayaSirti => 'Kaya Sırtı';
+
+  @override
+  String get gearKokBagi => 'Kök Bağı';
+
+  @override
+  String get gearBilenmisDemir => 'Bilenmiş Demir';
+
+  @override
+  String get gearEsinti => 'Esinti';
+
+  @override
+  String get gearToprakSesi => 'Toprağın Sesi';
+
+  @override
+  String get gearGokOku => 'Gök Oku';
+
+  @override
+  String get gearKaraSu => 'Kara Su';
+
+  @override
+  String get gearKozYuregiDesc => 'Saldırı +%6.';
+
+  @override
+  String get gearPinarGozuDesc =>
+      'Her kendi sırasının başında en yüksek canının %3\'ü kadar iyileşir.';
+
+  @override
+  String get gearKayaSirtiDesc => 'Düşmandan aldığı hasar -%6.';
+
+  @override
+  String get gearKokBagiDesc => 'En yüksek can +%8.';
+
+  @override
+  String get gearBilenmisDemirDesc => 'Kritik şansı +%5.';
+
+  @override
+  String get gearEsintiDesc => 'Düşman vuruşunu %5 olasılıkla savuşturur.';
+
+  @override
+  String get gearToprakSesiDesc =>
+      'Sahadaki dostlar bir sıra boyunca +%10 saldırı kazanır.';
+
+  @override
+  String get gearGokOkuDesc => 'Seçilen düşmana saldırının 1,3 katı hasar.';
+
+  @override
+  String get gearKaraSuDesc =>
+      'Seçilen düşman 2 sıra boyunca her sırasında en yüksek canının %4\'ü kadar zehir hasarı alır.';
+
+  @override
+  String get tozCraft => 'Üret';
+
+  @override
+  String get tozSlots => 'Töz yuvaları';
+
+  @override
+  String get tozSlotEmpty => 'Boş yuva';
+
+  @override
+  String get tozRemove => 'Sök';
+
+  @override
+  String get tozPick => 'Töz tak';
+
+  @override
+  String get tozNoneFits => 'Uyan, boşta Töz yok. Envanter\'den üretebilirsin.';
+
+  @override
+  String get tozPassiveTag => 'Pasif';
+
+  @override
+  String tozManualTag(int kut) {
+    return 'Elle · $kut Kut · savaşta bir kez';
+  }
+
+  @override
+  String tozFitsFor(String what) {
+    return 'Uyan: $what';
+  }
+
+  @override
+  String tozCrafted(String name) {
+    return '$name üretildi';
+  }
+
+  @override
+  String get tozNotEnough => 'Akçe ya da cevher yetmiyor';
+
+  @override
+  String tozHaveCount(int have, int used) {
+    return 'Elde $have · takılı $used';
+  }
+
+  @override
+  String tozSlotLocked(int tier) {
+    return '$tier. kademede açılır';
+  }
+
+  @override
+  String get tozResearchNote =>
+      'Araştırma ağı gelene kadar bütün tarifler açık.';
 }

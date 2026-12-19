@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/wallet.dart';
 import '../heroes/hero_catalog.dart';
@@ -164,6 +165,10 @@ class _StoryDebugSheet extends StatelessWidget {
                       kind: KamButtonKind.secondary,
                       onPressed: () {
                         Wallet.instance.addAkce(5000);
+                        // Töz üretimini denemek için her cevherden 50.
+                        Wallet.instance.addOre({
+                          for (final e in HeroElement.values) e: 50,
+                        });
                         HeroShards.instance.add({
                           for (final h in heroCatalog) h.id: 30,
                         }, owned: HeroCollection.instance.owns);

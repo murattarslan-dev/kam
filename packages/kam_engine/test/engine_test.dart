@@ -1256,7 +1256,7 @@ void main() {
         RejectionCode.invalidTarget,
       );
       b.must(const UseToz(Side.a, unitId: 'a0', index: 1, targetId: 'a1'));
-      expect(b.u('a1').tozCooldowns, [0, 0]);
+      expect(b.u('a1').tozCooldowns, [0, 0, 0]);
     });
   });
 
@@ -1901,7 +1901,7 @@ void main() {
       final b = withAl(3);
       final atk = b.effectiveAttack(b.u('b0'));
       b.must(const UseToz(Side.a, unitId: 'a0', index: 2, targetId: 'b0'));
-      expect(b.u('b0').tozCooldowns, [2, 2]);
+      expect(b.u('b0').tozCooldowns, [2, 2, 2]);
       expect(b.effectiveAttack(b.u('b0')), lessThan(atk));
     });
   });
@@ -2039,6 +2039,83 @@ void main() {
           .toSet();
       expect(hit.containsAll(['b0', 'b1', 'b2']), isTrue);
       expect(b.effectiveAttack(b.u('b2')), lessThan(atk));
+    });
+  });
+
+  group('Takılı Töz (Murat 19 Ara)', () {
+    const arrow = TozDef(
+      id: 'gear_gok_oku',
+      kutCost: 3,
+      cooldown: 99,
+      target: TozTarget.enemy,
+      effects: [TozDamage(multiplier: 1.3)],
+    );
+
+    test('Töz 3 kademe şartsız kullanılır, savaşta bir kez', () {
+      final b = battle(
+        aField: [
+          const UnitSetup(
+            def: HeroDef(
+              id: 'g',
+              team: Team.gok,
+              element: HeroElement.yel,
+              role: Role.vurucu,
+              baseStats: Stats(hp: 1000, attack: 100, defense: 30),
+            ),
+            gear: TozGear(manual: arrow),
+          ),
+          unit(hero('ha1')),
+          unit(hero('ha2')),
+        ],
+      );
+      final hp = b.u('b0').hp;
+      b.must(const UseToz(Side.a, unitId: 'a0', index: 3, targetId: 'b0'));
+      expect(b.u('b0').hp, lessThan(hp));
+      expect(b.u('a0').tozCooldowns[2], 99);
+      final again = b.apply(
+        const UseToz(Side.a, unitId: 'a0', index: 3, targetId: 'b0'),
+      );
+      expect(again.accepted, isFalse);
+      // Takılı Töz yoksa 3 reddedilir.
+      expect(
+        b
+            .apply(const UseToz(Side.a, unitId: 'a1', index: 3, targetId: 'b0'))
+            .accepted,
+        isFalse,
+      );
+    });
+
+    test('hasar azaltma, sıra başı iyileşme', () {
+      UnitSetup tank(TozGear g) => UnitSetup(def: hero('t'), gear: g);
+      final plain = battle(
+        bField: [tank(TozGear.none), unit(hero('hb1')), unit(hero('hb2'))],
+      );
+      final geared = battle(
+        bField: [
+          tank(const TozGear(damageTaken: 0.5)),
+          unit(hero('hb1')),
+          unit(hero('hb2')),
+        ],
+      );
+      final d1 = plain.damageOf(plain.u('a0'), plain.u('b0'));
+      final d2 = geared.damageOf(geared.u('a0'), geared.u('b0'));
+      expect(d2, closeTo(d1 / 2, 1));
+
+      final h = battle(
+        aField: [
+          UnitSetup(
+            def: hero('p'),
+            hpRatio: 0.5,
+            gear: const TozGear(siraHeal: 0.1),
+          ),
+          unit(hero('ha1')),
+          unit(hero('ha2')),
+        ],
+        first: Side.b,
+      );
+      final before = h.u('a0').hp;
+      h.must(const Pass(Side.b));
+      expect(h.u('a0').hp, before + 100);
     });
   });
 }
