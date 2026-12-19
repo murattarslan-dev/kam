@@ -2266,7 +2266,7 @@ abstract class L {
   /// No description provided for @heroStarBonus.
   ///
   /// In tr, this message translates to:
-  /// **'Yıldız statı +%{pct}'**
+  /// **'Yıldız gücü +%{pct}, savaşta evrimle açılır'**
   String heroStarBonus(int pct);
 
   /// No description provided for @heroShardsUnlock.
