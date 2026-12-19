@@ -10,7 +10,6 @@ import '../app/heroes/hero_bond.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
-import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
@@ -821,7 +820,6 @@ class _CardBack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = def;
-    final l = Localizations.of<L>(context, L);
     HeroEntry? entry;
     for (final h in heroCatalog) {
       if (h.id == d.id) entry = h;
@@ -867,19 +865,16 @@ class _CardBack extends StatelessWidget {
         ),
       ],
     );
-    Widget toz(TozDef? t, int unlock) {
-      if (t == null) return const SizedBox.shrink();
-      final open = !mine || tier >= unlock;
-      return Opacity(
-        opacity: open ? 1 : 0.5,
-        child: Text(
-          '${tozName(t.id)} · ${t.kutCost} Kut'
-          '${open ? '' : ' · ${tierRoman[unlock - 1]}'}',
-          textAlign: TextAlign.center,
-          style: small,
+    Widget info(String k, String v) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: 50, child: Text(k, style: dim)),
+        SizedBox(
+          width: 52,
+          child: Text(v, textAlign: TextAlign.right, style: small),
         ),
-      );
-    }
+      ],
+    );
 
     return LayoutBuilder(
       builder: (context, c) {
@@ -945,21 +940,11 @@ class _CardBack extends StatelessWidget {
                       stat('Saldırı', st.attack),
                       stat('Savunma', st.defense),
                       if (power != null) stat('Güç', power),
-                      if (d.passive case final p? when l != null) ...[
-                        const _BackRule(),
-                        Text('PASİF', style: dim),
-                        Text(
-                          passiveLabel(l, p.id),
-                          textAlign: TextAlign.center,
-                          style: small,
-                        ),
-                      ],
-                      if (d.toz1 != null || d.toz2 != null) ...[
-                        const _BackRule(),
-                        Text('TÖZ', style: dim),
-                        toz(d.toz1, 2),
-                        toz(d.toz2, 3),
-                      ],
+                      // Murat 19 Ara: pasif/Töz yerine takım, element, rol.
+                      const _BackRule(),
+                      info('Takım', teamName(d.team)),
+                      info('Element', elementName(d.element)),
+                      info('Rol', roleName(d.role)),
                       const SizedBox(height: 4),
                       Text(
                         selected ? 'Çift dokun: çıkar' : 'Çift dokun: al',
