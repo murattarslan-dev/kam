@@ -10,11 +10,13 @@ import '../app/heroes/hero_bond.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
+import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
 import '../app/widgets/nine_slice.dart';
 import 'arena/sprites.dart';
+import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_screen.dart';
 import 'bot_profiles.dart';
@@ -60,6 +62,9 @@ class _SetupScreenState extends State<SetupScreen> {
   final _rnd = Random();
 
   List<String> get _current => _picks[_editing]!;
+
+  /// Arkası dönük (özellikleri görünen) kart; aynı anda tek kart döner.
+  String? _flipped;
 
   @override
   void initState() {
@@ -230,8 +235,8 @@ class _SetupScreenState extends State<SetupScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
                           child: Text(
-                            'İlk 3 seçilen sahaya, sonraki 2 yedeğe girer · '
-                            'uzun bas: kahramanı düzenle'
+                            'Dokun: özellikler · çift dokun: takıma al · '
+                            'ilk 3 sahaya, sonraki 2 yedeğe · uzun bas: düzenle'
                             '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
@@ -263,7 +268,18 @@ class _SetupScreenState extends State<SetupScreen> {
                         edited: heroDefOverrides.containsKey(h.def.id),
                         order: order,
                         mine: _editing == Side.a,
-                        onTap: () => _toggle(h.def.id),
+                        flipped: _flipped == h.def.id,
+                        // Tek dokunuş kartı çevirir, çift dokunuş takıma
+                        // alır/çıkarır (Murat 19 Ara).
+                        onTap: () {
+                          Sfx.instance.play(SfxSound.kartSec);
+                          setState(
+                            () => _flipped = _flipped == h.def.id
+                                ? null
+                                : h.def.id,
+                          );
+                        },
+                        onDoubleTap: () => _toggle(h.def.id),
                         onLongPress: () async {
                           await editTemplate(context, h.def.id);
                           if (mounted) setState(() {});
@@ -671,8 +687,10 @@ class _HeroPickCard extends StatelessWidget {
     required this.edited,
     required this.order,
     required this.onTap,
+    required this.onDoubleTap,
     required this.onLongPress,
     this.mine = false,
+    this.flipped = false,
   });
 
   final SandboxHero hero;
@@ -683,82 +701,300 @@ class _HeroPickCard extends StatelessWidget {
   /// Oyuncunun tarafı: seviye, kademe, uyum ve can gösterilir.
   final bool mine;
   final VoidCallback onTap;
+  final VoidCallback onDoubleTap;
   final VoidCallback onLongPress;
+
+  /// Arkası dönük: kahramanın özellikleri görünür.
+  final bool flipped;
 
   @override
   Widget build(BuildContext context) {
     final d = def;
     final selected = order >= 0;
-    final art = _artOf(
-      d.id,
-      tier: mine ? HeroProgress.ownedTier(d.id) : 1,
-    );
     return GestureDetector(
       onTap: onTap,
+      onDoubleTap: onDoubleTap,
       onLongPress: onLongPress,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: selected ? 1 : 0.92,
-              child: HeroFrameCard(
-                team: d.team,
-                element: d.element,
-                role: d.role,
-                name: hero.name,
-                art: art,
-                focus: art == _artOf(d.id) ? _focusOf(d.id) : null,
-                subtitle: () {
-                  if (!mine) {
-                    final st = d.baseStats;
-                    return 'Can ${kamNum(st.hp)} · Sld ${kamNum(st.attack)}';
-                  }
-                  final tier = tierRoman[HeroProgress.ownedTier(d.id) - 1];
-                  return 'Sv ${HeroProgress.level(d.id)} · $tier · '
-                      'Uyum ${HeroBond.instance.displayOf(d.id)}';
-                }(),
-                compact: true,
-                glowColor: selected ? Hud.gold : null,
-                strongGlow: selected,
-                placeholder: Center(
-                  child: Text(
-                    hero.name.characters.first,
-                    style: const TextStyle(
-                      fontFamily: KamFonts.title,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 34,
-                      color: Hud.bone,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: flipped ? pi : 0),
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeInOutCubic,
+        builder: (context, a, _) {
+          final back = a > pi / 2;
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0015)
+              ..rotateY(a),
+            child: back
+                ? Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.rotationY(pi),
+                    child: _CardBack(
+                      hero: hero,
+                      def: d,
+                      mine: mine,
+                      selected: selected,
                     ),
+                  )
+                : _front(context, d, selected),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _front(BuildContext context, HeroDef d, bool selected) {
+    final art = _artOf(d.id, tier: mine ? HeroProgress.ownedTier(d.id) : 1);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Opacity(
+            opacity: selected ? 1 : 0.92,
+            child: HeroFrameCard(
+              team: d.team,
+              element: d.element,
+              role: d.role,
+              name: hero.name,
+              art: art,
+              focus: art == _artOf(d.id) ? _focusOf(d.id) : null,
+              subtitle: () {
+                if (!mine) {
+                  final st = d.baseStats;
+                  return 'Can ${kamNum(st.hp)} · Sld ${kamNum(st.attack)}';
+                }
+                final tier = tierRoman[HeroProgress.ownedTier(d.id) - 1];
+                return 'Sv ${HeroProgress.level(d.id)} · $tier · '
+                    'Uyum ${HeroBond.instance.displayOf(d.id)}';
+              }(),
+              compact: true,
+              glowColor: selected ? Hud.gold : null,
+              strongGlow: selected,
+              placeholder: Center(
+                child: Text(
+                  hero.name.characters.first,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 34,
+                    color: Hud.bone,
                   ),
                 ),
               ),
             ),
           ),
-          if (selected)
+        ),
+        if (selected)
+          Positioned(
+            top: -6,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: _OrderSeal(
+                order < 3 ? '${order + 1}' : 'Y',
+                field: order < 3,
+              ),
+            ),
+          ),
+        if (mine)
+          Positioned(left: 10, right: 10, bottom: 4, child: _HpBar(def: d)),
+        if (edited)
+          const Positioned(
+            right: 8,
+            bottom: 52,
+            child: HudMark(Icons.edit, tooltip: 'Düzenlendi'),
+          ),
+      ],
+    );
+  }
+}
+
+/// Kartın arkası: takım çerçevesinde koyu zemin üstünde kahramanın
+/// özellikleri (takım/element/rol, statlar, güç, pasif, Töz'ler).
+class _CardBack extends StatelessWidget {
+  const _CardBack({
+    required this.hero,
+    required this.def,
+    required this.mine,
+    required this.selected,
+  });
+
+  final SandboxHero hero;
+  final HeroDef def;
+  final bool mine;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = def;
+    final l = Localizations.of<L>(context, L);
+    HeroEntry? entry;
+    for (final h in heroCatalog) {
+      if (h.id == d.id) entry = h;
+    }
+    final tier = mine ? HeroProgress.ownedTier(d.id) : 1;
+    final level = mine ? HeroProgress.level(d.id) : 1;
+    final bond = mine ? HeroBond.instance.statFactorOf(d.id) : 1.0;
+    final stars = mine ? HeroProgress.bonusStars(d.id) : 0;
+    final edited = heroDefOverrides.containsKey(d.id);
+    final st = entry == null || edited
+        ? d.baseStats
+        : entry.stats(1, level: level, bond: bond);
+    final power = entry?.power(
+      tier,
+      level: level,
+      bond: bond,
+      bonusStars: stars,
+    );
+    final frame = uiImage(
+      HeroFrameCard.frameAsset(d.team),
+      fit: BoxFit.fill,
+      cacheWidth: 400,
+    );
+    const small = TextStyle(
+      fontFamily: KamFonts.title,
+      fontSize: 10,
+      color: KamColors.bone,
+      height: 1.25,
+    );
+    const dim = TextStyle(
+      fontFamily: KamFonts.title,
+      fontSize: 9,
+      color: KamColors.boneDim,
+      height: 1.25,
+    );
+    Widget stat(String k, int v) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: 50, child: Text(k, style: dim)),
+        SizedBox(
+          width: 52,
+          child: Text(kamNum(v), textAlign: TextAlign.right, style: small),
+        ),
+      ],
+    );
+    Widget toz(TozDef? t, int unlock) {
+      if (t == null) return const SizedBox.shrink();
+      final open = !mine || tier >= unlock;
+      return Opacity(
+        opacity: open ? 1 : 0.5,
+        child: Text(
+          '${tozName(t.id)} · ${t.kutCost} Kut'
+          '${open ? '' : ' · ${tierRoman[unlock - 1]}'}',
+          textAlign: TextAlign.center,
+          style: small,
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        final h = c.maxHeight;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
             Positioned(
-              top: -6,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: _OrderSeal(
-                  order < 3 ? '${order + 1}' : 'Y',
-                  field: order < 3,
+              left: w * 0.1,
+              right: w * 0.1,
+              top: h * 0.06,
+              bottom: h * 0.06,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      teamColor(d.team).withValues(alpha: 0.45),
+                      const Color(0xF2201209),
+                      const Color(0xFF140B06),
+                    ],
+                  ),
                 ),
               ),
             ),
-          if (mine)
-            Positioned(left: 10, right: 10, bottom: 4, child: _HpBar(def: d)),
-          if (edited)
-            const Positioned(
-              right: 8,
-              bottom: 52,
-              child: HudMark(Icons.edit, tooltip: 'Düzenlendi'),
+            ?frame,
+            Positioned(
+              left: w * 0.15,
+              right: w * 0.15,
+              top: h * 0.1,
+              bottom: h * 0.09,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: 104,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        hero.name.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontFamily: KamFonts.title,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          color: KamColors.gold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElementBadge(d.element, size: 16),
+                          const SizedBox(width: 4),
+                          RoleBadge(d.role, size: 16),
+                        ],
+                      ),
+                      const _BackRule(),
+                      stat('Can', st.hp),
+                      stat('Saldırı', st.attack),
+                      stat('Savunma', st.defense),
+                      if (power != null) stat('Güç', power),
+                      if (d.passive case final p? when l != null) ...[
+                        const _BackRule(),
+                        Text('PASİF', style: dim),
+                        Text(
+                          passiveLabel(l, p.id),
+                          textAlign: TextAlign.center,
+                          style: small,
+                        ),
+                      ],
+                      if (d.toz1 != null || d.toz2 != null) ...[
+                        const _BackRule(),
+                        Text('TÖZ', style: dim),
+                        toz(d.toz1, 2),
+                        toz(d.toz2, 3),
+                      ],
+                      const SizedBox(height: 4),
+                      Text(
+                        selected ? 'Çift dokun: çıkar' : 'Çift dokun: al',
+                        textAlign: TextAlign.center,
+                        style: dim.copyWith(color: KamColors.gold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
+}
+
+class _BackRule extends StatelessWidget {
+  const _BackRule();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(vertical: 4),
+    height: 1,
+    width: 80,
+    color: KamColors.gold.withValues(alpha: 0.35),
+  );
 }
 
 /// Sıra mührü: saha için köz, yedek için kemik renkli bronz kenarlı daire.
