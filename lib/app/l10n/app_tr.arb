@@ -1010,7 +1010,7 @@
   "toggleOff": "Kapalı",
   "resAkce": "Akçe",
   "heroStars": "Yıldızlar",
-  "heroStarBonus": "Yıldız statı +%{pct}",
+  "heroStarBonus": "Yıldız gücü +%{pct}, savaşta evrimle açılır",
   "@heroStarBonus": {"placeholders": {"pct": {"type": "int"}}},
   "heroShardsUnlock": "{have}/{need} parça: {need} parçada açılır",
   "@heroShardsUnlock": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},

@@ -82,9 +82,19 @@ class InventoryPanel extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             SectionTitle(l.invToz),
+            const _Faded([
+              UiAsset.tozSocketLocked,
+              UiAsset.tozSocketLocked,
+              UiAsset.tozSocketLocked,
+            ]),
             _empty(l.invTozEmpty),
             const SizedBox(height: 14),
             SectionTitle(l.invChests),
+            const _Faded([
+              UiAsset.chestDaily,
+              UiAsset.chestValuable,
+              UiAsset.chestEvent,
+            ]),
             _empty(l.invChestsEmpty),
           ],
         ),
@@ -104,6 +114,34 @@ class InventoryPanel extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Henüz olmayan bölümde soluk örnek görseller (Töz yuvaları, sandıklar).
+class _Faded extends StatelessWidget {
+  const _Faded(this.assets);
+
+  final List<UiAsset> assets;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!assets.every(UiAssets.instance.has)) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Opacity(
+        opacity: 0.4,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final a in assets)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: SlotIcon(a, Icons.lock, size: 54),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ShardRow extends StatelessWidget {
@@ -134,14 +172,29 @@ class _ShardRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Row(
           children: [
+            // Kahraman parça çerçevesinin içinde (kırık tılsım).
             SizedBox(
-              width: 40,
-              height: 40,
-              child: Opacity(
-                opacity: owned ? 1 : 0.45,
-                child: art == null
-                    ? Icon(Icons.pets, color: teamTint(hero.team))
-                    : Image.asset(art, fit: BoxFit.contain),
+              width: 46,
+              height: 46,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Opacity(
+                      opacity: owned ? 1 : 0.45,
+                      child: art == null
+                          ? Icon(Icons.pets, color: teamTint(hero.team))
+                          : Image.asset(art, fit: BoxFit.contain),
+                    ),
+                  ),
+                  if (UiAssets.instance.has(UiAsset.shardFrame))
+                    const AssetOr(
+                      UiAsset.shardFrame,
+                      fit: BoxFit.contain,
+                      fallback: SizedBox.shrink(),
+                    ),
+                ],
               ),
             ),
             const SizedBox(width: 10),

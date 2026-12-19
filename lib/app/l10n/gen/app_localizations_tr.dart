@@ -1280,7 +1280,7 @@ class LTr extends L {
 
   @override
   String heroStarBonus(int pct) {
-    return 'Yıldız statı +%$pct';
+    return 'Yıldız gücü +%$pct, savaşta evrimle açılır';
   }
 
   @override

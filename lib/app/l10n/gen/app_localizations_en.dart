@@ -1280,7 +1280,7 @@ class LEn extends L {
 
   @override
   String heroStarBonus(int pct) {
-    return 'Star stats +$pct%';
+    return 'Star power +$pct%, unlocks when evolving in battle';
   }
 
   @override
