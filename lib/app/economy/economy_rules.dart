@@ -94,8 +94,14 @@ abstract final class EconomyRules {
   static int researchAkce(int k) => (500 * pow(1.15, k)).round();
   static int researchOre(int k) => (10 * pow(1.12, k)).round();
 
+  /// Kristalle can doldurma (Murat 19 Ara: sabit değil, dolacak can kadar):
+  /// kendiliğinden dolması 1 dakika sürecek can başına 1 kristal, en az 1.
+  static int crystalForHeal(int missingHp, {required double regenPerSecond}) {
+    if (missingHp <= 0) return 0;
+    return max(1, (missingHp / (regenPerSecond * 60)).ceil());
+  }
+
   /// Kristal fiyatları (taslak; satış açılınca kesinleşir).
-  static const crystalRosterHeal = 20;
   static const crystalValuableChest = 100;
   static const crystalHeroPack = 300;
 }

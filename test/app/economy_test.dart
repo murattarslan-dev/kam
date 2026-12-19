@@ -5,6 +5,7 @@ import 'package:kam/app/economy/economy_rules.dart';
 import 'package:kam/app/economy/loot.dart';
 import 'package:kam/app/economy/wallet.dart';
 import 'package:kam/app/heroes/hero_collection.dart';
+import 'package:kam/app/heroes/hero_health.dart';
 import 'package:kam/app/heroes/hero_shards.dart';
 import 'package:kam/app/heroes/kam_level.dart';
 import 'package:kam/sandbox/heroes.dart';
@@ -144,5 +145,25 @@ void main() {
     expect(sum(6, 10), 6000);
     expect(sum(11, 15), 15000);
     expect(EconomyRules.researchAkce(0), 500);
+  });
+
+  test('kristalle can doldurma dolacak can kadar', () {
+    final h = HeroHealth.instance;
+    var t = 1000000;
+    h.now = () => t;
+    h.fillAll();
+    expect(h.healCost({'bozkurt': 300000}), 0);
+    h.afterBattle({'bozkurt': (ratio: 0.5, maxHp: 300000)});
+    // 150.000 eksik can, dakikada 150.000 dolum: 1 kristal.
+    expect(h.healCost({'bozkurt': 300000}), 1);
+    h.afterBattle({
+      'bozkurt': (ratio: 0.1, maxHp: 300000),
+      'tepegoz': (ratio: 0.1, maxHp: 300000),
+    });
+    // 540.000 eksik: 4 kristal; zaman geçtikçe azalır.
+    expect(h.healCost({'bozkurt': 300000, 'tepegoz': 300000}), 4);
+    t += 60 * 1000;
+    expect(h.healCost({'bozkurt': 300000, 'tepegoz': 300000}), 2);
+    h.fillAll();
   });
 }

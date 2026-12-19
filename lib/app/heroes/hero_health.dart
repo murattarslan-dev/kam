@@ -7,7 +7,9 @@
 /// - Savaş içi evrimde can yüzdesi korunur; çıkışta 1. kademe canına aynı
 ///   oranla döner.
 /// - Hızlandırma: ödüllü reklamla bir kahraman, kristalle tüm kadro anında
-///   dolar (reklam ve kristal henüz yok; test düğmeleri doğrudan doldurur).
+///   dolar. Kristal bedeli sabit değil, dolacak can kadar (Murat 19 Ara):
+///   kendiliğinden dolması 1 dakika sürecek can başına 1 kristal. Reklam
+///   henüz yok; test derlemesinde doldurma ücretsiz.
 ///
 /// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
 library;
@@ -16,6 +18,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../economy/economy_rules.dart';
 
 abstract final class HealthRules {
   static const regenPerSecond = 2500.0;
@@ -74,6 +78,22 @@ class HeroHealth extends ChangeNotifier {
   }
 
   bool isFull(String heroId, int maxHp) => hpOf(heroId, maxHp) >= maxHp;
+
+  /// Tam cana eksik kalan can.
+  int missingOf(String heroId, int maxHp) => maxHp - hpOf(heroId, maxHp);
+
+  /// [heroes] (kimlik → en çok can) için kristalle doldurma bedeli: dolacak
+  /// can kadar (bkz. EconomyRules.crystalForHeal).
+  int healCost(Map<String, int> heroes) {
+    var missing = 0;
+    for (final e in heroes.entries) {
+      missing += missingOf(e.key, e.value);
+    }
+    return EconomyRules.crystalForHeal(
+      missing,
+      regenPerSecond: HealthRules.regenPerSecond,
+    );
+  }
 
   Future<void> load() async {
     if (_loaded) return;
