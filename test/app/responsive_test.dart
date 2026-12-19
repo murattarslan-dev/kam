@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/audio/music.dart';
 import 'package:kam/app/chat/chat_screen.dart';
 import 'package:kam/app/chat/chat_service.dart';
 import 'package:kam/app/heroes/hero_catalog.dart';
@@ -60,6 +63,13 @@ Widget _wrap(Widget child, Locale locale, double textScale) => AppScope(
 );
 
 void main() {
+  // Ana menü müzik listesi tekil bir zamanlayıcı başlatır; testin sahte
+  // zamanında başlarsa ilk ana sayfa testi "Timer still pending" ile düşer.
+  // Burada gerçek zamanda başlatılır (testte ses eklentisi yok, hatası yutulur).
+  setUpAll(() {
+    runZonedGuarded(Music.instance.playMenu, (_, _) {});
+  });
+
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await UiAssets.load();
