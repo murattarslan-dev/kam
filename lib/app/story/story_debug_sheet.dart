@@ -4,6 +4,8 @@ import '../economy/wallet.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_collection.dart';
 import '../heroes/hero_shards.dart';
+import '../heroes/hero_xp.dart';
+import '../heroes/kam_level.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/kam_widgets.dart';
@@ -165,6 +167,25 @@ class _StoryDebugSheet extends StatelessWidget {
                         HeroShards.instance.add({
                           for (final h in heroCatalog) h.id: 30,
                         }, owned: HeroCollection.instance.owns);
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    KamButton(
+                      label: l.debugMaxLevels,
+                      kind: KamButtonKind.secondary,
+                      onPressed: () {
+                        final top = xpForLevel(XpRules.maxLevel);
+                        HeroXp.instance.add({
+                          for (final h in heroCatalog)
+                            h.id: XpGain(
+                              equal: top - HeroXp.instance.xpOf(h.id),
+                              contribution: 0,
+                              catchUp: 0,
+                            ),
+                        });
+                        final kam = kamXpForLevel(50);
+                        final now = KamProgress.instance.xp;
+                        if (kam > now) KamProgress.instance.add(kam - now);
                       },
                     ),
                     const SizedBox(height: 6),

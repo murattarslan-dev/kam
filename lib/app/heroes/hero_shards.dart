@@ -26,10 +26,12 @@ class HeroShards extends ChangeNotifier {
   static const _shardsKey = 'hero_shards';
   static const _starsKey = 'hero_stars';
   static const _unlockedKey = 'hero_unlocked';
+  static const _tiersKey = 'hero_tiers';
 
   final Map<String, int> _shards = {};
   final Map<String, int> _stars = {};
   final Set<String> _unlocked = {};
+  final Map<String, int> _tiers = {};
   bool _loaded = false;
 
   /// Elde duran (harcanmamış) parça.
@@ -37,6 +39,18 @@ class HeroShards extends ChangeNotifier {
 
   /// Dolu yıldız (0-15).
   int starsOf(String id) => _stars[id] ?? 0;
+
+  /// Oyuncunun "Kademe atlat" ile çıktığı kademe (1-3; Murat 19 Ara:
+  /// koşullar dolunca kademe düğmeyle atlanır).
+  int promotedOf(String id) => _tiers[id] ?? 1;
+
+  /// Kademe atlatır (koşulları çağıran denetler).
+  Future<void> promote(String id, int tier) async {
+    if (tier <= promotedOf(id)) return;
+    _tiers[id] = tier.clamp(1, 3);
+    notifyListeners();
+    await _save();
+  }
 
   /// Parçayla açılmış mı.
   bool unlocked(String id) => _unlocked.contains(id);
@@ -55,6 +69,9 @@ class HeroShards extends ChangeNotifier {
       _unlocked
         ..clear()
         ..addAll(prefs.getStringList(_unlockedKey) ?? const []);
+      _tiers
+        ..clear()
+        ..addAll(_decode(prefs.getStringList(_tiersKey)));
     } catch (_) {
       return;
     }
@@ -146,6 +163,7 @@ class HeroShards extends ChangeNotifier {
       await prefs.setStringList(_shardsKey, _encode(_shards));
       await prefs.setStringList(_starsKey, _encode(_stars));
       await prefs.setStringList(_unlockedKey, _unlocked.toList());
+      await prefs.setStringList(_tiersKey, _encode(_tiers));
     } catch (_) {
       // Kayıt yapılamazsa yalnız bu oturumda geçerli kalır.
     }
@@ -156,6 +174,7 @@ class HeroShards extends ChangeNotifier {
     _shards.clear();
     _stars.clear();
     _unlocked.clear();
+    _tiers.clear();
     _loaded = false;
     notifyListeners();
   }

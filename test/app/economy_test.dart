@@ -83,6 +83,16 @@ void main() {
     );
   });
 
+  test('kademe koşullar dolunca düğmeyle atlanır', () async {
+    final s = HeroShards.instance;
+    await s.debugSetStars('bozkurt', 5);
+    expect(s.promotedOf('bozkurt'), 1);
+    await s.promote('bozkurt', 2);
+    expect(s.promotedOf('bozkurt'), 2);
+    await s.promote('bozkurt', 1);
+    expect(s.promotedOf('bozkurt'), 2);
+  });
+
   test('parça rolü ağırlıkla seçilir: Önder nadir', () {
     final pool = [for (final h in sandboxHeroes) h.def];
     final rng = Random(7);

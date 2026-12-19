@@ -15,6 +15,8 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'hero_progress.dart';
 import 'hero_shards.dart';
+import 'hero_xp.dart';
+import 'kam_level.dart';
 
 class StarPath extends StatelessWidget {
   const StarPath({super.key, required this.heroId});
@@ -77,10 +79,7 @@ class StarPath extends StatelessWidget {
         if (block == StarBlock.maxed)
           Text(l.heroStarMaxed, style: _small.copyWith(color: KamColors.gold))
         else if (block == StarBlock.tierLocked)
-          Text(
-            l.heroStarTierLocked(EconomyRules.tierNeededForStar(next)),
-            style: _small.copyWith(color: KamColors.gold),
-          )
+          _TierUp(heroId: heroId, tier: EconomyRules.tierNeededForStar(next))
         else ...[
           _shardLine(
             l.heroStarCost(
@@ -169,6 +168,99 @@ class StarPath extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Kademe yolunun yıldızları dolunca: koşul listesi (yıldız, kahraman
+/// seviyesi, kam seviyesi) ve hepsi tamamsa "Kademe atlat" düğmesi.
+class _TierUp extends StatelessWidget {
+  const _TierUp({required this.heroId, required this.tier});
+
+  final String heroId;
+  final int tier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final stars = HeroProgress.stars(heroId);
+    final level = HeroProgress.level(heroId);
+    final kam = KamProgress.instance.level;
+    final needStars = EconomyRules.starsForTier(tier);
+    final needLevel = XpRules.tierLevels[tier - 1];
+    final needKam = KamRules.tierGate[tier - 1];
+    final ready = HeroProgress.canPromote(heroId);
+    Widget cond(String text, bool ok) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          ok ? Icons.check_circle : Icons.radio_button_unchecked,
+          size: 16,
+          color: ok ? KamColors.gold : KamColors.boneDim,
+        ),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: StarPath._small.copyWith(
+            color: ok ? KamColors.bone : KamColors.boneDim,
+          ),
+        ),
+      ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l.heroTierUpTitle(tier),
+          style: StarPath._small.copyWith(color: KamColors.gold),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          runSpacing: 2,
+          children: [
+            cond(
+              l.heroCondStars(stars.clamp(0, needStars), needStars),
+              stars >= needStars,
+            ),
+            cond(l.heroCondLevel(level, needLevel), level >= needLevel),
+            cond(l.heroCondKam(kam, needKam), kam >= needKam),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 260),
+          child: KamFrame(
+            enabled: ready,
+            selected: ready,
+            semanticLabel: l.heroTierUp,
+            onTap: ready
+                ? () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final msg = l.heroTierUpDone(tier);
+                    await HeroProgress.promote(heroId);
+                    messenger
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(parchmentSnack(msg));
+                  }
+                : null,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+            child: Text(
+              kamUpper(context, l.heroTierUp),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+                letterSpacing: 1.5,
+                color: ready ? KamColors.gold : KamColors.boneDim,
+                shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _Star extends StatelessWidget {

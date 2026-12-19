@@ -1364,4 +1364,35 @@ class LTr extends L {
   @override
   String get debugGrantLoot =>
       'Ganimet ver (5000 akçe, her kahramana 30 parça)';
+
+  @override
+  String get heroTierUp => 'Kademe atlat';
+
+  @override
+  String heroTierUpTitle(int tier) {
+    return '$tier. kademeye geçiş';
+  }
+
+  @override
+  String heroTierUpDone(int tier) {
+    return '$tier. kademeye geçildi!';
+  }
+
+  @override
+  String heroCondStars(int have, int need) {
+    return 'Yıldız $have/$need';
+  }
+
+  @override
+  String heroCondLevel(int have, int need) {
+    return 'Seviye $have/$need';
+  }
+
+  @override
+  String heroCondKam(int have, int need) {
+    return 'Kam $have/$need';
+  }
+
+  @override
+  String get debugMaxLevels => 'Kahramanlar ve kam seviye 50';
 }

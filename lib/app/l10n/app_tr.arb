@@ -1041,5 +1041,17 @@
   "@invStarProgress": {"placeholders": {"stars": {"type": "int"}, "have": {"type": "int"}, "need": {"type": "int"}}},
   "oreOf": "{element} cevheri",
   "@oreOf": {"placeholders": {"element": {"type": "String"}}},
-  "debugGrantLoot": "Ganimet ver (5000 akçe, her kahramana 30 parça)"
+  "debugGrantLoot": "Ganimet ver (5000 akçe, her kahramana 30 parça)",
+  "heroTierUp": "Kademe atlat",
+  "heroTierUpTitle": "{tier}. kademeye geçiş",
+  "@heroTierUpTitle": {"placeholders": {"tier": {"type": "int"}}},
+  "heroTierUpDone": "{tier}. kademeye geçildi!",
+  "@heroTierUpDone": {"placeholders": {"tier": {"type": "int"}}},
+  "heroCondStars": "Yıldız {have}/{need}",
+  "@heroCondStars": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "heroCondLevel": "Seviye {have}/{need}",
+  "@heroCondLevel": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "heroCondKam": "Kam {have}/{need}",
+  "@heroCondKam": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "debugMaxLevels": "Kahramanlar ve kam seviye 50"
 }
