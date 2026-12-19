@@ -12,6 +12,7 @@ import '../app/heroes/hero_xp.dart';
 import '../app/theme.dart';
 import '../app/widgets/parchment.dart';
 import 'battle_hud.dart';
+import 'arena/arena_fx.dart' show arenaMe;
 
 /// Bir kahramanın savaş boyu sayıları.
 class UnitTally {
@@ -334,7 +335,7 @@ class BattleReportView extends StatelessWidget {
               unit: u,
               state: s,
               tally: stats.of(u.id),
-              xp: side == Side.a ? xp[u.def.id] : null,
+              xp: side == arenaMe ? xp[u.def.id] : null,
               top: top,
               star: u.id == star?.id,
             ),

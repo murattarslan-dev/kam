@@ -8,6 +8,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/music.dart';
 import '../app/audio/sfx.dart';
+import '../app/pvp/pvp_link.dart';
 
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
@@ -92,9 +93,14 @@ class BattleScreen extends StatefulWidget {
     this.practice = false,
     this.story = false,
     this.coach,
+    this.pvp,
   });
 
   final BattleSetup setup;
+
+  /// Çevrimiçi rakip (dostluk ya da meydan okuma). Verilince rakip bot ya
+  /// da aynı cihazdaki ikinci oyuncu değil, bağlantıdan gelen hamlelerdir.
+  final PvpLink? pvp;
   final bool vsBot;
 
   /// Bot rakibin kişiliği.
@@ -159,12 +165,27 @@ class _BattleScreenState extends State<BattleScreen>
 
   BattleState get _s => _battle.state;
 
-  bool get _humanTurn => !widget.vsBot || _s.current == Side.a;
+  PvpLink? get _pvp => widget.pvp;
+
+  /// Bu cihazdaki oyuncunun tarafı (PvP konuğu Side.b).
+  Side get _me => _pvp?.me ?? Side.a;
+  Side get _foe => _me.other;
+
+  /// Hazırlık gibi gelişime dokunmayan maç: hazırlık ya da ganimetsiz PvP.
+  bool get _noRewards => widget.practice || (_pvp != null && !_pvp!.rewards);
+
+  /// Günlükteki hamle sayısı (PvP).
+  int _moves = 0;
+  bool _desync = false;
+
+  bool get _humanTurn =>
+      _pvp != null ? _s.current == _me : !widget.vsBot || _s.current == Side.a;
 
   @override
   void initState() {
     super.initState();
     SeenStatuses.load();
+    arenaMe = _me;
     _ticker = createTicker((e) => _clock.value = e.inMicroseconds / 1e6)
       ..start();
     Music.instance.play(MusicTrack.battle);
@@ -175,6 +196,7 @@ class _BattleScreenState extends State<BattleScreen>
       if (mounted) setState(() {});
     };
     _restart();
+    _pvp?.listen(_onRemote);
     _siraTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tickSira());
     HeroProgress.loadAll();
     ArenaRings.load().then((_) {
@@ -193,6 +215,8 @@ class _BattleScreenState extends State<BattleScreen>
   @override
   void dispose() {
     _siraTimer?.cancel();
+    _pvp?.close();
+    arenaMe = Side.a;
     _ticker.dispose();
     _clock.dispose();
     SpriteBank.onLoaded = null;
@@ -258,6 +282,18 @@ class _BattleScreenState extends State<BattleScreen>
     _stats.reset();
     _speech.reset();
     _record(_battle.openingEvents, sound: false);
+    final pvp = _pvp;
+    if (pvp != null && _restarts == 1) {
+      // Yeniden bağlanma: günlükteki hamleler sessizce yeniden oynanır.
+      for (final (a, h) in pvp.history) {
+        final res = _battle.apply(a);
+        _moves++;
+        if (!res.accepted || (h != 0 && h != _s.hash)) _desync = true;
+        if (res.accepted) _stats.add(_s, res.events);
+      }
+      _fx.reset();
+      pvp.waitingForRival = !_s.isOver && _s.current != _me;
+    }
     final coach = widget.coach;
     if (coach != null && _restarts == 1) {
       _tips.addAll([for (final l in coach.opening) _Tip(null, l)]);
@@ -361,7 +397,11 @@ class _BattleScreenState extends State<BattleScreen>
     return Positioned(top: 50, left: 8, right: 8, child: Center(child: box));
   }
 
-  bool _apply(BattleAction action, {bool fromBot = false}) {
+  bool _apply(
+    BattleAction action, {
+    bool fromBot = false,
+    bool remote = false,
+  }) {
     // Hamle yapan oyuncu açık ipucunu okumuş sayılır.
     if (!fromBot && _tip != null) setState(_nextTip);
     final res = _battle.apply(action);
@@ -379,6 +419,13 @@ class _BattleScreenState extends State<BattleScreen>
         }
       }
       return false;
+    }
+    _moves++;
+    _rivalWait = 0;
+    final pvp = _pvp;
+    if (pvp != null) {
+      if (!remote) pvp.send(action, _moves, _s.hash);
+      pvp.waitingForRival = !_s.isOver && _s.current != _me;
     }
     setState(() {
       _record(res.events);
@@ -403,9 +450,54 @@ class _BattleScreenState extends State<BattleScreen>
     return true;
   }
 
+  /// Rakibin hamlesi geldi (PvP). Özet uyuşmazsa savaş bozulmuştur.
+  void _onRemote(BattleAction action, int hash, int moveNo) {
+    if (!mounted || _desync || moveNo <= _moves) return;
+    final ok = _apply(action, fromBot: true, remote: true);
+    if (!ok || (hash != 0 && hash != _s.hash)) {
+      _onDesync();
+      return;
+    }
+    if (action is Retreat && action.side == _foe && _s.pendingRetreat != null) {
+      _askRetreatAnswer(_me);
+    }
+  }
+
+  Future<void> _onDesync() async {
+    if (_desync) return;
+    _desync = true;
+    await showParchmentDialog<void>(
+      context,
+      barrierDismissible: false,
+      title: 'Bağlantı bozuldu',
+      message:
+          'İki cihaz savaşı farklı hesapladı. Bu savaş sayılmayacak; '
+          'kimse kazanmadı, kimse kaybetmedi.',
+      actions: const [ParchmentAction('Çık', null, primary: true)],
+    );
+    if (mounted) Navigator.of(context).pop(false);
+  }
+
+  /// Rakibin sırasında geçen süre (PvP): rakibin cihazı süre aşımını
+  /// yollayamazsa (bağlantı koptu) bu cihaz yollar.
+  int _rivalWait = 0;
+
+  void _tickRival() {
+    if (_pvp == null || _desync || _fx.busy || _s.pendingRetreat != null) {
+      return;
+    }
+    if (++_rivalWait < _siraSeconds + 15) return;
+    _rivalWait = 0;
+    _apply(SiraTimeout(_foe), fromBot: true);
+  }
+
   void _tickSira() {
     // Hikayede sıra süresi yok (PvP kararı yalnız PvP ve testler için).
-    if (!mounted || widget.story || _s.isOver || !_humanTurn) return;
+    if (!mounted || widget.story || _s.isOver) return;
+    if (!_humanTurn) {
+      _tickRival();
+      return;
+    }
     if (_s.sira != _siraOf) {
       setState(() {
         _siraOf = _s.sira;
@@ -489,7 +581,7 @@ class _BattleScreenState extends State<BattleScreen>
   /// kuralı. Hikayede doğrudan yenilgi; insan rakipte rakibe sorulur.
   Future<void> _askRetreat() async {
     if (_s.isOver) {
-      Navigator.of(context).pop(_s.outcome?.winner == Side.a);
+      Navigator.of(context).pop(_s.outcome?.winner == _me);
       return;
     }
     if (_s.pendingRetreat != null) return;
@@ -522,6 +614,8 @@ class _BattleScreenState extends State<BattleScreen>
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (mounted)
         _apply(RetreatAnswer(side.other, allow: true), fromBot: true);
+    } else if (_pvp != null) {
+      _snack('Rakibine soruldu: çekilmene izin verecek mi?');
     } else {
       await _askRetreatAnswer(side.other);
     }
@@ -556,20 +650,29 @@ class _BattleScreenState extends State<BattleScreen>
     final o = _s.outcome;
     if (o == null || _endShown) return;
     _endShown = true;
-    _fx.idle().then((_) {
-      if (!mounted) return;
+    final pvp = _pvp;
+    final san = pvp == null || _desync
+        ? Future<int?>.value()
+        : pvp.finish(o.winner, _s.hash, _moves);
+    _fx.idle().then((_) => san).then((sanDelta) {
+      if (!mounted || _desync) return;
       // Hazırlık maçı yalnız strateji içindir: gelişime dokunmaz.
       final kamBefore = KamProgress.instance.level;
-      final xp = widget.practice ? const <String, XpResult>{} : _awardXp();
+      final xp = _noRewards ? const <String, XpResult>{} : _awardXp();
       final kamAfter = KamProgress.instance.level;
-      final loot = widget.practice ? null : _awardLoot();
+      final loot = _noRewards ? null : _awardLoot();
+      final kind = pvp == null
+          ? (widget.practice && !widget.story ? ' · Hazırlık maçı' : '')
+          : pvp.rewards
+          ? ' · Meydan okuma${sanDelta == null ? '' : ' · Şan ${sanDelta >= 0 ? '+' : ''}$sanDelta'}'
+          : ' · Dostluk maçı';
       showBattleReport(
         context,
         state: _s,
         stats: _stats,
         xp: xp,
         loot: loot,
-        kam: widget.practice
+        kam: _noRewards
             ? null
             : KamResult(
                 gain: _lastKamGain,
@@ -578,19 +681,19 @@ class _BattleScreenState extends State<BattleScreen>
                 mertebe: KamProgress.instance.mertebe.name,
                 newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
               ),
-        title: widget.practice && !widget.story
-            ? '${outcomeText(o)} · Hazırlık maçı'
-            : outcomeText(o),
-        sideNames: {
-          Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
-          Side.b: widget.vsBot ? widget.botName : '2. oyuncu',
-        },
+        title: '${outcomeText(o)}$kind',
+        sideNames: pvp != null
+            ? {_me: 'Senin takımın', _foe: pvp.rivalName}
+            : {
+                Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
+                Side.b: widget.vsBot ? widget.botName : '2. oyuncu',
+              },
       ).then((again) {
         if (!mounted) return;
-        if (again == true) {
+        if (again == true && pvp == null) {
           setState(_restart);
         } else {
-          Navigator.of(context).pop(_s.outcome?.winner == Side.a);
+          Navigator.of(context).pop(_s.outcome?.winner == _me);
         }
       });
     });
@@ -604,10 +707,11 @@ class _BattleScreenState extends State<BattleScreen>
   LootResult _awardLoot() {
     final loot = rollLoot(
       rng: Random(),
-      won: _s.outcome?.winner == Side.a,
+      won: _s.outcome?.winner == _me,
       pool: [for (final h in sandboxHeroes) h.def],
+      pvp: _pvp != null,
       defeated: [
-        for (final u in _s.sideOf(Side.b).units)
+        for (final u in _s.sideOf(_foe).units)
           if (!u.isAlive) u.def.element,
       ],
     );
@@ -633,7 +737,7 @@ class _BattleScreenState extends State<BattleScreen>
   /// öncesi-sonrası raporda gösterilir.
   Map<String, XpResult> _awardXp() {
     final store = HeroXp.instance;
-    final team = _s.sideOf(Side.a).units;
+    final team = _s.sideOf(_me).units;
     final scores = [for (final u in team) _stats.of(u.id).score];
     final gains = allocateXp([
       for (final u in team)
@@ -654,7 +758,7 @@ class _BattleScreenState extends State<BattleScreen>
     KamProgress.instance.add(_lastKamGain);
 
     // Uyum: sahaya çıkan (yedekte hiç girmemiş olmayan) +2, kazanınca +1.
-    final won = _s.outcome?.winner == Side.a;
+    final won = _s.outcome?.winner == _me;
     final bond = HeroBond.instance.afterBattle(
       team: team.map((u) => u.def.id),
       fought: {
@@ -985,7 +1089,7 @@ class _BattleScreenState extends State<BattleScreen>
 
   /// Test araçları (birim detayı/düzenleme, Kut düzenleme, hesaplar,
   /// yeniden başlat) hazırlık maçında kapalı.
-  bool get _debugTools => !widget.practice;
+  bool get _debugTools => !widget.practice && _pvp == null;
 
   void _showDetails(Unit u) {
     if (!_debugTools) return;
@@ -1118,7 +1222,7 @@ class _BattleScreenState extends State<BattleScreen>
 
   /// Alt paneldeki yedekler ve Kut kimin: sırası gelen insan oyuncu, bot
   /// oynarken biz.
-  Side get _panelSide => _humanTurn ? _s.current : Side.a;
+  Side get _panelSide => _humanTurn ? _s.current : _me;
 
   @override
   Widget build(BuildContext context) {
@@ -1256,7 +1360,9 @@ class _BattleScreenState extends State<BattleScreen>
         ? f.first
         : (st.units.isEmpty ? null : st.units.first);
     final lost = st.units.where((u) => u.location == UnitLocation.dead).length;
-    final name = widget.vsBot
+    final name = _pvp != null
+        ? (side == _me ? 'SEN' : kamUpper(context, _pvp!.rivalName))
+        : widget.vsBot
         ? kamUpper(context, widget.botName)
         : (side == Side.a ? '1. OYUNCU' : '2. OYUNCU');
     final row = Row(
@@ -2363,9 +2469,7 @@ class _BattleScreenState extends State<BattleScreen>
       title: tozName(t.id),
       subtitle: !unlocked
           ? '🔒 ${tierRoman[i]}. kademe'
-          : (cd > 0
-                ? (i == 3 ? 'kullanıldı' : '⏳ $cd sıra')
-                : '$cost Kut'),
+          : (cd > 0 ? (i == 3 ? 'kullanıldı' : '⏳ $cd sıra') : '$cost Kut'),
       glow: active || ready,
       accent: active ? Hud.gold : Hud.bronze,
       frames: HudFrames.toz,

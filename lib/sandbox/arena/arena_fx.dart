@@ -34,7 +34,11 @@ AttackStyle attackStyle(String heroId) => switch (HeroSfx.attack(heroId)) {
 /// genişliği birimiyle. İki sıra karşılıklı durur: her yuva karşısındakine
 /// kahramanların baktığı eksende (ekranda yatayla ~30°, kare yönü 45/225) bakar, sıralar bu eksene dik.
 /// Bizimkiler altta sağ üste, rakipler üstte sol alta bakar.
-Offset slotPos(Side side, int slot) => side == Side.a
+/// Ekranın altında (yakında) duran taraf: bu cihazdaki oyuncu. PvP'de
+/// konuk Side.b'dir; savaş ekranı açılırken ayarlar.
+Side arenaMe = Side.a;
+
+Offset slotPos(Side side, int slot) => side == arenaMe
     ? const [
         Offset(-0.372, -0.005),
         Offset(-0.182, 0.105),

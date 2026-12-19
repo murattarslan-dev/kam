@@ -9,6 +9,9 @@ import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../pvp/pvp_lobby.dart';
+import '../pvp/pvp_service.dart';
+import '../widgets/parchment.dart';
 import 'power_ranking.dart';
 
 /// Ana sayfadaki Sıralama düğmesinin ekranı: oyundaki tüm oyuncuların genel
@@ -27,6 +30,7 @@ class _RankingScreenState extends State<RankingScreen> {
   Timer? _debounce;
   bool _loading = false;
   bool _again = false;
+  RankBy _by = RankBy.power;
 
   @override
   void initState() {
@@ -62,6 +66,7 @@ class _RankingScreenState extends State<RankingScreen> {
     _loading = true;
     final data = await PowerRanking.fetch(
       myName: AppScope.of(context).displayName,
+      by: _by,
     );
     _loading = false;
     if (!mounted) return;
@@ -95,8 +100,35 @@ class _RankingScreenState extends State<RankingScreen> {
               child: CircularProgressIndicator(color: KamColors.gold),
             ),
           )
-        else
-          RankingBody(data: data),
+        else ...[
+          // Güç / Şan sekmeleri (Murat 19 Ara).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SegmentedButton<RankBy>(
+              segments: const [
+                ButtonSegment(
+                  value: RankBy.power,
+                  label: Text('GÜÇ'),
+                  icon: Icon(Icons.shield_moon),
+                ),
+                ButtonSegment(
+                  value: RankBy.san,
+                  label: Text('ŞAN'),
+                  icon: Icon(Icons.military_tech),
+                ),
+              ],
+              selected: {_by},
+              onSelectionChanged: (v) {
+                setState(() => _by = v.first);
+                _load();
+              },
+            ),
+          ),
+          RankingBody(
+            data: data,
+            onTap: (e) => showPlayerCard(context, e, mine: e.id == data.me?.id),
+          ),
+        ],
       ],
     );
   }
@@ -104,9 +136,12 @@ class _RankingScreenState extends State<RankingScreen> {
 
 /// Sıralama içeriği (kendi sıran + ilk 100); testte örnek veriyle çizilir.
 class RankingBody extends StatelessWidget {
-  const RankingBody({super.key, required this.data});
+  const RankingBody({super.key, required this.data, this.onTap});
 
   final RankingData data;
+
+  /// Satıra dokununca (oyuncu kartı: Şan, çevrimiçi, Meydan oku).
+  final void Function(RankEntry entry)? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +157,7 @@ class RankingBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionTitle(l.rankingYou),
-                _RankRow(entry: me, mine: true, large: true),
+                _RankRow(entry: me, by: data.by, mine: true, large: true),
               ],
             ),
           ),
@@ -144,7 +179,12 @@ class RankingBody extends StatelessWidget {
                 )
               else
                 for (final e in data.top)
-                  _RankRow(entry: e, mine: e.id == me?.id),
+                  _RankRow(
+                    entry: e,
+                    by: data.by,
+                    mine: e.id == me?.id,
+                    onTap: onTap == null ? null : () => onTap!(e),
+                  ),
             ],
           ),
         ),
@@ -154,9 +194,17 @@ class RankingBody extends StatelessWidget {
 }
 
 class _RankRow extends StatelessWidget {
-  const _RankRow({required this.entry, this.mine = false, this.large = false});
+  const _RankRow({
+    required this.entry,
+    this.by = RankBy.power,
+    this.mine = false,
+    this.large = false,
+    this.onTap,
+  });
 
   final RankEntry entry;
+  final RankBy by;
+  final VoidCallback? onTap;
   final bool mine;
   final bool large;
 
@@ -170,7 +218,7 @@ class _RankRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = entry.rank;
     final medal = r >= 1 && r <= 3 ? _medals[r - 1] : null;
-    return Container(
+    final row = Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: EdgeInsets.symmetric(horizontal: 6, vertical: large ? 8 : 5),
       decoration: BoxDecoration(
@@ -226,14 +274,21 @@ class _RankRow extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SlotIcon(
-                    UiAsset.iconPower,
-                    Icons.shield_moon,
-                    size: large ? 22 : 18,
-                  ),
+                  if (by == RankBy.san)
+                    Icon(
+                      Icons.military_tech,
+                      color: KamColors.gold,
+                      size: large ? 22 : 18,
+                    )
+                  else
+                    SlotIcon(
+                      UiAsset.iconPower,
+                      Icons.shield_moon,
+                      size: large ? 22 : 18,
+                    ),
                   const SizedBox(width: 4),
                   Text(
-                    groupThousands(entry.power),
+                    groupThousands(by == RankBy.san ? entry.san : entry.power),
                     style: TextStyle(
                       fontFamily: KamFonts.title,
                       fontWeight: FontWeight.w700,
@@ -248,8 +303,75 @@ class _RankRow extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return row;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: row,
+    );
   }
 }
+
+/// Oyuncu kartı (sıralamadan): Şan, güç, çevrimiçi durumu ve Meydan oku.
+Future<void> showPlayerCard(
+  BuildContext context,
+  RankEntry e, {
+  required bool mine,
+}) => showParchmentSheet<void>(
+  context,
+  title: e.name,
+  builder: (ctx) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ValueListenableBuilder<Set<String>>(
+        valueListenable: PvpService.online,
+        builder: (_, online, _) {
+          final on = mine || online.contains(e.id);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.circle,
+                size: 12,
+                color: on ? const Color(0xFF5BC26A) : const Color(0xFF7A6F62),
+              ),
+              const SizedBox(width: 6),
+              Text(on ? 'Çevrimiçi' : 'Çevrimdışı'),
+            ],
+          );
+        },
+      ),
+      const SizedBox(height: 12),
+      Text(
+        'Güç: ${groupThousands(e.power)}    Şan: ${groupThousands(e.san)}',
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      const SizedBox(height: 16),
+      if (!mine)
+        FilledButton.icon(
+          icon: const Icon(Icons.sports_kabaddi),
+          label: const Text('Meydan oku'),
+          onPressed: () {
+            Navigator.of(ctx).pop();
+            PvpLobby.challenge(context, targetId: e.id, targetName: e.name);
+          },
+        ),
+      if (!mine)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text(
+            'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, ganimet '
+            've Şan kazanılır. Değilse ya da reddederse dijital kopyasıyla '
+            'ganimetsiz savaşabilirsin.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12),
+          ),
+        ),
+    ],
+  ),
+);
 
 /// 1234567 → "1.234.567".
 String groupThousands(int n) {

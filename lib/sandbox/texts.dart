@@ -6,6 +6,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/theme.dart';
 import 'heroes.dart';
+import 'arena/arena_fx.dart' show arenaMe;
 
 String teamName(Team t) => switch (t) {
   Team.gok => 'Gök',
@@ -353,12 +354,12 @@ String unitName(BattleState s, String id) {
   final u = s.unitById(id);
   if (u == null) return id;
   final name = heroById[u.def.id]?.name ?? u.def.id;
-  return '$name (${u.side == Side.a ? 'sen' : 'rakip'})';
+  return '$name (${u.side == arenaMe ? 'sen' : 'rakip'})';
 }
 
 String? eventText(BattleState s, BattleEvent e) => switch (e) {
   SiraStarted(:final side, :final sira, :final round) =>
-    '— Tur $round, sıra $sira: ${side == Side.a ? 'Sen' : 'Rakip'} —',
+    '— Tur $round, sıra $sira: ${side == arenaMe ? 'Sen' : 'Rakip'} —',
   DamageDealt d =>
     d.miss
         ? '${unitName(s, d.sourceId)} ıskaladı'
@@ -372,7 +373,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   HpLost h =>
     '${unitName(s, h.unitId)} −${kamNum(h.amount)} can (${sourceName(h.cause)})',
   KutChanged k when k.delta > 1 =>
-    '${k.side == Side.a ? 'Sen' : 'Rakip'} +${k.delta} Kut',
+    '${k.side == arenaMe ? 'Sen' : 'Rakip'} +${k.delta} Kut',
   KutChanged _ => null,
   UnitEvolved u =>
     '${unitName(s, u.unitId)} evrimleşti: ${tierRoman[u.tier - 1]}. kademe',
@@ -380,7 +381,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   UnitWithdrawn u => '${unitName(s, u.unitId)} kenara çekildi',
   TozUsed t => '${unitName(s, t.unitId)} Töz: ${tozName(t.tozId)}',
   MiracleCast m =>
-    '${m.side == Side.a ? 'Sen' : 'Rakip'} mucize: ${miracleName(m.miracle)}'
+    '${m.side == arenaMe ? 'Sen' : 'Rakip'} mucize: ${miracleName(m.miracle)}'
         '${m.wasSealed ? ' — Toprak Mührü\'ne çarptı, boşa düştü!' : ''}',
   StatusApplied st => switch (st.kind) {
     StatusKind.attackBuff => '${unitName(s, st.unitId)} saldırı artışı',
@@ -410,28 +411,28 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
   },
   SideEffectApplied se =>
-    '${se.side == Side.a ? 'Sen' : 'Rakip'}: ${switch (se.kind) {
+    '${se.side == arenaMe ? 'Sen' : 'Rakip'}: ${switch (se.kind) {
       SideEffectKind.tozLock => 'Töz kilitlendi',
       SideEffectKind.sealed => 'mühürlendi',
     }} (${sourceName(se.source)})',
   BuffsWiped b =>
-    '${b.side == Side.a ? 'Senin' : 'Rakibin'} geçici etkileri silindi, pasifler söndü',
+    '${b.side == arenaMe ? 'Senin' : 'Rakibin'} geçici etkileri silindi, pasifler söndü',
   SideRewound r =>
-    '${r.side == Side.a ? 'Senin' : 'Rakibin'} takımın sıra ${r.toSira}\'e geri sarıldı',
+    '${r.side == arenaMe ? 'Senin' : 'Rakibin'} takımın sıra ${r.toSira}\'e geri sarıldı',
   ContributionEarned() => null,
   ScenarioFired f => f.dialogue,
   RetreatRequested r =>
-    '${r.side == Side.a ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
+    '${r.side == arenaMe ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
   UnitDisobeyed d =>
     '${unitName(s, d.unitId)} emri dinlemedi (uyumu düşük), saldırı boşa gitti',
   RetreatDenied(:final side, keptUnitId: final kept?) =>
-    '${side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı, '
+    '${side == arenaMe ? 'Sen' : 'Rakip'} töreye aykırı saldırdı, '
         'töre cezalandırdı: yalnız ${unitName(s, kept)} kaldı, %3 canla',
   RetreatDenied(:final side, exempt: true) =>
-    '${side == Side.a ? 'Sen' : 'Rakip'} çekilene izin vermedi; '
+    '${side == arenaMe ? 'Sen' : 'Rakip'} çekilene izin vermedi; '
         'son 24 saatte onu bağışladığı için töre ses çıkarmadı, savaş sürüyor',
   RetreatDenied r =>
-    '${r.side == Side.a ? 'Sen' : 'Rakip'} töreye aykırı saldırdı; '
+    '${r.side == arenaMe ? 'Sen' : 'Rakip'} töreye aykırı saldırdı; '
         'töre bu sefer göz yumdu, savaş sürüyor',
   BattleEnded b => outcomeText(b.outcome),
 };
@@ -439,7 +440,7 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
 String outcomeText(BattleOutcome o) {
   final who = o.winner == null
       ? 'Berabere'
-      : (o.winner == Side.a ? 'Kazandın!' : 'Kaybettin');
+      : (o.winner == arenaMe ? 'Kazandın!' : 'Kaybettin');
   final why = switch (o.reason) {
     OutcomeReason.fieldCleared => 'saha boşaldı',
     OutcomeReason.roundLimit => '${Rules.maxRounds} tur doldu, can yüzdeleri',

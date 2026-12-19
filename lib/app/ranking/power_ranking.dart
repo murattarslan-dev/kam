@@ -13,13 +13,20 @@ class RankEntry {
     required this.id,
     required this.name,
     required this.power,
+    this.san = 1000,
   });
 
   final int rank;
   final String id;
   final String name;
   final int power;
+
+  /// Arena puanı (Murat 19 Ara): meydan okumalarla değişir.
+  final int san;
 }
+
+/// Sıralamanın ölçüsü: savaş gücü ya da Şan.
+enum RankBy { power, san }
 
 /// Sıralama ekranının verisi. [available] false ise sunucuda savaş gücü
 /// sütunu yok (ya da bağlantı yok): yalnız oyuncunun kendisi gösterilir.
@@ -28,8 +35,10 @@ class RankingData {
     required this.top,
     required this.me,
     required this.available,
+    this.by = RankBy.power,
   });
 
+  final RankBy by;
   final List<RankEntry> top;
 
   /// Oyuncunun kendi satırı (ilk sayfada olmasa da gösterilir).
@@ -115,48 +124,64 @@ class PowerRanking {
   }
 
   /// İlk [pageSize] oyuncu + oyuncunun kendi sırası.
-  static Future<RankingData> fetch({required String myName}) async {
+  static Future<RankingData> fetch({
+    required String myName,
+    RankBy by = RankBy.power,
+  }) async {
     final db = _db, id = _playerId;
     final myPower = accountWarPower();
     RankingData local() => RankingData(
       top: const [],
       me: RankEntry(rank: 0, id: id ?? '', name: myName, power: myPower),
       available: false,
+      by: by,
     );
     if (db == null || id == null) return local();
     await pushNow();
+    final column = by == RankBy.san ? 'san' : 'war_power';
     try {
       final rows = await db
           .from('profiles')
-          .select('id, display_name, war_power')
-          .order('war_power', ascending: false)
+          .select('id, display_name, war_power, san')
+          .order(column, ascending: false)
           .order('created_at')
           .limit(pageSize);
+      RankEntry entry(int rank, Map<String, dynamic> r) => RankEntry(
+        rank: rank,
+        id: r['id'] as String,
+        name: r['display_name'] as String,
+        power: (r['war_power'] as num?)?.toInt() ?? 0,
+        san: (r['san'] as num?)?.toInt() ?? 1000,
+      );
       final top = <RankEntry>[
-        for (final (i, r) in rows.indexed)
-          RankEntry(
-            rank: i + 1,
-            id: r['id'] as String,
-            name: r['display_name'] as String,
-            power: (r['war_power'] as num?)?.toInt() ?? 0,
-          ),
+        for (final (i, r) in rows.indexed) entry(i + 1, r),
       ];
       var me = top.where((e) => e.id == id).firstOrNull;
       if (me == null) {
-        // İlk sayfada değil: kendinden güçlü oyuncu sayısı + 1.
+        // İlk sayfada değil: kendinden üstte olan oyuncu sayısı + 1.
+        final mine = await db
+            .from('profiles')
+            .select('id, display_name, war_power, san')
+            .eq('id', id)
+            .single();
+        final value = by == RankBy.san
+            ? (mine['san'] as num?)?.toInt() ?? 1000
+            : myPower;
         final above = await db
             .from('profiles')
             .select('id')
-            .gt('war_power', myPower)
+            .gt(column, value)
             .count(CountOption.exact);
+        final e = entry(above.count + 1, mine);
         me = RankEntry(
-          rank: above.count + 1,
+          rank: e.rank,
           id: id,
           name: myName,
           power: myPower,
+          san: e.san,
         );
       }
-      return RankingData(top: top, me: me, available: true);
+      return RankingData(top: top, me: me, available: true, by: by);
     } on PostgrestException catch (e) {
       debugPrint('Sıralama okunamadı: ${e.message}');
       return local();

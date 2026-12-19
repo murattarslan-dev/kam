@@ -29,8 +29,20 @@ enum Opponent { bot, hotseat }
 
 enum FirstMove { me, rival, random }
 
+/// PvP takım seçimi: dostluk ganimetsizdir (tam can), meydan okuma
+/// ganimetli (kalan canla).
+enum PvpPick { none, friendly, challenge }
+
 class SetupScreen extends StatefulWidget {
-  const SetupScreen({super.key, this.practice = false});
+  const SetupScreen({
+    super.key,
+    this.practice = false,
+    this.pvp = PvpPick.none,
+  });
+
+  /// Çevrimiçi rakibe takım seçimi: yalnız kendi (sahip olunan)
+  /// kahramanların seçilir, "Hazırım" seçilen kimlikleri döndürür.
+  final PvpPick pvp;
 
   /// Hazırlık maçı: rakip her zaman bot; oyuncu botun kişiliğini, takımını,
   /// kademesini ve seviyesini ayarlar. Savaş XP, uyum ve cana dokunmaz;
@@ -59,6 +71,20 @@ class _SetupScreenState extends State<SetupScreen> {
   static const _levelSteps = [1, 10, 20, 30, 40, 50];
 
   bool get _practice => widget.practice;
+  bool get _pvpPick => widget.pvp != PvpPick.none;
+
+  /// Izgaradaki kahramanlar: PvP'de yalnız sahip olunanlar.
+  List<SandboxHero> get _grid => _pvpPick
+      ? [
+          for (final h in sandboxHeroes)
+            if (HeroProgress.owns(h.def.id)) h,
+        ]
+      : sandboxHeroes;
+
+  /// PvP: seçilen kahraman kimliklerini döndürür (ilk 3 saha, sonraki 2
+  /// yedek); kurulumu PvP tarafı kurar.
+  void _pickDone() =>
+      Navigator.of(context).pop(List<String>.of(_picks[Side.a]!));
   Timer? _hpTimer;
   final _rnd = Random();
 
@@ -266,7 +292,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       children: [
-                        _sideTabs(),
+                        if (!_pvpPick) _sideTabs(),
                         _lineup(),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
@@ -294,9 +320,9 @@ class _SetupScreenState extends State<SetupScreen> {
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 10,
                     ),
-                    itemCount: sandboxHeroes.length,
+                    itemCount: _grid.length,
                     itemBuilder: (context, i) {
-                      final h = sandboxHeroes[i];
+                      final h = _grid[i];
                       final order = _current.indexOf(h.def.id);
                       return _HeroPickCard(
                         hero: h,
@@ -352,7 +378,12 @@ class _SetupScreenState extends State<SetupScreen> {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    widget.practice ? 'HAZIRLIK MAÇI' : 'SAVAŞ HAZIRLIĞI',
+                    switch (widget.pvp) {
+                      PvpPick.friendly => 'DOSTLUK MAÇI',
+                      PvpPick.challenge => 'MEYDAN OKUMA',
+                      PvpPick.none =>
+                        widget.practice ? 'HAZIRLIK MAÇI' : 'SAVAŞ HAZIRLIĞI',
+                    },
                     style: const TextStyle(
                       fontFamily: KamFonts.title,
                       fontWeight: FontWeight.w900,
@@ -364,9 +395,16 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
                 Text(
-                  widget.practice
-                      ? 'Rakibini kur · XP, uyum ve can etkilenmez'
-                      : 'Test savaşı · takımını kur',
+                  switch (widget.pvp) {
+                    PvpPick.friendly =>
+                      'Takımını kur · ganimet yok, herkes tam canla',
+                    PvpPick.challenge =>
+                      'Takımını kur · kalan canla girersin, ganimet ×1,5',
+                    PvpPick.none =>
+                      widget.practice
+                          ? 'Rakibini kur · XP, uyum ve can etkilenmez'
+                          : 'Test savaşı · takımını kur',
+                  },
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontSize: 11,
@@ -610,78 +648,92 @@ class _SetupScreenState extends State<SetupScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_practice) ...[
-                        option(
-                          'KİŞİLİK',
-                          kamUpper(context, _bot.name),
-                          _pickBot,
-                        ),
-                        option(
-                          'ZORLUK',
-                          kamUpper(context, difficultyName(_bot.difficulty)),
+                if (widget.pvp == PvpPick.challenge)
+                  () {
+                    final cost = _healCost();
+                    return option(
+                      'CANLAR',
+                      cost == 0 ? 'DOLU' : '$cost KRİSTAL',
+                      _healAll,
+                    );
+                  }()
+                else if (!_pvpPick)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_practice) ...[
+                          option(
+                            'KİŞİLİK',
+                            kamUpper(context, _bot.name),
+                            _pickBot,
+                          ),
+                          option(
+                            'ZORLUK',
+                            kamUpper(context, difficultyName(_bot.difficulty)),
+                            () {
+                              _bot = _bot.withDifficulty(
+                                cycle(BotDifficulty.values, _bot.difficulty),
+                              );
+                              unawaited(_bot.save());
+                            },
+                          ),
+                          option(
+                            'RAKİP KADEME',
+                            _rivalTierSetting == 0
+                                ? 'SENİNKİ'
+                                : tierRoman[_rivalTierSetting - 1],
+                            () => _rivalTierSetting = cycle(const [
+                              0,
+                              1,
+                              2,
+                              3,
+                            ], _rivalTierSetting),
+                          ),
+                          option(
+                            'RAKİP SEVİYE',
+                            '$_rivalLevel',
+                            () => _rivalLevel = cycle(_levelSteps, _rivalLevel),
+                          ),
+                        ] else
+                          option(
+                            'RAKİP',
+                            _opponent == Opponent.bot ? 'BOT' : 'AYNI TELEFON',
+                            () => _opponent = cycle(Opponent.values, _opponent),
+                          ),
+                        option('İLK HAMLE', switch (_first) {
+                          FirstMove.me => 'SEN',
+                          FirstMove.rival => 'RAKİP',
+                          FirstMove.random => 'RASTGELE',
+                        }, () => _first = cycle(FirstMove.values, _first)),
+                        if (!_practice) ...[
+                          option(
+                            'SAHİP KADEME',
+                            _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
+                            () => _tier = cycle(const [0, 1, 2, 3], _tier),
+                          ),
                           () {
-                            _bot = _bot.withDifficulty(
-                              cycle(BotDifficulty.values, _bot.difficulty),
+                            final cost = _healCost();
+                            return option(
+                              'CANLAR',
+                              cost == 0 ? 'DOLU' : '$cost KRİSTAL',
+                              _healAll,
                             );
-                            unawaited(_bot.save());
-                          },
-                        ),
-                        option(
-                          'RAKİP KADEME',
-                          _rivalTierSetting == 0
-                              ? 'SENİNKİ'
-                              : tierRoman[_rivalTierSetting - 1],
-                          () => _rivalTierSetting = cycle(const [
-                            0,
-                            1,
-                            2,
-                            3,
-                          ], _rivalTierSetting),
-                        ),
-                        option(
-                          'RAKİP SEVİYE',
-                          '$_rivalLevel',
-                          () => _rivalLevel = cycle(_levelSteps, _rivalLevel),
-                        ),
-                      ] else
-                        option(
-                          'RAKİP',
-                          _opponent == Opponent.bot ? 'BOT' : 'AYNI TELEFON',
-                          () => _opponent = cycle(Opponent.values, _opponent),
-                        ),
-                      option('İLK HAMLE', switch (_first) {
-                        FirstMove.me => 'SEN',
-                        FirstMove.rival => 'RAKİP',
-                        FirstMove.random => 'RASTGELE',
-                      }, () => _first = cycle(FirstMove.values, _first)),
-                      if (!_practice) ...[
-                        option(
-                          'SAHİP KADEME',
-                          _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
-                          () => _tier = cycle(const [0, 1, 2, 3], _tier),
-                        ),
-                        () {
-                          final cost = _healCost();
-                          return option(
-                            'CANLAR',
-                            cost == 0 ? 'DOLU' : '$cost KRİSTAL',
-                            _healAll,
-                          );
-                        }(),
+                          }(),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
                 const SizedBox(height: 8),
                 KamButton(
-                  label: 'Savaşa başla',
+                  label: _pvpPick ? 'Hazırım' : 'Savaşa başla',
                   icon: Icons.flash_on,
-                  onPressed: canStart ? _start : null,
+                  onPressed: !canStart
+                      ? null
+                      : _pvpPick
+                      ? _pickDone
+                      : _start,
                 ),
               ],
             ),
