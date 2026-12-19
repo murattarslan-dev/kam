@@ -494,7 +494,7 @@ class _ArenaPainter extends CustomPainter {
         img.height.toDouble(),
       );
       canvas.save();
-      if (u.side == Side.b) {
+      if (u.side != arenaMe) {
         canvas.translate(dst.center.dx * 2, 0);
         canvas.scale(-1, 1);
       }

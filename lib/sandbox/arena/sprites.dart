@@ -11,6 +11,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import 'arena_fx.dart' show arenaMe;
+
 class SpriteMotion {
   const SpriteMotion({
     required this.start,
@@ -103,7 +105,7 @@ abstract final class SpriteBank {
   static bool hasAsset(String path) => _assets.contains(path);
 
   static String _key(String id, int tier, Side side) =>
-      '${id}_${tier}_${side == Side.a ? 'a' : 'b'}';
+      '${id}_${tier}_${side == arenaMe ? 'a' : 'b'}';
 
   static SpriteSheet? get(String id, int tier, Side side) {
     for (final t in [tier, tier - 1, tier - 2, tier + 1, tier + 2]) {

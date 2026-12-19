@@ -24,6 +24,7 @@ import '../story/story_progress.dart';
 import '../widgets/parchment.dart';
 import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
+import '../pvp/pvp_lobby.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -55,6 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final account = AppScope.of(context).account;
     if (account != null) {
       PowerRanking.startSync(account.client, account.playerId);
+      // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
+      PvpLobby.listenIncoming(this);
     }
   }
 
@@ -73,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: icon,
         body: l.arenaIntro,
         action: _ArenaModes(
+          onFriendly: () => PvpLobby.openFriendly(context),
           onPractice: () => _openTestBattle(context, practice: true),
           onTest: () => _openTestBattle(context),
         ),
@@ -125,6 +129,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (s == _tab) return;
                         Sfx.instance.play(SfxSound.sayfaGecis);
                         setState(() => _tab = s);
+                        // Yarım kalan PvP savaşı varsa Arena doğrudan ona
+                        // alır (Murat 19 Ara).
+                        if (s == _Section.battle) {
+                          PvpLobby.resumeIfAny(context);
+                        }
                       },
                     ),
                   ],
@@ -943,8 +952,13 @@ class _ChatPlate extends StatelessWidget {
 /// Arena modları: dostluk, hazırlık, sıralama. Şimdilik yalnız hazırlık
 /// açık; altta motor test savaşı.
 class _ArenaModes extends StatelessWidget {
-  const _ArenaModes({required this.onPractice, required this.onTest});
+  const _ArenaModes({
+    required this.onFriendly,
+    required this.onPractice,
+    required this.onTest,
+  });
 
+  final VoidCallback onFriendly;
   final VoidCallback onPractice;
   final VoidCallback onTest;
 
@@ -962,7 +976,7 @@ class _ArenaModes extends StatelessWidget {
           label: l.arenaFriendly,
           icon: Icons.handshake,
           kind: KamButtonKind.secondary,
-          onPressed: () => soon(l.arenaFriendly),
+          onPressed: onFriendly,
         ),
         const SizedBox(height: 10),
         KamButton(
