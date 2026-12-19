@@ -10,6 +10,9 @@ import '../app/heroes/hero_bond.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
+import '../app/session.dart';
+import '../app/story/story_progress.dart' show kamDebugTools;
+import '../app/widgets/parchment.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
@@ -150,6 +153,40 @@ class _SetupScreenState extends State<SetupScreen> {
         _current.add(id);
       }
     });
+  }
+
+  /// Sahip olunan kahramanları kristalle tam cana doldurmanın bedeli:
+  /// dolacak can kadar (Murat 19 Ara).
+  int _healCost() => HeroHealth.instance.healCost({
+    for (final h in sandboxHeroes)
+      if (HeroProgress.owns(h.def.id))
+        h.def.id: HeroProgress.maxHp(currentDef(h.def.id)),
+  });
+
+  void _healAll() {
+    final cost = _healCost();
+    if (cost == 0) return;
+    final messenger = ScaffoldMessenger.of(context);
+    String msg;
+    if (kamDebugTools) {
+      // Test derlemesi: kristal satışı yok, doldurma ücretsiz.
+      msg = 'Canlar doldu (test: $cost kristal ücretsiz)';
+    } else {
+      final session = context
+          .getInheritedWidgetOfExactType<AppScope>()
+          ?.notifier;
+      if (session == null || !session.spendCrystals(cost)) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(parchmentSnack('Yetersiz kristal ($cost gerekli)'));
+        return;
+      }
+      msg = 'Canlar doldu (−$cost kristal)';
+    }
+    HeroHealth.instance.fillAll();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(parchmentSnack(msg));
   }
 
   void _remove(String id) {
@@ -628,7 +665,14 @@ class _SetupScreenState extends State<SetupScreen> {
                           _tier == 0 ? 'KENDİ' : tierRoman[_tier - 1],
                           () => _tier = cycle(const [0, 1, 2, 3], _tier),
                         ),
-                        option('CANLAR', 'DOLDUR', HeroHealth.instance.fillAll),
+                        () {
+                          final cost = _healCost();
+                          return option(
+                            'CANLAR',
+                            cost == 0 ? 'DOLU' : '$cost KRİSTAL',
+                            _healAll,
+                          );
+                        }(),
                       ],
                     ],
                   ),
