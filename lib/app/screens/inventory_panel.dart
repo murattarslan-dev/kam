@@ -7,10 +7,12 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/economy_rules.dart';
 import '../economy/wallet.dart';
+import '../economy/toz_gear.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_detail_screen.dart';
 import '../heroes/hero_progress.dart';
 import '../heroes/hero_shards.dart';
+import '../heroes/toz_slots.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -87,12 +89,13 @@ class InventoryPanel extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             SectionTitle(l.invToz),
-            const _Faded([
-              UiAsset.tozSocketLocked,
-              UiAsset.tozSocketLocked,
-              UiAsset.tozSocketLocked,
-            ]),
-            _empty(l.invTozEmpty),
+            // Araştırma ağı gelene kadar bütün tarifler açık (Murat 19 Ara).
+            _empty(l.tozResearchNote),
+            for (final r in gearRecipes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: GearRecipeTile(recipe: r),
+              ),
             const SizedBox(height: 14),
             SectionTitle(l.invChests),
             const _Faded([

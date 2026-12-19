@@ -2466,6 +2466,198 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Kahramanlar ve kam seviye 50'**
   String get debugMaxLevels;
+
+  /// No description provided for @gearKozYuregi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köz Yüreği'**
+  String get gearKozYuregi;
+
+  /// No description provided for @gearPinarGozu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pınar Gözü'**
+  String get gearPinarGozu;
+
+  /// No description provided for @gearKayaSirti.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaya Sırtı'**
+  String get gearKayaSirti;
+
+  /// No description provided for @gearKokBagi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kök Bağı'**
+  String get gearKokBagi;
+
+  /// No description provided for @gearBilenmisDemir.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilenmiş Demir'**
+  String get gearBilenmisDemir;
+
+  /// No description provided for @gearEsinti.
+  ///
+  /// In tr, this message translates to:
+  /// **'Esinti'**
+  String get gearEsinti;
+
+  /// No description provided for @gearToprakSesi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toprağın Sesi'**
+  String get gearToprakSesi;
+
+  /// No description provided for @gearGokOku.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gök Oku'**
+  String get gearGokOku;
+
+  /// No description provided for @gearKaraSu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kara Su'**
+  String get gearKaraSu;
+
+  /// No description provided for @gearKozYuregiDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saldırı +%6.'**
+  String get gearKozYuregiDesc;
+
+  /// No description provided for @gearPinarGozuDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her kendi sırasının başında en yüksek canının %3\'ü kadar iyileşir.'**
+  String get gearPinarGozuDesc;
+
+  /// No description provided for @gearKayaSirtiDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşmandan aldığı hasar -%6.'**
+  String get gearKayaSirtiDesc;
+
+  /// No description provided for @gearKokBagiDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek can +%8.'**
+  String get gearKokBagiDesc;
+
+  /// No description provided for @gearBilenmisDemirDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kritik şansı +%5.'**
+  String get gearBilenmisDemirDesc;
+
+  /// No description provided for @gearEsintiDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşman vuruşunu %5 olasılıkla savuşturur.'**
+  String get gearEsintiDesc;
+
+  /// No description provided for @gearToprakSesiDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahadaki dostlar bir sıra boyunca +%10 saldırı kazanır.'**
+  String get gearToprakSesiDesc;
+
+  /// No description provided for @gearGokOkuDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşmana saldırının 1,3 katı hasar.'**
+  String get gearGokOkuDesc;
+
+  /// No description provided for @gearKaraSuDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen düşman 2 sıra boyunca her sırasında en yüksek canının %4\'ü kadar zehir hasarı alır.'**
+  String get gearKaraSuDesc;
+
+  /// No description provided for @tozCraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üret'**
+  String get tozCraft;
+
+  /// No description provided for @tozSlots.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töz yuvaları'**
+  String get tozSlots;
+
+  /// No description provided for @tozSlotEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş yuva'**
+  String get tozSlotEmpty;
+
+  /// No description provided for @tozRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sök'**
+  String get tozRemove;
+
+  /// No description provided for @tozPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Töz tak'**
+  String get tozPick;
+
+  /// No description provided for @tozNoneFits.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyan, boşta Töz yok. Envanter\'den üretebilirsin.'**
+  String get tozNoneFits;
+
+  /// No description provided for @tozPassiveTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pasif'**
+  String get tozPassiveTag;
+
+  /// No description provided for @tozManualTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle · {kut} Kut · savaşta bir kez'**
+  String tozManualTag(int kut);
+
+  /// No description provided for @tozFitsFor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyan: {what}'**
+  String tozFitsFor(String what);
+
+  /// No description provided for @tozCrafted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} üretildi'**
+  String tozCrafted(String name);
+
+  /// No description provided for @tozNotEnough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akçe ya da cevher yetmiyor'**
+  String get tozNotEnough;
+
+  /// No description provided for @tozHaveCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elde {have} · takılı {used}'**
+  String tozHaveCount(int have, int used);
+
+  /// No description provided for @tozSlotLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademede açılır'**
+  String tozSlotLocked(int tier);
+
+  /// No description provided for @tozResearchNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araştırma ağı gelene kadar bütün tarifler açık.'**
+  String get tozResearchNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

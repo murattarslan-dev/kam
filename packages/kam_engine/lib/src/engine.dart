@@ -150,6 +150,7 @@ class Battle {
       location: loc,
       slot: slot,
       disobeyChance: u.disobeyChance.clamp(0.0, 1.0),
+      gear: u.gear,
     );
     unit.hp = (unit.maxHp * u.hpRatio.clamp(0.0, 1.0)).round().clamp(
       1,
@@ -283,15 +284,11 @@ class Battle {
     final found = _ownFieldUnit(t.side, t.unitId);
     if (found is Rejection) return found;
     final u = found as Unit;
-    if (t.index != 1 && t.index != 2) {
-      return const Rejection(RejectionCode.tozNotUnlocked);
-    }
-    final toz = t.index == 1 ? u.def.toz1 : u.def.toz2;
     // Töz sahip olunan kademeyle açılır; savaş içi evrim gerekmez
     // (Murat 18 Ara): 3. kademeye sahip kahraman 1. kademede de Töz 2'yi
-    // kullanır.
-    final neededTier = t.index + 1;
-    if (toz == null || u.ownedTier < neededTier) {
+    // kullanır. Takılı Töz (3) her zaman açık.
+    final toz = u.tozAt(t.index);
+    if (toz == null || !u.tozUnlocked(t.index)) {
       return const Rejection(RejectionCode.tozNotUnlocked);
     }
     // Töz saldırı hakkını harcamaz: saldırıdan önce ya da sonra kullanılabilir.
@@ -1033,7 +1030,7 @@ class Battle {
   /// [u] kahramanının [index]. Töz'ünün şu anki Kut bedeli (Gök'ün
   /// Bilgelik indirimi dahil). Töz yoksa null.
   int? tozCost(Unit u, int index) {
-    final toz = index == 1 ? u.def.toz1 : (index == 2 ? u.def.toz2 : null);
+    final toz = u.tozAt(index);
     return toz == null ? null : _tozCost(u, toz);
   }
 
@@ -1041,8 +1038,8 @@ class Battle {
   /// sürüyor ya da Kut yetmiyor. Rakibin kilitleri (Kök Bağı, Susturan
   /// Toprak) bilerek dahil DEĞİL: oyuncu kilidi denediğinde fark eder.
   Rejection? tozBlocker(Unit u, int index) {
-    final toz = index == 1 ? u.def.toz1 : (index == 2 ? u.def.toz2 : null);
-    if (toz == null || u.ownedTier < index + 1) {
+    final toz = u.tozAt(index);
+    if (toz == null || !u.tozUnlocked(index)) {
       return const Rejection(RejectionCode.tozNotUnlocked);
     }
     if (u.tozCooldowns[index - 1] > 0) {
@@ -1343,6 +1340,9 @@ class Battle {
           !state.sideOf(target.side).passivesSuppressed) {
         miss = state.rng.chance(p!.valuesFor(target.tier)[0]);
       }
+      if (!miss && target.gear.evade > 0) {
+        miss = state.rng.chance(target.gear.evade);
+      }
     }
     if (miss) {
       _events.add(
@@ -1363,7 +1363,8 @@ class Battle {
       (attacker.side == gentleman
               ? Rules.gentlemanCritChance
               : Rules.baseCritChance) +
-          shadow,
+          shadow +
+          (target.side != attacker.side ? attacker.gear.critBonus : 0),
     );
     final sure = attacker.statusOf(StatusKind.sureCrit);
     if (sure != null && target.side != attacker.side) {
@@ -1527,7 +1528,7 @@ class Battle {
     final aura = target.statusOf(StatusKind.curseAura);
     if (aura == null) return;
     var sira = 3;
-    for (final t in [target.def.toz1, target.def.toz2]) {
+    for (final t in [target.def.toz1, target.def.toz2, target.gear.manual]) {
       for (final e in t?.effects ?? const <TozEffect>[]) {
         if (e is TozCurse) sira = e.curseSira;
       }
@@ -1833,6 +1834,7 @@ class Battle {
       dmg *= 1 - reduction;
       dmg *= 1 - fullMoonGuardOf(target);
       dmg *= 1 - firstHitReductionOf(attacker, target, crit: crit);
+      if (attacker.side != target.side) dmg *= 1 - target.gear.damageTaken;
       final tp = target.def.passive;
       if (tp?.kind == PassiveKind.sizeShift &&
           !state.sideOf(target.side).passivesSuppressed &&
@@ -2010,6 +2012,7 @@ class Battle {
     _tickRegen();
     _tickPoison();
     _healLowestAllies();
+    _gearSiraHeal();
     _guardLowest();
     _castShadows();
     _regenLost();
@@ -2085,6 +2088,16 @@ class Battle {
           }
         }
       }
+    }
+  }
+
+  /// Takılı Töz (Sub: Pınar Gözü): sırası başlayan tarafta sahadaki
+  /// kahraman en yüksek canının bir oranı kadar iyileşir.
+  void _gearSiraHeal() {
+    for (final u in _sortedField(state.current)) {
+      final r = u.gear.siraHeal;
+      if (r <= 0 || !u.isAlive || u.hp >= u.maxHp) continue;
+      _heal(u, (u.maxHp * r).round(), by: u.id, cause: 'gear_pinar');
     }
   }
 

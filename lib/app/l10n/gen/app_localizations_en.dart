@@ -1412,4 +1412,114 @@ class LEn extends L {
 
   @override
   String get debugMaxLevels => 'Heroes and kam to level 50';
+
+  @override
+  String get gearKozYuregi => 'Ember Heart';
+
+  @override
+  String get gearPinarGozu => 'Spring\'s Eye';
+
+  @override
+  String get gearKayaSirti => 'Rock Ridge';
+
+  @override
+  String get gearKokBagi => 'Root Bond';
+
+  @override
+  String get gearBilenmisDemir => 'Honed Iron';
+
+  @override
+  String get gearEsinti => 'Breeze';
+
+  @override
+  String get gearToprakSesi => 'Voice of the Earth';
+
+  @override
+  String get gearGokOku => 'Sky Arrow';
+
+  @override
+  String get gearKaraSu => 'Black Water';
+
+  @override
+  String get gearKozYuregiDesc => 'Attack +6%.';
+
+  @override
+  String get gearPinarGozuDesc =>
+      'Heals 3% of max health at the start of each of its turns.';
+
+  @override
+  String get gearKayaSirtiDesc => 'Damage taken from enemies -6%.';
+
+  @override
+  String get gearKokBagiDesc => 'Max health +8%.';
+
+  @override
+  String get gearBilenmisDemirDesc => 'Critical chance +5%.';
+
+  @override
+  String get gearEsintiDesc => '5% chance to evade an enemy hit.';
+
+  @override
+  String get gearToprakSesiDesc =>
+      'Allies on the field gain +10% attack for one turn.';
+
+  @override
+  String get gearGokOkuDesc => 'Deals 1.3× attack damage to the chosen enemy.';
+
+  @override
+  String get gearKaraSuDesc =>
+      'The chosen enemy takes poison damage equal to 4% of its max health on each of its turns for 2 turns.';
+
+  @override
+  String get tozCraft => 'Craft';
+
+  @override
+  String get tozSlots => 'Töz slots';
+
+  @override
+  String get tozSlotEmpty => 'Empty slot';
+
+  @override
+  String get tozRemove => 'Remove';
+
+  @override
+  String get tozPick => 'Equip Töz';
+
+  @override
+  String get tozNoneFits => 'No free matching Töz. Craft one in the Inventory.';
+
+  @override
+  String get tozPassiveTag => 'Passive';
+
+  @override
+  String tozManualTag(int kut) {
+    return 'Manual · $kut Kut · once per battle';
+  }
+
+  @override
+  String tozFitsFor(String what) {
+    return 'Fits: $what';
+  }
+
+  @override
+  String tozCrafted(String name) {
+    return '$name crafted';
+  }
+
+  @override
+  String get tozNotEnough => 'Not enough akçe or ore';
+
+  @override
+  String tozHaveCount(int have, int used) {
+    return 'Owned $have · equipped $used';
+  }
+
+  @override
+  String tozSlotLocked(int tier) {
+    return 'Opens at tier $tier';
+  }
+
+  @override
+  String get tozResearchNote =>
+      'All recipes are open until the research tree arrives.';
 }

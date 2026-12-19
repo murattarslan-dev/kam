@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/economy/economy_rules.dart';
 import 'package:kam/app/economy/loot.dart';
+import 'package:kam/app/economy/toz_gear.dart';
 import 'package:kam/app/economy/wallet.dart';
 import 'package:kam/app/heroes/hero_collection.dart';
 import 'package:kam/app/heroes/hero_health.dart';
@@ -165,5 +166,72 @@ void main() {
     t += 60 * 1000;
     expect(h.healCost({'bozkurt': 300000, 'tepegoz': 300000}), 2);
     h.fillAll();
+  });
+
+  group('takılan Töz', () {
+    setUp(() {
+      Wallet.instance.debugReset();
+      TozForge.instance.debugReset();
+    });
+
+    test('üretim bedeli düşer, yetmezse üretilmez', () async {
+      final r = gearById['gear_koz_yuregi']!;
+      expect(await TozForge.instance.craft(r), isFalse);
+      await Wallet.instance.addAkce(1500);
+      await Wallet.instance.addOre({HeroElement.od: 25});
+      expect(await TozForge.instance.craft(r), isTrue);
+      expect(TozForge.instance.copiesOf(r.id), 1);
+      expect(Wallet.instance.akce, 500);
+      expect(Wallet.instance.oreOf(HeroElement.od), 5);
+    });
+
+    test('yalnız uyan kahramana, kademe kadar yuvaya, tek kopya', () async {
+      final f = TozForge.instance;
+      await Wallet.instance.addAkce(100000);
+      await Wallet.instance.addOre({
+        for (final e in HeroElement.values) e: 500,
+      });
+      final od = gearById['gear_koz_yuregi']!;
+      final yer = gearById['gear_toprak_sesi']!;
+      final ates = sandboxHeroes
+          .firstWhere((h) => h.def.element == HeroElement.od)
+          .def;
+      final notOd = sandboxHeroes
+          .firstWhere((h) => h.def.element != HeroElement.od)
+          .def;
+      await f.craft(od);
+      expect(f.canEquip(notOd, od, ownedTier: 3), isFalse);
+      expect(await f.equip(ates, od, ownedTier: 1), isTrue);
+      // Aynı tarif ikinci kez takılmaz, boşta kopya da kalmadı.
+      expect(f.canEquip(ates, od, ownedTier: 3), isFalse);
+      expect(f.freeOf(od.id), 0);
+      // 1. kademede tek yuva dolu.
+      if (ates.team == Team.yer) {
+        await f.craft(yer);
+        expect(f.canEquip(ates, yer, ownedTier: 1), isFalse);
+        expect(f.canEquip(ates, yer, ownedTier: 2), isTrue);
+      }
+      final s = f.applyStats(
+        const Stats(hp: 1000, attack: 100, defense: 10),
+        ates.id,
+        1,
+      );
+      expect(s.attack, 106);
+      await f.unequip(ates.id, od.id);
+      expect(f.freeOf(od.id), 1);
+    });
+
+    test("takım Töz'ü savaşta 3. Töz olur", () async {
+      final f = TozForge.instance;
+      await Wallet.instance.addAkce(100000);
+      await Wallet.instance.addOre({
+        for (final e in HeroElement.values) e: 500,
+      });
+      final gok = gearById['gear_gok_oku']!;
+      final h = sandboxHeroes.firstWhere((h) => h.def.team == Team.gok).def;
+      await f.craft(gok);
+      await f.equip(h, gok, ownedTier: 1);
+      expect(f.gearOf(h.id, 1).manual?.id, 'gear_gok_oku');
+    });
   });
 }

@@ -56,6 +56,24 @@ class Wallet extends ChangeNotifier {
     return true;
   }
 
+  /// Akçe ve cevheri birlikte harcar; biri yetmezse hiçbirini harcamaz.
+  Future<bool> spend({
+    int akce = 0,
+    Map<HeroElement, int> ore = const {},
+  }) async {
+    if (!canAfford(akce: akce, ore: ore)) return false;
+    _akce -= akce;
+    for (final e in ore.entries) {
+      _ore[e.key] = oreOf(e.key) - e.value;
+    }
+    notifyListeners();
+    await _save();
+    return true;
+  }
+
+  bool canAfford({int akce = 0, Map<HeroElement, int> ore = const {}}) =>
+      _akce >= akce && ore.entries.every((e) => oreOf(e.key) >= e.value);
+
   Future<void> addOre(Map<HeroElement, int> ore) async {
     if (ore.isEmpty) return;
     for (final e in ore.entries) {

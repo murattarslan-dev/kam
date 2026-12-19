@@ -7,6 +7,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/economy_rules.dart';
 import '../economy/wallet.dart';
+import '../economy/toz_gear.dart';
 import 'hero_bond.dart';
 import 'hero_collection.dart';
 import 'hero_health.dart';
@@ -23,6 +24,7 @@ abstract final class HeroProgress {
     HeroCollection.instance,
     HeroShards.instance,
     Wallet.instance,
+    TozForge.instance,
   ]);
 
   static Future<void> loadAll() => Future.wait([
@@ -33,6 +35,7 @@ abstract final class HeroProgress {
     HeroCollection.instance.load(),
     HeroShards.instance.load(),
     Wallet.instance.load(),
+    TozForge.instance.load(),
   ]);
 
   static bool owns(String id) => HeroCollection.instance.owns(id);
@@ -65,10 +68,15 @@ abstract final class HeroProgress {
   static Future<void> promote(String id) =>
       HeroShards.instance.promote(id, HeroShards.instance.promotedOf(id) + 1);
 
-  /// Seviye ve uyum dahil 1. kademe statları.
-  static Stats baseStats(HeroDef def) => def.baseStats
-      .scaled(levelStatFactor(level(def.id)))
-      .scaled(HeroBond.instance.statFactorOf(def.id));
+  /// Seviye, uyum ve takılı Töz'ler (saldırı/can) dahil 1. kademe statları.
+  static Stats baseStats(HeroDef def, {int? tier}) =>
+      TozForge.instance.applyStats(
+        def.baseStats
+            .scaled(levelStatFactor(level(def.id)))
+            .scaled(HeroBond.instance.statFactorOf(def.id)),
+        def.id,
+        tier ?? ownedTier(def.id),
+      );
 
   /// Savaş dışındaki en yüksek can (1. kademe).
   static int maxHp(HeroDef def) => baseStats(def).hp;
@@ -83,9 +91,10 @@ abstract final class HeroProgress {
     def: def,
     ownedTier: tierOverride ?? ownedTier(def.id),
     bonusStars: bonusStars(def.id),
-    baseStats: baseStats(def),
+    baseStats: baseStats(def, tier: tierOverride),
     // Motor en az 1 canla başlatır; 0 canlı kahraman seçimde engellenir.
     hpRatio: hpRatio(def),
     disobeyChance: HeroBond.instance.disobeyChanceOf(def.id),
+    gear: TozForge.instance.gearOf(def.id, tierOverride ?? ownedTier(def.id)),
   );
 }

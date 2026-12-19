@@ -241,10 +241,27 @@ class Unit {
     required this.location,
     this.slot,
     this.disobeyChance = 0,
+    this.gear = TozGear.none,
   });
 
   final String id;
   final HeroDef def;
+
+  /// Takılı Töz'ler (pasif değiştiriciler ve Töz 3).
+  final TozGear gear;
+
+  /// [index]. Töz (1, 2 kahramanın kendi; 3 takılı Töz). Yoksa null.
+  TozDef? tozAt(int index) => switch (index) {
+    1 => def.toz1,
+    2 => def.toz2,
+    3 => gear.manual,
+    _ => null,
+  };
+
+  /// Töz kullanılabilir mi: kendi Töz'leri sahip olunan kademeyle açılır
+  /// (Töz 1 → 2. kademe, Töz 2 → 3.), takılı Töz her zaman.
+  bool tozUnlocked(int index) =>
+      tozAt(index) != null && (index == 3 || ownedTier >= index + 1);
   final Side side;
 
   /// Oyuncunun sahip olduğu en yüksek kademe; savaşta en fazla buraya evrilir.
@@ -274,8 +291,8 @@ class Unit {
 
   final List<Status> statuses = [];
 
-  /// Töz bekleme süreleri: [toz1, toz2].
-  final List<int> tozCooldowns = [0, 0];
+  /// Töz bekleme süreleri: [toz1, toz2, takılı Töz].
+  final List<int> tozCooldowns = [0, 0, 0];
 
   bool attackedThisSira = false;
 
@@ -365,6 +382,7 @@ class Unit {
             location: location,
             slot: slot,
             disobeyChance: disobeyChance,
+            gear: gear,
           )
           ..flatAttackBonus = flatAttackBonus
           ..flatAttackBy.addAll(flatAttackBy)
@@ -385,9 +403,9 @@ class Unit {
           ..hitBySira = hitBySira;
     u.hitBy.addAll(hitBy);
     u.statuses.addAll(statuses.map((s) => s.copy()));
-    u.tozCooldowns
-      ..[0] = tozCooldowns[0]
-      ..[1] = tozCooldowns[1];
+    for (var i = 0; i < tozCooldowns.length; i++) {
+      u.tozCooldowns[i] = tozCooldowns[i];
+    }
     return u;
   }
 

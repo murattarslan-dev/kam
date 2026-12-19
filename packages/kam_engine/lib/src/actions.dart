@@ -28,7 +28,7 @@ class UseToz extends BattleAction {
 
   final String unitId;
 
-  /// 1 ya da 2.
+  /// 1 ya da 2 (kahramanın kendi Töz'leri), 3 takılı Töz.
   final int index;
   final String? targetId;
 }
