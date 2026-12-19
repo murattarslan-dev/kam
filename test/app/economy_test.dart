@@ -117,9 +117,32 @@ void main() {
     expect(win.shards.values.fold(0, (a, b) => a + b), EconomyRules.winShards);
     expect(win.akce, EconomyRules.winAkce);
     expect(win.ore.keys.toSet(), {HeroElement.od, HeroElement.yel});
-    expect(win.ore[HeroElement.od]!, inInclusiveRange(2, 6));
-    final loss = rollLoot(rng: Random(1), won: false, pool: pool, defeated: []);
+    expect(win.ore[HeroElement.od]!, inInclusiveRange(2, 4));
+    final loss = rollLoot(
+      rng: Random(1),
+      won: false,
+      pool: pool,
+      defeated: [HeroElement.od],
+    );
     expect(loss.akce, EconomyRules.lossAkce);
     expect(loss.ore, isEmpty);
+    final pvp = rollLoot(
+      rng: Random(1),
+      won: true,
+      pool: pool,
+      defeated: [HeroElement.od],
+      pvp: true,
+    );
+    expect(pvp.akce, 150);
+  });
+
+  test('yıldız akçe bedelleri denge tablosuyla', () {
+    int sum(int a, int b) => [
+      for (var i = a; i <= b; i++) EconomyRules.starAkceCost(i),
+    ].fold(0, (x, y) => x + y);
+    expect(sum(1, 5), 2000);
+    expect(sum(6, 10), 6000);
+    expect(sum(11, 15), 15000);
+    expect(EconomyRules.researchAkce(0), 500);
   });
 }

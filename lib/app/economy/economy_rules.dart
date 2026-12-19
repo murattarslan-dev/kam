@@ -4,8 +4,7 @@
 /// başına 10 (2. kademeye), 20 (3. kademeye), 30 (3. kademeden sonra) parça;
 /// kademe için yıldızlarla birlikte seviye 20/50 ve kam kapısı aranır; parça
 /// role göre olasılıkla rastgele düşer; cevher yenilen rakibin elementinden
-/// gelir. Akçe miktarları ve ganimet adetleri GEÇİCİ (denge tablosu
-/// hazırlanınca güncellenecek).
+/// gelir. Sayılar Murat'ın onayladığı denge tablosundan (19 Ara 12:38).
 library;
 
 import 'dart:math';
@@ -27,8 +26,16 @@ abstract final class EconomyRules {
         _ => 30,
       };
 
-  /// [star]. yıldızın akçe bedeli; yükseldikçe artar. GEÇİCİ.
-  static int starAkceCost(int star) => 150 * star;
+  /// [star]. yıldızın akçe bedeli: 1-5 → 200..600 (toplam 2.000), 6-10 →
+  /// 800..1.600 (6.000), 11-15 → 2.000..4.000 (15.000).
+  static int starAkceCost(int star) {
+    final i = (star - 1) % Rules.starsPerTier;
+    return switch ((star - 1) ~/ Rules.starsPerTier) {
+      0 => 200 + 100 * i,
+      1 => 800 + 200 * i,
+      _ => 2000 + 500 * i,
+    };
+  }
 
   /// [star]. yıldızı doldurmak için gereken sahip olunan kademe: 2. kademe
   /// yolu (1-5) 1. kademede, 3. kademe yolu (6-10) 2. kademede, ek yıldızlar
@@ -52,16 +59,43 @@ abstract final class EconomyRules {
     Role.yardimci => 30,
   };
 
-  /// Savaş başına rastgele parça adedi. GEÇİCİ.
+  /// Savaş başına rastgele parça adedi.
   static const winShards = 3;
   static const lossShards = 1;
 
-  /// Savaş başına akçe. GEÇİCİ.
-  static const winAkce = 120;
-  static const lossAkce = 40;
+  /// Savaş başına akçe.
+  static const winAkce = 100;
+  static const lossAkce = 30;
 
-  /// Yenilen her rakip kahramandan kendi elementinde düşen cevher (en az,
-  /// en çok). GEÇİCİ.
+  /// Galibiyette yenilen her rakip kahramandan kendi elementinde düşen
+  /// cevher (en az, en çok); yenilgide cevher yok.
   static const oreMin = 1;
-  static const oreMax = 3;
+  static const oreMax = 2;
+
+  /// PvP'de akçe ve cevher çarpanı.
+  static const pvpFactor = 1.5;
+
+  /// Hikaye bölümünü ilk kez bitirme ve yan hikaye ödülü (yan hikaye ayrıca
+  /// [unlockShards] parça).
+  static const chapterAkce = 500;
+  static const sideStoryAkce = 1000;
+
+  /// Pazar: her gün değişen bir kahramanın parçası, günde en çok 5, tanesi
+  /// 150 akçe.
+  static const marketDailyShards = 5;
+  static const marketShardPrice = 150;
+
+  /// Günlük ücretsiz sandık (24 saatte bir).
+  static const dailyChestAkce = 300;
+  static const dailyChestShards = 5;
+  static const dailyChestChoiceShards = 1;
+
+  /// [k]. araştırma düğümünün bedeli (k 0'dan; her düğüm öncekinden pahalı).
+  static int researchAkce(int k) => (500 * pow(1.15, k)).round();
+  static int researchOre(int k) => (10 * pow(1.12, k)).round();
+
+  /// Kristal fiyatları (taslak; satış açılınca kesinleşir).
+  static const crystalRosterHeal = 20;
+  static const crystalValuableChest = 100;
+  static const crystalHeroPack = 300;
 }
