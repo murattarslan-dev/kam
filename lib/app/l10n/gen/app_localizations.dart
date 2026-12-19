@@ -2394,6 +2394,48 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Ganimet ver (5000 akçe, her kahramana 30 parça)'**
   String get debugGrantLoot;
+
+  /// No description provided for @heroTierUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kademe atlat'**
+  String get heroTierUp;
+
+  /// No description provided for @heroTierUpTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademeye geçiş'**
+  String heroTierUpTitle(int tier);
+
+  /// No description provided for @heroTierUpDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tier}. kademeye geçildi!'**
+  String heroTierUpDone(int tier);
+
+  /// No description provided for @heroCondStars.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldız {have}/{need}'**
+  String heroCondStars(int have, int need);
+
+  /// No description provided for @heroCondLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye {have}/{need}'**
+  String heroCondLevel(int have, int need);
+
+  /// No description provided for @heroCondKam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kam {have}/{need}'**
+  String heroCondKam(int have, int need);
+
+  /// No description provided for @debugMaxLevels.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kahramanlar ve kam seviye 50'**
+  String get debugMaxLevels;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

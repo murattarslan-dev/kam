@@ -1365,4 +1365,35 @@ class LEn extends L {
 
   @override
   String get debugGrantLoot => 'Grant loot (5000 akche, 30 shards per hero)';
+
+  @override
+  String get heroTierUp => 'Tier up';
+
+  @override
+  String heroTierUpTitle(int tier) {
+    return 'Advance to tier $tier';
+  }
+
+  @override
+  String heroTierUpDone(int tier) {
+    return 'Advanced to tier $tier!';
+  }
+
+  @override
+  String heroCondStars(int have, int need) {
+    return 'Stars $have/$need';
+  }
+
+  @override
+  String heroCondLevel(int have, int need) {
+    return 'Level $have/$need';
+  }
+
+  @override
+  String heroCondKam(int have, int need) {
+    return 'Kam $have/$need';
+  }
+
+  @override
+  String get debugMaxLevels => 'Heroes and kam to level 50';
 }

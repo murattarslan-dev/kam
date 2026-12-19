@@ -382,5 +382,12 @@
   "invUnlockProgress": "{have}/{need} · locked",
   "invStarProgress": "{stars} stars · {have}/{need}",
   "oreOf": "{element} ore",
-  "debugGrantLoot": "Grant loot (5000 akche, 30 shards per hero)"
+  "debugGrantLoot": "Grant loot (5000 akche, 30 shards per hero)",
+  "heroTierUp": "Tier up",
+  "heroTierUpTitle": "Advance to tier {tier}",
+  "heroTierUpDone": "Advanced to tier {tier}!",
+  "heroCondStars": "Stars {have}/{need}",
+  "heroCondLevel": "Level {have}/{need}",
+  "heroCondKam": "Kam {have}/{need}",
+  "debugMaxLevels": "Heroes and kam to level 50"
 }

@@ -45,12 +45,25 @@ abstract final class HeroProgress {
   /// 3. kademeden sonraki ek yıldızlar (0-5).
   static int bonusStars(String id) => EconomyRules.bonusStars(stars(id));
 
-  /// Sahip olunan kademe: yıldızlar + kahraman seviyesi + kam seviyesi kapısı.
-  static int ownedTier(String id) => ownedTierFor(
+  /// Koşulları (yıldız + kahraman seviyesi + kam kapısı) dolan en yüksek
+  /// kademe.
+  static int eligibleTier(String id) => ownedTierFor(
     heroLevel: level(id),
     kamLevel: KamProgress.instance.level,
     stars: stars(id),
   );
+
+  /// Sahip olunan kademe: koşullar dolunca oyuncu "Kademe atlat" ile çıkar
+  /// (Murat 19 Ara).
+  static int ownedTier(String id) =>
+      eligibleTier(id).clamp(1, HeroShards.instance.promotedOf(id));
+
+  /// "Kademe atlat" düğmesi açık mı: koşullar dolmuş, kademe atlanmamış.
+  static bool canPromote(String id) =>
+      HeroShards.instance.promotedOf(id) < eligibleTier(id);
+
+  static Future<void> promote(String id) =>
+      HeroShards.instance.promote(id, HeroShards.instance.promotedOf(id) + 1);
 
   /// Seviye ve uyum dahil 1. kademe statları.
   static Stats baseStats(HeroDef def) => def.baseStats
