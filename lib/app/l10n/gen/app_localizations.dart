@@ -505,6 +505,60 @@ abstract class L {
   /// **'Henüz mesaj yok. Sohbete katılmak için dokun.'**
   String get chatEmpty;
 
+  /// No description provided for @chatTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet'**
+  String get chatTitle;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yaz…'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get chatSend;
+
+  /// No description provided for @chatTooFast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biraz yavaş: iki saniyede bir mesaj.'**
+  String get chatTooFast;
+
+  /// No description provided for @chatFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj gönderilemedi. Bağlantını kontrol et.'**
+  String get chatFailed;
+
+  /// No description provided for @chatOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbete şu an ulaşılamıyor.'**
+  String get chatOffline;
+
+  /// No description provided for @chatNoMessages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesaj yok. İlk sözü sen söyle.'**
+  String get chatNoMessages;
+
+  /// No description provided for @chatOnline.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kam çevrimiçi'**
+  String chatOnline(int count);
+
+  /// No description provided for @chatChannelGeneral.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get chatChannelGeneral;
+
   /// No description provided for @navMail.
   ///
   /// In tr, this message translates to:

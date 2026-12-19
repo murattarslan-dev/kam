@@ -219,6 +219,35 @@ class LTr extends L {
   String get chatEmpty => 'Henüz mesaj yok. Sohbete katılmak için dokun.';
 
   @override
+  String get chatTitle => 'Sohbet';
+
+  @override
+  String get chatHint => 'Mesaj yaz…';
+
+  @override
+  String get chatSend => 'Gönder';
+
+  @override
+  String get chatTooFast => 'Biraz yavaş: iki saniyede bir mesaj.';
+
+  @override
+  String get chatFailed => 'Mesaj gönderilemedi. Bağlantını kontrol et.';
+
+  @override
+  String get chatOffline => 'Sohbete şu an ulaşılamıyor.';
+
+  @override
+  String get chatNoMessages => 'Henüz mesaj yok. İlk sözü sen söyle.';
+
+  @override
+  String chatOnline(int count) {
+    return '$count kam çevrimiçi';
+  }
+
+  @override
+  String get chatChannelGeneral => 'Genel';
+
+  @override
   String get navMail => 'Posta';
 
   @override

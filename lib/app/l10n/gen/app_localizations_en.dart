@@ -219,6 +219,35 @@ class LEn extends L {
   String get chatEmpty => 'No messages yet. Tap to join the chat.';
 
   @override
+  String get chatTitle => 'Chat';
+
+  @override
+  String get chatHint => 'Write a message…';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatTooFast => 'Slow down: one message every two seconds.';
+
+  @override
+  String get chatFailed => 'Message couldn\'t be sent. Check your connection.';
+
+  @override
+  String get chatOffline => 'Chat is unreachable right now.';
+
+  @override
+  String get chatNoMessages => 'No messages yet. Say the first word.';
+
+  @override
+  String chatOnline(int count) {
+    return '$count shamans online';
+  }
+
+  @override
+  String get chatChannelGeneral => 'General';
+
+  @override
   String get navMail => 'Mail';
 
   @override
