@@ -40,7 +40,9 @@ class Wallet extends ChangeNotifier {
 
   Future<void> addAkce(int n) async {
     if (n == 0) return;
-    _akce = (_akce + n).clamp(0, 1 << 40);
+    // Not: `1 << 40` gibi bir üst sınır web'de 0'a döner (JS 32 bit
+    // kaydırma); akçe yalnız alttan sınırlanır.
+    _akce = _akce + n < 0 ? 0 : _akce + n;
     notifyListeners();
     await _save();
   }
