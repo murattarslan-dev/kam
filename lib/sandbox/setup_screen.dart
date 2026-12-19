@@ -62,8 +62,9 @@ class _SetupScreenState extends State<SetupScreen> {
 
   List<String> get _current => _picks[_editing]!;
 
-  /// Arkası dönük (özellikleri görünen) kart; aynı anda tek kart döner.
-  String? _flipped;
+  /// Arkası dönük (özellikleri görünen) kartlar; oyuncu karşılaştırma
+  /// yapabilsin diye birden çok kart açık kalabilir (Murat 19 Ara).
+  final Set<String> _flipped = {};
 
   @override
   void initState() {
@@ -267,15 +268,15 @@ class _SetupScreenState extends State<SetupScreen> {
                         edited: heroDefOverrides.containsKey(h.def.id),
                         order: order,
                         mine: _editing == Side.a,
-                        flipped: _flipped == h.def.id,
+                        flipped: _flipped.contains(h.def.id),
                         // Tek dokunuş kartı çevirir, çift dokunuş takıma
                         // alır/çıkarır (Murat 19 Ara).
                         onTap: () {
                           Sfx.instance.play(SfxSound.kartSec);
                           setState(
-                            () => _flipped = _flipped == h.def.id
-                                ? null
-                                : h.def.id,
+                            () => _flipped.contains(h.def.id)
+                                ? _flipped.remove(h.def.id)
+                                : _flipped.add(h.def.id),
                           );
                         },
                         onDoubleTap: () => _toggle(h.def.id),
