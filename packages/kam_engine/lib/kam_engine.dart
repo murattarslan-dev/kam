@@ -16,4 +16,5 @@ export 'src/rng.dart';
 export 'src/rules.dart';
 export 'src/setup.dart';
 export 'src/state.dart';
+export 'src/wire.dart';
 export 'src/roster.dart';
