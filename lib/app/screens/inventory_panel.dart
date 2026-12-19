@@ -61,14 +61,18 @@ class InventoryPanel extends StatelessWidget {
             if (rows.isEmpty)
               _empty(l.invShardsEmpty)
             else
-              for (final (h, have, need, stars) in rows)
-                _ShardRow(
-                  hero: h,
-                  label: HeroProgress.owns(h.id)
-                      ? l.invStarProgress(stars, have, need)
-                      : l.invUnlockProgress(have, need),
-                  value: need == 0 ? 1 : have / need,
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final (h, have, _, _) in rows)
+                      _ShardTile(hero: h, count: have),
+                  ],
                 ),
+              ),
             const SizedBox(height: 14),
             SectionTitle(l.invOres),
             const SizedBox(height: 4),
@@ -144,98 +148,117 @@ class _Faded extends StatelessWidget {
   }
 }
 
-class _ShardRow extends StatelessWidget {
-  const _ShardRow({
-    required this.hero,
-    required this.label,
-    required this.value,
-  });
+/// Kahraman parçası: kırık tılsım çerçevesinde kahramanın portresi (1.
+/// kademe görselinde başa yakınlaşır), altında elde duran parça. Açılmamış
+/// kahraman soluk (Murat 19 Ara: yalnız ikon ve sayı).
+class _ShardTile extends StatelessWidget {
+  const _ShardTile({required this.hero, required this.count});
 
   final HeroEntry hero;
-  final String label;
-  final double value;
+  final int count;
+
+  static const _size = 76.0;
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final owned = HeroProgress.owns(hero.id);
-    final art = hero.art(owned ? HeroProgress.ownedTier(hero.id) : 1);
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: KamFrame(
-        semanticLabel: hero.name(l),
+    return Semantics(
+      button: true,
+      label: '${hero.name(l)}, $count',
+      child: GestureDetector(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => HeroDetailScreen(heroes: [hero], initial: 0),
+            builder: (_) => HeroDetailScreen(heroes: [hero]),
           ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Row(
-          children: [
-            // Kahraman parça çerçevesinin içinde (kırık tılsım).
-            SizedBox(
-              width: 46,
-              height: 46,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Opacity(
-                      opacity: owned ? 1 : 0.45,
-                      child: art == null
-                          ? Icon(Icons.pets, color: teamTint(hero.team))
-                          : Image.asset(art, fit: BoxFit.contain),
+        child: SizedBox(
+          width: _size,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: _size,
+                height: _size,
+                child: Stack(
+                  children: [
+                    // Çerçevenin iç oyuğu (512 px görselde x 157-355,
+                    // y 116-395); portre kenar altına biraz taşar.
+                    Positioned(
+                      left: _size * 0.28,
+                      right: _size * 0.28,
+                      top: _size * 0.2,
+                      bottom: _size * 0.2,
+                      child: Opacity(
+                        opacity: owned ? 1 : 0.4,
+                        child: HeroPortrait(hero: hero),
+                      ),
                     ),
-                  ),
-                  if (UiAssets.instance.has(UiAsset.shardFrame))
-                    const AssetOr(
-                      UiAsset.shardFrame,
-                      fit: BoxFit.contain,
-                      fallback: SizedBox.shrink(),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          kamUpper(context, hero.name(l)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: KamFonts.title,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: KamColors.gold,
-                          ),
+                    if (UiAssets.instance.has(UiAsset.shardFrame))
+                      const Positioned.fill(
+                        child: AssetOr(
+                          UiAsset.shardFrame,
+                          fit: BoxFit.contain,
+                          fallback: SizedBox.shrink(),
                         ),
                       ),
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontSize: 12,
-                          color: KamColors.bone,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  KamMeter(value: value, color: KamColors.ember, height: 6),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              Text(
+                kamNum(count),
+                style: TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  color: owned ? KamColors.bone : KamColors.boneDim,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Kahramanın baş portresi: 1. kademe görselinde [HeroEntry.cardFocus]
+/// noktası kutunun ortasına gelir. Odak yoksa görselin tamamı.
+class HeroPortrait extends StatelessWidget {
+  const HeroPortrait({super.key, required this.hero, this.zoom = 1.2});
+
+  final HeroEntry hero;
+
+  /// Kart yakınlaşmasına göre ek çarpan (kart portreden daha geniş gösterir).
+  final double zoom;
+
+  @override
+  Widget build(BuildContext context) {
+    final art = hero.art(1);
+    if (art == null) {
+      return Icon(Icons.pets, color: teamTint(hero.team));
+    }
+    final f = hero.cardFocus;
+    if (f == null) return Image.asset(art, fit: BoxFit.cover, cacheWidth: 300);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final ih = box.maxHeight * f.height * zoom * (f.aspect > 1 ? 1.6 : 1);
+        final iw = ih * f.aspect;
+        return ClipRect(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: box.maxWidth * 0.5 - iw * f.x,
+                top: box.maxHeight * 0.5 - ih * f.y,
+                width: iw,
+                height: ih,
+                child: Image.asset(art, cacheWidth: 400),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
