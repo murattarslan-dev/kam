@@ -191,6 +191,22 @@ class LEn extends L {
   String get navLeaderboard => 'Leaderboard';
 
   @override
+  String get rankingTitle => 'Power Ranking';
+
+  @override
+  String get rankingRefresh => 'Refresh';
+
+  @override
+  String get rankingYou => 'Your rank';
+
+  @override
+  String get rankingHeader => 'All shamans';
+
+  @override
+  String get rankingUnavailable =>
+      'The ranking is unavailable right now. Check your connection and refresh.';
+
+  @override
   String get navChat => 'Chat';
 
   @override

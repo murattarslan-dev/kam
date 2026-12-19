@@ -22,6 +22,8 @@ import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
 import '../widgets/parchment.dart';
+import '../ranking/power_ranking.dart';
+import '../ranking/ranking_screen.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -44,6 +46,16 @@ class _HomeScreenState extends State<HomeScreen> {
     Music.instance.playMenu();
     // Savaş gücü bütün kahramanların gelişiminden hesaplanır.
     HeroProgress.loadAll();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Genel güç sıralaması: güç değiştikçe sunucudaki profile yazılır.
+    final account = AppScope.of(context).account;
+    if (account != null) {
+      PowerRanking.startSync(account.client, account.playerId);
+    }
   }
 
   @override
@@ -143,7 +155,11 @@ class _StoryHome extends StatelessWidget {
           child: Stack(
             key: mapArea,
             children: const [
-              Positioned(left: 6, top: 10, child: _SideColumn([_Side.events])),
+              Positioned(
+                left: 6,
+                top: 10,
+                child: _SideColumn([_Side.events, _Side.ranking]),
+              ),
               Positioned(
                 right: 6,
                 top: 10,
@@ -169,19 +185,31 @@ class _StoryHome extends StatelessWidget {
 
 enum _Section { story, heroes, battle, market, inventory }
 
-/// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler, sağda Posta ve
-/// Arkadaşlar. Sohbet alt menünün üstündeki şeritten açılır; sıralama
-/// Arena'da. Hepsi şimdilik "yakında".
-enum _Side { events, mail, friends, chat }
+/// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
+/// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
+/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama dışındakiler
+/// şimdilik "yakında".
+enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
   _Side.events => (l.navEvents, UiAsset.iconEvents, Icons.event),
+  _Side.ranking => (
+    l.navLeaderboard,
+    UiAsset.iconLeaderboard,
+    Icons.leaderboard,
+  ),
   _Side.mail => (l.navMail, UiAsset.iconMail, Icons.mail),
   _Side.chat => (l.navChat, UiAsset.iconChat, Icons.forum),
   _Side.friends => (l.navFriends, UiAsset.iconFriends, Icons.groups),
 };
 
 void _openSide(BuildContext context, _Side side) {
+  if (side == _Side.ranking) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    return;
+  }
   final (title, asset, icon) = _sideInfo(L.of(context), side);
   Navigator.of(context).push(
     MaterialPageRoute<void>(

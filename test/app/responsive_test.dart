@@ -4,6 +4,8 @@ import 'package:kam/app/heroes/hero_catalog.dart';
 import 'package:kam/app/heroes/hero_detail_screen.dart';
 import 'package:kam/app/heroes/heroes_screen.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/ranking/power_ranking.dart';
+import 'package:kam/app/ranking/ranking_screen.dart';
 import 'package:kam/app/screens/coming_soon_screen.dart';
 import 'package:kam/app/screens/home_screen.dart';
 import 'package:kam/app/screens/profile_screen.dart';
@@ -71,6 +73,35 @@ void main() {
     'kahraman detay (Bozkurt)': () => HeroDetailScreen(heroes: heroCatalog),
     'kahraman detay (geçici)': () =>
         HeroDetailScreen(heroes: heroCatalog, initial: 7),
+    'sıralama (bağlantısız)': () => const RankingScreen(),
+    'sıralama (liste)': () => Scaffold(
+      body: ListView(
+        children: [
+          RankingBody(
+            data: RankingData(
+              available: true,
+              me: const RankEntry(
+                rank: 1234,
+                id: 'me',
+                name: 'Ulu Kam Akbörü Han',
+                power: 12345678,
+              ),
+              top: [
+                for (var i = 1; i <= 12; i++)
+                  RankEntry(
+                    rank: i,
+                    id: '$i',
+                    name: i.isEven
+                        ? 'Kam${1000 + i}'
+                        : 'Yirmi dört harflik bir ad',
+                    power: 987654321 ~/ i,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
     'yakında': () => const ComingSoonScreen(
       title: 'Kahramanlar',
       asset: UiAsset.iconHeroes,

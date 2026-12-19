@@ -451,6 +451,36 @@ abstract class L {
   /// **'Sıralama'**
   String get navLeaderboard;
 
+  /// No description provided for @rankingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güç Sıralaması'**
+  String get rankingTitle;
+
+  /// No description provided for @rankingRefresh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get rankingRefresh;
+
+  /// No description provided for @rankingYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senin sıran'**
+  String get rankingYou;
+
+  /// No description provided for @rankingHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm kamlar'**
+  String get rankingHeader;
+
+  /// No description provided for @rankingUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralamaya şu an ulaşılamıyor. Bağlantını kontrol edip yenile.'**
+  String get rankingUnavailable;
+
   /// No description provided for @navChat.
   ///
   /// In tr, this message translates to:
