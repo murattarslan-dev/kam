@@ -20,6 +20,7 @@ class PlayerAvatars {
 
   static SupabaseClient? _db;
   static String? _me;
+  static RealtimeChannel? _live;
 
   /// Oyuncuların seçili resimleri (kimlik → değer; null = varsayılan).
   /// Bilinmeyen oyuncular haritada yok; [ensure] ile çekilir.
@@ -36,6 +37,45 @@ class PlayerAvatars {
     _db = db;
     _me = playerId;
     ensure([playerId]);
+    // Bir oyuncu resmini değiştirince (başka cihazdan da) her yerde anında
+    // güncellensin: profiles Realtime yayınında.
+    _live ??= db
+        .channel('avatars')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'profiles',
+          callback: (p) {
+            final r = p.newRecord;
+            final id = r['id'] as String?;
+            if (id == null || !r.containsKey('avatar')) return;
+            final key = r['avatar'] as String?;
+            final map = known.value;
+            if (map.containsKey(id) && map[id] == key) return;
+            known.value = {...map, id: key};
+          },
+        )
+        .subscribe((status, _) {
+          // Bağlantı koptuysa aradaki değişiklikler kaçmış olabilir.
+          if (status == RealtimeSubscribeStatus.subscribed) _refetchKnown();
+        });
+  }
+
+  static void _refetchKnown() {
+    final ids = known.value.keys.toList();
+    if (ids.isEmpty) return;
+    _pending.addAll(ids);
+    _batch ??= Timer(const Duration(milliseconds: 60), _fetch);
+  }
+
+  /// Portrenin zemin rengi: kahramanın takımı.
+  static Color? tint(String? key) {
+    if (key == null) return null;
+    final id = key.split('_').first;
+    for (final h in heroCatalog) {
+      if (h.id == id) return teamTint(h.team);
+    }
+    return null;
   }
 
   /// Portre dosyası (pakette yoksa null).
@@ -148,6 +188,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
           name: widget.name,
           size: widget.size,
           portrait: PlayerAvatars.path(map[widget.playerId]),
+          tint: PlayerAvatars.tint(map[widget.playerId]),
         ),
       );
 }
@@ -197,6 +238,7 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
                       name: name,
                       size: 64,
                       portrait: PlayerAvatars.path(key),
+                      tint: PlayerAvatars.tint(key),
                     ),
                   ),
                   const SizedBox(height: 2),

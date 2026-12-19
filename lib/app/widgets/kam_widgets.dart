@@ -466,6 +466,7 @@ class KamAvatar extends StatelessWidget {
     required this.name,
     this.size = 52,
     this.portrait,
+    this.tint,
   });
 
   final String name;
@@ -473,6 +474,9 @@ class KamAvatar extends StatelessWidget {
 
   /// Seçili profil resminin paketteki yolu (kahraman portresi).
   final String? portrait;
+
+  /// Portrenin arkasındaki zeminin rengi (kahramanın takımı).
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
@@ -486,12 +490,7 @@ class KamAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: inner,
         child: portrait != null
-            ? Image.asset(
-                portrait!,
-                fit: BoxFit.cover,
-                cacheWidth: (inner * 3).round().clamp(96, 480),
-                filterQuality: FilterQuality.medium,
-              )
+            ? _PortraitFace(portrait!, size: inner, tint: tint)
             : AssetOr(
                 UiAsset.avatarDefault,
                 fallback: DecoratedBox(
@@ -534,6 +533,53 @@ class KamAvatar extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Avatar içindeki kahraman portresi: takım renginde ışıklı zemin, portre
+/// biraz küçültülüp ortalanır (baş üstte boşluk kalır, omuzlar alttan
+/// kesilir). Portreler 360×532, arka planı şeffaf.
+class _PortraitFace extends StatelessWidget {
+  const _PortraitFace(this.path, {required this.size, this.tint});
+
+  final String path;
+  final double size;
+  final Color? tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = tint ?? KamColors.bronze;
+    final w = size * 0.92;
+    return Stack(
+      clipBehavior: Clip.hardEdge,
+      children: [
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0, -0.25),
+                radius: 0.85,
+                colors: [
+                  Color.lerp(c, KamColors.leatherLight, 0.35)!,
+                  Color.lerp(c, KamColors.leatherDeep, 0.8)!,
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: (size - w) / 2,
+          top: size * 0.04,
+          width: w,
+          child: Image.asset(
+            path,
+            fit: BoxFit.fitWidth,
+            cacheWidth: (w * 3).round().clamp(96, 360),
+            filterQuality: FilterQuality.medium,
+          ),
+        ),
+      ],
     );
   }
 }

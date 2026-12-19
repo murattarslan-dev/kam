@@ -195,11 +195,32 @@ class _MessageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = message;
-    // Oyuncunun kendi mesajları sağa yaslı, avatarsız (Murat 19 Ara).
+    // Oyuncunun kendi mesajları sağa yaslı, avatarı sağda (Murat 19 Ara).
     final mine = m.playerId == ChatService.myId;
     final time =
         '${m.at.hour.toString().padLeft(2, '0')}:'
         '${m.at.minute.toString().padLeft(2, '0')}';
+    final nameText = Flexible(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openChatPlayer(context, m),
+        child: Text(
+          m.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: mine ? KamColors.ember : KamColors.gold,
+          ),
+        ),
+      ),
+    );
+    final timeText = Text(
+      time,
+      style: const TextStyle(fontSize: 11, color: KamColors.boneDim),
+    );
     final bubble = _Bubble(
       mine: mine,
       child: Column(
@@ -211,34 +232,9 @@ class _MessageRow extends StatelessWidget {
           if (showName)
             Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!mine)
-                  Flexible(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => openChatPlayer(context, m),
-                      child: Text(
-                        m.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                          color: KamColors.gold,
-                        ),
-                      ),
-                    ),
-                  ),
-                if (!mine) const SizedBox(width: 8),
-                Text(
-                  time,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: KamColors.boneDim,
-                  ),
-                ),
-              ],
+              children: mine
+                  ? [timeText, const SizedBox(width: 8), nameText]
+                  : [nameText, const SizedBox(width: 8), timeText],
             ),
           SelectableText(
             m.body,
@@ -252,37 +248,31 @@ class _MessageRow extends StatelessWidget {
         ],
       ),
     );
+    final avatar = SizedBox(
+      width: 40,
+      child: showName
+          ? GestureDetector(
+              onTap: () => openChatPlayer(context, m),
+              child: PlayerAvatar(playerId: m.playerId, name: m.name, size: 38),
+            )
+          : null,
+    );
     return Padding(
       padding: EdgeInsets.only(top: showName ? 10 : 3),
       child: LayoutBuilder(
         builder: (context, box) {
-          final maxW = box.maxWidth * (mine ? 0.82 : 0.78);
           final limited = ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxW),
+            constraints: BoxConstraints(maxWidth: box.maxWidth * 0.78),
             child: bubble,
           );
-          if (mine) {
-            return Align(alignment: Alignment.centerRight, child: limited);
-          }
           return Row(
+            mainAxisAlignment: mine
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 40,
-                child: showName
-                    ? GestureDetector(
-                        onTap: () => openChatPlayer(context, m),
-                        child: PlayerAvatar(
-                          playerId: m.playerId,
-                          name: m.name,
-                          size: 38,
-                        ),
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 6),
-              Flexible(child: limited),
-            ],
+            children: mine
+                ? [Flexible(child: limited), const SizedBox(width: 6), avatar]
+                : [avatar, const SizedBox(width: 6), Flexible(child: limited)],
           );
         },
       ),
