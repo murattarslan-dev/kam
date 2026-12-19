@@ -20,6 +20,7 @@ library;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:kam_engine/kam_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'hero_xp.dart';
@@ -104,10 +105,17 @@ int kamTierCap(int kamLevel) {
   return tier;
 }
 
-/// Kahramanın sahip olunan kademesi: kahraman seviyesi ve kam seviyesi
-/// eşiklerinin ikisi de aranır.
-int ownedTierFor({required int heroLevel, required int kamLevel}) =>
-    min(tierForLevel(heroLevel), kamTierCap(kamLevel));
+/// Kahramanın sahip olunan kademesi: kahraman seviyesi, kam seviyesi
+/// eşikleri ve o kademenin yıldızları (Murat 19 Ara: 2. kademe 5, 3. kademe
+/// 10 yıldız) birlikte aranır. [stars] verilmezse yıldız aranmaz.
+int ownedTierFor({
+  required int heroLevel,
+  required int kamLevel,
+  int stars = Rules.starsPerTier * 2,
+}) => min(
+  min(tierForLevel(heroLevel), kamTierCap(kamLevel)),
+  1 + min(2, stars ~/ Rules.starsPerTier),
+);
 
 /// Takım havuzundan kamın maç payı.
 int kamGainFromPool(int teamPool) => (teamPool * KamRules.shareOfPool).round();

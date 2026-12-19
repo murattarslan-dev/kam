@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show Random;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -15,7 +16,10 @@ import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_report.dart';
+import '../app/economy/loot.dart';
+import '../app/economy/wallet.dart';
 import '../app/heroes/hero_bond.dart';
+import '../app/heroes/hero_shards.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
@@ -558,11 +562,13 @@ class _BattleScreenState extends State<BattleScreen>
       final kamBefore = KamProgress.instance.level;
       final xp = widget.practice ? const <String, XpResult>{} : _awardXp();
       final kamAfter = KamProgress.instance.level;
+      final loot = widget.practice ? null : _awardLoot();
       showBattleReport(
         context,
         state: _s,
         stats: _stats,
         xp: xp,
+        loot: loot,
         kam: widget.practice
             ? null
             : KamResult(
@@ -591,6 +597,36 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   int _lastKamGain = 0;
+
+  /// Ganimet (Murat 19 Ara): her savaş rastgele kahraman parçası (role göre
+  /// olasılık, bütün kahramanlardan), akçe ve yenilen rakiplerin
+  /// elementinden cevher verir. 10 parçası biriken kahraman açılır.
+  LootResult _awardLoot() {
+    final loot = rollLoot(
+      rng: Random(),
+      won: _s.outcome?.winner == Side.a,
+      pool: [for (final h in sandboxHeroes) h.def],
+      defeated: [
+        for (final u in _s.sideOf(Side.b).units)
+          if (!u.isAlive) u.def.element,
+      ],
+    );
+    final names = {for (final h in sandboxHeroes) h.def.id: h.name};
+    final opened = HeroShards.instance.add(
+      loot.shards,
+      owned: HeroProgress.owns,
+    );
+    Wallet.instance.addAkce(loot.akce);
+    Wallet.instance.addOre(loot.ore);
+    return LootResult(
+      shards: {
+        for (final e in loot.shards.entries) names[e.key] ?? e.key: e.value,
+      },
+      akce: loot.akce,
+      ore: {for (final e in loot.ore.entries) elementName(e.key): e.value},
+      opened: [for (final id in opened) names[id] ?? id],
+    );
+  }
 
   /// Maç sonu: yalnız oyuncunun takımı (Side.a). Kahraman XP'si, kamın
   /// payı, uyum ve savaştan çıkış canı yazılır; seviye/kademe/uyum

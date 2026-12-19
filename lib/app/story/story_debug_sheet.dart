@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../economy/wallet.dart';
+import '../heroes/hero_catalog.dart';
 import '../heroes/hero_collection.dart';
+import '../heroes/hero_shards.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/kam_widgets.dart';
@@ -151,6 +154,17 @@ class _StoryDebugSheet extends StatelessWidget {
                           onPressed: () =>
                               HeroCollection.instance.setDebugAll(!all),
                         );
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    KamButton(
+                      label: l.debugGrantLoot,
+                      kind: KamButtonKind.secondary,
+                      onPressed: () {
+                        Wallet.instance.addAkce(5000);
+                        HeroShards.instance.add({
+                          for (final h in heroCatalog) h.id: 30,
+                        }, owned: HeroCollection.instance.owns);
                       },
                     ),
                     const SizedBox(height: 6),

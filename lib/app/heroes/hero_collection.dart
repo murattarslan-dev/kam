@@ -1,6 +1,7 @@
 /// Oyuncunun sahip olduğu kahramanlar (Murat 18 Ara): oyuna kahramansız
-/// başlanır, kahramanlar hikayeden toplanır. Şimdilik kahraman, yan
-/// hikayesi bitince kazanılır; test aracı hepsini birden verebilir.
+/// başlanır. Kahraman yan hikayesi bitince ya da 10 parçası birikince
+/// (Murat 19 Ara; yan hikaye 10 parçaya denk) kazanılır; test aracı
+/// hepsini birden verebilir.
 ///
 /// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
 library;
@@ -9,11 +10,13 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../story/story_map_data.dart';
+import 'hero_shards.dart';
 import '../story/story_progress.dart';
 
 class HeroCollection extends ChangeNotifier {
   HeroCollection._() {
     StoryProgress.instance.addListener(notifyListeners);
+    HeroShards.instance.addListener(notifyListeners);
   }
 
   static final HeroCollection instance = HeroCollection._();
@@ -30,6 +33,8 @@ class HeroCollection extends ChangeNotifier {
 
   bool owns(String id) {
     if (_debugAll || _granted.contains(id)) return true;
+    // Murat 19 Ara: 10 parça kahramanı açar.
+    if (HeroShards.instance.unlocked(id)) return true;
     for (final s in sideStories) {
       if (s.id == id &&
           StoryProgress.instance.sideState(s) == SideStoryState.done) {
@@ -43,6 +48,7 @@ class HeroCollection extends ChangeNotifier {
     if (_loaded) return;
     _loaded = true;
     await StoryProgress.instance.load();
+    await HeroShards.instance.load();
     try {
       final prefs = await SharedPreferences.getInstance();
       _granted

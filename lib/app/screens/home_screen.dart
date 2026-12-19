@@ -13,6 +13,8 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
+import 'inventory_panel.dart';
+import '../economy/wallet.dart';
 import 'profile_screen.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
@@ -51,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final Widget content = switch (_tab) {
       _Section.story => const _StoryHome(),
       _Section.heroes => const HeroesTab(),
+      _Section.inventory => const InventoryPanel(),
       _Section.battle => ComingSoonPanel(
         key: const ValueKey('arena'),
         title: title,
@@ -330,20 +333,17 @@ class _TopBar extends StatelessWidget {
               children: [
                 _CrystalCounter(value: session.crystals, height: resH),
                 const SizedBox(height: 3),
-                _PlateBadge(
-                  asset: UiAsset.iconYada,
-                  icon: Icons.water_drop,
-                  value: session.yada,
-                  label: l.resYada,
-                  height: resH,
-                ),
-                const SizedBox(height: 3),
-                _PlateBadge(
-                  asset: UiAsset.iconBitig,
-                  icon: Icons.menu_book,
-                  value: session.bitig,
-                  label: l.resBitig,
-                  height: resH,
+                // Murat 19 Ara: para birimleri kristal + akçe; cevherler
+                // Envanter'de.
+                ListenableBuilder(
+                  listenable: Wallet.instance,
+                  builder: (context, _) => _PlateBadge(
+                    asset: UiAsset.iconAkce,
+                    icon: Icons.toll,
+                    value: Wallet.instance.akce,
+                    label: l.resAkce,
+                    height: resH,
+                  ),
                 ),
               ],
             ),

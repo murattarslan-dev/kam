@@ -207,7 +207,7 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
     hp: baseHp,
     attack: baseAtk,
     defense: baseDef,
-  ).scaled(_pow(Rules.tierStatGrowth, t - 1)).hp;
+  ).scaled(Rules.tierStatFactor(t, bonusStars: unit.bonusStars)).hp;
 
   return _sheet<String>(
     context,
@@ -308,7 +308,7 @@ Future<String?> editUnit(BuildContext context, BattleState state, Unit unit) {
           ],
         ),
         _section(
-          'Temel statlar (1. kademe; her kademe ×${Rules.tierStatGrowth})',
+          'Temel statlar (1. kademe; yıldız başına +%${(Rules.starStatBonus * 100).round()})',
         ),
         NumField(
           label: 'Can',
@@ -525,14 +525,6 @@ String _statusText(Status st) => switch (st.kind) {
   StatusKind.poison =>
     'Zehir %${(st.value * 100).round()} · ${st.ticksLeft} sıra',
 };
-
-double _pow(double b, int e) {
-  var r = 1.0;
-  for (var i = 0; i < e; i++) {
-    r *= b;
-  }
-  return r;
-}
 
 // -------------------------------------------------------------------------
 // Savaş içi: taraf

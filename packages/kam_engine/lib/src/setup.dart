@@ -9,6 +9,7 @@ class UnitSetup {
   const UnitSetup({
     required this.def,
     this.ownedTier = 1,
+    this.bonusStars = 0,
     this.baseStats,
     this.hpRatio = 1.0,
     this.disobeyChance = 0,
@@ -19,6 +20,10 @@ class UnitSetup {
 
   /// Sahip olunan en yüksek kademe. Kahraman savaşa 1. kademeyle girer.
   final int ownedTier;
+
+  /// 3. kademeden sonra doldurulan ek yıldızlar (0-5); yalnız 3. kademede
+  /// stat verir.
+  final int bonusStars;
 
   /// Seviye ve ekipman dahil 1. kademe statları. Verilmezse şablonunki.
   final Stats? baseStats;

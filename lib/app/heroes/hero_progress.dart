@@ -5,9 +5,12 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../economy/economy_rules.dart';
+import '../economy/wallet.dart';
 import 'hero_bond.dart';
 import 'hero_collection.dart';
 import 'hero_health.dart';
+import 'hero_shards.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
 
@@ -18,6 +21,8 @@ abstract final class HeroProgress {
     HeroBond.instance,
     HeroHealth.instance,
     HeroCollection.instance,
+    HeroShards.instance,
+    Wallet.instance,
   ]);
 
   static Future<void> loadAll() => Future.wait([
@@ -26,15 +31,26 @@ abstract final class HeroProgress {
     HeroBond.instance.load(),
     HeroHealth.instance.load(),
     HeroCollection.instance.load(),
+    HeroShards.instance.load(),
+    Wallet.instance.load(),
   ]);
 
   static bool owns(String id) => HeroCollection.instance.owns(id);
 
   static int level(String id) => HeroXp.instance.levelOf(id);
 
-  /// Sahip olunan kademe: kahraman seviyesi + kam seviyesi kapısı.
-  static int ownedTier(String id) =>
-      ownedTierFor(heroLevel: level(id), kamLevel: KamProgress.instance.level);
+  /// Dolu yıldız (0-15).
+  static int stars(String id) => HeroShards.instance.starsOf(id);
+
+  /// 3. kademeden sonraki ek yıldızlar (0-5).
+  static int bonusStars(String id) => EconomyRules.bonusStars(stars(id));
+
+  /// Sahip olunan kademe: yıldızlar + kahraman seviyesi + kam seviyesi kapısı.
+  static int ownedTier(String id) => ownedTierFor(
+    heroLevel: level(id),
+    kamLevel: KamProgress.instance.level,
+    stars: stars(id),
+  );
 
   /// Seviye ve uyum dahil 1. kademe statları.
   static Stats baseStats(HeroDef def) => def.baseStats
@@ -53,6 +69,7 @@ abstract final class HeroProgress {
   static UnitSetup unitSetup(HeroDef def, {int? tierOverride}) => UnitSetup(
     def: def,
     ownedTier: tierOverride ?? ownedTier(def.id),
+    bonusStars: bonusStars(def.id),
     baseStats: baseStats(def),
     // Motor en az 1 canla başlatır; 0 canlı kahraman seçimde engellenir.
     hpRatio: hpRatio(def),

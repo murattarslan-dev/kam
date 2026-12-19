@@ -234,6 +234,7 @@ class Unit {
     required this.def,
     required this.side,
     required this.ownedTier,
+    this.bonusStars = 0,
     required this.tier,
     required this.baseStats,
     required this.hp,
@@ -248,6 +249,9 @@ class Unit {
 
   /// Oyuncunun sahip olduğu en yüksek kademe; savaşta en fazla buraya evrilir.
   final int ownedTier;
+
+  /// 3. kademeden sonraki ek yıldızlar (0-5).
+  final int bonusStars;
 
   int tier;
 
@@ -327,7 +331,8 @@ class Unit {
           (location == UnitLocation.withdrawn &&
               restedSira >= Rules.restSiraToReturn));
 
-  Stats get stats => baseStats.scaled(_pow(Rules.tierStatGrowth, tier - 1));
+  Stats get stats =>
+      baseStats.scaled(Rules.tierStatFactor(tier, bonusStars: bonusStars));
 
   int get maxHp => stats.hp;
 
@@ -353,6 +358,7 @@ class Unit {
             def: def,
             side: side,
             ownedTier: ownedTier,
+            bonusStars: bonusStars,
             tier: tier,
             baseStats: baseStats,
             hp: hp,
@@ -409,14 +415,6 @@ class Unit {
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
   ].join('|');
-
-  static double _pow(double base, int exp) {
-    var r = 1.0;
-    for (var i = 0; i < exp; i++) {
-      r *= base;
-    }
-    return r;
-  }
 }
 
 class SideState {

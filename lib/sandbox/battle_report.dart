@@ -210,6 +210,26 @@ class KamResult {
   final bool newMertebe;
 }
 
+/// Savaş sonu ganimeti (Murat 19 Ara); adlar gösterime hazır.
+class LootResult {
+  const LootResult({
+    this.shards = const {},
+    this.akce = 0,
+    this.ore = const {},
+    this.opened = const [],
+  });
+
+  /// Kahraman adı → parça.
+  final Map<String, int> shards;
+  final int akce;
+
+  /// Element adı → cevher.
+  final Map<String, int> ore;
+
+  /// Bu ganimetle 10 parçası tamamlanıp açılan kahramanlar.
+  final List<String> opened;
+}
+
 /// Savaş sonu parşömeni. true: aynı takımlarla tekrar, false: takım seçimi.
 Future<bool?> showBattleReport(
   BuildContext context, {
@@ -217,6 +237,7 @@ Future<bool?> showBattleReport(
   required BattleStats stats,
   Map<String, XpResult> xp = const {},
   KamResult? kam,
+  LootResult? loot,
   required String title,
   required Map<Side, String> sideNames,
 }) {
@@ -230,6 +251,7 @@ Future<bool?> showBattleReport(
       sideNames: sideNames,
       xp: xp,
       kam: kam,
+      loot: loot,
     ),
     actions: const [
       ParchmentAction('Takım seçimine dön', false),
@@ -246,6 +268,7 @@ class BattleReportView extends StatelessWidget {
     required this.sideNames,
     this.xp = const {},
     this.kam,
+    this.loot,
   });
 
   final BattleState state;
@@ -257,6 +280,9 @@ class BattleReportView extends StatelessWidget {
 
   /// Kamın kazandığı XP (yalnız oyuncu).
   final KamResult? kam;
+
+  /// Oyuncunun ganimeti.
+  final LootResult? loot;
 
   @override
   Widget build(BuildContext context) {
@@ -281,6 +307,10 @@ class BattleReportView extends StatelessWidget {
           ),
         ),
         if (kam case final k?) ...[const SizedBox(height: 4), _kamLine(k)],
+        if (loot case final g?) ...[
+          const SizedBox(height: 8),
+          _LootBlock(loot: g),
+        ],
         if (star != null) ...[
           const SizedBox(height: 10),
           _StarBlock(unit: star, tally: stats.of(star.id)),
@@ -310,6 +340,69 @@ class BattleReportView extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+class _LootBlock extends StatelessWidget {
+  const _LootBlock({required this.loot});
+
+  final LootResult loot;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      if (loot.akce > 0) '${kamNum(loot.akce)} akçe',
+      for (final e in loot.ore.entries) '${e.value} ${e.key} cevheri',
+      for (final e in loot.shards.entries) '${e.value} ${e.key} parçası',
+    ];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0x22C8892E),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0x88A9824A), width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'GANİMET',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+              letterSpacing: 1,
+              color: KamColors.kilimRed,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            items.join(' · '),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontSize: 13,
+              color: KamColors.ink,
+            ),
+          ),
+          for (final name in loot.opened)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${name.toUpperCase()} AÇILDI!',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 14,
+                  color: KamColors.kilimRed,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

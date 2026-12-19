@@ -143,6 +143,7 @@ class Battle {
       def: u.def,
       side: side,
       ownedTier: u.ownedTier.clamp(1, 3),
+      bonusStars: u.bonusStars.clamp(0, Rules.starsPerTier),
       tier: 1,
       baseStats: u.baseStats ?? u.def.baseStats,
       hp: 0,

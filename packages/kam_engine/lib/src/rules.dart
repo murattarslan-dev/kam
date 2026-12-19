@@ -28,7 +28,20 @@ abstract final class Rules {
 
   static const evolveCostTier2 = 3;
   static const evolveCostTier3 = 3;
-  static const tierStatGrowth = 1.15;
+
+  /// Yıldız (Murat 19 Ara): her kademe yolunda 5 yıldız, her yıldız statlara
+  /// +%4. Savaşta evrimleşen kahraman o kademenin yıldızlarının statını
+  /// açar: 2. kademe +%20, 3. kademe +%40. 3. kademeden sonraki 5 ek yıldız
+  /// ([UnitSetup.bonusStars]) yalnız 3. kademede, yıldız başına +%4.
+  static const starsPerTier = 5;
+  static const starStatBonus = 0.04;
+
+  /// [tier] kademesindeki stat çarpanı (1. kademe = 1).
+  static double tierStatFactor(int tier, {int bonusStars = 0}) =>
+      1 +
+      starStatBonus *
+          (starsPerTier * (tier - 1) +
+              (tier >= 3 ? bonusStars.clamp(0, starsPerTier) : 0));
 
   static const baseCritChance = 0.03;
 

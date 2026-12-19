@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(_session()..displayName = 'A', const HomeScreen()),
     );
-    await tester.tap(_tab('Envanter'));
+    await tester.tap(_tab('Pazar'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('YAKINDA'), findsOneWidget);
@@ -94,6 +94,19 @@ void main() {
     await tester.pump();
     expect(find.text('TEST SAVAŞI'), findsOneWidget);
     expect(_tab('Hikaye'), findsOneWidget);
+  });
+
+  testWidgets('Envanter parçaları ve altı cevheri gösterir', (tester) async {
+    await tester.pumpWidget(
+      _wrap(_session()..displayName = 'A', const HomeScreen()),
+    );
+    await tester.tap(_tab('Envanter'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('KAHRAMAN PARÇALARI'), findsOneWidget);
+    expect(find.text('CEVHERLER'), findsOneWidget);
+    expect(find.text('Od'), findsOneWidget);
+    expect(find.text('Temür'), findsOneWidget);
   });
 
   testWidgets('Türkçe büyük harf i/ı kuralı', (tester) async {

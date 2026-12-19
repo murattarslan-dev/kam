@@ -1271,4 +1271,97 @@ class LTr extends L {
 
   @override
   String get toggleOff => 'Kapalı';
+
+  @override
+  String get resAkce => 'Akçe';
+
+  @override
+  String get heroStars => 'Yıldızlar';
+
+  @override
+  String heroStarBonus(int pct) {
+    return 'Yıldız statı +%$pct';
+  }
+
+  @override
+  String heroShardsUnlock(int have, int need) {
+    return '$have/$need parça: $need parçada açılır';
+  }
+
+  @override
+  String heroShardsHave(int n) {
+    return 'Elde $n parça';
+  }
+
+  @override
+  String heroStarCost(int shards, String akce) {
+    return 'Sonraki yıldız: $shards parça + $akce akçe';
+  }
+
+  @override
+  String get heroFillStar => 'Yıldız doldur';
+
+  @override
+  String get heroStarMaxed => 'Bütün yıldızlar dolu';
+
+  @override
+  String heroStarTierLocked(int tier) {
+    return 'Sonraki yıldızlar $tier. kademede açılır';
+  }
+
+  @override
+  String get heroStarNoShards => 'Parça yetmiyor: savaşlardan rastgele düşer.';
+
+  @override
+  String get heroStarNoAkce => 'Akçe yetmiyor.';
+
+  @override
+  String heroStarFilled(int star) {
+    return '$star. yıldız doldu!';
+  }
+
+  @override
+  String heroNextTierStars(int tier, int stars, int level, int kam) {
+    return '$tier. kademe: $stars yıldız + seviye $level + kam $kam';
+  }
+
+  @override
+  String get invShards => 'Kahraman parçaları';
+
+  @override
+  String get invOres => 'Cevherler';
+
+  @override
+  String get invToz => 'Töz\'ler';
+
+  @override
+  String get invChests => 'Sandıklar';
+
+  @override
+  String get invShardsEmpty => 'Henüz parça yok. Savaşlardan rastgele düşer.';
+
+  @override
+  String get invTozEmpty => 'Töz üretimi araştırmalarla açılacak.';
+
+  @override
+  String get invChestsEmpty => 'Açılmamış sandık yok.';
+
+  @override
+  String invUnlockProgress(int have, int need) {
+    return '$have/$need · açılmadı';
+  }
+
+  @override
+  String invStarProgress(int stars, int have, int need) {
+    return '$stars yıldız · $have/$need';
+  }
+
+  @override
+  String oreOf(String element) {
+    return '$element cevheri';
+  }
+
+  @override
+  String get debugGrantLoot =>
+      'Ganimet ver (5000 akçe, her kahramana 30 parça)';
 }
