@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../economy/economy_rules.dart';
+import '../economy/wallet.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
@@ -916,6 +918,8 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
   final progress = StoryProgress.instance;
   if (finished && index == progress.done) {
     await progress.setDone(index + 1);
+    // İlk bitirişte akçe ödülü (denge tablosu, Murat 19 Ara).
+    await Wallet.instance.addAkce(EconomyRules.chapterAkce);
   }
 }
 

@@ -21,13 +21,15 @@ class Loot {
 
 /// Ganimeti çeker. [pool]: parçası düşebilecek bütün kahramanlar (sahip
 /// olunmayanlar dahil); [defeated]: savaşta ölen rakip kahramanların
-/// elementleri.
+/// elementleri (cevher yalnız galibiyette); [pvp]: akçe ve cevher ×1,5.
 Loot rollLoot({
   required Random rng,
   required bool won,
   required List<HeroDef> pool,
   required List<HeroElement> defeated,
+  bool pvp = false,
 }) {
+  final f = pvp ? EconomyRules.pvpFactor : 1.0;
   final shards = <String, int>{};
   final count = won ? EconomyRules.winShards : EconomyRules.lossShards;
   for (var i = 0; i < count; i++) {
@@ -35,15 +37,18 @@ Loot rollLoot({
     if (h != null) shards[h.id] = (shards[h.id] ?? 0) + 1;
   }
   final ore = <HeroElement, int>{};
-  for (final e in defeated) {
-    final n =
-        EconomyRules.oreMin +
-        rng.nextInt(EconomyRules.oreMax - EconomyRules.oreMin + 1);
-    ore[e] = (ore[e] ?? 0) + n;
+  if (won) {
+    for (final e in defeated) {
+      final n =
+          EconomyRules.oreMin +
+          rng.nextInt(EconomyRules.oreMax - EconomyRules.oreMin + 1);
+      ore[e] = (ore[e] ?? 0) + n;
+    }
+    if (pvp) ore.updateAll((_, v) => (v * f).round());
   }
   return Loot(
     shards: shards,
-    akce: won ? EconomyRules.winAkce : EconomyRules.lossAkce,
+    akce: ((won ? EconomyRules.winAkce : EconomyRules.lossAkce) * f).round(),
     ore: ore,
   );
 }
