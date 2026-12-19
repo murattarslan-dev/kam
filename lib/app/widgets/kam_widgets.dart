@@ -458,12 +458,21 @@ class _KamButtonState extends State<KamButton> {
   }
 }
 
-/// Bronz halkalı yuvarlak avatar. Görsel yoksa adın baş harfi.
+/// Bronz halkalı yuvarlak avatar. [portrait] (seçili profil resmi) yoksa
+/// varsayılan avatar, o da yoksa adın baş harfi.
 class KamAvatar extends StatelessWidget {
-  const KamAvatar({super.key, required this.name, this.size = 52});
+  const KamAvatar({
+    super.key,
+    required this.name,
+    this.size = 52,
+    this.portrait,
+  });
 
   final String name;
   final double size;
+
+  /// Seçili profil resminin paketteki yolu (kahraman portresi).
+  final String? portrait;
 
   @override
   Widget build(BuildContext context) {
@@ -473,30 +482,37 @@ class KamAvatar extends StatelessWidget {
     final framed = UiAssets.instance.has(UiAsset.avatarFrame);
     // Geçici çerçevede portre çapı çerçevenin %70'i.
     final inner = framed ? size * 0.7 : size;
-    final portrait = ClipOval(
+    final face = ClipOval(
       child: SizedBox.square(
         dimension: inner,
-        child: AssetOr(
-          UiAsset.avatarDefault,
-          fallback: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                colors: [Color(0xFF3B2A1C), KamColors.leatherDeep],
-              ),
-            ),
-            child: Center(
-              child: Text(
-                initial,
-                style: TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  fontSize: inner * 0.45,
-                  color: KamColors.gold,
+        child: portrait != null
+            ? Image.asset(
+                portrait!,
+                fit: BoxFit.cover,
+                cacheWidth: (inner * 3).round().clamp(96, 480),
+                filterQuality: FilterQuality.medium,
+              )
+            : AssetOr(
+                UiAsset.avatarDefault,
+                fallback: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: [Color(0xFF3B2A1C), KamColors.leatherDeep],
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      initial,
+                      style: TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontWeight: FontWeight.w700,
+                        fontSize: inner * 0.45,
+                        color: KamColors.gold,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
       ),
     );
     return SizedBox.square(
@@ -504,7 +520,7 @@ class KamAvatar extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          portrait,
+          face,
           if (framed)
             Image.asset(UiAsset.avatarFrame.path, width: size, height: size)
           else

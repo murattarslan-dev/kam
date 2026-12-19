@@ -547,17 +547,41 @@ abstract class L {
   /// **'Henüz mesaj yok. İlk sözü sen söyle.'**
   String get chatNoMessages;
 
-  /// No description provided for @chatOnline.
-  ///
-  /// In tr, this message translates to:
-  /// **'{count} kam çevrimiçi'**
-  String chatOnline(int count);
-
   /// No description provided for @chatChannelGeneral.
   ///
   /// In tr, this message translates to:
   /// **'Genel'**
   String get chatChannelGeneral;
+
+  /// No description provided for @avatarPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmi'**
+  String get avatarPick;
+
+  /// No description provided for @avatarHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahip olduğun kahramanların açtığın kademe portrelerinden birini seç. Diğer kamlar da bunu görür.'**
+  String get avatarHint;
+
+  /// No description provided for @avatarDefault.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılan'**
+  String get avatarDefault;
+
+  /// No description provided for @avatarFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmi kaydedilemedi. Bağlantını kontrol et.'**
+  String get avatarFailed;
+
+  /// No description provided for @avatarChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmini değiştir'**
+  String get avatarChange;
 
   /// No description provided for @navMail.
   ///

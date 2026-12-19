@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
+import '../profile/player_avatar.dart';
 import 'power_ranking.dart';
 
 /// Ana sayfadaki Sıralama düğmesinin ekranı: oyundaki tüm oyuncuların genel
@@ -247,7 +248,11 @@ class _RankRow extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: 4),
-          KamAvatar(name: entry.name, size: large ? 40 : 32),
+          PlayerAvatar(
+            playerId: entry.id,
+            name: entry.name,
+            size: large ? 40 : 32,
+          ),
           const SizedBox(width: 8),
           Expanded(
             flex: 3,
