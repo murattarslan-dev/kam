@@ -1,0 +1,124 @@
+# Önsöz 1 · Buzlu nehir
+#
+# Oyunu öğreten bölüm. Metin anlatı belgesinden (Önsöz açılışı, "Orman"a
+# kadar) bölündü; Murat 18 Ara metni bize bıraktı. Murat 18 Ara: savaştan
+# önce anlatı sade (doğrudan bağ dersi, sonra savaş; buz anekdotu çıktı),
+# ocak ve ateş başı savaştan sonraya alındı. Oynanır bağ ritüeli çıktı
+# (Murat 18 Ara: anlamsız); satır türü duruyor. Kış sahnesinde tanıtım savaşı.
+# İngilizce metin sonra eklenecek (her satıra "en:"); yoksa TR gösterilir.
+#
+# Biçim:
+#   cast: konuşanlar. portre dosyası assets/story/ altında; adında {face}
+#         varsa yeşil ekrandan kesilmiş, ifadeli boy portresidir (faces:
+#         ifade sayısı), side: sahnedeki yeri (left/right). Dosya yoksa
+#         kodla yer tutucu çizilir. cutout: true ise saydam zeminli boy
+#         görseli (ör. ../ui/heroes/ kahraman görselleri).
+#   scenes: sırayla sahneler; her sahnenin arka planı (bg, yoksa "tint"
+#           renginde kodla yer tutucu) ve satırları
+#   satır: { tr: ... }            anlatıcı (isim plakası yok)
+#          { who: baba, tr: ... } konuşma
+#          { show: bozkurt, tr: ... } anlatıcı, portre görünür
+#          { ritual: bag, who: bozkurt }  oynanır bağ dersi
+#          { battle: p1_yilki }   hikaye savaşı (story_battles.dart);
+#                                 kazanılınca devam eder, Geç atlamaz
+#          face: 2                ifade (karakter sahne boyunca bu ifadede
+#                                 kalır, yeni sahnede 1'e döner)
+#          fx: shake | flash      satırla birlikte ekran etkisi
+#   music: sahnenin müziği (sakin, mutlu, gergin, kederli, destansi, gizemli
+#          ya da sessiz); yazılmazsa önceki sahnenin müziği sürer
+
+id: p1
+cast:
+  baba:
+    tr: Baba
+    en: Father
+    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  cocuk:
+    tr: Çocuk
+    en: The Boy
+    portrait: portrait_cocuk_{face}.png  # 1 gülen, 2 meraklı, 3 korkmuş
+    faces: 3
+    side: right
+  # Yaratıklar kahraman görselleriyle (Murat 18 Ara): kesik boy görseli.
+  bozkurt:
+    tr: Yaşlı bozkurt
+    en: Old Grey Wolf
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+  dagiyesi:
+    tr: Dağ iyesi
+    en: Mountain Spirit
+    portrait: ../ui/heroes/hero_dagHani_1.webp
+    cutout: true
+    side: right
+  itbarak:
+    tr: Itbarak
+    en: Itbarak
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: bag
+    title: { tr: Bağ, en: The bond }
+    music: gizemli
+    bg: bg_p1_cember.jpg
+    tint: '#1E2A44'
+    lines:
+      - who: baba
+        face: 1
+        tr: Hadi evlat, artık öğrenme zamanın geldi.
+      - show: bozkurt
+        tr: Baba ıslık çalar. Ağaçların arasından yaşlı bir bozkurt çıkar.
+      - show: dagiyesi
+        tr: Ardından taş yüzlü bir dağ iyesi iner; bastığı yerde kar değil, kaya gıcırdar.
+      - tr: Onlar babasının sırrıdır. Baba buna bağ der; obaların ak kamları ise yasak bağ.
+      - who: baba
+        face: 3
+        tr: Bağ sahiplenmek değildir; sahiplenirsen tasma olur. Ve kimse görmemeli.
+
+  - id: kis
+    title: { tr: Kış, en: Winter }
+    music: gergin
+    bg: bg_p1_nehir.jpg
+    tint: '#6D7F86'
+    lines:
+      - show: itbarak
+        tr: Bir gece dere boyundaki yılkı sürüsüne köpek başlı itbaraklar dadanır.
+        fx: shake
+      - who: baba
+        face: 2
+        tr: Bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
+      - battle: p1_yilki
+      - tr: Sürü dağılır. Sabah yılkıcılar karda kurt izlerini görür, Gök Tengri'ye şükreder.
+      - who: baba
+        face: 1
+        tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
+
+  - id: ocak
+    title: { tr: Ateş başı, en: By the fire }
+    music: sakin
+    bg: bg_p1_ocak.jpg
+    tint: '#5A2C14'
+    lines:
+      - tr: Onların evi yoktur, yalnızca ocakları vardır. Baba ateşe bir parça yağ atar.
+      - who: baba
+        face: 2
+        tr: Od Ana, ocağımız sönmesin.
+      - who: cocuk
+        face: 2
+        tr: Neden saklıyoruz? Kötü bir şey yapmıyoruz ki.
+      - who: baba
+        face: 2
+        tr: İnsanlar kurtulmaktan korkmazlar, oğul. Kendilerini kimin kurtardığını öğrenmekten korkarlar.
+      - tr: Ve uzakta, bir kayın dalında tek bir ak kuş onları izler. Hiç ötmez.
+      - who: cocuk
+        face: 1
+        tr: Bak, yine geldi.
+      - who: baba
+        face: 2
+        tr: Kuştur.
+      - tr: O akşam baba kopuzunu çok uzun çalar.
