@@ -20,7 +20,6 @@ import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_screen.dart';
 import 'bot_profiles.dart';
-import 'editor.dart';
 import 'heroes.dart';
 import 'texts.dart';
 
@@ -236,7 +235,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
                           child: Text(
                             'Dokun: özellikler · çift dokun: takıma al · '
-                            'ilk 3 sahaya, sonraki 2 yedeğe · uzun bas: düzenle'
+                            'ilk 3 sahaya, sonraki 2 yedeğe'
                             '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
@@ -280,10 +279,6 @@ class _SetupScreenState extends State<SetupScreen> {
                           );
                         },
                         onDoubleTap: () => _toggle(h.def.id),
-                        onLongPress: () async {
-                          await editTemplate(context, h.def.id);
-                          if (mounted) setState(() {});
-                        },
                       );
                     },
                   ),
@@ -688,7 +683,6 @@ class _HeroPickCard extends StatelessWidget {
     required this.order,
     required this.onTap,
     required this.onDoubleTap,
-    required this.onLongPress,
     this.mine = false,
     this.flipped = false,
   });
@@ -702,7 +696,6 @@ class _HeroPickCard extends StatelessWidget {
   final bool mine;
   final VoidCallback onTap;
   final VoidCallback onDoubleTap;
-  final VoidCallback onLongPress;
 
   /// Arkası dönük: kahramanın özellikleri görünür.
   final bool flipped;
@@ -714,7 +707,6 @@ class _HeroPickCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
-      onLongPress: onLongPress,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: flipped ? pi : 0),
         duration: const Duration(milliseconds: 380),
