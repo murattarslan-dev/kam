@@ -191,6 +191,22 @@ class LTr extends L {
   String get navLeaderboard => 'Sıralama';
 
   @override
+  String get rankingTitle => 'Güç Sıralaması';
+
+  @override
+  String get rankingRefresh => 'Yenile';
+
+  @override
+  String get rankingYou => 'Senin sıran';
+
+  @override
+  String get rankingHeader => 'Tüm kamlar';
+
+  @override
+  String get rankingUnavailable =>
+      'Sıralamaya şu an ulaşılamıyor. Bağlantını kontrol edip yenile.';
+
+  @override
   String get navChat => 'Sohbet';
 
   @override

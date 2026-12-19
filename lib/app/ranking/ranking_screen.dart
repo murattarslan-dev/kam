@@ -1,0 +1,263 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
+
+import '../l10n/gen/app_localizations.dart';
+import '../screens/settings_screen.dart' show KamPage;
+import '../session.dart';
+import '../theme.dart';
+import '../ui_assets.dart';
+import '../widgets/kam_widgets.dart';
+import 'power_ranking.dart';
+
+/// Ana sayfadaki Sıralama düğmesinin ekranı: oyundaki tüm oyuncuların genel
+/// savaş gücü sıralaması. En üstte oyuncunun kendi sırası, altında ilk 100.
+/// Ekran açıkken sunucudaki her güç değişikliği (Realtime) listeyi yeniler.
+class RankingScreen extends StatefulWidget {
+  const RankingScreen({super.key});
+
+  @override
+  State<RankingScreen> createState() => _RankingScreenState();
+}
+
+class _RankingScreenState extends State<RankingScreen> {
+  RankingData? _data;
+  RealtimeChannel? _channel;
+  Timer? _debounce;
+  bool _loading = false;
+  bool _again = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Başka bir oyuncunun gücü değişince liste ekran açıkken yenilenir.
+    _channel = PowerRanking.watch(_onRemoteChange);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_data == null && !_loading) _load();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    unawaited(PowerRanking.unwatch(_channel));
+    super.dispose();
+  }
+
+  void _onRemoteChange() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), _load);
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    if (_loading) {
+      _again = true;
+      return;
+    }
+    _loading = true;
+    final data = await PowerRanking.fetch(
+      myName: AppScope.of(context).displayName,
+    );
+    _loading = false;
+    if (!mounted) return;
+    setState(() => _data = data);
+    if (_again) {
+      _again = false;
+      unawaited(_load());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final data = _data;
+    return KamPage(
+      title: l.rankingTitle,
+      maxWidth: 600,
+      actions: [
+        KamIconButton(
+          asset: UiAsset.iconRefresh,
+          icon: Icons.refresh,
+          tooltip: l.rankingRefresh,
+          onPressed: _load,
+        ),
+      ],
+      children: [
+        if (data == null)
+          const Padding(
+            padding: EdgeInsets.only(top: 80),
+            child: Center(
+              child: CircularProgressIndicator(color: KamColors.gold),
+            ),
+          )
+        else
+          RankingBody(data: data),
+      ],
+    );
+  }
+}
+
+/// Sıralama içeriği (kendi sıran + ilk 100); testte örnek veriyle çizilir.
+class RankingBody extends StatelessWidget {
+  const RankingBody({super.key, required this.data});
+
+  final RankingData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final me = data.me;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (me != null)
+          KamPanel(
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionTitle(l.rankingYou),
+                _RankRow(entry: me, mine: true, large: true),
+              ],
+            ),
+          ),
+        const SizedBox(height: 16),
+        KamPanel(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(l.rankingHeader),
+              if (!data.available)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child: Text(
+                    l.rankingUnavailable,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: KamColors.boneDim),
+                  ),
+                )
+              else
+                for (final e in data.top)
+                  _RankRow(entry: e, mine: e.id == me?.id),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RankRow extends StatelessWidget {
+  const _RankRow({required this.entry, this.mine = false, this.large = false});
+
+  final RankEntry entry;
+  final bool mine;
+  final bool large;
+
+  static const _medals = [
+    Color(0xFFE2B84A),
+    Color(0xFFC9CED6),
+    Color(0xFFB87333),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final r = entry.rank;
+    final medal = r >= 1 && r <= 3 ? _medals[r - 1] : null;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.symmetric(horizontal: 6, vertical: large ? 8 : 5),
+      decoration: BoxDecoration(
+        color: mine ? const Color(0x33E2B84A) : const Color(0x22000000),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: mine
+              ? KamColors.gold.withValues(alpha: 0.7)
+              : KamColors.bronze.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 36,
+            child: medal != null
+                ? Icon(Icons.emoji_events, color: medal, size: large ? 30 : 26)
+                : Text(
+                    r > 0 ? '$r' : '—',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: large ? 18 : 15,
+                      color: KamColors.bone,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 4),
+          KamAvatar(name: entry.name, size: large ? 40 : 32),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: Text(
+              entry.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: large ? 16 : 14,
+                color: mine ? KamColors.gold : KamColors.bone,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          // Dar ekranda büyük sayılar küçülerek sığar.
+          Flexible(
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SlotIcon(
+                    UiAsset.iconPower,
+                    Icons.shield_moon,
+                    size: large ? 22 : 18,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    groupThousands(entry.power),
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: large ? 16 : 14,
+                      color: KamColors.gold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 1234567 → "1.234.567".
+String groupThousands(int n) {
+  final s = n.abs().toString();
+  final b = StringBuffer(n < 0 ? '-' : '');
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    b.write(s[i]);
+  }
+  return b.toString();
+}

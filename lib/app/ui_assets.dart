@@ -83,12 +83,13 @@ enum UiAsset {
   iconMiracles('icon_miracles.png'), // 2.7
   iconMarket('icon_market.png'), // 2.7 (henüz yok)
   iconInventory('icon_inventory.png'), // 2.7 (henüz yok)
-  // 2.11 Kenar ikonları: solda Etkinlikler; sağda Posta, Arkadaşlar.
-  // Zemin + ikon (henüz yok, kodla yer tutucu). Sıralama Arena'da,
-  // sohbet ikonu alt menünün üstündeki şeritte.
+  // 2.11 Kenar ikonları: solda Etkinlikler ve altında Sıralama (genel güç
+  // sıralaması); sağda Posta, Arkadaşlar. Zemin + ikon (henüz yok, kodla
+  // yer tutucu). Sohbet ikonu alt menünün üstündeki şeritte.
   sideButton('side_button.png'),
   iconEvents('icon_events.png'),
   iconLeaderboard('icon_leaderboard.png'),
+  iconRefresh('icon_refresh.png'), // henüz yok
   iconChat('icon_chat.png'),
   iconFriends('icon_friends.png'),
   iconMail('icon_mail.png'),
