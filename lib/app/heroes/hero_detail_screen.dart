@@ -257,6 +257,35 @@ class _Header extends StatelessWidget {
               shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
             ),
           ),
+          const SizedBox(height: 3),
+          // Savaş gücü başlıkta (Murat 19 Ara: aşağıda kayboluyordu).
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.shield_moon,
+                  size: 15,
+                  color: KamColors.gold,
+                  shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '${kamUpper(context, l.heroPower)} ${kamNum(hero.power(tier, level: HeroXp.instance.levelOf(hero.id), bond: HeroBond.instance.statFactorOf(hero.id), bonusStars: HeroProgress.bonusStars(hero.id)))}',
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    letterSpacing: 1,
+                    color: KamColors.gold,
+                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 6),
           _LevelBar(heroId: hero.id),
           const SizedBox(height: 6),
