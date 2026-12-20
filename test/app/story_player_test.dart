@@ -35,6 +35,13 @@ void main() {
       final s = ChapterScript.parse(f.readAsStringSync());
       expect(ids, contains(s.id), reason: f.path);
       expect(s.scenes, isNotEmpty);
+      for (final sc in s.scenes) {
+        for (final l in sc.lines) {
+          if (l.battle != null) {
+            expect(storyBattles, contains(l.battle), reason: f.path);
+          }
+        }
+      }
     }
   });
 

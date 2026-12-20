@@ -320,7 +320,38 @@ BattleCoach get _babaCoach => BattleCoach(
 Map<String, BattleCoach> get _coaches => {
   'p1_yilki': _babaCoach,
   'p2_sahmeran': _babaP2Coach,
+  'b1_tepegoz': _delikanliCoach([
+    tx(
+      'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
+          'vuruşu sonra indir.',
+      'The ring swallows the first blow. Wear it down with small strikes '
+          'first, then bring down the heavy one.',
+    ),
+    tx(
+      'Yedeğe biri gelirse ona dokun, sonra boş bir yuvaya sür.',
+      'If someone arrives on the bench, tap them, then send them to an '
+          'empty slot.',
+    ),
+  ]),
+  'b1_yutpa': _delikanliCoach([
+    tx(
+      'Pulları kalın, ama yavrular bekliyor. Arçura yedekte; gerekirse '
+          'çağır.',
+      'Its scales are thick, but the chicks are waiting. Archura is on the '
+          'bench; call her if needed.',
+    ),
+  ]),
 };
+
+/// S1 savaşlarında delikanlının kendi kendine söyledikleri.
+BattleCoach _delikanliCoach(List<String> opening) => BattleCoach(
+  name: tx('Delikanlı', 'The Youth'),
+  portrait: 'assets/story/portrait_delikanli_1.png',
+  portraitAspect: 900 / 712,
+  faceCenter: const Offset(0.48, 0.27),
+  faceSize: 0.36,
+  opening: opening,
+);
 
 /// Kadrolar sunucuyla ortak (package:kam_core story_battles.dart).
 /// Sunucudaki Türkçe rakip adının uygulama dilindeki karşılığı.
@@ -329,6 +360,10 @@ String _botName(String tr) => appIsTurkish
     : switch (tr) {
         'Itbarak sürüsü' => 'Itbarak pack',
         'Şahmeran' => 'Shahmaran',
+        'Arçura' => 'Archura',
+        'Kara kamın Kambar\'ı' => 'The Black Shaman\'s Kambar',
+        'Eşik bekçileri' => 'Threshold Guards',
+        'Al Karısı' => 'Al Karısı',
         _ => tr,
       };
 

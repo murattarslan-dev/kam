@@ -1,0 +1,103 @@
+# Birinci Sezon 9 · Erlik
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_9
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  erlik:
+    tr: "Erlik"
+    en: "Erlik"
+    portrait: portrait_erlik_{face}.png  # 1 öfkeli, 2 alaycı
+    faces: 2
+    side: left
+  mergen:
+    tr: "Mergen"
+    en: "Mergen"
+    portrait: portrait_mergen_{face}.png
+    faces: 1
+    side: left
+
+scenes:
+  - id: yerin_altinin_hani
+    title: { tr: "Yerin altının hanı" }
+    music: gergin
+    ambience: ruzgar
+    bg: [bg_b1_tamag_yarik.jpg, bg_p4_gece_orman.jpg]
+    tint: '#3A1A1A'
+    lines:
+      - fx: shake
+        tr: "Yer yarılır. Yarığın içinden önce bir soğuk yükselir, sonra bir karaltı."
+      - show: erlik
+        tr: "Dev gibi bir gölge. Kara sakalı dizlerine iner, gözleri kara su gibidir. Başında demirden bir taç."
+      - who: erlik
+        tr: "Benim yurduma kim izinsiz girdi?"
+      - who: erlik
+        tr: "Benim yurdumdan ruh çıkarmaya kim kalktı?"
+      - who: delikanli
+        face: 3
+        tr: "Babamı almaya geldim."
+      - who: erlik
+        tr: "Baban mı? Burada kimse kimsenin babası değildir. Buraya inen herkes benimdir."
+      - who: erlik
+        tr: "Kayra’nın göğü size yetmedi mi, yukarının çocukları? Bir de benim karanlığıma mı göz diktiniz?"
+      - show: baba
+        face: 3
+        tr: "Babası oğlunun önüne geçmek ister. Delikanlı onu kolundan tutup geri çeker."
+      - who: delikanli
+        face: 3
+        tr: "Bu kez arkamda dur, baba."
+      - battle: b1_erlik
+
+  - id: gokten_bir_ok
+    title: { tr: "Gökten bir ok" }
+    music: destansi
+    bg: [bg_b1_tamag_yarik.jpg, bg_p4_gece_orman.jpg]
+    tint: '#3A1A1A'
+    lines:
+      - show: erlik
+        tr: "Erlik yaralı, geri çekilir. Yer yeniden yarılır."
+      - who: erlik
+        tr: "Bugün Kayra’nın oğlu seni korudu, yabancı. Yarın kimse korumayacak."
+      - tr: "Erlik yarığın içine çekilir. Yarık kapanır. Yenilmemiştir; yalnızca yerin daha derin katlarına çekilip gözden kaybolmuştur."
+
+  - id: mergen
+    title: { tr: "Mergen" }
+    music: sakin
+    ambience: ruzgar
+    bg: [bg_b1_tamag.jpg, bg_p2_sis.jpg]
+    tint: '#4A5058'
+    lines:
+      - show: mergen
+        tr: "Mergen yayını indirip delikanlının yanına gelir. Uzun boylu, kartal tüylü bir avcı. Erlik’in kaybolduğu karanlığa uzun uzun bakar."
+      - who: mergen
+        tr: "Onu ilk kez görüyorsun. Ben onu dünya daha yokken tanırım. Dinle, sana anlatayım."
+      - who: mergen
+        tr: "En başta ne yer vardı ne gök. Yalnızca uçsuz bucaksız bir su vardı. Babam Kayra Han o suyun üstünde yalnızdı."
+      - who: mergen
+        tr: "Yalnızlığından bir yoldaş yarattı; ilk yaratılan oydu. İkisi iki kara kaz olup suyun üstünde uçtular."
+      - who: mergen
+        tr: "Yoldaşı kendini Kayra’dan üstün görmek istedi, yükseğe uçmaya kalktı, düştü. Kayra onu kurtardı ve ondan bir şey istedi: suyun dibine dalıp bir avuç toprak getirmesini."
+      - who: mergen
+        tr: "O daldı, toprağı getirdi. Ama bir parçasını, kendine ait bir dünya kurmak için ağzında sakladı."
+      - who: mergen
+        tr: "Kayra avucundaki toprağı suyun üstüne serpti, toprak büyüdü, yer oldu. Ağızdaki toprak da büyüdü. Öyle büyüdü ki onu boğacak oldu, tükürmek zorunda kaldı. Tükürdüğü yerlerde bataklıklar oluştu."
+      - who: mergen
+        tr: "Kayra ona kızmadı, yalnızca dedi ki: “Bundan sonra senin adın Erlik olsun. Göğün ışığı sana yasak. Yerin altına git.” Erlik o gün yerin altına indi, o günden beri de orada."
+      - tr: "Mergen susar. Sonra delikanlıya döner."
+      - who: mergen
+        tr: "Yenilmedi, unutma. Yalnızca çekildi. Erlik hiçbir şeyi unutmaz."
+      - tr: "Mergen bir göz kırpımında yoktur. Yalnızca yerde, okunun düştüğü yerde, bir kartal tüyü kalır."

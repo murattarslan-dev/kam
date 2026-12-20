@@ -1,0 +1,125 @@
+# Birinci Sezon 4 · Tepegöz
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_4
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  tepegoz:
+    tr: "Tepegöz"
+    en: "Tepegöz"
+    portrait: ../ui/heroes/hero_tepegoz_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: bos_yurt
+    title: { tr: "Boş yurt" }
+    music: kederli
+    ambience: ruzgar
+    bg: [bg_b1_yikik_yurt.jpg, bg_p3_yug.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Dağların arasında bir yurda varırlar. Çadırların keçeleri sökülmüş, ağıllar yıkılmış. Ne koyun sesi vardır ne köpek."
+      - tr: "Sağ kalan bir avuç insan bir kayanın dibine sinmiş, fısıltıyla konuşur. Bir ihtiyar anlatır: dağda tek gözlü bir dev yaşarmış. Her gün obalardan iki adam ve beş yüz koyun istermiş. Vermeyenin obasını yerle bir edermiş."
+      - who: tarkan
+        tr: "Kimse karşı çıkmadı mı?"
+      - tr: "İhtiyar başını sallar. Çıkanların hepsi dağdadır. Kemikleri."
+      - who: kartalana
+        tr: "Onu doğuran bir peri kızıymış. Anası giderken parmağına bir yüzük takmış. O yüzük durdukça ok ona geçmez, kılıç onu kesmez."
+      - who: aybuke
+        tr: "Ok geçmez, kılıç kesmez. Peki ne keser?"
+      - who: kartalana
+        tr: "Yorgunluk keser, kızım. Her şeyi yorgunluk keser."
+
+  - id: magara
+    title: { tr: "Mağara" }
+    music: gergin
+    ambience: ruzgar
+    bg: [bg_b1_magara.jpg, bg_p2_sis.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Delikanlı dağa çıkmaya karar verir. Tarkan da yayını alır."
+      - who: delikanli
+        face: 3
+        tr: "Sen kal."
+      - who: tarkan
+        tr: "Yaratıkların senin, yayım benim. Biri gece yarısı ormana gidiyor diye öbürü çadırda mı yatacak?"
+      - tr: "Mağaranın ağzına vardıklarında yer titrer."
+      - show: tepegoz
+        fx: shake
+        tr: "Mağaradan bir dev çıkar. Alnının ortasında tek bir göz, avuç kadar parmağında ince bir yüzük."
+      - who: tepegoz
+        tr: "Taze et kokusu! Bugün haracı kendi ayağıyla getirmişler."
+      - battle: b1_tepegoz
+
+  - id: kizgin_sis
+    title: { tr: "Kızgın şiş" }
+    music: gergin
+    ambience: ocak
+    bg: [bg_b1_magara.jpg, bg_p2_sis.jpg]
+    tint: '#3A3A30'
+    lines:
+      - show: tepegoz
+        tr: "Savaşın en zor anında bozkır tarafından nal sesleri gelir. Zincirini kırdığı yılkı iyesi dörtnala gelip devin karşısına dikilmiştir; kimse çağırmamıştır onu. Dev sonunda yorulur. Yaralı, mağarasının ağzına yığılır ve kısa süre sonra horlamaya başlar."
+      - tr: "Tarkan mağaranın önündeki ateşe bir şiş sokar. Şişin ucu kızarır, sonra beyazlaşır."
+      - who: delikanli
+        face: 2
+        tr: "Ne yapıyorsun?"
+      - who: tarkan
+        tr: "Ok geçmiyorsa, ateş geçer."
+      - tr: "Tarkan sessizce devin yanına sokulur."
+      - fx: shake
+        tr: "Şişi devin tek gözüne saplar. Dev böğürerek doğrulur, elleriyle yüzünü kapar, kayaları devirerek dağların arasına kaçar."
+      - tr: "Delikanlı devin uzaklaşan böğürtüsünü uzun süre dinler. Sonra yılkı iyesine döner. Elini uzatır, dokunmaz. Aynı ağır, yorgun kalbi duyar; ama bu kez gitmek istemeyen bir kalp. Kambar o günden sonra onun yanında kalır."
+
+  - id: ant
+    title: { tr: "Ant" }
+    music: destansi
+    ambience: ocak
+    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    tint: '#5A2C14'
+    lines:
+      - tr: "O gece yurdun insanları yıllardır ilk kez ateş yakar. İki delikanlı, Aybüke ve Kartal Ana kendi ateşlerinin başında oturur."
+      - show: kartalana
+        tr: "Kartal Ana bir ağaç kâseye kımız doldurur."
+      - who: kartalana
+        tr: "Bugün biri ötekinin canı için kendi canını ortaya koydu. Böyle bir günden sonra ant içilir."
+      - tr: "Kartal Ana davulunu çalar. Tarkan bıçağıyla avucunu keser, bir damla kanını kâseye akıtır. Delikanlı da keser."
+      - who: kartalana
+        tr: "Gök tanık olsun, yer tanık olsun. Su tanık olsun, ateş tanık olsun."
+      - who: tarkan
+        tr: "Canım senin canına siper."
+      - who: delikanli
+        face: 1
+        tr: "Canım senin canına siper."
+      - who: kartalana
+        tr: "Bu andı bozanı ok bulsun, kılıç bulsun."
+      - tr: "İki delikanlı kâseden sırayla içer. Delikanlı o geceden sonra Tarkan’ın andaşıdır."
+      - show: aybuke
+        tr: "Aybüke ateşin öbür yanından onları izler. Bir şey söylemez."

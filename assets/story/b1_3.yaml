@@ -1,0 +1,138 @@
+# Birinci Sezon 3 · Asiler
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    portrait: ../ui/heroes/hero_kambar_2.webp
+    cutout: true
+    side: left
+  karakam:
+    tr: "Kara kam"
+    en: "Black Shaman"
+    side: left
+
+scenes:
+  - id: toz_bulutu
+    title: { tr: "Toz bulutu" }
+    music: gergin
+    ambience: atlar
+    bg: [bg_b1_kervan.jpg, bg_p4_oba.jpg]
+    tint: '#6A5A3A'
+    lines:
+      - tr: "Ufukta bir toz bulutu yükselir. Tarkan atını durdurur, gözlerini kısar."
+      - who: tarkan
+        tr: "Yine buldular."
+      - who: aybuke
+        tr: "Arabayı bırakalım mı?"
+      - who: kartalana
+        tr: "Bırakmayız. Vadiye sapın. Gece olunca iz kaybolur."
+      - tr: "Kervan yolu bırakıp bir vadiye girer. Delikanlı hiçbir şey sormaz, yalnızca yardım eder."
+
+  - id: gocebe_degil
+    title: { tr: "Göçebe değil" }
+    music: kederli
+    ambience: ocak
+    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    tint: '#5A2C14'
+    lines:
+      - tr: "Gece ateş küçük yakılır. Kartal Ana delikanlının yanına oturur."
+      - who: kartalana
+        tr: "Bize göçebe dedin. Biz göçebe değiliz, kuzum."
+      - who: kartalana
+        tr: "Bu ikisinin babası bir obanın beyiydi. Ben onun baş kamıydım. Bu ikisini kucağımda büyüttüm."
+      - who: kartalana
+        tr: "Beyin bir kan kardeşi vardı. Aynı kımızı içtiler, aynı ata bindiler. Bir kış o kardeş beyi bir ava çağırdı. Bey o avdan dönmedi. Kardeş onu kendi eliyle vurmadı; ama ölümüne yol açan tuzağı o kurdu."
+      - who: kartalana
+        tr: "Tarkan beyin en büyük oğluydu, ama henüz reşit değildi. Oba, Tarkan yetişene kadar kardeşe emanet edildi. Emanetçi, emaneti bırakmamaya karar verdi. Şimdi beyin soyundan kimse kalmasın istiyor."
+      - who: tarkan
+        tr: "Bize asi diyor. Varsın desin. Babamın adını onun ağzından duymaktansa asi olmayı yeğlerim."
+      - show: aybuke
+        tr: "Aybüke ateşe bakar. O gün yarım kalan cümlesini delikanlı şimdi anlar."
+
+  - id: zincir
+    title: { tr: "Zincir" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - tr: "Herkes uyuduğunda delikanlı her gece yaptığı gibi ormana gider. Yaratıkları onu bekler."
+      - tr: "Ama bu gece orman boş değildir. Ağaçların arasından demir şıngırtısı gelir."
+      - show: kambar
+        tr: "Bir yılkı iyesidir bu; belden yukarısı ağaç kabuğu tenli bir adam, belden aşağısı at. Boynunda kalın bir demir zincir. Zincirin ucu karanlıkta kaybolur."
+      - tr: "Karanlıktan bir ses gelir. Hain beyin kara kamı."
+      - who: karakam
+        tr: "Kokla, hayvan. Kızın, oğlanın kokusunu bul."
+      - tr: "Zincir gerilir. Yılkı iyesi acıyla kişner ve delikanlıya döner."
+      - tr: "Delikanlı yaratıklarını öne sürer. Dağ iyesi göğsünü siper eder, Arçura ağaç boyuna uzanır, yel ruhu kanatlarını açıp havalanır. Yılkı iyesi zincirini savurarak üstlerine atılır."
+      - battle: b1_kambar
+
+  - id: bag_ile_zincir
+    title: { tr: "Bağ ile zincir" }
+    music: sakin
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - show: kambar
+        tr: "Savaş biter. Yılkı iyesi yenilmiş, diz çöker. Delikanlı yanına gider, zinciri kayaya koyup bıçağının sapıyla halkayı kırar."
+      - tr: "Zincir düşer. Karanlıkta bir ayak sesi uzaklaşır; kara kam kaçmıştır."
+      - sfx: kalp_atisi
+        tr: "Delikanlı elini uzatır, dokunmaz. Ağır, yorgun, uzak bozkırları özleyen bir kalp duyar."
+      - tr: "Yılkı iyesi doğrulur, bir an ona bakar, sonra bozkıra doğru dörtnala uzaklaşır. Boynunda artık kimsenin zinciri yoktur; özgürdür. Delikanlı onu bağlamaz, ardından da çağırmaz."
+
+  - id: tarkan
+    title: { tr: "Tarkan" }
+    music: gizemli
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - show: tarkan
+        tr: "Bir ağacın gölgesinden Tarkan çıkar."
+      - who: tarkan
+        tr: "Demek gece yarıları buraya geliyorsun."
+      - show: delikanli
+        face: 3
+        tr: "Delikanlının eli bıçağına gider."
+      - who: tarkan
+        tr: "Yaratıklarla konuşuyorsun."
+      - who: delikanli
+        tr: "Kimse bilmeyecek."
+      - tr: "Tarkan bir süre susar. Delikanlının arkasında duran üç yaratığa bakar."
+      - who: tarkan
+        tr: "O kara kamın zinciri ile senin bu yaptığın aynı şey değil, değil mi?"
+      - who: delikanli
+        face: 2
+        tr: "Değil. Zincir boyun eğdirir. Bağ yalnızca duyurur."
+      - who: tarkan
+        tr: "Bilmeyecek."
+      - tr: "Tarkan arkasını döner, kampa yürür. O geceden sonra delikanlının sırrını bilen ikinci insan odur. Kimseye söylemez."

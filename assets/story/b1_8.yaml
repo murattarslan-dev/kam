@@ -1,0 +1,149 @@
+# Birinci Sezon 8 · Ayna dünya
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_8
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_3.webp
+    cutout: true
+    side: left
+  alkarisi:
+    tr: "Al Karısı"
+    en: "Al Karısı"
+    portrait: ../ui/heroes/hero_alKarisi_2.webp
+    cutout: true
+    side: left
+  alpertunga:
+    tr: "Alp Er Tunga"
+    en: "Alp Er Tunga"
+    portrait: portrait_alpertunga_{face}.png  # 1 dalgın, 2 öfkeli
+    faces: 2
+    side: left
+
+scenes:
+  - id: soluk_irmak
+    title: { tr: "Soluk ırmak" }
+    music: gergin
+    ambience: dere
+    bg: [bg_b1_irmak.jpg, bg_p2_sis.jpg]
+    tint: '#3E4A50'
+    lines:
+      - tr: "Irmağın kıyısında bir kadın oturur, sırtı dönük, uzun saçlarını tarar. Saçları yere kadar iner."
+      - show: alkarisi
+        tr: "Kadın döner. Yüzü güzeldir; ama ayakları ters basar, ve gözleri sıcak bir şeye bakan aç bir hayvanın gözleri gibidir."
+      - who: alkarisi
+        tr: "Ne sıcak... Ne zamandır sıcak bir şey görmedim."
+      - who: alkarisi
+        tr: "Ciğerin sıcak mı, yiğit? Bir bakayım."
+      - battle: b1_alkarisi
+
+  - id: yukarisi
+    title: { tr: "Yukarısı" }
+    music: gizemli
+    bg: [bg_b1_irmak.jpg, bg_p2_sis.jpg]
+    tint: '#3E4A50'
+    lines:
+      - show: alkarisi
+        tr: "Al karısı yenilir, ırmağın sularına geri çekilir. Yalnızca başı görünür."
+      - who: alkarisi
+        tr: "Yukarısı sıcak mı, yiğit?"
+      - who: alkarisi
+        tr: "Bir gün ben de gelirim. Kapılar hep kapalı kalmaz."
+      - tr: "Suyun altına kaybolur. Halkalar bile oluşmaz."
+
+  - id: babam
+    title: { tr: "Babam" }
+    music: kederli
+    ambience: ocak
+    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A30'
+    lines:
+      - tr: "Irmağın biraz ötesinde küçük bir ateş yanar. Tamag’da gördüğü ilk ateştir."
+      - show: baba
+        face: 2
+        tr: "Ateşin başında bir adam oturur. Delikanlı onu sırtından tanır."
+      - who: delikanli
+        face: 2
+        tr: "Baba."
+      - show: baba
+        face: 1
+        tr: "Babası döner. Ayağa kalkar. Sarılırlar."
+      - who: baba
+        tr: "Büyümüşsün."
+      - who: delikanli
+        face: 2
+        tr: "Seni buradan çıkaracağım."
+      - tr: "Babası başını sallar."
+      - who: baba
+        face: 2
+        tr: "Burası bir yer, evlat. Ceza değil, zindan değil. Bir yer. Ve olmalı da."
+      - who: baba
+        tr: "Ölüm olmasaydı hayatın bir anlamı kalmazdı. Bu yerden korkmana gerek yok."
+      - who: delikanli
+        face: 3
+        tr: "Ama burası soğuk. Burada güneş yok."
+      - who: baba
+        face: 1
+        tr: "Güneşi hatırlıyorum. Seninle ormanda geçirdiğim sabahları hatırlıyorum. Burada üşümüyorum."
+      - who: baba
+        tr: "Gökbörü nerede?"
+      - who: delikanli
+        face: 2
+        tr: "Yuğ günü gitti. Bir daha görünmedi."
+      - tr: "Babası ateşe bakar, gülümser. Bir şey söylemez."
+
+  - id: yasli_hukumdar
+    title: { tr: "Yaşlı hükümdar" }
+    music: gizemli
+    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A30'
+    lines:
+      - tr: "Ateşin öbür yanında, karanlığın kıyısında, biri daha oturmaktadır. Delikanlı onu o zaman fark eder."
+      - show: alpertunga
+        tr: "Yaşlı bir adam. Sırtında solmuş, bir zamanlar kırmızı olduğu belli bir kaftan. Başında taç yok, ama oturuşu bir han gibidir."
+      - who: baba
+        tr: "Alp Er Tunga. Bir zamanlar büyük bir hükümdardı."
+      - who: alpertunga
+        tr: "Hâlâ öyleyim. Yalnızca artık hükmedecek kimsem yok."
+      - who: alpertunga
+        tr: "Beni sofrada vurdular, yiğit. Ekmeğimi bölüştüğüm eller. Yüzyıllardır bu ateşin başında onların yüzünü düşünürüm."
+      - tr: "Delikanlı onu dinlerken kendi içindeki öfkeyi tanır. Babasının mezarı başında her gidişinde içinde yanan aynı ateş."
+      - who: alpertunga
+        tr: "Gözlerinde benim ateşimi görüyorum. Kimin için yanıyor?"
+      - who: delikanli
+        face: 3
+        tr: "Babamı öldüren yılan için."
+      - who: alpertunga
+        tr: "Ben de yüzyıllardır yanıyorum. Hâlâ ısınamadım."
+
+  - id: tuy
+    title: { tr: "Tüy" }
+    music: destansi
+    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A30'
+    lines:
+      - tr: "Delikanlı babasının ellerine bakar. Sonra heybesinden Semruk’un tüyünü çıkarır."
+      - tr: "Tüyü Tamag’ın küllerine gömer ve ateşe verir."
+      - fx: flash
+        tr: "Tamag’ın soluk göğü yarılır. Semruk karanlığı yararak iner; Tamag’da ikinci sıcak renk onun kanatlarıdır."
+      - who: semruk
+        tr: "Çağırdın, yiğit. Babanı Uçmağ’a taşıyabilirim. Sırtım geniş."
+      - fx: shake
+        tr: "O an Tamag sarsılır."

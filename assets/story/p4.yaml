@@ -3,8 +3,8 @@
 # Metin 19 Ara anlatı belgesinin Önsöz sonundan; sahneler bölüm planından
 # (oba yetimi sahiplenir, gece ormanında gizli bağ ve ilk tek başına savaş,
 # mezar başında büyümüş delikanlı). Yaratıklar: dağ iyesi (Ö1'de taşına
-# götürülen), yel ruhu = Tulpar, kara su gölgesi = Abra (Murat'ın onayı
-# bekliyor). Savaş Ö1'in aynası: aynı ağıl, bu kez baba yok.
+# götürülen) ve yel ruhu = Tulpar (Murat 20 Ara: kara su gölgesi/Abra
+# çıktı). Savaş Ö1'in aynası: aynı ağıl, bu kez baba yok.
 # Biçim: p1.yaml'ın başındaki açıklama.
 
 id: p4
@@ -31,12 +31,6 @@ cast:
     tr: Yel ruhu
     en: Wind Spirit
     portrait: ../ui/heroes/hero_tulpar_1.webp
-    cutout: true
-    side: left
-  abra:
-    tr: Kara su gölgesi
-    en: Black Water Shade
-    portrait: ../ui/heroes/hero_abra_1.webp
     cutout: true
     side: left
   itbarak:
@@ -75,8 +69,6 @@ scenes:
         tr: Babasıyla taşına götürdükleri dağ iyesi onu tanır ve yanında kalmayı seçer.
       - show: tulpar
         tr: Ardından bir yel ruhu gelir; rüzgârdan doğmuş, ayağı yere değmeyen kanatlı bir tay.
-      - show: abra
-        tr: Ve kara bir suyun dibinden, gölge gibi süzülen bir yılan.
       - show: itbarak
         fx: shake
         tr: Bir gece itbaraklar yine obanın ağıllarına dadanır. Bu kez babası yanında değildir.

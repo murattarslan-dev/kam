@@ -1,0 +1,159 @@
+# Birinci Sezon 2 · Göçebeler
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    portrait: ../ui/heroes/hero_bayanay_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: kervan
+    title: { tr: "Kervan" }
+    music: sakin
+    ambience: atlar
+    bg: [bg_b1_kervan.jpg, bg_p4_oba.jpg]
+    tint: '#6A5A3A'
+    lines:
+      - tr: "Kuzeye giden yolda bir kervana rastlar. Birkaç yük atı, keçe örtülü bir araba, arkada bir avuç koyun."
+      - show: tarkan
+        tr: "Önden kara saçlı, gözü pek bir delikanlı gelir. Yayı omzunda, eli kılıcının kabzasında."
+      - who: tarkan
+        tr: "Yolun açık olsun, yolcu. Yalnız mısın?"
+      - who: delikanli
+        face: 1
+        tr: "Yalnızım."
+      - tr: "Yaratıkları ormanın kıyısında, gözden uzakta bekler."
+      - show: aybuke
+        tr: "Arabanın üstünden bir kız ona bakar."
+      - who: aybuke
+        tr: "Bu yollara yalnız çıkan ya delidir ya yaslı."
+      - tr: "Delikanlı cevap vermez."
+      - who: aybuke
+        tr: "Demek yaslı."
+      - show: kartalana
+        tr: "Arabanın içinden yaşlı bir kadın başını uzatır. Gözleri bulutlu, boynunda kartal tüylerinden bir dizi."
+      - who: kartalana
+        tr: "Bırak çocuğu, Aybüke. Gel otur, kuzum. Aşımız az ama yüreğimiz geniş."
+      - who: kartalana
+        tr: "Senin yolun bizimkine dolanmış. İyiye mi kötüye mi, ben bile göremiyorum."
+      - tr: "Delikanlı onları göçebe sanır. Birkaç gün birlikte yol almaya karar verir."
+
+  - id: av
+    title: { tr: "Av" }
+    music: mutlu
+    ambience: orman_sabah
+    bg: bg_p1_aciklik.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tarkan
+        tr: "Tarkan ormandan omzunda bir maralla döner, gülerek."
+      - who: tarkan
+        tr: "Bu akşam et var!"
+      - who: kartalana
+        face: 3
+        tr: "Payını bıraktın mı?"
+      - who: tarkan
+        tr: "Ne payı, nine? Karnımız aç."
+      - who: kartalana
+        tr: "Avcı avın ilk parçasını ormanın iyesine bırakır. Bırakmazsan orman küser. Orman küserse kimse ondan sağ çıkamaz."
+      - tr: "Tarkan güler, maralı ateşin başına bırakır."
+
+  - id: bayanay
+    title: { tr: "Bayanay" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - tr: "Gece yarısı orman inler. Atlar kişner, ip koparır."
+      - show: bayanay
+        tr: "Ağaçların arasından uzun boylu bir kadın çıkar. Teni ağaç kabuğu, saçı yosun, kulakları vaşak kulağı gibi sivri. Elinde bir yay."
+      - who: bayanay
+        tr: "Ormanımdan payımı vermeden geçen kim?"
+      - tr: "Tarkan yayını gerer. Delikanlı onun kolunu tutar."
+      - who: delikanli
+        face: 3
+        tr: "Arabaların yanında kalın. Ben giderim."
+      - who: tarkan
+        tr: "Deli misin? Yalnız mı?"
+      - tr: "Delikanlı karanlığa yürür. Orada, kimsenin göremeyeceği yerde, yaratıkları onu bekler."
+      - battle: b1_bayanay
+
+  - id: pay
+    title: { tr: "Pay" }
+    music: sakin
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - show: bayanay
+        tr: "Bayanay okunu indirir."
+      - who: bayanay
+        tr: "Yaratıklarla yürüyen bir insan. Bunu çok uzun zamandır görmemiştim."
+      - who: delikanli
+        face: 1
+        tr: "Payını getireceğim."
+      - tr: "Kampa döner, maralın en iyi parçasını keser, getirip ormanın kıyısındaki bir kütüğün üstüne bırakır. Sabah olduğunda et yoktur."
+      - who: tarkan
+        tr: "Orada ne oldu?"
+      - who: delikanli
+        face: 1
+        tr: "Payını verdim."
+      - show: kartalana
+        tr: "Kartal Ana bir şey söylemez. Yalnızca delikanlıya uzun uzun bakar."
+
+  - id: ates_basi
+    title: { tr: "Ateş başı" }
+    music: sakin
+    ambience: ocak
+    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    tint: '#5A2C14'
+    lines:
+      - show: aybuke
+        tr: "Aybüke ateşin öbür yanında oturur, dizlerini kollarıyla sarmış."
+      - who: aybuke
+        tr: "Nereye gidiyorsun?"
+      - who: delikanli
+        face: 2
+        tr: "Bir yılanın peşindeyim."
+      - who: aybuke
+        tr: "Bir yılan için bu kadar yol mu?"
+      - who: delikanli
+        face: 3
+        tr: "Babamı öldürdü."
+      - tr: "Aybüke bir süre susar."
+      - who: aybuke
+        tr: "Bizim babamızı da..."
+      - who: tarkan
+        tr: "Aybüke."
+      - tr: "Aybüke susar. Ateşe bir dal atar."

@@ -664,49 +664,49 @@ abstract class L {
   /// No description provided for @ch1_1.
   ///
   /// In tr, this message translates to:
-  /// **'Kapı kapı'**
+  /// **'Yola çıkış'**
   String get ch1_1;
 
   /// No description provided for @ch1_2.
   ///
   /// In tr, this message translates to:
-  /// **'Asiler'**
+  /// **'Göçebeler'**
   String get ch1_2;
 
   /// No description provided for @ch1_3.
   ///
   /// In tr, this message translates to:
-  /// **'And'**
+  /// **'Asiler'**
   String get ch1_3;
 
   /// No description provided for @ch1_4.
   ///
   /// In tr, this message translates to:
-  /// **'Gizli bağ'**
+  /// **'Tepegöz'**
   String get ch1_4;
 
   /// No description provided for @ch1_5.
   ///
   /// In tr, this message translates to:
-  /// **'Albastı'**
+  /// **'Yutpa'**
   String get ch1_5;
 
   /// No description provided for @ch1_6.
   ///
   /// In tr, this message translates to:
-  /// **'Kara büyü'**
+  /// **'Semruk'**
   String get ch1_6;
 
   /// No description provided for @ch1_7.
   ///
   /// In tr, this message translates to:
-  /// **'Bozkurdun dönüşü'**
+  /// **'Kuru dere'**
   String get ch1_7;
 
   /// No description provided for @ch1_8.
   ///
   /// In tr, this message translates to:
-  /// **'Tamag'**
+  /// **'Ayna dünya'**
   String get ch1_8;
 
   /// No description provided for @ch1_9.
@@ -714,6 +714,12 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Erlik'**
   String get ch1_9;
+
+  /// No description provided for @ch1_10.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer değiştirme'**
+  String get ch1_10;
 
   /// No description provided for @ch2_1.
   ///
