@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show HitTestTarget;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'ambience.dart';
 import 'sfx.dart';
 
 /// Uygulamanın her yerinde tıklama sesi (Murat 17 Ara: "her tıklanabilir
@@ -35,6 +36,7 @@ class _TapSoundsState extends State<TapSounds> {
     _downs[e.pointer] = (e.position, e.timeStamp);
     // Tarayıcı sesi ilk dokunuşa dek açmaz.
     Sfx.instance.unlock();
+    Ambience.instance.unlock();
   }
 
   void _up(PointerUpEvent e) {

@@ -25,7 +25,14 @@ enum SfxSound {
   darbe('darbe'),
   toz('toz'),
   bozkurtUluma('bozkurt_uluma'),
-  bozkurtHirlama('bozkurt_hirlama');
+  bozkurtHirlama('bozkurt_hirlama'),
+
+  // Hikaye satır sesleri (YAML'da `sfx:` dosya adıyla).
+  kalpAtisi('kalp_atisi'),
+  yilanTislama('yilan_tislama'),
+  kilicCekme('kilic_cekme'),
+  baykus('baykus'),
+  oksuruk('oksuruk');
 
   const SfxSound(this.file, [this.volume = 1.0]);
 
@@ -33,6 +40,14 @@ enum SfxSound {
   final double volume;
 
   String get asset => 'assets/audio/sfx/$file.mp3';
+
+  /// Dosya adından ses (hikaye YAML'ı); bilinmiyorsa null.
+  static SfxSound? byFile(String file) {
+    for (final s in values) {
+      if (s.file == file) return s;
+    }
+    return null;
+  }
 }
 
 /// Ses efekti çalar. Her ses ilk çalışta hazırlanır (telefonda oynatıcı

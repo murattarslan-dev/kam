@@ -1,10 +1,9 @@
-# Önsöz 1 · Buzlu nehir
+# Önsöz 1 · Bağ dersi
 #
-# Oyunu öğreten bölüm. Metin anlatı belgesinden (Önsöz açılışı, "Orman"a
-# kadar) bölündü; Murat 18 Ara metni bize bıraktı. Murat 18 Ara: savaştan
-# önce anlatı sade (doğrudan bağ dersi, sonra savaş; buz anekdotu çıktı),
-# ocak ve ateş başı savaştan sonraya alındı. Oynanır bağ ritüeli çıktı
-# (Murat 18 Ara: anlamsız); satır türü duruyor. Kış sahnesinde tanıtım savaşı.
+# Oyunu öğreten bölüm. Metin 19 Ara anlatı belgesinin (Önsöz) açılışından,
+# sahneler bölüm planından (Ö1: açıklıkta bağ dersi, ormanda ruhlara yardım,
+# ağıla dadanan gölge + tanıtım savaşı, ocak başı). Oynanır bağ ritüeli
+# çıktı (Murat 18 Ara: anlamsız); satır türü duruyor.
 # İngilizce metin sonra eklenecek (her satıra "en:"); yoksa TR gösterilir.
 #
 # Biçim:
@@ -13,8 +12,10 @@
 #         ifade sayısı), side: sahnedeki yeri (left/right). Dosya yoksa
 #         kodla yer tutucu çizilir. cutout: true ise saydam zeminli boy
 #         görseli (ör. ../ui/heroes/ kahraman görselleri).
-#   scenes: sırayla sahneler; her sahnenin arka planı (bg, yoksa "tint"
-#           renginde kodla yer tutucu) ve satırları
+#   scenes: sırayla sahneler; her sahnenin arka planı (bg: tek dosya ya da
+#           liste; listede ilk bulunan gösterilir, yeni görsel gelene dek
+#           yedeği durur; hiçbiri yoksa "tint" renginde kodla yer tutucu)
+#           ve satırları
 #   satır: { tr: ... }            anlatıcı (isim plakası yok)
 #          { who: baba, tr: ... } konuşma
 #          { show: bozkurt, tr: ... } anlatıcı, portre görünür
@@ -24,8 +25,13 @@
 #          face: 2                ifade (karakter sahne boyunca bu ifadede
 #                                 kalır, yeni sahnede 1'e döner)
 #          fx: shake | flash      satırla birlikte ekran etkisi
+#          sfx: kalp_atisi        satır başlarken bir kez çalan ses
+#                                 (assets/audio/sfx/ dosya adı)
 #   music: sahnenin müziği (sakin, mutlu, gergin, kederli, destansi, gizemli
 #          ya da sessiz); yazılmazsa önceki sahnenin müziği sürer
+#   ambience: sahnenin ortam sesi döngüsü (orman_sabah, dere, ocak,
+#          gece_orman, ruzgar, kazan, atlar ya da yok); yazılmazsa önceki
+#          sahnenin ortam sesi sürer (assets/audio/ambience/)
 
 id: p1
 cast:
@@ -42,9 +48,9 @@ cast:
     faces: 3
     side: right
   # Yaratıklar kahraman görselleriyle (Murat 18 Ara): kesik boy görseli.
-  bozkurt:
-    tr: Yaşlı bozkurt
-    en: Old Grey Wolf
+  gokboru:
+    tr: Gökbörü
+    en: Gökbörü
     portrait: ../ui/heroes/hero_bozkurt_2.webp
     cutout: true
     side: right
@@ -64,36 +70,77 @@ cast:
 scenes:
   - id: bag
     title: { tr: Bağ, en: The bond }
-    music: gizemli
-    bg: bg_p1_cember.jpg
-    tint: '#1E2A44'
+    music: sakin
+    ambience: orman_sabah
+    bg: [bg_p1_aciklik.jpg, bg_p1_cember.jpg]
+    tint: '#3A4A3A'
     lines:
+      - tr: Ormanın kıyısında, ağaçların seyreldiği bir açıklıkta bir baba ile oğlu diz çökmüş oturur.
+      - show: gokboru
+        tr: Karşılarında boz tüylü, iri bir kurt durur. Babanın kurdu Gökbörü'dür bu; çocuk onu kendini bildi bileli tanır.
       - who: baba
         face: 1
-        tr: Hadi evlat, artık öğrenme zamanın geldi.
-      - show: bozkurt
-        tr: Baba ıslık çalar. Ağaçların arasından yaşlı bir bozkurt çıkar.
-      - show: dagiyesi
-        tr: Ardından taş yüzlü bir dağ iyesi iner; bastığı yerde kar değil, kaya gıcırdar.
-      - tr: Onlar babasının sırrıdır. Baba buna bağ der; obaların ak kamları ise yasak bağ.
+        tr: Hadi evlat. Elini uzat ama dokunma. Bağ elle kurulmaz. Önce o seni tanıyacak.
+      - show: gokboru
+        tr: Kurt bir süre kıpırdamaz. Sonra burnunu çocuğun avucuna yaklaştırıp koklar.
+      - show: cocuk
+        face: 2
+        sfx: kalp_atisi
+        tr: O an çocuk, kendi kalbinin yanında başka bir kalbin attığını duyar. Ağır, sabırlı, eski bir kalp.
+      - show: cocuk
+        face: 3
+        tr: Korkuyla elini çeker. Babası güler.
+      - who: baba
+        face: 1
+        tr: Duydun mu?
+      - who: cocuk
+        face: 2
+        tr: Duydum.
+      - who: baba
+        tr: İşte bağ budur. O sana boyun eğmez, sen ona sahip olmazsın. Yalnızca birbirinizi duyarsınız.
       - who: baba
         face: 3
-        tr: Bağ sahiplenmek değildir; sahiplenirsen tasma olur. Ve kimse görmemeli.
+        tr: Bunu kimse bilmeyecek, evlat.
+      - who: cocuk
+        tr: Neden?
+      - who: baba
+        face: 2
+        tr: Yaratıklarla bağ kurmak zordur, evlat. Tengrilerden Kut almamış bir yürek bu yükü kaldıramaz.
+      - who: baba
+        tr: İnsanlar bunu bilmez. İnsan da bilmediğinden korkar.
 
-  - id: kis
-    title: { tr: Kış, en: Winter }
-    music: gergin
-    bg: bg_p1_nehir.jpg
-    tint: '#6D7F86'
+  - id: orman
+    title: { tr: Orman, en: The forest }
+    ambience: dere
+    bg: [bg_p1_dere.jpg, bg_p1_nehir.jpg]
+    tint: '#4A5A50'
     lines:
+      - tr: O gün de, sonraki günlerde de baba ona ormanın ruhlarını gösterir; ağaçların iyelerini, suyun dibindeki gölgeleri.
+      - tr: Dere kıyısında yaralı bir geyik bulurlar. Baba yarasını otlarla sarar, çocuk geyiğin başını tutar.
+      - show: dagiyesi
+        tr: Bir sabah taşların arasında taş yüzlü bir dağ iyesine rastlarlar. Yolunu şaşırmış, yuvasını arıyordur.
+      - who: baba
+        face: 1
+        tr: Ruhlar da yolunu kaybeder, evlat. Onu taşına götürelim.
+      - show: dagiyesi
+        tr: Dağ iyesini ait olduğu kayaya geri götürürler. O günden sonra baba ıslık çaldığında o da gelir.
+
+  - id: agil
+    title: { tr: Ağıl, en: The fold }
+    music: gergin
+    ambience: gece_orman
+    bg: [bg_p1_agil.jpg, bg_p1_nehir.jpg]
+    tint: '#1E2A44'
+    lines:
+      - tr: Bir gece obanın ağıllarına kötü bir gölge dadanır. Koyunlar bağrışır, köpekler susar.
       - show: itbarak
-        tr: Bir gece dere boyundaki yılkı sürüsüne köpek başlı itbaraklar dadanır.
         fx: shake
+        tr: Yakından bakınca gölge değil, köpek başlı itbaraklardır.
       - who: baba
         face: 2
         tr: Bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
       - battle: p1_yilki
-      - tr: Sürü dağılır. Sabah yılkıcılar karda kurt izlerini görür, Gök Tengri'ye şükreder.
+      - tr: Itbaraklar karanlığa dağılır. Sabah çobanlar ağılların çevresinde kurt izleri görür, Gök Tengri'ye şükreder.
       - who: baba
         face: 1
         tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
@@ -101,24 +148,19 @@ scenes:
   - id: ocak
     title: { tr: Ateş başı, en: By the fire }
     music: sakin
-    bg: bg_p1_ocak.jpg
+    ambience: ocak
+    bg: [bg_p1_cadir.jpg, bg_p1_ocak.jpg]
     tint: '#5A2C14'
     lines:
-      - tr: Onların evi yoktur, yalnızca ocakları vardır. Baba ateşe bir parça yağ atar.
+      - tr: Baba ateşe bir parça yağ atar.
       - who: baba
         face: 2
         tr: Od Ana, ocağımız sönmesin.
-      - who: cocuk
-        face: 2
-        tr: Neden saklıyoruz? Kötü bir şey yapmıyoruz ki.
-      - who: baba
-        face: 2
-        tr: İnsanlar kurtulmaktan korkmazlar, oğul. Kendilerini kimin kurtardığını öğrenmekten korkarlar.
-      - tr: Ve uzakta, bir kayın dalında tek bir ak kuş onları izler. Hiç ötmez.
+      - tr: Obada kimse babanın gecelerini nerede geçirdiğini bilmez. Çocuk bilir.
       - who: cocuk
         face: 1
-        tr: Bak, yine geldi.
+        tr: Yarın yine ormana gidecek miyiz?
       - who: baba
-        face: 2
-        tr: Kuştur.
-      - tr: O akşam baba kopuzunu çok uzun çalar.
+        face: 1
+        tr: Gideceğiz. Gökbörü artık seni de bekler.
+      - tr: O akşam baba kopuzunu çok uzun çalar. Bu sır, çocuğun dünyadaki en sevdiği şeydir.

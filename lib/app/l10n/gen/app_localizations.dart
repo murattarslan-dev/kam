@@ -640,32 +640,26 @@ abstract class L {
   /// No description provided for @chP1.
   ///
   /// In tr, this message translates to:
-  /// **'Buzlu nehir'**
+  /// **'Bağ dersi'**
   String get chP1;
 
   /// No description provided for @chP2.
   ///
   /// In tr, this message translates to:
-  /// **'Orman'**
+  /// **'Şahmeran'**
   String get chP2;
 
   /// No description provided for @chP3.
   ///
   /// In tr, this message translates to:
-  /// **'Ateş başı'**
+  /// **'Zehir'**
   String get chP3;
 
   /// No description provided for @chP4.
   ///
   /// In tr, this message translates to:
-  /// **'Yanan köy'**
+  /// **'Yıllar'**
   String get chP4;
-
-  /// No description provided for @chP5.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yuğ'**
-  String get chP5;
 
   /// No description provided for @ch1_1.
   ///

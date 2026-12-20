@@ -256,4 +256,87 @@ final Map<String, StoryBattle> storyBattles = {
       ),
     ),
   ),
+  // Ö2: Şahmeran. Babanın kurdu ve dağ iyesi, yaşlı ve güçlü bir yılan
+  // kadına karşı. Şahmeran Sub: su ateşi söndürür, kurt zorlanır; dağ
+  // iyesi göğsünü siper eder. Şahmeran ilk kademesinde savaşır: yalnız
+  // zehir Töz'ü açık (iyileştirmesiyle tek başına yenilmez oluyordu), zehir
+  // de Ö3'ün habercisi. Kazanılınca Şahmeran yaralanıp kaçar.
+  'p2_sahmeran': StoryBattle(
+    botName: 'Şahmeran',
+    coach: _babaP2Coach,
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 1902,
+      firstSide: Side.a,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.bozkurt, ownedTier: 3),
+          UnitSetup(def: Roster.dagHani, ownedTier: 2),
+        ],
+        bench: [],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [
+          UnitSetup(
+            def: Roster.sahmeran,
+            baseStats: Roster.sahmeran.baseStats.scaled(_sahmeranScale),
+          ),
+        ],
+        bench: const [],
+        miracles: const {},
+      ),
+    ),
+  ),
+  // Ö4: çocuğun ilk tek başına savaşı, Ö1'in aynası (aynı ağıl, baba yok).
+  // Kendi bağladığı üç yaratık, ilk kademeleriyle.
+  'p4_agil': StoryBattle(
+    botName: 'Itbarak sürüsü',
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 1904,
+      firstSide: Side.a,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.dagHani),
+          UnitSetup(def: Roster.tulpar),
+          UnitSetup(def: Roster.abra),
+        ],
+        bench: [],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [
+          for (var i = 0; i < 3; i++)
+            UnitSetup(
+              def: Roster.itbarak,
+              baseStats: Roster.itbarak.baseStats.scaled(_p4ItbarakScale),
+            ),
+        ],
+        bench: const [],
+        miracles: const {},
+      ),
+    ),
+  ),
 };
+
+/// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).
+const double _sahmeranScale = 1.1;
+const double _p4ItbarakScale = 0.9;
+
+/// Ö2'de baba: öğretici yok, yalnız savaşın başında konuşur (zehir sözü
+/// sonraki bölümün habercisi).
+const _babaP2Coach = BattleCoach(
+  name: 'Baba',
+  portrait: 'assets/story/portrait_baba_3.png',
+  faceCenter: Offset(0.555, 0.145),
+  faceSize: 0.38,
+  opening: [
+    'Arkamda dur, evlat! Bu yaşlı bir ruh; Gökbörü bile ona dişini zor '
+        'geçirir.',
+    'Dağ iyesi göğsünü siper etsin, kurt fırsat kollasın. Onu öldürmemiz '
+        'gerekmez, kaçırmamız yeter.',
+    'Zehrine dikkat et. Değdiği yeri yavaş yavaş eritir; uzatmadan '
+        'bitirelim.',
+  ],
+);
