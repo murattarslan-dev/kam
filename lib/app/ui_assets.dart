@@ -105,7 +105,7 @@ enum UiAsset {
   iconMore('icon_more.png'),
   iconBlock('icon_block.png'),
   iconReport('icon_report.png'),
-  // Posta (20 Ara, geçici game-icons.net + kendi mührümüz): okundu say,
+  // Posta (20 Ara, Murat'ın görselleri): okundu say,
   // sil, oba mesajı, duyuru; okunmamış postada kırmızı mum mühür.
   iconReadAll('icon_read_all.png'),
   iconDelete('icon_delete.png'),
