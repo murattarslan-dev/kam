@@ -1,3 +1,4 @@
+import 'widgets/power_delta.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -37,10 +38,11 @@ class KamApp extends StatelessWidget {
               : const Locale('en'),
           // Büyük yazı ayarı desteklenir ama oyun arayüzü bozulmasın diye
           // 1,3 katla sınırlı.
+          // Genel güç değişince ortada yeşil/kırmızı fark (Murat 20 Ara).
           builder: (context, child) => TapSounds(
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.3,
-              child: child!,
+              child: PowerDeltaLayer(child: child!),
             ),
           ),
           home: const SplashScreen(),
