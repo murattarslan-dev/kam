@@ -153,59 +153,77 @@ class _HeroPageState extends State<_HeroPage> {
     return LayoutBuilder(
       builder: (context, box) {
         final h = box.maxHeight;
-        final header = _Header(hero: widget.hero, tier: _tier);
-        final stage = _Stage(hero: widget.hero, tier: _tier);
-        final panel = _BottomPanel(
-          hero: widget.hero,
-          tier: _tier,
-          onTier: (t) => setState(() => _tier = t),
-        );
-        // Kısa ekranda (yatay telefon, küçük telefon) her şey kayar.
-        if (h < 640) {
-          return SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Column(
-                    children: [
-                      header,
-                      SizedBox(height: 220, child: stage),
-                      panel,
-                    ],
+        final top = MediaQuery.paddingOf(context).top;
+        // Kahraman görseli ekranın asıl öğesi (Murat 20 Ara: "yüksek kalite
+        // görseller minicik yerde görünmesin"). Başlık sade, sahne ilk
+        // ekranın çoğunu kaplar; ayaklar ritüel çemberinin önüne (~%64)
+        // basar. Çubuklar, kademe, statlar ve yetenekler aşağı kaydırınca.
+        const headerH = 112.0;
+        final stageH = (h * 0.66 - top - headerH).clamp(300.0, 900.0);
+        return SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
+                children: [
+                  SizedBox(height: top),
+                  _Header(hero: widget.hero, tier: _tier),
+                  SizedBox(
+                    height: stageH,
+                    child: _Stage(hero: widget.hero, tier: _tier),
                   ),
-                ),
+                  // Kaydırınca panel ritüel alanının açık renkli yerlerine
+                  // biner: altını koyulaştırıp yazıyı okunur tut.
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x000A0705), Color(0xD90A0705)],
+                        stops: [0, 0.12],
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 6),
+                        _Vitals(hero: widget.hero),
+                        const SizedBox(height: 12),
+                        _BottomPanel(
+                          hero: widget.hero,
+                          tier: _tier,
+                          onTier: (t) => setState(() => _tier = t),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-          );
-        }
-        // Arka planın ritüel çemberi ekranın ~%55'inde: kahramanın ayakları
-        // oraya basar, alttaki koyu bölgeye panel oturur.
-        final panelH = (h * 0.42).clamp(280.0, 480.0);
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              children: [
-                SafeArea(bottom: false, child: header),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: h * 0.025),
-                    child: stage,
-                  ),
-                ),
-                SizedBox(
-                  height: panelH,
-                  child: SingleChildScrollView(child: panel),
-                ),
-              ],
             ),
           ),
         );
       },
     );
   }
+}
+
+/// Seviye, uyum ve can çubukları: görselin hemen altında.
+class _Vitals extends StatelessWidget {
+  const _Vitals({required this.hero});
+
+  final HeroEntry hero;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _LevelBar(heroId: hero.id),
+        const SizedBox(height: 6),
+        _BondHpBars(hero: hero),
+      ],
+    ),
+  );
 }
 
 class _Header extends StatelessWidget {
@@ -220,7 +238,7 @@ class _Header extends StatelessWidget {
     final tierName = hero.tierNames?[tier - 1];
     return Padding(
       // Solda geri butonu için yer.
-      padding: const EdgeInsets.fromLTRB(60, 10, 60, 0),
+      padding: const EdgeInsets.fromLTRB(60, 8, 60, 0),
       child: Column(
         children: [
           FittedBox(
@@ -283,10 +301,6 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          _LevelBar(heroId: hero.id),
-          const SizedBox(height: 6),
-          _BondHpBars(hero: hero),
-          const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 6,
@@ -335,7 +349,7 @@ class _LevelBar extends StatelessWidget {
     final into = maxed ? 1 : xp - xpForLevel(level);
     final need = maxed ? 1 : xpToNext(level);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 220),
+      constraints: const BoxConstraints(maxWidth: 300),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -430,7 +444,7 @@ class _BondHpBarsState extends State<_BondHpBars> {
     );
     Widget bar(double v, Color c) => KamMeter(value: v, color: c, height: 6);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 220),
+      constraints: const BoxConstraints(maxWidth: 300),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -563,8 +577,10 @@ class _Stage extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+        // Dokununca tam ekran, yakınlaştırılabilir görsel.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: art == null ? null : () => _openFullArt(context, art),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 350),
             transitionBuilder: (c, a) => FadeTransition(
@@ -586,6 +602,38 @@ class _Stage extends StatelessWidget {
       ],
     );
   }
+}
+
+void _openFullArt(BuildContext context, String art) {
+  Navigator.of(context).push(
+    PageRouteBuilder<void>(
+      opaque: false,
+      barrierColor: const Color(0xF20A0705),
+      barrierDismissible: true,
+      pageBuilder: (context, _, _) => Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: InteractiveViewer(
+              maxScale: 4,
+              child: Center(child: Image.asset(art, fit: BoxFit.contain)),
+            ),
+          ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: const KamCloseButton(),
+              ),
+            ),
+          ),
+        ],
+      ),
+      transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
+    ),
+  );
 }
 
 class _BottomPanel extends StatelessWidget {
