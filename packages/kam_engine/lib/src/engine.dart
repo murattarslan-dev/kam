@@ -2437,6 +2437,8 @@ class Battle {
   }
 
   void _heal(Unit u, int amount, {String? by, String? cause}) {
+    final boost = u.gear.healBoost;
+    if (boost > 0) amount = (amount * (1 + boost)).round();
     final cut = _healCutOn(u);
     if (cut > 0) amount = (amount * (1 - cut)).round();
     final before = u.hp;

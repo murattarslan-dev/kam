@@ -19,6 +19,7 @@ import 'economy_rules.dart';
 import 'loot.dart';
 import 'market.dart';
 import 'progress_rules.dart';
+import 'research.dart';
 import 'story.dart';
 import 'toz.dart';
 
@@ -85,6 +86,9 @@ class PlayerData {
   int storyDone = 0;
   final Map<String, int> side = {};
 
+  /// Alınmış Hayat Ağacı araştırmaları.
+  final Set<String> research = {};
+
   /// Rafların günü (yyyymmdd) ve o gün alınanlar.
   int shelfDay = 0;
   final Map<String, int> shelfBought = {};
@@ -143,6 +147,10 @@ class PlayerData {
     final story = j['story'] as Map? ?? const {};
     d.storyDone = i(story['done']).clamp(0, storyChapterIds.length);
     d.side.addAll(ints(story['side']));
+    d.research.addAll([
+      for (final s in j['research'] as List? ?? [])
+        if (researchById.containsKey('$s')) '$s',
+    ]);
     final shelf = j['shelf'] as Map? ?? const {};
     d.shelfDay = i(shelf['day']);
     d.shelfBought.addAll(ints(shelf['bought']));
@@ -179,6 +187,7 @@ class PlayerData {
     'chestChoice': chestChoice,
     'toz': {'copies': tozCopies, 'equipped': tozEquipped},
     'story': {'done': storyDone, 'side': side},
+    'research': research.toList()..sort(),
     'shelf': {'day': shelfDay, 'bought': shelfBought},
     'teams': teams,
     'settings': settings,
@@ -267,18 +276,75 @@ class PlayerData {
       if (gearById[id] case final r?) r,
   ];
 
-  /// Yuva sayısı içinde kalan (etkin) Töz'ler.
-  List<GearRecipe> tozActiveOn(String heroId, int ownedTier) =>
-      tozOn(heroId).take(tozSlotsFor(ownedTier)).toList();
+  /// Yuva sayısı içinde kalan, tarifi açık (etkin) Töz'ler.
+  List<GearRecipe> tozActiveOn(String heroId, int ownedTier) => tozOn(
+    heroId,
+  ).where((r) => recipeOpen(r.id)).take(tozSlotsFor(ownedTier)).toList();
+
+  // Hayat Ağacı
+
+  /// Ana hikaye bitti mi (ağaç ve Töz bununla açılır).
+  bool get storyComplete => storyDone >= storyChapterIds.length;
+
+  ResearchEffects get researchFx => ResearchEffects(research);
+
+  /// Tarif Hayat Ağacı'nda açıldı mı.
+  bool recipeOpen(String recipe) {
+    final node = recipeResearch[recipe];
+    return storyComplete && node != null && research.contains(node);
+  }
+
+  /// Araştırmayla hızlanan can dolumu (can/sn).
+  double get regenPerSecond =>
+      HealthRules.regenPerSecond * (1 + researchFx.regen);
+
+  /// Araştırmayla düşen Pazar takas bedeli.
+  double get tradeFee => TradeRules.feeWith(researchFx.feeCut);
+
+  ResearchBlock? researchBlock(ResearchNode n) {
+    final fx = researchFx;
+    final rule = fx.ruleBlock(n, storyDone: storyComplete);
+    if (rule != null) return rule;
+    final (a, o) = fx.costOf(n);
+    if (akce < a) return ResearchBlock.akce;
+    if (!canAfford(ore: o)) return ResearchBlock.ore;
+    return null;
+  }
+
+  /// Bir Hayat Ağacı düğümünü alır; anında biter.
+  void doResearch(String id, int now) {
+    final n = researchById[id];
+    _need(n != null, 'bad_research');
+    final block = researchBlock(n!);
+    if (block != null) throw GameRuleError('research_${block.name}');
+    final (a, o) = researchFx.costOf(n);
+    // Dolum hızı değişecekse kayıtlar eski hızla bugüne taşınır.
+    if (n.regen > 0) _settleHealth(now);
+    spend(akce: a, ore: o);
+    research.add(id);
+  }
+
+  void _settleHealth(int now) {
+    for (final e in health.entries.toList()) {
+      if (now < e.value.$2) continue;
+      final def = coreHeroById[e.key];
+      if (def == null) continue;
+      health[e.key] = (hpOf(e.key, maxHp(def, now), now), now);
+    }
+  }
 
   // Statlar ve can
 
   /// Seviye, uyum ve takılı Töz'ler (saldırı/can) dahil 1. kademe statları.
-  Stats baseStats(HeroDef def, int now, {int? tier}) => applyGearStats(
-    def.baseStats
-        .scaled(levelStatFactor(levelOf(def.id)))
-        .scaled(bondStatFactor(bondOf(def.id, now))),
-    tozActiveOn(def.id, tier ?? ownedTier(def.id)),
+  /// Hayat Ağacı saldırı/savunması da dahil.
+  Stats baseStats(HeroDef def, int now, {int? tier}) => researchFx.apply(
+    def,
+    applyGearStats(
+      def.baseStats
+          .scaled(levelStatFactor(levelOf(def.id)))
+          .scaled(bondStatFactor(bondOf(def.id, now))),
+      tozActiveOn(def.id, tier ?? ownedTier(def.id)),
+    ),
   );
 
   int maxHp(HeroDef def, int now) => baseStats(def, now).hp;
@@ -288,7 +354,7 @@ class PlayerData {
     final r = health[id];
     if (r == null) return maxHp;
     if (now < r.$2) return 0; // diriliş bekleniyor
-    final regen = (now - r.$2) / 1000 * HealthRules.regenPerSecond;
+    final regen = (now - r.$2) / 1000 * regenPerSecond;
     return min(maxHp, r.$1 + regen.floor());
   }
 
@@ -310,7 +376,7 @@ class PlayerData {
     if (missing <= 0) return Duration.zero;
     final wait = max(0, r.$2 - now);
     return Duration(
-      milliseconds: wait + (missing / HealthRules.regenPerSecond * 1000).ceil(),
+      milliseconds: wait + (missing / regenPerSecond * 1000).ceil(),
     );
   }
 
@@ -320,10 +386,7 @@ class PlayerData {
     for (final h in heroes) {
       missing += missingHp(h, now);
     }
-    return EconomyRules.crystalForHeal(
-      missing,
-      regenPerSecond: HealthRules.regenPerSecond,
-    );
+    return EconomyRules.crystalForHeal(missing, regenPerSecond: regenPerSecond);
   }
 
   /// Oyuncunun kahramanının savaş kurulumu.
@@ -337,14 +400,30 @@ class PlayerData {
       // Motor en az 1 canla başlatır; 0 canlı kahraman seçimde engellenir.
       hpRatio: hpRatio(def, now),
       disobeyChance: disobeyChanceFor(bondOf(def.id, now)),
-      gear: gearFor(tozActiveOn(def.id, tier)),
+      gear: _withResearch(def, gearFor(tozActiveOn(def.id, tier))),
+    );
+  }
+
+  TozGear _withResearch(HeroDef def, TozGear g) {
+    final fx = researchFx;
+    final crit = fx.critFor(def), heal = fx.siraHealFor(def);
+    final up = fx.healBoostFor(def);
+    if (crit == 0 && heal == 0 && up == 0) return g;
+    return TozGear(
+      siraHeal: g.siraHeal + heal,
+      damageTaken: g.damageTaken,
+      critBonus: g.critBonus + crit,
+      evade: g.evade,
+      healBoost: g.healBoost + up,
+      manual: g.manual,
     );
   }
 
   /// Kahraman başına savaş gücü (geçici formül; hero_catalog ile aynı).
   int heroPower(HeroDef def, int now) {
     final tier = ownedTier(def.id);
-    final s = def.baseStats
+    final s = researchFx
+        .apply(def, def.baseStats)
         .scaled(
           levelStatFactor(levelOf(def.id)) *
               bondStatFactor(bondOf(def.id, now)),
@@ -451,6 +530,7 @@ class PlayerData {
   void craftToz(String recipe) {
     final r = gearById[recipe];
     _need(r != null, 'bad_recipe');
+    _need(recipeOpen(recipe), 'recipe_locked');
     spend(akce: r!.akce, ore: r.ore);
     tozCopies[recipe] = tozCopiesOf(recipe) + 1;
   }
@@ -458,6 +538,7 @@ class PlayerData {
   bool canEquipToz(HeroDef hero, GearRecipe r) {
     final on = tozEquipped[hero.id] ?? const <String>[];
     return owns(hero.id) &&
+        recipeOpen(r.id) &&
         r.fits(hero) &&
         on.length < tozSlotsFor(ownedTier(hero.id)) &&
         !on.contains(r.id) &&
@@ -528,7 +609,12 @@ class PlayerData {
     _need(give != take, 'same');
     _need(give.tradable && take.tradable, 'bad_item');
     _need(amount > 0, 'nothing');
-    return exchange(give, TradeRules.costFor(give, take, amount), take, amount);
+    return exchange(
+      give,
+      TradeRules.costFor(give, take, amount, fee: tradeFee),
+      take,
+      amount,
+    );
   }
 
   void _rollShelfDay(int now) {
@@ -723,6 +809,8 @@ class PlayerData {
       pool: coreHeroes,
       pvp: pvp,
       defeated: defeated,
+      akceBonus: researchFx.akceBonus,
+      oreBonus: researchFx.oreBonus,
     );
     akce += loot.akce;
     addOre(loot.ore);

@@ -28,8 +28,18 @@ Loot rollLoot({
   required List<HeroDef> pool,
   required List<HeroElement> defeated,
   bool pvp = false,
+  double akceBonus = 0,
+  double oreBonus = 0,
 }) {
   final f = pvp ? EconomyRules.pvpFactor : 1.0;
+  // Küçük sayılarda yuvarlama ek payı yutmasın: kesirli kısım olasılıkla.
+  int boosted(int n, double b) {
+    if (b <= 0 || n <= 0) return n;
+    final x = n * (1 + b);
+    final whole = x.floor();
+    return whole + (rng.nextDouble() < x - whole ? 1 : 0);
+  }
+
   final shards = <String, int>{};
   final count = won ? EconomyRules.winShards : EconomyRules.lossShards;
   for (var i = 0; i < count; i++) {
@@ -45,10 +55,14 @@ Loot rollLoot({
       ore[e] = (ore[e] ?? 0) + n;
     }
     if (pvp) ore.updateAll((_, v) => (v * f).round());
+    if (oreBonus > 0) ore.updateAll((_, v) => boosted(v, oreBonus));
   }
   return Loot(
     shards: shards,
-    akce: ((won ? EconomyRules.winAkce : EconomyRules.lossAkce) * f).round(),
+    akce:
+        (((won ? EconomyRules.winAkce : EconomyRules.lossAkce) * f) *
+                (1 + akceBonus))
+            .round(),
     ore: ore,
   );
 }

@@ -110,6 +110,9 @@ Map<String, Object?> _apply(
     case 'toz_unequip':
       d.unequipToz(_hero(a).id, _s(a, 'recipe'));
       return {};
+    case 'research':
+      d.doResearch(_s(a, 'node'), now);
+      return {};
     case 'trade':
       final give = TradeItem.parse(a['give'] as String?);
       final take = TradeItem.parse(a['take'] as String?);

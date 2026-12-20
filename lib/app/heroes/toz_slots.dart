@@ -8,6 +8,8 @@ import 'package:kam_engine/kam_engine.dart';
 import '../economy/toz_gear.dart';
 import '../economy/wallet.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
+import '../research/research_texts.dart' show recipeSourceName;
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -25,6 +27,7 @@ String gearName(L l, GearRecipe r) => switch (r.id) {
   'gear_toprak_sesi' => l.gearToprakSesi,
   'gear_gok_oku' => l.gearGokOku,
   'gear_kara_su' => l.gearKaraSu,
+  'gear_ata_yadigari' => tx('Ata Yadigârı', 'Ancestral Heirloom'),
   _ => r.id,
 };
 
@@ -38,6 +41,10 @@ String gearDesc(L l, GearRecipe r) => switch (r.id) {
   'gear_toprak_sesi' => l.gearToprakSesiDesc,
   'gear_gok_oku' => l.gearGokOkuDesc,
   'gear_kara_su' => l.gearKaraSuDesc,
+  'gear_ata_yadigari' => tx(
+    'Saldırı, can ve savunma +%4.',
+    'Attack, HP and defense +4%.',
+  ),
   _ => '',
 };
 
@@ -46,9 +53,11 @@ String gearKind(L l, GearRecipe r) =>
     r.manual != null ? l.tozManualTag(r.manual!.kutCost) : l.tozPassiveTag;
 
 /// Kime takılır: element ya da takım adı.
-String gearFits(L l, GearRecipe r) => l.tozFitsFor(
-  r.element != null ? elementLabel(l, r.element!) : teamLabel(l, r.team!),
-);
+String gearFits(L l, GearRecipe r) => r.isUniversal
+    ? tx('Her kahramana takılır', 'Fits every hero')
+    : l.tozFitsFor(
+        r.element != null ? elementLabel(l, r.element!) : teamLabel(l, r.team!),
+      );
 
 /// Töz simgesi: yuva görselinin içinde element simgesi ya da takım amblemi.
 class GearIcon extends StatelessWidget {
@@ -350,6 +359,7 @@ class GearRecipeTile extends StatelessWidget {
     final forge = TozForge.instance;
     final r = recipe;
     final can = forge.canCraft(r);
+    final open = forge.isOpen(r);
     final w = Wallet.instance;
     Widget cost(Widget icon, int need, int have) => Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -409,6 +419,18 @@ class GearRecipeTile extends StatelessWidget {
                   gearDesc(l, r),
                   style: const TextStyle(fontSize: 12, color: KamColors.bone),
                 ),
+                if (!open)
+                  Text(
+                    tx(
+                      'Hayat Ağacı: ${recipeSourceName(l, r.id) ?? ''}',
+                      'Tree of Life: ${recipeSourceName(l, r.id) ?? ''}',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontStyle: FontStyle.italic,
+                      color: KamColors.ember,
+                    ),
+                  ),
                 const SizedBox(height: 4),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -466,7 +488,10 @@ class GearRecipeTile extends StatelessWidget {
                         );
                     },
                     child: Text(
-                      kamUpper(context, l.tozCraft),
+                      kamUpper(
+                        context,
+                        open ? l.tozCraft : tx('Kilitli', 'Locked'),
+                      ),
                       style: _btn.copyWith(
                         fontSize: 13,
                         color: can ? KamColors.gold : KamColors.boneDim,

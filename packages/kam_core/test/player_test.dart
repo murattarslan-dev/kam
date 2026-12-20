@@ -11,6 +11,11 @@ PlayerData rich({Map<String, int> shards = const {}}) => PlayerData()
   ..ore.addAll({for (final e in HeroElement.values) e: 500})
   ..shards.addAll(shards);
 
+/// Hikayeyi bitirmiş, [nodes] araştırmalarını almış oyuncu.
+PlayerData treeOpen(PlayerData d, [List<String> nodes = const []]) => d
+  ..storyDone = storyChapterIds.length
+  ..research.addAll(nodes);
+
 void main() {
   test('yıldız bedelleri: 5×10, 5×20, 5×30 parça (toplam 300)', () {
     var total = 0;
@@ -217,7 +222,7 @@ void main() {
 
   group('takılan Töz', () {
     test('üretim bedeli düşer, yetmezse üretilmez', () {
-      final d = PlayerData();
+      final d = treeOpen(PlayerData(), ['kok_od']);
       expect(
         () => d.craftToz('gear_koz_yuregi'),
         throwsA(isA<GameRuleError>()),
@@ -231,7 +236,7 @@ void main() {
     });
 
     test('yalnız uyan ve sahip olunan kahramana, kademe kadar yuvaya', () {
-      final d = rich();
+      final d = treeOpen(rich(), ['kok_od']);
       final ates = coreHeroes.firstWhere((h) => h.element == HeroElement.od);
       final notOd = coreHeroes.firstWhere((h) => h.element != HeroElement.od);
       d.granted.addAll([ates.id, notOd.id]);
@@ -248,6 +253,100 @@ void main() {
       expect(s.attack, 106);
       d.unequipToz(ates.id, od.id);
       expect(d.tozFreeOf(od.id), 1);
+    });
+  });
+
+  group('Hayat Ağacı', () {
+    test('30 düğüm: 10 kök, 10 gövde, 10 filiz; her tarifi bir düğüm açar', () {
+      expect(researchNodes.length, 30);
+      for (final p in ResearchPart.values) {
+        expect(researchNodes.where((n) => n.part == p).length, 10);
+      }
+      for (final r in gearRecipes) {
+        expect(recipeResearch[r.id], isNotNull, reason: r.id);
+      }
+    });
+
+    test('hikaye bitmeden araştırma ve Töz yok', () {
+      final d = rich()..research.add('kok_od');
+      expect(d.recipeOpen('gear_koz_yuregi'), isFalse);
+      expect(
+        () => d.craftToz('gear_koz_yuregi'),
+        throwsA(isA<GameRuleError>()),
+      );
+      final e = PlayerData()
+        ..akce = 1000000
+        ..ore.addAll({for (final e in HeroElement.values) e: 500});
+      expect(() => e.doResearch('kok_od', 0), throwsA(isA<GameRuleError>()));
+    });
+
+    test('bedel daldan bağımsız artar; element kendi cevherini ister', () {
+      final d = treeOpen(rich());
+      d.doResearch('kok_od', 0);
+      expect(d.akce, 1000000 - 500);
+      expect(d.oreOf(HeroElement.od), 490);
+      d.doResearch('govde_akce', 0);
+      // k=1: 575 akçe, 11 cevher → her cevherden 2
+      expect(d.akce, 1000000 - 500 - 575);
+      expect(d.oreOf(HeroElement.sub), 498);
+      expect(d.recipeOpen('gear_koz_yuregi'), isTrue);
+    });
+
+    test('sıra: önceki düğüm ve tepe için 6 düğüm', () {
+      final d = treeOpen(rich());
+      expect(
+        () => d.doResearch('govde_can_2', 0),
+        throwsA(isA<GameRuleError>()),
+      );
+      expect(() => d.doResearch('kok_ana', 0), throwsA(isA<GameRuleError>()));
+      for (final e in HeroElement.values) {
+        d.doResearch('kok_${e.name}', 0);
+      }
+      d.doResearch('kok_ana', 0);
+      expect(() => d.doResearch('kok_ana', 0), throwsA(isA<GameRuleError>()));
+    });
+
+    test('araştırma bilgisi bedeli düşürür, Pazar bedeli en az %10', () {
+      final d = treeOpen(rich(), ['govde_bilgi_1', 'govde_bilgi_2']);
+      final (a, _) = d.researchFx.costOf(researchById['kok_od']!);
+      expect(a, (EconomyRules.researchAkce(2) * 0.9).round());
+      expect(d.tradeFee, closeTo(0.30, 1e-9));
+      d.research.addAll(['govde_pazar_1', 'govde_pazar_2']);
+      expect(d.tradeFee, closeTo(0.10, 1e-9));
+    });
+
+    test('kök saldırısı, filiz savunması ve iyileşmesi kuruluma işlenir', () {
+      final od = coreHeroes.firstWhere((h) => h.element == HeroElement.od);
+      final d = treeOpen(rich(), [
+        'kok_od',
+        'filiz_od',
+        'filiz_${od.team.name}',
+        'filiz_tepe',
+      ])..granted.add(od.id);
+      final plain = PlayerData()..granted.add(od.id);
+      final a = d.baseStats(od, 0), b = plain.baseStats(od, 0);
+      expect(a.attack, (b.attack * 1.04).round());
+      expect(a.defense, (b.defense * 1.04).round());
+      final g = d.unitSetup(od, 0).gear;
+      expect(g.siraHeal, closeTo(0.02, 1e-9));
+      expect(g.healBoost, closeTo(0.10, 1e-9));
+    });
+
+    test('can dolumu hızlanınca önceki dolum eski hızla sayılır', () {
+      final h = coreHeroes.first;
+      final d = treeOpen(rich())..granted.add(h.id);
+      d.health[h.id] = (0, 0);
+      d.doResearch('govde_can_1', 1000); // 1 sn: 2500 can
+      expect(d.health[h.id]!.$1, 2500);
+      expect(d.regenPerSecond, closeTo(3000, 1e-9));
+    });
+
+    test('Ata Yadigârı her kahramana uyar, 3 yuva', () {
+      final d = treeOpen(rich(), ['govde_yadigar']);
+      final h = coreHeroes.first;
+      d.granted.add(h.id);
+      d.craftToz('gear_ata_yadigari');
+      expect(d.canEquipToz(h, gearById['gear_ata_yadigari']!), isTrue);
     });
   });
 

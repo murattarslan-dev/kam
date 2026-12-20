@@ -19,6 +19,8 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import 'chest_open.dart';
+import '../l10n/tx.dart';
+import '../research/research_screen.dart';
 import 'market_panel.dart' show chestAsset, chestName;
 import '../../sandbox/battle_hud.dart';
 
@@ -92,8 +94,30 @@ class InventoryPanel extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             SectionTitle(l.invToz),
-            // Araştırma ağı gelene kadar bütün tarifler açık (Murat 19 Ara).
-            _empty(l.tozResearchNote),
+            // Tarifler Hayat Ağacı'nda açılır; ağaç hikaye bitince gelir
+            // (Murat 20 Ara).
+            if (!TozForge.instance.treeOpen)
+              _empty(
+                tx(
+                  'Töz tarifleri hikaye bitince Hayat Ağacı\'nda açılır.',
+                  'Töz recipes unlock in the Tree of Life once the story ends.',
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Center(
+                  child: KamButton(
+                    label: kamUpper(context, tx('Hayat Ağacı', 'Tree of Life')),
+                    kind: KamButtonKind.secondary,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ResearchScreen(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             for (final r in gearRecipes)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),

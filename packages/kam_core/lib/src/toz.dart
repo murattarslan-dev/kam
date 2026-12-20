@@ -1,7 +1,8 @@
 /// Kahramanlara ekipman gibi takılan Töz'ler (Murat 19 Ara, onaylı).
 ///
 /// - Yuva: sahip olunan kademe başına 1 (1/2/3).
-/// - Tarif araştırmayla açılır; araştırma ağı gelene kadar hepsi açık.
+/// - Tarif Hayat Ağacı araştırmasıyla açılır (research.dart); hikaye
+///   bitmeden Töz yok.
 /// - Her kopya akçe + cevherle üretilir; bir kopya tek kahramanda durur,
 ///   ücretsiz sökülür; aynı tarif bir kahramana bir kez takılır.
 /// - Yalnız elementi (element Töz'ü) ya da takımı (takım Töz'ü) uyan
@@ -21,6 +22,7 @@ class GearRecipe {
     required this.ore,
     this.attack = 0,
     this.hp = 0,
+    this.defense = 0,
     this.siraHeal = 0,
     this.damageTaken = 0,
     this.critBonus = 0,
@@ -30,7 +32,7 @@ class GearRecipe {
 
   final String id;
 
-  /// Element Töz'ü ise elementi; takım Töz'ü ise null.
+  /// Element Töz'ü ise elementi; takım Töz'ü ya da genel Töz ise null.
   final HeroElement? element;
 
   /// Takım Töz'ü ise takımı.
@@ -42,6 +44,7 @@ class GearRecipe {
   /// Kurulumda 1. kademe statlarına işlenen oranlar.
   final double attack;
   final double hp;
+  final double defense;
 
   final double siraHeal;
   final double damageTaken;
@@ -53,8 +56,11 @@ class GearRecipe {
 
   bool get isManual => manual != null;
 
+  /// Genel Töz (element ve takım yok) her kahramana uyar.
+  bool get isUniversal => element == null && team == null;
+
   bool fits(HeroDef h) =>
-      element != null ? h.element == element : h.team == team;
+      element != null ? h.element == element : team == null || h.team == team;
 }
 
 Map<HeroElement, int> _allOre(int n) => {
@@ -144,6 +150,16 @@ final List<GearRecipe> gearRecipes = [
       effects: [TozPoison(percent: 0.04, sira: 2)],
     ),
   ),
+  // Hayat Ağacı gövdesi: Ata Yadigârı, her kahramana uyan genel Töz;
+  // 3. kademedeki 3. yuvayı doldurur.
+  GearRecipe(
+    id: 'gear_ata_yadigari',
+    akce: 2000,
+    ore: _allOre(5),
+    attack: 0.04,
+    hp: 0.04,
+    defense: 0.04,
+  ),
 ];
 
 final Map<String, GearRecipe> gearById = {for (final r in gearRecipes) r.id: r};
@@ -153,16 +169,17 @@ int tozSlotsFor(int ownedTier) => ownedTier.clamp(1, 3);
 
 /// Takılı tariflerin saldırı/can oranlarını 1. kademe statlarına işler.
 Stats applyGearStats(Stats s, Iterable<GearRecipe> active) {
-  var atk = 0.0, hp = 0.0;
+  var atk = 0.0, hp = 0.0, def = 0.0;
   for (final r in active) {
     atk += r.attack;
     hp += r.hp;
+    def += r.defense;
   }
-  if (atk == 0 && hp == 0) return s;
+  if (atk == 0 && hp == 0 && def == 0) return s;
   return Stats(
     hp: (s.hp * (1 + hp)).round(),
     attack: (s.attack * (1 + atk)).round(),
-    defense: s.defense,
+    defense: (s.defense * (1 + def)).round(),
   );
 }
 

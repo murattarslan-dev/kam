@@ -115,16 +115,23 @@ class TradeItem {
 enum TradeResult { ok, same, nothing, notEnough }
 
 abstract final class TradeRules {
-  /// Araştırmaların düşürdüğü bedel payı (araştırma ağı gelince dolacak).
-  static double researchCut = 0;
+  /// Araştırmasız bedel.
+  static double get fee => feeWith(0);
 
-  static double get fee => (EconomyRules.tradeFee - researchCut).clamp(
+  /// Hayat Ağacı'nın düşürdüğü pay ([cut]) ile bedel, en az %10.
+  static double feeWith(double cut) => (EconomyRules.tradeFee - cut).clamp(
     EconomyRules.tradeFeeMin,
     EconomyRules.tradeFee,
   );
 
   /// [take]'ten [amount] almak için verilmesi gereken [give] miktarı.
-  static int costFor(TradeItem give, TradeItem take, int amount) {
+  static int costFor(
+    TradeItem give,
+    TradeItem take,
+    int amount, {
+    double? fee,
+  }) {
+    fee ??= TradeRules.fee;
     if (amount <= 0) return 0;
     final need = amount * take.value / ((1 - fee) * give.value);
     // Kayan nokta artığı bir fazlasını istemesin.
@@ -132,10 +139,11 @@ abstract final class TradeRules {
   }
 
   /// [owned] kadar [give] ile alınabilecek en çok [take].
-  static int maxFor(TradeItem give, TradeItem take, int owned) {
+  static int maxFor(TradeItem give, TradeItem take, int owned, {double? fee}) {
+    fee ??= TradeRules.fee;
     if (give == take) return 0;
     var n = (owned * (1 - fee) * give.value / take.value).floor();
-    while (n > 0 && costFor(give, take, n) > owned) {
+    while (n > 0 && costFor(give, take, n, fee: fee) > owned) {
       n--;
     }
     return n;
