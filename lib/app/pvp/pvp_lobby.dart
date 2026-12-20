@@ -102,12 +102,12 @@ class PvpLobby {
     try {
       if (code != null) {
         final id = await PvpService.joinRoom(code, side);
-        if (context.mounted) await _ready(context, id);
+        if (context.mounted) await ready(context, id);
       } else {
         final (id, c) = await PvpService.createRoom(side);
         if (!context.mounted) return;
         final joined = await _waitRoom(context, id, c);
-        if (joined && context.mounted) await _ready(context, id);
+        if (joined && context.mounted) await ready(context, id);
       }
     } on PvpError catch (e) {
       if (!context.mounted) return;
@@ -190,7 +190,7 @@ class PvpLobby {
   // --------------------------------------------------------- savaş başı
 
   /// İki taraf hazır: "Sırayı rakibe ver" penceresi (10 sn), sonra savaş.
-  static Future<void> _ready(BuildContext context, String battleId) async {
+  static Future<void> ready(BuildContext context, String battleId) async {
     final row = await showParchmentDialog<Map<String, dynamic>>(
       context,
       barrierDismissible: false,
@@ -287,7 +287,7 @@ class PvpLobby {
       actions: const [ParchmentAction('Vazgeç', false)],
     );
     if (accepted == true) {
-      if (context.mounted) await _ready(context, battleId);
+      if (context.mounted) await ready(context, battleId);
       return;
     }
     unawaited(PvpService.cancel(battleId));
@@ -423,7 +423,7 @@ class PvpLobby {
         _snack(context, 'Meydan okumanın süresi doldu.', warn: true);
         return;
       }
-      await _ready(context, id);
+      await ready(context, id);
     } finally {
       _busy = false;
     }
