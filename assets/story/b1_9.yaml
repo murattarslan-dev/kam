@@ -36,7 +36,7 @@ scenes:
     title: { tr: "Yerin altının hanı" }
     music: gergin
     ambience: tamag
-    bg: [bg_b1_tamag_yarik.jpg, bg_p4_gece_orman.jpg]
+    bg: [bg_b1_tamag_yarik.jpg, bg_b1_tamag.jpg]
     tint: '#3A1A1A'
     lines:
       - sfx: deprem
@@ -66,7 +66,7 @@ scenes:
   - id: gokten_bir_ok
     title: { tr: "Gökten bir ok" }
     music: destansi
-    bg: [bg_b1_tamag_yarik.jpg, bg_p4_gece_orman.jpg]
+    bg: [bg_b1_tamag_yarik.jpg, bg_b1_tamag.jpg]
     tint: '#3A1A1A'
     lines:
       - show: erlik
@@ -79,7 +79,7 @@ scenes:
     title: { tr: "Mergen" }
     music: sakin
     ambience: tamag
-    bg: [bg_b1_tamag.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_tamag.jpg
     tint: '#4A5058'
     lines:
       - show: mergen

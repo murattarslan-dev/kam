@@ -61,7 +61,7 @@ scenes:
     title: { tr: "İz" }
     music: gizemli
     ambience: ruzgar
-    bg: [bg_b1_kuru_dere.jpg, bg_p1_nehir.jpg]
+    bg: bg_b1_kuru_dere.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Şahmeran’ın izi eski çobanların anlattıklarında saklıdır. Kuzeydeki dağlarda yılanların toplandığı mağaralar varmış. Bir zamanlar orada, kuru bir derenin kıyısında, insan boyunda pullar bulunmuş."

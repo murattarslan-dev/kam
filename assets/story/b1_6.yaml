@@ -42,7 +42,7 @@ scenes:
     title: { tr: "Semruk’un sözleri" }
     music: gizemli
     ambience: ocak
-    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - tr: "Gece herkes uyur. Delikanlı ateşin başında tek başına oturur, Semruk’un tüyünü ateşin ışığında çevirir."
@@ -65,7 +65,7 @@ scenes:
     title: { tr: "Kut" }
     music: sessiz
     ambience: yok
-    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - show: delikanli
@@ -83,7 +83,7 @@ scenes:
     title: { tr: "Kapı" }
     music: destansi
     ambience: ruzgar
-    bg: [bg_b1_kapi.jpg, bg_p4_gece_orman.jpg]
+    bg: bg_b1_kapi.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Kamptan birkaç adım uzaklaşır, kayalık düzlükte diz çöker, iki avucunu toprağa koyar. Göğsündeki ateş kollarından ellerine akar."

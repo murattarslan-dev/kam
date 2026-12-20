@@ -36,7 +36,7 @@ scenes:
     title: { tr: "Basamaklar" }
     music: gizemli
     ambience: tamag
-    bg: [bg_b1_basamak.jpg, bg_p4_gece_orman.jpg]
+    bg: bg_b1_basamak.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Basamaklar bitmez. Yukarıdaki ışık önce bir kapı, sonra bir pencere, sonra bir yıldız kadar kalır, sonra o da söner."
@@ -48,7 +48,7 @@ scenes:
   - id: esik_bekcileri
     title: { tr: "Eşik bekçileri" }
     music: gergin
-    bg: [bg_b1_esik.jpg, bg_p4_gece_orman.jpg]
+    bg: bg_b1_esik.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Basamakların dibinde kemikten bir kemer vardır. Kemerin altında üç gölge kıpırdar."
@@ -68,7 +68,7 @@ scenes:
     title: { tr: "Köprü" }
     music: sakin
     ambience: tamag
-    bg: [bg_b1_kopru.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_kopru.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Yolun ilk kavşağında kuru bir dere vardır. İçinden tek damla su akmayan derenin üstüne bir köprü kurulmuştur."
@@ -95,7 +95,7 @@ scenes:
     title: { tr: "Ayna dünya" }
     music: gizemli
     ambience: tamag
-    bg: [bg_b1_tamag.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_tamag.jpg
     tint: '#4A5058'
     lines:
       - tr: "Tamag, çocukken dinlediği masallardaki gibi bir yer değildir. Kazanlar kaynamaz, ateşler yanmaz."

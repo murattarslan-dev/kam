@@ -42,7 +42,7 @@ scenes:
     title: { tr: "Soluk ırmak" }
     music: gergin
     ambience: dere
-    bg: [bg_b1_irmak.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_irmak.jpg
     tint: '#3E4A50'
     lines:
       - tr: "Irmağın kıyısında bir kadın oturur, sırtı dönük, uzun saçlarını tarar. Saçları yere kadar iner."
@@ -57,7 +57,7 @@ scenes:
   - id: yukarisi
     title: { tr: "Yukarısı" }
     music: gizemli
-    bg: [bg_b1_irmak.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_irmak.jpg
     tint: '#3E4A50'
     lines:
       - show: alkarisi
@@ -72,7 +72,7 @@ scenes:
     title: { tr: "Babam" }
     music: kederli
     ambience: ocak
-    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:
       - tr: "Irmağın biraz ötesinde küçük bir ateş yanar. Tamag’da gördüğü ilk ateştir."
@@ -112,7 +112,7 @@ scenes:
   - id: yasli_hukumdar
     title: { tr: "Yaşlı hükümdar" }
     music: gizemli
-    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:
       - tr: "Ateşin öbür yanında, karanlığın kıyısında, biri daha oturmaktadır. Delikanlı onu o zaman fark eder."
@@ -136,7 +136,7 @@ scenes:
   - id: tuy
     title: { tr: "Tüy" }
     music: destansi
-    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:
       - tr: "Delikanlı babasının ellerine bakar. Sonra heybesinden Semruk’un tüyünü çıkarır."

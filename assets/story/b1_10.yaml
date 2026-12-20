@@ -30,7 +30,7 @@ scenes:
     title: { tr: "Semruk bekliyor" }
     music: kederli
     ambience: ocak
-    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:
       - tr: "Savaştan sonra Tamag yeniden sessizliğine gömülür. Semruk kanatlarını yere sermiş bekler."
@@ -51,7 +51,7 @@ scenes:
   - id: goge
     title: { tr: "Göğe" }
     music: destansi
-    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:
       - show: alpertunga
@@ -66,7 +66,7 @@ scenes:
     title: { tr: "Veda" }
     music: kederli
     ambience: ocak
-    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:
       - who: delikanli
@@ -83,7 +83,7 @@ scenes:
     title: { tr: "Işığa doğru" }
     music: sakin
     ambience: ruzgar
-    bg: [bg_b1_basamak_isik.jpg, bg_p4_mezar.jpg]
+    bg: bg_b1_basamak_isik.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Delikanlı kuru dereden geçer. Deli Dumrul köprünün başında ona el sallar; bu kez akçe istemez."
