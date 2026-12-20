@@ -1030,54 +1030,115 @@ class _PlayerMenu extends StatelessWidget {
   final String playerId;
   final String name;
 
+  Future<void> _open(BuildContext context) async {
+    final blocked = FriendService.isBlocked(playerId);
+    final friend = FriendService.relationTo(playerId) == FriendRelation.friend;
+    final v = await showParchmentDialog<String>(
+      context,
+      title: name,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (friend)
+            _MenuRow(
+              asset: UiAsset.iconFriends,
+              icon: Icons.person_remove,
+              label: 'Arkadaşlıktan çıkar',
+              value: 'unfriend',
+            ),
+          const _MenuRow(
+            asset: UiAsset.iconReport,
+            icon: Icons.flag,
+            label: 'Şikâyet et',
+            value: 'report',
+          ),
+          _MenuRow(
+            asset: UiAsset.iconBlock,
+            icon: Icons.block,
+            label: blocked ? 'Engeli kaldır' : 'Engelle',
+            value: blocked ? 'unblock' : 'block',
+          ),
+        ],
+      ),
+      actions: const [ParchmentAction('Kapat', null)],
+    );
+    if (v == null || !context.mounted) return;
+    switch (v) {
+      case 'report':
+        await showReportDialog(context, playerId: playerId, name: name);
+      case 'block':
+        await confirmBlock(context, playerId: playerId, name: name);
+      case 'unblock':
+        await FriendService.unblock(playerId);
+        if (context.mounted) {
+          showParchmentNote(context, '$name için engel kaldırıldı.');
+        }
+      case 'unfriend':
+        final go = await showParchmentDialog<bool>(
+          context,
+          title: 'Arkadaşlıktan çıkar',
+          message: '$name arkadaş listenden çıkarılsın mı?',
+          actions: const [
+            ParchmentAction('Vazgeç', false),
+            ParchmentAction('Çıkar', true, primary: true),
+          ],
+        );
+        if (go == true) await FriendService.remove(playerId);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => KamIconButton(
+    asset: UiAsset.iconMore,
+    icon: Icons.more_horiz,
+    tooltip: 'Diğer',
+    onPressed: () => _open(context),
+  );
+}
+
+/// Parşömen menüde bir satır: simge + kazınmış yazı; dokununca [value].
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.asset,
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final UiAsset asset;
+  final IconData icon;
+  final String label;
+  final String value;
+
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      tooltip: 'Diğer',
-      icon: const Icon(Icons.more_vert, color: KamColors.gold),
-      color: KamColors.leatherLight,
-      onSelected: (v) async {
-        switch (v) {
-          case 'report':
-            await showReportDialog(context, playerId: playerId, name: name);
-          case 'block':
-            await confirmBlock(context, playerId: playerId, name: name);
-          case 'unblock':
-            await FriendService.unblock(playerId);
-          case 'unfriend':
-            final go = await showParchmentDialog<bool>(
-              context,
-              title: 'Arkadaşlıktan çıkar',
-              message: '$name arkadaş listenden çıkarılsın mı?',
-              actions: const [
-                ParchmentAction('Vazgeç', false),
-                ParchmentAction('Çıkar', true, primary: true),
-              ],
-            );
-            if (go == true) await FriendService.remove(playerId);
-        }
-      },
-      itemBuilder: (_) {
-        const style = TextStyle(color: KamColors.bone);
-        final blocked = FriendService.isBlocked(playerId);
-        final friend =
-            FriendService.relationTo(playerId) == FriendRelation.friend;
-        return [
-          if (friend)
-            const PopupMenuItem(
-              value: 'unfriend',
-              child: Text('Arkadaşlıktan çıkar', style: style),
-            ),
-          const PopupMenuItem(
-            value: 'report',
-            child: Text('Şikâyet et', style: style),
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pop(value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          child: Row(
+            children: [
+              SlotIcon(asset, icon, size: 26, color: KamColors.inkDim),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: KamColors.ink,
+                  ),
+                ),
+              ),
+            ],
           ),
-          PopupMenuItem(
-            value: blocked ? 'unblock' : 'block',
-            child: Text(blocked ? 'Engeli kaldır' : 'Engelle', style: style),
-          ),
-        ];
-      },
+        ),
+      ),
     );
   }
 }

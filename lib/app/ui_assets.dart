@@ -93,6 +93,15 @@ enum UiAsset {
   iconChat('icon_chat.png'),
   iconFriends('icon_friends.png'),
   iconMail('icon_mail.png'),
+  // Arkadaşlar (20 Ara): düğme içi altın simgeler (icon_close/icon_edit
+  // gibi düz altın glif). Henüz yok; gelene kadar kod simgesi çizilir.
+  iconAccept('icon_accept.png'),
+  iconMessage('icon_message.png'),
+  iconAddFriend('icon_add_friend.png'),
+  iconSearch('icon_search.png'),
+  iconMore('icon_more.png'),
+  iconBlock('icon_block.png'),
+  iconReport('icon_report.png'),
   tab('tab_inactive.png'), // 2.8
   tabActive('tab_active.png'), // 2.8
   // 2.9: Murat'ın Nano Banana butonu (800×240, uçlar 220 px sabit,
