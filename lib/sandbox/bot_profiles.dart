@@ -2,7 +2,6 @@
 /// açıklamaları, son seçimin saklanması ve rakip kurma ekranı.
 library;
 
-
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -11,21 +10,32 @@ import '../app/audio/sfx.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
+import '../app/l10n/tx.dart';
 
 String presetName(BotPreset p) => switch (p) {
-  BotPreset.bilge => 'Bilge',
-  BotPreset.akinci => 'Akıncı',
-  BotPreset.avci => 'Avcı',
-  BotPreset.temkinli => 'Temkinli',
+  BotPreset.bilge => tx('Bilge', 'Sage'),
+  BotPreset.akinci => tx('Akıncı', 'Raider'),
+  BotPreset.avci => tx('Avcı', 'Hunter'),
+  BotPreset.temkinli => tx('Temkinli', 'Cautious'),
 };
 
 String presetBlurb(BotPreset p) => switch (p) {
-  BotPreset.bilge => 'Dengeli: hiçbir yöne yaslanmaz.',
-  BotPreset.akinci =>
+  BotPreset.bilge => tx(
+    'Dengeli: hiçbir yöne yaslanmaz.',
+    'Balanced: leans in no direction.',
+  ),
+  BotPreset.akinci => tx(
     'Önce saldırır, Kut\'u hemen evrime ve Töz\'e döker, yaralısını geri çekmez.',
-  BotPreset.avci => 'Zayıfı avlar, hedefi ham hasara göre seçer.',
-  BotPreset.temkinli =>
+    'Attacks first, pours Kut into evolution and Töz right away, never pulls back the wounded.',
+  ),
+  BotPreset.avci => tx(
+    'Zayıfı avlar, hedefi ham hasara göre seçer.',
+    'Hunts the weak, picks targets by raw damage.',
+  ),
+  BotPreset.temkinli => tx(
     'Önce iyileşir ve korunur, yaralıyı dinlendirir, en güçlüyü indirir.',
+    'Heals and guards first, rests the wounded, takes down the strongest.',
+  ),
 };
 
 IconData presetIcon(BotPreset? p) => switch (p) {
@@ -37,17 +47,24 @@ IconData presetIcon(BotPreset? p) => switch (p) {
 };
 
 String difficultyName(BotDifficulty d) => switch (d) {
-  BotDifficulty.acemi => 'Acemi',
-  BotDifficulty.orta => 'Orta',
-  BotDifficulty.usta => 'Usta',
+  BotDifficulty.acemi => tx('Acemi', 'Novice'),
+  BotDifficulty.orta => tx('Orta', 'Adept'),
+  BotDifficulty.usta => tx('Usta', 'Master'),
 };
 
 String difficultyBlurb(BotDifficulty d) => switch (d) {
-  BotDifficulty.acemi =>
+  BotDifficulty.acemi => tx(
     'Hedef şaşırır, ara ara saldırmayı, Töz\'ü ya da evrimi unutur.',
-  BotDifficulty.orta => 'Tarzını bilir ama arada hata yapar.',
-  BotDifficulty.usta =>
+    'Misses targets, sometimes forgets to attack, use Töz or evolve.',
+  ),
+  BotDifficulty.orta => tx(
+    'Tarzını bilir ama arada hata yapar.',
+    'Knows its style but makes mistakes now and then.',
+  ),
+  BotDifficulty.usta => tx(
     'Hata yapmaz: karşıt elemente vurmaz, Töz\'ü boşa harcamaz.',
+    'Makes no mistakes: never hits a countering element, never wastes Töz.',
+  ),
 };
 
 /// Seçili rakip kişiliği: hazır biri ya da oyuncunun ayarladığı özel.
@@ -66,7 +83,8 @@ class BotChoice {
   /// Aynı tarzı ne kadar iyi uyguladığı.
   final BotDifficulty difficulty;
 
-  String get name => preset == null ? 'Özel' : presetName(preset!);
+  String get name =>
+      preset == null ? tx('Özel', 'Custom') : presetName(preset!);
 
   BotChoice withDifficulty(BotDifficulty d) =>
       BotChoice(personality, preset: preset, difficulty: d);
@@ -132,52 +150,64 @@ class _Axis {
   final BotPersonality Function(BotPersonality, double) set;
 }
 
-final _kutAxes = [
+List<_Axis> get _kutAxes => [
   _Axis(
-    'Evrimci',
-    'Biriktiren',
-    'Kut\'u hemen evrime mi harcar, Töz ve mucize için mi saklar?',
+    tx('Evrimci', 'Evolver'),
+    tx('Biriktiren', 'Saver'),
+    tx(
+      'Kut\'u hemen evrime mi harcar, Töz ve mucize için mi saklar?',
+      'Does it spend Kut on evolution right away, or save it for Töz and miracles?',
+    ),
     (p) => p.evolveVsSave,
     (p, v) => p.copyWith(evolveVsSave: v),
   ),
   _Axis(
-    'Tözcü',
-    'Mucizeci',
-    'Biriktirdiğini Töz\'e mi, büyük mucizeye mi döker?',
+    tx('Tözcü', 'Töz user'),
+    tx('Mucizeci', 'Miracle worker'),
+    tx(
+      'Biriktirdiğini Töz\'e mi, büyük mucizeye mi döker?',
+      'Does it pour its savings into Töz or a big miracle?',
+    ),
     (p) => p.tozVsMiracle,
     (p, v) => p.copyWith(tozVsMiracle: v),
   ),
 ];
 
-final _targetAxes = [
+List<_Axis> get _targetAxes => [
   _Axis(
-    'Zayıfı avlar',
-    'Güçlüyü indirir',
-    'Kimi hedef alır?',
+    tx('Zayıfı avlar', 'Hunts the weak'),
+    tx('Güçlüyü indirir', 'Takes down the strong'),
+    tx('Kimi hedef alır?', 'Who does it target?'),
     (p) => p.prey,
     (p, v) => p.copyWith(prey: v),
   ),
   _Axis(
-    'Elemente bakar',
-    'Statlara bakar',
-    'Hedefi neye göre seçer?',
+    tx('Elemente bakar', 'Looks at elements'),
+    tx('Statlara bakar', 'Looks at stats'),
+    tx('Hedefi neye göre seçer?', 'How does it pick targets?'),
     (p) => p.basis,
     (p, v) => p.copyWith(basis: v),
   ),
 ];
 
-final _stanceAxes = [
+List<_Axis> get _stanceAxes => [
   _Axis(
-    'Önce iyileşir',
-    'Önce saldırır',
-    'Şifa ve kalkan mı, hasar mı önde?',
+    tx('Önce iyileşir', 'Heals first'),
+    tx('Önce saldırır', 'Attacks first'),
+    tx(
+      'Şifa ve kalkan mı, hasar mı önde?',
+      'Healing and shields, or damage first?',
+    ),
     (p) => p.healVsAttack,
     (p, v) => p.copyWith(healVsAttack: v),
   ),
   _Axis(
-    'Direnir',
-    'Dinlendirir',
-    'Yaralıyı sahada mı tutar, kenara mı çeker?',
+    tx('Direnir', 'Endures'),
+    tx('Dinlendirir', 'Rests'),
+    tx(
+      'Yaralıyı sahada mı tutar, kenara mı çeker?',
+      'Does it keep the wounded on the field or pull them back?',
+    ),
     (p) => p.endureVsRest,
     (p, v) => p.copyWith(endureVsRest: v),
   ),
@@ -238,7 +268,7 @@ class _BotSetupScreenState extends State<BotSetupScreen> {
       backgroundColor: KamColors.leatherDeep,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(kamUpper(context, 'Rakibini kur')),
+        title: Text(kamUpper(context, tx('Rakibini kur', 'Set up your rival'))),
         leading: Padding(
           padding: const EdgeInsets.all(8),
           child: const KamBackButton(),
@@ -276,21 +306,29 @@ class _BotSetupScreenState extends State<BotSetupScreen> {
                         children: [
                           _Summary(choice: _c),
                           const SizedBox(height: 18),
-                          const SectionTitle('Hazır kişilikler'),
+                          SectionTitle(
+                            tx('Hazır kişilikler', 'Preset personalities'),
+                          ),
                           _PresetGrid(selected: _c.preset, onPick: _pickPreset),
                           const SizedBox(height: 6),
-                          const _Note(
-                            'Çubukları oynatınca rakip "Özel" olur. Her çubuğun '
-                            'ortası dengelidir; çift dokunuş ortaya alır.',
+                          _Note(
+                            tx(
+                              'Çubukları oynatınca rakip "Özel" olur. Her çubuğun '
+                                  'ortası dengelidir; çift dokunuş ortaya alır.',
+                              'Moving the sliders makes the rival "Custom". The middle of each slider '
+                                  'is balanced; a double tap centers it.',
+                            ),
                           ),
                           const SizedBox(height: 18),
-                          const SectionTitle('Kut nereye gider'),
+                          SectionTitle(
+                            tx('Kut nereye gider', 'Where Kut goes'),
+                          ),
                           axes(_kutAxes),
-                          const SectionTitle('Hedef seçimi'),
+                          SectionTitle(tx('Hedef seçimi', 'Target choice')),
                           axes(_targetAxes),
-                          const SectionTitle('Savaş tavrı'),
+                          SectionTitle(tx('Savaş tavrı', 'Battle stance')),
                           axes(_stanceAxes),
-                          const SectionTitle('Zorluk'),
+                          SectionTitle(tx('Zorluk', 'Difficulty')),
                           _DifficultyPicker(
                             value: _c.difficulty,
                             onPick: _pickDifficulty,
@@ -316,8 +354,10 @@ class _BotSetupScreenState extends State<BotSetupScreen> {
                       child: SizedBox(
                         width: double.infinity,
                         child: KamButton(
-                          label:
-                              'Rakip: ${_c.name} · ${difficultyName(_c.difficulty)}',
+                          label: tx(
+                            'Rakip: ${_c.name} · ${difficultyName(_c.difficulty)}',
+                            'Rival: ${_c.name} · ${difficultyName(_c.difficulty)}',
+                          ),
                           icon: Icons.check,
                           onPressed: () => Navigator.of(context).pop(_c),
                         ),
@@ -343,7 +383,7 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blurb = choice.preset == null
-        ? 'Kendi ayarladığın tarz.'
+        ? tx('Kendi ayarladığın tarz.', 'A style you set yourself.')
         : presetBlurb(choice.preset!);
     return KamPanel(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -375,7 +415,10 @@ class _Summary extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${difficultyName(choice.difficulty)} rakip',
+                  tx(
+                    '${difficultyName(choice.difficulty)} rakip',
+                    '${difficultyName(choice.difficulty)} rival',
+                  ),
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontWeight: FontWeight.w700,
@@ -561,7 +604,7 @@ class _AxisSlider extends StatelessWidget {
     );
     String leanOf(double x) {
       final n = (x.clamp(-1.0, 1.0) * 100).round();
-      if (n == 0) return 'dengeli';
+      if (n == 0) return tx('dengeli', 'balanced');
       return n < 0 ? '${axis.left} %${-n}' : '${axis.right} %$n';
     }
 

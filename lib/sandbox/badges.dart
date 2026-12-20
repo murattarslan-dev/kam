@@ -16,6 +16,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/ui_assets.dart';
 import 'texts.dart';
+import '../app/l10n/tx.dart';
 
 /// Murat'ın Nano Banana kilim ikonu (assets/ui/icon_el_*.png,
 /// icon_role_*.png); yoksa kodla çizilen motif görünür.
@@ -290,7 +291,10 @@ class TierBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: '${tierRoman[tier - 1]}. kademe',
+      message: tx(
+        '${tierRoman[tier - 1]}. kademe',
+        'Tier ${tierRoman[tier - 1]}',
+      ),
       // Rol rozetleriyle aynı aile: koyu deri kare, bronz çerçeve, ak yün
       // rengi rakam (kilim ikonlarının tonları).
       child: Container(

@@ -265,7 +265,7 @@ String tozLabel(L l, String id) => switch (id) {
   'ikinciSu' => l.tozIkinciSu,
   'daginSiginagi' => l.tozDaginSiginagi,
   'magaraAgzi' => l.tozMagaraAgzi,
-  _ => sandbox.tozName(id),
+  _ => sandbox.tozNameTr(id),
 };
 
 String passiveLabel(L l, String id) => switch (id) {

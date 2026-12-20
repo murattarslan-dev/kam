@@ -18,6 +18,7 @@ import '../../app/audio/sfx.dart';
 import '../../app/theme.dart';
 import '../texts.dart';
 import 'sprites.dart';
+import '../../app/l10n/tx.dart';
 
 enum AttackStyle { melee, fire, magic, rock }
 
@@ -400,13 +401,18 @@ class ArenaFx {
 
   void _hit(ViewUnit t, DamageDealt d) {
     if (d.miss) {
-      floats.add(FloatText(t.id, 'ISKA', Colors.white70, now));
+      floats.add(FloatText(t.id, tx('ISKA', 'MISS'), Colors.white70, now));
       return;
     }
     // Öfke körlüğü: oyuncunun elinde olmayan sapma, vuranın üstünde yazı.
     if (d.redirected && units.containsKey(d.sourceId)) {
       floats.add(
-        FloatText(d.sourceId, 'Gözü karardı!', const Color(0xFFFF8A3D), now),
+        FloatText(
+          d.sourceId,
+          tx('Gözü karardı!', 'Blind rage!'),
+          Color(0xFFFF8A3D),
+          now,
+        ),
       );
     }
     t
@@ -492,7 +498,9 @@ class ArenaFx {
     final u = units[id];
     if (u == null) return;
     u.flashGlow(const Color(0xFF8A8A8A), now, 0.6);
-    floats.add(FloatText(u.id, 'Dinlemedi!', const Color(0xFFB0A89A), now));
+    floats.add(
+      FloatText(u.id, tx('Dinlemedi!', 'Disobeyed!'), Color(0xFFB0A89A), now),
+    );
     await _wait(0.6);
   }
 
@@ -501,7 +509,10 @@ class ArenaFx {
     banners.add(
       FxBanner(
         m.wasSealed
-            ? '${miracleName(m.miracle)} — mühre çarptı'
+            ? tx(
+                '${miracleName(m.miracle)} — mühre çarptı',
+                '${miracleName(m.miracle)} — hit the seal',
+              )
             : miracleName(m.miracle),
         m.wasSealed ? Colors.white60 : const Color(0xFFF0C674),
         now,
@@ -548,7 +559,10 @@ class ArenaFx {
     floats.add(
       FloatText(
         u.id,
-        'Evrim ${tierRoman[e.tier - 1]}',
+        tx(
+          'Evrim ${tierRoman[e.tier - 1]}',
+          'Evolved ${tierRoman[e.tier - 1]}',
+        ),
         const Color(0xFFFFE08A),
         now,
         big: true,

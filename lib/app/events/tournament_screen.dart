@@ -8,6 +8,7 @@ import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
 import '../../sandbox/setup_screen.dart';
+import '../../sandbox/texts.dart' show heroDisplayName;
 import '../audio/music.dart';
 import '../heroes/hero_progress.dart';
 import '../profile/player_avatar.dart';
@@ -147,10 +148,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       );
       if (ids == null || ids.isEmpty) return null;
       unawaited(
-        GameServer.instance.call('set_team', {
-          'kind': _teamKey,
-          'heroes': ids,
-        }),
+        GameServer.instance.call('set_team', {'kind': _teamKey, 'heroes': ids}),
       );
       await EventService.enter(_e.id, PvpLobby.buildSide(ids, rewards: false));
       return ids;
@@ -876,7 +874,7 @@ class _HeroChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = heroById[id]?.name ?? id;
+    final name = heroDisplayName(id);
     final key = '${id}_${HeroProgress.ownedTier(id).clamp(1, 3)}';
     return LayoutBuilder(
       builder: (context, box) => Column(
@@ -1333,7 +1331,10 @@ class _FinalWaitState extends State<_FinalWait> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${widget.rival} bekleniyor. Gelince canlı maç başlar.',
+          tx(
+            '${widget.rival} bekleniyor. Gelince canlı maç başlar.',
+            'Waiting for ${widget.rival}. The live match starts when they arrive.',
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 14),

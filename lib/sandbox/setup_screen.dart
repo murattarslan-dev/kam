@@ -23,6 +23,7 @@ import 'battle_screen.dart';
 import 'bot_profiles.dart';
 import 'heroes.dart';
 import 'texts.dart';
+import '../app/l10n/tx.dart';
 
 enum Opponent { bot, hotseat }
 
@@ -194,8 +195,14 @@ class _SetupScreenState extends State<SetupScreen> {
       ..showSnackBar(
         parchmentSnack(
           ok
-              ? 'Canlar doldu (−$cost kristal)'
-              : 'Yetersiz kristal ($cost gerekli)',
+              ? tx(
+                  'Canlar doldu (−$cost kristal)',
+                  'Health refilled (−$cost crystals)',
+                )
+              : tx(
+                  'Yetersiz kristal ($cost gerekli)',
+                  'Not enough crystals ($cost needed)',
+                ),
         ),
       );
   }
@@ -236,7 +243,7 @@ class _SetupScreenState extends State<SetupScreen> {
           vsBot: _opponent == Opponent.bot,
           bot: _bot.personality,
           botDifficulty: _bot.difficulty,
-          botName: _practice ? _bot.name : 'Kara Atlı',
+          botName: _practice ? _bot.name : tx('Kara Atlı', 'Black Rider'),
           practice: _practice,
         ),
       ),
@@ -282,9 +289,14 @@ class _SetupScreenState extends State<SetupScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
                           child: Text(
-                            'Dokun: özellikler · çift dokun: takıma al · '
-                            'ilk 3 sahaya, sonraki 2 yedeğe'
-                            '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
+                            tx(
+                              'Dokun: özellikler · çift dokun: takıma al · '
+                                  'ilk 3 sahaya, sonraki 2 yedeğe'
+                                  '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
+                              'Tap: details · double tap: add to team · '
+                                  'first 3 to the field, next 2 to the bench'
+                                  '${_editing == Side.b && _opponent == Opponent.bot ? ' · leave it empty for a random rival' : ''}',
+                            ),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 11.5,
@@ -358,11 +370,16 @@ class _SetupScreenState extends State<SetupScreen> {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     switch (widget.pvp) {
-                      PvpPick.friendly => 'DOSTLUK MAÇI',
-                      PvpPick.challenge => 'MEYDAN OKUMA',
-                      PvpPick.tournament => 'TURNUVA TAKIMI',
+                      PvpPick.friendly => tx('DOSTLUK MAÇI', 'FRIENDLY MATCH'),
+                      PvpPick.challenge => tx('MEYDAN OKUMA', 'CHALLENGE'),
+                      PvpPick.tournament => tx(
+                        'TURNUVA TAKIMI',
+                        'TOURNAMENT TEAM',
+                      ),
                       PvpPick.none =>
-                        widget.practice ? 'HAZIRLIK MAÇI' : 'SAVAŞ HAZIRLIĞI',
+                        widget.practice
+                            ? tx('HAZIRLIK MAÇI', 'PRACTICE MATCH')
+                            : tx('SAVAŞ HAZIRLIĞI', 'BATTLE PREP'),
                     },
                     style: const TextStyle(
                       fontFamily: KamFonts.title,
@@ -376,16 +393,28 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 Text(
                   switch (widget.pvp) {
-                    PvpPick.friendly =>
+                    PvpPick.friendly => tx(
                       'Takımını kur · ganimet yok, herkes tam canla',
-                    PvpPick.challenge =>
+                      'Build your team · no spoils, everyone at full health',
+                    ),
+                    PvpPick.challenge => tx(
                       'Takımını kur · kalan canla girersin, ganimet ×1,5',
-                    PvpPick.tournament =>
+                      'Build your team · you fight with remaining health, spoils ×1.5',
+                    ),
+                    PvpPick.tournament => tx(
                       'Turnuva takımın · kopyan da bununla savaşır, herkes tam canla',
+                      'Your tournament team · your copy fights with it too, everyone at full health',
+                    ),
                     PvpPick.none =>
                       widget.practice
-                          ? 'Rakibini kur · XP, uyum ve can etkilenmez'
-                          : 'Test savaşı · takımını kur',
+                          ? tx(
+                              'Rakibini kur · XP, uyum ve can etkilenmez',
+                              'Set up your rival · XP, harmony and health are not affected',
+                            )
+                          : tx(
+                              'Test savaşı · takımını kur',
+                              'Test battle · build your team',
+                            ),
                   },
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
@@ -398,7 +427,7 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
         ),
         HudSquare(
-          tooltip: 'Rastgele takım',
+          tooltip: tx('Rastgele takım', 'Random team'),
           height: 38,
           onTap: () {
             Sfx.instance.play(SfxSound.kartSec);
@@ -475,9 +504,9 @@ class _SetupScreenState extends State<SetupScreen> {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: Row(
         children: [
-          tab(Side.a, 'SENİN TAKIMIN'),
+          tab(Side.a, tx('SENİN TAKIMIN', 'YOUR TEAM')),
           const SizedBox(width: 8),
-          tab(Side.b, 'RAKİP'),
+          tab(Side.b, tx('RAKİP', 'RIVAL')),
         ],
       ),
     );
@@ -574,14 +603,14 @@ class _SetupScreenState extends State<SetupScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            group('SAHA', const [0, 1, 2]),
+            group(tx('SAHA', 'FIELD'), const [0, 1, 2]),
             Container(
               width: 1.5,
               height: 46,
               margin: const EdgeInsets.symmetric(horizontal: 10),
               color: KamColors.bronze.withValues(alpha: 0.6),
             ),
-            group('YEDEK', const [3, 4]),
+            group(tx('YEDEK', 'BENCH'), const [3, 4]),
           ],
         ),
       ),
@@ -594,7 +623,10 @@ class _SetupScreenState extends State<SetupScreen> {
     Widget option(String label, String value, VoidCallback next) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3),
       child: HudSquare(
-        tooltip: '$label (değiştirmek için dokun)',
+        tooltip: tx(
+          '$label (değiştirmek için dokun)',
+          '$label (tap to change)',
+        ),
         height: 40,
         onTap: () {
           Sfx.instance.play(SfxSound.kartSec);
@@ -639,8 +671,10 @@ class _SetupScreenState extends State<SetupScreen> {
                   () {
                     final cost = _healCost();
                     return option(
-                      'CANLAR',
-                      cost == 0 ? 'DOLU' : '$cost KRİSTAL',
+                      tx('CANLAR', 'HEALTH'),
+                      cost == 0
+                          ? tx('DOLU', 'FULL')
+                          : tx('$cost KRİSTAL', '$cost CRYSTALS'),
                       _healAll,
                     );
                   }()
@@ -652,12 +686,12 @@ class _SetupScreenState extends State<SetupScreen> {
                       children: [
                         if (_practice) ...[
                           option(
-                            'KİŞİLİK',
+                            tx('KİŞİLİK', 'PERSONALITY'),
                             kamUpper(context, _bot.name),
                             _pickBot,
                           ),
                           option(
-                            'ZORLUK',
+                            tx('ZORLUK', 'DIFFICULTY'),
                             kamUpper(context, difficultyName(_bot.difficulty)),
                             () {
                               _bot = _bot.withDifficulty(
@@ -667,9 +701,9 @@ class _SetupScreenState extends State<SetupScreen> {
                             },
                           ),
                           option(
-                            'RAKİP KADEME',
+                            tx('RAKİP KADEME', 'RIVAL TIER'),
                             _rivalTierSetting == 0
-                                ? 'SENİNKİ'
+                                ? tx('SENİNKİ', 'YOURS')
                                 : tierRoman[_rivalTierSetting - 1],
                             () => _rivalTierSetting = cycle(const [
                               0,
@@ -679,22 +713,28 @@ class _SetupScreenState extends State<SetupScreen> {
                             ], _rivalTierSetting),
                           ),
                           option(
-                            'RAKİP SEVİYE',
+                            tx('RAKİP SEVİYE', 'RIVAL LEVEL'),
                             '$_rivalLevel',
                             () => _rivalLevel = cycle(_levelSteps, _rivalLevel),
                           ),
                         ],
-                        option('İLK HAMLE', switch (_first) {
-                          FirstMove.me => 'SEN',
-                          FirstMove.rival => 'RAKİP',
-                          FirstMove.random => 'RASTGELE',
-                        }, () => _first = cycle(FirstMove.values, _first)),
+                        option(
+                          tx('İLK HAMLE', 'FIRST MOVE'),
+                          switch (_first) {
+                            FirstMove.me => tx('SEN', 'YOU'),
+                            FirstMove.rival => tx('RAKİP', 'RIVAL'),
+                            FirstMove.random => tx('RASTGELE', 'RANDOM'),
+                          },
+                          () => _first = cycle(FirstMove.values, _first),
+                        ),
                       ],
                     ),
                   ),
                 const SizedBox(height: 8),
                 KamButton(
-                  label: _pvpPick ? 'Hazırım' : 'Savaşa başla',
+                  label: _pvpPick
+                      ? tx('Hazırım', 'Ready')
+                      : tx('Savaşa başla', 'Start battle'),
                   icon: Icons.flash_on,
                   asset: _pvpPick ? UiAsset.iconReady : UiAsset.iconBattle,
                   onPressed: !canStart
@@ -818,11 +858,18 @@ class _HeroPickCard extends StatelessWidget {
               subtitle: () {
                 if (!mine) {
                   final st = d.baseStats;
-                  return 'Can ${kamNum(st.hp)} · Sld ${kamNum(st.attack)}';
+                  return tx(
+                    'Can ${kamNum(st.hp)} · Sld ${kamNum(st.attack)}',
+                    'HP ${kamNum(st.hp)} · Atk ${kamNum(st.attack)}',
+                  );
                 }
                 final tier = tierRoman[HeroProgress.ownedTier(d.id) - 1];
-                return 'Sv ${HeroProgress.level(d.id)} · $tier · '
-                    'Uyum ${HeroBond.instance.displayOf(d.id)}';
+                return tx(
+                  'Sv ${HeroProgress.level(d.id)} · $tier · '
+                      'Uyum ${HeroBond.instance.displayOf(d.id)}',
+                  'Lv ${HeroProgress.level(d.id)} · $tier · '
+                      'Harmony ${HeroBond.instance.displayOf(d.id)}',
+                );
               }(),
               compact: true,
               glowColor: selected ? Hud.gold : null,
@@ -856,10 +903,10 @@ class _HeroPickCard extends StatelessWidget {
         if (mine)
           Positioned(left: 10, right: 10, bottom: 4, child: _HpBar(def: d)),
         if (edited)
-          const Positioned(
+          Positioned(
             right: 8,
             bottom: 52,
-            child: HudMark(Icons.edit, tooltip: 'Düzenlendi'),
+            child: HudMark(Icons.edit, tooltip: tx('Düzenlendi', 'Edited')),
           ),
       ],
     );
@@ -1000,18 +1047,20 @@ class _CardBack extends StatelessWidget {
                         ],
                       ),
                       const _BackRule(),
-                      stat('Can', st.hp),
-                      stat('Saldırı', st.attack),
-                      stat('Savunma', st.defense),
-                      if (power != null) stat('Güç', power),
+                      stat(tx('Can', 'Health'), st.hp),
+                      stat(tx('Saldırı', 'Attack'), st.attack),
+                      stat(tx('Savunma', 'Defense'), st.defense),
+                      if (power != null) stat(tx('Güç', 'Power'), power),
                       // Murat 19 Ara: pasif/Töz yerine takım, element, rol.
                       const _BackRule(),
-                      info('Takım', teamName(d.team)),
+                      info(tx('Takım', 'Team'), teamName(d.team)),
                       info('Element', elementName(d.element)),
-                      info('Rol', roleName(d.role)),
+                      info(tx('Rol', 'Role'), roleName(d.role)),
                       const SizedBox(height: 4),
                       Text(
-                        selected ? 'Çift dokun: çıkar' : 'Çift dokun: al',
+                        selected
+                            ? tx('Çift dokun: çıkar', 'Double tap: remove')
+                            : tx('Çift dokun: al', 'Double tap: add'),
                         textAlign: TextAlign.center,
                         style: dim.copyWith(color: KamColors.gold),
                       ),
@@ -1083,9 +1132,13 @@ class _HpBar extends StatelessWidget {
     final full = hp >= max;
     return Tooltip(
       message: full
-          ? 'Can $hp/$max'
-          : 'Can $hp/$max · dolmasına '
-                '${HeroHealth.instance.timeToFull(def.id, max).inSeconds} sn',
+          ? tx('Can $hp/$max', 'Health $hp/$max')
+          : tx(
+              'Can $hp/$max · dolmasına '
+                  '${HeroHealth.instance.timeToFull(def.id, max).inSeconds} sn',
+              'Health $hp/$max · full in '
+                  '${HeroHealth.instance.timeToFull(def.id, max).inSeconds} s',
+            ),
       child: Container(
         height: 5,
         decoration: BoxDecoration(
