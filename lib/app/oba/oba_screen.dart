@@ -54,9 +54,11 @@ class _ObaScreenState extends State<ObaScreen> {
       _hits = widget.demoHits;
       return;
     }
-    unawaited(ObaService.refresh().then((_) {
-      if (mounted && ObaService.state.value.oba == null) _search();
-    }));
+    unawaited(
+      ObaService.refresh().then((_) {
+        if (mounted && ObaService.state.value.oba == null) _search();
+      }),
+    );
   }
 
   @override
@@ -99,7 +101,9 @@ class _ObaScreenState extends State<ObaScreen> {
     final (err, joined) = await ObaService.join(o.id);
     _note(
       err,
-      joined ? '${o.name} obasına katıldın.' : 'Başvurun ${o.name} obasına gitti.',
+      joined
+          ? '${o.name} obasına katıldın.'
+          : 'Başvurun ${o.name} obasına gitti.',
     );
   });
 
@@ -248,7 +252,8 @@ class _ObaScreenState extends State<ObaScreen> {
       return;
     }
     final leader = role == ObaRole.lider;
-    final canKick = leader || (role == ObaRole.yardimci && m.role == ObaRole.uye);
+    final canKick =
+        leader || (role == ObaRole.yardimci && m.role == ObaRole.uye);
     final choice = await showParchmentDialog<String>(
       context,
       title: m.name,
@@ -278,7 +283,10 @@ class _ObaScreenState extends State<ObaScreen> {
           ],
         );
         if (sure == true) {
-          _note(await ObaService.kick(m.playerId), '${m.name} obadan çıkarıldı.');
+          _note(
+            await ObaService.kick(m.playerId),
+            '${m.name} obadan çıkarıldı.',
+          );
         }
       case 'deputy':
         _note(
@@ -366,7 +374,8 @@ class _ObaScreenState extends State<ObaScreen> {
                           tooltip: 'Reddet',
                           onPressed: () => _run(
                             'req${r.id}',
-                            () async => _note(await ObaService.answer(r, false)),
+                            () async =>
+                                _note(await ObaService.answer(r, false)),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -711,7 +720,8 @@ class _ObaScreenState extends State<ObaScreen> {
                           primary: false,
                           onTap: () => _run(
                             'req${r.id}',
-                            () async => _note(await ObaService.answer(r, false)),
+                            () async =>
+                                _note(await ObaService.answer(r, false)),
                           ),
                         ),
                 ),
@@ -745,7 +755,8 @@ class ObaBanner extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => bannerAvatar(oba.banner, oba.name, size);
+  Widget build(BuildContext context) =>
+      bannerAvatar(oba.banner, oba.name, size);
 }
 
 Widget bannerAvatar(String heroId, String name, double size) {
@@ -1058,7 +1069,9 @@ Widget _plainField({
   minLines: 1,
   keyboardType: keyboard,
   inputFormatters: formatters,
-  textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.done,
+  textInputAction: maxLines > 1
+      ? TextInputAction.newline
+      : TextInputAction.done,
   onSubmitted: onSubmitted,
   cursorColor: KamColors.gold,
   style: const TextStyle(
@@ -1134,7 +1147,10 @@ class _DarkDialog extends StatelessWidget {
           Row(
             children: [
               Expanded(child: SectionTitle(title)),
-              KamCloseButton(size: 34, onPressed: () => Navigator.of(context).pop()),
+              KamCloseButton(
+                size: 34,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ],
           ),
           Flexible(child: SingleChildScrollView(child: child)),
@@ -1273,7 +1289,9 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
           ),
           _label('Katılma'),
           KamTabs<ObaJoinMode>(
-            tabs: [for (final m in ObaJoinMode.values) (m, m.label, null, null)],
+            tabs: [
+              for (final m in ObaJoinMode.values) (m, m.label, null, null),
+            ],
             selected: _mode,
             onChanged: (m) => setState(() => _mode = m),
           ),
@@ -1448,9 +1466,12 @@ class _InviteSearchState extends State<_InviteSearch> {
 
   @override
   Widget build(BuildContext context) {
-    final members = {for (final m in ObaService.state.value.members) m.playerId};
+    final members = {
+      for (final m in ObaService.state.value.members) m.playerId,
+    };
     final friends = FriendService.state.value.friends;
-    final list = _hits ??
+    final list =
+        _hits ??
         [
           for (final f in friends)
             PlayerHit(id: f.playerId, name: f.name, power: f.power),

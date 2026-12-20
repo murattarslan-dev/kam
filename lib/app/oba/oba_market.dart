@@ -5,7 +5,12 @@ import '../economy/wallet.dart';
 import '../heroes/hero_progress.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../screens/market_panel.dart'
-    show TradeAmountRow, TradeItemBox, TradeItemIcon, TradeItemPicker, tradeItemName;
+    show
+        TradeAmountRow,
+        TradeItemBox,
+        TradeItemIcon,
+        TradeItemPicker,
+        tradeItemName;
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_tabs.dart';
@@ -252,7 +257,10 @@ class _OfferCard extends StatelessWidget {
         child: SizedBox(
           width: 18,
           height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2, color: KamColors.gold),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: KamColors.gold,
+          ),
         ),
       );
     } else if (mine) {

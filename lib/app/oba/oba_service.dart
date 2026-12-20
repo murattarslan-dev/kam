@@ -149,6 +149,9 @@ class ObaOffer {
   TradeKind.akce => ('akce', ''),
   TradeKind.ore => ('ore', i.element!.name),
   TradeKind.shard => ('shard', i.heroId!),
+  // Kristal ve sandık oyuncular arası takasa girmez; sunucu reddeder.
+  TradeKind.crystal => ('kristal', ''),
+  TradeKind.chest => ('sandik', ''),
 };
 
 TradeItem? tradeItemFromKey(String? kind, String? id) {
@@ -440,19 +443,20 @@ class ObaService {
         for (final r in memberRows) r['player_id'] as String,
         for (final r in reqRows) r['player_id'] as String,
       ]);
-      final members = [
-        for (final r in memberRows)
-          ObaMember(
-            playerId: r['player_id'] as String,
-            name: names[r['player_id']]?.$1 ?? '?',
-            power: names[r['player_id']]?.$2 ?? 0,
-            role: ObaRole.fromDb(r['role'] as String?),
-            joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
-          ),
-      ]..sort((a, b) {
-          final r = a.role.index - b.role.index;
-          return r != 0 ? r : b.power.compareTo(a.power);
-        });
+      final members =
+          [
+            for (final r in memberRows)
+              ObaMember(
+                playerId: r['player_id'] as String,
+                name: names[r['player_id']]?.$1 ?? '?',
+                power: names[r['player_id']]?.$2 ?? 0,
+                role: ObaRole.fromDb(r['role'] as String?),
+                joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
+              ),
+          ]..sort((a, b) {
+            final r = a.role.index - b.role.index;
+            return r != 0 ? r : b.power.compareTo(a.power);
+          });
       ObaRequest req(Map<String, dynamic> r) => ObaRequest(
         id: (r['id'] as num).toInt(),
         obaId: obaId,
@@ -500,9 +504,7 @@ class ObaService {
           .eq('status', 'acik')
           .order('created_at', ascending: false)
           .limit(200);
-      final names = {
-        for (final m in state.value.members) m.playerId: m.name,
-      };
+      final names = {for (final m in state.value.members) m.playerId: m.name};
       final offers = <ObaOffer>[];
       for (final r in rows) {
         final give = tradeItemFromKey(
@@ -665,9 +667,9 @@ class ObaService {
             joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
           ),
       ]..sort((a, b) {
-          final r = a.role.index - b.role.index;
-          return r != 0 ? r : b.power.compareTo(a.power);
-        });
+        final r = a.role.index - b.role.index;
+        return r != 0 ? r : b.power.compareTo(a.power);
+      });
     } catch (_) {
       return const [];
     }
@@ -782,10 +784,7 @@ class ObaService {
 
   // ------------------------------------------------------------------ takas
 
-  static Future<String?> _trade(
-    String fn,
-    Map<String, dynamic> params,
-  ) async {
+  static Future<String?> _trade(String fn, Map<String, dynamic> params) async {
     if (_db == null) return 'Bağlantı kurulamadı.';
     try {
       await InventorySync.instance.run((db) => db.rpc(fn, params: params));

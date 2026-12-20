@@ -32,7 +32,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('com.ryanheise.just_audio.methods'),
-          (_) async => null,
+          (_) async => <String, dynamic>{},
         );
     await UiAssets.load();
     if (shots != null) {
@@ -224,6 +224,14 @@ void main() {
     'oba_pazari': (leaderState, market),
     'oba_pazari_obasiz': (const ObaState(loaded: true), market),
     'oba_sohbet': (leaderState, () => const ChatScreen(oba: true)),
+    'sohbet_oba_obasiz': (
+      const ObaState(loaded: true),
+      () => const ChatScreen(oba: true),
+    ),
+    'sohbet_ozel_liste': (
+      leaderState,
+      () => const ChatScreen(tab: ChatTab.ozel),
+    ),
   };
 
   for (final s in screens.entries) {
