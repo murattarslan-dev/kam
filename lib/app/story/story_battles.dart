@@ -20,7 +20,7 @@ class StoryBattle {
     this.difficulty = BotDifficulty.acemi,
     this.coach,
     this.scriptedLoss = false,
-    this.music = MusicTrack.battle,
+    this.music,
   });
 
   /// Sunucudaki kimlik (storyBattleDefs anahtarı).
@@ -34,7 +34,7 @@ class StoryBattle {
   final bool scriptedLoss;
 
   /// Savaşta çalan müzik.
-  final MusicTrack music;
+  final MusicTrack? music;
 }
 
 /// Babanın öğretici sözleri (Murat onayı, 18 Ara): elementler, roller,
@@ -381,7 +381,7 @@ Map<String, StoryBattle> get storyBattles => {
       difficulty: e.value.difficulty,
       scriptedLoss: e.value.scriptedLoss,
       coach: _coaches[e.key],
-      music: e.key == 'b1_erlik' ? MusicTrack.erlik : MusicTrack.battle,
+      music: e.key == 'b1_erlik' ? MusicTrack.erlik : null,
     ),
 };
 

@@ -49,7 +49,25 @@ enum MusicTrack {
 
   /// Ana menüde sırayla, rastgele çalınan parçalar ([Music.playMenu]):
   /// aynı parçayı uzun süre dinleyen kulak sıkılmasın diye.
-  static const menu = [mainMenu, menuJourney, menuHearth, menuKhagan];
+  /// Tamag ve Erlik de listede (Murat 20 Ara kart).
+  static const menu = [
+    mainMenu,
+    menuJourney,
+    menuHearth,
+    menuKhagan,
+    tamag,
+    erlik,
+  ];
+
+  /// Savaş müzikleri sırayla döner: her yeni savaş bir sonrakini çalar
+  /// (Murat 20 Ara kart). Hikayede boss savaşı kendi parçasını seçer.
+  static const battleRotation = [battle, tamag, erlik];
+  static int _battleTurn = 0;
+  static MusicTrack nextBattle() =>
+      battleRotation[_battleTurn++ % battleRotation.length];
+
+  /// Savaş hazırlığı (takım seçimi): Tamag (Murat 20 Ara kart).
+  static const prep = tamag;
 
   /// YAML adından parça; bilinmiyorsa null.
   static MusicTrack? byKey(String key) {

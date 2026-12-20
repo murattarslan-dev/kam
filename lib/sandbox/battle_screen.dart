@@ -86,7 +86,7 @@ class BattleScreen extends StatefulWidget {
     this.botName = 'Kara Atlı',
     this.practice = false,
     this.story = false,
-    this.music = MusicTrack.battle,
+    this.music,
     this.coach,
     this.pvp,
     this.spectate = false,
@@ -130,7 +130,7 @@ class BattleScreen extends StatefulWidget {
   final bool story;
 
   /// Savaş müziği (hikayede boss savaşı kendi parçasını çalar).
-  final MusicTrack music;
+  final MusicTrack? music;
 
   /// Öğretici sözler (hikaye savaşında).
   final BattleCoach? coach;
@@ -220,7 +220,7 @@ class _BattleScreenState extends State<BattleScreen>
     arenaMe = _me;
     _ticker = createTicker((e) => _clock.value = e.inMicroseconds / 1e6)
       ..start();
-    Music.instance.play(widget.music);
+    Music.instance.play(widget.music ?? MusicTrack.nextBattle());
     _fx.onIdle = () {
       if (mounted) setState(() {});
     };
@@ -255,7 +255,7 @@ class _BattleScreenState extends State<BattleScreen>
     _clock.dispose();
     SpriteBank.onLoaded = null;
     // Takım seçimine dönülür: hazırlık müziği.
-    Music.instance.play(MusicTrack.battlePrep);
+    Music.instance.play(MusicTrack.prep);
     super.dispose();
   }
 

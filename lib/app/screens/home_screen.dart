@@ -291,7 +291,7 @@ void _openSide(BuildContext context, _Side side) {
 Future<void> _openPractice(BuildContext context) async {
   final music = Music.instance;
   final before = music.state;
-  unawaited(music.play(MusicTrack.battlePrep));
+  unawaited(music.play(MusicTrack.prep));
   try {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

@@ -156,7 +156,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
   Future<List<String>?> _pickTeam() async {
     final music = Music.instance;
     final before = music.state;
-    unawaited(music.play(MusicTrack.battlePrep));
+    unawaited(music.play(MusicTrack.prep));
     try {
       final ids = await Navigator.of(context).push<List<String>>(
         MaterialPageRoute(
