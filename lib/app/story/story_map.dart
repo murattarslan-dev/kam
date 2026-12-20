@@ -895,11 +895,13 @@ Future<void> showChapterSheet(
 }
 
 /// Bölümün metni varsa oynatıcıyı açar; bitirilirse (ve sıradaki bölümse)
-/// ilerlemeyi kaydeder. Metni yoksa "yakında" der.
+/// ilerlemeyi kaydeder. Metni yoksa "yakında" der. Bölüm sonunda "Sonraki
+/// bölüm"e dokunulursa sıradaki bölüm hemen açılır (Murat 20 Ara).
 Future<void> playChapter(BuildContext context, StoryChapter c) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = L.of(context);
-  final script = await ChapterScript.load(c.id);
+  var chapter = c;
+  var script = await ChapterScript.load(chapter.id);
   if (!context.mounted) return;
   if (script == null) {
     messenger
@@ -907,13 +909,28 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
       ..showSnackBar(parchmentSnack(l.chapterMissing));
     return;
   }
-  final finished = await StoryPlayer.open(context, script);
-  final index = storyChapters.indexOf(c);
-  final progress = StoryProgress.instance;
-  if (finished && index == progress.done) {
-    await progress.setDone(index + 1);
-    // İlk bitirişte akçe ödülü (denge tablosu, Murat 19 Ara).
-    await Wallet.instance.addAkce(EconomyRules.chapterAkce);
+  while (script != null && context.mounted) {
+    final index = storyChapters.indexOf(chapter);
+    final next = index + 1 < storyChapters.length
+        ? storyChapters[index + 1]
+        : null;
+    final nextScript = next == null ? null : await ChapterScript.load(next.id);
+    if (!context.mounted) return;
+    final end = await StoryPlayer.open(
+      context,
+      script,
+      hasNext: nextScript != null,
+    );
+    if (end == StoryEnd.closed) return;
+    final progress = StoryProgress.instance;
+    if (index == progress.done) {
+      await progress.setDone(index + 1);
+      // İlk bitirişte akçe ödülü (denge tablosu, Murat 19 Ara).
+      await Wallet.instance.addAkce(EconomyRules.chapterAkce);
+    }
+    if (end != StoryEnd.next || next == null) return;
+    chapter = next;
+    script = nextScript;
   }
 }
 

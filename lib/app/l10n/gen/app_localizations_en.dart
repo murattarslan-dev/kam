@@ -1057,6 +1057,12 @@ class LEn extends L {
   String get bondDone => 'The bond is made.';
 
   @override
+  String get storyNextChapter => 'Next chapter';
+
+  @override
+  String get storyBackToMap => 'Tap to return to the map';
+
+  @override
   String get chapterComplete => 'Chapter complete';
 
   @override

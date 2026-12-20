@@ -72,7 +72,7 @@ scenes:
     title: { tr: Bağ, en: The bond }
     music: sakin
     ambience: orman_sabah
-    bg: [bg_p1_aciklik.jpg, bg_p1_cember.jpg]
+    bg: bg_p1_aciklik.jpg
     tint: '#3A4A3A'
     lines:
       - tr: Ormanın kıyısında, ağaçların seyreldiği bir açıklıkta bir baba ile oğlu diz çökmüş oturur.
@@ -112,7 +112,7 @@ scenes:
   - id: orman
     title: { tr: Orman, en: The forest }
     ambience: dere
-    bg: [bg_p1_dere.jpg, bg_p1_nehir.jpg]
+    bg: bg_p1_dere.jpg
     tint: '#4A5A50'
     lines:
       - tr: O gün de, sonraki günlerde de baba ona ormanın ruhlarını gösterir; ağaçların iyelerini, suyun dibindeki gölgeleri.
@@ -129,7 +129,7 @@ scenes:
     title: { tr: Ağıl, en: The fold }
     music: gergin
     ambience: gece_orman
-    bg: [bg_p1_agil.jpg, bg_p1_nehir.jpg]
+    bg: bg_p1_agil.jpg
     tint: '#1E2A44'
     lines:
       - tr: Bir gece obanın ağıllarına kötü bir gölge dadanır. Koyunlar bağrışır, köpekler susar.
@@ -149,7 +149,7 @@ scenes:
     title: { tr: Ateş başı, en: By the fire }
     music: sakin
     ambience: ocak
-    bg: [bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    bg: bg_p1_cadir.jpg
     tint: '#5A2C14'
     lines:
       - tr: Baba ateşe bir parça yağ atar.

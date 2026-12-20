@@ -161,7 +161,7 @@ enum UiAsset {
   // tündük, duvarda davul ve kopuz, ortada ocak. Profil ve ayarlar.
   profileBackground('bg_profile.jpg'),
   avatarFrameLarge('avatar_frame_large.png'), // 3.2
-  avatarDefault('avatar_default.png'), // 3.3 (henüz yok)
+  avatarDefault('avatar_default.png'), // 3.3: delikanlı kam (Murat 20 Ara)
   statRow(
     'stat_row.png',
     slice: Rect.fromLTRB(120, 30, 744, 82),

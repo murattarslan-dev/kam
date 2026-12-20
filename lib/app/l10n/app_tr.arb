@@ -826,6 +826,8 @@
   "bondStep4": "Kulağına adını fısılda. Gerçek adı, ona tanıdık gelen adı seç.",
   "bondWrong": "Kurt başını çevirir. Bu onun adı değil.",
   "bondDone": "Bağ kuruldu.",
+  "storyNextChapter": "Sonraki bölüm",
+  "storyBackToMap": "Haritaya dönmek için dokun",
   "chapterComplete": "Bölüm tamamlandı",
   "chapterMissing": "Bu bölüm henüz yazılmadı.",
   "heroPassives": "Pasif etkiler",

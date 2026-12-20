@@ -185,6 +185,7 @@ WireJson encodeUnit(UnitSetup u) => {
   'hero': u.def.id,
   if (u.id != null) 'id': u.id,
   if (u.ownedTier != 1) 'tier': u.ownedTier,
+  if (u.startTier != 1) 'start': u.startTier,
   if (u.bonusStars != 0) 'stars': u.bonusStars,
   // Seviye ve ekipman dahil statlar her zaman gönderilir: karşı cihazın
   // ilerlemeyi bilmesine gerek kalmaz.
@@ -207,6 +208,7 @@ UnitSetup decodeUnit(
     def: def,
     id: j['id'] as String?,
     ownedTier: (j['tier'] as num?)?.toInt() ?? 1,
+    startTier: (j['start'] as num?)?.toInt() ?? 1,
     bonusStars: (j['stars'] as num?)?.toInt() ?? 0,
     baseStats: _readStats(_req<Map>(j, 'stats')),
     hpRatio: (j['hp'] as num?)?.toDouble() ?? 1.0,

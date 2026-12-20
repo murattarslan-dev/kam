@@ -12,11 +12,14 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'portrait_crops.dart';
+import 'story_avatars.dart';
 
 /// Profil resimleri (Murat 19 Ara): şimdilik sahip olunan kahramanların
 /// kademe portreleri; ileride başka özelleştirmeler eklenecek. Değer
 /// "kahramanId_kademe" (ör. `bozkurt_2`), `profiles.avatar` sütununda;
-/// boşsa varsayılan avatar. Şema: 20261219150500_profile_avatar.sql.
+/// boşsa varsayılan avatar (delikanlı kam). Bitirilen bölümlerdeki hikaye
+/// portreleri de seçilebilir (`hikaye_baba_1`, story_avatars.dart).
+/// Şema: 20261219150500_profile_avatar.sql.
 class PlayerAvatars {
   PlayerAvatars._();
 
@@ -79,21 +82,36 @@ class PlayerAvatars {
     return null;
   }
 
-  /// Portrenin arkasındaki zemin: kahraman kartlarındaki takım görseli.
-  static UiAsset? background(String? key) => switch (_hero(key)?.team) {
-    Team.yer => UiAsset.heroDetailBackground,
-    Team.gok => UiAsset.heroDetailBackgroundGok,
-    Team.yeralti => UiAsset.heroDetailBackgroundYeralti,
-    null => null,
-  };
+  /// Portrenin arkasındaki zemin: kahraman kartlarındaki takım görseli,
+  /// hikaye portresinde sahnenin görseli.
+  static String? background(String? key) {
+    final story = StoryAvatar.parse(key);
+    if (story != null) return story.$1.backgroundPath;
+    return switch (_hero(key)?.team) {
+      Team.yer => UiAsset.heroDetailBackground.path,
+      Team.gok => UiAsset.heroDetailBackgroundGok.path,
+      Team.yeralti => UiAsset.heroDetailBackgroundYeralti.path,
+      null => null,
+    };
+  }
 
   /// Yüzü dairede ortalayan kırpım.
   static (double, double, double) crop(String? key) =>
-      portraitCrops[key] ?? defaultPortraitCrop;
+      StoryAvatar.parse(key)?.$1.crop ??
+      portraitCrops[key] ??
+      defaultPortraitCrop;
+
+  /// Portrenin yükseklik / genişlik oranı.
+  static double aspect(String? key) {
+    final story = StoryAvatar.parse(key);
+    return story == null ? portraitAspect : story.$1.aspect(story.$2);
+  }
 
   /// Portre dosyası (pakette yoksa null).
   static String? path(String? key) {
     if (key == null || key.isEmpty) return null;
+    final story = StoryAvatar.parse(key);
+    if (story != null) return story.$1.portrait(story.$2);
     final p = 'assets/ui/heroes/portrait_$key.webp';
     return UiAssets.instance.hasPath(p) ? p : null;
   }
@@ -147,6 +165,13 @@ class PlayerAvatars {
       return false;
     }
   }
+
+  /// Seçilebilen hikaye portreleri: bitirilen bölümlerdeki karakterler.
+  static List<(StoryAvatar, int)> storyChoices() => [
+    for (final a in storyAvatars)
+      if (a.unlocked)
+        for (var f = 1; f <= StoryAvatar.faces; f++) (a, f),
+  ];
 
   /// Seçilebilen resimler: sahip olunan her kahramanın açtığı kademeler.
   static List<(HeroEntry, int)> choices() => [
@@ -202,6 +227,7 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
           size: widget.size,
           portrait: PlayerAvatars.path(map[widget.playerId]),
           crop: PlayerAvatars.crop(map[widget.playerId]),
+          portraitAspect: PlayerAvatars.aspect(map[widget.playerId]),
           background: PlayerAvatars.background(map[widget.playerId]),
         ),
       );
@@ -218,6 +244,8 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
       builder: (ctx, _, _) {
         final current = PlayerAvatars.mine;
         final choices = PlayerAvatars.choices();
+        final stories = PlayerAvatars.storyChoices();
+        final lang = Localizations.localeOf(ctx).languageCode;
         Future<void> pick(String? key) async {
           final ok = await PlayerAvatars.setMine(key);
           if (!ctx.mounted) return;
@@ -253,6 +281,7 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
                       size: 80,
                       portrait: PlayerAvatars.path(key),
                       crop: PlayerAvatars.crop(key),
+                      portraitAspect: PlayerAvatars.aspect(key),
                       background: PlayerAvatars.background(key),
                     ),
                   ),
@@ -292,6 +321,7 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
                   tile(null, l.avatarDefault),
                   for (final (h, t) in choices)
                     tile('${h.id}_$t', h.tierNames?[t - 1] ?? h.name(l)),
+                  for (final (a, f) in stories) tile(a.key(f), a.name(lang)),
                 ],
               ),
             ],
