@@ -709,8 +709,10 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// Kare bronz ikon butonu (2.10): ayarlar, geri, kapat, düzenle.
-class KamIconButton extends StatelessWidget {
+/// Kare bronz ikon butonu (2.10): ayarlar, düzenle, kabul vb. Basılıyken
+/// basık çerçeve görseli ve hafif küçülme. Geri ve kapat için
+/// [KamBackButton] ve [KamCloseButton] kullan.
+class KamIconButton extends StatefulWidget {
   const KamIconButton({
     super.key,
     required this.asset,
@@ -727,35 +729,64 @@ class KamIconButton extends StatelessWidget {
   final double size;
 
   @override
+  State<KamIconButton> createState() => _KamIconButtonState();
+}
+
+class _KamIconButtonState extends State<KamIconButton> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final size = widget.size;
+    final frame = _down && UiAssets.instance.has(UiAsset.buttonIconPressed)
+        ? UiAsset.buttonIconPressed
+        : UiAsset.buttonIcon;
     return Tooltip(
-      message: tooltip,
+      message: widget.tooltip,
       child: Semantics(
         button: true,
-        label: tooltip,
+        label: widget.tooltip,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _set(true),
+          onTapCancel: () => _set(false),
+          onTapUp: (_) => _set(false),
           onTap: () {
             Sfx.instance.play(SfxSound.tiklama);
-            onPressed();
+            widget.onPressed();
           },
-          child: SizedBox.square(
-            dimension: size,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                AssetOr(
-                  UiAsset.buttonIcon,
-                  fit: BoxFit.contain,
-                  fallback: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xCC120D09),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: KamColors.bronze, width: 1.5),
+          child: AnimatedScale(
+            scale: _down ? 0.92 : 1,
+            duration: const Duration(milliseconds: 80),
+            child: SizedBox.square(
+              dimension: size,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AssetOr(
+                    frame,
+                    fit: BoxFit.contain,
+                    fallback: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC120D09),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: KamColors.bronze, width: 1.5),
+                      ),
                     ),
                   ),
-                ),
-                Center(child: SlotIcon(asset, icon, size: size * 0.55)),
-              ],
+                  Center(
+                    child: SlotIcon(
+                      widget.asset,
+                      widget.icon,
+                      size: size * 0.55,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -763,6 +794,58 @@ class KamIconButton extends StatelessWidget {
     );
   }
 }
+
+/// Uygulamanın tek geri düğmesi: bronz çerçevede kabartma ok. Verilmezse
+/// [onPressed] sayfayı kapatır (maybePop). AppBar'ın kendiliğinden koyduğu
+/// geri oku da temada bu görsele bağlıdır ([kamActionIconTheme]).
+class KamBackButton extends StatelessWidget {
+  const KamBackButton({super.key, this.onPressed, this.size = 40});
+
+  final VoidCallback? onPressed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => KamIconButton(
+    asset: UiAsset.iconBack,
+    icon: Icons.arrow_back,
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    size: size,
+    onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+  );
+}
+
+/// Uygulamanın tek kapat/reddet düğmesi: bronz çerçevede kabartma çarpı.
+/// Verilmezse [onPressed] sayfayı kapatır (maybePop).
+class KamCloseButton extends StatelessWidget {
+  const KamCloseButton({
+    super.key,
+    this.onPressed,
+    this.size = 40,
+    this.tooltip,
+  });
+
+  final VoidCallback? onPressed;
+  final double size;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) => KamIconButton(
+    asset: UiAsset.iconClose,
+    icon: Icons.close,
+    tooltip: tooltip ?? MaterialLocalizations.of(context).closeButtonTooltip,
+    size: size,
+    onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+  );
+}
+
+/// AppBar'ın kendi koyduğu geri/kapat simgeleri de temalı olsun diye
+/// (yeni bir ekran `leading` vermeyi unutursa bile).
+ActionIconThemeData kamActionIconTheme() => ActionIconThemeData(
+  backButtonIconBuilder: (context) =>
+      const SlotIcon(UiAsset.iconBack, Icons.arrow_back, size: 26),
+  closeButtonIconBuilder: (context) =>
+      const SlotIcon(UiAsset.iconClose, Icons.close, size: 26),
+);
 
 /// Temalı çerçeveli düğme/kutu: Murat'ın Töz düğmesi (bronz perçinli deri,
 /// 9-slice). Seçiliyken köz parıltılı, pasifken demir grisi. Filtre

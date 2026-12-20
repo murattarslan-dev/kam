@@ -179,9 +179,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                             : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  KamIconButton(
-                                    asset: UiAsset.iconClose,
-                                    icon: Icons.close,
+                                  KamCloseButton(
                                     tooltip: 'Reddet',
                                     onPressed: () => _answer(e, false),
                                   ),
@@ -356,13 +354,7 @@ class _Section extends StatelessWidget {
             children: [
               Expanded(child: SectionTitle(title)),
               if (onClose != null)
-                KamIconButton(
-                  asset: UiAsset.iconClose,
-                  icon: Icons.close,
-                  tooltip: 'Kapat',
-                  size: 34,
-                  onPressed: onClose!,
-                ),
+                KamCloseButton(size: 34, onPressed: onClose!),
             ],
           ),
           if (children.isEmpty && empty != null)
