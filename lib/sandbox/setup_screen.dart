@@ -403,7 +403,12 @@ class _SetupScreenState extends State<SetupScreen> {
             Sfx.instance.play(SfxSound.kartSec);
             _randomize(_editing);
           },
-          child: const Icon(Icons.casino, size: 20, color: Hud.gold),
+          child: const SlotIcon(
+            UiAsset.iconRandom,
+            Icons.casino,
+            size: 24,
+            color: Hud.gold,
+          ),
         ),
       ],
     );
@@ -690,6 +695,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 KamButton(
                   label: _pvpPick ? 'Hazırım' : 'Savaşa başla',
                   icon: Icons.flash_on,
+                  asset: _pvpPick ? UiAsset.iconReady : UiAsset.iconBattle,
                   onPressed: !canStart
                       ? null
                       : _pvpPick

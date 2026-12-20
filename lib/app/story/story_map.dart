@@ -988,6 +988,7 @@ Future<void> _sheet(
               KamButton(
                 label: button,
                 icon: Icons.play_arrow_rounded,
+                asset: UiAsset.iconPlay,
                 onPressed: () {
                   Navigator.of(sheet).pop();
                   if (onPlay != null) {
