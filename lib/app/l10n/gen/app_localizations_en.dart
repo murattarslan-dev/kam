@@ -1605,14 +1605,14 @@ class LEn extends L {
   String get mailPvp => 'PvP';
 
   @override
-  String get mailOba => 'Oba';
+  String get mailOba => 'Clan';
 
   @override
   String get mailEmpty => 'Your mailbox is empty.';
 
   @override
   String get mailObaSoon =>
-      'Obas are coming soon. Your oba messages will gather here.';
+      'Clans are coming soon. Your clan messages will gather here.';
 
   @override
   String get mailOffline =>
@@ -1674,7 +1674,7 @@ class LEn extends L {
   }
 
   @override
-  String get mailObaTitle => 'Oba message';
+  String get mailObaTitle => 'Clan message';
 
   @override
   String get mailSystemTitle => 'Announcement';
@@ -1683,7 +1683,7 @@ class LEn extends L {
   String get marketShelves => 'Shelves';
 
   @override
-  String get marketOba => 'Oba';
+  String get marketOba => 'Clan';
 
   @override
   String get marketShelvesTitle => 'Today\'s shelves';
@@ -1709,7 +1709,7 @@ class LEn extends L {
 
   @override
   String get marketObaSoon =>
-      'Once obas arrive, oba members will post their own trade offers here: any item, for anything they want, in amounts they set.';
+      'Once clans arrive, clan members will post their own trade offers here: any item, for anything they want, in amounts they set.';
 
   @override
   String get chestDaily => 'Daily chest';

@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'audio/tap_sound.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'l10n/tx.dart';
 import 'screens/splash_screen.dart';
 import 'session.dart';
 import 'theme.dart';
@@ -39,12 +40,15 @@ class KamApp extends StatelessWidget {
           // Büyük yazı ayarı desteklenir ama oyun arayüzü bozulmasın diye
           // 1,3 katla sınırlı.
           // Genel güç değişince ortada yeşil/kırmızı fark (Murat 20 Ara).
-          builder: (context, child) => TapSounds(
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
-              child: PowerDeltaLayer(child: child!),
-            ),
-          ),
+          builder: (context, child) {
+            setAppLanguage(Localizations.localeOf(context).languageCode);
+            return TapSounds(
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.3,
+                child: PowerDeltaLayer(child: child!),
+              ),
+            );
+          },
           home: const SplashScreen(),
         ),
       ),

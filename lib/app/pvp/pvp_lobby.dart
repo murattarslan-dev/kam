@@ -15,6 +15,7 @@ import '../story/miracle_unlocks.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'pvp_service.dart';
+import '../l10n/tx.dart';
 
 /// PvP akışları (Murat 19 Ara): Dostluk odası (davet kodu, ganimetsiz),
 /// profilden meydan okuma (ganimetli; rakip çevrimdışıysa ya da reddederse
@@ -83,13 +84,16 @@ class PvpLobby {
   static Future<void> openFriendly(BuildContext context) async {
     final choice = await showParchmentDialog<String>(
       context,
-      title: 'Dostluk maçı',
-      message:
-          'Bir oda aç ve kodu arkadaşına söyle, ya da arkadaşının kodunu '
-          'gir. Ganimet yok, herkes tam canla girer, Şan değişmez.',
-      actions: const [
-        ParchmentAction('Koda katıl', 'join'),
-        ParchmentAction('Oda aç', 'host', primary: true),
+      title: tx('Dostluk maçı', 'Friendly match'),
+      message: tx(
+        'Bir oda aç ve kodu arkadaşına söyle, ya da arkadaşının kodunu '
+            'gir. Ganimet yok, herkes tam canla girer, Şan değişmez.',
+        'Open a room and tell your friend the code, or enter your friend\'s '
+            'code. No spoils: everyone fights at full health and Glory does not change.',
+      ),
+      actions: [
+        ParchmentAction(tx('Koda katıl', 'Join by code'), 'join'),
+        ParchmentAction(tx('Oda aç', 'Open room'), 'host', primary: true),
       ],
     );
     if (choice == null || !context.mounted) return;
@@ -114,13 +118,27 @@ class PvpLobby {
     } on PvpError catch (e) {
       if (!context.mounted) return;
       _snack(context, switch (e.code) {
-        'notFound' => 'Bu kodla açık oda yok.',
-        'own' => 'Kendi odana katılamazsın.',
-        'version' => 'Arkadaşının oyunu farklı sürümde. İkiniz de güncelleyin.',
-        _ => 'Bağlantı kurulamadı.',
+        'notFound' => tx(
+          'Bu kodla açık oda yok.',
+          'No open room with this code.',
+        ),
+        'own' => tx(
+          'Kendi odana katılamazsın.',
+          'You cannot join your own room.',
+        ),
+        'version' => tx(
+          'Arkadaşının oyunu farklı sürümde. İkiniz de güncelleyin.',
+          'Your friend is on a different game version. Both of you should update.',
+        ),
+        _ => tx('Bağlantı kurulamadı.', 'Could not connect.'),
       }, warn: true);
     } catch (e) {
-      if (context.mounted) _snack(context, 'Bağlantı kurulamadı.', warn: true);
+      if (context.mounted)
+        _snack(
+          context,
+          tx('Bağlantı kurulamadı.', 'Could not connect.'),
+          warn: true,
+        );
     }
   }
 
@@ -128,7 +146,7 @@ class PvpLobby {
     final ctrl = TextEditingController();
     return showParchmentDialog<String>(
       context,
-      title: 'Oda kodu',
+      title: tx('Oda kodu', 'Room code'),
       content: TextField(
         controller: ctrl,
         autofocus: true,
@@ -140,9 +158,9 @@ class PvpLobby {
         decoration: const InputDecoration(counterText: '', hintText: '000000'),
         onSubmitted: (v) => Navigator.of(context).pop(v),
       ),
-      actions: const [
-        ParchmentAction('Vazgeç', null),
-        ParchmentAction('Katıl', '__ok', primary: true),
+      actions: [
+        ParchmentAction(tx('Vazgeç', 'Cancel'), null),
+        ParchmentAction(tx('Katıl', 'Join'), '__ok', primary: true),
       ],
     ).then((v) {
       final c = v == '__ok' ? ctrl.text : v;
@@ -159,14 +177,14 @@ class PvpLobby {
     final r = await showParchmentDialog<bool>(
       context,
       barrierDismissible: false,
-      title: 'Oda açıldı',
+      title: tx('Oda açıldı', 'Room opened'),
       content: _RowWatcher(
         battleId: battleId,
         until: (row) => row['phase'] == 'hazirlik' || row['phase'] == 'savas',
         builder: (_) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Kodu arkadaşına söyle:'),
+            Text(tx('Kodu arkadaşına söyle:', 'Tell your friend the code:')),
             const SizedBox(height: 10),
             SelectableText(
               code,
@@ -177,13 +195,13 @@ class PvpLobby {
               ),
             ),
             const SizedBox(height: 10),
-            const Text('Rakip bekleniyor…'),
+            Text(tx('Rakip bekleniyor…', 'Waiting for rival…')),
             const SizedBox(height: 8),
             const LinearProgressIndicator(),
           ],
         ),
       ),
-      actions: const [ParchmentAction('Odayı kapat', false)],
+      actions: [ParchmentAction(tx('Odayı kapat', 'Close room'), false)],
     );
     if (r != true) unawaited(PvpService.cancel(battleId));
     return r == true;
@@ -196,7 +214,7 @@ class PvpLobby {
     final row = await showParchmentDialog<Map<String, dynamic>>(
       context,
       barrierDismissible: false,
-      title: 'Rakip hazır',
+      title: tx('Rakip hazır', 'Rival ready'),
       content: _GentlemanPanel(battleId: battleId),
     );
     if (row == null || !context.mounted) return;
@@ -219,7 +237,10 @@ class PvpLobby {
       if (context.mounted) {
         _snack(
           context,
-          'Savaş açılamadı: sürümler farklı olabilir.',
+          tx(
+            'Savaş açılamadı: sürümler farklı olabilir.',
+            'Could not open the battle: versions may differ.',
+          ),
           warn: true,
         );
       }
@@ -286,9 +307,18 @@ class PvpLobby {
     } on PvpError catch (e) {
       if (context.mounted) {
         _snack(context, switch (e.code) {
-          'blocked' => 'Bu oyuncuya meydan okunamıyor.',
-          'notFriend' => '$targetName ile artık arkadaş değilsiniz.',
-          _ => friendly ? 'Davet gönderilemedi.' : 'Meydan okunamadı.',
+          'blocked' => tx(
+            'Bu oyuncuya meydan okunamıyor.',
+            'You cannot challenge this player.',
+          ),
+          'notFriend' => tx(
+            '$targetName ile artık arkadaş değilsiniz.',
+            'You and $targetName are no longer friends.',
+          ),
+          _ =>
+            friendly
+                ? tx('Davet gönderilemedi.', 'Could not send the invite.')
+                : tx('Meydan okunamadı.', 'Could not send the challenge.'),
         }, warn: true);
       }
       return;
@@ -296,7 +326,9 @@ class PvpLobby {
       if (context.mounted) {
         _snack(
           context,
-          friendly ? 'Davet gönderilemedi.' : 'Meydan okunamadı.',
+          friendly
+              ? tx('Davet gönderilemedi.', 'Could not send the invite.')
+              : tx('Meydan okunamadı.', 'Could not send the challenge.'),
           warn: true,
         );
       }
@@ -306,7 +338,12 @@ class PvpLobby {
     final accepted = await showParchmentDialog<bool>(
       context,
       barrierDismissible: false,
-      title: friendly ? 'Dostluk maçına çağırdın' : 'Meydan okudun',
+      title: friendly
+          ? tx(
+              'Dostluk maçına çağırdın',
+              'You invited them to a friendly match',
+            )
+          : tx('Meydan okudun', 'You challenged them'),
       content: _RowWatcher(
         battleId: battleId,
         timeout: const Duration(seconds: 32),
@@ -315,13 +352,18 @@ class PvpLobby {
         builder: (left) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('$targetName cevap veriyor… $left'),
+            Text(
+              tx(
+                '$targetName cevap veriyor… $left',
+                '$targetName is answering… $left',
+              ),
+            ),
             const SizedBox(height: 8),
             const LinearProgressIndicator(),
           ],
         ),
       ),
-      actions: const [ParchmentAction('Vazgeç', false)],
+      actions: [ParchmentAction(tx('Vazgeç', 'Cancel'), false)],
     );
     if (accepted == true) {
       if (context.mounted) await ready(context, battleId);
@@ -342,21 +384,38 @@ class PvpLobby {
   }) async {
     final go = await showParchmentDialog<bool>(
       context,
-      title: offline ? '$targetName burada değil' : '$targetName kabul etmedi',
-      message:
-          '$targetName yerine dijital kopyası onun takımıyla savaşabilir. '
-          'Kopyayla savaş hazırlık maçı gibidir: ganimet yok, herkes tam '
-          'canla girer, Şan değişmez.',
-      actions: const [
-        ParchmentAction('Vazgeç', false),
-        ParchmentAction('Kopyasıyla savaş', true, primary: true),
+      title: offline
+          ? tx('$targetName burada değil', '$targetName is not here')
+          : tx('$targetName kabul etmedi', '$targetName declined'),
+      message: tx(
+        '$targetName yerine dijital kopyası onun takımıyla savaşabilir. '
+            'Kopyayla savaş hazırlık maçı gibidir: ganimet yok, herkes tam '
+            'canla girer, Şan değişmez.',
+        'Instead of $targetName, their digital copy can fight with their team. '
+            'A copy battle is like a practice match: no spoils, everyone fights '
+            'at full health, Glory does not change.',
+      ),
+      actions: [
+        ParchmentAction(tx('Vazgeç', 'Cancel'), false),
+        ParchmentAction(
+          tx('Kopyasıyla savaş', 'Fight the copy'),
+          true,
+          primary: true,
+        ),
       ],
     );
     if (go != true || !context.mounted) return;
     final team = await PvpService.teamOf(targetId);
     if (!context.mounted) return;
     if (team == null) {
-      _snack(context, '$targetName henüz bir PvP takımı kurmamış.', warn: true);
+      _snack(
+        context,
+        tx(
+          '$targetName henüz bir PvP takımı kurmamış.',
+          '$targetName has not set up a PvP team yet.',
+        ),
+        warn: true,
+      );
       return;
     }
     final rival = SideSetup(
@@ -377,7 +436,7 @@ class PvpLobby {
           vsBot: true,
           practice: true,
           bot: BotPreset.bilge.personality,
-          botName: '$targetName (kopya)',
+          botName: tx('$targetName (kopya)', '$targetName (copy)'),
         ),
       ),
     );
@@ -421,20 +480,30 @@ class PvpLobby {
       final accept = await showParchmentDialog<bool>(
         context,
         barrierDismissible: false,
-        title: friendly ? 'Dostluk maçı daveti' : 'Meydan okuma!',
+        title: friendly
+            ? tx('Dostluk maçı daveti', 'Friendly match invite')
+            : tx('Meydan okuma!', 'Challenge!'),
         content: _Countdown(
           seconds: 28,
           builder: (left) => Text(
             friendly
-                ? '$name seni dostluk maçına çağırıyor. Ganimet yok, herkes '
-                      'tam canla girer, Şan değişmez.\n\n$left sn'
-                : '$name sana meydan okuyor. Ganimetli savaş: kalan canla '
-                      'girersin, kazanan Şan alır.\n\n$left sn',
+                ? tx(
+                    '$name seni dostluk maçına çağırıyor. Ganimet yok, herkes '
+                        'tam canla girer, Şan değişmez.\n\n$left sn',
+                    '$name invites you to a friendly match. No spoils: everyone '
+                        'fights at full health, Glory does not change.\n\n$left s',
+                  )
+                : tx(
+                    '$name sana meydan okuyor. Ganimetli savaş: kalan canla '
+                        'girersin, kazanan Şan alır.\n\n$left sn',
+                    '$name challenges you. A battle with spoils: you fight with your remaining '
+                        'health and the winner gains Glory.\n\n$left s',
+                  ),
           ),
         ),
-        actions: const [
-          ParchmentAction('Reddet', false),
-          ParchmentAction('Kabul et', true, primary: true),
+        actions: [
+          ParchmentAction(tx('Reddet', 'Decline'), false),
+          ParchmentAction(tx('Kabul et', 'Accept'), true, primary: true),
         ],
       );
       if (!context.mounted) return;
@@ -464,7 +533,9 @@ class PvpLobby {
       if (!ok) {
         _snack(
           context,
-          friendly ? 'Davetin süresi doldu.' : 'Meydan okumanın süresi doldu.',
+          friendly
+              ? tx('Davetin süresi doldu.', 'Your invite expired.')
+              : tx('Meydan okumanın süresi doldu.', 'Your challenge expired.'),
           warn: true,
         );
         return;
@@ -621,11 +692,15 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('Rakibin: ${_rival ?? '…'}'),
+      Text(tx('Rakibin: ${_rival ?? '…'}', 'Rival: ${_rival ?? '…'}')),
       const SizedBox(height: 10),
-      const Text(
-        'Töreye uyup sırayı rakibine verebilirsin. İlk basan verir; '
-        'kimse basmazsa başlayan rastgele seçilir.',
+      Text(
+        tx(
+          'Töreye uyup sırayı rakibine verebilirsin. İlk basan verir; '
+              'kimse basmazsa başlayan rastgele seçilir.',
+          'Honoring the töre, you may yield the first turn to your rival. Whoever taps first yields; '
+              'if nobody taps, the starter is chosen at random.',
+        ),
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 12),
@@ -633,7 +708,9 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
         onPressed: _pressed ? null : _give,
         icon: Icons.front_hand,
         asset: UiAsset.iconYield,
-        label: _pressed ? 'Sıra verildi' : 'Sırayı rakibe ver ($_left)',
+        label: _pressed
+            ? tx('Sıra verildi', 'Turn yielded')
+            : tx('Sırayı rakibe ver ($_left)', 'Yield the turn ($_left)'),
       ),
     ],
   );

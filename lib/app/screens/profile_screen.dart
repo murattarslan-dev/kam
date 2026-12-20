@@ -21,6 +21,7 @@ import '../pvp/pvp_lobby.dart';
 import '../pvp/pvp_service.dart';
 import 'settings_screen.dart';
 import '../profile/player_avatar.dart';
+import '../l10n/tx.dart';
 
 /// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
 /// ve hesap. Ayarlar sağ üstteki çarktan açılır. Geniş ekranda (açık Fold,
@@ -665,7 +666,7 @@ class _SanTile extends StatelessWidget {
       builder: (context, snap) => _RecordTile(
         asset: UiAsset.iconPvp,
         icon: Icons.sports_kabaddi,
-        label: 'Şan',
+        label: tx('Şan', 'Glory'),
         value: snap.data == null ? '—' : _grouped(snap.data!),
       ),
     );
@@ -750,7 +751,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  on ? 'Çevrimiçi' : 'Çevrimdışı',
+                  on ? tx('Çevrimiçi', 'Online') : tx('Çevrimdışı', 'Offline'),
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontWeight: FontWeight.w700,
@@ -797,7 +798,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                         child: _RecordTile(
                           asset: UiAsset.iconPvp,
                           icon: Icons.sports_kabaddi,
-                          label: 'Şan',
+                          label: tx('Şan', 'Glory'),
                           value: _grouped(c.san),
                         ),
                       ),
@@ -808,7 +809,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                 _RecordTile(
                   asset: UiAsset.iconPvp,
                   icon: Icons.military_tech,
-                  label: 'Meydan okuma zaferi',
+                  label: tx('Meydan okuma zaferi', 'Challenge wins'),
                   value: '${c.wins} / ${c.played}',
                 ),
               ],
@@ -825,7 +826,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 KamButton(
-                  label: 'Meydan oku',
+                  label: tx('Meydan oku', 'Challenge'),
                   icon: Icons.sports_kabaddi,
                   asset: UiAsset.iconChallenge,
                   onPressed: () => PvpLobby.challenge(
@@ -835,10 +836,15 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, '
-                  'ganimet ve Şan kazanılır. Değilse ya da reddederse dijital '
-                  'kopyasıyla ganimetsiz savaşabilirsin.',
+                Text(
+                  tx(
+                    'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, '
+                        'ganimet ve Şan kazanılır. Değilse ya da reddederse dijital '
+                        'kopyasıyla ganimetsiz savaşabilirsin.',
+                    'If they are online you fight live: you enter with your remaining health, '
+                        'and spoils and Glory are won. If not, or if they decline, you can fight '
+                        'their digital copy without spoils.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: KamColors.boneDim),
                 ),
@@ -889,7 +895,11 @@ class _ObaLineState extends State<_ObaLine> {
     setState(() => _busy = false);
     showParchmentNote(
       context,
-      err ?? '${widget.name} obaya davet edildi.',
+      err ??
+          tx(
+            '${widget.name} obaya davet edildi.',
+            '${widget.name} was invited to the clan.',
+          ),
       warn: err != null,
     );
   }
@@ -929,7 +939,9 @@ class _ObaLineState extends State<_ObaLine> {
                 ],
               )
             : KamSmallButton(
-                label: _busy ? 'Davet ediliyor…' : 'Obaya davet et',
+                label: _busy
+                    ? tx('Davet ediliyor…', 'Inviting…')
+                    : tx('Obaya davet et', 'Invite to clan'),
                 icon: Icons.person_add,
                 onTap: _busy ? null : _invite,
               ),
@@ -958,7 +970,7 @@ class _FriendActionsState extends State<_FriendActions> {
     try {
       note = await job();
     } catch (_) {
-      note = 'Bağlantı kurulamadı.';
+      note = tx('Bağlantı kurulamadı.', 'Could not connect.');
       warn = true;
     }
     if (!mounted) return;
@@ -985,13 +997,16 @@ class _FriendActionsState extends State<_FriendActions> {
           }
           if (blocked.containsKey(id)) {
             return _note(
-              'Bu oyuncuyu engelledin.',
+              tx('Bu oyuncuyu engelledin.', 'You blocked this player.'),
               KamButton(
-                label: 'Engeli kaldır',
+                label: tx('Engeli kaldır', 'Unblock'),
                 kind: KamButtonKind.secondary,
                 onPressed: () => _run(() async {
                   await FriendService.unblock(id);
-                  return '$name için engel kaldırıldı.';
+                  return tx(
+                    '$name için engel kaldırıldı.',
+                    '$name was unblocked.',
+                  );
                 }),
               ),
             );
@@ -1000,7 +1015,7 @@ class _FriendActionsState extends State<_FriendActions> {
           switch (st.relationTo(id)) {
             case FriendRelation.none:
               return KamButton(
-                label: 'Arkadaş ekle',
+                label: tx('Arkadaş ekle', 'Add friend'),
                 icon: Icons.person_add,
                 kind: KamButtonKind.secondary,
                 onPressed: () => _run(() async {
@@ -1010,9 +1025,12 @@ class _FriendActionsState extends State<_FriendActions> {
               );
             case FriendRelation.outgoing:
               return _note(
-                'Arkadaş isteğin cevap bekliyor.',
+                tx(
+                  'Arkadaş isteğin cevap bekliyor.',
+                  'Your friend request is pending.',
+                ),
                 KamButton(
-                  label: 'İsteği geri al',
+                  label: tx('İsteği geri al', 'Withdraw request'),
                   kind: KamButtonKind.secondary,
                   onPressed: () => _run(() async {
                     await FriendService.remove(id);
@@ -1022,12 +1040,15 @@ class _FriendActionsState extends State<_FriendActions> {
               );
             case FriendRelation.incoming:
               return _note(
-                '$name sana arkadaş isteği gönderdi.',
+                tx(
+                  '$name sana arkadaş isteği gönderdi.',
+                  '$name sent you a friend request.',
+                ),
                 Row(
                   children: [
                     Expanded(
                       child: KamButton(
-                        label: 'Reddet',
+                        label: tx('Reddet', 'Decline'),
                         kind: KamButtonKind.secondary,
                         onPressed: () => _run(() async {
                           await FriendService.answer(entry!, false);
@@ -1038,16 +1059,26 @@ class _FriendActionsState extends State<_FriendActions> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: KamButton(
-                        label: 'Kabul et',
+                        label: tx('Kabul et', 'Accept'),
                         onPressed: () => _run(() async {
                           try {
                             final ok = await FriendService.answer(entry!, true);
                             return ok
-                                ? '$name ile artık arkadaşsınız.'
-                                : 'İstek artık geçerli değil.';
+                                ? tx(
+                                    '$name ile artık arkadaşsınız.',
+                                    'You and $name are now friends.',
+                                  )
+                                : tx(
+                                    'İstek artık geçerli değil.',
+                                    'The request is no longer valid.',
+                                  );
                           } on FriendLimitError {
-                            return 'Arkadaş sınırı dolu '
-                                '(${FriendService.maxFriends}).';
+                            return tx(
+                              'Arkadaş sınırı dolu '
+                                  '(${FriendService.maxFriends}).',
+                              'Friend limit reached '
+                                  '(${FriendService.maxFriends}).',
+                            );
                           }
                         }),
                       ),
@@ -1057,12 +1088,12 @@ class _FriendActionsState extends State<_FriendActions> {
               );
             case FriendRelation.friend:
               return _note(
-                'Arkadaşsınız.',
+                tx('Arkadaşsınız.', 'You are friends.'),
                 Row(
                   children: [
                     Expanded(
                       child: KamButton(
-                        label: 'Mesaj',
+                        label: tx('Mesaj', 'Message'),
                         icon: Icons.chat_bubble,
                         asset: UiAsset.iconMessage,
                         kind: KamButtonKind.secondary,
@@ -1076,7 +1107,7 @@ class _FriendActionsState extends State<_FriendActions> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: KamButton(
-                        label: 'Dostluk maçı',
+                        label: tx('Dostluk maçı', 'Friendly match'),
                         icon: Icons.handshake,
                         asset: UiAsset.iconTraining,
                         kind: KamButtonKind.secondary,
@@ -1135,24 +1166,26 @@ class _PlayerMenu extends StatelessWidget {
             _MenuRow(
               asset: UiAsset.iconFriends,
               icon: Icons.person_remove,
-              label: 'Arkadaşlıktan çıkar',
+              label: tx('Arkadaşlıktan çıkar', 'Unfriend'),
               value: 'unfriend',
             ),
-          const _MenuRow(
+          _MenuRow(
             asset: UiAsset.iconReport,
             icon: Icons.flag,
-            label: 'Şikâyet et',
+            label: tx('Şikâyet et', 'Report'),
             value: 'report',
           ),
           _MenuRow(
             asset: UiAsset.iconBlock,
             icon: Icons.block,
-            label: blocked ? 'Engeli kaldır' : 'Engelle',
+            label: blocked
+                ? tx('Engeli kaldır', 'Unblock')
+                : tx('Engelle', 'Block'),
             value: blocked ? 'unblock' : 'block',
           ),
         ],
       ),
-      actions: const [ParchmentAction('Kapat', null)],
+      actions: [ParchmentAction(tx('Kapat', 'Close'), null)],
     );
     if (v == null || !context.mounted) return;
     switch (v) {
@@ -1163,16 +1196,22 @@ class _PlayerMenu extends StatelessWidget {
       case 'unblock':
         await FriendService.unblock(playerId);
         if (context.mounted) {
-          showParchmentNote(context, '$name için engel kaldırıldı.');
+          showParchmentNote(
+            context,
+            tx('$name için engel kaldırıldı.', '$name was unblocked.'),
+          );
         }
       case 'unfriend':
         final go = await showParchmentDialog<bool>(
           context,
-          title: 'Arkadaşlıktan çıkar',
-          message: '$name arkadaş listenden çıkarılsın mı?',
-          actions: const [
-            ParchmentAction('Vazgeç', false),
-            ParchmentAction('Çıkar', true, primary: true),
+          title: tx('Arkadaşlıktan çıkar', 'Unfriend'),
+          message: tx(
+            '$name arkadaş listenden çıkarılsın mı?',
+            'Remove $name from your friends?',
+          ),
+          actions: [
+            ParchmentAction(tx('Vazgeç', 'Cancel'), false),
+            ParchmentAction(tx('Çıkar', 'Remove'), true, primary: true),
           ],
         );
         if (go == true) await FriendService.remove(playerId);
@@ -1183,7 +1222,7 @@ class _PlayerMenu extends StatelessWidget {
   Widget build(BuildContext context) => KamIconButton(
     asset: UiAsset.iconMore,
     icon: Icons.more_horiz,
-    tooltip: 'Diğer',
+    tooltip: tx('Diğer', 'More'),
     onPressed: () => _open(context),
   );
 }

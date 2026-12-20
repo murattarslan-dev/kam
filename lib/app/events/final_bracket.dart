@@ -4,19 +4,22 @@ import '../profile/player_avatar.dart';
 import '../theme.dart';
 import '../widgets/kam_widgets.dart';
 import 'event_service.dart';
+import '../l10n/tx.dart';
 
 /// Türkçe kısa gün + saat: "Cmt 10:00".
 String legTimeText(DateTime? t) {
   if (t == null) return '—';
-  const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  final days = appIsTurkish
+      ? const ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
+      : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   String two(int n) => n.toString().padLeft(2, '0');
   return '${days[t.weekday - 1]} ${t.day}.${two(t.month)} ${two(t.hour)}:${two(t.minute)}';
 }
 
 String roundName(int r) => switch (r) {
-  1 => 'ÇEYREK FİNAL',
-  2 => 'YARI FİNAL',
-  _ => 'BÜYÜK FİNAL',
+  1 => tx('ÇEYREK FİNAL', 'QUARTERFINAL'),
+  2 => tx('YARI FİNAL', 'SEMIFINAL'),
+  _ => tx('BÜYÜK FİNAL', 'GRAND FINAL'),
 };
 
 /// Rövanşlı eleme ağacı: turlar alt alta, her eşleşmede iki oyuncu ve
@@ -136,18 +139,35 @@ class FinalBracketView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('TAKVİM'),
-          line('Lig biter', legTimeText(e.leagueEnds)),
-          line('Çeyrek final 1. maç', legTimeText(e.legOpens(1, 1))),
-          line('Çeyrek final rövanş', legTimeText(e.legOpens(1, 2))),
-          line('Yarı final 1. maç', legTimeText(e.legOpens(2, 1))),
-          line('Yarı final rövanş', legTimeText(e.legOpens(2, 2))),
-          line('Büyük final', legTimeText(e.legOpens(3, 1))),
+          SectionTitle(tx('TAKVİM', 'SCHEDULE')),
+          line(tx('Lig biter', 'League ends'), legTimeText(e.leagueEnds)),
+          line(
+            tx('Çeyrek final 1. maç', 'Quarterfinal 1st leg'),
+            legTimeText(e.legOpens(1, 1)),
+          ),
+          line(
+            tx('Çeyrek final rövanş', 'Quarterfinal return leg'),
+            legTimeText(e.legOpens(1, 2)),
+          ),
+          line(
+            tx('Yarı final 1. maç', 'Semifinal 1st leg'),
+            legTimeText(e.legOpens(2, 1)),
+          ),
+          line(
+            tx('Yarı final rövanş', 'Semifinal return leg'),
+            legTimeText(e.legOpens(2, 2)),
+          ),
+          line(tx('Büyük final', 'Grand final'), legTimeText(e.legOpens(3, 1))),
           const SizedBox(height: 4),
           Text(
-            'Ligin ilk 8\'i çeyrek finale çıkar. Her maçın ${e.windowMin} '
-            'dakikalık penceresi var. Turu daha çok maç kazanan geçer, '
-            'eşitlikte ligi üstte bitiren.',
+            tx(
+              'Ligin ilk 8\'i çeyrek finale çıkar. Her maçın ${e.windowMin} '
+                  'dakikalık penceresi var. Turu daha çok maç kazanan geçer, '
+                  'eşitlikte ligi üstte bitiren.',
+              'The league\'s top 8 advance to the quarterfinals. Each match has a '
+                  '${e.windowMin}-minute window. Whoever wins more matches advances; '
+                  'on a tie, whoever finished higher in the league.',
+            ),
             style: const TextStyle(fontSize: 12, color: KamColors.boneDim),
           ),
         ],
@@ -346,7 +366,9 @@ class _TieCard extends StatelessWidget {
 
   Widget _legChip(BuildContext context, int leg) {
     final l = legs.where((x) => x.leg == leg).firstOrNull;
-    final label = legCount == 1 ? 'Maç' : (leg == 1 ? '1. maç' : 'Rövanş');
+    final label = legCount == 1
+        ? tx('Maç', 'Match')
+        : (leg == 1 ? tx('1. maç', '1st leg') : tx('Rövanş', 'Return'));
     String status;
     Color color = KamColors.boneDim;
     if (l == null || !l.decided) {
@@ -357,7 +379,7 @@ class _TieCard extends StatelessWidget {
           closes != null &&
           now.isAfter(opens) &&
           now.isBefore(closes)) {
-        status = 'şimdi';
+        status = tx('şimdi', 'now');
         color = KamColors.ember;
       } else {
         status = legTimeText(opens);
@@ -365,8 +387,8 @@ class _TieCard extends StatelessWidget {
     } else {
       final w = l.winner;
       status = switch (l.decidedBy) {
-        'berabere' => 'berabere',
-        'bay' => 'bay',
+        'berabere' => tx('berabere', 'draw'),
+        'bay' => tx('bay', 'bye'),
         _ => w == a ? '1-0' : '0-1',
       };
       if (l.decidedBy == 'kopya') status += ' · bot';
@@ -380,7 +402,9 @@ class _TieCard extends StatelessWidget {
     // İki satır: maç adı ve durumu; izlenebilen maç parıltılı çerçeve.
     return KamFrame(
       selected: watch,
-      semanticLabel: watch ? '$label izle' : '$label $status',
+      semanticLabel: watch
+          ? tx('$label izle', 'Watch $label')
+          : '$label $status',
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       onTap: watch ? () => onWatch!(l) : null,
       child: Row(
@@ -411,7 +435,7 @@ class _TieCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  live ? 'CANLI' : status,
+                  live ? tx('CANLI', 'LIVE') : status,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

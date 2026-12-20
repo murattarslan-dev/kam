@@ -19,6 +19,7 @@ import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'oba_screen.dart';
 import 'oba_service.dart';
+import '../l10n/tx.dart';
 
 const _shade = [Shadow(color: Colors.black, blurRadius: 6)];
 
@@ -52,13 +53,16 @@ class _ObaMarketViewState extends State<ObaMarketView> {
     final l = L.of(context);
     final sure = await showParchmentDialog<bool>(
       context,
-      title: 'Takas',
-      message:
-          '${kamNum(o.wantQty)} ${tradeItemName(l, o.want)} verip '
-          '${kamNum(o.giveQty)} ${tradeItemName(l, o.give)} alacaksın.',
-      actions: const [
-        ParchmentAction('Vazgeç', false),
-        ParchmentAction('Al', true, primary: true),
+      title: tx('Takas', 'Trade'),
+      message: tx(
+        '${kamNum(o.wantQty)} ${tradeItemName(l, o.want)} verip '
+            '${kamNum(o.giveQty)} ${tradeItemName(l, o.give)} alacaksın.',
+        'You will give ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)} and '
+            'get ${kamNum(o.giveQty)} ${tradeItemName(l, o.give)}.',
+      ),
+      actions: [
+        ParchmentAction(tx('Vazgeç', 'Cancel'), false),
+        ParchmentAction(tx('Al', 'Buy'), true, primary: true),
       ],
     );
     if (sure != true) return;
@@ -66,7 +70,13 @@ class _ObaMarketViewState extends State<ObaMarketView> {
     final err = await ObaService.buyOffer(o);
     if (!mounted) return;
     setState(() => _busy = null);
-    _note(err, 'Takas tamam: ${o.sellerName} ile anlaştın.');
+    _note(
+      err,
+      tx(
+        'Takas tamam: ${o.sellerName} ile anlaştın.',
+        'Trade done: you made a deal with ${o.sellerName}.',
+      ),
+    );
   }
 
   Future<void> _cancel(ObaOffer o) async {
@@ -74,7 +84,13 @@ class _ObaMarketViewState extends State<ObaMarketView> {
     final err = await ObaService.cancelOffer(o);
     if (!mounted) return;
     setState(() => _busy = null);
-    _note(err, 'Teklif kaldırıldı, malın geri döndü.');
+    _note(
+      err,
+      tx(
+        'Teklif kaldırıldı, malın geri döndü.',
+        'Offer removed, your goods came back.',
+      ),
+    );
   }
 
   Future<void> _new() async {
@@ -84,7 +100,10 @@ class _ObaMarketViewState extends State<ObaMarketView> {
       builder: (_) => const _OfferDialog(),
     );
     if (ok == true && mounted) {
-      showParchmentNote(context, 'Teklifin obanın pazarında.');
+      showParchmentNote(
+        context,
+        tx('Teklifin obanın pazarında.', 'Your offer is in the clan market.'),
+      );
     }
   }
 
@@ -111,10 +130,14 @@ class _ObaMarketViewState extends State<ObaMarketView> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
               children: [
-                SectionTitle('${oba.name} pazarı'),
-                const Text(
-                  'Üyeler birbirine kendi koydukları bedelle satar. '
-                  'Pazar bedeli yok.',
+                SectionTitle(tx('${oba.name} pazarı', '${oba.name} market')),
+                Text(
+                  tx(
+                    'Üyeler birbirine kendi koydukları bedelle satar. '
+                        'Pazar bedeli yok.',
+                    'Members sell to each other at prices they set. '
+                        'No market fee.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -125,15 +148,17 @@ class _ObaMarketViewState extends State<ObaMarketView> {
                 const SizedBox(height: 10),
                 Center(
                   child: KamSmallButton(
-                    label:
-                        'Teklif koy (${mine.length}/${ObaService.maxOffers})',
+                    label: tx(
+                      'Teklif koy (${mine.length}/${ObaService.maxOffers})',
+                      'Post offer (${mine.length}/${ObaService.maxOffers})',
+                    ),
                     icon: Icons.add,
                     onTap: mine.length < ObaService.maxOffers ? _new : null,
                   ),
                 ),
                 const SizedBox(height: 12),
                 if (mine.isNotEmpty) ...[
-                  const _Heading('Tekliflerin'),
+                  _Heading(tx('Tekliflerin', 'Your offers')),
                   for (final o in mine)
                     _OfferCard(
                       offer: o,
@@ -143,12 +168,15 @@ class _ObaMarketViewState extends State<ObaMarketView> {
                     ),
                   const SizedBox(height: 8),
                 ],
-                const _Heading('Obadaki teklifler'),
+                _Heading(tx('Obadaki teklifler', 'Clan offers')),
                 if (others.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 18),
                     child: Text(
-                      'Şimdilik teklif yok. İlk teklifi sen koy.',
+                      tx(
+                        'Şimdilik teklif yok. İlk teklifi sen koy.',
+                        'No offers yet. Post the first one.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: KamColors.boneDim,
@@ -182,10 +210,15 @@ class _ObaMarketViewState extends State<ObaMarketView> {
           const SizedBox(height: 10),
           Text(
             loaded
-                ? 'Oba pazarı oba üyelerine açık. Bir obaya katıl ya da '
-                      'kendi obanı kur; üyeler birbirine istediği malı '
-                      'istediği bedelle satar.'
-                : 'Yükleniyor…',
+                ? tx(
+                    'Oba pazarı oba üyelerine açık. Bir obaya katıl ya da '
+                        'kendi obanı kur; üyeler birbirine istediği malı '
+                        'istediği bedelle satar.',
+                    'The clan market is open to clan members. Join a clan or '
+                        'found your own; members sell any goods to each other '
+                        'at any price.',
+                  )
+                : tx('Yükleniyor…', 'Loading…'),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 13,
@@ -196,7 +229,7 @@ class _ObaMarketViewState extends State<ObaMarketView> {
           const SizedBox(height: 14),
           if (loaded)
             KamSmallButton(
-              label: 'Obalar',
+              label: tx('Obalar', 'Clans'),
               icon: Icons.groups,
               onTap: () => ObaScreen.open(context),
             ),
@@ -264,13 +297,20 @@ class _OfferCard extends StatelessWidget {
         ),
       );
     } else if (mine) {
-      action = KamSmallButton(label: 'Kaldır', primary: false, onTap: onTap);
+      action = KamSmallButton(
+        label: tx('Kaldır', 'Remove'),
+        primary: false,
+        onTap: onTap,
+      );
     } else {
       action = KamFrame(
         onTap: afford ? onTap : null,
         enabled: afford,
         selected: afford,
-        semanticLabel: 'Al: ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)}',
+        semanticLabel: tx(
+          'Al: ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)}',
+          'Buy: ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)}',
+        ),
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -313,7 +353,10 @@ class _OfferCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 mine
-                    ? 'Karşılığı: ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)}'
+                    ? tx(
+                        'Karşılığı: ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)}',
+                        'Price: ${kamNum(o.wantQty)} ${tradeItemName(l, o.want)}',
+                      )
                     : o.sellerName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -323,10 +366,10 @@ class _OfferCard extends StatelessWidget {
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: staffCancel,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: Text(
-                      'Kaldır (yönetici)',
+                      tx('Kaldır (yönetici)', 'Remove (officer)'),
                       style: TextStyle(
                         fontSize: 11,
                         decoration: TextDecoration.underline,
@@ -404,11 +447,18 @@ class _OfferDialogState extends State<_OfferDialog> {
   Future<void> _save() async {
     final give = _give;
     if (give == null) {
-      setState(() => _error = 'Ne vereceğini seç.');
+      setState(
+        () => _error = tx('Ne vereceğini seç.', 'Choose what you give.'),
+      );
       return;
     }
     if (give == _want) {
-      setState(() => _error = 'Aynı malı takas edemezsin.');
+      setState(
+        () => _error = tx(
+          'Aynı malı takas edemezsin.',
+          'You cannot trade an item for itself.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -456,7 +506,7 @@ class _OfferDialogState extends State<_OfferDialog> {
         children: [
           Row(
             children: [
-              const Expanded(child: SectionTitle('Teklif koy')),
+              Expanded(child: SectionTitle(tx('Teklif koy', 'Post offer'))),
               KamCloseButton(
                 size: 34,
                 onPressed: () => Navigator.of(context).pop(),
@@ -472,7 +522,7 @@ class _OfferDialogState extends State<_OfferDialog> {
                     children: [
                       Expanded(
                         child: TradeItemBox(
-                          label: 'Veriyorum',
+                          label: tx('Veriyorum', 'I give'),
                           item: give,
                           onTap: () => _pick(give: true),
                         ),
@@ -487,7 +537,7 @@ class _OfferDialogState extends State<_OfferDialog> {
                       ),
                       Expanded(
                         child: TradeItemBox(
-                          label: 'İstiyorum',
+                          label: tx('İstiyorum', 'I want'),
                           item: _want,
                           onTap: () => _pick(give: false),
                         ),
@@ -495,7 +545,12 @@ class _OfferDialogState extends State<_OfferDialog> {
                     ],
                   ),
                   if (give != null) ...[
-                    _label('Kaç ${tradeItemName(l, give)} veriyorsun'),
+                    _label(
+                      tx(
+                        'Kaç ${tradeItemName(l, give)} veriyorsun',
+                        'How many ${tradeItemName(l, give)} you give',
+                      ),
+                    ),
                     TradeAmountRow(
                       amount: _giveQty,
                       max: have,
@@ -505,7 +560,12 @@ class _OfferDialogState extends State<_OfferDialog> {
                       ),
                     ),
                   ],
-                  _label('Karşılığında kaç ${tradeItemName(l, _want)}'),
+                  _label(
+                    tx(
+                      'Karşılığında kaç ${tradeItemName(l, _want)}',
+                      'How many ${tradeItemName(l, _want)} in return',
+                    ),
+                  ),
                   // "×10" düğmesi miktarı on katına çıkarır (büyük bedeller
                   // için tek tek basmak gerekmesin).
                   TradeAmountRow(
@@ -518,8 +578,12 @@ class _OfferDialogState extends State<_OfferDialog> {
                   if (give != null) ...[
                     const SizedBox(height: 10),
                     Text(
-                      'Pazar değeriyle: verdiğin ${kamNum(give.value * _giveQty)}, '
-                      'istediğin ${kamNum(_want.value * _wantQty)} akçe eder.',
+                      tx(
+                        'Pazar değeriyle: verdiğin ${kamNum(give.value * _giveQty)}, '
+                            'istediğin ${kamNum(_want.value * _wantQty)} akçe eder.',
+                        'At market value: what you give is worth ${kamNum(give.value * _giveQty)} akçe, '
+                            'what you want ${kamNum(_want.value * _wantQty)} akçe.',
+                      ),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 12,
@@ -528,9 +592,13 @@ class _OfferDialogState extends State<_OfferDialog> {
                     ),
                   ],
                   const SizedBox(height: 6),
-                  const Text(
-                    'Koyduğun mal teklif kalkana ya da satılana dek '
-                    'emanette durur.',
+                  Text(
+                    tx(
+                      'Koyduğun mal teklif kalkana ya da satılana dek '
+                          'emanette durur.',
+                      'Your goods are held in escrow until the offer is removed '
+                          'or sold.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,
@@ -550,7 +618,7 @@ class _OfferDialogState extends State<_OfferDialog> {
                   const SizedBox(height: 12),
                   Center(
                     child: KamButton(
-                      label: 'Satışa koy',
+                      label: tx('Satışa koy', 'Put on sale'),
                       icon: Icons.handshake,
                       busy: _busy,
                       onPressed: enough ? _save : null,

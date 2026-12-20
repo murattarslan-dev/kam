@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tx.dart';
 
 /// Bir oyuncuyla arkadaşlık durumu (bu oyuncunun gözünden).
 enum FriendRelation { none, outgoing, incoming, friend }
@@ -77,15 +78,21 @@ enum FriendRequestResult {
 
 /// Şikâyet nedeni (sunucudaki kod ve görünen ad).
 enum ReportReason {
-  kufur('kufur', 'Küfür / hakaret'),
-  taciz('taciz', 'Taciz / rahatsız etme'),
-  hile('hile', 'Hile'),
-  uygunsuzAd('uygunsuz_ad', 'Uygunsuz ad ya da resim'),
-  diger('diger', 'Diğer');
+  kufur('kufur', 'Küfür / hakaret', 'Swearing / insults'),
+  taciz('taciz', 'Taciz / rahatsız etme', 'Harassment'),
+  hile('hile', 'Hile', 'Cheating'),
+  uygunsuzAd(
+    'uygunsuz_ad',
+    'Uygunsuz ad ya da resim',
+    'Inappropriate name or picture',
+  ),
+  diger('diger', 'Diğer', 'Other');
 
-  const ReportReason(this.code, this.label);
+  const ReportReason(this.code, this._tr, this._en);
   final String code;
-  final String label;
+  final String _tr;
+  final String _en;
+  String get label => tx(_tr, _en);
 }
 
 enum ReportResult { ok, limit, failed }
@@ -438,18 +445,44 @@ class FriendLimitError implements Exception {
 
 /// İstek sonucunun oyuncuya gösterilen metni.
 String friendRequestText(FriendRequestResult r, String name) => switch (r) {
-  FriendRequestResult.sent => '$name kişisine arkadaş isteği gönderildi.',
-  FriendRequestResult.becameFriends => '$name ile artık arkadaşsınız.',
-  FriendRequestResult.alreadyPending => 'İsteğin zaten bekliyor.',
-  FriendRequestResult.alreadyFriends => '$name ile zaten arkadaşsınız.',
-  FriendRequestResult.limit =>
+  FriendRequestResult.sent => tx(
+    '$name kişisine arkadaş isteği gönderildi.',
+    'Friend request sent to $name.',
+  ),
+  FriendRequestResult.becameFriends => tx(
+    '$name ile artık arkadaşsınız.',
+    'You and $name are now friends.',
+  ),
+  FriendRequestResult.alreadyPending => tx(
+    'İsteğin zaten bekliyor.',
+    'Your request is already pending.',
+  ),
+  FriendRequestResult.alreadyFriends => tx(
+    '$name ile zaten arkadaşsınız.',
+    'You and $name are already friends.',
+  ),
+  FriendRequestResult.limit => tx(
     'Arkadaş sınırı dolu (${FriendService.maxFriends}).',
-  FriendRequestResult.pendingLimit =>
+    'Friend limit reached (${FriendService.maxFriends}).',
+  ),
+  FriendRequestResult.pendingLimit => tx(
     'Cevap bekleyen çok isteğin var. Birkaçını geri al.',
-  FriendRequestResult.cooldown =>
+    'You have too many pending requests. Withdraw a few.',
+  ),
+  FriendRequestResult.cooldown => tx(
     '$name isteğini geri çevirdi. Bir gün sonra yeniden deneyebilirsin.',
-  FriendRequestResult.refused => 'Bu oyuncuya istek gönderilemiyor.',
-  FriendRequestResult.youBlocked =>
+    '$name declined your request. You can try again in a day.',
+  ),
+  FriendRequestResult.refused => tx(
+    'Bu oyuncuya istek gönderilemiyor.',
+    'You cannot send a request to this player.',
+  ),
+  FriendRequestResult.youBlocked => tx(
     '$name engelli listende. Önce engeli kaldır.',
-  FriendRequestResult.failed => 'İstek gönderilemedi.',
+    '$name is on your block list. Unblock them first.',
+  ),
+  FriendRequestResult.failed => tx(
+    'İstek gönderilemedi.',
+    'Could not send the request.',
+  ),
 };

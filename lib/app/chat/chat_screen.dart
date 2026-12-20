@@ -19,6 +19,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'chat_service.dart';
+import '../l10n/tx.dart';
 
 /// Sohbetin sekmesi (Murat 20 Ara: bütün sohbetler tek ekranda).
 enum ChatTab { genel, oba, ozel }
@@ -154,8 +155,10 @@ class _ChatScreenState extends State<ChatScreen> {
       ChatSendResult.tooFast => l.chatTooFast,
       ChatSendResult.offline => l.chatOffline,
       ChatSendResult.failed => l.chatFailed,
-      ChatSendResult.notFriends =>
+      ChatSendResult.notFriends => tx(
         'Yalnız arkadaşlarına özel mesaj gönderebilirsin.',
+        'You can only send private messages to your friends.',
+      ),
     };
     if (note == null) {
       _ctrl.clear();
@@ -271,16 +274,23 @@ class _ChatScreenState extends State<ChatScreen> {
                           final n = unread.values.fold<int>(0, (a, b) => a + b);
                           return KamTabs<ChatTab>(
                             tabs: [
-                              (ChatTab.genel, 'Genel', null, Icons.public),
+                              (
+                                ChatTab.genel,
+                                tx('Genel', 'General'),
+                                null,
+                                Icons.public,
+                              ),
                               (
                                 ChatTab.oba,
-                                'Oba',
+                                tx('Oba', 'Clan'),
                                 null,
                                 Icons.holiday_village_outlined,
                               ),
                               (
                                 ChatTab.ozel,
-                                n > 0 ? 'Özel ($n)' : 'Özel',
+                                n > 0
+                                    ? tx('Özel ($n)', 'Private ($n)')
+                                    : tx('Özel', 'Private'),
                                 null,
                                 Icons.mail_lock_outlined,
                               ),
@@ -316,9 +326,13 @@ class _NoObaNote extends StatelessWidget {
         children: [
           const SlotIcon(UiAsset.iconOba, Icons.groups, size: 64),
           const SizedBox(height: 10),
-          const Text(
-            'Oba sohbeti obanın üyelerine açık. Bir obaya katıl ya da '
-            'kendi obanı kur.',
+          Text(
+            tx(
+              'Oba sohbeti obanın üyelerine açık. Bir obaya katıl ya da '
+                  'kendi obanı kur.',
+              'Clan chat is open to clan members. Join a clan or '
+                  'found your own.',
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: KamColors.bone,
@@ -327,7 +341,7 @@ class _NoObaNote extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           KamSmallButton(
-            label: 'Obalar',
+            label: tx('Obalar', 'Clans'),
             icon: Icons.groups,
             onTap: () => ObaScreen.open(context),
           ),
@@ -362,9 +376,13 @@ class _DmList extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               child: Text(
                 st.loaded
-                    ? 'Özel sohbet arkadaşlarınla. Arkadaş ekleyince burada '
-                          'görünürler.'
-                    : 'Yükleniyor…',
+                    ? tx(
+                        'Özel sohbet arkadaşlarınla. Arkadaş ekleyince burada '
+                            'görünürler.',
+                        'Private chat is with your friends. Once you add friends, they '
+                            'show up here.',
+                      )
+                    : tx('Yükleniyor…', 'Loading…'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: KamColors.bone,
@@ -377,7 +395,7 @@ class _DmList extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
           children: [
-            const SectionTitle('Özel sohbet'),
+            SectionTitle(tx('Özel sohbet', 'Private chat')),
             for (final f in list)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -435,7 +453,10 @@ class _ChannelBar extends StatelessWidget {
         children: [
           SectionTitle(
             oba
-                ? 'Oba: ${ObaService.state.value.oba?.name ?? ''}'
+                ? tx(
+                    'Oba: ${ObaService.state.value.oba?.name ?? ''}',
+                    'Clan: ${ObaService.state.value.oba?.name ?? ''}',
+                  )
                 : l.chatChannelGeneral,
           ),
           const OrhunStrip(size: 12, opacity: 0.45),
@@ -474,9 +495,15 @@ class _MessageList extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   dm != null
-                      ? '${dm.peerName} ile henüz konuşmadınız. İlk sözü sen söyle.'
+                      ? tx(
+                          '${dm.peerName} ile henüz konuşmadınız. İlk sözü sen söyle.',
+                          'You and ${dm.peerName} have not talked yet. Say the first word.',
+                        )
                       : oba
-                      ? 'Obada henüz kimse konuşmadı. İlk sözü sen söyle.'
+                      ? tx(
+                          'Obada henüz kimse konuşmadı. İlk sözü sen söyle.',
+                          'Nobody in the clan has spoken yet. Say the first word.',
+                        )
                       : l.chatNoMessages,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: KamColors.boneDim),
@@ -665,10 +692,10 @@ Future<void> showMessageActions(
     context,
     title: m.name,
     message: '"${m.body.length > 80 ? '${m.body.substring(0, 80)}…' : m.body}"',
-    actions: const [
-      ParchmentAction('Engelle', 'block'),
-      ParchmentAction('Şikâyet et', 'report'),
-      ParchmentAction('Profil', 'profile', primary: true),
+    actions: [
+      ParchmentAction(tx('Engelle', 'Block'), 'block'),
+      ParchmentAction(tx('Şikâyet et', 'Report'), 'report'),
+      ParchmentAction(tx('Profil', 'Profile'), 'profile', primary: true),
     ],
   );
   if (choice == null || !context.mounted) return;
@@ -794,7 +821,11 @@ class _Composer extends StatelessWidget {
                             color: KamColors.gold,
                           ),
                         )
-                      : const SlotIcon(UiAsset.iconMessage, Icons.send, size: 24),
+                      : const SlotIcon(
+                          UiAsset.iconMessage,
+                          Icons.send,
+                          size: 24,
+                        ),
                 ),
               ],
             ),

@@ -9,6 +9,7 @@ import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../../sandbox/setup_screen.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
 import '../session.dart';
 import '../events/events_screen.dart';
 import '../theme.dart';
@@ -238,7 +239,11 @@ enum _Side { events, ranking, mail, friends, oba, chat }
   _Side.mail => (l.navMail, UiAsset.iconMail, Icons.mail),
   _Side.chat => (l.navChat, UiAsset.iconChat, Icons.forum),
   _Side.friends => (l.navFriends, UiAsset.iconFriends, Icons.groups),
-  _Side.oba => ('Oba', UiAsset.iconOba, Icons.holiday_village_outlined),
+  _Side.oba => (
+    tx('Oba', 'Clan'),
+    UiAsset.iconOba,
+    Icons.holiday_village_outlined,
+  ),
 };
 
 void _openSide(BuildContext context, _Side side) {

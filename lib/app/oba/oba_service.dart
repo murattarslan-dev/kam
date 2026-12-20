@@ -7,16 +7,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../chat/chat_service.dart';
 import '../economy/inventory_sync.dart';
 import '../economy/market.dart';
+import '../l10n/tx.dart';
 
 /// Obadaki rol.
 enum ObaRole {
-  lider('lider', 'Lider'),
-  yardimci('yardimci', 'Yardımcı'),
-  uye('uye', 'Üye');
+  lider('lider', 'Lider', 'Leader'),
+  yardimci('yardimci', 'Yardımcı', 'Officer'),
+  uye('uye', 'Üye', 'Member');
 
-  const ObaRole(this.db, this.label);
+  const ObaRole(this.db, this._tr, this._en);
   final String db;
-  final String label;
+  final String _tr;
+  final String _en;
+  String get label => tx(_tr, _en);
 
   bool get staff => this != uye;
 
@@ -26,14 +29,28 @@ enum ObaRole {
 
 /// Obaya katılma yolu.
 enum ObaJoinMode {
-  acik('acik', 'Açık', 'Herkes doğrudan katılır.'),
-  basvuru('basvuru', 'Başvuruyla', 'Lider ya da yardımcı onaylar.'),
-  davet('davet', 'Yalnız davet', 'Yalnız davet edilenler katılır.');
+  acik(
+    'acik',
+    ('Açık', 'Open'),
+    ('Herkes doğrudan katılır.', 'Anyone can join right away.'),
+  ),
+  basvuru(
+    'basvuru',
+    ('Başvuruyla', 'By request'),
+    ('Lider ya da yardımcı onaylar.', 'The leader or an officer approves.'),
+  ),
+  davet(
+    'davet',
+    ('Yalnız davet', 'Invite only'),
+    ('Yalnız davet edilenler katılır.', 'Only invited players can join.'),
+  );
 
-  const ObaJoinMode(this.db, this.label, this.hint);
+  const ObaJoinMode(this.db, this._label, this._hint);
   final String db;
-  final String label;
-  final String hint;
+  final (String, String) _label;
+  final (String, String) _hint;
+  String get label => tx(_label.$1, _label.$2);
+  String get hint => tx(_hint.$1, _hint.$2);
 
   static ObaJoinMode fromDb(String? s) =>
       values.firstWhere((m) => m.db == s, orElse: () => acik);
@@ -209,25 +226,39 @@ class ObaState {
   bool get isStaff => myRole?.staff ?? false;
 }
 
+String _noConnection() => tx('Bağlantı kurulamadı.', 'Could not connect.');
+
 /// Oba işlemlerinin hata metni (null: başarılı).
 String obaErrorText(Object e) {
   final code = e is PostgrestException ? e.code : null;
   return switch (code) {
-    'OB001' => 'Zaten bir obadasın.',
-    'OB002' => 'Bu obada değilsin.',
-    'OB003' => 'Buna yetkin yok.',
-    'OB004' => 'Bu adda bir oba var, başka bir ad seç.',
-    'OB005' => 'Oba dolu (${ObaService.maxMembers} kişi).',
-    'OB006' => 'Bu oba artık yok.',
-    'OB007' => 'Yetmiyor.',
-    'OB008' => 'Geçersiz değer.',
-    'OB009' => 'Sınıra ulaştın.',
-    'OB010' => 'Bu artık geçerli değil.',
-    'OB011' => 'Savaş gücün bu obaya yetmiyor.',
-    'OB012' => 'Bu obaya yalnız davetle girilir.',
-    'OB013' => 'Biraz yavaş yaz.',
-    'OB014' => 'Günlük sınıra ulaştın.',
-    _ => 'Bağlantı kurulamadı.',
+    'OB001' => tx('Zaten bir obadasın.', 'You are already in a clan.'),
+    'OB002' => tx('Bu obada değilsin.', 'You are not in this clan.'),
+    'OB003' => tx('Buna yetkin yok.', 'You do not have permission.'),
+    'OB004' => tx(
+      'Bu adda bir oba var, başka bir ad seç.',
+      'A clan with this name exists. Pick another name.',
+    ),
+    'OB005' => tx(
+      'Oba dolu (${ObaService.maxMembers} kişi).',
+      'The clan is full (${ObaService.maxMembers} members).',
+    ),
+    'OB006' => tx('Bu oba artık yok.', 'This clan no longer exists.'),
+    'OB007' => tx('Yetmiyor.', 'Not enough.'),
+    'OB008' => tx('Geçersiz değer.', 'Invalid value.'),
+    'OB009' => tx('Sınıra ulaştın.', 'You reached the limit.'),
+    'OB010' => tx('Bu artık geçerli değil.', 'This is no longer valid.'),
+    'OB011' => tx(
+      'Savaş gücün bu obaya yetmiyor.',
+      'Your war power is too low for this clan.',
+    ),
+    'OB012' => tx(
+      'Bu obaya yalnız davetle girilir.',
+      'This clan is invite only.',
+    ),
+    'OB013' => tx('Biraz yavaş yaz.', 'Slow down a little.'),
+    'OB014' => tx('Günlük sınıra ulaştın.', 'You reached the daily limit.'),
+    _ => _noConnection(),
   };
 }
 
@@ -612,7 +643,7 @@ class ObaService {
     Map<String, dynamic>? params,
   ]) async {
     final db = _db;
-    if (db == null) return 'Bağlantı kurulamadı.';
+    if (db == null) return _noConnection();
     try {
       await db.rpc(fn, params: params);
       await refresh();
@@ -704,7 +735,7 @@ class ObaService {
     int minPower = 0,
   }) async {
     final db = _db;
-    if (db == null) return 'Bağlantı kurulamadı.';
+    if (db == null) return _noConnection();
     try {
       await InventorySync.instance.run(
         (db) => db.rpc(
@@ -723,7 +754,10 @@ class ObaService {
     } catch (e) {
       debugPrint('Oba: kurulamadı: $e');
       if (e is PostgrestException && e.code == 'OB007') {
-        return 'Oba kurmak için $createCost akçe gerekir.';
+        return tx(
+          'Oba kurmak için $createCost akçe gerekir.',
+          'Founding a clan costs $createCost akçe.',
+        );
       }
       return obaErrorText(e);
     }
@@ -732,7 +766,7 @@ class ObaService {
   /// Katıl/başvur. Dönüş: (hata, katıldı mı).
   static Future<(String?, bool)> join(int obaId) async {
     final db = _db;
-    if (db == null) return ('Bağlantı kurulamadı.', false);
+    if (db == null) return (_noConnection(), false);
     try {
       final r = await db.rpc('oba_join', params: {'p_oba': obaId});
       await refresh();
@@ -785,7 +819,7 @@ class ObaService {
   // ------------------------------------------------------------------ takas
 
   static Future<String?> _trade(String fn, Map<String, dynamic> params) async {
-    if (_db == null) return 'Bağlantı kurulamadı.';
+    if (_db == null) return _noConnection();
     try {
       await InventorySync.instance.run((db) => db.rpc(fn, params: params));
       await refreshOffers();

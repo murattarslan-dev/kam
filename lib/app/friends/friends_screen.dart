@@ -15,6 +15,7 @@ import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'dm_service.dart';
 import 'friend_service.dart';
+import '../l10n/tx.dart';
 
 /// Arkadaşlar ekranı (Murat 20 Ara): kam adıyla oyuncu arama, gelen
 /// istekler (kabul/ret), arkadaş listesi (çevrimiçi, okunmamış mesaj,
@@ -50,7 +51,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Future<void> _search() async {
     final q = _query.text.trim();
     if (q.length < 2) {
-      showParchmentNote(context, 'En az 2 harf yaz.');
+      showParchmentNote(
+        context,
+        tx('En az 2 harf yaz.', 'Type at least 2 letters.'),
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -94,8 +98,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
             showParchmentNote(
               context,
               ok
-                  ? '${e.name} ile artık arkadaşsınız.'
-                  : 'İstek artık geçerli değil.',
+                  ? tx(
+                      '${e.name} ile artık arkadaşsınız.',
+                      'You and ${e.name} are now friends.',
+                    )
+                  : tx(
+                      'İstek artık geçerli değil.',
+                      'The request is no longer valid.',
+                    ),
               warn: !ok,
             );
           }
@@ -103,13 +113,20 @@ class _FriendsScreenState extends State<FriendsScreen> {
           if (mounted) {
             showParchmentNote(
               context,
-              'Arkadaş sınırı dolu (${FriendService.maxFriends}).',
+              tx(
+                'Arkadaş sınırı dolu (${FriendService.maxFriends}).',
+                'Friend limit reached (${FriendService.maxFriends}).',
+              ),
               warn: true,
             );
           }
         } catch (_) {
           if (mounted) {
-            showParchmentNote(context, 'Bağlantı kurulamadı.', warn: true);
+            showParchmentNote(
+              context,
+              tx('Bağlantı kurulamadı.', 'Could not connect.'),
+              warn: true,
+            );
           }
         }
       });
@@ -119,7 +136,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   Future<void> _unblock(String id, String name) => _run(id, () async {
     await FriendService.unblock(id);
-    if (mounted) showParchmentNote(context, '$name için engel kaldırıldı.');
+    if (mounted)
+      showParchmentNote(
+        context,
+        tx('$name için engel kaldırıldı.', '$name was unblocked.'),
+      );
   });
 
   void _profile(String id, String name) =>
@@ -128,7 +149,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
   @override
   Widget build(BuildContext context) {
     return KamPage(
-      title: 'Arkadaşlar',
+      title: tx('Arkadaşlar', 'Friends'),
       maxWidth: 600,
       background: UiAsset.profileBackground,
       children: [
@@ -142,8 +163,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
           ValueListenableBuilder<FriendState>(
             valueListenable: FriendService.state,
             builder: (context, st, _) => _Section(
-              title: 'Arama sonuçları',
-              empty: 'Bu adla kam bulunamadı.',
+              title: tx('Arama sonuçları', 'Search results'),
+              empty: tx(
+                'Bu adla kam bulunamadı.',
+                'No kam found with this name.',
+              ),
               onClose: () => setState(() => _hits = null),
               children: [
                 for (final h in _hits!)
@@ -166,7 +190,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
             children: [
               if (st.incoming.isNotEmpty) ...[
                 _Section(
-                  title: 'Gelen istekler (${st.incoming.length})',
+                  title: tx(
+                    'Gelen istekler (${st.incoming.length})',
+                    'Incoming requests (${st.incoming.length})',
+                  ),
                   children: [
                     for (final e in st.incoming)
                       _PlayerRow(
@@ -180,14 +207,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   KamCloseButton(
-                                    tooltip: 'Reddet',
+                                    tooltip: tx('Reddet', 'Decline'),
                                     onPressed: () => _answer(e, false),
                                   ),
                                   const SizedBox(width: 6),
                                   KamIconButton(
                                     asset: UiAsset.iconAccept,
                                     icon: Icons.check,
-                                    tooltip: 'Kabul et',
+                                    tooltip: tx('Kabul et', 'Accept'),
                                     onPressed: () => _answer(e, true),
                                   ),
                                 ],
@@ -201,7 +228,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
               if (st.outgoing.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _Section(
-                  title: 'Gönderilen istekler (${st.outgoing.length})',
+                  title: tx(
+                    'Gönderilen istekler (${st.outgoing.length})',
+                    'Sent requests (${st.outgoing.length})',
+                  ),
                   children: [
                     for (final e in st.outgoing)
                       _PlayerRow(
@@ -212,7 +242,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                         trailing: _busy.contains(e.playerId)
                             ? const _Spinner()
                             : _SmallButton(
-                                label: 'Geri al',
+                                label: tx('Geri al', 'Withdraw'),
                                 onTap: () => _cancel(e),
                                 quiet: true,
                               ),
@@ -230,7 +260,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
             return Padding(
               padding: const EdgeInsets.only(top: 14),
               child: _Section(
-                title: 'Engellenenler (${blocked.length})',
+                title: tx(
+                  'Engellenenler (${blocked.length})',
+                  'Blocked (${blocked.length})',
+                ),
                 children: [
                   for (final MapEntry(key: id, value: name) in blocked.entries)
                     _PlayerRow(
@@ -240,7 +273,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       trailing: _busy.contains(id)
                           ? const _Spinner()
                           : _SmallButton(
-                              label: 'Engeli kaldır',
+                              label: tx('Engeli kaldır', 'Unblock'),
                               onTap: () => _unblock(id, name),
                               quiet: true,
                             ),
@@ -257,19 +290,19 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Widget _hitAction(FriendRelation rel, PlayerHit h) {
     if (_busy.contains(h.id)) return const _Spinner();
     if (FriendService.isBlocked(h.id)) {
-      return const _Tag('Engelli');
+      return _Tag(tx('Engelli', 'Blocked'));
     }
     return switch (rel) {
-      FriendRelation.friend => const _Tag('Arkadaş'),
-      FriendRelation.outgoing => const _Tag('İstek gitti'),
+      FriendRelation.friend => _Tag(tx('Arkadaş', 'Friend')),
+      FriendRelation.outgoing => _Tag(tx('İstek gitti', 'Request sent')),
       FriendRelation.incoming => _SmallButton(
-        label: 'Kabul et',
+        label: tx('Kabul et', 'Accept'),
         onTap: () => _request(h.id, h.name),
       ),
       FriendRelation.none => KamIconButton(
         asset: UiAsset.iconAddFriend,
         icon: Icons.person_add,
-        tooltip: 'Arkadaş ekle',
+        tooltip: tx('Arkadaş ekle', 'Add friend'),
         onPressed: () => _request(h.id, h.name),
       ),
     };
@@ -299,12 +332,18 @@ class _FriendList extends StatelessWidget {
               return a.name.toLowerCase().compareTo(b.name.toLowerCase());
             });
           return _Section(
-            title:
-                'Arkadaşlar (${state.friends.length}/${FriendService.maxFriends})',
+            title: tx(
+              'Arkadaşlar (${state.friends.length}/${FriendService.maxFriends})',
+              'Friends (${state.friends.length}/${FriendService.maxFriends})',
+            ),
             empty: state.loaded
-                ? 'Henüz arkadaşın yok. Kam adıyla ara ya da sıralamada, '
-                      'sohbette bir oyuncunun profilinden istek gönder.'
-                : 'Yükleniyor…',
+                ? tx(
+                    'Henüz arkadaşın yok. Kam adıyla ara ya da sıralamada, '
+                        'sohbette bir oyuncunun profilinden istek gönder.',
+                    'You have no friends yet. Search by kam name, or send a request from a '
+                        'player\'s profile in the rankings or chat.',
+                  )
+                : tx('Yükleniyor…', 'Loading…'),
             children: [
               for (final e in list)
                 _PlayerRow(
@@ -507,7 +546,7 @@ class _SearchBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('Kam ara'),
+          SectionTitle(tx('Kam ara', 'Find a kam')),
           Row(
             children: [
               Expanded(
@@ -523,8 +562,8 @@ class _SearchBox extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: KamColors.bone,
                     ),
-                    decoration: const InputDecoration(
-                      hintText: 'Kam adı',
+                    decoration: InputDecoration(
+                      hintText: tx('Kam adı', 'Kam name'),
                       hintStyle: TextStyle(
                         fontFamily: KamFonts.title,
                         color: KamColors.boneDim,
@@ -546,7 +585,7 @@ class _SearchBox extends StatelessWidget {
                   : KamIconButton(
                       asset: UiAsset.iconSearch,
                       icon: Icons.search,
-                      tooltip: 'Ara',
+                      tooltip: tx('Ara', 'Search'),
                       size: 46,
                       onPressed: onSearch,
                     ),
@@ -635,7 +674,7 @@ class _MessageButton extends StatelessWidget {
         KamIconButton(
           asset: UiAsset.iconMessage,
           icon: Icons.chat_bubble,
-          tooltip: 'Özel mesaj',
+          tooltip: tx('Özel mesaj', 'Private message'),
           onPressed: onTap,
         ),
         if (count > 0) Positioned(right: -6, top: -6, child: CountBadge(count)),

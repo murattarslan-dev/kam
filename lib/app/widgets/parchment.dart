@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import 'kam_widgets.dart';
 import 'nine_slice.dart';
+import '../l10n/tx.dart';
 
 /// Murat'ın parşömeni (hikaye kutusuyla aynı görsel): uyarılar, onaylar,
 /// "yakında" bildirimleri ve savaş içi diyaloglar hep bunun üstünde
@@ -99,7 +100,7 @@ Future<T?> showParchmentDialog<T>(
         actions: [
           for (final a
               in actions.isEmpty
-                  ? const [ParchmentAction('Tamam', null, primary: true)]
+                  ? [ParchmentAction(tx('Tamam', 'OK'), null, primary: true)]
                   : actions)
             a.primary
                 ? KamButton(
