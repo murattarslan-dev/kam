@@ -530,6 +530,7 @@ class TozGear {
     this.damageTaken = 0,
     this.critBonus = 0,
     this.evade = 0,
+    this.healBoost = 0,
     this.manual,
   });
 
@@ -545,13 +546,17 @@ class TozGear {
   /// Düşman vuruşunu savuşturma olasılığı.
   final double evade;
 
+  /// Aldığı şifaların artış oranı (Hayat Ağacı: Tepe Filizi).
+  final double healBoost;
+
   /// Elle kullanılan takılı Töz (Töz 3); kademe şartı yok.
   final TozDef? manual;
 
   static const none = TozGear();
 
   String canonical() =>
-      '$siraHeal,$damageTaken,$critBonus,$evade,${manual?.id ?? ''}';
+      '$siraHeal,$damageTaken,$critBonus,$evade,${manual?.id ?? ''}'
+      '${healBoost == 0 ? '' : ',$healBoost'}';
 }
 
 class TozDef {

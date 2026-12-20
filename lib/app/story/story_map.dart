@@ -14,6 +14,8 @@ import 'chapter_script.dart';
 import 'story_map_data.dart';
 import 'story_player.dart';
 import 'story_progress.dart';
+import '../research/research_screen.dart';
+import '../l10n/tx.dart';
 import '../widgets/parchment.dart';
 
 /// Ana sayfanın hikaye haritası.
@@ -255,6 +257,20 @@ class _MapContent extends StatelessWidget {
         ),
       );
     }
+    // Hayat Ağacı (Murat 20 Ara): hikaye bitince haritanın ortasında belirir.
+    if (progress.finished) {
+      pins.add(
+        _place(
+          at(const Offset(0.5, 0.5)),
+          130,
+          _TreePin(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ResearchScreen()),
+            ),
+          ),
+        ),
+      );
+    }
     if (cur != null) {
       pins.add(
         _place(
@@ -331,6 +347,41 @@ class _MapContent extends StatelessWidget {
         height: box + dy * 2,
         child: child,
       );
+}
+
+/// Haritanın ortasındaki Hayat Ağacı; dokununca araştırma ekranı.
+class _TreePin extends StatelessWidget {
+  const _TreePin({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = tx('Hayat Ağacı', 'Tree of Life');
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: () {
+          Sfx.instance.play(SfxSound.tiklama);
+          onTap();
+        },
+        child: Column(
+          children: [
+            Expanded(
+              child: UiAssets.instance.has(UiAsset.lifeTree)
+                  ? Image.asset(UiAsset.lifeTree.path, fit: BoxFit.contain)
+                  : CustomPaint(
+                      size: Size.infinite,
+                      painter: LifeTreePainter(),
+                    ),
+            ),
+            _PinLabel(label),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Pin madalyonu: Murat'ın bronz halkası (side_button), içinde altın

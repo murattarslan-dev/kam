@@ -1,7 +1,7 @@
 /// Kahramanlara ekipman gibi takılan Töz'ler (Murat 19 Ara, onaylı).
 ///
 /// - Yuva: sahip olunan kademe başına 1 (1/2/3).
-/// - Tarif araştırmayla açılır; araştırma ağı gelene kadar hepsi açık.
+/// - Tarif Hayat Ağacı araştırmasıyla açılır; hikaye bitmeden Töz yok.
 /// - Her kopya akçe + cevherle üretilir; bir kopya tek kahramanda durur,
 ///   ücretsiz sökülür; aynı tarif bir kahramana bir kez takılır.
 /// - Yalnız elementi (element Töz'ü) ya da takımı (takım Töz'ü) uyan
@@ -43,7 +43,14 @@ class TozForge extends ChangeNotifier {
 
   static int slotsFor(int ownedTier) => tozSlotsFor(ownedTier);
 
-  bool canCraft(GearRecipe r) => _s.data.canAfford(akce: r.akce, ore: r.ore);
+  /// Tarif Hayat Ağacı'nda açıldı mı.
+  bool isOpen(GearRecipe r) => _s.data.recipeOpen(r.id);
+
+  /// Hikaye bitti mi (Töz ve araştırma bununla açılır).
+  bool get treeOpen => _s.data.storyComplete;
+
+  bool canCraft(GearRecipe r) =>
+      isOpen(r) && _s.data.canAfford(akce: r.akce, ore: r.ore);
 
   Future<bool> craft(GearRecipe r) async =>
       (await _s.call('toz_craft', {'recipe': r.id})).ok;
@@ -64,8 +71,12 @@ class TozForge extends ChangeNotifier {
   List<GearRecipe> activeOn(String heroId, int ownedTier) =>
       _s.data.tozActiveOn(heroId, ownedTier);
 
-  Stats applyStats(Stats s, String heroId, int ownedTier) =>
-      applyGearStats(s, activeOn(heroId, ownedTier));
+  /// Takılı Töz'ler ve Hayat Ağacı saldırı/savunması.
+  Stats applyStats(Stats s, String heroId, int ownedTier) {
+    final g = applyGearStats(s, activeOn(heroId, ownedTier));
+    final def = coreHeroById[heroId];
+    return def == null ? g : _s.data.researchFx.apply(def, g);
+  }
 
   TozGear gearOf(String heroId, int ownedTier) =>
       gearFor(activeOn(heroId, ownedTier));

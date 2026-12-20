@@ -232,6 +232,7 @@ bool _gearEmpty(TozGear g) =>
     g.damageTaken == 0 &&
     g.critBonus == 0 &&
     g.evade == 0 &&
+    g.healBoost == 0 &&
     g.manual == null;
 
 WireJson _gear(TozGear g) => {
@@ -239,6 +240,7 @@ WireJson _gear(TozGear g) => {
   if (g.damageTaken != 0) 'dmg': g.damageTaken,
   if (g.critBonus != 0) 'crit': g.critBonus,
   if (g.evade != 0) 'evade': g.evade,
+  if (g.healBoost != 0) 'healUp': g.healBoost,
   if (g.manual != null) 'manual': g.manual!.id,
 };
 
@@ -256,6 +258,7 @@ TozGear _readGear(Map m, TozDef? Function(String id)? tozById) {
     damageTaken: (m['dmg'] as num?)?.toDouble() ?? 0,
     critBonus: (m['crit'] as num?)?.toDouble() ?? 0,
     evade: (m['evade'] as num?)?.toDouble() ?? 0,
+    healBoost: (m['healUp'] as num?)?.toDouble() ?? 0,
     manual: manual,
   );
 }

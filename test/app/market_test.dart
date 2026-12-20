@@ -4,7 +4,7 @@ import 'package:kam/app/economy/shelves.dart';
 import 'package:kam/app/economy/wallet.dart';
 import 'package:kam/app/heroes/hero_shards.dart';
 import 'package:kam/app/server/game_server.dart';
-import 'package:kam_core/kam_core.dart' show TradeRules;
+import 'package:kam_core/kam_core.dart' show TradeRules, storyChapterIds;
 import 'package:kam_engine/kam_engine.dart';
 
 /// Pazar ekranının yüzleri sunucu eylemleriyle çalışır; testte aynı
@@ -14,12 +14,15 @@ void main() {
 
   var t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
 
-  Future<void> start({int akce = 0}) async {
-    TradeRules.researchCut = 0;
+  Future<void> start({int akce = 0, List<String> research = const []}) async {
     t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
     GameServer.instance.debugClock = () => t;
     await GameServer.instance.debugUseLocal(
-      state: {'akce': akce},
+      state: {
+        'akce': akce,
+        'research': research,
+        'story': {'done': storyChapterIds.length},
+      },
       clock: () => t,
     );
   }
@@ -36,14 +39,13 @@ void main() {
     expect(Market.costFor(od, akce, 21), 1);
   });
 
-  test('araştırma bedeli azaltır, en çok %10\'a', () async {
-    await start();
-    TradeRules.researchCut = 0.10;
+  test('Hayat Ağacı Pazarlık dalları bedeli %10\'a indirir', () async {
+    await start(research: ['govde_pazar_1']);
     expect(Market.fee, closeTo(0.20, 1e-9));
     expect(Market.costFor(akce, od, 8), 300);
-    TradeRules.researchCut = 0.5;
+    await start(research: ['govde_pazar_1', 'govde_pazar_2']);
     expect(Market.fee, closeTo(0.10, 1e-9));
-    TradeRules.researchCut = 0;
+    expect(TradeRules.feeWith(0.5), closeTo(0.10, 1e-9));
   });
 
   test('takas akçeyi düşer, cevheri ekler; yetmezse dokunmaz', () async {

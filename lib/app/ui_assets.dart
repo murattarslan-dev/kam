@@ -276,7 +276,15 @@ enum UiAsset {
   battleIconRetreat('battle_icon_retreat.png'),
 
   // Parşömen kapatma mührü (Murat 17 Ara: kılıçlı mum mühür).
-  parchmentClose('parchment_close.png');
+  parchmentClose('parchment_close.png'),
+  // Hayat Ağacı (Murat 20 Ara): haritadaki ağaç, araştırma ekranı başlığı ve
+  // gövde düğümlerinin simgeleri; dosya yoksa kodla çizilir.
+  lifeTree('life_tree.png'),
+  researchBackground('bg_research.jpg'),
+  iconRegen('icon_regen.png'),
+  iconLore('icon_lore.png'),
+  iconCrit('icon_crit.png'),
+  iconHealUp('icon_heal_up.png');
 
   const UiAsset(this.file, {this.slice, this.scale = 1});
 

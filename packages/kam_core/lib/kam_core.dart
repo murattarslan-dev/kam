@@ -12,6 +12,7 @@ export 'src/loot.dart';
 export 'src/market.dart';
 export 'src/player.dart';
 export 'src/progress_rules.dart';
+export 'src/research.dart';
 export 'src/server.dart';
 export 'src/story.dart';
 export 'src/story_battles.dart';

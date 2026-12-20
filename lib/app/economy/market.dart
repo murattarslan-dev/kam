@@ -26,13 +26,14 @@ extension TradeItemView on TradeItem {
 }
 
 abstract final class Market {
-  static double get fee => TradeRules.fee;
+  /// Hayat Ağacı'nın Pazarlık dallarıyla düşen bedel.
+  static double get fee => GameServer.instance.data.tradeFee;
 
   static int costFor(TradeItem give, TradeItem take, int amount) =>
-      TradeRules.costFor(give, take, amount);
+      TradeRules.costFor(give, take, amount, fee: fee);
 
   static int maxFor(TradeItem give, TradeItem take) =>
-      TradeRules.maxFor(give, take, give.owned);
+      TradeRules.maxFor(give, take, give.owned, fee: fee);
 
   /// Takası sunucuda yapar; açılan kahramanlar [opened]'a eklenir.
   static Future<TradeResult> trade(
