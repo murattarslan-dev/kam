@@ -84,28 +84,59 @@ class LocalGameBackend implements GameBackend {
 
   Map<String, Object?>? get state => _state;
 
+  /// Bellekteki savaşlar (battles satırlarının yerine).
+  final Map<String, LocalBattle> battles = {};
+
   @override
   Future<Map<String, Object?>> send(
     String action,
     Map<String, Object?> args,
   ) async {
     final now = clock?.call() ?? DateTime.now().millisecondsSinceEpoch;
+    final a = jsonDecode(jsonEncode(args)) as Map<String, Object?>;
+    // Edge işlevinin battles/battle_moves işini bellekte taklit eder.
+    String? battleId;
+    if (action == 'battle_move') {
+      battleId = a['id'] as String?;
+      final b = battles[battleId];
+      if (b == null || b.over) return {'error': 'no_battle', 'state': _state};
+      a['record'] = b.record;
+      a['log'] = b.log;
+    }
     final out = handleAction(
       state: _state,
       action: action,
-      args: jsonDecode(jsonEncode(args)) as Map<String, Object?>,
+      args: a,
       now: now,
       seed: _seed++,
     );
+    final res = jsonDecode(jsonEncode(out.result)) as Map<String, Object?>;
+    if (out.error == null && action == 'battle_start') {
+      battleId = 'local-${battles.length + 1}';
+      battles[battleId] = LocalBattle(
+        (res['record'] as Map).cast<String, Object?>(),
+      );
+      res['id'] = battleId;
+    }
+    if (out.error == null && battleId != null) {
+      final b = battles[battleId]!;
+      for (final m in res['moves'] as List? ?? const []) {
+        b.log.add(((m as Map)['m'] as Map).cast<String, Object?>());
+      }
+      if (res['over'] == true) b.over = true;
+    }
     final json = jsonDecode(jsonEncode(out.data.toJson()));
     if (out.error == null) _state = json as Map<String, Object?>;
-    return {
-      'state': json,
-      'result': jsonDecode(jsonEncode(out.result)),
-      'error': out.error,
-      'now': now,
-    };
+    return {'state': json, 'result': res, 'error': out.error, 'now': now};
   }
+}
+
+class LocalBattle {
+  LocalBattle(this.record);
+
+  final Map<String, Object?> record;
+  final List<Map<String, Object?>> log = [];
+  bool over = false;
 }
 
 class GameServer extends ChangeNotifier {
@@ -119,6 +150,7 @@ class GameServer extends ChangeNotifier {
   int _rev = 0;
   int _offsetMs = 0;
   Future<void> _queue = Future.value();
+  int _pending = 0;
 
   /// Sunucudan okunan son veri (yalnız okumak için; değiştirmek eylemle).
   PlayerData get data => _data;
@@ -133,6 +165,10 @@ class GameServer extends ChangeNotifier {
   /// değerler bununla hesaplanır.
   int now() =>
       debugClock?.call() ?? DateTime.now().millisecondsSinceEpoch + _offsetMs;
+
+  /// Testler: bağlı katman (bellekteki savaşlara bakmak için).
+  @visibleForTesting
+  GameBackend? get debugBackend => _backend;
 
   /// Testler için saat.
   @visibleForTesting
@@ -152,12 +188,18 @@ class GameServer extends ChangeNotifier {
     Map<String, Object?> args = const {},
   ]) {
     final c = Completer<GameReply>();
+    // Sıra boşsa kuyruk çağıranın bölgesinde yeniden başlar (testlerin
+    // sahte saatinde de ilerlesin).
+    if (_pending == 0) _queue = Future<void>.value();
+    _pending++;
     _queue = _queue.then((_) async {
       try {
         c.complete(await _send(action, args));
       } catch (e) {
         debugPrint('game $action: $e');
         c.complete(const GameReply(error: 'network'));
+      } finally {
+        _pending--;
       }
     });
     return c.future;
@@ -205,6 +247,7 @@ class GameServer extends ChangeNotifier {
     int Function()? clock,
   }) async {
     _queue = Future.value();
+    _pending = 0;
     _offsetMs = 0;
     _data = PlayerData();
     _ready = false;

@@ -10,6 +10,7 @@ import '../app/heroes/hero_bond.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
+import '../app/server/battle_room.dart';
 import '../app/story/miracle_unlocks.dart';
 import '../app/widgets/parchment.dart';
 import '../app/theme.dart';
@@ -210,8 +211,47 @@ class _SetupScreenState extends State<SetupScreen> {
     setState(() => _picks[side] = ids.take(5).toList());
   }
 
-  void _start() {
+  Future<void> _start() async {
     if (_picks[Side.b]!.isEmpty) _randomize(Side.b);
+    if (_practice) {
+      // Hazırlık maçı sunucuda kurulur ve oynanır (Murat 20 Ara): kendi
+      // tarafın sunucudaki gelişiminle, bot sunucuda oynar.
+      final room = await BattleRoom.start({
+        'kind': 'practice',
+        'team': _picks[Side.a]!,
+        'rival': _picks[Side.b]!,
+        'rivalTier': _rivalTierSetting,
+        'rivalLevel': _rivalLevel,
+        'first': switch (_first) {
+          FirstMove.me => 'a',
+          FirstMove.rival => 'b',
+          FirstMove.random => 'random',
+        },
+        'bot': _bot.personality.toJson(),
+        'difficulty': _bot.difficulty.name,
+      });
+      if (!mounted) return;
+      if (room == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(parchmentSnack('Savaş sunucuda açılamadı'));
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => BattleScreen(
+            setup: room.setup,
+            room: room,
+            vsBot: true,
+            bot: _bot.personality,
+            botDifficulty: _bot.difficulty,
+            botName: _bot.name,
+            practice: true,
+          ),
+        ),
+      );
+      return;
+    }
     SideSetup build(Side side, List<String> ids) => SideSetup(
       field: [for (final id in ids.take(3)) _unit(side, id)],
       bench: [for (final id in ids.skip(3)) _unit(side, id)],

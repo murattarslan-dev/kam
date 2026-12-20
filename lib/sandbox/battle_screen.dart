@@ -19,6 +19,7 @@ import 'battle_report.dart';
 import 'package:kam_core/kam_core.dart' show BattleRewards, BattleUnitResult;
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/kam_level.dart';
+import '../app/server/battle_room.dart';
 import '../app/server/game_server.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
@@ -89,7 +90,12 @@ class BattleScreen extends StatefulWidget {
     this.pvp,
     this.spectate = false,
     this.sideNames,
+    this.room,
   });
+
+  /// Sunucudaki savaş (bot ve hikaye savaşları, Murat 20 Ara): hamleler
+  /// sunucuya gider, bot sunucuda oynar; kurulum odanın kurulumudur.
+  final BattleRoom? room;
 
   /// İzleyici (turnuva maçları, Murat 20 Ara): hamle yapılamaz, hamleler
   /// yalnız bağlantıdan gelir, sonuç bildirilmez.
@@ -167,6 +173,18 @@ class _BattleScreenState extends State<BattleScreen>
   bool _botRunning = false;
   bool _endShown = false;
 
+  /// Sunucudaki savaş: bot yerelde oynamaz, hamleleri odadan gelir.
+  BattleRoom? _room;
+
+  /// Sunucudan gelen, henüz ekrana yansımamış hamleler (numarayla).
+  final Map<int, RoomMove> _roomPending = {};
+  bool _roomDraining = false;
+
+  /// Kendi uyguladığımız hamlelerin özetleri (sunucunun özetiyle
+  /// karşılaştırılır).
+  final Map<int, int> _hashAt = {};
+  bool _resyncing = false;
+
   BattleState get _s => _battle.state;
 
   PvpLink? get _pvp => widget.pvp;
@@ -176,7 +194,10 @@ class _BattleScreenState extends State<BattleScreen>
   Side get _foe => _me.other;
 
   /// Hazırlık gibi gelişime dokunmayan maç: hazırlık ya da ganimetsiz PvP.
-  bool get _noRewards => widget.practice || (_pvp != null && !_pvp!.rewards);
+  /// Sunucu savaşları (hikaye, hazırlık) şimdilik ganimetsiz; ganimetli
+  /// olunca ödülü sunucu savaş biterken kendisi hesaplar.
+  bool get _noRewards =>
+      widget.practice || _room != null || (_pvp != null && !_pvp!.rewards);
 
   /// Günlükteki hamle sayısı (PvP).
   int _moves = 0;
@@ -202,6 +223,7 @@ class _BattleScreenState extends State<BattleScreen>
     SpriteBank.onLoaded = () {
       if (mounted) setState(() {});
     };
+    _room = widget.room;
     _restart();
     _pvp?.listen(_onRemote);
     _siraTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tickSira());
@@ -223,6 +245,7 @@ class _BattleScreenState extends State<BattleScreen>
   void dispose() {
     _siraTimer?.cancel();
     _pvp?.close();
+    _room?.close();
     arenaMe = Side.a;
     _ticker.dispose();
     _clock.dispose();
@@ -277,7 +300,19 @@ class _BattleScreenState extends State<BattleScreen>
   int _restarts = 0;
 
   void _restart() {
-    _battle = Battle.start(_restarts++ == 0 ? widget.setup : _freshSetup());
+    final room = _room;
+    _battle = Battle.start(
+      room != null
+          ? room.setup
+          : _restarts == 0
+          ? widget.setup
+          : _freshSetup(),
+    );
+    _restarts++;
+    _moves = 0;
+    _hashAt.clear();
+    _roomPending.clear();
+
     _siraOf = -1;
     _siraLeft = _siraSeconds;
     _log.clear();
@@ -300,6 +335,12 @@ class _BattleScreenState extends State<BattleScreen>
       }
       _fx.reset();
       pvp.waitingForRival = !_s.isOver && _s.current != _me;
+    }
+    if (room != null) {
+      room.listen(_offerRoom);
+      for (final m in room.opening) {
+        _offerRoom(m);
+      }
     }
     final coach = widget.coach;
     if (coach != null && _restarts == 1) {
@@ -428,7 +469,10 @@ class _BattleScreenState extends State<BattleScreen>
       return false;
     }
     _moves++;
+    _hashAt[_moves] = _s.hash;
     _rivalWait = 0;
+    final room = _room;
+    if (room != null && !remote) _sendToRoom(room, action, _moves);
     final pvp = _pvp;
     if (pvp != null) {
       if (!remote) pvp.send(action, _moves, _s.hash);
@@ -619,7 +663,9 @@ class _BattleScreenState extends State<BattleScreen>
     });
     if (!_apply(Retreat(side))) return;
     if (_s.pendingRetreat == null) return;
-    if (widget.vsBot) {
+    if (_room != null) {
+      // Bot sunucuda töreye uyar; cevabı odadan gelir.
+    } else if (widget.vsBot) {
       // Bot töreye uyar: çekilmeye izin verir.
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (mounted)
@@ -698,7 +744,7 @@ class _BattleScreenState extends State<BattleScreen>
       ).then((again) {
         if (!mounted) return;
         if (again == true && pvp == null) {
-          setState(_restart);
+          _again();
         } else {
           Navigator.of(context).pop(_s.outcome?.winner == _me);
         }
@@ -772,8 +818,109 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
+  /// "Tekrar": sunucu savaşında yeni oda açılır.
+  Future<void> _again() async {
+    final room = _room;
+    if (room == null) {
+      setState(_restart);
+      return;
+    }
+    room.close();
+    final next = await room.again();
+    if (!mounted) return;
+    if (next == null) {
+      _snack('Savaş sunucuda açılamadı', warn: true, seconds: 3.5);
+      Navigator.of(context).pop(false);
+      return;
+    }
+    setState(() {
+      _room = next;
+      _restart();
+    });
+  }
+
+  /// Oyuncunun hamlesi sunucuya gider; cevapta botun hamleleri gelir.
+  void _sendToRoom(BattleRoom room, BattleAction action, int n) {
+    room.send(action, n).then((r) {
+      if (!mounted || room != _room) return;
+      if (!r.ok) {
+        debugPrint('battle_move $n: ${r.error}');
+        _resync(room);
+        return;
+      }
+      for (final m in r.moves) {
+        _offerRoom(m);
+      }
+    });
+  }
+
+  /// Odadan (REST cevabı ya da yayın) gelen hamle. Kendi hamlemizse özet
+  /// karşılaştırılır; botunkiyse sırayla oynatılır.
+  void _offerRoom(RoomMove m) {
+    if (!mounted || _resyncing) return;
+    if (m.n <= _moves) {
+      final mine = _hashAt[m.n];
+      if (mine != null && m.hash != 0 && mine != m.hash) _resync(_room!);
+      return;
+    }
+    _roomPending[m.n] = m;
+    _drainRoom();
+  }
+
+  Future<void> _drainRoom() async {
+    if (_roomDraining) return;
+    _roomDraining = true;
+    while (mounted && _roomPending.containsKey(_moves + 1) && !_resyncing) {
+      await _fx.idle();
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      if (!mounted || _resyncing) break;
+      final m = _roomPending.remove(_moves + 1);
+      if (m == null) break;
+      final ok = _apply(m.action, fromBot: true, remote: true);
+      if (!ok || (m.hash != 0 && m.hash != _s.hash)) {
+        _roomDraining = false;
+        _resync(_room!);
+        return;
+      }
+    }
+    _roomDraining = false;
+  }
+
+  /// Ekran sunucudan ayrıştı: günlük sunucudan okunup savaş yeniden kurulur.
+  Future<void> _resync(BattleRoom room) async {
+    if (_resyncing) return;
+    _resyncing = true;
+    final log = await room.fetchLog();
+    if (!mounted) return;
+    _resyncing = false;
+    if (log == null) {
+      _snack('Sunucuyla bağlantı koptu', warn: true, seconds: 3.5);
+      return;
+    }
+    final battle = Battle.start(room.setup);
+    _stats.reset();
+    _stats.add(battle.state, battle.openingEvents);
+    _hashAt.clear();
+    for (final m in log) {
+      final r = battle.apply(m.action);
+      if (!r.accepted) break;
+      _stats.add(battle.state, r.events);
+      _hashAt[m.n] = battle.state.hash;
+    }
+    setState(() {
+      _battle = battle;
+      _moves = _hashAt.length;
+      _roomPending.clear();
+      _fx.reset();
+      _selected = null;
+      _target = null;
+      _mode = _Mode.none;
+    });
+    _checkEnd();
+  }
+
   Future<void> _maybeRunBot() async {
-    if (!widget.vsBot || _botRunning) return;
+    if (!widget.vsBot || _botRunning || _room != null) return;
     if (_s.isOver || _s.current != Side.b) return;
     _botRunning = true;
     final tried = <String>{};
