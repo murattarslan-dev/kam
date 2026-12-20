@@ -11,149 +11,53 @@
 ///   kendiliğinden dolması 1 dakika sürecek can başına 1 kristal. Reklam
 ///   henüz yok; test derlemesinde doldurma ücretsiz.
 ///
-/// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
+/// Kurallar ortak pakette (packages/kam_core), can kaydı sunucuda; savaş
+/// sonunu ve doldurmayı sunucu yazar.
 library;
 
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kam_engine/kam_engine.dart';
 
-import '../economy/economy_rules.dart';
+import '../server/game_server.dart';
 
-abstract final class HealthRules {
-  static const regenPerSecond = 2500.0;
-  static const reviveDelayMs = 1000;
-  static const reviveHp = 2500;
-}
+export 'package:kam_core/kam_core.dart' show HealthRules;
 
-class _Record {
-  _Record(this.hp, this.at);
-
-  /// [at] anındaki can (mutlak).
-  final int hp;
-
-  /// ms; ölüm kaydında diriliş anı.
-  final int at;
-}
-
-/// Kahramanların savaş dışındaki canı. Kaydı olmayan kahraman tam canlı.
+/// Kahramanların savaş dışındaki canı (sunucudaki verinin okuma yüzü).
+/// Kaydı olmayan kahraman tam canlı.
 class HeroHealth extends ChangeNotifier {
-  HeroHealth._();
+  HeroHealth._() {
+    GameServer.instance.addListener(notifyListeners);
+  }
 
   static final HeroHealth instance = HeroHealth._();
 
-  static const _key = 'hero_health.v2'; // v2: can ×100 ölçek
-
-  final Map<String, _Record> _records = {};
-  bool _loaded = false;
-
-  @visibleForTesting
-  int Function() now = () => DateTime.now().millisecondsSinceEpoch;
+  static GameServer get _s => GameServer.instance;
 
   /// [maxHp] (1. kademe, seviye ve uyum dahil) üstünden şu anki can.
-  int hpOf(String heroId, int maxHp) {
-    final r = _records[heroId];
-    if (r == null) return maxHp;
-    final t = now();
-    if (t < r.at) return 0; // diriliş bekleniyor
-    final regen = (t - r.at) / 1000 * HealthRules.regenPerSecond;
-    return min(maxHp, r.hp + regen.floor());
-  }
+  int hpOf(String heroId, int maxHp) => _s.data.hpOf(heroId, maxHp, _s.now());
 
   double ratioOf(String heroId, int maxHp) =>
       maxHp <= 0 ? 1 : hpOf(heroId, maxHp) / maxHp;
 
   /// Tam dolmasına kalan süre.
-  Duration timeToFull(String heroId, int maxHp) {
-    final r = _records[heroId];
-    if (r == null) return Duration.zero;
-    final t = now();
-    final missing = maxHp - hpOf(heroId, maxHp);
-    if (missing <= 0) return Duration.zero;
-    final wait = max(0, r.at - t);
-    return Duration(
-      milliseconds: wait + (missing / HealthRules.regenPerSecond * 1000).ceil(),
-    );
-  }
+  Duration timeToFull(String heroId, int maxHp) =>
+      _s.data.timeToFull(heroId, maxHp, _s.now());
 
   bool isFull(String heroId, int maxHp) => hpOf(heroId, maxHp) >= maxHp;
 
   /// Tam cana eksik kalan can.
   int missingOf(String heroId, int maxHp) => maxHp - hpOf(heroId, maxHp);
 
-  /// [heroes] (kimlik → en çok can) için kristalle doldurma bedeli: dolacak
-  /// can kadar (bkz. EconomyRules.crystalForHeal).
-  int healCost(Map<String, int> heroes) {
-    var missing = 0;
-    for (final e in heroes.entries) {
-      missing += missingOf(e.key, e.value);
-    }
-    return EconomyRules.crystalForHeal(
-      missing,
-      regenPerSecond: HealthRules.regenPerSecond,
-    );
-  }
+  /// [heroes] için kristalle doldurma bedeli (dolacak can kadar).
+  int healCost(Iterable<HeroDef> heroes) => _s.data.healCost(heroes, _s.now());
 
-  Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      for (final e in prefs.getStringList(_key) ?? const <String>[]) {
-        final p = e.split(':');
-        if (p.length != 3) continue;
-        final hp = int.tryParse(p[1]);
-        final at = int.tryParse(p[2]);
-        if (hp != null && at != null) _records[p[0]] = _Record(hp, at);
-      }
-    } catch (_) {
-      return;
-    }
-    notifyListeners();
-  }
-
-  /// Savaş sonu: kahraman kalan can oranıyla çıkar; ölü (oran 0) ise
-  /// 1 sn sonra 2500 canla dirilir.
-  void afterBattle(Map<String, ({double ratio, int maxHp})> exits) {
-    final t = now();
-    for (final e in exits.entries) {
-      final maxHp = e.value.maxHp;
-      final hp = (maxHp * e.value.ratio.clamp(0.0, 1.0)).round();
-      _records[e.key] = hp <= 0
-          ? _Record(
-              min(HealthRules.reviveHp, maxHp),
-              t + HealthRules.reviveDelayMs,
-            )
-          : _Record(hp, t);
-    }
-    notifyListeners();
-    _save();
-  }
+  Future<void> load() async {}
 
   /// Ödüllü reklam: bir kahraman anında dolar.
-  void fill(String heroId) {
-    _records.remove(heroId);
-    notifyListeners();
-    _save();
-  }
+  Future<bool> fill(String heroId) async =>
+      (await _s.call('heal_ad', {'hero': heroId})).ok;
 
-  /// Kristal: tüm kadro anında dolar.
-  void fillAll() {
-    _records.clear();
-    notifyListeners();
-    _save();
-  }
-
-  Future<void> _save() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_key, [
-        for (final e in _records.entries)
-          '${e.key}:${e.value.hp}:${e.value.at}',
-      ]);
-    } catch (_) {
-      // Kayıt yapılamazsa yalnız bu oturumda geçerli kalır.
-    }
-  }
+  /// Kristal: verilen kadro anında dolar; bedel sunucuda düşülür.
+  Future<bool> fillWithCrystals(Iterable<String> heroIds) async =>
+      (await _s.call('heal_crystals', {'heroes': heroIds.toList()})).ok;
 }

@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/audio/sfx.dart';
 import 'package:kam/app/audio/tap_sound.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kam/app/server/game_server.dart';
 
 /// Ortak tıklama sesi: tıklanabilir her öğe bir kez ses verir; pasif
 /// düğme, düz zemin ve QuietTap alanı vermez; kendi sesini çalan öğe
 /// ikinci ses almaz.
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'sfxEnabled': false});
+    await GameServer.instance.debugUseLocal(
+      state: {
+        'settings': {'sfxEnabled': false},
+      },
+    );
     await Sfx.instance.load();
+    Sfx.instance.applyServerSettings();
   });
 
   Future<int> tapCount(WidgetTester tester, Finder f) async {

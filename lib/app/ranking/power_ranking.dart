@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../heroes/hero_catalog.dart';
-import '../heroes/hero_progress.dart';
 
 /// Sıralamadaki bir oyuncu.
 class RankEntry {
@@ -47,8 +46,8 @@ class RankingData {
 }
 
 /// Genel güç sıralaması (Murat 19 Ara): oyundaki tüm oyuncular savaş
-/// gücüne göre. Güç telefonda hesaplanır ([accountWarPower]); oyuncu kendi
-/// değerini `profiles.war_power`a yazar, herkes okur.
+/// gücüne göre. Gücü sunucu hesaplar ve her eylemde `profiles.war_power`a
+/// yazar (Murat 20 Ara: hesaplar sunucuda); herkes okur.
 class PowerRanking {
   PowerRanking._();
 
@@ -57,48 +56,16 @@ class PowerRanking {
 
   static SupabaseClient? _db;
   static String? _playerId;
-  static int? _pushed;
-  static Timer? _debounce;
-  static bool _columnMissing = false;
 
-  /// Ana sayfa açılınca çağrılır: güç değiştikçe anında sunucuya yazar
-  /// (aynı anda gelen değişiklikler kısa bir bekleyişle tek yazıya iner). Sütun yoksa ya da bağlantı yoksa sessizce vazgeçer.
+  /// Ana sayfa açılınca çağrılır: sıralama sorguları bu bağlantıyı kullanır.
   static void startSync(SupabaseClient db, String? playerId) {
     if (playerId == null) return;
-    final first = _db == null;
     _db = db;
     _playerId = playerId;
-    if (!first) return;
-    HeroProgress.listenable.addListener(_schedule);
-    _schedule();
   }
 
-  static void _schedule() {
-    _debounce?.cancel();
-    _debounce = Timer(
-      const Duration(milliseconds: 300),
-      () => unawaited(pushNow()),
-    );
-  }
-
-  /// Güncel gücü hemen yazar (sıralama ekranı açılırken de çağrılır ki
-  /// oyuncu kendini güncel değeriyle görsün).
-  static Future<void> pushNow() async {
-    final db = _db, id = _playerId;
-    if (db == null || id == null || _columnMissing) return;
-    final power = accountWarPower();
-    if (power == _pushed) return;
-    try {
-      await db.from('profiles').update({'war_power': power}).eq('id', id);
-      _pushed = power;
-    } on PostgrestException catch (e) {
-      // 42703 / PGRST204: sütun yok (şema henüz güncellenmedi).
-      if (e.code == '42703' || e.code == 'PGRST204') _columnMissing = true;
-      debugPrint('Sıralama: güç yazılamadı: ${e.message}');
-    } catch (e) {
-      debugPrint('Sıralama: güç yazılamadı: $e');
-    }
-  }
+  /// Gücü sunucu yazar; geriye uyum için boş.
+  static Future<void> pushNow() async {}
 
   /// Sunucudaki profil değişikliklerini dinler (Supabase Realtime): herhangi
   /// bir oyuncunun gücü ya da adı değişince [onChange] çağrılır. Dönen kanal

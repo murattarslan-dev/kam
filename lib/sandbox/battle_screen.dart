@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' show Random;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -17,14 +16,10 @@ import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_report.dart';
-import '../app/economy/loot.dart';
-import '../app/economy/wallet.dart';
-import '../app/heroes/hero_bond.dart';
-import '../app/heroes/hero_shards.dart';
-import '../app/heroes/hero_health.dart';
+import 'package:kam_core/kam_core.dart' show BattleRewards, BattleUnitResult;
 import '../app/heroes/hero_progress.dart';
-import '../app/heroes/hero_xp.dart';
 import '../app/heroes/kam_level.dart';
+import '../app/server/game_server.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
@@ -669,13 +664,14 @@ class _BattleScreenState extends State<BattleScreen>
     final san = pvp == null || _desync
         ? Future<int?>.value()
         : pvp.finish(o.winner, _s.hash, _moves);
-    _fx.idle().then((_) => san).then((sanDelta) {
+    _fx.idle().then((_) => san).then((sanDelta) async {
       if (!mounted || _desync) return;
       // Hazırlık maçı yalnız strateji içindir: gelişime dokunmaz.
-      final kamBefore = KamProgress.instance.level;
-      final xp = _noRewards ? const <String, XpResult>{} : _awardXp();
-      final kamAfter = KamProgress.instance.level;
-      final loot = _noRewards ? null : _awardLoot();
+      // Gelişim ve ganimeti sunucu hesaplar (Murat 20 Ara).
+      final rewards = _noRewards ? null : await _awardRewards();
+      if (!mounted) return;
+      final xp = rewards?.xp ?? const <String, XpResult>{};
+      final loot = rewards?.loot;
       final kind = widget.spectate
           ? ' · İzleyici'
           : pvp == null
@@ -689,15 +685,7 @@ class _BattleScreenState extends State<BattleScreen>
         stats: _stats,
         xp: xp,
         loot: loot,
-        kam: _noRewards
-            ? null
-            : KamResult(
-                gain: _lastKamGain,
-                levelBefore: kamBefore,
-                levelAfter: kamAfter,
-                mertebe: KamProgress.instance.mertebe.name,
-                newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
-              ),
+        kam: rewards?.kam,
         title: '${outcomeText(o)}$kind',
         sideNames: widget.sideNames != null
             ? widget.sideNames!
@@ -718,99 +706,70 @@ class _BattleScreenState extends State<BattleScreen>
     });
   }
 
-  int _lastKamGain = 0;
-
-  /// Ganimet (Murat 19 Ara): her savaş rastgele kahraman parçası (role göre
-  /// olasılık, bütün kahramanlardan), akçe ve yenilen rakiplerin
-  /// elementinden cevher verir. 10 parçası biriken kahraman açılır.
-  LootResult _awardLoot() {
-    final loot = rollLoot(
-      rng: Random(),
-      won: _s.outcome?.winner == _me,
-      pool: [for (final h in sandboxHeroes) h.def],
-      pvp: _pvp != null,
-      defeated: [
-        for (final u in _s.sideOf(_foe).units)
-          if (!u.isAlive) u.def.element,
-      ],
-    );
-    final names = {for (final h in sandboxHeroes) h.def.id: h.name};
-    final opened = HeroShards.instance.add(
-      loot.shards,
-      owned: HeroProgress.owns,
-    );
-    Wallet.instance.addAkce(loot.akce);
-    Wallet.instance.addOre(loot.ore);
-    return LootResult(
-      shards: {
-        for (final e in loot.shards.entries) names[e.key] ?? e.key: e.value,
-      },
-      akce: loot.akce,
-      ore: {for (final e in loot.ore.entries) elementName(e.key): e.value},
-      opened: [for (final id in opened) names[id] ?? id],
-    );
-  }
-
-  /// Maç sonu: yalnız oyuncunun takımı (Side.a). Kahraman XP'si, kamın
-  /// payı, uyum ve savaştan çıkış canı yazılır; seviye/kademe/uyum
-  /// öncesi-sonrası raporda gösterilir.
-  Map<String, XpResult> _awardXp() {
-    final store = HeroXp.instance;
+  /// Maç sonu (Murat 20 Ara: hesaplar sunucuda): oyuncunun takımının
+  /// savaştaki durumu sunucuya gider; XP, kam payı, uyum, çıkış canı ve
+  /// ganimeti (rastgele parça, akçe, yenilen rakiplerin elementinden
+  /// cevher) sunucu hesaplayıp yazar. Rapor sunucunun yanıtından çizilir.
+  Future<({Map<String, XpResult> xp, LootResult? loot, KamResult? kam})?>
+  _awardRewards() async {
     final team = _s.sideOf(_me).units;
-    final scores = [for (final u in team) _stats.of(u.id).score];
-    final gains = allocateXp([
-      for (final u in team)
-        XpEntrant(
-          heroId: u.def.id,
-          score: _stats.of(u.id).score,
-          level: store.levelOf(u.def.id),
-        ),
-    ]);
-    final before = {for (final u in team) u.def.id: store.levelOf(u.def.id)};
-    final tierBefore = {
-      for (final u in team) u.def.id: HeroProgress.ownedTier(u.def.id),
-    };
-    store.add(gains);
-
-    // Kam: takım havuzunun beşte biri.
-    _lastKamGain = kamGainFromPool(teamXpPool(scores));
-    KamProgress.instance.add(_lastKamGain);
-
-    // Uyum: sahaya çıkan (yedekte hiç girmemiş olmayan) +2, kazanınca +1.
-    final won = _s.outcome?.winner == _me;
-    final bond = HeroBond.instance.afterBattle(
-      team: team.map((u) => u.def.id),
-      fought: {
+    final r = await GameServer.instance.call('battle_end', {
+      'won': _s.outcome?.winner == _me,
+      'pvp': _pvp != null,
+      'defeated': [
+        for (final u in _s.sideOf(_foe).units)
+          if (!u.isAlive) u.def.element.name,
+      ],
+      'team': [
         for (final u in team)
-          if (u.location != UnitLocation.bench) u.def.id,
-      },
-      won: won,
-    );
-
-    // Can: kalan oranla çıkılır (yeni seviyenin canına aynı oranla);
-    // kurban edilen 1 canla, ölen 1 sn sonra 25 canla döner.
-    HeroHealth.instance.afterBattle({
-      for (final u in team)
-        u.def.id: (
-          ratio: u.sacrificed
-              ? 1 / HeroProgress.maxHp(u.def)
-              : (u.isAlive ? u.hpRatio : 0.0),
-          maxHp: HeroProgress.maxHp(u.def),
-        ),
+          BattleUnitResult(
+            heroId: u.def.id,
+            score: _stats.of(u.id).score,
+            fought: u.location != UnitLocation.bench,
+            alive: u.isAlive,
+            hpRatio: u.hpRatio,
+            sacrificed: u.sacrificed,
+          ).toJson(),
+      ],
     });
-
-    return {
-      for (final e in gains.entries)
-        e.key: XpResult(
-          gain: e.value,
-          levelBefore: before[e.key]!,
-          levelAfter: levelForXp(store.xpOf(e.key)),
-          tierBefore: tierBefore[e.key]!,
-          tierAfter: HeroProgress.ownedTier(e.key),
-          bondBefore: bond[e.key]?.$1,
-          bondAfter: bond[e.key]?.$2,
-        ),
-    };
+    if (!r.ok) {
+      _snack('Sonuç sunucuya yazılamadı', warn: true, seconds: 3.5);
+      return null;
+    }
+    final res = BattleRewards.fromJson(r.result);
+    final names = {for (final h in sandboxHeroes) h.def.id: h.name};
+    return (
+      xp: {
+        for (final e in res.heroes.entries)
+          e.key: XpResult(
+            gain: e.value.gain,
+            levelBefore: e.value.levelBefore,
+            levelAfter: e.value.levelAfter,
+            tierBefore: e.value.tierBefore,
+            tierAfter: e.value.tierAfter,
+            bondBefore: e.value.bondBefore,
+            bondAfter: e.value.bondAfter,
+          ),
+      },
+      loot: LootResult(
+        shards: {
+          for (final e in res.loot.shards.entries)
+            names[e.key] ?? e.key: e.value,
+        },
+        akce: res.loot.akce,
+        ore: {
+          for (final e in res.loot.ore.entries) elementName(e.key): e.value,
+        },
+        opened: [for (final id in res.opened) names[id] ?? id],
+      ),
+      kam: KamResult(
+        gain: res.kamGain,
+        levelBefore: res.kamBefore,
+        levelAfter: res.kamAfter,
+        mertebe: mertebeFor(res.kamAfter).name,
+        newMertebe: mertebeFor(res.kamBefore) != mertebeFor(res.kamAfter),
+      ),
+    );
   }
 
   Future<void> _maybeRunBot() async {

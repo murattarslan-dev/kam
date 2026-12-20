@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
+import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
 import '../../sandbox/setup_screen.dart';
@@ -54,7 +54,7 @@ typedef TournamentDemo = ({
 enum _Tab { ranking, finals, rewards, rules }
 
 class _TournamentScreenState extends State<TournamentScreen> {
-  static const _teamKey = 'tournament_team_ids';
+  static const _teamKey = 'tournament';
 
   KamEvent get _e => widget.event;
 
@@ -107,8 +107,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
 
   Future<void> _load() async {
     await HeroProgress.loadAll();
-    final prefs = await SharedPreferences.getInstance();
-    final ids = (prefs.getStringList(_teamKey) ?? const [])
+    final ids = (GameServer.instance.data.teams[_teamKey] ?? const [])
         .where((id) => heroById.containsKey(id) && HeroProgress.owns(id))
         .toList();
     final leagueOver = _e.hasFinal && !_e.leagueOpen && _e.started;
@@ -146,8 +145,12 @@ class _TournamentScreenState extends State<TournamentScreen> {
         ),
       );
       if (ids == null || ids.isEmpty) return null;
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_teamKey, ids);
+      unawaited(
+        GameServer.instance.call('set_team', {
+          'kind': _teamKey,
+          'heroes': ids,
+        }),
+      );
       await EventService.enter(_e.id, PvpLobby.buildSide(ids, rewards: false));
       return ids;
     } on TournamentError catch (e) {

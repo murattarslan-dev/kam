@@ -1,0 +1,892 @@
+/// Oyuncunun bütün kalıcı verisi ve onu değiştiren kurallar (Murat 20 Ara:
+/// telefonda veri tutulmaz, her şey sunucuda).
+///
+/// Sunucuda `player_state.data` (jsonb) bu sınıfın [toJson] biçimidir. Tek
+/// yazıcı `game` Edge Function'ıdır: satırı kilitler, [PlayerData.fromJson]
+/// ile açar, bir eylemi uygular (bkz. server.dart), [toJson] ile yazar.
+/// İstemci aynı sınıfı yalnız okumak (ekranda göstermek) için kullanır.
+///
+/// Zamanla değişen değerler (can dolumu, uyum düşüşü) saklanmaz; "şu anda
+/// şu değer" kaydedilir, okuyan [now] (ms) ile hesaplar.
+library;
+
+import 'dart:math';
+
+import 'package:kam_engine/kam_engine.dart';
+
+import 'chests.dart';
+import 'economy_rules.dart';
+import 'loot.dart';
+import 'market.dart';
+import 'progress_rules.dart';
+import 'story.dart';
+import 'toz.dart';
+
+/// Bir eylemin kurala takıldığı durum; sunucu 400 ile döndürür.
+class GameRuleError implements Exception {
+  const GameRuleError(this.code);
+
+  /// Makine okunur neden (ör. `not_enough`, `sold_out`, `tier_locked`).
+  final String code;
+
+  @override
+  String toString() => 'GameRuleError($code)';
+}
+
+/// Yıldız doldurulamama nedeni.
+enum StarBlock { maxed, tierLocked, shards, akce }
+
+class PlayerData {
+  PlayerData();
+
+  /// Veri biçiminin sürümü.
+  static const version = 1;
+
+  int akce = 0;
+  int crystals = 0;
+  final Map<HeroElement, int> ore = {};
+
+  /// Elde duran (harcanmamış) parça.
+  final Map<String, int> shards = {};
+
+  /// Dolu yıldız (0-15).
+  final Map<String, int> stars = {};
+
+  /// Parçayla açılmış kahramanlar.
+  final Set<String> unlocked = {};
+
+  /// "Kademe atlat" ile çıkılan kademe (1-3).
+  final Map<String, int> tiers = {};
+
+  /// Hikaye/etkinlikle verilen kahramanlar.
+  final Set<String> granted = {};
+
+  /// Kahraman başına toplam XP.
+  final Map<String, int> xp = {};
+  int kamXp = 0;
+
+  /// Uyum: (puan, son savaşa götürülme anı ms).
+  final Map<String, (double, int)> bond = {};
+
+  /// Savaş dışı can: (o andaki can, an ms; ölümde diriliş anı).
+  /// Kaydı olmayan kahraman tam canlı.
+  final Map<String, (int, int)> health = {};
+
+  /// Envanterdeki sandıklar ve açılan sandıklardan seçilmeyi bekleyen
+  /// seçmeli parça.
+  final Map<ChestKind, int> chests = {};
+  int chestChoice = 0;
+
+  /// Töz kopyaları (tarif → adet) ve takılı tarifler (kahraman → tarifler).
+  final Map<String, int> tozCopies = {};
+  final Map<String, List<String>> tozEquipped = {};
+
+  /// Geçilen ana bölüm sayısı ve yan hikaye başına geçilen bölüm.
+  int storyDone = 0;
+  final Map<String, int> side = {};
+
+  /// Rafların günü (yyyymmdd) ve o gün alınanlar.
+  int shelfDay = 0;
+  final Map<String, int> shelfBought = {};
+
+  /// Kayıtlı takımlar (ör. `pvp`, `tournament`).
+  final Map<String, List<String>> teams = {};
+
+  /// Oyuncu ayarları (dil, ses, hazırlık botu vb.); kurala tabi değil.
+  final Map<String, Object?> settings = {};
+
+  // ---------------------------------------------------------------------
+  // JSON
+
+  factory PlayerData.fromJson(Map<String, Object?>? j) {
+    final d = PlayerData();
+    if (j == null) return d;
+    int i(Object? v) => (v as num?)?.toInt() ?? 0;
+    Map<String, int> ints(Object? v) => {
+      for (final e in (v as Map? ?? const {}).entries)
+        '${e.key}': (e.value as num?)?.toInt() ?? 0,
+    };
+    d.akce = i(j['akce']);
+    d.crystals = i(j['crystals']);
+    for (final e in ints(j['ore']).entries) {
+      final el = _element(e.key);
+      if (el != null) d.ore[el] = e.value;
+    }
+    d.shards.addAll(ints(j['shards']));
+    d.stars.addAll(ints(j['stars']));
+    d.unlocked.addAll([for (final s in j['unlocked'] as List? ?? []) '$s']);
+    d.tiers.addAll(ints(j['tiers']));
+    d.granted.addAll([for (final s in j['granted'] as List? ?? []) '$s']);
+    d.xp.addAll(ints(j['xp']));
+    d.kamXp = i(j['kamXp']);
+    for (final e in (j['bond'] as Map? ?? const {}).entries) {
+      final l = e.value as List;
+      d.bond['${e.key}'] = ((l[0] as num).toDouble(), (l[1] as num).toInt());
+    }
+    for (final e in (j['health'] as Map? ?? const {}).entries) {
+      final l = e.value as List;
+      d.health['${e.key}'] = ((l[0] as num).toInt(), (l[1] as num).toInt());
+    }
+    for (final e in ints(j['chests']).entries) {
+      final k = ChestKind.values.asNameMap()[e.key];
+      if (k != null) d.chests[k] = e.value;
+    }
+    d.chestChoice = i(j['chestChoice']);
+    final toz = j['toz'] as Map? ?? const {};
+    d.tozCopies.addAll(ints(toz['copies']));
+    for (final e in (toz['equipped'] as Map? ?? const {}).entries) {
+      d.tozEquipped['${e.key}'] = [
+        for (final r in e.value as List)
+          if (gearById.containsKey('$r')) '$r',
+      ];
+    }
+    final story = j['story'] as Map? ?? const {};
+    d.storyDone = i(story['done']).clamp(0, storyChapterIds.length);
+    d.side.addAll(ints(story['side']));
+    final shelf = j['shelf'] as Map? ?? const {};
+    d.shelfDay = i(shelf['day']);
+    d.shelfBought.addAll(ints(shelf['bought']));
+    for (final e in (j['teams'] as Map? ?? const {}).entries) {
+      d.teams['${e.key}'] = [for (final s in e.value as List) '$s'];
+    }
+    d.settings.addAll({
+      for (final e in (j['settings'] as Map? ?? const {}).entries)
+        '${e.key}': e.value,
+    });
+    return d;
+  }
+
+  Map<String, Object?> toJson() => {
+    'v': version,
+    'akce': akce,
+    'crystals': crystals,
+    'ore': {for (final e in ore.entries) e.key.name: e.value},
+    'shards': shards,
+    'stars': stars,
+    'unlocked': unlocked.toList()..sort(),
+    'tiers': tiers,
+    'granted': granted.toList()..sort(),
+    'xp': xp,
+    'kamXp': kamXp,
+    'bond': {
+      for (final e in bond.entries)
+        e.key: [double.parse(e.value.$1.toStringAsFixed(3)), e.value.$2],
+    },
+    'health': {
+      for (final e in health.entries) e.key: [e.value.$1, e.value.$2],
+    },
+    'chests': {for (final e in chests.entries) e.key.name: e.value},
+    'chestChoice': chestChoice,
+    'toz': {'copies': tozCopies, 'equipped': tozEquipped},
+    'story': {'done': storyDone, 'side': side},
+    'shelf': {'day': shelfDay, 'bought': shelfBought},
+    'teams': teams,
+    'settings': settings,
+  };
+
+  static HeroElement? _element(String name) {
+    for (final e in HeroElement.values) {
+      if (e.name == name) return e;
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------
+  // Okuma
+
+  int oreOf(HeroElement e) => ore[e] ?? 0;
+  int shardsOf(String id) => shards[id] ?? 0;
+  int starsOf(String id) => stars[id] ?? 0;
+  int promotedOf(String id) => tiers[id] ?? 1;
+  int xpOf(String id) => xp[id] ?? 0;
+  int levelOf(String id) => levelForXp(xpOf(id));
+  int get kamLevel => kamLevelForXp(kamXp);
+
+  bool canAfford({int akce = 0, Map<HeroElement, int> ore = const {}}) =>
+      this.akce >= akce && ore.entries.every((e) => oreOf(e.key) >= e.value);
+
+  int sideDone(String sideId) => side[sideId] ?? 0;
+
+  SideStoryState sideState(SideStoryDef s) {
+    final a = s.anchorIndex;
+    if (a < 0 || storyDone <= a) return SideStoryState.hidden;
+    if (sideDone(s.id) >= s.episodes) return SideStoryState.done;
+    return SideStoryState.open;
+  }
+
+  /// Kahramana sahip mi: verilmiş, 10 parçayla açılmış ya da yan hikayesi
+  /// bitmiş (Murat 18-19 Ara).
+  bool owns(String id) {
+    if (granted.contains(id) || unlocked.contains(id)) return true;
+    for (final s in sideStoryDefs) {
+      if (s.id == id && sideState(s) == SideStoryState.done) return true;
+    }
+    return false;
+  }
+
+  int bonusStarsOf(String id) => EconomyRules.bonusStars(starsOf(id));
+
+  /// Koşulları (yıldız + kahraman seviyesi + kam kapısı) dolan en yüksek
+  /// kademe.
+  int eligibleTier(String id) => ownedTierFor(
+    heroLevel: levelOf(id),
+    kamLevel: kamLevel,
+    stars: starsOf(id),
+  );
+
+  /// Sahip olunan kademe: koşullar dolunca "Kademe atlat" ile çıkılır.
+  int ownedTier(String id) => eligibleTier(id).clamp(1, promotedOf(id));
+
+  bool canPromote(String id) => promotedOf(id) < eligibleTier(id);
+
+  /// Şu anki uyum (götürülmediği günlerin kaybı işlenmiş).
+  double bondOf(String id, int now) {
+    final r = bond[id];
+    if (r == null) return BondRules.start;
+    final days = max(0, now - r.$2) / Duration.millisecondsPerDay;
+    if (days <= 0) return r.$1;
+    return applyBondDelta(
+      r.$1,
+      -BondRules.idleLossPerDay * days,
+      temperamentOf(id),
+    );
+  }
+
+  // Töz
+
+  int tozCopiesOf(String recipe) => tozCopies[recipe] ?? 0;
+
+  int tozEquippedCount(String recipe) =>
+      tozEquipped.values.where((l) => l.contains(recipe)).length;
+
+  int tozFreeOf(String recipe) =>
+      tozCopiesOf(recipe) - tozEquippedCount(recipe);
+
+  List<GearRecipe> tozOn(String heroId) => [
+    for (final id in tozEquipped[heroId] ?? const <String>[])
+      if (gearById[id] case final r?) r,
+  ];
+
+  /// Yuva sayısı içinde kalan (etkin) Töz'ler.
+  List<GearRecipe> tozActiveOn(String heroId, int ownedTier) =>
+      tozOn(heroId).take(tozSlotsFor(ownedTier)).toList();
+
+  // Statlar ve can
+
+  /// Seviye, uyum ve takılı Töz'ler (saldırı/can) dahil 1. kademe statları.
+  Stats baseStats(HeroDef def, int now, {int? tier}) => applyGearStats(
+    def.baseStats
+        .scaled(levelStatFactor(levelOf(def.id)))
+        .scaled(bondStatFactor(bondOf(def.id, now))),
+    tozActiveOn(def.id, tier ?? ownedTier(def.id)),
+  );
+
+  int maxHp(HeroDef def, int now) => baseStats(def, now).hp;
+
+  /// [maxHp] üstünden şu anki can.
+  int hpOf(String id, int maxHp, int now) {
+    final r = health[id];
+    if (r == null) return maxHp;
+    if (now < r.$2) return 0; // diriliş bekleniyor
+    final regen = (now - r.$2) / 1000 * HealthRules.regenPerSecond;
+    return min(maxHp, r.$1 + regen.floor());
+  }
+
+  double hpRatio(HeroDef def, int now) {
+    final m = maxHp(def, now);
+    return m <= 0 ? 1 : hpOf(def.id, m, now) / m;
+  }
+
+  int missingHp(HeroDef def, int now) {
+    final m = maxHp(def, now);
+    return m - hpOf(def.id, m, now);
+  }
+
+  /// Tam dolmasına kalan süre.
+  Duration timeToFull(String id, int maxHp, int now) {
+    final r = health[id];
+    if (r == null) return Duration.zero;
+    final missing = maxHp - hpOf(id, maxHp, now);
+    if (missing <= 0) return Duration.zero;
+    final wait = max(0, r.$2 - now);
+    return Duration(
+      milliseconds: wait + (missing / HealthRules.regenPerSecond * 1000).ceil(),
+    );
+  }
+
+  /// Kahramanların kristalle doldurma bedeli (dolacak can kadar).
+  int healCost(Iterable<HeroDef> heroes, int now) {
+    var missing = 0;
+    for (final h in heroes) {
+      missing += missingHp(h, now);
+    }
+    return EconomyRules.crystalForHeal(
+      missing,
+      regenPerSecond: HealthRules.regenPerSecond,
+    );
+  }
+
+  /// Oyuncunun kahramanının savaş kurulumu.
+  UnitSetup unitSetup(HeroDef def, int now) {
+    final tier = ownedTier(def.id);
+    return UnitSetup(
+      def: def,
+      ownedTier: tier,
+      bonusStars: bonusStarsOf(def.id),
+      baseStats: baseStats(def, now),
+      // Motor en az 1 canla başlatır; 0 canlı kahraman seçimde engellenir.
+      hpRatio: hpRatio(def, now),
+      disobeyChance: disobeyChanceFor(bondOf(def.id, now)),
+      gear: gearFor(tozActiveOn(def.id, tier)),
+    );
+  }
+
+  /// Kahraman başına savaş gücü (geçici formül; hero_catalog ile aynı).
+  int heroPower(HeroDef def, int now) {
+    final tier = ownedTier(def.id);
+    final s = def.baseStats
+        .scaled(
+          levelStatFactor(levelOf(def.id)) *
+              bondStatFactor(bondOf(def.id, now)),
+        )
+        .scaled(Rules.tierStatFactor(tier, bonusStars: bonusStarsOf(def.id)));
+    final abilities =
+        (def.passive != null ? 1 : 0) +
+        (tier >= 2 ? 1 : 0) +
+        (tier >= 3 ? 1 : 0);
+    return (s.hp / 10 + s.attack * 2 + s.defense * 300 + abilities * 5000)
+        .round();
+  }
+
+  /// Hesabın savaş gücü: kam seviyesi + yalnız sahip olunan kahramanlar.
+  int warPower(int now) {
+    var total = kamLevel * kamPowerPerLevel;
+    for (final h in coreHeroes) {
+      if (owns(h.id)) total += heroPower(h, now);
+    }
+    return total;
+  }
+
+  /// Kam seviyesi başına hesap gücüne eklenen puan.
+  static const kamPowerPerLevel = 10000;
+
+  // ---------------------------------------------------------------------
+  // Değişiklikler (yalnız sunucu çağırır; kurala takılırsa GameRuleError)
+
+  void _need(bool ok, String code) {
+    if (!ok) throw GameRuleError(code);
+  }
+
+  void addOre(Map<HeroElement, int> add) {
+    for (final e in add.entries) {
+      ore[e.key] = oreOf(e.key) + e.value;
+    }
+  }
+
+  void spend({int akce = 0, Map<HeroElement, int> ore = const {}}) {
+    _need(akce >= 0 && ore.values.every((v) => v >= 0), 'bad_amount');
+    _need(canAfford(akce: akce, ore: ore), 'not_enough');
+    this.akce -= akce;
+    for (final e in ore.entries) {
+      this.ore[e.key] = oreOf(e.key) - e.value;
+    }
+  }
+
+  /// Parça ekler; sahip olunmayan kahraman 10 parçada açılır. Açılanlar
+  /// döner.
+  Set<String> addShards(Map<String, int> add) {
+    final opened = <String>{};
+    for (final e in add.entries) {
+      if (e.value <= 0 || !coreHeroById.containsKey(e.key)) continue;
+      shards[e.key] = shardsOf(e.key) + e.value;
+    }
+    opened.addAll(normalize());
+    return opened;
+  }
+
+  /// Başka yoldan (ör. Oba pazarı, SQL) gelen parçalarla 10'u bulan sahipsiz
+  /// kahramanları açar. Her eylemden önce sunucu çağırır.
+  Set<String> normalize() {
+    final opened = <String>{};
+    for (final h in coreHeroes) {
+      final n = shardsOf(h.id);
+      if (n >= EconomyRules.unlockShards && !owns(h.id)) {
+        shards[h.id] = n - EconomyRules.unlockShards;
+        unlocked.add(h.id);
+        opened.add(h.id);
+      }
+    }
+    return opened;
+  }
+
+  StarBlock? starBlock(String id) {
+    final next = starsOf(id) + 1;
+    if (next > EconomyRules.maxStars) return StarBlock.maxed;
+    if (ownedTier(id) < EconomyRules.tierNeededForStar(next)) {
+      return StarBlock.tierLocked;
+    }
+    if (shardsOf(id) < EconomyRules.starShardCost(next)) {
+      return StarBlock.shards;
+    }
+    if (akce < EconomyRules.starAkceCost(next)) return StarBlock.akce;
+    return null;
+  }
+
+  /// Sonraki yıldızı parça + akçe harcayarak doldurur.
+  void fillStar(String id) {
+    _need(owns(id), 'not_owned');
+    final block = starBlock(id);
+    if (block != null) throw GameRuleError('star_${block.name}');
+    final next = starsOf(id) + 1;
+    akce -= EconomyRules.starAkceCost(next);
+    shards[id] = shardsOf(id) - EconomyRules.starShardCost(next);
+    stars[id] = next;
+  }
+
+  void promote(String id) {
+    _need(owns(id) && canPromote(id), 'cannot_promote');
+    tiers[id] = (promotedOf(id) + 1).clamp(1, 3);
+  }
+
+  void craftToz(String recipe) {
+    final r = gearById[recipe];
+    _need(r != null, 'bad_recipe');
+    spend(akce: r!.akce, ore: r.ore);
+    tozCopies[recipe] = tozCopiesOf(recipe) + 1;
+  }
+
+  bool canEquipToz(HeroDef hero, GearRecipe r) {
+    final on = tozEquipped[hero.id] ?? const <String>[];
+    return owns(hero.id) &&
+        r.fits(hero) &&
+        on.length < tozSlotsFor(ownedTier(hero.id)) &&
+        !on.contains(r.id) &&
+        tozFreeOf(r.id) > 0;
+  }
+
+  void equipToz(String heroId, String recipe) {
+    final h = coreHeroById[heroId];
+    final r = gearById[recipe];
+    _need(h != null && r != null && canEquipToz(h, r), 'cannot_equip');
+    (tozEquipped[heroId] ??= []).add(recipe);
+  }
+
+  void unequipToz(String heroId, String recipe) {
+    final on = tozEquipped[heroId];
+    if (on == null || !on.remove(recipe)) return;
+    if (on.isEmpty) tozEquipped.remove(heroId);
+  }
+
+  int chestsOf(ChestKind k) => chests[k] ?? 0;
+  int get chestTotal => chests.values.fold(0, (a, b) => a + b);
+
+  int ownedOf(TradeItem i) => switch (i.kind) {
+    TradeKind.akce => akce,
+    TradeKind.ore => oreOf(i.element!),
+    TradeKind.shard => shardsOf(i.heroId!),
+    TradeKind.crystal => crystals,
+    TradeKind.chest => chestsOf(i.chest!),
+  };
+
+  /// [give]'den [giveN] verip [take]'ten [takeN] alır. Açılan kahramanlar
+  /// döner.
+  Set<String> exchange(TradeItem give, int giveN, TradeItem take, int takeN) {
+    _need(giveN >= 0 && takeN >= 0, 'bad_amount');
+    _need(ownedOf(give) >= giveN, 'not_enough');
+    // Sandık bedel olarak verilmez; kristal yalnız satın almayla gelir.
+    _need(give.kind != TradeKind.chest || giveN == 0, 'bad_item');
+    _need(take.kind != TradeKind.crystal, 'bad_item');
+    switch (give.kind) {
+      case TradeKind.akce:
+        akce -= giveN;
+      case TradeKind.ore:
+        ore[give.element!] = oreOf(give.element!) - giveN;
+      case TradeKind.shard:
+        shards[give.heroId!] = shardsOf(give.heroId!) - giveN;
+      case TradeKind.crystal:
+        crystals -= giveN;
+      case TradeKind.chest:
+        break;
+    }
+    switch (take.kind) {
+      case TradeKind.akce:
+        akce += takeN;
+      case TradeKind.ore:
+        addOre({take.element!: takeN});
+      case TradeKind.shard:
+        return addShards({take.heroId!: takeN});
+      case TradeKind.chest:
+        chests[take.chest!] = chestsOf(take.chest!) + takeN;
+      case TradeKind.crystal:
+        break;
+    }
+    return const {};
+  }
+
+  /// Pazar takası: oyuncu alacağı miktarı seçer, bedeli kural hesaplar.
+  Set<String> trade(TradeItem give, TradeItem take, int amount) {
+    _need(give != take, 'same');
+    _need(give.tradable && take.tradable, 'bad_item');
+    _need(amount > 0, 'nothing');
+    return exchange(give, TradeRules.costFor(give, take, amount), take, amount);
+  }
+
+  void _rollShelfDay(int now) {
+    final d = ShelfRules.dayOf(now);
+    if (d == shelfDay) return;
+    shelfDay = d;
+    shelfBought.clear();
+  }
+
+  int shelfLeft(ShelfOffer o, int now) {
+    final day = ShelfRules.dayOf(now);
+    final bought = day == shelfDay ? (shelfBought[o.id] ?? 0) : 0;
+    return max(0, o.limit - bought);
+  }
+
+  Set<String> buyShelf(String offerId, int now) {
+    _rollShelfDay(now);
+    final offers = ShelfRules.offersFor(shelfDay);
+    final o = offers.where((o) => o.id == offerId).firstOrNull;
+    _need(o != null, 'bad_offer');
+    _need(shelfLeft(o!, now) > 0, 'sold_out');
+    final opened = exchange(o.price, o.priceAmount, o.item, o.amount);
+    shelfBought[o.id] = (shelfBought[o.id] ?? 0) + 1;
+    return opened;
+  }
+
+  /// Bir sandık açar: akçe, rastgele parça ve cevher hemen verilir;
+  /// seçmeli parçalar oyuncu seçince ([chooseChestShards]).
+  ChestReward openChest(ChestKind k, Random rng) {
+    _need(chestsOf(k) > 0, 'no_chest');
+    chests[k] = chestsOf(k) - 1;
+    if (chests[k] == 0) chests.remove(k);
+    final r = rollChest(k, rng, coreHeroes);
+    akce += r.akce;
+    addOre(r.ore);
+    final opened = addShards(r.shards);
+    chestChoice += r.choiceShards;
+    return ChestReward(
+      kind: r.kind,
+      akce: r.akce,
+      shards: r.shards,
+      ore: r.ore,
+      choiceShards: r.choiceShards,
+      opened: opened,
+    );
+  }
+
+  /// Bekleyen seçmeli parçaları seçilen kahramana verir.
+  Set<String> chooseChestShards(String heroId) {
+    _need(coreHeroById.containsKey(heroId), 'bad_hero');
+    _need(chestChoice > 0, 'no_choice');
+    final n = chestChoice;
+    chestChoice = 0;
+    return addShards({heroId: n});
+  }
+
+  /// Kristalle verilen kahramanların canını doldurur.
+  int healWithCrystals(Iterable<HeroDef> heroes, int now) {
+    final cost = healCost(heroes, now);
+    _need(crystals >= cost, 'not_enough');
+    crystals -= cost;
+    for (final h in heroes) {
+      health.remove(h.id);
+    }
+    return cost;
+  }
+
+  /// Ödüllü reklamla bir kahramanın canı dolar (reklam doğrulaması gelince
+  /// sunucu ayrıca denetleyecek).
+  void healOne(String id) => health.remove(id);
+
+  /// Hiç kaydı olmayan kahramanlar için uyum saati başlatılır.
+  void ensureBond(Iterable<String> ids, int now) {
+    for (final id in ids) {
+      if (coreHeroById.containsKey(id))
+        bond.putIfAbsent(id, () => (BondRules.start, now));
+    }
+  }
+
+  /// Ana bölüm bitti: sıradaki bölümse ilerler ve ilk bitiriş ödülü verilir.
+  bool finishChapter(int index) {
+    _need(index >= 0 && index < storyChapterIds.length, 'bad_chapter');
+    if (index != storyDone) return false;
+    storyDone = index + 1;
+    akce += EconomyRules.chapterAkce;
+    return true;
+  }
+
+  /// Yan hikaye bölümü bitti; son bölümle kahraman ve ödül gelir.
+  bool finishSideEpisode(String sideId, int episode) {
+    final s = sideStoryDefs.where((s) => s.id == sideId).firstOrNull;
+    _need(s != null, 'bad_side');
+    _need(sideState(s!) == SideStoryState.open, 'side_closed');
+    if (episode != sideDone(s.id)) return false;
+    side[s.id] = episode + 1;
+    if (side[s.id]! >= s.episodes) akce += EconomyRules.sideStoryAkce;
+    return true;
+  }
+
+  void setTeam(String kind, List<String> ids) {
+    _need(kind.length <= 32 && ids.length <= 10, 'bad_team');
+    teams[kind] = [
+      for (final id in ids)
+        if (coreHeroById.containsKey(id)) id,
+    ];
+  }
+
+  void setSettings(Map<String, Object?> values) {
+    for (final e in values.entries) {
+      if (e.key.length > 40) continue;
+      if (e.value == null) {
+        settings.remove(e.key);
+      } else {
+        settings[e.key] = e.value;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Savaş sonu
+
+  /// Savaş sonu gelişim ve ganimet. [team]: oyuncunun takımı (yedek dahil).
+  /// Yalnız oyuncunun kendi takımı işlenir.
+  BattleRewards applyBattle({
+    required List<BattleUnitResult> team,
+    required bool won,
+    required List<HeroElement> defeated,
+    required bool pvp,
+    required Random rng,
+    required int now,
+  }) {
+    final ids = [
+      for (final u in team)
+        if (coreHeroById.containsKey(u.heroId)) u.heroId,
+    ];
+    final units = [
+      for (final u in team)
+        if (coreHeroById.containsKey(u.heroId)) u,
+    ];
+
+    final levelBefore = {for (final id in ids) id: levelOf(id)};
+    final tierBefore = {for (final id in ids) id: ownedTier(id)};
+    final kamBefore = kamLevel;
+    // Can oranı eski en çok cana göre; yeni seviyenin canına aynı oranla.
+    final ratios = {
+      for (final u in units)
+        u.heroId: u.sacrificed
+            ? 1 / max(1, maxHp(coreHeroById[u.heroId]!, now))
+            : (u.alive ? u.hpRatio.clamp(0.0, 1.0) : 0.0),
+    };
+
+    // XP
+    final scores = [for (final u in units) u.score];
+    final gains = allocateXp([
+      for (final u in units)
+        XpEntrant(heroId: u.heroId, score: u.score, level: levelOf(u.heroId)),
+    ]);
+    final cap = xpForLevel(XpRules.maxLevel);
+    for (final e in gains.entries) {
+      xp[e.key] = min(xpOf(e.key) + e.value.total, cap);
+    }
+    final kamGain = kamGainFromPool(teamXpPool(scores));
+    kamXp += kamGain;
+
+    // Uyum: sahaya çıkan +2, kazanınca +1; takımdaki herkesin saati sıfırlanır.
+    final bondResult = <String, (int, int)>{};
+    for (final u in units) {
+      final before = bondOf(u.heroId, now);
+      var delta = 0.0;
+      if (u.fought) {
+        delta += BondRules.fieldGain;
+        if (won) delta += BondRules.winGain;
+      }
+      final after = applyBondDelta(before, delta, temperamentOf(u.heroId));
+      bond[u.heroId] = (after, now);
+      bondResult[u.heroId] = (before.floor(), after.floor());
+    }
+
+    // Can: kalan oranla çıkılır; ölen 1 sn sonra 2500 canla döner.
+    for (final u in units) {
+      final m = maxHp(coreHeroById[u.heroId]!, now);
+      final hp = (m * ratios[u.heroId]!).round();
+      health[u.heroId] = hp <= 0
+          ? (min(HealthRules.reviveHp, m), now + HealthRules.reviveDelayMs)
+          : (hp, now);
+    }
+
+    // Ganimet
+    final loot = rollLoot(
+      rng: rng,
+      won: won,
+      pool: coreHeroes,
+      pvp: pvp,
+      defeated: defeated,
+    );
+    akce += loot.akce;
+    addOre(loot.ore);
+    final opened = addShards(loot.shards);
+
+    return BattleRewards(
+      heroes: {
+        for (final id in ids)
+          id: HeroBattleResult(
+            gain: gains[id]!,
+            levelBefore: levelBefore[id]!,
+            levelAfter: levelOf(id),
+            tierBefore: tierBefore[id]!,
+            tierAfter: ownedTier(id),
+            bondBefore: bondResult[id]?.$1,
+            bondAfter: bondResult[id]?.$2,
+          ),
+      },
+      kamGain: kamGain,
+      kamBefore: kamBefore,
+      kamAfter: kamLevel,
+      loot: loot,
+      opened: opened,
+    );
+  }
+}
+
+/// Savaşın sonunda oyuncunun bir kahramanının durumu.
+class BattleUnitResult {
+  const BattleUnitResult({
+    required this.heroId,
+    required this.score,
+    required this.fought,
+    required this.alive,
+    required this.hpRatio,
+    this.sacrificed = false,
+  });
+
+  final String heroId;
+
+  /// Katkı puanı.
+  final double score;
+
+  /// Sahaya çıktı mı (yedekte hiç girmeyen false).
+  final bool fought;
+  final bool alive;
+  final double hpRatio;
+  final bool sacrificed;
+
+  factory BattleUnitResult.fromJson(Map<String, Object?> j) => BattleUnitResult(
+    heroId: '${j['hero']}',
+    score: (j['score'] as num?)?.toDouble() ?? 0,
+    fought: j['fought'] == true,
+    alive: j['alive'] == true,
+    hpRatio: (j['hp'] as num?)?.toDouble() ?? 0,
+    sacrificed: j['sacrificed'] == true,
+  );
+
+  Map<String, Object?> toJson() => {
+    'hero': heroId,
+    'score': score,
+    'fought': fought,
+    'alive': alive,
+    'hp': hpRatio,
+    'sacrificed': sacrificed,
+  };
+}
+
+class HeroBattleResult {
+  const HeroBattleResult({
+    required this.gain,
+    required this.levelBefore,
+    required this.levelAfter,
+    required this.tierBefore,
+    required this.tierAfter,
+    this.bondBefore,
+    this.bondAfter,
+  });
+
+  final XpGain gain;
+  final int levelBefore;
+  final int levelAfter;
+  final int tierBefore;
+  final int tierAfter;
+  final int? bondBefore;
+  final int? bondAfter;
+
+  Map<String, Object?> toJson() => {
+    'xp': [gain.equal, gain.contribution, gain.catchUp],
+    'level': [levelBefore, levelAfter],
+    'tier': [tierBefore, tierAfter],
+    'bond': [bondBefore, bondAfter],
+  };
+
+  factory HeroBattleResult.fromJson(Map<String, Object?> j) {
+    List<Object?> l(String k) => j[k] as List? ?? const [0, 0];
+    int i(Object? v) => (v as num?)?.toInt() ?? 0;
+    final x = l('xp');
+    return HeroBattleResult(
+      gain: XpGain(equal: i(x[0]), contribution: i(x[1]), catchUp: i(x[2])),
+      levelBefore: i(l('level')[0]),
+      levelAfter: i(l('level')[1]),
+      tierBefore: i(l('tier')[0]),
+      tierAfter: i(l('tier')[1]),
+      bondBefore: (l('bond')[0] as num?)?.toInt(),
+      bondAfter: (l('bond')[1] as num?)?.toInt(),
+    );
+  }
+}
+
+class BattleRewards {
+  const BattleRewards({
+    required this.heroes,
+    required this.kamGain,
+    required this.kamBefore,
+    required this.kamAfter,
+    required this.loot,
+    required this.opened,
+  });
+
+  final Map<String, HeroBattleResult> heroes;
+  final int kamGain;
+  final int kamBefore;
+  final int kamAfter;
+  final Loot loot;
+  final Set<String> opened;
+
+  Map<String, Object?> toJson() => {
+    'heroes': {for (final e in heroes.entries) e.key: e.value.toJson()},
+    'kam': [kamGain, kamBefore, kamAfter],
+    'loot': {
+      'akce': loot.akce,
+      'shards': loot.shards,
+      'ore': {for (final e in loot.ore.entries) e.key.name: e.value},
+    },
+    'opened': opened.toList(),
+  };
+
+  factory BattleRewards.fromJson(Map<String, Object?> j) {
+    final k = j['kam'] as List;
+    final l = j['loot'] as Map;
+    return BattleRewards(
+      heroes: {
+        for (final e in (j['heroes'] as Map).entries)
+          '${e.key}': HeroBattleResult.fromJson(
+            Map<String, Object?>.from(e.value as Map),
+          ),
+      },
+      kamGain: (k[0] as num).toInt(),
+      kamBefore: (k[1] as num).toInt(),
+      kamAfter: (k[2] as num).toInt(),
+      loot: Loot(
+        akce: (l['akce'] as num).toInt(),
+        shards: {
+          for (final e in (l['shards'] as Map).entries)
+            '${e.key}': (e.value as num).toInt(),
+        },
+        ore: {
+          for (final e in (l['ore'] as Map).entries)
+            if (PlayerData._element('${e.key}') case final el?)
+              el: (e.value as num).toInt(),
+        },
+      ),
+      opened: {for (final s in j['opened'] as List) '$s'},
+    );
+  }
+}

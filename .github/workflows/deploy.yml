@@ -40,6 +40,17 @@ jobs:
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
           --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
 
+      - name: Build server rules (kam_core.js)
+        # Oyun kuralları (packages/kam_core) JS'e derlenir; Supabase Edge
+        # Function `game` bu dosyayı buradan yükler (Murat 20 Ara: bütün
+        # veri ve hesaplar sunucuda).
+        run: |
+          cd packages/kam_core
+          dart pub get
+          dart test
+          dart compile js -O2 -o ../../build/web/server/kam_core.js bin/kam_core_js.dart
+          rm -f ../../build/web/server/kam_core.js.deps ../../build/web/server/kam_core.js.map
+
       - name: Drop old app web assets
         # web/heroes ve web/arenas eski (Firebase) uygulamaya ait, yeni uygulama kullanmıyor.
         run: rm -rf build/web/heroes build/web/arenas

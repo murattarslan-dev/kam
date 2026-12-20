@@ -48,7 +48,7 @@ class StarPath extends StatelessWidget {
     final stars = shards.starsOf(heroId);
     final owned = HeroProgress.ownedTier(heroId);
     final next = stars + 1;
-    final block = shards.blockFor(heroId, ownedTier: owned);
+    final block = shards.blockFor(heroId);
     final bonusPct = (Rules.starStatBonus * 100 * stars).round();
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -139,7 +139,7 @@ class StarPath extends StatelessWidget {
       case StarBlock.tierLocked:
         return;
       case null:
-        if (await HeroShards.instance.fillStar(heroId, ownedTier: owned)) {
+        if (await HeroShards.instance.fillStar(heroId)) {
           say(l.heroStarFilled(next));
         }
     }

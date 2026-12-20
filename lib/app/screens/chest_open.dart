@@ -134,10 +134,7 @@ class _ChestOpeningState extends State<_ChestOpening>
       ),
     );
     if (picked == null || !mounted) return;
-    final opened = Chests.instance.grantChoice(
-      picked,
-      widget.reward.choiceShards,
-    );
+    final opened = await Chests.instance.grantChoice(picked);
     setState(() {
       _choiceHero = picked;
       _choiceLeft = 0;

@@ -45,7 +45,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  shared_preferences: ^2.3.0
   just_audio: ^0.10.5
   web: ^1.1.1
   supabase_flutter: ^2.18.0
@@ -53,6 +52,8 @@ dependencies:
     path: packages/kam_account
   kam_engine:
     path: packages/kam_engine
+  kam_core:
+    path: packages/kam_core
   yaml: ^3.1.4
 
 dev_dependencies:

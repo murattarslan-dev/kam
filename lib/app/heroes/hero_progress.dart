@@ -1,103 +1,57 @@
 /// Kahramanın kalıcı gelişimini (seviye, kam kapısı, uyum, can) savaşa
-/// giriş kurulumuna çeviren tek yer.
+/// giriş kurulumuna çeviren tek yer. Kurallar ortak pakette
+/// (packages/kam_core PlayerData), veri sunucuda; burası okur.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/economy_rules.dart';
-import '../economy/wallet.dart';
-import '../economy/toz_gear.dart';
-import 'hero_bond.dart';
-import 'hero_collection.dart';
-import 'hero_health.dart';
+import '../server/game_server.dart';
 import 'hero_shards.dart';
-import '../economy/chests.dart';
-import 'hero_xp.dart';
-import 'kam_level.dart';
 
 abstract final class HeroProgress {
-  static Listenable get listenable => Listenable.merge([
-    HeroXp.instance,
-    KamProgress.instance,
-    HeroBond.instance,
-    HeroHealth.instance,
-    HeroCollection.instance,
-    HeroShards.instance,
-    Wallet.instance,
-    TozForge.instance,
-    Chests.instance,
-  ]);
+  static Listenable get listenable => GameServer.instance;
 
-  static Future<void> loadAll() => Future.wait([
-    HeroXp.instance.load(),
-    KamProgress.instance.load(),
-    HeroBond.instance.load(),
-    HeroHealth.instance.load(),
-    HeroCollection.instance.load(),
-    HeroShards.instance.load(),
-    Wallet.instance.load(),
-    TozForge.instance.load(),
-    Chests.instance.load(),
-  ]);
+  /// Veri açılışta sunucudan okunur (AppSession.start).
+  static Future<void> loadAll() async {}
 
-  static bool owns(String id) => HeroCollection.instance.owns(id);
+  static GameServer get _s => GameServer.instance;
 
-  static int level(String id) => HeroXp.instance.levelOf(id);
+  static bool owns(String id) => _s.data.owns(id);
+
+  static int level(String id) => _s.data.levelOf(id);
 
   /// Dolu yıldız (0-15).
-  static int stars(String id) => HeroShards.instance.starsOf(id);
+  static int stars(String id) => _s.data.starsOf(id);
 
   /// 3. kademeden sonraki ek yıldızlar (0-5).
   static int bonusStars(String id) => EconomyRules.bonusStars(stars(id));
 
   /// Koşulları (yıldız + kahraman seviyesi + kam kapısı) dolan en yüksek
   /// kademe.
-  static int eligibleTier(String id) => ownedTierFor(
-    heroLevel: level(id),
-    kamLevel: KamProgress.instance.level,
-    stars: stars(id),
-  );
+  static int eligibleTier(String id) => _s.data.eligibleTier(id);
 
   /// Sahip olunan kademe: koşullar dolunca oyuncu "Kademe atlat" ile çıkar
   /// (Murat 19 Ara).
-  static int ownedTier(String id) =>
-      eligibleTier(id).clamp(1, HeroShards.instance.promotedOf(id));
+  static int ownedTier(String id) => _s.data.ownedTier(id);
 
   /// "Kademe atlat" düğmesi açık mı: koşullar dolmuş, kademe atlanmamış.
-  static bool canPromote(String id) =>
-      HeroShards.instance.promotedOf(id) < eligibleTier(id);
+  static bool canPromote(String id) => _s.data.canPromote(id);
 
-  static Future<void> promote(String id) =>
-      HeroShards.instance.promote(id, HeroShards.instance.promotedOf(id) + 1);
+  static Future<bool> promote(String id) => HeroShards.instance.promote(id);
 
   /// Seviye, uyum ve takılı Töz'ler (saldırı/can) dahil 1. kademe statları.
   static Stats baseStats(HeroDef def, {int? tier}) =>
-      TozForge.instance.applyStats(
-        def.baseStats
-            .scaled(levelStatFactor(level(def.id)))
-            .scaled(HeroBond.instance.statFactorOf(def.id)),
-        def.id,
-        tier ?? ownedTier(def.id),
-      );
+      _s.data.baseStats(def, _s.now(), tier: tier);
 
   /// Savaş dışındaki en yüksek can (1. kademe).
   static int maxHp(HeroDef def) => baseStats(def).hp;
 
-  static int hp(HeroDef def) => HeroHealth.instance.hpOf(def.id, maxHp(def));
+  static int hp(HeroDef def) => _s.data.hpOf(def.id, maxHp(def), _s.now());
 
-  static double hpRatio(HeroDef def) =>
-      HeroHealth.instance.ratioOf(def.id, maxHp(def));
+  static double hpRatio(HeroDef def) => _s.data.hpRatio(def, _s.now());
 
   /// Oyuncunun kahramanının savaş kurulumu.
-  static UnitSetup unitSetup(HeroDef def) => UnitSetup(
-    def: def,
-    ownedTier: ownedTier(def.id),
-    bonusStars: bonusStars(def.id),
-    baseStats: baseStats(def),
-    // Motor en az 1 canla başlatır; 0 canlı kahraman seçimde engellenir.
-    hpRatio: hpRatio(def),
-    disobeyChance: HeroBond.instance.disobeyChanceOf(def.id),
-    gear: TozForge.instance.gearOf(def.id, ownedTier(def.id)),
-  );
+  static UnitSetup unitSetup(HeroDef def) => _s.data.unitSetup(def, _s.now());
 }

@@ -2,12 +2,11 @@
 /// açıklamaları, son seçimin saklanması ve rakip kurma ekranı.
 library;
 
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../app/server/game_server.dart';
 import '../app/audio/sfx.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
@@ -75,14 +74,13 @@ class BotChoice {
   /// Varsayılan rakip: Usta Bilge.
   static const fallback = BotChoice(BotPersonality(), preset: BotPreset.bilge);
 
-  static const _key = 'practice.bot.v3';
+  static const _key = 'practice_bot';
 
   static Future<BotChoice> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_key);
-      if (raw == null) return fallback;
-      final j = jsonDecode(raw) as Map<String, Object?>;
+      final raw = GameServer.instance.setting(_key);
+      if (raw is! Map) return fallback;
+      final j = Map<String, Object?>.from(raw);
       final difficulty =
           BotDifficulty.values
               .where((d) => d.name == j['difficulty'])
@@ -109,15 +107,11 @@ class BotChoice {
   }
 
   Future<void> save() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      jsonEncode({
-        'preset': preset?.name,
-        'difficulty': difficulty.name,
-        if (preset == null) 'custom': personality.toJson(),
-      }),
-    );
+    await GameServer.instance.saveSetting(_key, {
+      'preset': preset?.name,
+      'difficulty': difficulty.name,
+      if (preset == null) 'custom': personality.toJson(),
+    });
   }
 }
 

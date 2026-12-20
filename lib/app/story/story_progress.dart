@@ -1,100 +1,56 @@
 import 'dart:ui' show Offset;
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kam_core/kam_core.dart' as core;
 
+import '../server/game_server.dart';
 import 'story_map_data.dart';
 
-enum SideStoryState { hidden, open, done }
+export 'package:kam_core/kam_core.dart' show SideStoryState;
 
 /// Hikaye ilerlemesi: kaç bölüm geçildi, hangi yan hikayeler bitti.
 ///
-/// Şimdilik telefonda tutulur; gerçek ilerleme hikaye ekranı ve Supabase
-/// kaydı gelince oradan dolacak.
+/// Veri sunucuda (player_state); bölüm bitişini ve ödülünü sunucu yazar.
 class StoryProgress extends ChangeNotifier {
-  StoryProgress._();
+  StoryProgress._() {
+    GameServer.instance.addListener(notifyListeners);
+  }
 
   static final StoryProgress instance = StoryProgress._();
 
-  static const _doneKey = 'story_done';
-  static const _sideKey = 'side_episodes';
-
-  int _done = 0;
-
-  /// Yan hikaye başına geçilen bölüm sayısı.
-  final Map<String, int> _side = {};
+  static GameServer get _s => GameServer.instance;
 
   /// Geçilen ana hikaye bölümü sayısı (0..[storyChapters.length]).
-  int get done => _done;
+  int get done => _s.data.storyDone.clamp(0, total);
   int get total => storyChapters.length;
-  bool get finished => _done >= total;
+  bool get finished => done >= total;
 
   /// Sıradaki bölüm; hikaye bittiyse null.
-  StoryChapter? get current => finished ? null : storyChapters[_done];
+  StoryChapter? get current => finished ? null : storyChapters[done];
 
-  bool isDone(int chapterIndex) => chapterIndex < _done;
+  bool isDone(int chapterIndex) => chapterIndex < done;
 
-  int sideDone(SideStory s) => _side[s.id] ?? 0;
+  int sideDone(SideStory s) => _s.data.sideDone(s.id);
 
-  SideStoryState sideState(SideStory s) {
+  core.SideStoryState sideState(SideStory s) {
     final a = s.anchorIndex;
-    if (a < 0 || !isDone(a)) return SideStoryState.hidden;
-    if (sideDone(s) >= s.episodes.length) return SideStoryState.done;
-    return SideStoryState.open;
+    if (a < 0 || !isDone(a)) return core.SideStoryState.hidden;
+    if (sideDone(s) >= s.episodes.length) return core.SideStoryState.done;
+    return core.SideStoryState.open;
   }
 
   /// Sıradaki yan hikaye bölümünün konumu; açık değilse null.
   Offset? sidePin(SideStory s) =>
-      sideState(s) == SideStoryState.open ? s.episodes[sideDone(s)] : null;
+      sideState(s) == core.SideStoryState.open ? s.episodes[sideDone(s)] : null;
 
-  bool _loaded = false;
+  Future<void> load() async {}
 
-  /// Telefondaki kaydı bir kez okur.
-  Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
-    final SharedPreferences prefs;
-    try {
-      prefs = await SharedPreferences.getInstance();
-    } catch (_) {
-      return;
-    }
-    _done = (prefs.getInt(_doneKey) ?? 0).clamp(0, total);
-    _side.clear();
-    for (final e in prefs.getStringList(_sideKey) ?? const <String>[]) {
-      final parts = e.split(':');
-      final n = parts.length == 2 ? int.tryParse(parts[1]) : null;
-      if (n != null) _side[parts[0]] = n;
-    }
-    notifyListeners();
-  }
+  /// [index]. ana bölüm bitti (sıradaki bölümse ilerler, ilk bitiriş
+  /// ödülünü sunucu verir).
+  Future<bool> finishChapter(int index) async =>
+      (await _s.call('chapter_done', {'index': index})).ok;
 
-  Future<void> setDone(int value) async {
-    _done = value.clamp(0, total);
-    // Çıpası geçilmemiş yan hikayenin ilerlemesi olmaz.
-    for (final s in sideStories) {
-      if (!isDone(s.anchorIndex)) _side.remove(s.id);
-    }
-    notifyListeners();
-    await _save();
-  }
-
-  Future<void> setSideDone(SideStory s, int value) async {
-    if (!isDone(s.anchorIndex)) return;
-    _side[s.id] = value.clamp(0, s.episodes.length);
-    notifyListeners();
-    await _save();
-  }
-
-  Future<void> _save() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_doneKey, _done);
-      await prefs.setStringList(_sideKey, [
-        for (final e in _side.entries) '${e.key}:${e.value}',
-      ]);
-    } catch (_) {
-      // Kayıt yapılamazsa yalnız bu oturumda geçerli kalır.
-    }
-  }
+  /// Yan hikayenin [episode]. bölümü bitti.
+  Future<bool> finishSideEpisode(SideStory s, int episode) async =>
+      (await _s.call('side_done', {'side': s.id, 'episode': episode})).ok;
 }

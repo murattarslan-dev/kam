@@ -1,0 +1,15 @@
+name: kam_core
+description: Kam oyun kuralları ve oyuncu verisi. Saf Dart; sunucuda (dart2js, Supabase Edge Function) ve istemcide aynı kod çalışır.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  kam_engine:
+    path: ../kam_engine
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

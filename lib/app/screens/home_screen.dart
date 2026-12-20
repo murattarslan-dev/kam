@@ -16,7 +16,6 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
-import '../economy/market.dart';
 import 'inventory_panel.dart';
 import 'market_panel.dart';
 import '../economy/wallet.dart';
@@ -67,9 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     // Genel güç sıralaması: güç değiştikçe sunucudaki profile yazılır.
     final session = AppScope.of(context);
-    // Pazar rafları kristali oturumdan okur ve harcar.
-    Market.crystals = () => session.crystals;
-    Market.spendCrystals = session.spendCrystals;
     final account = session.account;
     if (account != null) {
       PowerRanking.startSync(account.client, account.playerId);
@@ -419,7 +415,13 @@ class _TopBar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _CrystalCounter(value: session.crystals, height: resH),
+                ListenableBuilder(
+                  listenable: Wallet.instance,
+                  builder: (_, _) => _CrystalCounter(
+                    value: Wallet.instance.crystals,
+                    height: resH,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 // Murat 19 Ara: para birimleri kristal + akçe; cevherler
                 // Envanter'de.

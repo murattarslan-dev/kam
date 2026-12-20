@@ -10,7 +10,6 @@ import '../app/heroes/hero_bond.dart';
 import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
-import '../app/session.dart';
 import '../app/story/miracle_unlocks.dart';
 import '../app/widgets/parchment.dart';
 import '../app/theme.dart';
@@ -175,28 +174,30 @@ class _SetupScreenState extends State<SetupScreen> {
 
   /// Sahip olunan kahramanları kristalle tam cana doldurmanın bedeli:
   /// dolacak can kadar (Murat 19 Ara).
-  int _healCost() => HeroHealth.instance.healCost({
+  List<HeroDef> get _ownedDefs => [
     for (final h in sandboxHeroes)
-      if (HeroProgress.owns(h.def.id))
-        h.def.id: HeroProgress.maxHp(currentDef(h.def.id)),
-  });
+      if (HeroProgress.owns(h.def.id)) h.def,
+  ];
 
-  void _healAll() {
+  int _healCost() => HeroHealth.instance.healCost(_ownedDefs);
+
+  Future<void> _healAll() async {
     final cost = _healCost();
     if (cost == 0) return;
     final messenger = ScaffoldMessenger.of(context);
-    final session = context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
-    if (session == null || !session.spendCrystals(cost)) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(parchmentSnack('Yetersiz kristal ($cost gerekli)'));
-      return;
-    }
-    final msg = 'Canlar doldu (−$cost kristal)';
-    HeroHealth.instance.fillAll();
+    // Bedeli sunucu hesaplar ve düşer (Murat 20 Ara).
+    final ok = await HeroHealth.instance.fillWithCrystals(
+      _ownedDefs.map((h) => h.id),
+    );
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(parchmentSnack(msg));
+      ..showSnackBar(
+        parchmentSnack(
+          ok
+              ? 'Canlar doldu (−$cost kristal)'
+              : 'Yetersiz kristal ($cost gerekli)',
+        ),
+      );
   }
 
   void _remove(String id) {

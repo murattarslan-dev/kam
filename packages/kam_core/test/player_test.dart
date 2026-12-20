@@ -1,0 +1,355 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:kam_core/kam_core.dart';
+import 'package:kam_engine/kam_engine.dart';
+import 'package:test/test.dart';
+
+/// Kahramana sahip, verilen parçalı oyuncu.
+PlayerData rich({Map<String, int> shards = const {}}) => PlayerData()
+  ..akce = 1000000
+  ..ore.addAll({for (final e in HeroElement.values) e: 500})
+  ..shards.addAll(shards);
+
+void main() {
+  test('yıldız bedelleri: 5×10, 5×20, 5×30 parça (toplam 300)', () {
+    var total = 0;
+    for (var s = 1; s <= EconomyRules.maxStars; s++) {
+      total += EconomyRules.starShardCost(s);
+    }
+    expect(total, 300);
+    expect(EconomyRules.starShardCost(5), 10);
+    expect(EconomyRules.starShardCost(6), 20);
+    expect(EconomyRules.starShardCost(11), 30);
+  });
+
+  test('kademe statı yıldızdan: 2. kademe +%20, 3. +%40, ek yıldız +%4', () {
+    expect(Rules.tierStatFactor(1), 1);
+    expect(Rules.tierStatFactor(2), closeTo(1.2, 1e-9));
+    expect(Rules.tierStatFactor(3), closeTo(1.4, 1e-9));
+    expect(Rules.tierStatFactor(3, bonusStars: 5), closeTo(1.6, 1e-9));
+  });
+
+  test('kademe için yıldız + seviye + kam kapısı birlikte', () {
+    expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 4), 1);
+    expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 5), 2);
+    expect(ownedTierFor(heroLevel: 19, kamLevel: 99, stars: 5), 1);
+    expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 10), 3);
+    expect(ownedTierFor(heroLevel: 49, kamLevel: 99, stars: 15), 2);
+  });
+
+  test('10 parça kahramanı açar, artan parça elde kalır', () {
+    final d = PlayerData();
+    expect(d.addShards({'bozkurt': 7}), isEmpty);
+    expect(d.owns('bozkurt'), isFalse);
+    expect(d.addShards({'bozkurt': 5}), {'bozkurt'});
+    expect(d.owns('bozkurt'), isTrue);
+    expect(d.shardsOf('bozkurt'), 2);
+  });
+
+  test('başka yoldan gelen parçalar (Oba pazarı) sonraki eylemde açar', () {
+    final out = handleAction(
+      state: {
+        'shards': {'tulpar': 12},
+      },
+      action: 'state',
+      args: const {},
+      now: 0,
+      seed: 1,
+    );
+    expect(out.data.owns('tulpar'), isTrue);
+    expect(out.data.shardsOf('tulpar'), 2);
+    expect(out.result['opened'], ['tulpar']);
+  });
+
+  test('yıldız parça + akçe harcar, kademe yolu sırayla açılır', () {
+    final d = rich(shards: {'bozkurt': 70});
+    d.normalize();
+    for (var i = 0; i < 5; i++) {
+      d.fillStar('bozkurt');
+    }
+    expect(d.starsOf('bozkurt'), 5);
+    expect(d.shardsOf('bozkurt'), 10);
+    // 6. yıldız 3. kademe yolu: 2. kademe gerekir (seviye 20 + kam 20 de).
+    expect(d.starBlock('bozkurt'), StarBlock.tierLocked);
+    expect(() => d.fillStar('bozkurt'), throwsA(isA<GameRuleError>()));
+    expect(
+      d.akce,
+      1000000 -
+          [1, 2, 3, 4, 5].fold(0, (a, i) => a + EconomyRules.starAkceCost(i)),
+    );
+  });
+
+  test('kademe koşullar dolunca düğmeyle atlanır', () {
+    final d = PlayerData()
+      ..granted.add('bozkurt')
+      ..stars['bozkurt'] = 5;
+    expect(d.canPromote('bozkurt'), isFalse); // seviye/kam 20 değil
+    d.xp['bozkurt'] = xpForLevel(20);
+    d.kamXp = kamXpForLevel(20);
+    expect(d.canPromote('bozkurt'), isTrue);
+    d.promote('bozkurt');
+    expect(d.ownedTier('bozkurt'), 2);
+    expect(() => d.promote('bozkurt'), throwsA(isA<GameRuleError>()));
+  });
+
+  test('parça rolü ağırlıkla seçilir: Önder nadir', () {
+    final rng = Random(7);
+    final byRole = <Role, int>{};
+    const n = 20000;
+    for (var i = 0; i < n; i++) {
+      final h = pickShardHero(rng, coreHeroes)!;
+      byRole[h.role] = (byRole[h.role] ?? 0) + 1;
+    }
+    expect(byRole[Role.onder]! / n, closeTo(0.10, 0.02));
+    expect(byRole[Role.vurucu]! / n, closeTo(0.30, 0.03));
+  });
+
+  test('ganimet: galibiyet daha çok, cevher yenilenin elementinden', () {
+    final win = rollLoot(
+      rng: Random(1),
+      won: true,
+      pool: coreHeroes,
+      defeated: [HeroElement.od, HeroElement.od, HeroElement.yel],
+    );
+    expect(win.shards.values.fold(0, (a, b) => a + b), EconomyRules.winShards);
+    expect(win.akce, EconomyRules.winAkce);
+    expect(win.ore.keys.toSet(), {HeroElement.od, HeroElement.yel});
+    final loss = rollLoot(
+      rng: Random(1),
+      won: false,
+      pool: coreHeroes,
+      defeated: [HeroElement.od],
+    );
+    expect(loss.akce, EconomyRules.lossAkce);
+    expect(loss.ore, isEmpty);
+    final pvp = rollLoot(
+      rng: Random(1),
+      won: true,
+      pool: coreHeroes,
+      defeated: [HeroElement.od],
+      pvp: true,
+    );
+    expect(pvp.akce, 150);
+  });
+
+  test('yıldız akçe bedelleri denge tablosuyla', () {
+    int sum(int a, int b) => [
+      for (var i = a; i <= b; i++) EconomyRules.starAkceCost(i),
+    ].fold(0, (x, y) => x + y);
+    expect(sum(1, 5), 2000);
+    expect(sum(6, 10), 6000);
+    expect(sum(11, 15), 15000);
+  });
+
+  test('kristalle can doldurma dolacak can kadar, kristal düşer', () {
+    const bozkurt = Roster.bozkurt;
+    final d = PlayerData()..crystals = 10;
+    var t = 1000000;
+    final m = d.maxHp(bozkurt, t);
+    expect(d.healCost([bozkurt], t), 0);
+    d.health['bozkurt'] = (m - 150000, t);
+    expect(d.healCost([bozkurt], t), 1);
+    d.health['bozkurt'] = (0, t);
+    final full = EconomyRules.crystalForHeal(
+      m,
+      regenPerSecond: HealthRules.regenPerSecond,
+    );
+    expect(d.healCost([bozkurt], t), full);
+    t += 60 * 1000;
+    expect(d.healCost([bozkurt], t), lessThan(full));
+    final cost = d.healWithCrystals([bozkurt], t);
+    expect(d.crystals, 10 - cost);
+    expect(d.hpOf('bozkurt', m, t), m);
+  });
+
+  test('savaş sonu: XP, kam, uyum, can ve ganimet sunucuda', () {
+    final d = PlayerData()..granted.add('bozkurt');
+    final r = d.applyBattle(
+      team: const [
+        BattleUnitResult(
+          heroId: 'bozkurt',
+          score: 3000,
+          fought: true,
+          alive: true,
+          hpRatio: 0.5,
+        ),
+      ],
+      won: true,
+      defeated: [HeroElement.od],
+      pvp: false,
+      rng: Random(3),
+      now: 1000,
+    );
+    expect(d.xpOf('bozkurt'), r.heroes['bozkurt']!.gain.total);
+    expect(d.kamXp, r.kamGain);
+    expect(r.heroes['bozkurt']!.bondAfter, 53);
+    expect(d.akce, EconomyRules.winAkce);
+    expect(d.oreOf(HeroElement.od), inInclusiveRange(1, 2));
+    final m = d.maxHp(Roster.bozkurt, 1000);
+    expect(d.hpOf('bozkurt', m, 1000), closeTo(m / 2, 2));
+    // JSON üstünden aynı sonuç (sunucu yanıtı).
+    final back = BattleRewards.fromJson(
+      jsonDecode(jsonEncode(r.toJson())) as Map<String, Object?>,
+    );
+    expect(back.loot.akce, r.loot.akce);
+    expect(back.heroes['bozkurt']!.levelAfter, r.heroes['bozkurt']!.levelAfter);
+  });
+
+  test('veri JSON üstünden aynen döner', () {
+    final d = rich(shards: {'bozkurt': 3})
+      ..crystals = 7
+      ..stars['tepegoz'] = 2
+      ..granted.add('tepegoz')
+      ..bond['tepegoz'] = (61.5, 1234)
+      ..health['tepegoz'] = (900, 5678)
+      ..tozCopies['gear_gok_oku'] = 1
+      ..tozEquipped['tulpar'] = ['gear_gok_oku']
+      ..storyDone = 5
+      ..side['bozkurt'] = 1
+      ..teams['pvp'] = ['bozkurt']
+      ..settings['locale'] = 'tr';
+    final back = PlayerData.fromJson(
+      jsonDecode(jsonEncode(d.toJson())) as Map<String, Object?>,
+    );
+    expect(jsonEncode(back.toJson()), jsonEncode(d.toJson()));
+  });
+
+  group('takılan Töz', () {
+    test('üretim bedeli düşer, yetmezse üretilmez', () {
+      final d = PlayerData();
+      expect(
+        () => d.craftToz('gear_koz_yuregi'),
+        throwsA(isA<GameRuleError>()),
+      );
+      d.akce = 1500;
+      d.ore[HeroElement.od] = 25;
+      d.craftToz('gear_koz_yuregi');
+      expect(d.tozCopiesOf('gear_koz_yuregi'), 1);
+      expect(d.akce, 500);
+      expect(d.oreOf(HeroElement.od), 5);
+    });
+
+    test('yalnız uyan ve sahip olunan kahramana, kademe kadar yuvaya', () {
+      final d = rich();
+      final ates = coreHeroes.firstWhere((h) => h.element == HeroElement.od);
+      final notOd = coreHeroes.firstWhere((h) => h.element != HeroElement.od);
+      d.granted.addAll([ates.id, notOd.id]);
+      d.craftToz('gear_koz_yuregi');
+      final od = gearById['gear_koz_yuregi']!;
+      expect(d.canEquipToz(notOd, od), isFalse);
+      d.equipToz(ates.id, od.id);
+      expect(d.canEquipToz(ates, od), isFalse);
+      expect(d.tozFreeOf(od.id), 0);
+      final s = applyGearStats(
+        const Stats(hp: 1000, attack: 100, defense: 10),
+        d.tozActiveOn(ates.id, 1),
+      );
+      expect(s.attack, 106);
+      d.unequipToz(ates.id, od.id);
+      expect(d.tozFreeOf(od.id), 1);
+    });
+  });
+
+  group('Pazar', () {
+    test('takas bedeli %30, akçe cevhere', () {
+      final d = PlayerData()..akce = 1000;
+      d.trade(const TradeItem.akce(), const TradeItem.ore(HeroElement.od), 10);
+      expect(d.oreOf(HeroElement.od), 10);
+      expect(d.akce, 1000 - (10 * 30 / 0.7 - 1e-9).ceil());
+      expect(
+        () => d.trade(
+          const TradeItem.akce(),
+          const TradeItem.ore(HeroElement.od),
+          1000,
+        ),
+        throwsA(isA<GameRuleError>()),
+      );
+    });
+
+    test('raflar günlük sınırlı, Türkiye gece yarısı yenilenir', () {
+      final d = PlayerData()..akce = 100000;
+      // 20 Ara 2026 20:00 UTC = 23:00 TR.
+      final t = DateTime.utc(2026, 12, 20, 20).millisecondsSinceEpoch;
+      final offer = ShelfRules.offersFor(
+        ShelfRules.dayOf(t),
+      ).firstWhere((o) => o.id == 'ore0');
+      for (var i = 0; i < offer.limit; i++) {
+        d.buyShelf('ore0', t);
+      }
+      expect(() => d.buyShelf('ore0', t), throwsA(isA<GameRuleError>()));
+      // 21:30 UTC = ertesi gün 00:30 TR.
+      final next = t + const Duration(minutes: 90).inMilliseconds;
+      expect(ShelfRules.dayOf(next), isNot(ShelfRules.dayOf(t)));
+      d.buyShelf('ore0', next);
+    });
+
+    test('kural hatası veriyi değiştirmez', () {
+      final out = handleAction(
+        state: {'akce': 10},
+        action: 'trade',
+        args: {'give': 'akce', 'take': 'ore:od', 'amount': 5},
+        now: 0,
+        seed: 1,
+      );
+      expect(out.error, 'not_enough');
+      expect(out.data.akce, 10);
+    });
+  });
+
+  test('hikaye: sıradaki bölüm ilerler ve ilk bitiriş ödülü bir kez', () {
+    final d = PlayerData();
+    expect(d.finishChapter(0), isTrue);
+    expect(d.finishChapter(0), isFalse);
+    expect(d.akce, EconomyRules.chapterAkce);
+    expect(d.finishChapter(5), isFalse);
+    expect(d.storyDone, 1);
+  });
+
+  group('sandık', () {
+    test('günlük sandık ücretsiz, günde bir; açınca akçe ve 5+1 parça', () {
+      final d = PlayerData();
+      final t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
+      d.buyShelf('chestDaily', t);
+      expect(() => d.buyShelf('chestDaily', t), throwsA(isA<GameRuleError>()));
+      expect(d.chestsOf(ChestKind.daily), 1);
+      final r = d.openChest(ChestKind.daily, Random(3));
+      expect(d.chestsOf(ChestKind.daily), 0);
+      expect(d.akce, 300);
+      expect(r.shards.values.fold(0, (a, b) => a + b), 5);
+      expect(d.chestChoice, 1);
+      d.chooseChestShards('tepegoz');
+      expect(d.shardsOf('tepegoz'), (r.shards['tepegoz'] ?? 0) + 1);
+      expect(d.chestChoice, 0);
+      expect(
+        () => d.chooseChestShards('tepegoz'),
+        throwsA(isA<GameRuleError>()),
+      );
+      expect(
+        () => d.openChest(ChestKind.daily, Random(1)),
+        throwsA(isA<GameRuleError>()),
+      );
+    });
+
+    test('değerli sandık kristalsiz alınamaz, kristalle alınır', () {
+      final d = PlayerData();
+      final t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
+      expect(
+        () => d.buyShelf('chestValuable', t),
+        throwsA(isA<GameRuleError>()),
+      );
+      d.crystals = 150;
+      d.buyShelf('chestValuable', t);
+      expect(d.crystals, 50);
+      expect(d.chestsOf(ChestKind.valuable), 1);
+    });
+
+    test('kristal ve sandık takasa girmez', () {
+      final d = PlayerData()..crystals = 100;
+      expect(
+        () => d.trade(const TradeItem.crystal(), const TradeItem.akce(), 10),
+        throwsA(isA<GameRuleError>()),
+      );
+    });
+  });
+}

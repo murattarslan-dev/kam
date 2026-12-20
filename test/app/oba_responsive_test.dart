@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/server/game_server.dart';
+import 'package:kam_core/kam_core.dart' show PlayerData;
 import 'package:kam/app/chat/chat_screen.dart';
 import 'package:kam/app/chat/chat_service.dart';
 import 'package:kam/app/economy/market.dart';
-import 'package:kam/app/economy/wallet.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/oba/oba_market.dart';
 import 'package:kam/app/oba/oba_screen.dart';
@@ -17,7 +18,6 @@ import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/app/widgets/kam_widgets.dart';
 import 'package:kam_engine/kam_engine.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Oba ekranları (obasız, obada lider/üye, oba pazarı, oba sohbeti) telefon,
 /// katlanabilir ve tablet boyutlarında taşmadan çizilir. KAM_SHOTS=klasör
@@ -27,7 +27,6 @@ void main() {
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.setMockInitialValues({});
     // Dokunma sesi: test ortamında ses eklentisi yok.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -55,9 +54,12 @@ void main() {
         await loader.load();
       }
     }
-    Wallet.instance.applyServer(2450, {
-      for (final e in HeroElement.values) e: 40,
-    });
+    GameServer.instance.debugSetData(
+      PlayerData.fromJson({
+        'akce': 2450,
+        'ore': {for (final e in HeroElement.values) e.name: 40},
+      }),
+    );
   });
 
   const sizes = {
