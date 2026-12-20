@@ -157,6 +157,14 @@ String _tozNameEn(String id) {
     'gear_gok_oku' => appL.gearGokOku,
     'gear_kara_su' => appL.gearKaraSu,
     'gecici_cagri' => 'Call',
+    'karaZincir' => 'Black Chain',
+    'karaKazan' => 'Black Cauldron',
+    'kargasaGolgesi' => 'Shadow of Chaos',
+    'olumCagrisiErlik' => 'Call of Death',
+    'burayaInen' => 'All Who Descend Are Mine',
+    'mergenOku' => 'Mergen\'s Arrow',
+    'okYarasi' => 'Arrow Wound',
+    'dirilis' => 'Revival',
     'gecici_onderDarbesi' => 'Leader\'s Blow',
     'gecici_agirVurus' => 'Heavy Strike',
     'gecici_yokEden' => 'Annihilator',
@@ -174,6 +182,14 @@ String tozNameTr(String id) => switch (id) {
   'gear_gok_oku' => 'Gök Oku',
   'gear_kara_su' => 'Kara Su',
   'uluma' => 'Uluma',
+  'karaZincir' => 'Kara Zincir',
+  'karaKazan' => 'Kara Kazan',
+  'kargasaGolgesi' => 'Kargaşa\'nın Gölgesi',
+  'olumCagrisiErlik' => 'Ölüm Çağrısı',
+  'burayaInen' => 'Buraya İnen Benimdir',
+  'mergenOku' => 'Mergen\'in Oku',
+  'okYarasi' => 'Ok Yarası',
+  'dirilis' => 'Diriliş',
   'boru_yuregi' => 'Börü Yüreği',
   'harac' => 'Haraç',
   'cig' => 'Çığ',
@@ -488,6 +504,7 @@ String rejectionText(Rejection r) => switch (r.code) {
 
 /// Kahramanın uygulama dilindeki adı (İngilizcede ARB adı: Grey Wolf...).
 String heroDisplayName(String id) {
+  if (id == 'erlik') return tx('Erlik', 'Erlik Khan');
   final h = heroById[id];
   if (h == null) return id;
   return appIsTurkish ? h.name : HeroEntry(h).name(appL);
@@ -668,7 +685,8 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     '${r.side == arenaMe ? 'Your' : 'The rival\'s'} team was rewound to turn ${r.toSira}',
   ),
   ContributionEarned() => null,
-  ScenarioFired f => f.dialogue,
+  ScenarioFired f => f.dialogue == null ? null : scenarioLine(f.dialogue!),
+  BossTelegraph t => bossWarning(s, t),
   RetreatRequested r => tx(
     '${r.side == arenaMe ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
     '${r.side == arenaMe ? 'You' : 'The rival'} lowered the sword and wants to retreat',
@@ -716,3 +734,29 @@ String outcomeText(BattleOutcome o) {
   };
   return '$who ($why)';
 }
+
+/// Boss yeteneği bir sonraki sırada geliyor (rakip ekranında uyarı).
+String bossWarning(BattleState s, BossTelegraph t) {
+  final name = heroDisplayName(s.unitById(t.unitId)?.def.id ?? t.unitId);
+  return switch (t.skillId) {
+    'karaKazan' => tx(
+      '$name kara kazanı kaynatıyor...',
+      '$name is boiling the black cauldron...',
+    ),
+    _ => tx(
+      '$name ${tozName(t.skillId)} hazırlıyor...',
+      '$name is preparing ${tozName(t.skillId)}...',
+    ),
+  };
+}
+
+/// Sunucudaki senaryo sözlerinin (Türkçe) uygulama dilindeki karşılığı.
+String scenarioLine(String tr) => appIsTurkish
+    ? tr
+    : switch (tr) {
+        'Gökten bir ok indi' => 'An arrow fell from the sky',
+        'Erlik geri çekildi' => 'Erlik withdrew',
+        'Şahmeran kuyruğunu savurdu; kimse onun karşısında ayakta duramadı' =>
+          'Shahmaran swung her tail; no one could stand against her',
+        _ => tr,
+      };

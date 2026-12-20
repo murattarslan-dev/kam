@@ -137,6 +137,81 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ),
   ),
+  // B9: Erlik (S1 finali, Murat 20 Ara). Erlik tek başına boss: rakip
+  // tarafını kaplar, sırada tek hedefe tek vuruş, Kut'suz ritimli
+  // yetenekler. Bizden iki kahraman düşünce ya da 7. turda Mergen'in oku
+  // iner: Erlik maks canının %30'unu kaybeder, sonraki sırası sersem geçer,
+  // savunması savaş sonuna dek yarıya iner; Merküt sahaya iner, düşenler
+  // yarı canla kalkar, dostlar 3 sıra +%50 saldırı. Erlik'in canı %35'e
+  // inince geri çekilir (kazanırız). Mergen gelmeden kazanmak neredeyse
+  // imkânsız olmalı.
+  'b1_erlik': StoryBattleDef(
+    botName: 'Erlik',
+    difficulty: BotDifficulty.usta,
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 2109,
+      firstSide: Side.a,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.dagHani, ownedTier: 2),
+          UnitSetup(def: Roster.tulpar, ownedTier: 2),
+          UnitSetup(def: Roster.kambar, ownedTier: 2),
+        ],
+        bench: [UnitSetup(def: Roster.arcura, ownedTier: 2)],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [UnitSetup(def: Roster.erlik, id: 'b0')],
+        bench: const [],
+        miracles: const {},
+      ),
+      scenario: const [
+        ScenarioEvent(
+          id: 'mergenOku',
+          when: AnyOf([SideDeaths(Side.a, 2), RoundReached(7)]),
+          then: [
+            ShowDialogue('Gökten bir ok indi'),
+            StrikeUnit('b0', 0.30, cause: 'mergenOku'),
+            AddStatus('b0', StatusKind.rooted, 0, 1, source: 'mergenOku'),
+            AddStatus(
+              'b0',
+              StatusKind.defenseDown,
+              0.5,
+              99,
+              source: 'okYarasi',
+            ),
+            SpawnUnit(
+              Side.a,
+              UnitSetup(
+                def: Roster.merkut,
+                ownedTier: 3,
+                startTier: 3,
+                id: 'a_merkut',
+              ),
+              force: true,
+            ),
+            ReviveFallen(Side.a, 0.5),
+            BuffSide(
+              Side.a,
+              StatusKind.attackBuff,
+              0.5,
+              3,
+              source: 'mergenOku',
+            ),
+          ],
+        ),
+        ScenarioEvent(
+          id: 'erlikCekilir',
+          when: UnitHpBelow('b0', 0.35),
+          then: [
+            ShowDialogue('Erlik geri çekildi'),
+            EndBattle(winner: Side.a),
+          ],
+        ),
+      ],
+    ),
+  ),
 };
 
 /// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).

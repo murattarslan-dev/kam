@@ -194,7 +194,10 @@ class Status {
     lowHpValue: lowHpValue,
     lowHpThreshold: lowHpThreshold,
     sourceUnitId: sourceUnitId,
-  );
+  )..trimmed = trimmed;
+
+  /// Boss'ta denetim süresi kısaltıldı mı (bir kez kısaltılır).
+  bool trimmed = false;
 
   String canonical() =>
       '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}:$lowHpValue:$lowHpThreshold:$sourceUnitId';
@@ -341,6 +344,11 @@ class Unit {
   /// yeniden sahaya sürülebilir.
   int restedSira = 0;
 
+  /// Boss: kendi sıra sayacı (yetenek ritmi) ve kullanılmış eşik
+  /// yetenekleri.
+  int bossSira = 0;
+  final Set<String> bossFired = {};
+
   /// Yedekten ya da dinlenmesini bitirmiş olarak kenardan sahaya sürülebilir.
   bool get deployable =>
       !banished &&
@@ -400,8 +408,10 @@ class Unit {
           ..headsLost = headsLost
           ..reborn = reborn
           ..rebirthPending = rebirthPending
-          ..hitBySira = hitBySira;
+          ..hitBySira = hitBySira
+          ..bossSira = bossSira;
     u.hitBy.addAll(hitBy);
+    u.bossFired.addAll(bossFired);
     u.statuses.addAll(statuses.map((s) => s.copy()));
     for (var i = 0; i < tozCooldowns.length; i++) {
       u.tozCooldowns[i] = tozCooldowns[i];
@@ -432,6 +442,7 @@ class Unit {
     hitBy.join(','),
     tozCooldowns.join(','),
     statuses.map((s) => s.canonical()).join(';'),
+    if (def.isBoss) '$bossSira:${(bossFired.toList()..sort()).join(',')}',
   ].join('|');
 }
 

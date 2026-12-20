@@ -126,6 +126,11 @@ enum PassiveKind {
   /// Kendi sırası başında canı oranca en düşük dostu (kendisi hariç) rakibin
   /// sonraki sırası için korur (Kambar: Yılkı Piri). Değerler: [hasar azaltma].
   guardLowest,
+
+  /// Boss pasifi: düşman bir kahraman düşünce maks canının bir oranını
+  /// toplar ve sonraki vuruşu güçlenir (Erlik: Buraya İnen Benimdir).
+  /// Değerler: [iyileşme oranı, sonraki vuruş artışı].
+  soulHarvest,
 }
 
 class PassiveDef {
@@ -577,6 +582,72 @@ class TozDef {
   final List<TozEffect> effects;
 }
 
+/// Boss yeteneğinin türü (Erlik, Murat 20 Ara).
+enum BossSkillKind {
+  /// Canı en yüksek düşmanı zincirler: kenara çekilemez, savunması düşer.
+  /// Değerler: [savunma düşüşü], [BossSkill.ticks] düşmanın sırası.
+  chain,
+
+  /// Bütün düşman sahasına alan vuruşu + yanık. Değerler: [vuruş çarpanı,
+  /// sıra başı yanık oranı], yanık [BossSkill.ticks] sıra.
+  cauldron,
+
+  /// Düşman sahasındaki her kahraman rastgele bir dostuna birer kez vurur
+  /// (Kargaşa'nın gölgesi).
+  chaosShadow,
+
+  /// Canı eşiğin altındaki düşmanlar düşer; boss her düşen için maks
+  /// canının bir oranını öder. Değerler: [eşik, düşen başı bedel].
+  deathCall,
+}
+
+/// Boss'un kendiliğinden kullandığı yetenek. Kut harcamaz; ya sabit bir
+/// ritimle ([every] boss sırasında bir) ya da canı ilk kez [hpBelow]
+/// altına inince bir kez gelir.
+class BossSkill {
+  const BossSkill({
+    required this.id,
+    required this.kind,
+    this.every = 0,
+    this.hpBelow = 0,
+    this.warn = false,
+    this.ticks = 0,
+    this.values = const [],
+  });
+
+  final String id;
+  final BossSkillKind kind;
+
+  /// Ritim (0 = ritimsiz, eşikle gelir).
+  final int every;
+
+  /// Can eşiği (0 = eşiksiz).
+  final double hpBelow;
+
+  /// Bir sıra önceden haber verilir mi (rakip ekranında uyarı).
+  final bool warn;
+  final int ticks;
+  final List<double> values;
+}
+
+/// Boss kuralları (Murat 20 Ara, Erlik): rakip tarafını tek başına kaplar,
+/// sırada tek hedefe tek saldırı yapar, yetenekleri Kut'suz ve ritimlidir.
+class BossDef {
+  const BossDef({
+    required this.skills,
+    this.controlTrim = 1,
+    this.dotScale = 0.2,
+  });
+
+  final List<BossSkill> skills;
+
+  /// Saldırıyı engelleyen denetim etkileri boss'ta bu kadar sıra kısa sürer.
+  final int controlTrim;
+
+  /// Maks cana oranla işleyen zehir/yanık/can sökme boss'a bu oranda işler.
+  final double dotScale;
+}
+
 class HeroDef {
   const HeroDef({
     required this.id,
@@ -587,7 +658,13 @@ class HeroDef {
     this.passive,
     this.toz1,
     this.toz2,
+    this.boss,
   });
+
+  /// Boss ise kuralları; kahramanlarda null.
+  final BossDef? boss;
+
+  bool get isBoss => boss != null;
 
   final String id;
   final Team team;

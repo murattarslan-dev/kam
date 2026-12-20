@@ -604,6 +604,76 @@ abstract final class Roster {
     ),
   );
 
+  // ------------------------------------------------------------------
+  // Boss'lar: dükkânda ve kadroda görünmez, [all]'a girmez.
+
+  static const _erlikSkills = [
+    BossSkill(
+      id: 'karaZincir',
+      kind: BossSkillKind.chain,
+      every: 2,
+      ticks: 2,
+      values: [0.30],
+    ),
+    BossSkill(
+      id: 'karaKazan',
+      kind: BossSkillKind.cauldron,
+      every: 3,
+      warn: true,
+      ticks: 2,
+      values: [0.8, 0.04],
+    ),
+    BossSkill(
+      id: 'kargasaGolgesi',
+      kind: BossSkillKind.chaosShadow,
+      hpBelow: 0.90,
+    ),
+  ];
+
+  static const _erlikPassive = PassiveDef(
+    id: 'burayaInen',
+    kind: PassiveKind.soulHarvest,
+    valuesByTier: [
+      [0.05, 0.5],
+    ],
+  );
+
+  /// Erlik Han, hikaye boss'u (S1 9. bölüm; Murat 20 Ara). Sırada tek
+  /// hedefe tek vuruş (Demir Asa). Statlar hikaye savaşının denge
+  /// benzetimiyle ayarlandı (test/app/story_battles_test.dart); etkinlikte
+  /// zorluğa göre katlanır. Hikayede canı %35'e inince çekilir, bu
+  /// yüzden Ölüm Çağrısı yalnız etkinlik sürümünde.
+  static const erlik = HeroDef(
+    id: 'erlik',
+    team: Team.yeralti,
+    element: HeroElement.temur,
+    role: Role.onder,
+    baseStats: Stats(hp: 650000, attack: 22000, defense: 50),
+    passive: _erlikPassive,
+    boss: BossDef(skills: _erlikSkills),
+  );
+
+  /// Erlik Han, etkinlik boss'u: sonuna dek savaşır.
+  static const erlikEtkinlik = HeroDef(
+    id: 'erlik',
+    team: Team.yeralti,
+    element: HeroElement.temur,
+    role: Role.onder,
+    baseStats: Stats(hp: 650000, attack: 22000, defense: 50),
+    passive: _erlikPassive,
+    boss: BossDef(
+      skills: [
+        ..._erlikSkills,
+        BossSkill(
+          id: 'olumCagrisiErlik',
+          kind: BossSkillKind.deathCall,
+          hpBelow: 0.35,
+          values: [0.25, 0.05],
+        ),
+      ],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
