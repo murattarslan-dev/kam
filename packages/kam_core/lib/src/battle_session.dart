@@ -142,6 +142,37 @@ BattleRecord startBattle(
       tankFirst: true,
     );
   }
+  if (kind == 'copy') {
+    // Dijital kopya (ganimetsiz): rakibin kayıtlı PvP takımı, sunucudaki
+    // gelişimiyle ve tam canla; Edge işlevi rakibin verisini rivalState'e
+    // koyar (istemcinin gönderdiği yok sayılır).
+    final rs = args['rivalState'];
+    if (rs is! Map) throw const GameRuleError('not_found');
+    final rival = PlayerData.fromJson(Map<String, Object?>.from(rs))
+      ..normalize();
+    final team = rival.teams['pvp'] ?? const [];
+    final SideSetup b;
+    try {
+      b = pvpSide(rival, team, fullHp: true, now: now);
+    } on GameRuleError {
+      throw const GameRuleError('no_team');
+    }
+    final a = pvpSide(d, args['team'], fullHp: true, now: now);
+    final setup = BattleSetup(
+      mode: BattleMode.practice,
+      seed: rng.nextInt(0x7fffffff),
+      firstSide: Side.a,
+      a: a,
+      b: b,
+    );
+    return BattleRecord(
+      kind: 'hazirlik',
+      setupJson: encodeSetup(setup),
+      humans: {Side.a},
+      botSide: Side.b,
+      bot: BotPreset.bilge.personality,
+    );
+  }
   if (kind != 'practice') throw const GameRuleError('bad_args');
 
   List<HeroDef> heroes(String k) {
@@ -375,5 +406,45 @@ BattleRewards settleBattle(
     pvp: pvp,
     rng: rng,
     now: now,
+  );
+}
+
+/// PvP'de oyuncunun tarafı (Murat 20 Ara: kadroyu sunucu kurar, istemci
+/// yalnız kahraman kimliklerini seçer). Ganimetsiz maçta tam canla,
+/// ganimetlide kalan canla girer.
+SideSetup pvpSide(
+  PlayerData d,
+  Object? team, {
+  required bool fullHp,
+  required int now,
+}) {
+  if (team is! List || team.isEmpty || team.length > 5) {
+    throw const GameRuleError('bad_team');
+  }
+  final heroes = <HeroDef>[];
+  for (final id in team) {
+    final h = id is String ? coreHeroById[id] : null;
+    if (h == null || heroes.contains(h) || !d.owns(h.id)) {
+      throw const GameRuleError('bad_team');
+    }
+    heroes.add(h);
+  }
+  UnitSetup unit(HeroDef h) {
+    final u = d.unitSetup(h, now);
+    if (!fullHp) return u;
+    return UnitSetup(
+      def: h,
+      ownedTier: u.ownedTier,
+      bonusStars: u.bonusStars,
+      baseStats: u.baseStats,
+      disobeyChance: u.disobeyChance,
+      gear: u.gear,
+    );
+  }
+
+  return SideSetup(
+    field: [for (final h in heroes.take(3)) unit(h)],
+    bench: [for (final h in heroes.skip(3)) unit(h)],
+    miracles: unlockedMiraclesFor(d.storyDone),
   );
 }

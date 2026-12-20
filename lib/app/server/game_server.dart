@@ -224,7 +224,9 @@ class GameServer extends ChangeNotifier {
     }
     return GameReply(
       result: Map<String, Object?>.from(body['result'] as Map? ?? const {}),
-      error: body['error'] as String? ?? (state is Map ? null : 'server'),
+      error:
+          body['error'] as String? ??
+          (state is Map || body['result'] is Map ? null : 'server'),
     );
   }
 

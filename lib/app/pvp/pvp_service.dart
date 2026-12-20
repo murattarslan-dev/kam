@@ -4,7 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:kam_core/kam_core.dart' show BattleRewards;
+
 import '../economy/toz_gear.dart';
+import '../server/game_server.dart';
 import 'pvp_link.dart';
 
 /// PvP sunucu işlemleri (Murat 19 Ara). Motor sunucuda yok: sunucu odayı
@@ -71,93 +74,80 @@ class PvpService {
 
   // ----------------------------------------------------------------- oda
 
+  /// PvP eylemleri game işlevinde (Murat 20 Ara: bütün kurallar orada).
+  /// Kadroyu sunucu kurar; istemci yalnız kahraman kimliklerini yollar.
+  static Future<Map<String, Object?>> _call(
+    String action,
+    Map<String, Object?> args,
+  ) async {
+    final r = await GameServer.instance.call(action, args);
+    if (!r.ok) throw PvpError.fromCode(r.error!);
+    return r.result;
+  }
+
   /// Dostluk odası açar; (savaş kimliği, 6 haneli kod).
-  static Future<(String, String)> createRoom(SideSetup side) async {
-    final rows = await _db.rpc(
-      'pvp_create_room',
-      params: {'p_side': encodeSide(side), 'p_version': wireVersion},
-    );
-    final r = (rows as List).first as Map;
-    return (r['battle_id'] as String, r['code'] as String);
+  static Future<(String, String)> createRoom(List<String> team) async {
+    final r = await _call('pvp_room', {'team': team});
+    return (r['id'] as String, r['code'] as String);
   }
 
   /// Koda katılır; savaş kimliğini döner. Hata: [PvpError].
-  static Future<String> joinRoom(String code, SideSetup side) async {
-    try {
-      return await _db.rpc(
-            'pvp_join_room',
-            params: {
-              'p_code': code,
-              'p_side': encodeSide(side),
-              'p_version': wireVersion,
-            },
-          )
-          as String;
-    } on PostgrestException catch (e) {
-      throw PvpError.from(e);
-    }
-  }
+  static Future<String> joinRoom(String code, List<String> team) async =>
+      (await _call('pvp_join', {'code': code, 'team': team}))['id'] as String;
 
   /// Profilden meydan okuma; rakip 30 sn içinde cevaplar.
-  static Future<String> challenge(String target, SideSetup side) async {
-    try {
-      return await _db.rpc(
-            'pvp_challenge',
-            params: {
-              'p_target': target,
-              'p_side': encodeSide(side),
-              'p_version': wireVersion,
-            },
-          )
+  static Future<String> challenge(String target, List<String> team) async =>
+      (await _call('pvp_challenge', {'target': target, 'team': team}))['id']
           as String;
-    } on PostgrestException catch (e) {
-      throw PvpError.from(e);
-    }
-  }
 
   /// Arkadaşa doğrudan dostluk maçı daveti (kod yok); 30 sn içinde cevap.
-  static Future<String> inviteFriend(String target, SideSetup side) async {
-    try {
-      return await _db.rpc(
-            'pvp_invite_friend',
-            params: {
-              'p_target': target,
-              'p_side': encodeSide(side),
-              'p_version': wireVersion,
-            },
-          )
+  static Future<String> inviteFriend(String target, List<String> team) async =>
+      (await _call('pvp_invite', {'target': target, 'team': team}))['id']
           as String;
-    } on PostgrestException catch (e) {
-      throw PvpError.from(e);
+
+  /// Meydan okumaya cevap; kabul edildiyse true.
+  static Future<bool> answer(
+    String battleId,
+    bool accept,
+    List<String>? team,
+  ) async {
+    try {
+      final r = await _call('pvp_answer', {
+        'id': battleId,
+        'accept': accept,
+        'team': team ?? const <String>[],
+      });
+      return r['ok'] == true;
+    } on PvpError {
+      return false;
     }
   }
 
-  /// Meydan okumaya cevap; kabul edildiyse true.
-  static Future<bool> answer(String battleId, bool accept, SideSetup? side) =>
-      _db
-          .rpc(
-            'pvp_answer',
-            params: {
-              'p_battle': battleId,
-              'p_accept': accept,
-              'p_side': side == null ? <String, Object?>{} : encodeSide(side),
-              'p_version': wireVersion,
-            },
-          )
-          .then((v) => v == true);
-
-  static Future<void> cancel(String battleId) =>
-      _db.rpc('pvp_cancel', params: {'p_battle': battleId});
+  static Future<void> cancel(String battleId) async {
+    try {
+      await _call('pvp_cancel', {'id': battleId});
+    } on PvpError {
+      // Zaten kapanmış.
+    }
+  }
 
   /// "Sırayı rakibe ver": ilk basan bu oyuncuysa true.
-  static Future<bool> giveTurn(String battleId) => _db
-      .rpc('pvp_give_turn', params: {'p_battle': battleId})
-      .then((v) => v == true);
+  static Future<bool> giveTurn(String battleId) async {
+    try {
+      return (await _call('pvp_give_turn', {'id': battleId}))['ok'] == true;
+    } on PvpError {
+      return false;
+    }
+  }
 
   /// Hazırlık bittiyse savaşı başlatır; kurulumun son hâli (yoksa null).
   static Future<Map<String, dynamic>?> begin(String battleId) async {
-    final v = await _db.rpc('pvp_begin', params: {'p_battle': battleId});
-    return v == null ? null : Map<String, dynamic>.from(v as Map);
+    try {
+      final v = (await _call('pvp_begin', {'id': battleId}))['setup'];
+      return v is Map ? Map<String, dynamic>.from(v) : null;
+    } on PvpError {
+      return null;
+    }
   }
 
   static Future<Map<String, dynamic>?> fetchBattle(String battleId) =>
@@ -254,27 +244,6 @@ class PvpService {
     return r?['display_name'] as String? ?? '?';
   }
 
-  /// Rakibin PvP takımı (dijital kopyası bununla savaşır); yoksa null.
-  static Future<SideSetup?> teamOf(String playerId) async {
-    try {
-      final r = await _db
-          .from('profiles')
-          .select('pvp_team')
-          .eq('id', playerId)
-          .maybeSingle();
-      final t = r?['pvp_team'];
-      if (t is! Map) return null;
-      return decodeSide(
-        Map<String, Object?>.from(t),
-        heroById: heroById,
-        tozById: tozById,
-      );
-    } catch (e) {
-      debugPrint('PvP: rakip takımı okunamadı: $e');
-      return null;
-    }
-  }
-
   /// Oyuncu profili (sıralama ve sohbetten açılan ekran için); yoksa null.
   static Future<PlayerCard?> card(String playerId) async {
     try {
@@ -322,20 +291,6 @@ class PvpService {
       return (r?['san'] as num?)?.toInt();
     } catch (_) {
       return null;
-    }
-  }
-
-  /// Oyuncunun PvP takımı: çevrimdışıyken dijital kopyası bununla savaşır.
-  static Future<void> saveTeam(SideSetup side) async {
-    final id = myId;
-    if (id == null) return;
-    try {
-      await _db
-          .from('profiles')
-          .update({'pvp_team': encodeSide(side)})
-          .eq('id', id);
-    } catch (e) {
-      debugPrint('PvP: takım yazılamadı: $e');
     }
   }
 
@@ -393,12 +348,13 @@ class PvpError implements Exception {
   /// notFound, own, version, blocked, notFriend, unknown
   final String code;
 
-  factory PvpError.from(PostgrestException e) => PvpError(switch (e.code) {
-    'PV001' => 'notFound',
-    'PV002' => 'own',
-    'PV003' => 'version',
-    'PV005' => 'blocked',
-    'FR006' => 'notFriend',
+  /// game işlevinin hata kodundan.
+  factory PvpError.fromCode(String code) => PvpError(switch (code) {
+    'not_found' => 'notFound',
+    'own' => 'own',
+    'blocked' => 'blocked',
+    'not_friend' => 'notFriend',
+    'bad_team' => 'badTeam',
     _ => 'unknown',
   });
 }
@@ -450,8 +406,8 @@ class PvpMatch implements PvpLink {
     _onMove = onMove;
     _channel = _db
         .channel(
-          'pvp:$battleId',
-          opts: const RealtimeChannelConfig(self: false),
+          // Savaşın yayın odası: hamleleri sunucu yayınlar (Murat 20 Ara).
+          'battle:$battleId',
         )
         .onBroadcast(
           event: 'move',
@@ -508,58 +464,71 @@ class PvpMatch implements PvpLink {
     }
   }
 
+  /// Hamle REST ile game işlevine gider; sunucu doğrular, günlüğe yazar
+  /// ve `battle:<id>` odasından herkese yayınlar (Murat 20 Ara). Sunucu
+  /// reddederse günlük yeniden çekilir, ekran özeti karşılaştırır.
   @override
   void send(BattleAction action, int moveNo, int hash) {
     _count = moveNo;
-    final move = encodeAction(action);
-    // Sıra korunsun: yazılar art arda.
     _queue = _queue.then((_) async {
-      try {
-        await _db.from('battle_moves').insert({
-          'battle_id': battleId,
-          'move_no': moveNo,
-          'player_id': PvpService.myId,
-          'move': move,
-          'result': {'h': hash},
-        });
-      } catch (e) {
-        // Aynı numara rakipte de yazılmış olabilir (ör. ikisi de süre
-        // aşımı yolladı); günlük yeniden çekilir, ekran özeti karşılaştırır.
-        debugPrint('PvP: hamle yazılamadı ($moveNo): $e');
+      final r = await GameServer.instance.call('pvp_move', {
+        'id': battleId,
+        'n': moveNo,
+        'action': encodeAction(action),
+      });
+      if (!r.ok) {
+        debugPrint('PvP: hamle reddedildi ($moveNo): ${r.error}');
+        _count = moveNo - 1;
+        await _fetchMissing();
+        return;
       }
-      await _channel?.sendBroadcastMessage(
-        event: 'move',
-        payload: {'n': moveNo, 'm': move, 'h': hash},
-      );
+      _readEnd(r.result);
     });
   }
 
+  /// Savaş bittiyse sunucunun yazdığı Şan ve ganimet.
+  BattleRewards? earned;
+  int? _san;
+  bool _ended = false;
+
+  void _readEnd(Map<String, Object?> res) {
+    if (res['over'] != true && res['san'] == null) return;
+    _ended = true;
+    final san = res['san'];
+    if (san is Map) _san = (san[me.name] as num?)?.toInt();
+    final rw = res['rewards'];
+    final mine = rw is Map ? rw[me.name] : null;
+    if (mine is Map) {
+      earned = BattleRewards.fromJson(Map<String, Object?>.from(mine));
+    }
+  }
+
+  /// Sonucu sunucu hesaplar; burası yalnız sonucu bekler ve okur.
   @override
   Future<int?> finish(Side? winner, int hash, int moves) async {
     await _queue;
-    // İlk bildiren rakibin raporunu bekler: birkaç kez yeniden sorar.
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 8 && !_ended; i++) {
       try {
-        final r = await _db.rpc(
-          'pvp_finish',
-          params: {
-            'p_battle': battleId,
-            'p_winner': winner?.name ?? 'draw',
-            'p_hash': hash,
-            'p_moves': moves,
-          },
-        );
-        final m = r as Map?;
-        if (m == null || m['status'] != 'suruyor') {
-          final san = m?['san'];
-          return san is Map ? (san[me.name] as num?)?.toInt() : null;
+        final row = await _db
+            .from('battles')
+            .select('status, result')
+            .eq('id', battleId)
+            .maybeSingle();
+        if (row != null && row['status'] != 'suruyor') {
+          final res = row['result'];
+          _readEnd({
+            'over': true,
+            if (res is Map) ...Map<String, Object?>.from(res),
+          });
+          _ended = true;
+          break;
         }
       } catch (e) {
-        debugPrint('PvP: sonuç bildirilemedi: $e');
+        debugPrint('PvP: sonuç okunamadı: $e');
       }
-      await Future<void>.delayed(const Duration(seconds: 2));
+      await Future<void>.delayed(const Duration(seconds: 1));
     }
-    return null;
+    return _san;
   }
 
   @override

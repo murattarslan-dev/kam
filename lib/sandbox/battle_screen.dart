@@ -8,6 +8,7 @@ import 'package:kam_engine/kam_engine.dart';
 import '../app/audio/music.dart';
 import '../app/audio/sfx.dart';
 import '../app/pvp/pvp_link.dart';
+import '../app/pvp/pvp_service.dart' show PvpMatch;
 
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
@@ -16,11 +17,9 @@ import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_report.dart';
-import 'package:kam_core/kam_core.dart' show BattleRewards, BattleUnitResult;
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/kam_level.dart';
 import '../app/server/battle_room.dart';
-import '../app/server/game_server.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
@@ -792,44 +791,25 @@ class _BattleScreenState extends State<BattleScreen>
     });
   }
 
-  /// Maç sonu (Murat 20 Ara: hesaplar sunucuda): oyuncunun takımının
-  /// savaştaki durumu sunucuya gider; XP, kam payı, uyum, çıkış canı ve
-  /// ganimeti (rastgele parça, akçe, yenilen rakiplerin elementinden
-  /// cevher) sunucu hesaplayıp yazar. Rapor sunucunun yanıtından çizilir.
+  /// Maç sonu (Murat 20 Ara: hesaplar sunucuda): sunucu savaşı günlükten
+  /// kendisi bitirir; XP, kam payı, uyum, çıkış canı ve ganimeti (rastgele
+  /// parça, akçe, yenilen rakiplerin elementinden cevher) hesaplayıp yazar.
+  /// Rapor sunucunun yazdığı sonuçtan çizilir.
   Future<({Map<String, XpResult> xp, LootResult? loot, KamResult? kam})?>
   _awardRewards() async {
-    final team = _s.sideOf(_me).units;
-    final r = await GameServer.instance.call('battle_end', {
-      'won': _s.outcome?.winner == _me,
-      'pvp': _pvp != null,
-      'defeated': [
-        for (final u in _s.sideOf(_foe).units)
-          if (!u.isAlive) u.def.element.name,
-      ],
-      'team': [
-        for (final u in team)
-          BattleUnitResult(
-            heroId: u.def.id,
-            score: _stats.of(u.id).score,
-            fought: u.location != UnitLocation.bench,
-            alive: u.isAlive,
-            hpRatio: u.hpRatio,
-            sacrificed: u.sacrificed,
-          ).toJson(),
-      ],
-    });
-    if (!r.ok) {
+    final pvp = _pvp;
+    final res = pvp is PvpMatch ? pvp.earned : null;
+    if (res == null) {
       _snack(
         tx(
-          'Sonuç sunucuya yazılamadı',
-          'The result could not be saved to the server',
+          'Sonuç sunucudan okunamadı',
+          'The result could not be read from the server',
         ),
         warn: true,
         seconds: 3.5,
       );
       return null;
     }
-    final res = BattleRewards.fromJson(r.result);
     final names = {for (final h in sandboxHeroes) h.def.id: h.name};
     return (
       xp: {

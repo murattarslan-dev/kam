@@ -206,4 +206,175 @@ void main() {
     expect(unlockedMiraclesFor(afterB1).length, 3);
     expect(unlockedMiraclesFor(storyChapterIds.length).length, 9);
   });
+
+  test('PvP: taraflar sunucudan, hamleler doğrulanır, ödül iki oyuncuya', () {
+    final pa = PlayerData()..granted.addAll(['bozkurt', 'tulpar']);
+    final pb = PlayerData()..granted.addAll(['abra', 'itbarak']);
+    Map<String, Object?> side(PlayerData d, List<String> team) =>
+        (handleAction(
+                  state: d.toJson(),
+                  action: 'pvp_side',
+                  args: {'team': team, 'full': false},
+                  now: 0,
+                  seed: 1,
+                ).result['side']
+                as Map)
+            .cast<String, Object?>();
+    expect(
+      handleAction(
+        state: pa.toJson(),
+        action: 'pvp_side',
+        args: {
+          'team': ['abra'],
+        },
+        now: 0,
+        seed: 1,
+      ).error,
+      'bad_team',
+    );
+    final setup = {
+      'v': wireVersion,
+      'mode': 'pvp',
+      'seed': 99,
+      'first': 'a',
+      'a': side(pa, ['bozkurt', 'tulpar']),
+      'b': side(pb, ['abra', 'itbarak']),
+    };
+    final local = Battle.start(decodeSetup(setup, heroById: coreHeroOf));
+    final bots = {Side.a: Bot(Side.a, seed: 1), Side.b: Bot(Side.b, seed: 2)};
+    final log = <Map<String, Object?>>[];
+    Map<String, Object?> last = {};
+    var guard = 0;
+    while (!local.state.isOver && guard++ < 3000) {
+      final me = local.state.current;
+      // Rakibin hamlesi reddedilir.
+      final wrong = handleAction(
+        state: null,
+        action: 'pvp_move',
+        args: {
+          'setup': setup,
+          'log': log,
+          'side': me.other.name,
+          'action': encodeAction(Pass(me)),
+          'n': log.length + 1,
+        },
+        now: 0,
+        seed: 1,
+      );
+      expect(wrong.error, 'not_your_side');
+      BattleAction a;
+      final tried = <String>{};
+      while (true) {
+        a = guard > 2500 ? Pass(me) : bots[me]!.next(local, tried);
+        final probe = Battle.replay(decodeSetup(setup, heroById: coreHeroOf), [
+          for (final m in log) decodeAction(m),
+        ]);
+        if (probe.apply(a).accepted) break;
+      }
+      final out = handleAction(
+        state: null,
+        action: 'pvp_move',
+        args: {
+          'setup': setup,
+          'log': log,
+          'side': me.name,
+          'action': encodeAction(a),
+          'n': log.length + 1,
+        },
+        now: 0,
+        seed: 1,
+      );
+      expect(out.error, isNull);
+      expect((out.result['moves'] as List).length, 1);
+      expect(local.apply(a).accepted, isTrue);
+      log.add(encodeAction(a));
+      last = out.result;
+    }
+    expect(last['over'], isTrue);
+    for (final (d, s) in [(pa, 'a'), (pb, 'b')]) {
+      final r = handleAction(
+        state: d.toJson(),
+        action: 'battle_settle',
+        args: {'setup': setup, 'log': log, 'side': s, 'pvp': true},
+        now: 0,
+        seed: 3,
+      );
+      expect(r.error, isNull);
+      expect((r.result['heroes'] as Map), isNotEmpty);
+    }
+  });
+
+  test('PvP süre aşımı: yalnız sunucu izin verince rakibin adına', () {
+    final setup = {
+      'v': wireVersion,
+      'mode': 'pvp',
+      'seed': 5,
+      'first': 'a',
+      'a': encodeSide(
+        SideSetup(
+          field: [UnitSetup(def: coreHeroById['bozkurt']!)],
+          bench: const [],
+          miracles: const {},
+        ),
+      ),
+      'b': encodeSide(
+        SideSetup(
+          field: [UnitSetup(def: coreHeroById['abra']!)],
+          bench: const [],
+          miracles: const {},
+        ),
+      ),
+    };
+    ActionOutcome claim(bool ok) => handleAction(
+      state: null,
+      action: 'pvp_move',
+      args: {
+        'setup': setup,
+        'log': [],
+        'side': 'b',
+        'action': encodeAction(SiraTimeout(Side.a)),
+        'n': 1,
+        'timeoutOk': ok,
+      },
+      now: 0,
+      seed: 1,
+    );
+    expect(claim(false).error, 'not_your_side');
+    expect(claim(true).error, isNull);
+  });
+
+  test('dijital kopya: rakibin kayıtlı takımı sunucudan, bot oynar', () {
+    final me = PlayerData()..granted.addAll(['bozkurt', 'tulpar']);
+    final rival = PlayerData()
+      ..granted.addAll(['abra'])
+      ..teams['pvp'] = ['abra'];
+    final out = handleAction(
+      state: me.toJson(),
+      action: 'battle_start',
+      args: {
+        'kind': 'copy',
+        'team': ['bozkurt', 'tulpar'],
+        'rivalState': rival.toJson(),
+      },
+      now: 0,
+      seed: 2,
+    );
+    expect(out.error, isNull);
+    final rec = BattleRecord.fromJson(
+      (out.result['record'] as Map).cast<String, Object?>(),
+    );
+    expect(rec.setup().b.field.single.def.id, 'abra');
+    final none = handleAction(
+      state: me.toJson(),
+      action: 'battle_start',
+      args: {
+        'kind': 'copy',
+        'team': ['bozkurt'],
+        'rivalState': PlayerData().toJson(),
+      },
+      now: 0,
+      seed: 2,
+    );
+    expect(none.error, 'no_team');
+  });
 }
