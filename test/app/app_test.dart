@@ -94,12 +94,12 @@ void main() {
     await tester.tap(_tab('Pazar'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.text('TAKAS ET'), findsOneWidget);
+    expect(find.text('TAKAS'), findsOneWidget);
     // Alt menü sabit kalır; Hikaye ana sayfaya döner, yeni sayfa açmaz.
     await tester.tap(_tab('Hikaye'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.text('TAKAS ET'), findsNothing);
+    expect(find.text('TAKAS'), findsNothing);
     expect(find.text('DEVAM ET'), findsOneWidget);
     await tester.tap(_tab('Arena'));
     await tester.pump(const Duration(seconds: 1));
