@@ -1,0 +1,14 @@
+/// Kam oyun kuralları ve oyuncu verisi (Murat 20 Ara: bütün veri ve
+/// hesaplar sunucuda). Saf Dart: sunucuda dart2js ile derlenip Supabase
+/// Edge Function içinde çalışır (bin/kam_core_js.dart), istemci aynı
+/// kodu yalnız ekranda göstermek için okur.
+library;
+
+export 'src/economy_rules.dart';
+export 'src/loot.dart';
+export 'src/market.dart';
+export 'src/player.dart';
+export 'src/progress_rules.dart';
+export 'src/server.dart';
+export 'src/story.dart';
+export 'src/toz.dart';
