@@ -496,8 +496,38 @@ class NodeGlyph extends StatelessWidget {
     _ => null,
   };
 
+  /// Kendi bronz madalyonu olan simgeler yuvasız, tam boy çizilir.
+  static const _medallions = {
+    UiAsset.iconRegen,
+    UiAsset.iconLore,
+    UiAsset.iconCrit,
+    UiAsset.iconHealUp,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final own = _asset;
+    if (own != null &&
+        _medallions.contains(own) &&
+        UiAssets.instance.has(own)) {
+      return SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: lit
+                ? [
+                    BoxShadow(
+                      color: KamColors.gold.withValues(alpha: 0.55),
+                      blurRadius: size * 0.3,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Image.asset(own.path, fit: BoxFit.contain),
+        ),
+      );
+    }
     String? inner;
     if (node.element case final e?) {
       inner = elementIconPath(e);
