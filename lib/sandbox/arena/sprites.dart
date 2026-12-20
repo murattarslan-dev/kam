@@ -40,6 +40,7 @@ class SpriteSheet {
       cols = m['cols'] as int,
       fps = (m['fps'] as num).toDouble(),
       ground = _offset(m['ground'])!,
+      render = (m['render'] as num?)?.toDouble() ?? renderSize,
       motions = {
         for (final e in (m['motions'] as Map<String, dynamic>).entries)
           e.key: SpriteMotion(
@@ -54,6 +55,11 @@ class SpriteSheet {
   /// Karelerin işlendiği kare boyu (hat.py --boyut). Ekrandaki ölçek buna
   /// göre hesaplanır; kırpılmış kareler bu ölçekte durur.
   static const renderSize = 256.0;
+
+  /// Bu sayfanın kare ölçüsü: kahramanlarda [renderSize]. Boss sayfası
+  /// (Erlik) daha ayrıntılı işlenip küçük bir değerle yazılır, böylece
+  /// ekranda kahramanların birkaç katı boyda çizilir.
+  final double render;
 
   final ui.Image image;
   final double fw;

@@ -328,6 +328,14 @@ class ContributionEarned extends BattleEvent {
   final String cause;
 }
 
+/// Boss yeteneği bir sonraki boss sırasında gelecek: rakip önlem alsın.
+class BossTelegraph extends BattleEvent {
+  const BossTelegraph(this.unitId, this.skillId);
+
+  final String unitId;
+  final String skillId;
+}
+
 class ScenarioFired extends BattleEvent {
   const ScenarioFired(this.eventId, {this.dialogue});
 
