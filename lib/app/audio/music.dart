@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../server/game_server.dart';
 import 'music_backend.dart';
 
 /// Oyundaki müzik parçaları. Hepsi ~30 sn'lik dikişsiz döngü: son örnek
@@ -117,9 +117,6 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
       state.menu ? playMenu() : playOrSilence(state.track);
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    _enabled = prefs.getBool(_enabledKey) ?? true;
-    _level = (prefs.getDouble(_levelKey) ?? 1).clamp(0.0, 1.0);
     WidgetsBinding.instance.addObserver(this);
     await _player.init(_volume * _level);
   }
@@ -205,12 +202,21 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Sunucudaki oyuncu ayarlarını uygular (açılışta veri gelince).
+  void applyServerSettings() {
+    final s = GameServer.instance;
+    _enabled = s.setting(_enabledKey) as bool? ?? true;
+    _level = ((s.setting(_levelKey) as num?)?.toDouble() ?? 1).clamp(0.0, 1.0);
+    notifyListeners();
+    _player.setVolume(_volume * _level);
+    _sync();
+  }
+
   Future<void> setEnabled(bool value) async {
     _enabled = value;
     notifyListeners();
     _sync();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_enabledKey, value);
+    await GameServer.instance.saveSetting(_enabledKey, value);
   }
 
   /// Ses düzeyini anında uygular; [save] ise telefona yazar (kaydırırken
@@ -220,8 +226,7 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     _player.setVolume(_volume * _level);
     if (!save) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_levelKey, _level);
+    await GameServer.instance.saveSetting(_levelKey, _level);
   }
 
   /// Tarayıcılar ilk dokunuştan önce sesi engeller; dokunuşta yeniden dener.

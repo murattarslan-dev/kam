@@ -1,12 +1,14 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/heroes/hero_bond.dart';
-import 'package:kam/app/heroes/hero_health.dart';
 import 'package:kam/app/heroes/kam_level.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kam_core/kam_core.dart'
+    show BattleUnitResult, PlayerData;
+import 'package:kam_engine/kam_engine.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences.setMockInitialValues({});
 
   group('Kam seviyesi', () {
     test('basamaklar doğrusal, sonu yok', () {
@@ -63,51 +65,72 @@ void main() {
 
     test('savaş: sahaya çıkan +2 (+1 galibiyet), yedek düşmez; '
         'götürülmeyen günde 1 düşer', () {
-      final b = HeroBond.instance;
-      var t = 0;
-      b.now = () => t;
-      b.ensure(['x', 'y', 'idle', 'tulpar']);
-      final r = b.afterBattle(team: ['x', 'y'], fought: {'x'}, won: true);
-      expect(r['x'], (50, 53));
-      expect(r['y'], (50, 50));
-      t = 3 * Duration.millisecondsPerDay;
-      expect(b.scoreOf('idle'), closeTo(47, 1e-9));
-      expect(b.scoreOf('tulpar'), closeTo(44, 1e-9)); // asi
-      expect(b.scoreOf('x'), closeTo(50, 1e-9));
+      final d = PlayerData()..ensureBond(['merkut', 'abra', 'huma', 'tulpar'], 0);
+      final r = d.applyBattle(
+        team: const [
+          BattleUnitResult(
+            heroId: 'merkut',
+            score: 100,
+            fought: true,
+            alive: true,
+            hpRatio: 1,
+          ),
+          BattleUnitResult(
+            heroId: 'abra',
+            score: 0,
+            fought: false,
+            alive: true,
+            hpRatio: 1,
+          ),
+        ],
+        won: true,
+        defeated: const [],
+        pvp: false,
+        rng: Random(1),
+        now: 0,
+      );
+      expect((r.heroes['merkut']!.bondBefore, r.heroes['merkut']!.bondAfter), (50, 53));
+      expect((r.heroes['abra']!.bondBefore, r.heroes['abra']!.bondAfter), (50, 50));
+      const t = 3 * Duration.millisecondsPerDay;
+      expect(d.bondOf('merkut', t), closeTo(50, 1e-9)); // dengeli
+      expect(d.bondOf('tulpar', t), closeTo(44, 1e-9)); // asi
+      expect(d.bondOf('huma', t), closeTo(48.5, 1e-9)); // sadık
     });
   });
 
   group('Can', () {
     test('kalan canla çıkar, saniyede 2500 dolar', () {
-      final h = HeroHealth.instance;
-      var t = 0;
-      h.now = () => t;
-      h.afterBattle({'a': (ratio: 0.5, maxHp: 100000)});
-      expect(h.hpOf('a', 100000), 50000);
-      t = 4000;
-      expect(h.hpOf('a', 100000), 60000);
-      expect(h.timeToFull('a', 100000), const Duration(seconds: 16));
-      t = 60000;
-      expect(h.hpOf('a', 100000), 100000);
+      final d = PlayerData()..health['a'] = (50000, 0);
+      expect(d.hpOf('a', 100000, 0), 50000);
+      expect(d.hpOf('a', 100000, 4000), 60000);
+      expect(d.timeToFull('a', 100000, 4000), const Duration(seconds: 16));
+      expect(d.hpOf('a', 100000, 60000), 100000);
     });
 
-    test('ölen 1 sn sonra 2500 canla dirilir; reklam/kristal doldurur', () {
-      final h = HeroHealth.instance;
-      var t = 0;
-      h.now = () => t;
-      h.afterBattle({
-        'd': (ratio: 0, maxHp: 100000),
-        'e': (ratio: 0.1, maxHp: 100000),
-      });
-      expect(h.hpOf('d', 100000), 0);
-      t = 1000;
-      expect(h.hpOf('d', 100000), 2500);
-      t = 2000;
-      expect(h.hpOf('d', 100000), 5000);
-      h.fill('d');
-      expect(h.hpOf('d', 100000), 100000);
-      h.fillAll();
-      expect(h.hpOf('e', 100000), 100000);
+    test('ölen 1 sn sonra 2500 canla dirilir; reklam doldurur', () {
+      final d = PlayerData()..granted.add('bozkurt');
+      d.applyBattle(
+        team: const [
+          BattleUnitResult(
+            heroId: 'bozkurt',
+            score: 0,
+            fought: true,
+            alive: false,
+            hpRatio: 0,
+          ),
+        ],
+        won: false,
+        defeated: const [],
+        pvp: false,
+        rng: Random(1),
+        now: 0,
+      );
+      final m = d.maxHp(Roster.bozkurt, 0);
+      expect(d.hpOf('bozkurt', m, 0), 0);
+      expect(d.hpOf('bozkurt', m, 1000), 2500);
+      expect(d.hpOf('bozkurt', m, 2000), 5000);
+      d.healOne('bozkurt');
+      expect(d.hpOf('bozkurt', m, 2000), m);
     });
   });
 }

@@ -2,47 +2,52 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/economy/market.dart';
 import 'package:kam/app/economy/shelves.dart';
 import 'package:kam/app/economy/wallet.dart';
-import 'package:kam/app/heroes/hero_collection.dart';
 import 'package:kam/app/heroes/hero_shards.dart';
+import 'package:kam/app/server/game_server.dart';
+import 'package:kam_core/kam_core.dart' show TradeRules;
 import 'package:kam_engine/kam_engine.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+/// Pazar ekranının yüzleri sunucu eylemleriyle çalışır; testte aynı
+/// kurallar bellekte (LocalGameBackend) koşar.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    HeroShards.instance.debugReset();
-    Wallet.instance.debugReset();
-    HeroCollection.instance.debugReset();
-    Market.researchCut = 0;
-    Shelves.instance.debugReset();
-    Shelves.clock = () => DateTime(2026, 12, 20, 13);
-    await HeroShards.instance.load();
-    await Wallet.instance.load();
-  });
+  var t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
+
+  Future<void> start({int akce = 0}) async {
+    TradeRules.researchCut = 0;
+    t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
+    GameServer.instance.debugClock = () => t;
+    await GameServer.instance.debugUseLocal(
+      state: {'akce': akce},
+      clock: () => t,
+    );
+  }
 
   const akce = TradeItem.akce();
   const od = TradeItem.ore(HeroElement.od);
   const sub = TradeItem.ore(HeroElement.sub);
 
-  test('bedel %30: 7 Od cevheri 300 akçe, 1 Sub cevheri 2 Od', () {
+  test('bedel %30: 7 Od cevheri 300 akçe, 1 Sub cevheri 2 Od', () async {
+    await start();
     expect(Market.fee, closeTo(0.30, 1e-9));
     expect(Market.costFor(akce, od, 7), 300);
     expect(Market.costFor(od, sub, 1), 2);
     expect(Market.costFor(od, akce, 21), 1);
   });
 
-  test('araştırma bedeli azaltır, en çok %10\'a', () {
-    Market.researchCut = 0.10;
+  test('araştırma bedeli azaltır, en çok %10\'a', () async {
+    await start();
+    TradeRules.researchCut = 0.10;
     expect(Market.fee, closeTo(0.20, 1e-9));
     expect(Market.costFor(akce, od, 8), 300);
-    Market.researchCut = 0.5;
+    TradeRules.researchCut = 0.5;
     expect(Market.fee, closeTo(0.10, 1e-9));
+    TradeRules.researchCut = 0;
   });
 
   test('takas akçeyi düşer, cevheri ekler; yetmezse dokunmaz', () async {
-    await Wallet.instance.addAkce(1000);
+    await start(akce: 1000);
     expect(Market.maxFor(akce, od), 23);
     expect(await Market.trade(akce, od, 7), TradeResult.ok);
     expect(Wallet.instance.akce, 700);
@@ -53,9 +58,9 @@ void main() {
   });
 
   test('parça alınca 10\'da kahraman açılır; parça verilebilir', () async {
-    await Wallet.instance.addAkce(100000);
+    await start(akce: 100000);
     final opened = <String>{};
-    final shard = TradeItem.shard('tepegoz');
+    const shard = TradeItem.shard('tepegoz');
     expect(await Market.trade(akce, shard, 12, opened: opened), TradeResult.ok);
     expect(opened, {'tepegoz'});
     expect(HeroShards.instance.shardsOf('tepegoz'), 2);
@@ -66,8 +71,7 @@ void main() {
   test(
     'raflar: gün içinde sabit, sınır dolunca tükenir, ertesi gün yenilenir',
     () async {
-      await Shelves.instance.load();
-      await Wallet.instance.addAkce(100000);
+      await start(akce: 100000);
       final day1 = Shelves.instance.today;
       expect(day1.length, 5);
       final hero = day1.first;
@@ -77,7 +81,7 @@ void main() {
       }
       expect(await Shelves.instance.buy(hero), ShelfResult.soldOut);
       expect(HeroShards.instance.shardsOf(hero.item.heroId!), 5);
-      Shelves.clock = () => DateTime(2026, 12, 21, 9);
+      t = DateTime.utc(2026, 12, 21, 9).millisecondsSinceEpoch;
       expect(
         Shelves.instance.leftOf(Shelves.instance.today.first),
         Shelves.instance.today.first.limit,

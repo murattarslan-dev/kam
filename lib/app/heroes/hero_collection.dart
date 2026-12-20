@@ -2,81 +2,21 @@
 /// başlanır. Kahraman yan hikayesi bitince ya da 10 parçası birikince
 /// (Murat 19 Ara; yan hikaye 10 parçaya denk) kazanılır.
 ///
-/// Şimdilik telefonda tutulur; hesap kaydı (Supabase) gelince oraya taşınır.
+/// Kural ve veri sunucuda (packages/kam_core PlayerData.owns).
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../story/story_map_data.dart';
-import 'hero_shards.dart';
-import '../story/story_progress.dart';
+import '../server/game_server.dart';
 
 class HeroCollection extends ChangeNotifier {
   HeroCollection._() {
-    StoryProgress.instance.addListener(notifyListeners);
-    HeroShards.instance.addListener(notifyListeners);
+    GameServer.instance.addListener(notifyListeners);
   }
 
   static final HeroCollection instance = HeroCollection._();
 
-  static const _grantedKey = 'heroes_granted';
-  // Eski test aracının "bütün kahramanları ver" bayrağı; yüklemede silinir.
-  static const _legacyAllKey = 'heroes_debug_all';
+  bool owns(String id) => GameServer.instance.data.owns(id);
 
-  final Set<String> _granted = {};
-  bool _loaded = false;
-
-  bool owns(String id) {
-    if (_granted.contains(id)) return true;
-    // Murat 19 Ara: 10 parça kahramanı açar.
-    if (HeroShards.instance.unlocked(id)) return true;
-    for (final s in sideStories) {
-      if (s.id == id &&
-          StoryProgress.instance.sideState(s) == SideStoryState.done) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
-    await StoryProgress.instance.load();
-    await HeroShards.instance.load();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      _granted
-        ..clear()
-        ..addAll(prefs.getStringList(_grantedKey) ?? const []);
-      await prefs.remove(_legacyAllKey);
-    } catch (_) {
-      return;
-    }
-    notifyListeners();
-  }
-
-  /// Hikaye ya da etkinlik bir kahraman verir.
-  Future<void> grant(String id) async {
-    if (!_granted.add(id)) return;
-    notifyListeners();
-    await _save();
-  }
-
-  Future<void> _save() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_grantedKey, _granted.toList());
-    } catch (_) {
-      // Kayıt yapılamazsa yalnız bu oturumda geçerli kalır.
-    }
-  }
-
-  @visibleForTesting
-  void debugReset() {
-    _granted.clear();
-    _loaded = false;
-    notifyListeners();
-  }
+  Future<void> load() async {}
 }

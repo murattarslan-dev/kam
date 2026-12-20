@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, AuthRetryableFetchException;
+
+import 'audio/music.dart';
+import 'audio/sfx.dart';
+import 'server/game_server.dart';
 
 enum BootStep { assets, connecting, signingIn, loadingProfile, ready, failed }
 
@@ -25,17 +28,6 @@ class AppSession extends ChangeNotifier {
   BootError? error;
   AccountService? account;
   String displayName = '';
-
-  /// Satın alma gelene kadar 0.
-  int crystals = 0;
-
-  /// Kristal harcar; yetmezse false.
-  bool spendCrystals(int n) {
-    if (n > crystals) return false;
-    crystals -= n;
-    notifyListeners();
-    return true;
-  }
 
   /// Değerli materyaller (ekonomi kararlarından; sunucu bağlanınca dolacak):
   /// Yada Taşı ekipman kademe geçişinde, Bitig araştırmada harcanır.
@@ -58,18 +50,30 @@ class AppSession extends ChangeNotifier {
 
   static const _localeKey = 'locale';
 
-  Future<void> loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_localeKey);
-    if (code != null) locale = Locale(code);
-    notifyListeners();
+  /// Ayarlar (dil, ses) sunucuda; açılışta oyuncu verisiyle gelir. Ondan
+  /// önce cihaz dili kullanılır.
+  Future<void> loadSettings() async {}
+
+  void _applyServerSettings() {
+    final code = GameServer.instance.setting(_localeKey);
+    if (code is String && code.isNotEmpty) locale = Locale(code);
+    Music.instance.applyServerSettings();
+    Sfx.instance.applyServerSettings();
   }
 
   Future<void> setLocale(Locale value) async {
     locale = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_localeKey, value.languageCode);
+    await GameServer.instance.saveSetting(_localeKey, value.languageCode);
+  }
+
+  /// Oyuncu verisini sunucudan okur (telefonda veri tutulmaz).
+  Future<void> _loadGame(AccountService acc) async {
+    GameServer.instance.reset();
+    await GameServer.instance
+        .attach(SupabaseGameBackend(acc.client))
+        .timeout(const Duration(seconds: 20));
+    _applyServerSettings();
   }
 
   /// Açılış: görseller, sunucu, hesap, profil. Hata olursa [BootStep.failed]
@@ -97,6 +101,7 @@ class AppSession extends ChangeNotifier {
         const Duration(seconds: 15),
       );
       heroCount = await _fetchHeroCount(acc);
+      await _loadGame(acc);
       _set(BootStep.ready);
     } on SocketException {
       _fail(BootError.offline);
@@ -157,6 +162,7 @@ class AppSession extends ChangeNotifier {
       await acc.switchTo(result.credential);
       displayName = await acc.fetchDisplayName();
       heroCount = await _fetchHeroCount(acc);
+      await _loadGame(acc);
     }
     notifyListeners();
     return result;

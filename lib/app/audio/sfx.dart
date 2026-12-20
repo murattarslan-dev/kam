@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../server/game_server.dart';
 import 'sfx_backend.dart';
 
 /// Oyundaki ses efektleri.
@@ -77,9 +77,6 @@ class Sfx extends ChangeNotifier {
   double get level => _level;
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    _enabled = prefs.getBool(_enabledKey) ?? true;
-    _level = (prefs.getDouble(_levelKey) ?? 1).clamp(0.0, 1.0);
     // Sık çalan arayüz seslerini önceden hazırla ki ilk dokunuşta gecikmesin.
     for (final s in const [
       SfxSound.tiklama,
@@ -90,11 +87,18 @@ class Sfx extends ChangeNotifier {
     }
   }
 
+  /// Sunucudaki oyuncu ayarlarını uygular (açılışta veri gelince).
+  void applyServerSettings() {
+    final s = GameServer.instance;
+    _enabled = s.setting(_enabledKey) as bool? ?? true;
+    _level = ((s.setting(_levelKey) as num?)?.toDouble() ?? 1).clamp(0.0, 1.0);
+    notifyListeners();
+  }
+
   Future<void> setEnabled(bool value) async {
     _enabled = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_enabledKey, value);
+    await GameServer.instance.saveSetting(_enabledKey, value);
   }
 
   /// Ses düzeyi sonraki çalışlardan itibaren geçerli; [save] ise telefona
@@ -103,8 +107,7 @@ class Sfx extends ChangeNotifier {
     _level = value.clamp(0.0, 1.0);
     notifyListeners();
     if (!save) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_levelKey, _level);
+    await GameServer.instance.saveSetting(_levelKey, _level);
   }
 
   double _volumeOf(SfxSound s) => s.volume * _masterVolume * _level;

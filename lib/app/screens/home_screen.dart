@@ -402,7 +402,13 @@ class _TopBar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _CrystalCounter(value: session.crystals, height: resH),
+                ListenableBuilder(
+                  listenable: Wallet.instance,
+                  builder: (_, _) => _CrystalCounter(
+                    value: Wallet.instance.crystals,
+                    height: resH,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 // Murat 19 Ara: para birimleri kristal + akçe; cevherler
                 // Envanter'de.

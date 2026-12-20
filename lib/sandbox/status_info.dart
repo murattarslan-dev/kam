@@ -5,8 +5,8 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../app/server/game_server.dart';
 import '../app/theme.dart';
 import '../app/widgets/parchment.dart';
 import 'badges.dart';
@@ -299,19 +299,22 @@ class GlossaryView extends StatelessWidget {
 /// Oyuncunun daha önce gördüğü etkiler; yeni olanı ilk kez çıkınca ipucu.
 class SeenStatuses {
   SeenStatuses._();
-  static const _key = 'seen_status_kinds.v1';
+  static const _key = 'seen_status';
   static Set<String>? _seen;
 
   static Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    _seen = (p.getStringList(_key) ?? const []).toSet();
+    final raw = GameServer.instance.setting(_key);
+    _seen = {
+      if (raw is List)
+        for (final k in raw) '$k',
+    };
   }
 
   /// Yeni görüldüyse true döner ve kaydeder. Yüklenmediyse ipucu verilmez.
   static bool markSeen(StatusKind k) {
     final s = _seen;
     if (s == null || !s.add(k.name)) return false;
-    SharedPreferences.getInstance().then((p) => p.setStringList(_key, [...s]));
+    GameServer.instance.saveSetting(_key, [...s]);
     return true;
   }
 

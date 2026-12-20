@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
+import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
 import '../../sandbox/setup_screen.dart';
@@ -22,7 +22,7 @@ import 'pvp_service.dart';
 class PvpLobby {
   PvpLobby._();
 
-  static const _teamKey = 'pvp_team_ids';
+  static const _teamKey = 'pvp';
 
   /// Seçilen kimliklerden kurulum. Ganimetli maçta kalan canla, ganimetsiz
   /// maçta herkes tam canla.
@@ -57,16 +57,16 @@ class PvpLobby {
       MaterialPageRoute(builder: (_) => SetupScreen(pvp: mode)),
     );
     if (ids == null || ids.isEmpty) return null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_teamKey, ids);
+    unawaited(
+      GameServer.instance.call('set_team', {'kind': _teamKey, 'heroes': ids}),
+    );
     unawaited(PvpService.saveTeam(buildSide(ids, rewards: false)));
     return ids;
   }
 
   static Future<List<String>?> _savedTeam() async {
     await HeroProgress.loadAll();
-    final prefs = await SharedPreferences.getInstance();
-    final ids = (prefs.getStringList(_teamKey) ?? const [])
+    final ids = (GameServer.instance.data.teams[_teamKey] ?? const [])
         .where((id) => heroById.containsKey(id) && HeroProgress.owns(id))
         .toList();
     return ids.isEmpty ? null : ids;
