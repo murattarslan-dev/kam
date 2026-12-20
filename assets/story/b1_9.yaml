@@ -2,7 +2,6 @@
 #
 # Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
 # Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
-# bg listesindeki ikinci (var olan) görsel gösterilir.
 
 id: b1_9
 cast:
@@ -36,7 +35,7 @@ scenes:
     title: { tr: "Yerin altının hanı" }
     music: gergin
     ambience: tamag
-    bg: [bg_b1_tamag_yarik.jpg, bg_b1_tamag.jpg]
+    bg: bg_b1_tamag_yarik.jpg
     tint: '#3A1A1A'
     lines:
       - sfx: deprem
@@ -66,7 +65,7 @@ scenes:
   - id: gokten_bir_ok
     title: { tr: "Gökten bir ok" }
     music: destansi
-    bg: [bg_b1_tamag_yarik.jpg, bg_b1_tamag.jpg]
+    bg: bg_b1_tamag_yarik.jpg
     tint: '#3A1A1A'
     lines:
       - show: erlik
