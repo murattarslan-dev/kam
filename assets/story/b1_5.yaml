@@ -48,7 +48,7 @@ scenes:
     title: { tr: "Sarp yamaç" }
     music: gizemli
     ambience: ruzgar
-    bg: [bg_b1_sarp_yamac.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_sarp_yamac.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Şahmeran’ın izi yukarı, hep yukarı çıkar. Delikanlı önden yürür. Pul izleri kayaların arasında kaybolur; o izi bir kırık dalda, bir ezik otta, bir taşın üstündeki ince çizikte yeniden bulur. Ötekiler onun bunları nasıl gördüğüne şaşar."
@@ -62,7 +62,7 @@ scenes:
     title: { tr: "Yuva" }
     music: gergin
     ambience: ruzgar
-    bg: [bg_b1_yuva.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_yuva.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine yeşil pullu, kanatlı bir ejderha sarılmıştır."
@@ -99,7 +99,7 @@ scenes:
     title: { tr: "Semruk" }
     music: destansi
     ambience: ruzgar
-    bg: [bg_b1_yuva.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_yuva.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, kanatlarını açıp bulutların arasına kaçar."

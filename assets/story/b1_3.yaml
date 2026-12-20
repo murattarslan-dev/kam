@@ -46,7 +46,7 @@ scenes:
     title: { tr: "Toz bulutu" }
     music: gergin
     ambience: atlar
-    bg: [bg_b1_kervan.jpg, bg_p4_oba.jpg]
+    bg: bg_b1_kervan.jpg
     tint: '#6A5A3A'
     lines:
       - tr: "Ufukta bir toz bulutu yükselir. Tarkan atını durdurur, gözlerini kısar."
@@ -62,7 +62,7 @@ scenes:
     title: { tr: "Göçebe değil" }
     music: kederli
     ambience: ocak
-    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - tr: "Gece ateş küçük yakılır. Kartal Ana delikanlının yanına oturur."

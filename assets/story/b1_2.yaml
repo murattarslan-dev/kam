@@ -42,7 +42,7 @@ scenes:
     title: { tr: "Kervan" }
     music: sakin
     ambience: atlar
-    bg: [bg_b1_kervan.jpg, bg_p4_oba.jpg]
+    bg: bg_b1_kervan.jpg
     tint: '#6A5A3A'
     lines:
       - tr: "Kuzeye giden yolda bir kervana rastlar. Birkaç yük atı, keçe örtülü bir araba, arkada bir avuç koyun."
@@ -136,7 +136,7 @@ scenes:
     title: { tr: "Ateş başı" }
     music: sakin
     ambience: ocak
-    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - show: aybuke

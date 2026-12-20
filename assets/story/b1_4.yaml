@@ -42,7 +42,7 @@ scenes:
     title: { tr: "Boş yurt" }
     music: kederli
     ambience: ruzgar
-    bg: [bg_b1_yikik_yurt.jpg, bg_p3_yug.jpg]
+    bg: bg_b1_yikik_yurt.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Dağların arasında bir yurda varırlar. Çadırların keçeleri sökülmüş, ağıllar yıkılmış. Ne koyun sesi vardır ne köpek."
@@ -61,7 +61,7 @@ scenes:
     title: { tr: "Mağara" }
     music: gergin
     ambience: ruzgar
-    bg: [bg_b1_magara.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_magara.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Delikanlı dağa çıkmaya karar verir. Tarkan da yayını alır."
@@ -83,7 +83,7 @@ scenes:
     title: { tr: "Kızgın şiş" }
     music: gergin
     ambience: ocak
-    bg: [bg_b1_magara.jpg, bg_p2_sis.jpg]
+    bg: bg_b1_magara.jpg
     tint: '#3A3A30'
     lines:
       - show: tepegoz
@@ -104,7 +104,7 @@ scenes:
     title: { tr: "Ant" }
     music: destansi
     ambience: ocak
-    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - tr: "O gece yurdun insanları yıllardır ilk kez ateş yakar. İki delikanlı, Aybüke ve Kartal Ana kendi ateşlerinin başında oturur."
