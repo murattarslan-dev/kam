@@ -1705,4 +1705,30 @@ class LTr extends L {
   @override
   String get marketObaSoon =>
       'Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.';
+
+  @override
+  String get chestDaily => 'Günlük sandık';
+
+  @override
+  String get chestValuable => 'Değerli sandık';
+
+  @override
+  String get chestEvent => 'Etkinlik sandığı';
+
+  @override
+  String get chestOpen => 'Aç';
+
+  @override
+  String get chestDone => 'Tamam';
+
+  @override
+  String get chestPickHero => 'Seçmeli parça: kahraman seç';
+
+  @override
+  String chestPickChoice(int n) {
+    return 'Seçmeli parça seç (×$n)';
+  }
+
+  @override
+  String get marketFree => 'Ücretsiz';
 }

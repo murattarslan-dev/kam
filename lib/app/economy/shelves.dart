@@ -15,6 +15,7 @@ import 'package:kam_engine/kam_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../heroes/hero_catalog.dart';
+import 'chests.dart';
 import 'economy_rules.dart';
 import 'market.dart';
 
@@ -78,6 +79,24 @@ class Shelves extends ChangeNotifier {
         ? EconomyRules.tradeOnderShardValue
         : EconomyRules.marketShardPrice;
     return [
+      // Günlük ücretsiz sandık (denge tablosu: 24 saatte bir).
+      const ShelfOffer(
+        id: 'chestDaily',
+        item: TradeItem.chest(ChestKind.daily),
+        amount: 1,
+        price: TradeItem.akce(),
+        priceAmount: 0,
+        limit: 1,
+      ),
+      // Değerli sandık kristalle.
+      const ShelfOffer(
+        id: 'chestValuable',
+        item: TradeItem.chest(ChestKind.valuable),
+        amount: 1,
+        price: TradeItem.crystal(),
+        priceAmount: EconomyRules.crystalValuableChest,
+        limit: 1,
+      ),
       // Günün kahramanı: parça başına 150 akçe, günde 5 (Murat 19 Ara).
       ShelfOffer(
         id: 'hero',

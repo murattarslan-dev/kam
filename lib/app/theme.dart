@@ -39,7 +39,7 @@ ThemeData buildKamTheme() {
     colorScheme: const ColorScheme.dark(
       primary: KamColors.ember,
       onPrimary: KamColors.bone,
-      secondary: KamColors.jade,
+      secondary: KamColors.bronze,
       onSecondary: KamColors.bone,
       tertiary: KamColors.gold,
       surface: KamColors.leatherLight,

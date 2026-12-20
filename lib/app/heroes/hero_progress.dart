@@ -12,6 +12,7 @@ import 'hero_bond.dart';
 import 'hero_collection.dart';
 import 'hero_health.dart';
 import 'hero_shards.dart';
+import '../economy/chests.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
 
@@ -25,6 +26,7 @@ abstract final class HeroProgress {
     HeroShards.instance,
     Wallet.instance,
     TozForge.instance,
+    Chests.instance,
   ]);
 
   static Future<void> loadAll() => Future.wait([
@@ -36,6 +38,7 @@ abstract final class HeroProgress {
     HeroShards.instance.load(),
     Wallet.instance.load(),
     TozForge.instance.load(),
+    Chests.instance.load(),
   ]);
 
   static bool owns(String id) => HeroCollection.instance.owns(id);

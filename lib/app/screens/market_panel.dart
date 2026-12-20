@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../economy/chests.dart';
 import '../economy/market.dart';
 import '../economy/shelves.dart';
 import '../economy/wallet.dart';
@@ -22,6 +23,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import '../../sandbox/battle_hud.dart';
+import 'chest_open.dart';
 import 'inventory_panel.dart' show oreIconPath;
 
 /// Takas kaleminin adı.
@@ -29,6 +31,20 @@ String tradeItemName(L l, TradeItem item) => switch (item.kind) {
   TradeKind.akce => l.resAkce,
   TradeKind.ore => l.oreOf(elementLabel(l, item.element!)),
   TradeKind.shard => l.marketShardOf(item.hero?.name(l) ?? item.heroId!),
+  TradeKind.crystal => l.resCrystal,
+  TradeKind.chest => chestName(l, item.chest!),
+};
+
+String chestName(L l, ChestKind k) => switch (k) {
+  ChestKind.daily => l.chestDaily,
+  ChestKind.valuable => l.chestValuable,
+  ChestKind.event => l.chestEvent,
+};
+
+UiAsset chestAsset(ChestKind k) => switch (k) {
+  ChestKind.daily => UiAsset.chestDaily,
+  ChestKind.valuable => UiAsset.chestValuable,
+  ChestKind.event => UiAsset.chestEvent,
 };
 
 /// Takas kaleminin ikonu: akçe, cevher ya da kahramanın portresi.
@@ -43,6 +59,10 @@ class TradeItemIcon extends StatelessWidget {
     switch (item.kind) {
       case TradeKind.akce:
         return SlotIcon(UiAsset.iconAkce, Icons.toll, size: size);
+      case TradeKind.crystal:
+        return SlotIcon(UiAsset.iconCrystal, Icons.diamond, size: size);
+      case TradeKind.chest:
+        return SlotIcon(chestAsset(item.chest!), Icons.inventory_2, size: size);
       case TradeKind.ore:
         final e = item.element!;
         final path = oreIconPath(e) ?? elementIconPath(e);
@@ -526,6 +546,7 @@ class TradeItemPicker extends StatelessWidget {
                       TradeKind.akce => l.resAkce,
                       TradeKind.ore => elementLabel(l, item.element!),
                       TradeKind.shard => item.hero?.name(l) ?? '',
+                      _ => tradeItemName(l, item),
                     },
                     style: const TextStyle(
                       fontSize: 10,
@@ -726,6 +747,11 @@ class _ShelvesViewState extends State<_ShelvesView> {
     final r = await Shelves.instance.buy(o, opened: opened);
     if (!mounted) return;
     setState(() => _busy = null);
+    // Sandık alınınca hemen açılış ekranı (açmazsa Envanter'de kalır).
+    if (r == ShelfResult.ok && o.item.kind == TradeKind.chest) {
+      await openChestFlow(context, o.item.chest!);
+      return;
+    }
     final text = switch (r) {
       ShelfResult.ok when opened.isNotEmpty => l.marketHeroOpened(
         [
@@ -849,17 +875,29 @@ class _ShelfCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  kamNum(o.priceAmount),
-                  style: TextStyle(
-                    fontFamily: KamFonts.title,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: afford ? KamColors.bone : const Color(0xFFE5534B),
+                if (o.priceAmount == 0)
+                  Text(
+                    kamUpper(context, l.marketFree),
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: KamColors.gold,
+                    ),
+                  )
+                else ...[
+                  Text(
+                    kamNum(o.priceAmount),
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: afford ? KamColors.bone : const Color(0xFFE5534B),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                TradeItemIcon(o.price, size: 22),
+                  const SizedBox(width: 4),
+                  TradeItemIcon(o.price, size: 22),
+                ],
               ],
             ),
           ),
