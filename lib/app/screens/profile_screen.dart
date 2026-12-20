@@ -1293,10 +1293,13 @@ class _RenameDialogState extends State<_RenameDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: KamColors.inkDim),
-          child: Text(l.cancel),
+        SizedBox(
+          width: 140,
+          child: KamButton(
+            label: l.cancel,
+            kind: KamButtonKind.secondary,
+            onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          ),
         ),
         SizedBox(
           width: 140,

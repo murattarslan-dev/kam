@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'friend_service.dart';
 
@@ -29,17 +30,26 @@ Future<void> showReportDialog(
         const SizedBox(height: 8),
         for (final r in ReportReason.values)
           Builder(
-            builder: (ctx) => TextButton(
-              onPressed: () => Navigator.of(ctx).pop(r),
-              style: TextButton.styleFrom(
-                foregroundColor: KamColors.ink,
-                textStyle: const TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
+            builder: (ctx) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: KamFrame(
+                onTap: () => Navigator.of(ctx).pop(r),
+                semanticLabel: r.label,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                child: Text(
+                  r.label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: KamColors.bone,
+                  ),
                 ),
               ),
-              child: Text(r.label),
             ),
           ),
       ],

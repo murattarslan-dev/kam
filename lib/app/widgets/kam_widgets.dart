@@ -355,17 +355,23 @@ class _KamButtonState extends State<KamButton> {
 
   UiAsset get _asset {
     if (!_enabled) return UiAsset.buttonPrimaryDisabled;
-    if (widget.kind == KamButtonKind.secondary) return UiAsset.buttonSecondary;
+    // İkincil buton da aynı oymalı bronz çerçeveyi kullanır (Murat 20 Ara:
+    // yeşil ve dokusuz buton yok); farkı [_secondaryTone] ile koyu deri ton.
     return _down ? UiAsset.buttonPrimaryPressed : UiAsset.buttonPrimary;
   }
+
+  Widget _tone(Widget child) =>
+      widget.kind == KamButtonKind.secondary && _enabled
+      ? ColorFiltered(colorFilter: _secondaryTone, child: child)
+      : child;
 
   @override
   Widget build(BuildContext context) {
     final (light, dark) = switch (widget.kind) {
       KamButtonKind.primary => (KamColors.ember, KamColors.emberDark),
       KamButtonKind.secondary => (
-        const Color(0xFF4F9970),
-        const Color(0xFF24503A),
+        KamColors.leatherLight,
+        KamColors.leatherDeep,
       ),
     };
     final colors = !_enabled
@@ -429,17 +435,19 @@ class _KamButtonState extends State<KamButton> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              AssetOr(
-                _asset,
-                fallback: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: colors,
+              _tone(
+                AssetOr(
+                  _asset,
+                  fallback: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: colors,
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: KamColors.gold, width: 1.5),
                     ),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: KamColors.gold, width: 1.5),
                   ),
                 ),
               ),
@@ -457,6 +465,15 @@ class _KamButtonState extends State<KamButton> {
     );
   }
 }
+
+/// İkincil butonun tonu: köz turuncusu iç deri yarı soluk ve koyu; çerçeve
+/// yine bronz okunur.
+const _secondaryTone = ColorFilter.matrix([
+  0.70, 0.22, 0.04, 0, 0, //
+  0.34, 0.42, 0.04, 0, 0, //
+  0.16, 0.18, 0.18, 0, 0, //
+  0, 0, 0, 1, 0,
+]);
 
 /// Bronz halkalı yuvarlak avatar. [portrait] (seçili profil resmi) yoksa
 /// varsayılan avatar, o da yoksa adın baş harfi.

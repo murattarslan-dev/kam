@@ -11,6 +11,7 @@ import '../../sandbox/heroes.dart';
 import '../../sandbox/setup_screen.dart';
 import '../heroes/hero_progress.dart';
 import '../story/miracle_unlocks.dart';
+import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'pvp_service.dart';
 
@@ -627,10 +628,10 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 12),
-      FilledButton.icon(
+      KamButton(
         onPressed: _pressed ? null : _give,
-        icon: const Icon(Icons.front_hand),
-        label: Text(_pressed ? 'Sıra verildi' : 'Sırayı rakibe ver ($_left)'),
+        icon: Icons.front_hand,
+        label: _pressed ? 'Sıra verildi' : 'Sırayı rakibe ver ($_left)',
       ),
     ],
   );
