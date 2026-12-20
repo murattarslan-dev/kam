@@ -37,7 +37,7 @@ scenes:
     title: { tr: Zehir, en: Poison }
     music: kederli
     ambience: kazan
-    bg: [bg_p3_tutsu.jpg, bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    bg: bg_p3_tutsu.jpg
     tint: '#4A3A2A'
     lines:
       - tr: Sonraki günlerde baba yavaş yavaş solmaya başlar. Önce yürürken durup soluklanır olur, sonra ormana gitmez olur.
@@ -61,7 +61,7 @@ scenes:
   - id: songece
     title: { tr: Son gece, en: The last night }
     ambience: ruzgar
-    bg: [bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    bg: bg_p1_cadir.jpg
     tint: '#2A1A12'
     lines:
       - tr: Son gecesinde baba oğlunu yanına çağırır.
@@ -81,7 +81,7 @@ scenes:
   - id: yug
     title: { tr: Yuğ, en: The funeral }
     ambience: atlar
-    bg: [bg_p3_yug.jpg, bg_p1_cember.jpg]
+    bg: bg_p3_yug.jpg
     tint: '#3A3A40'
     lines:
       - tr: Yuğ günü obanın bütün çadırları babanın çadırının önünde toplanır.

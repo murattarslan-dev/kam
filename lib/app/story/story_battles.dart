@@ -258,9 +258,10 @@ final Map<String, StoryBattle> storyBattles = {
   ),
   // Ö2: Şahmeran. Babanın kurdu ve dağ iyesi, yaşlı ve güçlü bir yılan
   // kadına karşı. Şahmeran Sub: su ateşi söndürür, kurt zorlanır; dağ
-  // iyesi göğsünü siper eder. Şahmeran ilk kademesinde savaşır: yalnız
-  // zehir Töz'ü açık (iyileştirmesiyle tek başına yenilmez oluyordu), zehir
-  // de Ö3'ün habercisi. Kazanılınca Şahmeran yaralanıp kaçar.
+  // iyesi göğsünü siper eder. Murat 20 Ara: Şahmeran doğrudan 3.
+  // kademeyle girer (bütün Töz'leri açık), 10. turdan sonra çekilir ve
+  // savaş biter; amaç onu yenmek değil, ayakta kalmak. Erken yenilirse de
+  // kaçar (anlatı ikisine de uyar).
   'p2_sahmeran': StoryBattle(
     botName: 'Şahmeran',
     coach: _babaP2Coach,
@@ -280,12 +281,26 @@ final Map<String, StoryBattle> storyBattles = {
         field: [
           UnitSetup(
             def: Roster.sahmeran,
+            ownedTier: 3,
+            startTier: 3,
             baseStats: Roster.sahmeran.baseStats.scaled(_sahmeranScale),
           ),
         ],
         bench: const [],
         miracles: const {},
       ),
+      scenario: const [
+        ScenarioEvent(
+          id: 'sahmeranCekilir',
+          when: RoundReached(11),
+          then: [
+            ShowDialogue(
+              'Şahmeran tıslayarak geri çekildi, ağaçların arasında kayboldu',
+            ),
+            EndBattle(winner: Side.a),
+          ],
+        ),
+      ],
     ),
   ),
   // Ö4: çocuğun ilk tek başına savaşı, Ö1'in aynası (aynı ağıl, baba yok).
@@ -321,7 +336,7 @@ final Map<String, StoryBattle> storyBattles = {
 };
 
 /// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).
-const double _sahmeranScale = 1.1;
+const double _sahmeranScale = 2.9;
 const double _p4ItbarakScale = 0.9;
 
 /// Ö2'de baba: öğretici yok, yalnız savaşın başında konuşur (zehir sözü
@@ -334,8 +349,8 @@ const _babaP2Coach = BattleCoach(
   opening: [
     'Arkamda dur, evlat! Bu yaşlı bir ruh; Gökbörü bile ona dişini zor '
         'geçirir.',
-    'Dağ iyesi göğsünü siper etsin, kurt fırsat kollasın. Onu öldürmemiz '
-        'gerekmez, kaçırmamız yeter.',
+    'Onu yenemeyiz. Dağ iyesi göğsünü siper etsin, kurt fırsat kollasın; '
+        'on tur ayakta kalırsak yorulup çekilir.',
     'Zehrine dikkat et. Değdiği yeri yavaş yavaş eritir; uzatmadan '
         'bitirelim.',
   ],

@@ -9,6 +9,7 @@ class UnitSetup {
   const UnitSetup({
     required this.def,
     this.ownedTier = 1,
+    this.startTier = 1,
     this.bonusStars = 0,
     this.baseStats,
     this.hpRatio = 1.0,
@@ -24,6 +25,10 @@ class UnitSetup {
 
   /// Sahip olunan en yüksek kademe. Kahraman savaşa 1. kademeyle girer.
   final int ownedTier;
+
+  /// Savaşa giriş kademesi (hikaye düşmanları için, ör. Ö2'de Şahmeran 3.
+  /// kademeyle girer); [ownedTier]'ı aşamaz. Oyuncu kahramanları 1'dir.
+  final int startTier;
 
   /// 3. kademeden sonra doldurulan ek yıldızlar (0-5); yalnız 3. kademede
   /// stat verir.

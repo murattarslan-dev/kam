@@ -302,6 +302,8 @@
   "bondStep4": "Whisper its name. Choose its true name, the one it recognizes.",
   "bondWrong": "The wolf turns its head. That is not its name.",
   "bondDone": "The bond is made.",
+  "storyNextChapter": "Next chapter",
+  "storyBackToMap": "Tap to return to the map",
   "chapterComplete": "Chapter complete",
   "chapterMissing": "This chapter is not written yet.",
   "heroPassives": "Passive effects",

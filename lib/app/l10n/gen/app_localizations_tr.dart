@@ -1056,6 +1056,12 @@ class LTr extends L {
   String get bondDone => 'Bağ kuruldu.';
 
   @override
+  String get storyNextChapter => 'Sonraki bölüm';
+
+  @override
+  String get storyBackToMap => 'Haritaya dönmek için dokun';
+
+  @override
   String get chapterComplete => 'Bölüm tamamlandı';
 
   @override

@@ -38,7 +38,7 @@ scenes:
     title: { tr: Eve dönüş, en: Homeward }
     music: sakin
     ambience: orman_sabah
-    bg: [bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    bg: bg_p2_orman.jpg
     tint: '#5A4630'
     lines:
       - tr: Bir akşamüstü baba ile oğul ormandan eve dönerler. Gökbörü önlerinden yürür.
@@ -52,7 +52,7 @@ scenes:
   - id: sessizlik
     music: sessiz
     ambience: yok
-    bg: [bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    bg: bg_p2_orman.jpg
     tint: '#5A4630'
     lines:
       - tr: Orman birden susar. Kuşlar kesilir, yaprakların hışırtısı durur.
@@ -65,7 +65,7 @@ scenes:
     title: { tr: Şahmeran, en: Shahmaran }
     music: gizemli
     ambience: ruzgar
-    bg: [bg_p2_sis.jpg, bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    bg: bg_p2_sis.jpg
     tint: '#3E4A48'
     lines:
       - show: sahmeran
@@ -104,7 +104,7 @@ scenes:
   - id: siyrik
     music: sessiz
     ambience: orman_sabah
-    bg: [bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    bg: bg_p2_orman.jpg
     tint: '#5A4630'
     lines:
       - tr: Orman yeniden konuşmaya başladığında baba hâlâ ayaktadır.
@@ -116,7 +116,7 @@ scenes:
     title: { tr: O gece, en: That night }
     music: kederli
     ambience: ocak
-    bg: [bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    bg: bg_p1_cadir.jpg
     tint: '#5A2C14'
     lines:
       - tr: O gece ateşin başında babası çok sessizdir. Kolunu sarmış, kimseye göstermez.

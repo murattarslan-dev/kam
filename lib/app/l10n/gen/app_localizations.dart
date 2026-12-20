@@ -1909,6 +1909,18 @@ abstract class L {
   /// **'Bağ kuruldu.'**
   String get bondDone;
 
+  /// No description provided for @storyNextChapter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki bölüm'**
+  String get storyNextChapter;
+
+  /// No description provided for @storyBackToMap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritaya dönmek için dokun'**
+  String get storyBackToMap;
+
   /// No description provided for @chapterComplete.
   ///
   /// In tr, this message translates to:

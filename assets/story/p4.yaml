@@ -51,7 +51,7 @@ scenes:
     title: { tr: Oba, en: The camp }
     music: sakin
     ambience: orman_sabah
-    bg: [bg_p4_oba.jpg, bg_p1_ocak.jpg]
+    bg: bg_p4_oba.jpg
     tint: '#5A4A30'
     lines:
       - tr: Çocuğun annesi yoktur; kimse de bilmez kim olduğunu. Babası hiç anlatmamıştır.
@@ -64,7 +64,7 @@ scenes:
     title: { tr: Gece, en: Night }
     music: gizemli
     ambience: gece_orman
-    bg: [bg_p4_gece_orman.jpg, bg_p1_nehir.jpg]
+    bg: bg_p4_gece_orman.jpg
     tint: '#1A2430'
     lines:
       - show: cocuk
@@ -87,7 +87,7 @@ scenes:
     title: { tr: Yıllar, en: Years }
     music: destansi
     ambience: ruzgar
-    bg: [bg_p4_mezar.jpg, bg_p1_cember.jpg]
+    bg: bg_p4_mezar.jpg
     tint: '#4A3040'
     lines:
       - tr: Yıllar geçer. Çocuk, delikanlı olur.

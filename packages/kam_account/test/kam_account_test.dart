@@ -32,8 +32,10 @@ void main() {
       expect(clock.now, throwsStateError);
     });
     test('HTTP tarih başlığını çözer', () {
-      expect(parseHttpDate('Tue, 15 Dec 2026 13:30:05 GMT'),
-          DateTime.utc(2026, 12, 15, 13, 30, 5));
+      expect(
+        parseHttpDate('Tue, 15 Dec 2026 13:30:05 GMT'),
+        DateTime.utc(2026, 12, 15, 13, 30, 5),
+      );
     });
   });
 }

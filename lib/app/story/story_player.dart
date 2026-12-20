@@ -18,25 +18,46 @@ import 'bond_ritual.dart';
 import 'chapter_script.dart';
 import 'story_battles.dart';
 
+/// Oynatıcı nasıl kapandı.
+enum StoryEnd {
+  /// Bölüm bitmeden çıkıldı.
+  closed,
+
+  /// Bölüm bitti, haritaya dönülüyor.
+  finished,
+
+  /// Bölüm bitti, "Sonraki bölüm"e dokunuldu (Murat 20 Ara).
+  next,
+}
+
 /// Hikaye oynatıcı: arka plan + konuşanın portresi + alttan diyalog kutusu,
-/// üstte Geç ve Otomatik. Bölüm sonunda `true` ile kapanır.
+/// üstte Geç ve Otomatik. Bölüm sonunda [hasNext] ise "Sonraki bölüm"
+/// düğmesi çıkar.
 class StoryPlayer extends StatefulWidget {
-  const StoryPlayer({super.key, required this.script});
+  const StoryPlayer({super.key, required this.script, this.hasNext = false});
 
   final ChapterScript script;
 
-  static Future<bool> open(BuildContext context, ChapterScript script) async {
+  /// Sıradaki bölüm oynanabilir mi (bölüm sonu düğmesi için).
+  final bool hasNext;
+
+  static Future<StoryEnd> open(
+    BuildContext context,
+    ChapterScript script, {
+    bool hasNext = false,
+  }) async {
     // Hikayede sahneler kendi müziğini seçer (YAML'da `music:`); ilk sahne
     // seçmediyse sessiz başlar. Hikaye kapanınca önceki parça geri gelir.
     final music = Music.instance;
     final before = music.state;
     unawaited(music.playOrSilence(null));
-    final bool? done;
+    final StoryEnd? end;
     try {
-      done = await Navigator.of(context).push<bool>(
-        PageRouteBuilder<bool>(
+      end = await Navigator.of(context).push<StoryEnd>(
+        PageRouteBuilder<StoryEnd>(
           transitionDuration: const Duration(milliseconds: 500),
-          pageBuilder: (_, _, _) => StoryPlayer(script: script),
+          pageBuilder: (_, _, _) =>
+              StoryPlayer(script: script, hasNext: hasNext),
           transitionsBuilder: (_, a, _, child) =>
               FadeTransition(opacity: a, child: child),
         ),
@@ -45,7 +66,7 @@ class StoryPlayer extends StatefulWidget {
       unawaited(music.restore(before));
       unawaited(Ambience.instance.play(null));
     }
-    return done ?? false;
+    return end ?? StoryEnd.closed;
   }
 
   @override
@@ -134,7 +155,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     if (won == true) {
       _next();
     } else {
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop(StoryEnd.closed);
     }
   }
 
@@ -205,7 +226,7 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   void _onTap() {
     if (_finished) {
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(StoryEnd.finished);
       return;
     }
     if (_interactive) return;
@@ -362,8 +383,17 @@ class _StoryPlayerState extends State<StoryPlayer>
                           ),
                         ),
                         const SizedBox(height: 12),
+                        if (widget.hasNext) ...[
+                          KamButton(
+                            label: l.storyNextChapter,
+                            icon: Icons.arrow_forward_rounded,
+                            onPressed: () =>
+                                Navigator.of(context).pop(StoryEnd.next),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Text(
-                          l.storyTapHint,
+                          widget.hasNext ? l.storyBackToMap : l.storyTapHint,
                           style: const TextStyle(color: KamColors.boneDim),
                         ),
                       ],
@@ -388,7 +418,9 @@ class _StoryPlayerState extends State<StoryPlayer>
                         asset: UiAsset.iconClose,
                         icon: Icons.close_rounded,
                         tooltip: l.storyClose,
-                        onPressed: () => Navigator.of(context).pop(false),
+                        onPressed: () => Navigator.of(
+                          context,
+                        ).pop(_finished ? StoryEnd.finished : StoryEnd.closed),
                       ),
                       const Spacer(),
                       if (!_finished) ...[

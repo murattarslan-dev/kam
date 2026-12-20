@@ -482,8 +482,9 @@ class KamAvatar extends StatelessWidget {
   final (double, double, double) crop;
   final double portraitAspect;
 
-  /// Portrenin arkasındaki zemin görseli (kahramanın takımı).
-  final UiAsset? background;
+  /// Portrenin arkasındaki zemin görselinin yolu (kahramanın takımı ya da
+  /// hikaye sahnesi).
+  final String? background;
 
   @override
   Widget build(BuildContext context) {
@@ -568,7 +569,7 @@ class _PortraitFace extends StatelessWidget {
 
   /// Portrenin yükseklik / genişlik oranı.
   final double aspect;
-  final UiAsset? background;
+  final String? background;
 
   @override
   Widget build(BuildContext context) {
@@ -576,26 +577,28 @@ class _PortraitFace extends StatelessWidget {
     final w = size / side;
     final h = w * aspect;
     final bg = background;
+    const fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          colors: [Color(0xFF3B2A1C), KamColors.leatherDeep],
+        ),
+      ),
+    );
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
         Positioned.fill(
-          child: bg != null && UiAssets.instance.has(bg)
+          child: bg != null
               ? Image.asset(
-                  bg.path,
+                  bg,
                   fit: BoxFit.cover,
                   alignment: const Alignment(0, -0.15),
                   cacheWidth: 360,
                   color: const Color(0x33000000),
                   colorBlendMode: BlendMode.darken,
+                  errorBuilder: (_, _, _) => fallback,
                 )
-              : const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [Color(0xFF3B2A1C), KamColors.leatherDeep],
-                    ),
-                  ),
-                ),
+              : fallback,
         ),
         Positioned(
           left: size / 2 - cx * w,

@@ -46,7 +46,7 @@ void main() {
           final hasBattle = script.scenes.any(
             (s) => s.lines.any((l) => l.battle != null),
           );
-          bool? result;
+          StoryEnd? result;
           await tester.pumpWidget(
             MaterialApp(
               locale: locale,
@@ -88,7 +88,7 @@ void main() {
           }
           await tester.tapAt(Offset(size.width / 2, size.height / 2));
           await tester.pump(const Duration(milliseconds: 700));
-          expect(result, isTrue);
+          expect(result, StoryEnd.finished);
           expect(sawBattle, hasBattle);
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 13));
