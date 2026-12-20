@@ -277,6 +277,7 @@ class _ChestOpeningState extends State<_ChestOpening>
           KamButton(
             label: l.chestPickChoice(_choiceLeft),
             icon: Icons.touch_app,
+            asset: UiAsset.iconShard,
             onPressed: _pickChoice,
           )
         else

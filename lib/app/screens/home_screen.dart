@@ -209,6 +209,7 @@ class _StoryHome extends StatelessWidget {
           child: KamButton(
             label: l.continueStory,
             icon: Icons.play_arrow_rounded,
+            asset: UiAsset.iconPlay,
             onPressed: () => _openChapter(context),
           ),
         ),
@@ -1099,6 +1100,7 @@ class _ArenaModes extends StatelessWidget {
         KamButton(
           label: l.arenaFriendly,
           icon: Icons.handshake,
+          asset: UiAsset.iconFriendly,
           kind: KamButtonKind.secondary,
           onPressed: onFriendly,
         ),
@@ -1106,12 +1108,14 @@ class _ArenaModes extends StatelessWidget {
         KamButton(
           label: l.arenaPractice,
           icon: Icons.sports_martial_arts,
+          asset: UiAsset.iconPractice,
           onPressed: onPractice,
         ),
         const SizedBox(height: 10),
         KamButton(
           label: l.arenaRanked,
           icon: Icons.emoji_events,
+          asset: UiAsset.trophyGold,
           kind: KamButtonKind.secondary,
           onPressed: () => soon(l.arenaRanked),
         ),

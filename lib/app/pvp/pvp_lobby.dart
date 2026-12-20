@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../ui_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
@@ -631,6 +632,7 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
       KamButton(
         onPressed: _pressed ? null : _give,
         icon: Icons.front_hand,
+        asset: UiAsset.iconYield,
         label: _pressed ? 'Sıra verildi' : 'Sırayı rakibe ver ($_left)',
       ),
     ],

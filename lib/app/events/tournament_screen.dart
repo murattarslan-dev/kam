@@ -882,7 +882,12 @@ class TournamentRanking extends StatelessWidget {
           SizedBox(
             width: 36,
             child: medal != null
-                ? Icon(Icons.emoji_events, color: medal, size: 26)
+                ? SlotIcon(
+                    trophyFor(e.rank),
+                    Icons.emoji_events,
+                    color: medal,
+                    size: 28,
+                  )
                 : Text(
                     '${e.rank}',
                     textAlign: TextAlign.center,

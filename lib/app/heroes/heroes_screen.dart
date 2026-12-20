@@ -211,10 +211,10 @@ class _HeroesTabState extends State<HeroesTab> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          const SlotIcon(
+                            UiAsset.iconSort,
                             Icons.swap_vert,
-                            size: 18,
-                            color: KamColors.gold,
+                            size: 20,
                           ),
                           const SizedBox(width: 6),
                           Flexible(

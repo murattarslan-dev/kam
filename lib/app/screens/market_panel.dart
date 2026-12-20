@@ -329,6 +329,7 @@ class _TradePanelState extends State<TradePanel> {
                   child: KamButton(
                     label: l.marketDo,
                     icon: Icons.handshake,
+                    asset: UiAsset.iconTrade,
                     busy: _busy,
                     onPressed: enough ? _trade : null,
                   ),

@@ -263,6 +263,7 @@ class _ErrorBox extends StatelessWidget {
           KamButton(
             label: l.retry,
             icon: Icons.refresh,
+            asset: UiAsset.iconRefresh,
             onPressed: () =>
                 (context.findAncestorStateOfType<_SplashScreenState>())
                     ?._boot(),
