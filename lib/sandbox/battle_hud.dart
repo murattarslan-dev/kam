@@ -17,7 +17,7 @@ import '../app/widgets/nine_slice.dart';
 import '../app/heroes/hero_catalog.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
-import 'heroes.dart';
+import 'texts.dart' show heroDisplayName;
 
 abstract final class Hud {
   static const leather = Color(0xFF2B1B11);
@@ -51,7 +51,7 @@ String? heroPortrait(String art) {
   return UiAssets.instance.hasPath(p) || SpriteBank.hasAsset(p) ? p : null;
 }
 
-String heroName(Unit u) => heroById[u.def.id]?.name ?? u.def.id;
+String heroName(Unit u) => heroDisplayName(u.def.id);
 
 /// Kahraman listesindeki gibi yakın portre odağı (Murat 17 Ara: savaşta
 /// kutular ve kartlar yakın portre, tüm yaratık kahraman detayında). Odaklar

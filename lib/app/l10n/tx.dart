@@ -7,6 +7,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'gen/app_localizations.dart';
+
 String _lang = 'tr';
 
 /// Uygulamanın o anki dili; [KamApp] her yeniden çizimde günceller.
@@ -23,3 +25,6 @@ extension TxContext on BuildContext {
   String tx(String tr, String en) =>
       Localizations.localeOf(this).languageCode == 'tr' ? tr : en;
 }
+
+/// Bağlamsız yerler için uygulama dilindeki ARB metinleri.
+L get appL => lookupL(Locale(_lang));

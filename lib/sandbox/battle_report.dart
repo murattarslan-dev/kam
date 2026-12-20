@@ -14,6 +14,7 @@ import '../app/theme.dart';
 import '../app/widgets/parchment.dart';
 import 'battle_hud.dart';
 import 'arena/arena_fx.dart' show arenaMe;
+import '../app/l10n/tx.dart';
 
 export 'package:kam_core/kam_core.dart'
     show BattleStats, ContributionWeights, UnitTally;
@@ -108,9 +109,9 @@ Future<bool?> showBattleReport(
       kam: kam,
       loot: loot,
     ),
-    actions: const [
+    actions: [
       // Murat 19 Ara: tek "Çıkış" yeter (tekrar/takım seçimi kalktı).
-      ParchmentAction('Çıkış', false, primary: true),
+      ParchmentAction(tx('Çıkış', 'Exit'), false, primary: true),
     ],
   );
 }
@@ -153,7 +154,10 @@ class BattleReportView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Tur ${s.round} · ${s.sira} sıra',
+          tx(
+            'Tur ${s.round} · ${s.sira} sıra',
+            'Round ${s.round} · turn ${s.sira}',
+          ),
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontFamily: KamFonts.title,
@@ -173,8 +177,11 @@ class BattleReportView extends StatelessWidget {
         const SizedBox(height: 10),
         const _Legend(),
         const SizedBox(height: 2),
-        const Text(
-          'Kahramana dokun: kime ne kadar hasar ve şifa verdi',
+        Text(
+          tx(
+            'Kahramana dokun: kime ne kadar hasar ve şifa verdi',
+            'Tap a hero: how much damage and healing it gave to whom',
+          ),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 11, color: KamColors.inkDim),
         ),
@@ -208,8 +215,10 @@ class _LootBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       if (loot.akce > 0) '${kamNum(loot.akce)} akçe',
-      for (final e in loot.ore.entries) '${e.value} ${e.key} cevheri',
-      for (final e in loot.shards.entries) '${e.value} ${e.key} parçası',
+      for (final e in loot.ore.entries)
+        tx('${e.value} ${e.key} cevheri', '${e.value} ${e.key} ore'),
+      for (final e in loot.shards.entries)
+        tx('${e.value} ${e.key} parçası', '${e.value} ${e.key} shards'),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -221,8 +230,8 @@ class _LootBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'GANİMET',
+          Text(
+            tx('GANİMET', 'SPOILS'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: KamFonts.title,
@@ -246,7 +255,10 @@ class _LootBlock extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '${name.toUpperCase()} AÇILDI!',
+                tx(
+                  '${name.toUpperCase()} AÇILDI!',
+                  '${name.toUpperCase()} UNLOCKED!',
+                ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: KamFonts.title,
@@ -271,12 +283,31 @@ class _StarBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = [
-      'Katkı puanı ${kamNum(tally.score)}',
-      'Saldırı ${kamNum(tally.attackPts)}'
-          '${tally.kills > 0 ? ' (${tally.kills} düşürme)' : ''}',
-      if (tally.supportPts > 0) 'Destek ${kamNum(tally.supportPts)}',
-      if (tally.defensePts > 0) 'Savunma ${kamNum(tally.defensePts)}',
-      if (tally.minusPts > 0) 'Eksi −${kamNum(tally.minusPts)} (dosta hasar)',
+      tx(
+        'Katkı puanı ${kamNum(tally.score)}',
+        'Contribution ${kamNum(tally.score)}',
+      ),
+      tx(
+        'Saldırı ${kamNum(tally.attackPts)}'
+            '${tally.kills > 0 ? ' (${tally.kills} düşürme)' : ''}',
+        'Attack ${kamNum(tally.attackPts)}'
+            '${tally.kills > 0 ? ' (${tally.kills} knockouts)' : ''}',
+      ),
+      if (tally.supportPts > 0)
+        tx(
+          'Destek ${kamNum(tally.supportPts)}',
+          'Support ${kamNum(tally.supportPts)}',
+        ),
+      if (tally.defensePts > 0)
+        tx(
+          'Savunma ${kamNum(tally.defensePts)}',
+          'Defense ${kamNum(tally.defensePts)}',
+        ),
+      if (tally.minusPts > 0)
+        tx(
+          'Eksi −${kamNum(tally.minusPts)} (dosta hasar)',
+          'Minus −${kamNum(tally.minusPts)} (damage to allies)',
+        ),
     ];
     return Container(
       padding: const EdgeInsets.all(8),
@@ -307,12 +338,12 @@ class _StarBlock extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.star, size: 16, color: KamColors.kilimRed),
                     SizedBox(width: 4),
                     Text(
-                      'SAVAŞIN YILDIZI',
+                      tx('SAVAŞIN YILDIZI', 'STAR OF THE BATTLE'),
                       style: TextStyle(
                         fontFamily: KamFonts.title,
                         fontWeight: FontWeight.w900,
@@ -370,10 +401,10 @@ class _Legend extends StatelessWidget {
       spacing: 12,
       runSpacing: 4,
       children: [
-        item(_dealtColor, 'verdiği hasar'),
-        item(_takenColor, 'aldığı hasar'),
-        item(_healColor, 'verdiği şifa'),
-        item(_friendlyColor, 'dosta hasar'),
+        item(_dealtColor, tx('verdiği hasar', 'damage dealt')),
+        item(_takenColor, tx('aldığı hasar', 'damage taken')),
+        item(_healColor, tx('verdiği şifa', 'healing given')),
+        item(_friendlyColor, tx('dosta hasar', 'damage to allies')),
       ],
     );
   }
@@ -409,8 +440,8 @@ class _SideHeader extends StatelessWidget {
           ),
         ),
         if (winner)
-          const Text(
-            'KAZANAN',
+          Text(
+            tx('KAZANAN', 'WINNER'),
             style: TextStyle(
               fontFamily: KamFonts.title,
               fontWeight: FontWeight.w900,
@@ -456,8 +487,8 @@ class _UnitRowState extends State<_UnitRow> {
       final u = widget.state.unitById(id);
       if (u == null) return id;
       final n = heroName(u);
-      if (u.id == me.id) return '$n (kendi)';
-      return u.side == me.side ? '$n (dost)' : n;
+      if (u.id == me.id) return tx('$n (kendi)', '$n (self)');
+      return u.side == me.side ? tx('$n (dost)', '$n (ally)') : n;
     }
 
     return Padding(
@@ -582,8 +613,14 @@ class _UnitRowState extends State<_UnitRow> {
                                 ),
                               ),
                             if (tally.kills > 0)
-                              _tag('${tally.kills} düşürdü', true),
-                            if (dead) _tag('düştü', false),
+                              _tag(
+                                tx(
+                                  '${tally.kills} düşürdü',
+                                  '${tally.kills} knockouts',
+                                ),
+                                true,
+                              ),
+                            if (dead) _tag(tx('düştü', 'fell'), false),
                           ],
                         ),
                       ),
@@ -597,8 +634,8 @@ class _UnitRowState extends State<_UnitRow> {
                   ),
                   const SizedBox(height: 2),
                   if (idle)
-                    const Text(
-                      'Savaşa girmedi',
+                    Text(
+                      tx('Savaşa girmedi', 'Did not fight'),
                       style: TextStyle(fontSize: 11.5, color: KamColors.inkDim),
                     )
                   else ...[
@@ -614,7 +651,10 @@ class _UnitRowState extends State<_UnitRow> {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Puan ${kamNum(tally.score)}  ',
+                              text: tx(
+                                'Puan ${kamNum(tally.score)}  ',
+                                'Points ${kamNum(tally.score)}  ',
+                              ),
                               style: const TextStyle(
                                 fontFamily: KamFonts.title,
                                 fontWeight: FontWeight.w800,
@@ -623,13 +663,25 @@ class _UnitRowState extends State<_UnitRow> {
                             ),
                             TextSpan(
                               text: [
-                                'Saldırı ${kamNum(tally.attackPts)}',
+                                tx(
+                                  'Saldırı ${kamNum(tally.attackPts)}',
+                                  'Attack ${kamNum(tally.attackPts)}',
+                                ),
                                 if (tally.supportPts > 0)
-                                  'Destek ${kamNum(tally.supportPts)}',
+                                  tx(
+                                    'Destek ${kamNum(tally.supportPts)}',
+                                    'Support ${kamNum(tally.supportPts)}',
+                                  ),
                                 if (tally.defensePts > 0)
-                                  'Savunma ${kamNum(tally.defensePts)}',
+                                  tx(
+                                    'Savunma ${kamNum(tally.defensePts)}',
+                                    'Defense ${kamNum(tally.defensePts)}',
+                                  ),
                                 if (tally.minusPts > 0)
-                                  'Eksi −${kamNum(tally.minusPts)}',
+                                  tx(
+                                    'Eksi −${kamNum(tally.minusPts)}',
+                                    'Minus −${kamNum(tally.minusPts)}',
+                                  ),
                               ].join(' · '),
                             ),
                           ],
@@ -644,15 +696,31 @@ class _UnitRowState extends State<_UnitRow> {
                   if (widget.xp case final x?) _xpLine(x),
                   if (_open) ...[
                     if (foes.isNotEmpty)
-                      _breakdown('Hasar ›', foes, _dealtColor),
+                      _breakdown(tx('Hasar ›', 'Damage ›'), foes, _dealtColor),
                     if (mates.isNotEmpty)
-                      _breakdown('Dosta ›', mates, _friendlyColor),
+                      _breakdown(
+                        tx('Dosta ›', 'To allies ›'),
+                        mates,
+                        _friendlyColor,
+                      ),
                     if (tally.healTo.isNotEmpty)
-                      _breakdown('Şifa ›', tally.healTo, _healColor),
+                      _breakdown(
+                        tx('Şifa ›', 'Healing ›'),
+                        tally.healTo,
+                        _healColor,
+                      ),
                     if (tally.supportTo.isNotEmpty)
-                      _breakdown('Güç kattı ›', tally.supportTo, _healColor),
+                      _breakdown(
+                        tx('Güç kattı ›', 'Empowered ›'),
+                        tally.supportTo,
+                        _healColor,
+                      ),
                     if (tally.defendedFor.isNotEmpty)
-                      _breakdown('Korudu ›', tally.defendedFor, _takenColor),
+                      _breakdown(
+                        tx('Korudu ›', 'Protected ›'),
+                        tally.defendedFor,
+                        _takenColor,
+                      ),
                   ],
                 ],
               ),
@@ -703,13 +771,16 @@ Widget _xpLine(XpResult x) {
             ),
           ),
           TextSpan(
-            text:
-                '  eşit ${g.equal} · katkı ${g.contribution}'
-                '${g.catchUp > 0 ? ' · yetişme ${g.catchUp}' : ''}',
+            text: tx(
+              '  eşit ${g.equal} · katkı ${g.contribution}'
+                  '${g.catchUp > 0 ? ' · yetişme ${g.catchUp}' : ''}',
+              '  equal ${g.equal} · contribution ${g.contribution}'
+                  '${g.catchUp > 0 ? ' · catch-up ${g.catchUp}' : ''}',
+            ),
           ),
           if (x.levelAfter > x.levelBefore)
             TextSpan(
-              text: '  Seviye ${x.levelAfter}!',
+              text: tx('  Seviye ${x.levelAfter}!', '  Level ${x.levelAfter}!'),
               style: const TextStyle(
                 fontFamily: KamFonts.title,
                 fontWeight: FontWeight.w800,
@@ -718,7 +789,10 @@ Widget _xpLine(XpResult x) {
             ),
           if (x.tierAfter > x.tierBefore)
             TextSpan(
-              text: '  ${x.tierAfter}. kademe açıldı!',
+              text: tx(
+                '  ${x.tierAfter}. kademe açıldı!',
+                '  Tier ${x.tierAfter} unlocked!',
+              ),
               style: const TextStyle(
                 fontFamily: KamFonts.title,
                 fontWeight: FontWeight.w800,
@@ -726,7 +800,12 @@ Widget _xpLine(XpResult x) {
               ),
             ),
           if (x.bondAfter case final b? when b != x.bondBefore)
-            TextSpan(text: '  uyum ${x.bondBefore}›$b'),
+            TextSpan(
+              text: tx(
+                '  uyum ${x.bondBefore}›$b',
+                '  harmony ${x.bondBefore}›$b',
+              ),
+            ),
         ],
       ),
       style: const TextStyle(fontSize: 11, color: KamColors.inkDim),
@@ -746,10 +825,17 @@ Widget _kamLine(KamResult k) => Text.rich(
           color: Color(0xFF7A5414),
         ),
       ),
-      TextSpan(text: '  Seviye ${k.levelAfter} · ${k.mertebe}'),
+      TextSpan(
+        text: tx(
+          '  Seviye ${k.levelAfter} · ${k.mertebe}',
+          '  Level ${k.levelAfter} · ${k.mertebe}',
+        ),
+      ),
       if (k.levelAfter > k.levelBefore)
         TextSpan(
-          text: k.newMertebe ? '  Yeni mertebe!' : '  Seviye atladın!',
+          text: k.newMertebe
+              ? tx('  Yeni mertebe!', '  New rank!')
+              : tx('  Seviye atladın!', '  You leveled up!'),
           style: const TextStyle(
             fontFamily: KamFonts.title,
             fontWeight: FontWeight.w800,

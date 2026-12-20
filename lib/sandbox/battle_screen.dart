@@ -29,6 +29,7 @@ import 'status_info.dart';
 import 'battle_tutorial.dart';
 import 'heroes.dart';
 import 'texts.dart';
+import '../app/l10n/tx.dart';
 
 enum _Mode { none, attack, toz, miracle, swap }
 
@@ -432,15 +433,18 @@ class _BattleScreenState extends State<BattleScreen>
             text: tip.coach!,
             leading: k == null ? null : statusGlyph(k, size: 18),
             onNext: () => setState(_nextTip),
-            nextLabel: 'TAMAM',
+            nextLabel: tx('TAMAM', 'OK'),
           )
         : CoachSpeech(
             key: ValueKey('tip-${k!.name}'),
-            speaker: 'Yeni etki · ${statusName(k)}',
+            speaker: tx(
+              'Yeni etki · ${statusName(k)}',
+              'New effect · ${statusName(k)}',
+            ),
             face: Center(child: statusGlyph(k, size: 32)),
             text: statusDesc(k),
             onNext: () => setState(_nextTip),
-            nextLabel: 'TAMAM',
+            nextLabel: tx('TAMAM', 'OK'),
           );
     return Positioned(top: 50, left: 8, right: 8, child: Center(child: box));
   }
@@ -523,11 +527,14 @@ class _BattleScreenState extends State<BattleScreen>
     await showParchmentDialog<void>(
       context,
       barrierDismissible: false,
-      title: 'Bağlantı bozuldu',
-      message:
-          'İki cihaz savaşı farklı hesapladı. Bu savaş sayılmayacak; '
-          'kimse kazanmadı, kimse kaybetmedi.',
-      actions: const [ParchmentAction('Çık', null, primary: true)],
+      title: tx('Bağlantı bozuldu', 'Connection broken'),
+      message: tx(
+        'İki cihaz savaşı farklı hesapladı. Bu savaş sayılmayacak; '
+            'kimse kazanmadı, kimse kaybetmedi.',
+        'The two devices calculated the battle differently. This battle will not count; '
+            'nobody won, nobody lost.',
+      ),
+      actions: [ParchmentAction(tx('Çık', 'Exit'), null, primary: true)],
     );
     if (mounted) Navigator.of(context).pop(false);
   }
@@ -572,7 +579,13 @@ class _BattleScreenState extends State<BattleScreen>
       _pendingMiracle = null;
     });
     if (_apply(SiraTimeout(side), fromBot: true) && !_s.isOver) {
-      _snack('Süre doldu, sıra rakibe geçti.', warn: true);
+      _snack(
+        tx(
+          'Süre doldu, sıra rakibe geçti.',
+          'Time is up, the turn passed to the rival.',
+        ),
+        warn: true,
+      );
     }
   }
 
@@ -640,18 +653,26 @@ class _BattleScreenState extends State<BattleScreen>
     }
     if (_s.pendingRetreat != null) return;
     if (!_humanTurn || _fx.busy) {
-      _snack('Çekilmek için sıranı bekle.');
+      _snack(
+        tx('Çekilmek için sıranı bekle.', 'Wait for your turn to retreat.'),
+      );
       return;
     }
     final left = Rules.maxRounds - _s.round + 1;
     final sure = await showParchmentDialog<bool>(
       context,
-      title: 'Korkaklık yapma!',
-      message:
-          'Sadece $left tur kaldı. Savaştan çekilirsen yenilmiş sayılırsın.',
-      actions: const [
-        ParchmentAction('Yine de çekil', true),
-        ParchmentAction('Savaşa dön', false, primary: true),
+      title: tx('Korkaklık yapma!', 'Don\'t be a coward!'),
+      message: tx(
+        'Sadece $left tur kaldı. Savaştan çekilirsen yenilmiş sayılırsın.',
+        'Only $left rounds left. If you retreat, you are counted as defeated.',
+      ),
+      actions: [
+        ParchmentAction(tx('Yine de çekil', 'Retreat anyway'), true),
+        ParchmentAction(
+          tx('Savaşa dön', 'Back to battle'),
+          false,
+          primary: true,
+        ),
       ],
     );
     if (sure != true || !mounted) return;
@@ -671,7 +692,12 @@ class _BattleScreenState extends State<BattleScreen>
       if (mounted)
         _apply(RetreatAnswer(side.other, allow: true), fromBot: true);
     } else if (_pvp != null) {
-      _snack('Rakibine soruldu: çekilmene izin verecek mi?');
+      _snack(
+        tx(
+          'Rakibine soruldu: çekilmene izin verecek mi?',
+          'Your rival was asked: will they let you retreat?',
+        ),
+      );
     } else {
       await _askRetreatAnswer(side.other);
     }
@@ -682,15 +708,20 @@ class _BattleScreenState extends State<BattleScreen>
     final allow = await showParchmentDialog<bool>(
       context,
       barrierDismissible: false,
-      title: 'Rakibiniz kılıcını indirdi',
-      message:
-          'Töre saldırmana müsaade etmez.\n\n'
-          'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
-          'töre seni %35 ihtimalle cezalandırır: yalnız en canlı '
-          'kahramanınla, %3 canla kalırsın.',
-      actions: const [
-        ParchmentAction('Yine de saldır', false),
-        ParchmentAction('Töreye uy', true, primary: true),
+      title: tx('Rakibiniz kılıcını indirdi', 'Your rival lowered the sword'),
+      message: tx(
+        'Töre saldırmana müsaade etmez.\n\n'
+            'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
+            'töre seni %35 ihtimalle cezalandırır: yalnız en canlı '
+            'kahramanınla, %3 canla kalırsın.',
+        'The töre does not allow you to attack.\n\n'
+            'If you let them go, you win the battle. If you attack anyway, '
+            'the töre punishes you with a 35% chance: you are left with only your '
+            'healthiest hero, at 3% health.',
+      ),
+      actions: [
+        ParchmentAction(tx('Yine de saldır', 'Attack anyway'), false),
+        ParchmentAction(tx('Töreye uy', 'Honor the töre'), true, primary: true),
       ],
     );
     if (!mounted) return;
@@ -719,12 +750,17 @@ class _BattleScreenState extends State<BattleScreen>
       final xp = rewards?.xp ?? const <String, XpResult>{};
       final loot = rewards?.loot;
       final kind = widget.spectate
-          ? ' · İzleyici'
+          ? tx(' · İzleyici', ' · Spectator')
           : pvp == null
-          ? (widget.practice && !widget.story ? ' · Hazırlık maçı' : '')
+          ? (widget.practice && !widget.story
+                ? tx(' · Hazırlık maçı', ' · Practice match')
+                : '')
           : pvp.rewards
-          ? ' · Meydan okuma${sanDelta == null ? '' : ' · Şan ${sanDelta >= 0 ? '+' : ''}$sanDelta'}'
-          : ' · Dostluk maçı';
+          ? tx(
+              ' · Meydan okuma${sanDelta == null ? '' : ' · Şan ${sanDelta >= 0 ? '+' : ''}$sanDelta'}',
+              ' · Challenge${sanDelta == null ? '' : ' · Glory ${sanDelta >= 0 ? '+' : ''}$sanDelta'}',
+            )
+          : tx(' · Dostluk maçı', ' · Friendly match');
       showBattleReport(
         context,
         state: _s,
@@ -736,10 +772,14 @@ class _BattleScreenState extends State<BattleScreen>
         sideNames: widget.sideNames != null
             ? widget.sideNames!
             : pvp != null
-            ? {_me: 'Senin takımın', _foe: pvp.rivalName}
+            ? {_me: tx('Senin takımın', 'Your team'), _foe: pvp.rivalName}
             : {
-                Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
-                Side.b: widget.vsBot ? widget.botName : '2. oyuncu',
+                Side.a: widget.vsBot
+                    ? tx('Senin takımın', 'Your team')
+                    : tx('1. oyuncu', 'Player 1'),
+                Side.b: widget.vsBot
+                    ? widget.botName
+                    : tx('2. oyuncu', 'Player 2'),
               },
       ).then((again) {
         if (!mounted) return;
@@ -779,7 +819,14 @@ class _BattleScreenState extends State<BattleScreen>
       ],
     });
     if (!r.ok) {
-      _snack('Sonuç sunucuya yazılamadı', warn: true, seconds: 3.5);
+      _snack(
+        tx(
+          'Sonuç sunucuya yazılamadı',
+          'The result could not be saved to the server',
+        ),
+        warn: true,
+        seconds: 3.5,
+      );
       return null;
     }
     final res = BattleRewards.fromJson(r.result);
@@ -829,7 +876,14 @@ class _BattleScreenState extends State<BattleScreen>
     final next = await room.again();
     if (!mounted) return;
     if (next == null) {
-      _snack('Savaş sunucuda açılamadı', warn: true, seconds: 3.5);
+      _snack(
+        tx(
+          'Savaş sunucuda açılamadı',
+          'Could not open the battle on the server',
+        ),
+        warn: true,
+        seconds: 3.5,
+      );
       Navigator.of(context).pop(false);
       return;
     }
@@ -894,7 +948,11 @@ class _BattleScreenState extends State<BattleScreen>
     if (!mounted) return;
     _resyncing = false;
     if (log == null) {
-      _snack('Sunucuyla bağlantı koptu', warn: true, seconds: 3.5);
+      _snack(
+        tx('Sunucuyla bağlantı koptu', 'Lost connection to the server'),
+        warn: true,
+        seconds: 3.5,
+      );
       return;
     }
     final battle = Battle.start(room.setup);
@@ -963,7 +1021,12 @@ class _BattleScreenState extends State<BattleScreen>
       if (u.deployable) {
         final slot = _firstEmptySlot(me);
         if (slot == null) {
-          _snack('Önce sahadan birini seçip "Takas" de.');
+          _snack(
+            tx(
+              'Önce sahadan birini seçip "Takas" de.',
+              'First pick someone on the field and tap "Swap".',
+            ),
+          );
         } else {
           _apply(Deploy(me, benchUnitId: u.id, slot: slot));
         }
@@ -996,7 +1059,7 @@ class _BattleScreenState extends State<BattleScreen>
       if (_target != null) Sfx.instance.play(SfxSound.kartSec);
     } else {
       Sfx.instance.play(SfxSound.uyari);
-      _snack('Önce kendi kahramanını seç.');
+      _snack(tx('Önce kendi kahramanını seç.', 'Pick your own hero first.'));
     }
   }
 
@@ -1081,7 +1144,12 @@ class _BattleScreenState extends State<BattleScreen>
         _tozIndex = index;
         _target = null;
       });
-      _snack('${tozName(toz.id)}: hedef düşmanı seç.');
+      _snack(
+        tx(
+          '${tozName(toz.id)}: hedef düşmanı seç.',
+          '${tozName(toz.id)}: pick the target enemy.',
+        ),
+      );
     } else if (toz.target == TozTarget.ally ||
         toz.target == TozTarget.enemyResting) {
       _pickTozTarget(u, index, toz);
@@ -1105,7 +1173,12 @@ class _BattleScreenState extends State<BattleScreen>
               )
               .toList();
     if (candidates.isEmpty) {
-      _snack('${tozName(toz.id)}: uygun hedef yok.');
+      _snack(
+        tx(
+          '${tozName(toz.id)}: uygun hedef yok.',
+          '${tozName(toz.id)}: no valid target.',
+        ),
+      );
       return;
     }
     final picked = await showParchmentSheet<String>(
@@ -1117,7 +1190,10 @@ class _BattleScreenState extends State<BattleScreen>
           for (final c in candidates)
             ParchmentRow(
               title: unitName(_s, c.id),
-              subtitle: '${kamNum(c.hp)}/${kamNum(c.maxHp)} can',
+              subtitle: tx(
+                '${kamNum(c.hp)}/${kamNum(c.maxHp)} can',
+                '${kamNum(c.hp)}/${kamNum(c.maxHp)} health',
+              ),
               onTap: () => Navigator.of(ctx).pop(c.id),
             ),
         ],
@@ -1130,7 +1206,7 @@ class _BattleScreenState extends State<BattleScreen>
   Future<void> _openMiracles() async {
     final picked = await showParchmentSheet<MiracleId>(
       context,
-      title: 'MUCİZELER',
+      title: tx('MUCİZELER', 'MIRACLES'),
       builder: (ctx) => ListView(
         shrinkWrap: true,
         children: [
@@ -1176,8 +1252,12 @@ class _BattleScreenState extends State<BattleScreen>
                         ? miracleDesc(m.id)
                         : block.code == RejectionCode.miracleLocked
                         // Etki grupları 5/10/15. tur sonrası açılır.
-                        ? '${_battle.miracleOpensAtRound(m.id)}. turda açılır. '
-                              '${miracleDesc(m.id)}'
+                        ? tx(
+                            '${_battle.miracleOpensAtRound(m.id)}. turda açılır. '
+                                '${miracleDesc(m.id)}',
+                            'Opens in round ${_battle.miracleOpensAtRound(m.id)}. '
+                                '${miracleDesc(m.id)}',
+                          )
                         : '${rejectionText(block)} ${miracleDesc(m.id)}',
                     onTap: () => Navigator.of(ctx).pop(m.id),
                   );
@@ -1198,8 +1278,14 @@ class _BattleScreenState extends State<BattleScreen>
       });
       _snack(
         def.target == MiracleTarget.enemyUnit
-            ? '${miracleName(picked)}: düşman seç.'
-            : '${miracleName(picked)}: kurban edilecek kendi kahramanını seç.',
+            ? tx(
+                '${miracleName(picked)}: düşman seç.',
+                '${miracleName(picked)}: pick an enemy.',
+              )
+            : tx(
+                '${miracleName(picked)}: kurban edilecek kendi kahramanını seç.',
+                '${miracleName(picked)}: pick your own hero to sacrifice.',
+              ),
       );
     }
   }
@@ -1356,10 +1442,12 @@ class _BattleScreenState extends State<BattleScreen>
     final name = widget.sideNames?[side] != null
         ? kamUpper(context, widget.sideNames![side]!)
         : _pvp != null
-        ? (side == _me ? 'SEN' : kamUpper(context, _pvp!.rivalName))
+        ? (side == _me ? tx('SEN', 'YOU') : kamUpper(context, _pvp!.rivalName))
         : widget.vsBot
         ? kamUpper(context, widget.botName)
-        : (side == Side.a ? '1. OYUNCU' : '2. OYUNCU');
+        : (side == Side.a
+              ? tx('1. OYUNCU', 'PLAYER 1')
+              : tx('2. OYUNCU', 'PLAYER 2'));
     final row = Row(
       children: [
         RoundFace(lead, size: 46),
@@ -1459,11 +1547,14 @@ class _BattleScreenState extends State<BattleScreen>
         ),
       ),
     if (st.passivesSuppressed)
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(left: 4),
         child: HudMark(
           Icons.nightlight,
-          tooltip: 'Kargaşa bedeli: pasifler söndü',
+          tooltip: tx(
+            'Kargaşa bedeli: pasifler söndü',
+            'Price of Chaos: passives went dark',
+          ),
           color: Color(0xFFB58BD6),
         ),
       ),
@@ -1550,8 +1641,10 @@ class _BattleScreenState extends State<BattleScreen>
     };
     final myTurn = _humanTurn && !_s.isOver;
     final turnText = _s.isOver
-        ? 'SAVAŞ BİTTİ'
-        : (myTurn ? 'SIRA SENDE' : 'RAKİP OYNUYOR');
+        ? tx('SAVAŞ BİTTİ', 'BATTLE OVER')
+        : (myTurn
+              ? tx('SIRA SENDE', 'YOUR TURN')
+              : tx('RAKİP OYNUYOR', 'RIVAL\'S TURN'));
     Widget pill(String text, {bool strong = false}) {
       final label = Text(
         text,
@@ -1612,7 +1705,7 @@ class _BattleScreenState extends State<BattleScreen>
               _tutMark(
                 TutAnchor.retreat,
                 HudSquare(
-                  tooltip: 'Savaştan çekil',
+                  tooltip: tx('Savaştan çekil', 'Retreat from battle'),
                   onTap: _askRetreat,
                   child: _hudIcon(UiAsset.battleIconRetreat, Icons.flag),
                 ),
@@ -1621,7 +1714,9 @@ class _BattleScreenState extends State<BattleScreen>
               _tutMark(
                 TutAnchor.viewToggle,
                 HudSquare(
-                  tooltip: _cardView ? 'Arena görünümü' : 'Kart görünümü',
+                  tooltip: _cardView
+                      ? tx('Arena görünümü', 'Arena view')
+                      : tx('Kart görünümü', 'Card view'),
                   onTap: () => setState(() => _cardView = !_cardView),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1643,7 +1738,7 @@ class _BattleScreenState extends State<BattleScreen>
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        _cardView ? 'ARENA' : 'KART',
+                        _cardView ? 'ARENA' : tx('KART', 'CARDS'),
                         style: const TextStyle(
                           fontFamily: 'Cinzel',
                           fontWeight: FontWeight.w900,
@@ -1663,7 +1758,12 @@ class _BattleScreenState extends State<BattleScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        pill('TUR ${_s.round} / ${Rules.maxRounds}'),
+                        pill(
+                          tx(
+                            'TUR ${_s.round} / ${Rules.maxRounds}',
+                            'ROUND ${_s.round} / ${Rules.maxRounds}',
+                          ),
+                        ),
                         const SizedBox(width: 6),
                         // Yalçuk sahadaysa ay evresi görünür (Dolunay pasifi).
                         if ([
@@ -1675,8 +1775,11 @@ class _BattleScreenState extends State<BattleScreen>
                         )) ...[
                           pill(
                             _battle.isFullMoon
-                                ? 'DOLUNAY'
-                                : 'DOLUNAYA ${Rules.moonCycle - _s.round % Rules.moonCycle}',
+                                ? tx('DOLUNAY', 'FULL MOON')
+                                : tx(
+                                    'DOLUNAYA ${Rules.moonCycle - _s.round % Rules.moonCycle}',
+                                    'FULL MOON IN ${Rules.moonCycle - _s.round % Rules.moonCycle}',
+                                  ),
                             strong: _battle.isFullMoon,
                           ),
                           const SizedBox(width: 6),
@@ -1695,7 +1798,7 @@ class _BattleScreenState extends State<BattleScreen>
               _tutMark(
                 TutAnchor.log,
                 HudSquare(
-                  tooltip: 'Günlük',
+                  tooltip: tx('Günlük', 'Log'),
                   onTap: _openLog,
                   child: _hudIcon(UiAsset.battleIconLog, Icons.menu_book),
                 ),
@@ -1735,7 +1838,7 @@ class _BattleScreenState extends State<BattleScreen>
     VoidCallback? go;
     switch (_mode) {
       case _Mode.attack when me != null:
-        label = 'SALDIR';
+        label = tx('SALDIR', 'ATTACK');
         mult = Battle.elementMultiplier(me.def.element, t.def.element);
         dmg = kamNum(_battle.damageOf(me, t));
         // Saldırı hakkı bitmişse buton pasif; uyarı göstermeye gerek yok.
@@ -1751,7 +1854,7 @@ class _BattleScreenState extends State<BattleScreen>
           UseToz(_s.current, unitId: me.id, index: _tozIndex, targetId: t.id),
         );
       case _Mode.miracle when _pendingMiracle != null:
-        label = 'MUCİZE';
+        label = tx('MUCİZE', 'MIRACLE');
         info = miracleName(_pendingMiracle!);
         go = () => _apply(
           CastMiracle(_s.current, miracle: _pendingMiracle!, targetId: t.id),
@@ -1892,8 +1995,10 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  static String _fmt(double v) =>
-      v.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '').replaceAll('.', ',');
+  static String _fmt(double v) => v
+      .toStringAsFixed(2)
+      .replaceAll(RegExp(r'0$'), '')
+      .replaceAll('.', appIsTurkish ? ',' : '.');
 
   Widget _arenaView(Set<Side> targetable, Set<String> ready) {
     return ArenaView(
@@ -1953,12 +2058,12 @@ class _BattleScreenState extends State<BattleScreen>
               Row(
                 children: [
                   tab(
-                    'GÜNLÜK',
+                    tx('GÜNLÜK', 'LOG'),
                     !showGlossary,
                     () => set(() => showGlossary = false),
                   ),
                   tab(
-                    'İŞARETLER',
+                    tx('İŞARETLER', 'SIGNS'),
                     showGlossary,
                     () => set(() => showGlossary = true),
                   ),
@@ -2001,22 +2106,33 @@ class _BattleScreenState extends State<BattleScreen>
     final side = _s.sideOf(_panelSide);
     String hint;
     if (!enabled) {
-      hint = _s.isOver ? 'Savaş bitti' : (_humanTurn ? '…' : 'Rakip oynuyor…');
+      hint = _s.isOver
+          ? tx('Savaş bitti', 'Battle over')
+          : (_humanTurn ? '…' : tx('Rakip oynuyor…', 'Rival is playing…'));
     } else if (_mode == _Mode.swap) {
-      hint = 'Yerine geçecek yedeği seç.';
+      hint = tx('Yerine geçecek yedeği seç.', 'Pick the reserve to bring in.');
     } else if (_mode == _Mode.toz) {
-      hint = 'Töz hedefi: düşmana dokun, sonra Töz.';
+      hint = tx(
+        'Töz hedefi: düşmana dokun, sonra Töz.',
+        'Töz target: tap an enemy, then Töz.',
+      );
     } else if (_mode == _Mode.miracle) {
-      hint = 'Mucize hedefini seç.';
+      hint = tx('Mucize hedefini seç.', 'Pick the miracle target.');
     } else if (_s
         .sideOf(_s.current)
         .field
         .every((u) => !_battle.canAttackVisible(u.id))) {
-      hint = 'Saldıracak kimse kalmadı: Töz, evrim, mucize ya da sırayı bitir.';
+      hint = tx(
+        'Saldıracak kimse kalmadı: Töz, evrim, mucize ya da sırayı bitir.',
+        'Nobody left to attack: use Töz, evolve, cast a miracle or end the turn.',
+      );
     } else if (mine) {
-      hint = 'Hedefe dokun, sonra Saldır';
+      hint = tx('Hedefe dokun, sonra Saldır', 'Tap a target, then Attack');
     } else {
-      hint = 'Kendi kahramanını seç · yedeğe dokun: boş yuvaya sür';
+      hint = tx(
+        'Kendi kahramanını seç · yedeğe dokun: boş yuvaya sür',
+        'Pick your hero · tap a reserve: deploy to an empty slot',
+      );
     }
     final kut = _s.sideOf(_s.current).kut;
     final cancel = _mode != _Mode.none && _mode != _Mode.attack;
@@ -2052,7 +2168,7 @@ class _BattleScreenState extends State<BattleScreen>
                               ? () =>
                                     _apply(Withdraw(_s.current, unitId: sel.id))
                               : null,
-                          title: 'Çek',
+                          title: tx('Çek', 'Withdraw'),
                           width: 70,
                           height: double.infinity,
                         ),
@@ -2122,7 +2238,7 @@ class _BattleScreenState extends State<BattleScreen>
                             _apply(Pass(_s.current));
                           }
                         : null,
-                    title: 'SIRAYI BİTİR',
+                    title: tx('SIRAYI BİTİR', 'END TURN'),
                     width: 108,
                     height: 52,
                     fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
@@ -2167,7 +2283,7 @@ class _BattleScreenState extends State<BattleScreen>
     if (art == null) {
       return HudButton(
         onPressed: enabled ? _openMiracles : null,
-        title: 'Mucize',
+        title: tx('Mucize', 'Miracle'),
         icon: Icons.auto_awesome,
         accent: Hud.sky,
         subtitleColor: const Color(0xFFBCDCF0),
@@ -2178,7 +2294,7 @@ class _BattleScreenState extends State<BattleScreen>
     return Semantics(
       button: true,
       enabled: enabled,
-      label: 'Mucize',
+      label: tx('Mucize', 'Miracle'),
       child: GestureDetector(
         onTap: enabled ? _openMiracles : null,
         child: SizedBox(
@@ -2191,7 +2307,7 @@ class _BattleScreenState extends State<BattleScreen>
               Positioned(
                 bottom: 1,
                 child: Text(
-                  'Mucize',
+                  tx('Mucize', 'Miracle'),
                   style: TextStyle(
                     fontFamily: KamFonts.title,
                     fontSize: 9.5,
@@ -2224,7 +2340,7 @@ class _BattleScreenState extends State<BattleScreen>
                   _target = null;
                 })
               : null),
-    title: cancel ? 'Vazgeç' : 'Takas',
+    title: cancel ? tx('Vazgeç', 'Cancel') : tx('Takas', 'Swap'),
     width: 70,
     height: double.infinity,
     glow: cancel,
@@ -2232,8 +2348,8 @@ class _BattleScreenState extends State<BattleScreen>
 
   Widget _selectedCard(Unit? u) {
     if (u == null) {
-      const hint = Text(
-        'Sahadan bir kahraman seç',
+      final hint = Text(
+        tx('Sahadan bir kahraman seç', 'Pick a hero on the field'),
         textAlign: TextAlign.center,
         style: TextStyle(color: Hud.boneDim, fontSize: 12),
       );
@@ -2242,7 +2358,7 @@ class _BattleScreenState extends State<BattleScreen>
               opacity: 0.7,
               child: NineSlice(
                 UiAsset.tozButtonLocked,
-                child: const Center(child: hint),
+                child: Center(child: hint),
               ),
             )
           : Container(
@@ -2401,8 +2517,12 @@ class _BattleScreenState extends State<BattleScreen>
       onPressed: enabled && ready ? () => _useToz(u, i) : null,
       title: tozName(t.id),
       subtitle: !unlocked
-          ? '🔒 ${tierRoman[i]}. kademe'
-          : (cd > 0 ? (i == 3 ? 'kullanıldı' : '⏳ $cd sıra') : '$cost Kut'),
+          ? tx('🔒 ${tierRoman[i]}. kademe', '🔒 tier ${tierRoman[i]}')
+          : (cd > 0
+                ? (i == 3
+                      ? tx('kullanıldı', 'used')
+                      : tx('⏳ $cd sıra', '⏳ $cd turns'))
+                : '$cost Kut'),
       glow: active || ready,
       accent: active ? Hud.gold : Hud.bronze,
       frames: HudFrames.toz,
@@ -2412,9 +2532,9 @@ class _BattleScreenState extends State<BattleScreen>
 
   Widget _evolveButton(Unit? u, bool enabled, int kut) {
     if (u == null) {
-      return const HudButton(
+      return HudButton(
         onPressed: null,
-        title: 'Evrim',
+        title: tx('Evrim', 'Evolve'),
         subtitle: '—',
         frames: HudFrames.toz,
         height: 56,
@@ -2427,8 +2547,10 @@ class _BattleScreenState extends State<BattleScreen>
       onPressed: enabled && can && kut >= cost
           ? () => _apply(Evolve(_s.current, unitId: u.id))
           : null,
-      title: can ? 'Evrim: ${tierRoman[u.tier]}' : 'Evrim',
-      subtitle: can ? '$cost Kut' : 'en üst kademe',
+      title: can
+          ? tx('Evrim: ${tierRoman[u.tier]}', 'Evolve: ${tierRoman[u.tier]}')
+          : tx('Evrim', 'Evolve'),
+      subtitle: can ? '$cost Kut' : tx('en üst kademe', 'top tier'),
       glow: can && kut >= cost,
       frames: HudFrames.toz,
       height: 56,

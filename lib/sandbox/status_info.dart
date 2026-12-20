@@ -11,6 +11,7 @@ import '../app/theme.dart';
 import '../app/widgets/parchment.dart';
 import 'badges.dart';
 import 'texts.dart';
+import '../app/l10n/tx.dart';
 
 IconData statusIcon(StatusKind k) => switch (k) {
   StatusKind.attackBuff => Icons.arrow_upward,
@@ -59,63 +60,128 @@ bool statusIsBad(StatusKind k) => switch (k) {
 };
 
 String statusName(StatusKind k) => switch (k) {
-  StatusKind.attackBuff => 'Saldırı artışı',
-  StatusKind.damageReduction => 'Hasar azaltma',
-  StatusKind.rooted => 'Kök',
-  StatusKind.taunt => 'Kışkırtma',
-  StatusKind.reflect => 'Yansıtma',
-  StatusKind.cover => 'Siper',
-  StatusKind.defenseBuff => 'Savunma artışı',
-  StatusKind.poison => 'Zehir',
-  StatusKind.confused => 'Şaşkınlık',
-  StatusKind.marked => 'Av izi',
-  StatusKind.untargetable => 'Gökte',
-  StatusKind.empowered => 'Güçlenme',
-  StatusKind.deathWard => 'Ölümden koruma',
-  StatusKind.curseAura => 'Lanet gölgesi',
-  StatusKind.cursed => 'Zayıflık',
-  StatusKind.shadowed => 'Devlet gölgesi',
-  StatusKind.sureCrit => 'Baht',
-  StatusKind.blinded => 'Karanlık',
-  StatusKind.counter => 'Karşı vuruş',
-  StatusKind.held => 'Diş',
-  StatusKind.lassoed => 'Kuruk',
-  StatusKind.defenseDown => 'Kırık savunma',
-  StatusKind.regen => 'Ay ışığı',
+  StatusKind.attackBuff => tx('Saldırı artışı', 'Attack up'),
+  StatusKind.damageReduction => tx('Hasar azaltma', 'Damage reduction'),
+  StatusKind.rooted => tx('Kök', 'Root'),
+  StatusKind.taunt => tx('Kışkırtma', 'Taunt'),
+  StatusKind.reflect => tx('Yansıtma', 'Reflect'),
+  StatusKind.cover => tx('Siper', 'Cover'),
+  StatusKind.defenseBuff => tx('Savunma artışı', 'Defense up'),
+  StatusKind.poison => tx('Zehir', 'Poison'),
+  StatusKind.confused => tx('Şaşkınlık', 'Confusion'),
+  StatusKind.marked => tx('Av izi', 'Prey mark'),
+  StatusKind.untargetable => tx('Gökte', 'In the sky'),
+  StatusKind.empowered => tx('Güçlenme', 'Empowered'),
+  StatusKind.deathWard => tx('Ölümden koruma', 'Death ward'),
+  StatusKind.curseAura => tx('Lanet gölgesi', 'Curse shadow'),
+  StatusKind.cursed => tx('Zayıflık', 'Weakness'),
+  StatusKind.shadowed => tx('Devlet gölgesi', 'Shadow of fortune'),
+  StatusKind.sureCrit => tx('Baht', 'Fortune'),
+  StatusKind.blinded => tx('Karanlık', 'Darkness'),
+  StatusKind.counter => tx('Karşı vuruş', 'Counter'),
+  StatusKind.held => tx('Diş', 'Jaws'),
+  StatusKind.lassoed => tx('Kuruk', 'Lasso'),
+  StatusKind.defenseDown => tx('Kırık savunma', 'Broken defense'),
+  StatusKind.regen => tx('Ay ışığı', 'Moonlight'),
 };
 
 String statusDesc(StatusKind k) => switch (k) {
-  StatusKind.attackBuff => 'Saldırısı artar.',
-  StatusKind.damageReduction => 'Aldığı hasar azalır.',
-  StatusKind.rooted => 'Yere çivilenir, saldıramaz.',
-  StatusKind.taunt => 'Düşman saldırıları ve Töz\'leri yalnız onu hedefler.',
-  StatusKind.reflect => 'Vurana aldığı hasarın bir kısmını geri yansıtır.',
-  StatusKind.cover => 'Dostlarına gelen saldırıların yarısını üstlenir.',
-  StatusKind.defenseBuff => 'Savunması artar.',
-  StatusKind.poison =>
+  StatusKind.attackBuff => tx('Saldırısı artar.', 'Its attack rises.'),
+  StatusKind.damageReduction => tx(
+    'Aldığı hasar azalır.',
+    'It takes less damage.',
+  ),
+  StatusKind.rooted => tx(
+    'Yere çivilenir, saldıramaz.',
+    'Pinned to the ground, it cannot attack.',
+  ),
+  StatusKind.taunt => tx(
+    'Düşman saldırıları ve Töz\'leri yalnız onu hedefler.',
+    'Enemy attacks and Töz can only target it.',
+  ),
+  StatusKind.reflect => tx(
+    'Vurana aldığı hasarın bir kısmını geri yansıtır.',
+    'Reflects part of the damage it takes back at the attacker.',
+  ),
+  StatusKind.cover => tx(
+    'Dostlarına gelen saldırıların yarısını üstlenir.',
+    'Takes on half of the attacks aimed at its allies.',
+  ),
+  StatusKind.defenseBuff => tx('Savunması artar.', 'Its defense rises.'),
+  StatusKind.poison => tx(
     'Her sıra canının bir yüzdesini kaybeder (zehir, yanık).',
-  StatusKind.confused => 'Sonraki ilk saldırısı kendi dostuna gider.',
-  StatusKind.marked => 'İşaretlidir: ona vuran dostlar daha çok hasar verir.',
-  StatusKind.untargetable => 'Hedef alınamaz.',
-  StatusKind.empowered => 'Sonraki ilk saldırısı daha güçlü vurur.',
-  StatusKind.deathWard => 'Ölümcül bir vuruşu 1 canla atlatır.',
-  StatusKind.curseAura => 'Onu vuran düşman lanetlenir, saldırısı düşer.',
-  StatusKind.cursed => 'Saldırısı azalır.',
-  StatusKind.shadowed => 'Bu sıra kritik vuruş şansı artar.',
-  StatusKind.sureCrit => 'Sonraki isabetli vuruşları kesin kritik olur.',
-  StatusKind.blinded => 'Saldırılarının ıskalama şansı artar.',
-  StatusKind.counter => 'Kendisine saldırana karşılık verir.',
-  StatusKind.held => 'Sahadan çekilemez, takas edilemez.',
-  StatusKind.lassoed => 'Yalnız onu kurukla tutanı hedefleyebilir.',
-  StatusKind.defenseDown => 'Savunması düşer.',
-  StatusKind.regen => 'Her sıra biraz iyileşir.',
+    'Loses a percentage of its health every turn (poison, burn).',
+  ),
+  StatusKind.confused => tx(
+    'Sonraki ilk saldırısı kendi dostuna gider.',
+    'Its next attack hits one of its own allies.',
+  ),
+  StatusKind.marked => tx(
+    'İşaretlidir: ona vuran dostlar daha çok hasar verir.',
+    'Marked: allies hitting it deal more damage.',
+  ),
+  StatusKind.untargetable => tx('Hedef alınamaz.', 'Cannot be targeted.'),
+  StatusKind.empowered => tx(
+    'Sonraki ilk saldırısı daha güçlü vurur.',
+    'Its next attack hits harder.',
+  ),
+  StatusKind.deathWard => tx(
+    'Ölümcül bir vuruşu 1 canla atlatır.',
+    'Survives one deadly hit with 1 health.',
+  ),
+  StatusKind.curseAura => tx(
+    'Onu vuran düşman lanetlenir, saldırısı düşer.',
+    'An enemy that hits it is cursed and its attack drops.',
+  ),
+  StatusKind.cursed => tx('Saldırısı azalır.', 'Its attack drops.'),
+  StatusKind.shadowed => tx(
+    'Bu sıra kritik vuruş şansı artar.',
+    'Its critical chance rises this turn.',
+  ),
+  StatusKind.sureCrit => tx(
+    'Sonraki isabetli vuruşları kesin kritik olur.',
+    'Its next hits that land are sure criticals.',
+  ),
+  StatusKind.blinded => tx(
+    'Saldırılarının ıskalama şansı artar.',
+    'Its attacks are more likely to miss.',
+  ),
+  StatusKind.counter => tx(
+    'Kendisine saldırana karşılık verir.',
+    'Strikes back at whoever attacks it.',
+  ),
+  StatusKind.held => tx(
+    'Sahadan çekilemez, takas edilemez.',
+    'Cannot be withdrawn or swapped.',
+  ),
+  StatusKind.lassoed => tx(
+    'Yalnız onu kurukla tutanı hedefleyebilir.',
+    'Can only target the one holding it with the lasso.',
+  ),
+  StatusKind.defenseDown => tx('Savunması düşer.', 'Its defense drops.'),
+  StatusKind.regen => tx(
+    'Her sıra biraz iyileşir.',
+    'Heals a little every turn.',
+  ),
 };
 
 String roleDesc(Role r) => switch (r) {
-  Role.onder => 'Takımın başı; pasifi dostları güçlendirir.',
-  Role.vurucu => 'Yüksek saldırı, düşük can: hasar verir.',
-  Role.kalkan => 'Yüksek can ve savunma: dostlarını korur.',
-  Role.yardimci => 'İyileştirir, güçlendirir, düşmanı zayıflatır.',
+  Role.onder => tx(
+    'Takımın başı; pasifi dostları güçlendirir.',
+    'Head of the team; its passive strengthens allies.',
+  ),
+  Role.vurucu => tx(
+    'Yüksek saldırı, düşük can: hasar verir.',
+    'High attack, low health: deals damage.',
+  ),
+  Role.kalkan => tx(
+    'Yüksek can ve savunma: dostlarını korur.',
+    'High health and defense: protects allies.',
+  ),
+  Role.yardimci => tx(
+    'İyileştirir, güçlendirir, düşmanı zayıflatır.',
+    'Heals, strengthens, weakens the enemy.',
+  ),
 };
 
 /// Element döngüsü: kime üstün, kime zayıf, kimi besler.
@@ -133,6 +199,15 @@ String elementDesc(HeroElement e) {
   final fedBy = elementFeeds.entries
       .where((m) => m.value == e)
       .map((m) => m.key);
+  if (!appIsTurkish) {
+    return [
+      if (elementBeats[e] case final b?) 'Strong against ${n(b)} (×1.5).',
+      for (final w in weakTo) '${n(w)} is strong against it.',
+      if (elementFeeds[e] case final f?)
+        'Feeds a ${n(f)} ally on the field or bench (+20% attack).',
+      for (final f in fedBy) 'A ${n(f)} ally feeds it.',
+    ].join(' ');
+  }
   return [
     if (elementBeats[e] case final b?) '${dat(b)} üstün (×1,5).',
     for (final w in weakTo) '${n(w)} ona üstün.',
@@ -237,18 +312,20 @@ Widget statusGlyph(StatusKind k, {double size = 26}) => Container(
 );
 
 /// Etkiye dokununca: adı, ne yaptığı, kaynağı ve kalan süresi.
-Future<void> showStatusInfo(BuildContext context, Status st) =>
-    showParchmentSheet<void>(
-      context,
-      builder: (_) => _infoRow(
-        statusGlyph(st.kind),
-        statusName(st.kind),
-        statusDesc(st.kind),
-        note:
-            '${sourceName(st.source)}'
-            '${st.ticksLeft > 0 ? ' · kalan ${st.ticksLeft} sıra' : ''}',
-      ),
-    );
+Future<void> showStatusInfo(
+  BuildContext context,
+  Status st,
+) => showParchmentSheet<void>(
+  context,
+  builder: (_) => _infoRow(
+    statusGlyph(st.kind),
+    statusName(st.kind),
+    statusDesc(st.kind),
+    note:
+        '${sourceName(st.source)}'
+        '${st.ticksLeft > 0 ? tx(' · kalan ${st.ticksLeft} sıra', ' · ${st.ticksLeft} turns left') : ''}',
+  ),
+);
 
 /// "İşaretler" sözlüğü: etkiler, elementler, roller.
 class GlossaryView extends StatelessWidget {
@@ -274,21 +351,35 @@ class GlossaryView extends StatelessWidget {
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: 8),
       children: [
-        const Text(
-          'Can çubuğunun üstündeki ikonlar kahramanın üstündeki etkilerdir. '
-          'Seçtiğin kahramanın ve hedefin etkilerine dokunarak da bakabilirsin.',
+        Text(
+          tx(
+            'Can çubuğunun üstündeki ikonlar kahramanın üstündeki etkilerdir. '
+                'Seçtiğin kahramanın ve hedefin etkilerine dokunarak da bakabilirsin.',
+            'The icons above the health bar are the effects on the hero. '
+                'You can also tap the effects of your selected hero and target to see them.',
+          ),
           style: TextStyle(fontSize: 12, color: KamColors.ink),
         ),
-        head('İYİ ETKİLER'),
+        head(tx('İYİ ETKİLER', 'GOOD EFFECTS')),
         for (final k in good)
           _infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
-        head('KÖTÜ ETKİLER'),
+        head(tx('KÖTÜ ETKİLER', 'BAD EFFECTS')),
         for (final k in bad)
           _infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
-        head('ELEMENTLER · can çubuğunun solunda'),
+        head(
+          tx(
+            'ELEMENTLER · can çubuğunun solunda',
+            'ELEMENTS · left of the health bar',
+          ),
+        ),
         for (final e in HeroElement.values)
           _infoRow(ElementBadge(e, size: 26), elementName(e), elementDesc(e)),
-        head('ROLLER · can çubuğunun sağında'),
+        head(
+          tx(
+            'ROLLER · can çubuğunun sağında',
+            'ROLES · right of the health bar',
+          ),
+        ),
         for (final r in Role.values)
           _infoRow(RoleBadge(r, size: 26), roleName(r), roleDesc(r)),
       ],

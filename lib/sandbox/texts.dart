@@ -4,11 +4,23 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../app/heroes/hero_catalog.dart'
+    show
+        HeroEntry,
+        elementLabel,
+        passiveLabel,
+        roleLabel,
+        teamLabel,
+        tozDescription,
+        tozLabel;
+import '../app/l10n/tx.dart';
 import '../app/theme.dart';
 import 'heroes.dart';
 import 'arena/arena_fx.dart' show arenaMe;
 
-String teamName(Team t) => switch (t) {
+String teamName(Team t) => appIsTurkish ? _teamNameTr(t) : teamLabel(appL, t);
+
+String _teamNameTr(Team t) => switch (t) {
   Team.gok => 'Gök',
   Team.yer => 'Yer',
   Team.yeralti => 'Yeraltı',
@@ -20,7 +32,10 @@ Color teamColor(Team t) => switch (t) {
   Team.yeralti => const Color(0xFFC0392B),
 };
 
-String elementName(HeroElement e) => switch (e) {
+String elementName(HeroElement e) =>
+    appIsTurkish ? _elementNameTr(e) : elementLabel(appL, e);
+
+String _elementNameTr(HeroElement e) => switch (e) {
   HeroElement.od => 'Od',
   HeroElement.sub => 'Sub',
   HeroElement.toprak => 'Toprak',
@@ -41,7 +56,9 @@ Color elementColor(HeroElement e) => switch (e) {
   HeroElement.yel => const Color(0xFFC9962E),
 };
 
-String roleName(Role r) => switch (r) {
+String roleName(Role r) => appIsTurkish ? _roleNameTr(r) : roleLabel(appL, r);
+
+String _roleNameTr(Role r) => switch (r) {
   Role.onder => 'Önder',
   Role.vurucu => 'Vurucu',
   Role.kalkan => 'Kalkan',
@@ -51,6 +68,7 @@ String roleName(Role r) => switch (r) {
 const tierRoman = ['I', 'II', 'III'];
 
 String miracleName(MiracleId m) => switch (m) {
+  _ when !appIsTurkish => _miracleNameEn(m),
   MiracleId.kargasa => 'Kargaşa',
   MiracleId.olumCagrisi => 'Ölüm Çağrısı',
   MiracleId.kanBedeli => 'Kan Bedeli',
@@ -62,7 +80,45 @@ String miracleName(MiracleId m) => switch (m) {
   MiracleId.kokBagi => 'Kök Bağı',
 };
 
-String miracleDesc(MiracleId m) => switch (m) {
+String _miracleNameEn(MiracleId m) => switch (m) {
+  MiracleId.kargasa => 'Chaos',
+  MiracleId.olumCagrisi => 'Call of Death',
+  MiracleId.kanBedeli => 'Blood Price',
+  MiracleId.akSu => 'White Water',
+  MiracleId.akOrtu => 'White Veil',
+  MiracleId.yazgiBukumu => 'Twist of Fate',
+  MiracleId.toprakMuhru => 'Earth Seal',
+  MiracleId.susturanToprak => 'Silencing Earth',
+  MiracleId.kokBagi => 'Root Bind',
+};
+
+String miracleDesc(MiracleId m) =>
+    appIsTurkish ? _miracleDescTr(m) : _miracleDescEn(m);
+
+String _miracleDescEn(MiracleId m) => switch (m) {
+  MiracleId.kargasa =>
+    'The rival\'s heroes on the field attack each other until one is left. Price: '
+        'your own Töz/talisman effects are wiped and your passives go dark.',
+  MiracleId.olumCagrisi =>
+    'Every rival hero below ${(MiracleRules.olumCagrisiThreshold * 100).round()}% health dies. Price: for each death, '
+        'your heroes on the field lose 10% of their health.',
+  MiracleId.kanBedeli =>
+    'Sacrifice your own hero; allies heal by its health and their '
+        'attack rises by ${(MiracleRules.kanBedeliAttackShare * 100).round()}% of its attack.',
+  MiracleId.akSu =>
+    'All allies heal ${(MiracleRules.akSuHeal * 100).round()}% and negative effects are removed.',
+  MiracleId.akOrtu =>
+    'For the rival\'s next ${MiracleRules.akOrtuSira} turns allies take '
+        '${(MiracleRules.akOrtuReduction * 100).round()}% less damage.',
+  MiracleId.yazgiBukumu => 'Your team returns to 3 rounds ago; the dead rise.',
+  MiracleId.toprakMuhru => 'For 5 rounds the rival\'s first miracle is wasted.',
+  MiracleId.susturanToprak =>
+    'The rival cannot use Töz for ${MiracleRules.susturanToprakRounds} rounds.',
+  MiracleId.kokBagi =>
+    'The chosen enemy cannot attack, use Töz or withdraw for ${MiracleRules.kokBagiRounds} rounds.',
+};
+
+String _miracleDescTr(MiracleId m) => switch (m) {
   MiracleId.kargasa =>
     'Rakibin sahadakileri birbirine saldırır, biri kalana dek. Bedel: '
         'kendi Töz/tılsım etkilerin silinir, pasiflerin söner.',
@@ -91,7 +147,29 @@ String tengriName(Tengri t) => switch (t) {
   Tengri.kayra => 'Kayra',
 };
 
-String tozName(String id) => switch (id) {
+String tozName(String id) => appIsTurkish ? tozNameTr(id) : _tozNameEn(id);
+
+String _tozNameEn(String id) {
+  final p = passiveLabel(appL, id);
+  if (p != id) return p;
+  return switch (id) {
+    'gear_toprak_sesi' => appL.gearToprakSesi,
+    'gear_gok_oku' => appL.gearGokOku,
+    'gear_kara_su' => appL.gearKaraSu,
+    'gecici_cagri' => 'Call',
+    'gecici_onderDarbesi' => 'Leader\'s Blow',
+    'gecici_agirVurus' => 'Heavy Strike',
+    'gecici_yokEden' => 'Annihilator',
+    'gecici_siper' => 'Cover',
+    'gecici_karsiVurus' => 'Counterstrike',
+    'gecici_sifa' => 'Healing',
+    'gecici_cosku' => 'Fervor',
+    _ => tozLabel(appL, id),
+  };
+}
+
+/// Türkçe Töz adı (hero_catalog'un bilinmeyen Töz yedeği de bunu kullanır).
+String tozNameTr(String id) => switch (id) {
   'gear_toprak_sesi' => 'Toprağın Sesi',
   'gear_gok_oku' => 'Gök Oku',
   'gear_kara_su' => 'Kara Su',
@@ -160,7 +238,10 @@ String tozName(String id) => switch (id) {
   _ => id,
 };
 
-String tozDesc(TozDef t) {
+String tozDesc(TozDef t) =>
+    appIsTurkish ? _tozDescTr(t) : tozDescription(appL, t);
+
+String _tozDescTr(TozDef t) {
   final parts = <String>[];
   for (final e in t.effects) {
     switch (e) {
@@ -316,137 +397,322 @@ String sourceName(String source) {
 }
 
 String rejectionText(Rejection r) => switch (r.code) {
-  RejectionCode.battleOver => 'Savaş bitti.',
-  RejectionCode.notYourTurn => 'Sıra sende değil.',
-  RejectionCode.unknownUnit => 'Kahraman bulunamadı.',
-  RejectionCode.notOnField => 'Kahraman sahada değil.',
-  RejectionCode.notOnBench => 'Kahraman yedekte değil.',
-  RejectionCode.slotOccupied => 'Yuva dolu.',
-  RejectionCode.invalidSlot => 'Geçersiz yuva.',
-  RejectionCode.alreadyActed => 'Bu kahraman bu sıra saldırdı.',
-  RejectionCode.justDeployed =>
+  RejectionCode.battleOver => tx('Savaş bitti.', 'The battle is over.'),
+  RejectionCode.notYourTurn => tx('Sıra sende değil.', 'It is not your turn.'),
+  RejectionCode.unknownUnit => tx('Kahraman bulunamadı.', 'Hero not found.'),
+  RejectionCode.notOnField => tx(
+    'Kahraman sahada değil.',
+    'The hero is not on the field.',
+  ),
+  RejectionCode.notOnBench => tx(
+    'Kahraman yedekte değil.',
+    'The hero is not on the bench.',
+  ),
+  RejectionCode.slotOccupied => tx('Yuva dolu.', 'The slot is taken.'),
+  RejectionCode.invalidSlot => tx('Geçersiz yuva.', 'Invalid slot.'),
+  RejectionCode.alreadyActed => tx(
+    'Bu kahraman bu sıra saldırdı.',
+    'This hero already attacked this turn.',
+  ),
+  RejectionCode.justDeployed => tx(
     'Ağırkanlı: Yer kahramanı sahaya sürüldüğü sıra saldıramaz.',
-  RejectionCode.invalidTarget => 'Geçersiz hedef.',
-  RejectionCode.resting =>
+    'Slow-blooded: an Earth hero cannot attack on the turn it is deployed.',
+  ),
+  RejectionCode.invalidTarget => tx('Geçersiz hedef.', 'Invalid target.'),
+  RejectionCode.resting => tx(
     'Kenara çekilen kahraman dinleniyor, henüz sahaya dönemez.',
-  RejectionCode.withdrawLimit => 'Bu sırada zaten bir kahraman kenara çekildi.',
-  RejectionCode.retreatPending => 'Çekilme isteği cevap bekliyor.',
-  RejectionCode.noRetreatToAnswer => 'Cevaplanacak çekilme isteği yok.',
-  RejectionCode.mustTargetTaunt =>
+    'The withdrawn hero is resting and cannot return to the field yet.',
+  ),
+  RejectionCode.withdrawLimit => tx(
+    'Bu sırada zaten bir kahraman kenara çekildi.',
+    'A hero was already withdrawn this turn.',
+  ),
+  RejectionCode.retreatPending => tx(
+    'Çekilme isteği cevap bekliyor.',
+    'The retreat request is awaiting an answer.',
+  ),
+  RejectionCode.noRetreatToAnswer => tx(
+    'Cevaplanacak çekilme isteği yok.',
+    'There is no retreat request to answer.',
+  ),
+  RejectionCode.mustTargetTaunt => tx(
     'Önce düşmanı üstüne çeken kahramanı hedeflemelisin.',
-  RejectionCode.notEnoughKut => 'Yeterli Kut yok.',
-  RejectionCode.onCooldown => 'Töz bekleme süresinde.',
-  RejectionCode.tozNotUnlocked =>
+    'You must first target the hero that is drawing your attacks.',
+  ),
+  RejectionCode.notEnoughKut => tx('Yeterli Kut yok.', 'Not enough Kut.'),
+  RejectionCode.onCooldown => tx(
+    'Töz bekleme süresinde.',
+    'The Töz is on cooldown.',
+  ),
+  RejectionCode.tozNotUnlocked => tx(
     'Bu Töz için kahramanın o kademeye sahip olması gerek.',
-  RejectionCode.maxTier => 'Daha fazla evrimleşemez.',
-  RejectionCode.miracleUnavailable => 'Bu mucize kullanılamaz.',
-  RejectionCode.miracleAlreadyUsed => 'Bu mucize bu savaşta kullanıldı.',
-  RejectionCode.miracleLocked => 'Bu mucizenin vakti henüz gelmedi.',
-  RejectionCode.needsTwoEnemies => 'Rakip sahada en az iki kahraman olmalı.',
-  RejectionCode.needsAnotherAlly => 'Sahada başka bir dost olmalı.',
-  RejectionCode.hpTooLow => 'Canı bu Töz için çok düşük.',
-  RejectionCode.wouldEmptyField => 'Saha boş kalamaz.',
-  RejectionCode.locked =>
+    'The hero must have reached that tier for this Töz.',
+  ),
+  RejectionCode.maxTier => tx(
+    'Daha fazla evrimleşemez.',
+    'It cannot evolve further.',
+  ),
+  RejectionCode.miracleUnavailable => tx(
+    'Bu mucize kullanılamaz.',
+    'This miracle cannot be used.',
+  ),
+  RejectionCode.miracleAlreadyUsed => tx(
+    'Bu mucize bu savaşta kullanıldı.',
+    'This miracle was already used in this battle.',
+  ),
+  RejectionCode.miracleLocked => tx(
+    'Bu mucizenin vakti henüz gelmedi.',
+    'The time for this miracle has not come yet.',
+  ),
+  RejectionCode.needsTwoEnemies => tx(
+    'Rakip sahada en az iki kahraman olmalı.',
+    'The rival needs at least two heroes on the field.',
+  ),
+  RejectionCode.needsAnotherAlly => tx(
+    'Sahada başka bir dost olmalı.',
+    'There must be another ally on the field.',
+  ),
+  RejectionCode.hpTooLow => tx(
+    'Canı bu Töz için çok düşük.',
+    'Its health is too low for this Töz.',
+  ),
+  RejectionCode.wouldEmptyField => tx(
+    'Saha boş kalamaz.',
+    'The field cannot be left empty.',
+  ),
+  RejectionCode.locked => tx(
     'Engellendi: ${r.source == null ? 'rakibin etkisi' : sourceName(r.source!)}',
+    'Blocked: ${r.source == null ? 'rival\'s effect' : sourceName(r.source!)}',
+  ),
 };
+
+/// Kahramanın uygulama dilindeki adı (İngilizcede ARB adı: Grey Wolf...).
+String heroDisplayName(String id) {
+  final h = heroById[id];
+  if (h == null) return id;
+  return appIsTurkish ? h.name : HeroEntry(h).name(appL);
+}
 
 String unitName(BattleState s, String id) {
   final u = s.unitById(id);
   if (u == null) return id;
-  final name = heroById[u.def.id]?.name ?? u.def.id;
-  return '$name (${u.side == arenaMe ? 'sen' : 'rakip'})';
+  final name = heroDisplayName(u.def.id);
+  return tx(
+    '$name (${u.side == arenaMe ? 'sen' : 'rakip'})',
+    '$name (${u.side == arenaMe ? 'you' : 'rival'})',
+  );
 }
 
 String? eventText(BattleState s, BattleEvent e) => switch (e) {
-  SiraStarted(:final side, :final sira, :final round) =>
+  SiraStarted(:final side, :final sira, :final round) => tx(
     '— Tur $round, sıra $sira: ${side == arenaMe ? 'Sen' : 'Rakip'} —',
+    '— Round $round, turn $sira: ${side == arenaMe ? 'You' : 'Rival'} —',
+  ),
   DamageDealt d =>
     d.miss
-        ? '${unitName(s, d.sourceId)} ıskaladı'
-        : '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
-              '${kamNum(d.amount)}${d.crit ? ' KRİTİK' : ''}'
-              '${d.redirected ? ' (öfke körlüğü, dostuna!)' : ''}'
-              '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
-  UnitDied u =>
+        ? tx(
+            '${unitName(s, d.sourceId)} ıskaladı',
+            '${unitName(s, d.sourceId)} missed',
+          )
+        : tx(
+            '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
+                '${kamNum(d.amount)}${d.crit ? ' KRİTİK' : ''}'
+                '${d.redirected ? ' (öfke körlüğü, dostuna!)' : ''}'
+                '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
+            '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
+                '${kamNum(d.amount)}${d.crit ? ' CRIT' : ''}'
+                '${d.redirected ? ' (blind rage, hit an ally!)' : ''}'
+                '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
+          ),
+  UnitDied u => tx(
     '${unitName(s, u.unitId)} ${u.sacrificed ? 'kurban edildi' : 'öldü'}',
-  UnitHealed h => '${unitName(s, h.unitId)} +${kamNum(h.amount)} can',
-  HpLost h =>
+    '${unitName(s, u.unitId)} ${u.sacrificed ? 'was sacrificed' : 'died'}',
+  ),
+  UnitHealed h => tx(
+    '${unitName(s, h.unitId)} +${kamNum(h.amount)} can',
+    '${unitName(s, h.unitId)} +${kamNum(h.amount)} health',
+  ),
+  HpLost h => tx(
     '${unitName(s, h.unitId)} −${kamNum(h.amount)} can (${sourceName(h.cause)})',
-  KutChanged k when k.delta > 1 =>
+    '${unitName(s, h.unitId)} −${kamNum(h.amount)} health (${sourceName(h.cause)})',
+  ),
+  KutChanged k when k.delta > 1 => tx(
     '${k.side == arenaMe ? 'Sen' : 'Rakip'} +${k.delta} Kut',
+    '${k.side == arenaMe ? 'You' : 'Rival'} +${k.delta} Kut',
+  ),
   KutChanged _ => null,
-  UnitEvolved u =>
+  UnitEvolved u => tx(
     '${unitName(s, u.unitId)} evrimleşti: ${tierRoman[u.tier - 1]}. kademe',
-  UnitDeployed u => '${unitName(s, u.unitId)} sahaya sürüldü',
-  UnitWithdrawn u => '${unitName(s, u.unitId)} kenara çekildi',
+    '${unitName(s, u.unitId)} evolved: tier ${tierRoman[u.tier - 1]}',
+  ),
+  UnitDeployed u => tx(
+    '${unitName(s, u.unitId)} sahaya sürüldü',
+    '${unitName(s, u.unitId)} was deployed',
+  ),
+  UnitWithdrawn u => tx(
+    '${unitName(s, u.unitId)} kenara çekildi',
+    '${unitName(s, u.unitId)} was withdrawn',
+  ),
   TozUsed t => '${unitName(s, t.unitId)} Töz: ${tozName(t.tozId)}',
-  MiracleCast m =>
+  MiracleCast m => tx(
     '${m.side == arenaMe ? 'Sen' : 'Rakip'} mucize: ${miracleName(m.miracle)}'
         '${m.wasSealed ? ' — Toprak Mührü\'ne çarptı, boşa düştü!' : ''}',
+    '${m.side == arenaMe ? 'You' : 'Rival'} miracle: ${miracleName(m.miracle)}'
+        '${m.wasSealed ? ' — hit the Earth Seal and was wasted!' : ''}',
+  ),
   StatusApplied st => switch (st.kind) {
-    StatusKind.attackBuff => '${unitName(s, st.unitId)} saldırı artışı',
-    StatusKind.damageReduction => '${unitName(s, st.unitId)} hasar azaltma',
-    StatusKind.rooted => '${unitName(s, st.unitId)} köke bağlandı',
-    StatusKind.taunt => '${unitName(s, st.unitId)} düşmanı üstüne çekti',
-    StatusKind.reflect => '${unitName(s, st.unitId)} hasar yansıtıyor',
-    StatusKind.cover => '${unitName(s, st.unitId)} dostlarını sırtlandı',
-    StatusKind.defenseBuff => '${unitName(s, st.unitId)} savunma artışı',
-    StatusKind.poison => '${unitName(s, st.unitId)} zehirlendi',
-    StatusKind.confused => '${unitName(s, st.unitId)} yolunu şaşırdı',
-    StatusKind.marked => '${unitName(s, st.unitId)} av izine düştü',
-    StatusKind.untargetable => '${unitName(s, st.unitId)} göğe yükseldi',
-    StatusKind.empowered => '${unitName(s, st.unitId)} güçlendi',
-    StatusKind.deathWard => '${unitName(s, st.unitId)} korunuyor',
-    StatusKind.curseAura =>
+    StatusKind.attackBuff => tx(
+      '${unitName(s, st.unitId)} saldırı artışı',
+      '${unitName(s, st.unitId)} attack up',
+    ),
+    StatusKind.damageReduction => tx(
+      '${unitName(s, st.unitId)} hasar azaltma',
+      '${unitName(s, st.unitId)} damage reduction',
+    ),
+    StatusKind.rooted => tx(
+      '${unitName(s, st.unitId)} köke bağlandı',
+      '${unitName(s, st.unitId)} is rooted',
+    ),
+    StatusKind.taunt => tx(
+      '${unitName(s, st.unitId)} düşmanı üstüne çekti',
+      '${unitName(s, st.unitId)} draws enemy attacks',
+    ),
+    StatusKind.reflect => tx(
+      '${unitName(s, st.unitId)} hasar yansıtıyor',
+      '${unitName(s, st.unitId)} reflects damage',
+    ),
+    StatusKind.cover => tx(
+      '${unitName(s, st.unitId)} dostlarını sırtlandı',
+      '${unitName(s, st.unitId)} shields its allies',
+    ),
+    StatusKind.defenseBuff => tx(
+      '${unitName(s, st.unitId)} savunma artışı',
+      '${unitName(s, st.unitId)} defense up',
+    ),
+    StatusKind.poison => tx(
+      '${unitName(s, st.unitId)} zehirlendi',
+      '${unitName(s, st.unitId)} is poisoned',
+    ),
+    StatusKind.confused => tx(
+      '${unitName(s, st.unitId)} yolunu şaşırdı',
+      '${unitName(s, st.unitId)} lost its way',
+    ),
+    StatusKind.marked => tx(
+      '${unitName(s, st.unitId)} av izine düştü',
+      '${unitName(s, st.unitId)} is marked as prey',
+    ),
+    StatusKind.untargetable => tx(
+      '${unitName(s, st.unitId)} göğe yükseldi',
+      '${unitName(s, st.unitId)} rose into the sky',
+    ),
+    StatusKind.empowered => tx(
+      '${unitName(s, st.unitId)} güçlendi',
+      '${unitName(s, st.unitId)} is empowered',
+    ),
+    StatusKind.deathWard => tx(
+      '${unitName(s, st.unitId)} korunuyor',
+      '${unitName(s, st.unitId)} is warded',
+    ),
+    StatusKind.curseAura => tx(
       '${unitName(s, st.unitId)} Kırk Gün lanetini taşıyor',
-    StatusKind.cursed => '${unitName(s, st.unitId)} lanetlendi',
-    StatusKind.shadowed =>
+      '${unitName(s, st.unitId)} carries the Forty Days curse',
+    ),
+    StatusKind.cursed => tx(
+      '${unitName(s, st.unitId)} lanetlendi',
+      '${unitName(s, st.unitId)} is cursed',
+    ),
+    StatusKind.shadowed => tx(
       'Devlet Gölgesi ${unitName(s, st.unitId)} üstüne düştü',
-    StatusKind.sureCrit => '${unitName(s, st.unitId)} bahtlı: kesin kritik',
-    StatusKind.defenseDown => '${unitName(s, st.unitId)} savunması kırıldı',
-    StatusKind.regen => '${unitName(s, st.unitId)} ay ışığında',
-    StatusKind.held => '${unitName(s, st.unitId)} dişe geçirildi',
-    StatusKind.lassoed => '${unitName(s, st.unitId)} kuruklandı',
-    StatusKind.counter => '${unitName(s, st.unitId)} başlarını uzattı',
-    StatusKind.blinded => '${unitName(s, st.unitId)} karanlıkta kaldı',
+      'The Shadow of Fortune fell on ${unitName(s, st.unitId)}',
+    ),
+    StatusKind.sureCrit => tx(
+      '${unitName(s, st.unitId)} bahtlı: kesin kritik',
+      '${unitName(s, st.unitId)} is blessed: sure critical',
+    ),
+    StatusKind.defenseDown => tx(
+      '${unitName(s, st.unitId)} savunması kırıldı',
+      '${unitName(s, st.unitId)} defense broken',
+    ),
+    StatusKind.regen => tx(
+      '${unitName(s, st.unitId)} ay ışığında',
+      '${unitName(s, st.unitId)} is in the moonlight',
+    ),
+    StatusKind.held => tx(
+      '${unitName(s, st.unitId)} dişe geçirildi',
+      '${unitName(s, st.unitId)} is caught in the jaws',
+    ),
+    StatusKind.lassoed => tx(
+      '${unitName(s, st.unitId)} kuruklandı',
+      '${unitName(s, st.unitId)} is lassoed',
+    ),
+    StatusKind.counter => tx(
+      '${unitName(s, st.unitId)} başlarını uzattı',
+      '${unitName(s, st.unitId)} stretched out its heads',
+    ),
+    StatusKind.blinded => tx(
+      '${unitName(s, st.unitId)} karanlıkta kaldı',
+      '${unitName(s, st.unitId)} is left in the dark',
+    ),
   },
   SideEffectApplied se =>
-    '${se.side == arenaMe ? 'Sen' : 'Rakip'}: ${switch (se.kind) {
-      SideEffectKind.tozLock => 'Töz kilitlendi',
-      SideEffectKind.sealed => 'mühürlendi',
+    '${se.side == arenaMe ? tx('Sen', 'You') : tx('Rakip', 'Rival')}: ${switch (se.kind) {
+      SideEffectKind.tozLock => tx('Töz kilitlendi', 'Töz locked'),
+      SideEffectKind.sealed => tx('mühürlendi', 'sealed'),
     }} (${sourceName(se.source)})',
-  BuffsWiped b =>
+  BuffsWiped b => tx(
     '${b.side == arenaMe ? 'Senin' : 'Rakibin'} geçici etkileri silindi, pasifler söndü',
-  SideRewound r =>
+    '${b.side == arenaMe ? 'Your' : 'The rival\'s'} temporary effects were wiped, passives went dark',
+  ),
+  SideRewound r => tx(
     '${r.side == arenaMe ? 'Senin' : 'Rakibin'} takımın sıra ${r.toSira}\'e geri sarıldı',
+    '${r.side == arenaMe ? 'Your' : 'The rival\'s'} team was rewound to turn ${r.toSira}',
+  ),
   ContributionEarned() => null,
   ScenarioFired f => f.dialogue,
-  RetreatRequested r =>
+  RetreatRequested r => tx(
     '${r.side == arenaMe ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
-  UnitDisobeyed d =>
+    '${r.side == arenaMe ? 'You' : 'The rival'} lowered the sword and wants to retreat',
+  ),
+  UnitDisobeyed d => tx(
     '${unitName(s, d.unitId)} emri dinlemedi (uyumu düşük), saldırı boşa gitti',
-  RetreatDenied(:final side, keptUnitId: final kept?) =>
+    '${unitName(s, d.unitId)} disobeyed (low harmony), the attack was wasted',
+  ),
+  RetreatDenied(:final side, keptUnitId: final kept?) => tx(
     '${side == arenaMe ? 'Sen' : 'Rakip'} töreye aykırı saldırdı, '
         'töre cezalandırdı: yalnız ${unitName(s, kept)} kaldı, %3 canla',
-  RetreatDenied(:final side, exempt: true) =>
+    '${side == arenaMe ? 'You' : 'The rival'} attacked against the töre, '
+        'and the töre punished it: only ${unitName(s, kept)} remains, at 3% health',
+  ),
+  RetreatDenied(:final side, exempt: true) => tx(
     '${side == arenaMe ? 'Sen' : 'Rakip'} çekilene izin vermedi; '
         'son 24 saatte onu bağışladığı için töre ses çıkarmadı, savaş sürüyor',
-  RetreatDenied r =>
+    '${side == arenaMe ? 'You' : 'The rival'} refused the retreat; '
+        'having spared them in the last 24 hours, the töre stayed silent and the battle goes on',
+  ),
+  RetreatDenied r => tx(
     '${r.side == arenaMe ? 'Sen' : 'Rakip'} töreye aykırı saldırdı; '
         'töre bu sefer göz yumdu, savaş sürüyor',
+    '${r.side == arenaMe ? 'You' : 'The rival'} attacked against the töre; '
+        'this time the töre looked away and the battle goes on',
+  ),
   BattleEnded b => outcomeText(b.outcome),
 };
 
 String outcomeText(BattleOutcome o) {
   final who = o.winner == null
-      ? 'Berabere'
-      : (o.winner == arenaMe ? 'Kazandın!' : 'Kaybettin');
+      ? tx('Berabere', 'Draw')
+      : (o.winner == arenaMe
+            ? tx('Kazandın!', 'You won!')
+            : tx('Kaybettin', 'You lost'));
   final why = switch (o.reason) {
-    OutcomeReason.fieldCleared => 'saha boşaldı',
-    OutcomeReason.roundLimit => '${Rules.maxRounds} tur doldu, can yüzdeleri',
-    OutcomeReason.timeout => 'süre',
-    OutcomeReason.scenario => 'senaryo',
-    OutcomeReason.retreated => 'savaştan çekilme',
+    OutcomeReason.fieldCleared => tx('saha boşaldı', 'field cleared'),
+    OutcomeReason.roundLimit => tx(
+      '${Rules.maxRounds} tur doldu, can yüzdeleri',
+      '${Rules.maxRounds} rounds passed, health percentages',
+    ),
+    OutcomeReason.timeout => tx('süre', 'time'),
+    OutcomeReason.scenario => tx('senaryo', 'scenario'),
+    OutcomeReason.retreated => tx('savaştan çekilme', 'retreat'),
   };
   return '$who ($why)';
 }

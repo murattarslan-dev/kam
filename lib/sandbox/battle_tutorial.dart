@@ -12,6 +12,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/theme.dart';
 import 'battle_hud.dart';
+import '../app/l10n/tx.dart';
 
 /// Öğreticinin gösterebileceği yerler. Savaş ekranı her birini bir
 /// GlobalKey ile işaretler.
@@ -157,7 +158,7 @@ class TutorialOverlay extends StatelessWidget {
                   face: face,
                   text: step.text,
                   onNext: waitsMove ? null : onNext,
-                  hint: 'Parlayan yere dokun',
+                  hint: tx('Parlayan yere dokun', 'Tap the glowing spot'),
                 ),
               ),
             ),
@@ -178,7 +179,7 @@ class CoachSpeech extends StatelessWidget {
     required this.face,
     required this.text,
     this.onNext,
-    this.nextLabel = 'DEVAM',
+    this.nextLabel,
     this.hint,
     this.leading,
   });
@@ -187,7 +188,7 @@ class CoachSpeech extends StatelessWidget {
   final Widget face;
   final String text;
   final VoidCallback? onNext;
-  final String nextLabel;
+  final String? nextLabel;
   final String? hint;
 
   /// İsim etiketinin yanındaki küçük işaret (ör. etki simgesi).
@@ -234,9 +235,11 @@ class CoachSpeech extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          speaker
-                              .replaceAll('i', 'İ')
-                              .replaceAll('ı', 'I')
+                          (appIsTurkish
+                                  ? speaker
+                                        .replaceAll('i', 'İ')
+                                        .replaceAll('ı', 'I')
+                                  : speaker)
                               .toUpperCase(),
                           style: const TextStyle(
                             fontFamily: KamFonts.title,
@@ -268,7 +271,7 @@ class CoachSpeech extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 6),
                         child: HudButton(
                           onPressed: onNext,
-                          title: nextLabel,
+                          title: nextLabel ?? tx('DEVAM', 'NEXT'),
                           width: 104,
                           height: 40,
                           fill: const [Color(0xFFC8892E), Color(0xFF8A5420)],
