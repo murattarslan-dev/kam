@@ -496,8 +496,8 @@ class KamAvatar extends StatelessWidget {
     required this.name,
     this.size = 52,
     this.portrait,
-    this.crop = (0.5, 0.36, 0.86),
-    this.portraitAspect = 532 / 360,
+    this.crop = (0.5, 0.5, 1.0),
+    this.portraitAspect = 1.0,
     this.background,
   });
 
