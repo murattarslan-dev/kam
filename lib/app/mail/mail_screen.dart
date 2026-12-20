@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'mail_service.dart';
 
@@ -78,7 +80,8 @@ class _MailScreenState extends State<MailScreen> {
                 ? const SizedBox.shrink()
                 : Padding(
                     padding: const EdgeInsets.all(8),
-                    child: _IconAction(
+                    child: KamIconButton(
+                      asset: UiAsset.iconReadAll,
                       icon: Icons.done_all,
                       tooltip: l.mailReadAll,
                       onPressed: () => unawaited(MailService.markAllRead()),
@@ -212,36 +215,24 @@ class _FilterChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected ? const Color(0xE62A1E15) : const Color(0x99120D09),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? KamColors.gold : KamColors.bronzeDark,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: selected ? KamColors.gold : KamColors.boneDim,
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => KamFrame(
+    selected: selected,
+    semanticLabel: label,
+    padding: const EdgeInsets.fromLTRB(14, 7, 14, 7),
+    onTap: () {
+      Sfx.instance.play(SfxSound.tiklama);
+      onTap();
+    },
+    child: Text(
+      label,
+      style: TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        fontSize: 13,
+        color: selected ? KamColors.gold : KamColors.bone,
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _EmptyNote extends StatelessWidget {
@@ -274,12 +265,17 @@ class _DeleteBackground extends StatelessWidget {
       color: KamColors.kilimRed.withValues(alpha: 0.5),
       borderRadius: BorderRadius.circular(8),
     ),
-    child: const Icon(Icons.delete_outline, color: KamColors.bone),
+    child: const SlotIcon(
+      UiAsset.iconDelete,
+      Icons.delete_outline,
+      size: 28,
+      color: KamColors.bone,
+    ),
   );
 }
 
-/// Postanın başlığı, kısa metni ve ikonu (TR/EN).
-(String, String, IconData, Color) mailText(L l, MailItem m) {
+/// Postanın başlığı, kısa metni, ikonu ve vurgu rengi (TR/EN).
+(String, String, UiAsset, IconData, Color) mailText(L l, MailItem m) {
   switch (m.kind) {
     case MailKind.purchase:
       final store = switch (m.store) {
@@ -290,6 +286,7 @@ class _DeleteBackground extends StatelessWidget {
       return (
         l.mailPurchaseTitle,
         l.mailPurchaseBody(m.productId, store),
+        UiAsset.iconCrystal,
         Icons.diamond_outlined,
         KamColors.gold,
       );
@@ -304,13 +301,14 @@ class _DeleteBackground extends StatelessWidget {
         (MailOutcome.draw, false) => l.mailFriendlyDraw,
       };
       final color = switch (m.outcome) {
-        MailOutcome.win => KamColors.jade,
-        MailOutcome.loss => KamColors.kilimRed,
-        _ => KamColors.boneDim,
+        MailOutcome.win => KamColors.gold,
+        MailOutcome.loss => KamColors.ember,
+        _ => KamColors.bone,
       };
       return (
         title,
         l.mailPvpBody(m.opponentName, m.moves),
+        UiAsset.iconPvp,
         Icons.sports_kabaddi,
         color,
       );
@@ -318,20 +316,22 @@ class _DeleteBackground extends StatelessWidget {
       return (
         m.title ?? l.mailObaTitle,
         m.body ?? '',
+        UiAsset.iconOba,
         Icons.holiday_village_outlined,
-        KamColors.ochre,
+        KamColors.bone,
       );
     case MailKind.system:
       return (
         m.title ?? l.mailSystemTitle,
         m.body ?? '',
+        UiAsset.iconAnnounce,
         Icons.campaign_outlined,
-        KamColors.ember,
+        KamColors.bone,
       );
   }
 }
 
-String _when(BuildContext context, DateTime t) {
+String _when(DateTime t) {
   final now = DateTime.now();
   String two(int v) => v.toString().padLeft(2, '0');
   final hm = '${two(t.hour)}:${two(t.minute)}';
@@ -341,6 +341,9 @@ String _when(BuildContext context, DateTime t) {
   return '${two(t.day)}.${two(t.month)}.${t.year} $hm';
 }
 
+/// Bir posta: savaş ekranının deri paneli (sohbet balonuyla aynı), solda
+/// türünün ikonu, sağda zaman ve okunmamışsa kırmızı mum mühür. Açılınca
+/// tam metin ve eylemler.
 class _MailCard extends StatelessWidget {
   const _MailCard({
     required this.mail,
@@ -358,180 +361,172 @@ class _MailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final m = mail;
-    final (title, body, icon, color) = mailText(l, m);
+    final (title, body, asset, icon, color) = mailText(l, m);
     final san = m.kind == MailKind.pvp ? m.sanDelta : null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          decoration: BoxDecoration(
-            color: m.unread ? const Color(0xE62A1E15) : const Color(0xCC120D09),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: m.unread ? KamColors.bronze : KamColors.bronzeDark,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    // Kısa metinler Cinzel, uzun duyuru/oba metni açıkken NotoSans.
+    final longBody =
+        open && (m.kind == MailKind.oba || m.kind == MailKind.system);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            SlotIcon(asset, icon, size: 34, color: KamColors.gold),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 26, color: color),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: KamFonts.title,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: m.unread ? KamColors.gold : KamColors.bone,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          body,
-                          maxLines: open ? 6 : 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: KamColors.boneDim,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: m.unread ? color : KamColors.boneDim,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _when(context, m.at),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: KamColors.boneDim,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      if (san != null)
-                        Text(
-                          l.mailSan(san > 0 ? '+$san' : '$san'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: san >= 0
-                                ? KamColors.jade
-                                : KamColors.kilimRed,
-                          ),
-                        )
-                      else if (m.unread)
-                        Container(
-                          width: 9,
-                          height: 9,
-                          decoration: const BoxDecoration(
-                            color: KamColors.ember,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              if (open) ...[
-                if (m.kind == MailKind.pvp &&
-                    m.outcome == MailOutcome.desync) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 2),
                   Text(
-                    l.mailDesyncNote,
-                    style: const TextStyle(
-                      fontSize: 12,
+                    body,
+                    maxLines: open ? 8 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: longBody ? KamFonts.body : KamFonts.title,
+                      fontSize: longBody ? 13 : 12,
+                      height: longBody ? 1.35 : null,
                       color: KamColors.boneDim,
                     ),
                   ),
                 ],
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (m.kind == MailKind.pvp && m.opponentId != null) ...[
-                      Flexible(
-                        child: KamButton(
-                          label: l.mailOpenProfile,
-                          kind: KamButtonKind.secondary,
-                          onPressed: () => PlayerProfileScreen.open(
-                            context,
-                            playerId: m.opponentId!,
-                            name: m.opponentName,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    _IconAction(
-                      icon: Icons.delete_outline,
-                      tooltip: l.mailDelete,
-                      onPressed: onDelete,
-                    ),
-                  ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _when(m.at),
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontSize: 11,
+                    color: KamColors.boneDim,
+                  ),
                 ),
+                const SizedBox(height: 4),
+                if (san != null)
+                  Text(
+                    l.mailSan(san > 0 ? '+$san' : '$san'),
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: san >= 0 ? KamColors.gold : KamColors.ember,
+                    ),
+                  ),
+                if (m.unread)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: _UnreadSeal(),
+                  ),
               ],
+            ),
+          ],
+        ),
+        if (open) ...[
+          if (m.kind == MailKind.pvp && m.outcome == MailOutcome.desync) ...[
+            const SizedBox(height: 8),
+            Text(
+              l.mailDesyncNote,
+              style: const TextStyle(fontSize: 12, color: KamColors.boneDim),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (m.kind == MailKind.pvp && m.opponentId != null) ...[
+                Flexible(
+                  child: KamButton(
+                    label: l.mailOpenProfile,
+                    kind: KamButtonKind.secondary,
+                    onPressed: () => PlayerProfileScreen.open(
+                      context,
+                      playerId: m.opponentId!,
+                      name: m.opponentName,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              KamIconButton(
+                asset: UiAsset.iconDelete,
+                icon: Icons.delete_outline,
+                tooltip: l.mailDelete,
+                onPressed: onDelete,
+              ),
             ],
           ),
+        ],
+      ],
+    );
+    final Widget framed = UiAssets.instance.has(UiAsset.battlePanel)
+        ? NineSlice(
+            UiAsset.battlePanel,
+            scale: 8,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 13),
+              child: content,
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xE61B140F),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: KamColors.bronze),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: content,
+            ),
+          );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        button: true,
+        label: title,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            Sfx.instance.play(SfxSound.tiklama);
+            onTap();
+          },
+          // Okunmuş posta biraz söner: yeni olanlar öne çıksın.
+          child: Opacity(opacity: m.unread || open ? 1 : 0.8, child: framed),
         ),
       ),
     );
   }
 }
 
-/// Bronz çerçeveli Material ikonlu küçük düğme (okundu say, sil): bu
-/// eylemlerin ikon görseli yok.
-class _IconAction extends StatelessWidget {
-  const _IconAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
+/// Okunmamış postadaki kırmızı mum mühür (görsel yoksa köz noktası).
+class _UnreadSeal extends StatelessWidget {
+  const _UnreadSeal();
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: Semantics(
-      button: true,
-      label: tooltip,
-      child: GestureDetector(
-        onTap: onPressed,
-        child: SizedBox.square(
-          dimension: 40,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              AssetOr(
-                UiAsset.buttonIcon,
-                fit: BoxFit.contain,
-                fallback: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xCC120D09),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: KamColors.bronze, width: 1.5),
-                  ),
-                ),
-              ),
-              Center(child: Icon(icon, size: 22, color: KamColors.gold)),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => AssetOr(
+    UiAsset.mailSeal,
+    width: 22,
+    height: 22,
+    fit: BoxFit.contain,
+    fallback: Container(
+      width: 10,
+      height: 10,
+      decoration: const BoxDecoration(
+        color: KamColors.ember,
+        shape: BoxShape.circle,
       ),
     ),
   );
