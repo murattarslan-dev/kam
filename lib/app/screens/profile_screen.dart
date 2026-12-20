@@ -824,6 +824,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                 KamButton(
                   label: 'Meydan oku',
                   icon: Icons.sports_kabaddi,
+                  asset: UiAsset.iconChallenge,
                   onPressed: () => PvpLobby.challenge(
                     context,
                     targetId: widget.playerId,
@@ -975,6 +976,7 @@ class _FriendActionsState extends State<_FriendActions> {
                       child: KamButton(
                         label: 'Mesaj',
                         icon: Icons.chat_bubble,
+                        asset: UiAsset.iconMessage,
                         kind: KamButtonKind.secondary,
                         onPressed: () => ChatScreen.openDm(
                           context,
@@ -988,6 +990,7 @@ class _FriendActionsState extends State<_FriendActions> {
                       child: KamButton(
                         label: 'Dostluk maçı',
                         icon: Icons.handshake,
+                        asset: UiAsset.iconFriendly,
                         kind: KamButtonKind.secondary,
                         onPressed: () => PvpLobby.inviteFriend(
                           context,

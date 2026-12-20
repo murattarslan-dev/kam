@@ -14,6 +14,13 @@ import 'package:flutter/services.dart';
 const _tozSlice = Rect.fromLTRB(62, 58, 304, 152);
 const _attackSlice = Rect.fromLTRB(78, 48, 322, 152);
 
+/// Sıralamada ilk üçün kupası.
+UiAsset trophyFor(int rank) => switch (rank) {
+  1 => UiAsset.trophyGold,
+  2 => UiAsset.trophySilver,
+  _ => UiAsset.trophyBronze,
+};
+
 enum UiAsset {
   // 1. Açılış
   logoEmblem('logo_emblem.png'), // 1.1
@@ -112,6 +119,21 @@ enum UiAsset {
   iconOba('icon_oba.png'),
   iconAnnounce('icon_announce.png'),
   mailSeal('mail_seal.png'),
+  // Düğme simgeleri (Murat 20 Ara: temaya uymayan ikonlar Nano Banana ile;
+  // dosya gelene kadar Material simgesi).
+  iconChallenge('icon_challenge.png'),
+  iconRandom('icon_random.png'),
+  iconSend('icon_send.png'),
+  iconFriendly('icon_friendly.png'),
+  iconReady('icon_ready.png'),
+  trophyGold('trophy_gold.png'),
+  trophySilver('trophy_silver.png'),
+  trophyBronze('trophy_bronze.png'),
+  iconTrade('icon_trade.png'),
+  iconPlay('icon_play.png'),
+  iconSort('icon_sort.png'),
+  iconPractice('icon_practice.png'),
+  iconYield('icon_yield.png'),
   tab('tab_inactive.png'), // 2.8
   tabActive('tab_active.png'), // 2.8
   // 2.9: Murat'ın Nano Banana butonu (800×240, uçlar 220 px sabit,
