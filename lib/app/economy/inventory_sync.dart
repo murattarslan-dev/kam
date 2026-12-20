@@ -1,8 +1,8 @@
 /// Oyuncu verisinin başka yollardan değişmesini ekrana yansıtır (Murat
 /// 20 Ara: bütün veri sunucuda).
 ///
-/// Oyuncular arası işlemler (oba pazarı teklifleri, oba kurma bedeli) Postgres
-/// işlevleriyle doğrudan `player_state` üzerinde yapılır (inv_add). Bu sınıf
+/// Oyuncular arası işlemler (oba pazarı teklifleri, oba kurma bedeli) game
+/// işlevinde başka oyuncunun `player_state` satırını da değiştirir. Bu sınıf
 /// o çağrılardan sonra ve satır başka biri tarafından değiştiğinde
 /// (Realtime) sunucudaki son veriyi yeniden okur.
 library;

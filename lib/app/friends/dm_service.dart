@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../chat/chat_service.dart';
+import '../server/game_server.dart';
 
 /// Özel sohbet (Murat 20 Ara): arkadaşla birebir mesajlaşma. Yalnız
 /// arkadaşlar yazabilir, engel varsa yazılamaz; iki taraf okur. Şema:
@@ -102,11 +103,8 @@ class DmService {
     if (unread.value.containsKey(peerId)) {
       unread.value = {...unread.value}..remove(peerId);
     }
-    try {
-      await db.rpc('dm_mark_read', params: {'p_other': peerId});
-    } catch (e) {
-      debugPrint('Özel sohbet: okundu yazılamadı: $e');
-    }
+    final r = await GameServer.instance.call('dm_mark_read', {'other': peerId});
+    if (!r.ok) debugPrint('Özel sohbet: okundu yazılamadı: ${r.error}');
   }
 
   /// Bir arkadaşla sohbeti açar; ekran kapanınca [DmConversation.close].

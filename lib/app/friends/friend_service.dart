@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/tx.dart';
+import '../server/game_server.dart';
 
 /// Bir oyuncuyla arkadaşlık durumu (bu oyuncunun gözünden).
 enum FriendRelation { none, outgoing, incoming, friend }
@@ -207,11 +208,11 @@ class FriendService {
     if (db == null) return false;
     blocked.value = {...blocked.value, playerId: name};
     try {
-      await db.rpc('block_player', params: {'p_target': playerId});
-      return true;
-    } catch (e) {
-      debugPrint('Arkadaşlar: engellenemedi: $e');
-      return false;
+      final r = await GameServer.instance.call('block_player', {
+        'target': playerId,
+      });
+      if (!r.ok) debugPrint('Arkadaşlar: engellenemedi: ${r.error}');
+      return r.ok;
     } finally {
       unawaited(refreshBlocked());
       unawaited(refresh());
@@ -223,9 +224,10 @@ class FriendService {
     if (db == null) return;
     blocked.value = {...blocked.value}..remove(playerId);
     try {
-      await db.rpc('unblock_player', params: {'p_target': playerId});
-    } catch (e) {
-      debugPrint('Arkadaşlar: engel kaldırılamadı: $e');
+      final r = await GameServer.instance.call('unblock_player', {
+        'target': playerId,
+      });
+      if (!r.ok) debugPrint('Arkadaşlar: engel kaldırılamadı: ${r.error}');
     } finally {
       unawaited(refreshBlocked());
     }
@@ -354,18 +356,13 @@ class FriendService {
   static Future<FriendRequestResult> request(String playerId) async {
     final db = _db;
     if (db == null) return FriendRequestResult.failed;
-    try {
-      final r = await db.rpc('friend_request', params: {'p_target': playerId});
-      unawaited(refresh());
-      return switch (r) {
-        'arkadas' => FriendRequestResult.becameFriends,
-        'bekliyor' => FriendRequestResult.alreadyPending,
-        'zaten' => FriendRequestResult.alreadyFriends,
-        _ => FriendRequestResult.sent,
-      };
-    } on PostgrestException catch (e) {
-      debugPrint('Arkadaşlar: istek gönderilemedi: ${e.message}');
-      return switch (e.code) {
+    final r = await GameServer.instance.call('friend_request', {
+      'target': playerId,
+    });
+    unawaited(refresh());
+    if (!r.ok) {
+      debugPrint('Arkadaşlar: istek gönderilemedi: ${r.error}');
+      return switch (r.error) {
         'FR003' => FriendRequestResult.limit,
         'FR004' => FriendRequestResult.pendingLimit,
         'FR005' => FriendRequestResult.cooldown,
@@ -373,10 +370,13 @@ class FriendService {
         'FR008' => FriendRequestResult.youBlocked,
         _ => FriendRequestResult.failed,
       };
-    } catch (e) {
-      debugPrint('Arkadaşlar: istek gönderilemedi: $e');
-      return FriendRequestResult.failed;
     }
+    return switch (r.result['status']) {
+      'arkadas' => FriendRequestResult.becameFriends,
+      'bekliyor' => FriendRequestResult.alreadyPending,
+      'zaten' => FriendRequestResult.alreadyFriends,
+      _ => FriendRequestResult.sent,
+    };
   }
 
   /// Gelen isteğe cevap; kabul edilip arkadaş olunduysa true. Arkadaş
@@ -385,14 +385,12 @@ class FriendService {
     final db = _db;
     if (db == null) return false;
     try {
-      final ok = await db.rpc(
-        'friend_answer',
-        params: {'p_id': e.rowId, 'p_accept': accept},
-      );
-      return ok == true;
-    } on PostgrestException catch (err) {
-      if (err.code == 'FR003') throw const FriendLimitError();
-      rethrow;
+      final r = await GameServer.instance.call('friend_answer', {
+        'id': e.rowId,
+        'accept': accept,
+      });
+      if (r.error == 'FR003') throw const FriendLimitError();
+      return r.result['ok'] == true;
     } finally {
       unawaited(refresh());
     }
@@ -403,7 +401,7 @@ class FriendService {
     final db = _db;
     if (db == null) return;
     try {
-      await db.rpc('friend_remove', params: {'p_other': playerId});
+      await GameServer.instance.call('friend_remove', {'other': playerId});
     } finally {
       unawaited(refresh());
     }

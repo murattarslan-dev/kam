@@ -8,6 +8,7 @@ import '../chat/chat_service.dart';
 import '../economy/inventory_sync.dart';
 import '../economy/market.dart';
 import '../l10n/tx.dart';
+import '../server/game_server.dart';
 
 /// Obadaki rol.
 enum ObaRole {
@@ -230,7 +231,11 @@ String _noConnection() => tx('Bağlantı kurulamadı.', 'Could not connect.');
 
 /// Oba işlemlerinin hata metni (null: başarılı).
 String obaErrorText(Object e) {
-  final code = e is PostgrestException ? e.code : null;
+  final code = e is String
+      ? e
+      : e is PostgrestException
+      ? e.code
+      : null;
   return switch (code) {
     'OB001' => tx('Zaten bir obadasın.', 'You are already in a clan.'),
     'OB002' => tx('Bu obada değilsin.', 'You are not in this clan.'),
@@ -264,7 +269,7 @@ String obaErrorText(Object e) {
 
 /// Obalar (Murat 20 Ara): kur, katıl/başvur, davet, roller, atma, oba
 /// sohbeti, oba pazarı teklifleri ve oba postası. Kurallar sunucuda
-/// (supabase/migrations/20261220141000_oba.sql); burası çağırır ve
+/// (game işlevi, supabase/functions/game/social.ts); burası çağırır ve
 /// Realtime ile durumu canlı tutar.
 class ObaService {
   ObaService._();
@@ -638,20 +643,21 @@ class ObaService {
 
   // --------------------------------------------------------------- işlemler
 
+  /// game işlevindeki oba işlemi; hata metni ya da null.
   static Future<String?> _call(
-    String fn, [
-    Map<String, dynamic>? params,
+    String action, [
+    Map<String, Object?> args = const {},
   ]) async {
-    final db = _db;
-    if (db == null) return _noConnection();
-    try {
-      await db.rpc(fn, params: params);
-      await refresh();
-      return null;
-    } catch (e) {
-      debugPrint('Oba: $fn: $e');
-      return obaErrorText(e);
+    if (_db == null) return _noConnection();
+    final r = await GameServer.instance.call(action, args);
+    if (!r.ok) {
+      debugPrint('Oba: $action: ${r.error}');
+      return obaErrorText(r.error!);
     }
+    // Kurma bedeli ve geri dönen teklifler envanteri değiştirir.
+    unawaited(InventorySync.instance.pull());
+    await refresh();
+    return null;
   }
 
   /// Oba arama: ada göre (boşsa en kalabalık obalar).
@@ -734,71 +740,57 @@ class ObaService {
     required String banner,
     int minPower = 0,
   }) async {
-    final db = _db;
-    if (db == null) return _noConnection();
-    try {
-      await InventorySync.instance.run(
-        (db) => db.rpc(
-          'oba_create',
-          params: {
-            'p_name': name.trim(),
-            'p_motto': motto.trim(),
-            'p_join_mode': mode.db,
-            'p_banner': banner,
-            'p_min_power': minPower,
-          },
-        ),
-      );
-      await refresh();
-      return null;
-    } catch (e) {
-      debugPrint('Oba: kurulamadı: $e');
-      if (e is PostgrestException && e.code == 'OB007') {
+    if (_db == null) return _noConnection();
+    final r = await GameServer.instance.call('oba_create', {
+      'name': name.trim(),
+      'motto': motto.trim(),
+      'join_mode': mode.db,
+      'banner': banner,
+      'min_power': minPower,
+    });
+    if (!r.ok) {
+      debugPrint('Oba: kurulamadı: ${r.error}');
+      if (r.error == 'OB007') {
         return tx(
           'Oba kurmak için $createCost akçe gerekir.',
           'Founding a clan costs $createCost akçe.',
         );
       }
-      return obaErrorText(e);
+      return obaErrorText(r.error!);
     }
+    unawaited(InventorySync.instance.pull());
+    await refresh();
+    return null;
   }
 
   /// Katıl/başvur. Dönüş: (hata, katıldı mı).
   static Future<(String?, bool)> join(int obaId) async {
-    final db = _db;
-    if (db == null) return (_noConnection(), false);
-    try {
-      final r = await db.rpc('oba_join', params: {'p_oba': obaId});
-      await refresh();
-      return (null, r == 'katildi');
-    } catch (e) {
-      return (obaErrorText(e), false);
-    }
+    if (_db == null) return (_noConnection(), false);
+    final r = await GameServer.instance.call('oba_join', {'oba': obaId});
+    if (!r.ok) return (obaErrorText(r.error!), false);
+    await refresh();
+    return (null, r.result['status'] == 'katildi');
   }
 
   static Future<String?> answer(ObaRequest r, bool accept) =>
-      _call('oba_answer', {'p_request': r.id, 'p_accept': accept});
+      _call('oba_answer', {'request': r.id, 'accept': accept});
 
   static Future<String?> invite(String playerId) =>
-      _call('oba_invite', {'p_player': playerId});
+      _call('oba_invite', {'player': playerId});
 
   static Future<String?> leave() async {
     // Açık teklifler sunucuda geri döner; envanteri yenile.
-    final err = await _call('oba_leave');
-    if (err == null) unawaited(InventorySync.instance.pull());
-    return err;
+    return _call('oba_leave');
   }
 
   static Future<String?> kick(String playerId) =>
-      _call('oba_kick', {'p_player': playerId});
+      _call('oba_kick', {'player': playerId});
 
   static Future<String?> setRole(String playerId, ObaRole role) =>
-      _call('oba_set_role', {'p_player': playerId, 'p_role': role.db});
+      _call('oba_set_role', {'player': playerId, 'role': role.db});
 
   static Future<String?> disband() async {
-    final err = await _call('oba_disband');
-    if (err == null) unawaited(InventorySync.instance.pull());
-    return err;
+    return _call('oba_disband');
   }
 
   static Future<String?> update({
@@ -807,27 +799,32 @@ class ObaService {
     String? banner,
     int? minPower,
   }) => _call('oba_update', {
-    'p_motto': motto,
-    'p_join_mode': mode?.db,
-    'p_banner': banner,
-    'p_min_power': minPower,
+    'motto': motto,
+    'join_mode': mode?.db,
+    'banner': banner,
+    'min_power': minPower,
   });
 
   static Future<String?> sendMail(String title, String body) =>
-      _call('oba_send_mail', {'p_title': title.trim(), 'p_body': body.trim()});
+      _call('oba_send_mail', {'title': title.trim(), 'body': body.trim()});
 
   // ------------------------------------------------------------------ takas
 
-  static Future<String?> _trade(String fn, Map<String, dynamic> params) async {
+  static Future<String?> _trade(
+    String action,
+    Map<String, Object?> args,
+  ) async {
     if (_db == null) return _noConnection();
-    try {
-      await InventorySync.instance.run((db) => db.rpc(fn, params: params));
-      await refreshOffers();
-      return null;
-    } catch (e) {
-      debugPrint('Oba: $fn: $e');
-      return obaErrorText(e);
+    // Envanter değişikliği game cevabında değil, Realtime ile gelir; yine de
+    // hemen yeniden okunur.
+    final r = await GameServer.instance.call(action, args);
+    unawaited(InventorySync.instance.pull());
+    if (!r.ok) {
+      debugPrint('Oba: $action: ${r.error}');
+      return obaErrorText(r.error!);
     }
+    await refreshOffers();
+    return null;
   }
 
   static Future<String?> createOffer(
@@ -839,20 +836,20 @@ class ObaService {
     final (gk, gi) = tradeItemKey(give);
     final (wk, wi) = tradeItemKey(want);
     return _trade('oba_offer_create', {
-      'p_give_kind': gk,
-      'p_give_id': gi,
-      'p_give_qty': giveQty,
-      'p_want_kind': wk,
-      'p_want_id': wi,
-      'p_want_qty': wantQty,
+      'give_kind': gk,
+      'give_id': gi,
+      'give_qty': giveQty,
+      'want_kind': wk,
+      'want_id': wi,
+      'want_qty': wantQty,
     });
   }
 
   static Future<String?> cancelOffer(ObaOffer o) =>
-      _trade('oba_offer_cancel', {'p_offer': o.id});
+      _trade('oba_offer_cancel', {'offer': o.id});
 
   static Future<String?> buyOffer(ObaOffer o) =>
-      _trade('oba_offer_buy', {'p_offer': o.id});
+      _trade('oba_offer_buy', {'offer': o.id});
 
   /// Testler için.
   @visibleForTesting

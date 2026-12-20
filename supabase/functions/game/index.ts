@@ -14,12 +14,15 @@
 // hamleleri battle_moves'a yazar ve `battle:<id>` odasından yayınlar.
 // Hamleyi gönderen cihaz aynı hamleleri REST cevabında da alır.
 //
+// Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te.
+//
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
 // (.github/workflows/deploy.yml) ve buradan KAM_CORE_URL ile yüklenir.
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { PVP_ACTIONS, pvpAction } from "./pvp.ts";
 import { TOUR_ACTIONS, tourAction, tourSettle, tourStart } from "./tour.ts";
+import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
   Json,
@@ -102,11 +105,16 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (PVP_ACTIONS.has(action) || TOUR_ACTIONS.has(action)) {
+  if (
+    PVP_ACTIONS.has(action) || TOUR_ACTIONS.has(action) ||
+    SOCIAL_ACTIONS.has(action)
+  ) {
     try {
       const result = PVP_ACTIONS.has(action)
         ? await pvpAction(k, uid, action, args, now)
-        : await tourAction(k, uid, action, args, now);
+        : TOUR_ACTIONS.has(action)
+        ? await tourAction(k, uid, action, args, now)
+        : await socialAction(uid, action, args);
       return reply(200, { result, now, core: k.version });
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code, now });
