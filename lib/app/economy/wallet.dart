@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:kam_engine/kam_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'inventory_sync.dart';
+
 class Wallet extends ChangeNotifier {
   Wallet._();
 
@@ -83,7 +85,19 @@ class Wallet extends ChangeNotifier {
     await _save();
   }
 
+  /// Sunucudaki toplamı yazar ([InventorySync]); yeniden bildirim yapmaz.
+  void applyServer(int akce, Map<HeroElement, int> ore) {
+    if (akce == _akce && ore.entries.every((e) => oreOf(e.key) == e.value)) {
+      return;
+    }
+    _akce = akce;
+    _ore.addAll(ore);
+    notifyListeners();
+    _save();
+  }
+
   Future<void> _save() async {
+    InventorySync.instance.markDirty();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_akceKey, _akce);

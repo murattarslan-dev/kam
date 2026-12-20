@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../economy/inventory_sync.dart';
+import '../oba/oba_screen.dart';
+import '../oba/oba_service.dart';
 import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../../sandbox/setup_screen.dart';
@@ -82,6 +85,9 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       // Posta kutusu: okunmamış rozeti ve anlık yeni postalar.
       MailService.start(account.client, account.playerId);
+      // Sunucu envanteri (oba takası için) ve obalar (Murat 20 Ara).
+      InventorySync.instance.start(account.client, account.playerId);
+      ObaService.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -192,7 +198,7 @@ class _StoryHome extends StatelessWidget {
               Positioned(
                 right: 6,
                 top: 10,
-                child: _SideColumn([_Side.mail, _Side.friends]),
+                child: _SideColumn([_Side.mail, _Side.friends, _Side.oba]),
               ),
             ],
           ),
@@ -220,7 +226,7 @@ enum _Section { story, heroes, battle, market, inventory }
 /// Sohbet alt menünün üstündeki şeritten açılır. Posta (Murat 20 Ara)
 /// okunmamış sayısını, Arkadaşlar gelen istek + okunmamış özel mesaj
 /// sayısını rozetle gösterir. Etkinlikler şimdilik "yakında".
-enum _Side { events, ranking, mail, friends, chat }
+enum _Side { events, ranking, mail, friends, oba, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
   _Side.events => (l.navEvents, UiAsset.iconEvents, Icons.event),
@@ -232,6 +238,7 @@ enum _Side { events, ranking, mail, friends, chat }
   _Side.mail => (l.navMail, UiAsset.iconMail, Icons.mail),
   _Side.chat => (l.navChat, UiAsset.iconChat, Icons.forum),
   _Side.friends => (l.navFriends, UiAsset.iconFriends, Icons.groups),
+  _Side.oba => ('Oba', UiAsset.iconOba, Icons.holiday_village_outlined),
 };
 
 void _openSide(BuildContext context, _Side side) {
@@ -251,6 +258,10 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const FriendsScreen()));
+    return;
+  }
+  if (side == _Side.oba) {
+    ObaScreen.open(context);
     return;
   }
   if (side == _Side.mail) {
@@ -795,6 +806,19 @@ class _SideColumn extends StatelessWidget {
                 if (s == _Side.friends) {
                   // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
                   return _FriendsBadge(builder: button);
+                }
+                if (s == _Side.oba) {
+                  // Oba: gelen davetler ya da (yöneticiye) başvurular.
+                  return ValueListenableBuilder<ObaState>(
+                    valueListenable: ObaService.state,
+                    builder: (context, st, _) => button(
+                      st.oba == null
+                          ? st.invites.length
+                          : st.isStaff
+                          ? st.applications.length
+                          : 0,
+                    ),
+                  );
                 }
                 if (s != _Side.mail) return button(0);
                 return ValueListenableBuilder<int>(

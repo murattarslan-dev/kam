@@ -5,27 +5,52 @@ import 'package:flutter/services.dart';
 
 import '../friends/dm_service.dart';
 import '../friends/friend_service.dart';
+import '../friends/friends_screen.dart' show CountBadge;
 import '../friends/report_dialog.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../oba/oba_screen.dart';
+import '../oba/oba_service.dart';
 import '../profile/player_avatar.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../theme.dart';
 import '../ui_assets.dart';
+import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'chat_service.dart';
 
-/// Sohbet ekranı (Murat 19 Ara): ortak "genel" kanal, en yeni mesaj altta.
-/// Bir oyuncunun adına dokununca o oyuncunun profili açılır; başkasının
-/// mesajına uzun basınca şikâyet/engelleme. Engellenen oyuncuların genel
-/// sohbetteki mesajları gizlenir. [peerId] verilirse aynı ekran o
-/// arkadaşla özel sohbettir (Murat 20 Ara).
-class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, this.peerId, this.peerName});
+/// Sohbetin sekmesi (Murat 20 Ara: bütün sohbetler tek ekranda).
+enum ChatTab { genel, oba, ozel }
 
+/// Sohbet ekranı (Murat 19-20 Ara): üstte Genel / Oba / Özel sekmeleri.
+/// Genel tüm oyuncuların kanalı, Oba yalnız obanın üyeleri, Özel
+/// arkadaşlarla birebir (önce arkadaş listesi, dokununca konuşma). Bir
+/// oyuncunun adına dokununca profili açılır; başkasının mesajına uzun
+/// basınca şikâyet/engelleme. Engellenen oyuncuların mesajları gizlenir.
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({
+    super.key,
+    this.peerId,
+    this.peerName,
+    this.oba = false,
+    this.tab,
+  });
+
+  /// Verilirse Özel sekmesinde bu arkadaşla konuşma açık gelir.
   final String? peerId;
   final String? peerName;
+
+  /// Oba sekmesiyle açılır.
+  final bool oba;
+
+  /// Açılış sekmesi (verilmezse [peerId]/[oba]'ya göre, yoksa Genel).
+  final ChatTab? tab;
+
+  /// Oba sohbetini açar.
+  static Future<void> openOba(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen(oba: true)));
 
   /// Arkadaşla özel sohbeti açar.
   static Future<void> openDm(
@@ -47,16 +72,59 @@ class _ChatScreenState extends State<ChatScreen> {
   final _focus = FocusNode();
   bool _sending = false;
   DmConversation? _dm;
+  late ChatTab _tab =
+      widget.tab ??
+      (widget.peerId != null
+          ? ChatTab.ozel
+          : widget.oba
+          ? ChatTab.oba
+          : ChatTab.genel);
+
+  bool get _oba => _tab == ChatTab.oba;
 
   @override
   void initState() {
     super.initState();
     final peer = widget.peerId;
-    if (peer != null) {
-      _dm = DmService.open(peer, widget.peerName ?? '');
-    } else {
-      unawaited(ChatService.refresh());
+    if (peer != null) _dm = DmService.open(peer, widget.peerName ?? '');
+    _load(_tab);
+  }
+
+  void _load(ChatTab t) {
+    switch (t) {
+      case ChatTab.genel:
+        unawaited(ChatService.refresh());
+      case ChatTab.oba:
+        unawaited(ObaService.refreshChat());
+      case ChatTab.ozel:
+        unawaited(DmService.refreshUnread());
     }
+  }
+
+  void _switch(ChatTab t) {
+    setState(() {
+      if (t != ChatTab.ozel) {
+        _dm?.close();
+        _dm = null;
+      }
+      _tab = t;
+    });
+    _load(t);
+  }
+
+  void _openDm(String peerId, String name) {
+    setState(() {
+      _dm?.close();
+      _dm = DmService.open(peerId, name);
+    });
+  }
+
+  void _closeDm() {
+    setState(() {
+      _dm?.close();
+      _dm = null;
+    });
+    unawaited(DmService.refreshUnread());
   }
 
   @override
@@ -74,7 +142,11 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.trim().isEmpty) return;
     setState(() => _sending = true);
     final dm = _dm;
-    final r = dm != null ? await dm.send(text) : await ChatService.send(text);
+    final r = dm != null
+        ? await dm.send(text)
+        : _oba
+        ? await ObaService.sendChat(text)
+        : await ChatService.send(text);
     if (!mounted) return;
     setState(() => _sending = false);
     final note = switch (r) {
@@ -95,15 +167,74 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  Widget _body() {
+    final dm = _dm;
+    if (_tab == ChatTab.ozel && dm == null) {
+      return _DmList(onOpen: _openDm);
+    }
+    if (_oba) {
+      return ValueListenableBuilder<ObaState>(
+        valueListenable: ObaService.state,
+        builder: (context, st, _) =>
+            st.oba == null ? const _NoObaNote() : _conversation(null),
+      );
+    }
+    return _conversation(dm);
+  }
+
+  Widget _conversation(DmConversation? dm) => Column(
+    children: [
+      if (dm != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+          child: Row(
+            children: [
+              KamBackButton(size: 34, onPressed: _closeDm),
+              const SizedBox(width: 8),
+              PlayerAvatar(playerId: dm.peerId, name: dm.peerName, size: 30),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  dm.peerName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: KamColors.gold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        )
+      else
+        _ChannelBar(oba: _oba),
+      Expanded(
+        child: _MessageList(dm: dm, oba: _oba),
+      ),
+      _Composer(
+        maxLength: dm != null
+            ? DmService.maxLength
+            : _oba
+            ? ObaService.chatMaxLength
+            : ChatService.maxLength,
+        controller: _ctrl,
+        focus: _focus,
+        sending: _sending,
+        onSend: _send,
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(
-          kamUpper(context, _dm != null ? _dm!.peerName : l.chatTitle),
-        ),
+        title: Text(kamUpper(context, l.chatTitle)),
         leading: Padding(
           padding: const EdgeInsets.all(8),
           child: const KamBackButton(),
@@ -132,17 +263,35 @@ class _ChatScreenState extends State<ChatScreen> {
                 constraints: const BoxConstraints(maxWidth: 640),
                 child: Column(
                   children: [
-                    _ChannelBar(dm: _dm),
-                    Expanded(child: _MessageList(dm: _dm)),
-                    _Composer(
-                      maxLength: _dm != null
-                          ? DmService.maxLength
-                          : ChatService.maxLength,
-                      controller: _ctrl,
-                      focus: _focus,
-                      sending: _sending,
-                      onSend: _send,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                      child: ValueListenableBuilder<Map<String, int>>(
+                        valueListenable: DmService.unread,
+                        builder: (context, unread, _) {
+                          final n = unread.values.fold<int>(0, (a, b) => a + b);
+                          return KamTabs<ChatTab>(
+                            tabs: [
+                              (ChatTab.genel, 'Genel', null, Icons.public),
+                              (
+                                ChatTab.oba,
+                                'Oba',
+                                null,
+                                Icons.holiday_village_outlined,
+                              ),
+                              (
+                                ChatTab.ozel,
+                                n > 0 ? 'Özel ($n)' : 'Özel',
+                                null,
+                                Icons.mail_lock_outlined,
+                              ),
+                            ],
+                            selected: _tab,
+                            onChanged: _switch,
+                          );
+                        },
+                      ),
                     ),
+                    Expanded(child: _body()),
                   ],
                 ),
               ),
@@ -154,11 +303,127 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
+/// Oba sekmesi, obasızken.
+class _NoObaNote extends StatelessWidget {
+  const _NoObaNote();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SlotIcon(UiAsset.iconOba, Icons.groups, size: 64),
+          const SizedBox(height: 10),
+          const Text(
+            'Oba sohbeti obanın üyelerine açık. Bir obaya katıl ya da '
+            'kendi obanı kur.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: KamColors.bone,
+              shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+            ),
+          ),
+          const SizedBox(height: 12),
+          KamSmallButton(
+            label: 'Obalar',
+            icon: Icons.groups,
+            onTap: () => ObaScreen.open(context),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Özel sekmesi: arkadaşlar, okunmamışı olanlar üstte.
+class _DmList extends StatelessWidget {
+  const _DmList({required this.onOpen});
+
+  final void Function(String id, String name) onOpen;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<FriendState>(
+    valueListenable: FriendService.state,
+    builder: (context, st, _) => ValueListenableBuilder<Map<String, int>>(
+      valueListenable: DmService.unread,
+      builder: (context, unread, _) {
+        final list = [...st.friends]
+          ..sort((a, b) {
+            final d = (unread[b.playerId] ?? 0) - (unread[a.playerId] ?? 0);
+            return d != 0
+                ? d
+                : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          });
+        if (list.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                st.loaded
+                    ? 'Özel sohbet arkadaşlarınla. Arkadaş ekleyince burada '
+                          'görünürler.'
+                    : 'Yükleniyor…',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: KamColors.bone,
+                  shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                ),
+              ),
+            ),
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+          children: [
+            const SectionTitle('Özel sohbet'),
+            for (final f in list)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: KamFrame(
+                  onTap: () => onOpen(f.playerId, f.name),
+                  semanticLabel: f.name,
+                  padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
+                  child: Row(
+                    children: [
+                      PlayerAvatar(
+                        playerId: f.playerId,
+                        name: f.name,
+                        size: 36,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          f.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: KamFonts.title,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            color: KamColors.bone,
+                          ),
+                        ),
+                      ),
+                      if ((unread[f.playerId] ?? 0) > 0)
+                        CountBadge(unread[f.playerId]!),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
 /// Kanal başlığı: kazınmış yazı ve altında Orhun şeridi.
 class _ChannelBar extends StatelessWidget {
-  const _ChannelBar({this.dm});
+  const _ChannelBar({this.oba = false});
 
-  final DmConversation? dm;
+  final bool oba;
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +433,11 @@ class _ChannelBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SectionTitle(dm != null ? 'Özel sohbet' : l.chatChannelGeneral),
+          SectionTitle(
+            oba
+                ? 'Oba: ${ObaService.state.value.oba?.name ?? ''}'
+                : l.chatChannelGeneral,
+          ),
           const OrhunStrip(size: 12, opacity: 0.45),
         ],
       ),
@@ -177,9 +446,10 @@ class _ChannelBar extends StatelessWidget {
 }
 
 class _MessageList extends StatelessWidget {
-  const _MessageList({this.dm});
+  const _MessageList({this.dm, this.oba = false});
 
   final DmConversation? dm;
+  final bool oba;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +458,8 @@ class _MessageList extends StatelessWidget {
     return ValueListenableBuilder<Map<String, String>>(
       valueListenable: FriendService.blocked,
       builder: (context, blocked, _) => ValueListenableBuilder<List<ChatMessage>>(
-        valueListenable: dm?.messages ?? ChatService.messages,
+        valueListenable:
+            dm?.messages ?? (oba ? ObaService.chat : ChatService.messages),
         builder: (context, all, _) {
           // Engellenen oyuncuların mesajları görünmez.
           final list = blocked.isEmpty
@@ -204,6 +475,8 @@ class _MessageList extends StatelessWidget {
                 child: Text(
                   dm != null
                       ? '${dm.peerName} ile henüz konuşmadınız. İlk sözü sen söyle.'
+                      : oba
+                      ? 'Obada henüz kimse konuşmadı. İlk sözü sen söyle.'
                       : l.chatNoMessages,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: KamColors.boneDim),
@@ -222,14 +495,20 @@ class _MessageList extends StatelessWidget {
                   ? list[list.length - 2 - i]
                   : null;
               // Aynı oyuncunun art arda mesajlarında ad bir kez yazılır.
+              if (m.playerId.isEmpty) return _SystemRow(message: m);
               final grouped =
                   prev != null &&
+                  prev.playerId.isNotEmpty &&
                   prev.playerId == m.playerId &&
                   m.at.difference(prev.at).inMinutes < 3;
               return _MessageRow(
                 message: m,
                 showName: !grouped,
-                context: dm != null ? 'ozel' : 'genel',
+                context: dm != null
+                    ? 'ozel'
+                    : oba
+                    ? 'profil'
+                    : 'genel',
               );
             },
           );
@@ -237,6 +516,35 @@ class _MessageList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Oba sohbetinde sistem satırı (katıldı, ayrıldı, yeni lider...).
+class _SystemRow extends StatelessWidget {
+  const _SystemRow({required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      children: [
+        const OrhunStrip(size: 10, opacity: 0.35),
+        const SizedBox(height: 4),
+        Text(
+          message.body,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontSize: 12,
+            fontStyle: FontStyle.italic,
+            color: KamColors.boneDim,
+            shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _MessageRow extends StatelessWidget {

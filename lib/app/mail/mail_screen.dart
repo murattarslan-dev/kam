@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../oba/oba_mail.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
@@ -121,7 +122,8 @@ class _MailScreenState extends State<MailScreen> {
                           if (list.isEmpty) {
                             return _EmptyNote(
                               _filter == MailFilter.oba
-                                  ? l.mailObaSoon
+                                  ? 'Oba postası yok. Oba haberleri, davetler '
+                                        've satılan teklifler burada görünür.'
                                   : MailService.available.value
                                   ? l.mailEmpty
                                   : l.mailOffline,
@@ -308,9 +310,10 @@ class _DeleteBackground extends StatelessWidget {
         color,
       );
     case MailKind.oba:
+      final (title, body) = obaMailText(l, m.data);
       return (
-        m.title ?? l.mailObaTitle,
-        m.body ?? '',
+        title,
+        body,
         UiAsset.iconOba,
         Icons.holiday_village_outlined,
         KamColors.bone,

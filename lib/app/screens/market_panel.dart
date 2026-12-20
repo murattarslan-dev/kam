@@ -16,6 +16,7 @@ import '../economy/wallet.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../oba/oba_market.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -151,7 +152,7 @@ class _TradePanelState extends State<TradePanel> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      builder: (_) => _ItemPicker(give: give, exclude: give ? _take : _give),
+      builder: (_) => TradeItemPicker(give: give, exclude: give ? _take : _give),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -246,7 +247,7 @@ class _TradePanelState extends State<TradePanel> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: _ItemBox(
+                  child: TradeItemBox(
                     label: l.marketGive,
                     item: _give,
                     onTap: () => _pick(give: true),
@@ -269,7 +270,7 @@ class _TradePanelState extends State<TradePanel> {
                   ),
                 ),
                 Expanded(
-                  child: _ItemBox(
+                  child: TradeItemBox(
                     label: l.marketTake,
                     item: take,
                     onTap: () => _pick(give: false),
@@ -297,7 +298,7 @@ class _TradePanelState extends State<TradePanel> {
                 ),
               ),
               const SizedBox(height: 14),
-              _AmountRow(
+              TradeAmountRow(
                 amount: _amount,
                 max: maxN,
                 onChanged: setAmount,
@@ -364,8 +365,9 @@ class _TradePanelState extends State<TradePanel> {
 const _shade = [Shadow(color: Colors.black, blurRadius: 6)];
 
 /// "Ver" / "Al" kutusu: başlık, ikon, ad, eldeki miktar.
-class _ItemBox extends StatelessWidget {
-  const _ItemBox({
+class TradeItemBox extends StatelessWidget {
+  const TradeItemBox({
+    super.key,
     required this.label,
     required this.item,
     required this.onTap,
@@ -429,8 +431,9 @@ class _ItemBox extends StatelessWidget {
 }
 
 /// Alınacak miktar: −10, −1, sayı, +1, +10, En çok.
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({
+class TradeAmountRow extends StatelessWidget {
+  const TradeAmountRow({
+    super.key,
     required this.amount,
     required this.max,
     required this.onChanged,
@@ -502,8 +505,8 @@ class _StepButton extends StatelessWidget {
 
 /// Seçim listesi: akçe, altı cevher, bütün kahramanların parçaları.
 /// Verirken elde olmayan soluk ve seçilemez.
-class _ItemPicker extends StatelessWidget {
-  const _ItemPicker({required this.give, required this.exclude});
+class TradeItemPicker extends StatelessWidget {
+  const TradeItemPicker({super.key, required this.give, required this.exclude});
 
   final bool give;
   final TradeItem? exclude;
@@ -718,7 +721,7 @@ class _MarketPanelState extends State<MarketPanel> {
         Expanded(
           child: switch (_tab) {
             MarketTab.shelves => const _ShelvesView(),
-            MarketTab.oba => const _ObaView(),
+            MarketTab.oba => const ObaMarketView(),
             MarketTab.trade => const TradePanel(),
           },
         ),
@@ -919,47 +922,5 @@ class _ShelfCard extends StatelessWidget {
             ),
             child: Padding(padding: const EdgeInsets.all(10), child: content),
           );
-  }
-}
-
-/// Oba takası: obalar gelince oyuncuların kendi koydukları teklifler.
-class _ObaView extends StatelessWidget {
-  const _ObaView();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SlotIcon(UiAsset.iconOba, Icons.groups, size: 72),
-            const SizedBox(height: 10),
-            Text(
-              kamUpper(context, l.comingSoonTitle),
-              style: const TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-                color: KamColors.gold,
-                shadows: _shade,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l.marketObaSoon,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: KamColors.bone,
-                shadows: _shade,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
