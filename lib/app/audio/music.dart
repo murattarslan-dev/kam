@@ -28,6 +28,11 @@ enum MusicTrack {
   epic('destansi'),
   mystic('gizemli'),
 
+  /// Birinci Sezon (Murat'ın Gemini'de ürettiği parçalardan döngü, 20 Ara):
+  /// Tamag 108 BPM 40 ölçü, Erlik 123 BPM 48 ölçü.
+  tamag('tamag'),
+  erlik('erlik'),
+
   /// Savaş hazırlığı (takım seçimi): Murat'ın verdiği "Iron Under Hoof"
   /// parçasının girişinden 36 sn'lik döngü.
   battlePrep('savas_hazirlik'),

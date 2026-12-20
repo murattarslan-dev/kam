@@ -33,7 +33,7 @@ cast:
 scenes:
   - id: yerin_altinin_hani
     title: { tr: "Yerin altının hanı" }
-    music: gergin
+    music: erlik
     ambience: tamag
     bg: bg_b1_tamag_yarik.jpg
     tint: '#3A1A1A'

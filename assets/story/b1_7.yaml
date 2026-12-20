@@ -92,7 +92,7 @@ scenes:
 
   - id: ayna_dunya
     title: { tr: "Ayna dünya" }
-    music: gizemli
+    music: tamag
     ambience: tamag
     bg: bg_b1_tamag.jpg
     tint: '#4A5058'

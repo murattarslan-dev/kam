@@ -157,6 +157,7 @@ class _StoryPlayerState extends State<StoryPlayer>
           practice: true,
           story: true,
           coach: def.coach,
+          music: def.music,
         ),
       ),
     );
