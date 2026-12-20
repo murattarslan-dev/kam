@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 import '../chat/chat_screen.dart';
 import '../economy/wallet.dart';
 import '../friends/friend_service.dart';
-import '../heroes/hero_catalog.dart';
-import '../l10n/gen/app_localizations.dart';
 import '../profile/player_avatar.dart';
 import '../ranking/ranking_screen.dart' show groupThousands;
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
@@ -18,6 +16,7 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import 'boy_banners.dart';
 import 'oba_service.dart';
 import '../l10n/tx.dart';
 
@@ -865,19 +864,7 @@ class ObaBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      bannerAvatar(oba.banner, oba.name, size);
-}
-
-Widget bannerAvatar(String heroId, String name, double size) {
-  final key = '${heroId}_1';
-  return KamAvatar(
-    name: name,
-    size: size,
-    portrait: PlayerAvatars.path(key),
-    crop: PlayerAvatars.crop(key),
-    portraitAspect: PlayerAvatars.aspect(key),
-    background: PlayerAvatars.background(key),
-  );
+      BoySancakView(boySancakOf(oba.banner), size: size);
 }
 
 class _ObaRow extends StatelessWidget {
@@ -1310,7 +1297,9 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
     text: (widget.edit?.minPower ?? 0) > 0 ? '${widget.edit!.minPower}' : '',
   );
   late ObaJoinMode _mode = widget.edit?.joinMode ?? ObaJoinMode.acik;
-  late String _banner = widget.edit?.banner ?? 'bozkurt';
+  late String _banner = boySancakOf(
+    widget.edit?.banner ?? boySancaklari.first.id,
+  ).id;
   bool _busy = false;
   String? _error;
 
@@ -1326,7 +1315,9 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
   Future<void> _save() async {
     final edit = widget.edit;
     final name = _name.text.trim();
-    if (edit == null && (name.length < 3 || name.length > 20)) {
+    final nameChanged = edit != null && widget.leader && name != edit.name;
+    if ((edit == null || nameChanged) &&
+        (name.length < 3 || name.length > 20)) {
       setState(
         () => _error = tx(
           'Boy adı 3-20 harf olmalı.',
@@ -1363,6 +1354,7 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
             minPower: minPower,
           )
         : await ObaService.update(
+            name: nameChanged ? name : null,
             tag: tagChanged ? tagText : null,
             motto: _motto.text.trim(),
             mode: _mode,
@@ -1396,7 +1388,6 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l = L.of(context);
     final edit = widget.edit;
     return _DarkDialog(
       title: edit == null
@@ -1406,7 +1397,7 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (edit == null) ...[
+          if (edit == null || widget.leader) ...[
             _label(tx('Boy adı', 'Clan name')),
             _FieldFrame(
               child: _plainField(
@@ -1421,10 +1412,7 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
             _FieldFrame(
               child: _plainField(
                 controller: _tag,
-                hint: tx(
-                  '2-4 harf, sohbette adının yanında',
-                  '2-4 letters, shown next to names in chat',
-                ),
+                hint: tx('2-4 harf ya da rakam', '2-4 letters or digits'),
                 maxLength: 4,
                 formatters: [_TagFormatter()],
               ),
@@ -1476,25 +1464,45 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final h in heroCatalog)
+              for (final b in boySancaklari)
                 Semantics(
                   button: true,
-                  selected: h.id == _banner,
-                  label: h.name(l),
+                  selected: b.id == _banner,
+                  label: b.name,
                   child: GestureDetector(
-                    onTap: () => setState(() => _banner = h.id),
+                    onTap: () => setState(() => _banner = b.id),
                     child: Container(
-                      padding: const EdgeInsets.all(2),
+                      width: 64,
+                      padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(8),
+                        color: b.id == _banner
+                            ? const Color(0x33D9A441)
+                            : Colors.transparent,
                         border: Border.all(
-                          color: h.id == _banner
+                          color: b.id == _banner
                               ? KamColors.gold
                               : Colors.transparent,
                           width: 2,
                         ),
                       ),
-                      child: bannerAvatar(h.id, h.name(l), 40),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          BoySancakView(b, size: 52),
+                          Text(
+                            b.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: b.id == _banner
+                                  ? KamColors.gold
+                                  : KamColors.boneDim,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

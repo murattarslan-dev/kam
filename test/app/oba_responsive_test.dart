@@ -306,6 +306,44 @@ void main() {
       }
     });
   }
+  // Boy ayarları: lider adı, kısa adı ve 24 boy sancağını görür.
+  for (final z in sizes.entries) {
+    testWidgets('boy ayarlari ${z.key}', (tester) async {
+      tester.view.physicalSize = z.value;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      ObaService.debugSet(leaderState, me: 'p1');
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildKamTheme(),
+            locale: const Locale('tr'),
+            localizationsDelegates: L.localizationsDelegates,
+            supportedLocales: L.supportedLocales,
+            home: const ObaScreen(demoHits: []),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.textContaining('AYARLAR').first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('BOY ADI'), findsOneWidget);
+      expect(find.textContaining('KISA AD'), findsOneWidget);
+      expect(find.text('Kayı'), findsOneWidget);
+      expect(find.text('Kınık'), findsOneWidget);
+      if (shots != null) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        await _shoot(tester, key, '$shots/ayarlar_${z.key}.png');
+      }
+    });
+  }
 }
 
 Future<void> _shoot(WidgetTester tester, GlobalKey key, String path) async {
