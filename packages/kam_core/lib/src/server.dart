@@ -12,6 +12,7 @@ import 'battle_session.dart';
 import 'chests.dart';
 import 'market.dart';
 import 'player.dart';
+import 'tournament.dart';
 
 class ActionOutcome {
   ActionOutcome(this.data, this.result, {this.error});
@@ -178,6 +179,12 @@ Map<String, Object?> _apply(
         if (o != null) 'winner': o.winner?.name,
         if (o != null) 'reason': o.reason.name,
       };
+      final tour = rec.meta['tour'];
+      if (o != null && tour is Map && tour['health'] == 'remaining') {
+        // Kalan canla turnuva: yalnız can işlenir (ganimet yok).
+        d.applyTourHp(out.battle.state, rec.humans.first, now);
+        result['hp'] = true;
+      }
       if (o != null && rec.rewards) {
         result['rewards'] = settleBattle(
           d,
@@ -190,6 +197,48 @@ Map<String, Object?> _apply(
         ).toJson();
       }
       return result;
+    case 'tour_side':
+      // Turnuva katılımı: koşullar, kısıtlar; ilk katılımda giriş ücreti.
+      final rules = TourRules.fromJson(
+        (a['rules'] as Map?)?.cast<String, Object?>(),
+      );
+      checkTourEntry(d, rules, now);
+      final side = tourSide(d, a['team'], rules, now, fullHp: true);
+      if (a['first'] == true && rules.feeAkce > 0) {
+        d.spend(akce: rules.feeAkce);
+      }
+      return {'side': encodeSide(side), 'v': wireVersion};
+    case 'tour_refresh':
+      // Rakip listesini yenileme: gün içinde artan akçe bedeli.
+      final rules = TourRules.fromJson(
+        (a['rules'] as Map?)?.cast<String, Object?>(),
+      );
+      final cost = rules.refreshCost(_i(a, 'n'));
+      d.spend(akce: cost);
+      return {'cost': cost};
+    case 'tour_offers':
+      // Bir biletle sunulan 5 rakip (veri değişmez).
+      final others = [
+        for (final o in a['others'] as List? ?? const [])
+          if (o is Map)
+            TourCandidate(
+              o['id'] as String,
+              (o['points'] as num?)?.toInt() ?? 0,
+              (o['power'] as num?)?.toInt() ?? 0,
+            ),
+      ];
+      return {
+        'offers': [
+          for (final (id, t) in pickOffers(
+            me: _s(a, 'me'),
+            myPoints: _i(a, 'points'),
+            myPower: _i(a, 'power'),
+            others: others,
+            rng: rng,
+          ))
+            {'id': id, 'tier': t.name},
+        ],
+      };
     case 'pvp_side':
       final side = pvpSide(d, a['team'], fullHp: a['full'] == true, now: now);
       return {'side': encodeSide(side), 'v': wireVersion};

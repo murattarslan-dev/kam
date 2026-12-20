@@ -11,6 +11,7 @@ import 'package:kam/app/events/tournament_screen.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam_core/kam_core.dart' show OfferTier, TourRules;
 
 /// Etkinlikler ve turnuva ekranları telefon, katlanabilir (kapalı/açık) ve
 /// tablet boyutlarında taşmadan çizilir. KAM_SHOTS=klasör verilirse her
@@ -116,12 +117,59 @@ void main() {
     ticketsUsed: 2,
   );
   const team = ['bozkurt', 'tulpar', 'semruk', 'huma', 'merkut'];
+  final offers = TourOffers(
+    offers: [
+      for (final (i, t) in [
+        (1, OfferTier.strong),
+        (2, OfferTier.above),
+        (4, OfferTier.even),
+        (5, OfferTier.even),
+        (11, OfferTier.weak),
+      ])
+        TourOffer(
+          id: 'p$i',
+          name: i == 2 ? 'Çok Uzun Adlı Kartal Kamı Ulu' : 'Kam $i',
+          tier: t,
+          points: 1500 - i * 70,
+          power: 100000,
+          win: TourRules.defaultPoints[t]!.$1,
+          loss: TourRules.defaultPoints[t]!.$2,
+        ),
+    ],
+    ticketsLeft: 3,
+    adLeft: 1,
+    refreshCost: 200,
+  );
+  final noTickets = TourOffers(
+    offers: const [],
+    ticketsLeft: 0,
+    adLeft: 1,
+    refreshCost: 100,
+  );
 
   final screens = <String, Widget Function()>{
     'etkinlikler': () => EventsScreen(demo: [event()]),
     'turnuva_lig': () => TournamentScreen(
       event: event(),
-      demo: (me: me, top: top, team: team, bracket: null, myId: 'p3'),
+      demo: (
+        me: me,
+        top: top,
+        team: team,
+        bracket: null,
+        myId: 'p3',
+        offers: offers,
+      ),
+    ),
+    'turnuva_bilet_yok': () => TournamentScreen(
+      event: event(),
+      demo: (
+        me: me,
+        top: top,
+        team: team,
+        bracket: null,
+        myId: 'p3',
+        offers: noTickets,
+      ),
     ),
     'turnuva_yeni': () => TournamentScreen(
       event: event(),
@@ -131,11 +179,19 @@ void main() {
         team: const [],
         bracket: null,
         myId: null,
+        offers: null,
       ),
     ),
     'turnuva_final': () => TournamentScreen(
       event: event(leagueOver: true),
-      demo: (me: me, top: top, team: team, bracket: bracket, myId: 'p3'),
+      demo: (
+        me: me,
+        top: top,
+        team: team,
+        bracket: bracket,
+        myId: 'p3',
+        offers: null,
+      ),
     ),
   };
 
