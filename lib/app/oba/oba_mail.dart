@@ -8,7 +8,7 @@ import '../l10n/tx.dart';
 /// Olaylar: posta (lider/yardımcı yazdı), davet, basvuru_kabul,
 /// basvuru_red, atildi, dagildi, satis (oba pazarında teklifin satıldı).
 (String, String) obaMailText(L l, Map<String, dynamic> d) {
-  final oba = (d['oba_name'] as String?) ?? tx('Oba', 'Clan');
+  final oba = (d['oba_name'] as String?) ?? tx('Boy', 'Clan');
   String qty(String side) {
     final item = tradeItemFromKey(
       d['${side}_kind'] as String?,
@@ -22,13 +22,13 @@ import '../l10n/tx.dart';
     'posta' => (
       (d['title'] as String?)?.isNotEmpty == true
           ? d['title'] as String
-          : tx('$oba obasından', 'From $oba'),
+          : tx('$oba boyundan', 'From $oba'),
       '${d['body'] ?? ''}\n\n— ${d['sender_name'] ?? ''}, $oba',
     ),
     'davet' => (
       tx('$oba seni çağırıyor', '$oba is calling you'),
       tx(
-        '$oba obası seni aralarına davet etti. Oba ekranındaki davetlerden '
+        '$oba boyu seni aralarına davet etti. Boy ekranındaki davetlerden '
             'katılabilirsin.',
         '$oba invited you to join them. You can join from the invites '
             'on the Clan screen.',
@@ -37,25 +37,25 @@ import '../l10n/tx.dart';
     'basvuru_kabul' => (
       tx('$oba seni kabul etti', '$oba accepted you'),
       tx(
-        'Başvurun kabul edildi; artık $oba obasındasın.',
+        'Başvurun kabul edildi; artık $oba boyundasın.',
         'Your request was accepted; you are now in $oba.',
       ),
     ),
     'basvuru_red' => (
       tx('$oba başvurunu geri çevirdi', '$oba declined your request'),
       tx(
-        'Başvurun kabul edilmedi. Başka bir obaya başvurabilirsin.',
+        'Başvurun kabul edilmedi. Başka bir boya başvurabilirsin.',
         'Your request was not accepted. You can apply to another clan.',
       ),
     ),
     'atildi' => (
-      tx('$oba obasından çıkarıldın', 'You were removed from $oba'),
+      tx('$oba boyundan çıkarıldın', 'You were removed from $oba'),
       tx('Açık tekliflerin sana döndü.', 'Your open offers came back to you.'),
     ),
     'dagildi' => (
       tx('$oba dağıldı', '$oba disbanded'),
       tx(
-        'Oba lideri obayı dağıttı. Açık tekliflerin sana döndü.',
+        'Boy lideri boyu dağıttı. Açık tekliflerin sana döndü.',
         'The clan leader disbanded the clan. Your open offers came back to you.',
       ),
     ),

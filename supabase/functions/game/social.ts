@@ -204,7 +204,7 @@ async function addMember(tx: Tx, oba: number, player: string, role = "uye") {
   await tx`update public.oba_requests set status = 'iptal', updated_at = now()
            where player_id = ${player} and status = 'bekliyor'`;
   await touch(tx, oba);
-  await system(tx, oba, `${await nameOf(tx, player)} obaya katıldı.`);
+  await system(tx, oba, `${await nameOf(tx, player)} boya katıldı.`);
 }
 
 /// Lider çıkıyorsa liderlik en eski yardımcıya (yoksa en eski üyeye)
@@ -228,7 +228,7 @@ async function removeMember(tx: Tx, player: string, note: string | null) {
     const heir = h.player_id as string;
     await tx`update public.oba_members set role = 'lider' where player_id = ${heir}`;
     await tx`update public.obalar set leader_id = ${heir} where id = ${oba}`;
-    await system(tx, oba, `${await nameOf(tx, heir)} obanın yeni lideri.`);
+    await system(tx, oba, `${await nameOf(tx, heir)} boyun yeni lideri.`);
   }
   await touch(tx, oba);
   if (note !== null) await system(tx, oba, `${await nameOf(tx, player)} ${note}`);
@@ -242,6 +242,22 @@ async function staffOf(tx: Tx, uid: string) {
 }
 
 const JOIN_MODES = ["acik", "basvuru", "davet"];
+
+// Kısa ad (etiket, Murat 20 Ara): genel sohbette oyuncu adının yanında
+// görünür. 2-4 harf/rakam, Türkçe büyük harfe çevrilir, obalar arasında tek.
+const TAG_RE = /^[A-ZÇĞİÖŞÜ0-9]{2,4}$/u;
+
+function normTag(v: unknown): string {
+  const t = str(v).trim().toLocaleUpperCase("tr-TR");
+  if (!TAG_RE.test(t)) throw new RuleError("OB008");
+  return t;
+}
+
+async function tagTaken(tx: Tx, tag: string, except: number): Promise<boolean> {
+  const [r] = await tx`select 1 from public.obalar
+                       where tag = ${tag} and id <> ${except}`;
+  return !!r;
+}
 
 function checkObaFields(a: Record<string, unknown>, partial: boolean) {
   const motto = a.motto == null ? null : str(a.motto).trim();
@@ -283,23 +299,28 @@ async function run(
     case "oba_create": {
       const name = str(a.name).trim();
       if (name.length < 3 || name.length > 20) throw new RuleError("OB008");
+      const tag = normTag(a.tag);
       const f = checkObaFields(a, false);
       if (await membership(tx, uid)) throw new RuleError("OB001");
       const [taken] = await tx`select 1 from public.obalar
                                where lower(btrim(name)) = lower(${name})`;
       if (taken) throw new RuleError("OB004");
+      if (await tagTaken(tx, tag, 0)) throw new RuleError("OB015");
       await invApply(tx, [{ player: uid, kind: "akce", id: "", qty: -CREATE_COST }]);
       let oba: number;
       try {
         const [o] = await tx.savepoint((sp) =>
-          sp`insert into public.obalar (name, motto, banner, join_mode, min_power, leader_id)
-             values (${name}, ${f.motto}, ${f.banner}, ${f.mode}, ${f.minPower}, ${uid})
+          sp`insert into public.obalar (name, tag, motto, banner, join_mode, min_power, leader_id)
+             values (${name}, ${tag}, ${f.motto}, ${f.banner}, ${f.mode}, ${f.minPower}, ${uid})
              returning id`
         );
         oba = Number(o.id);
       } catch (e) {
         const code = (e as { code?: string })?.code;
-        if (code === "23505") throw new RuleError("OB004");
+        const constraint = (e as { constraint_name?: string })?.constraint_name ?? "";
+        if (code === "23505") {
+          throw new RuleError(constraint.includes("tag") ? "OB015" : "OB004");
+        }
         if (code === "23514") throw new RuleError("OB008");
         throw e;
       }
@@ -308,14 +329,21 @@ async function run(
       await tx`update public.oba_requests set status = 'iptal', updated_at = now()
                where player_id = ${uid} and status = 'bekliyor'`;
       await touch(tx, oba);
-      await system(tx, oba, `${await nameOf(tx, uid)} obayı kurdu.`);
+      await system(tx, oba, `${await nameOf(tx, uid)} boyu kurdu.`);
       return { id: oba };
     }
 
     case "oba_update": {
       const m = await staffOf(tx, uid);
       const f = checkObaFields(a, true);
+      // Kısa adı yalnız lider değiştirir.
+      const tag = a.tag == null ? null : normTag(a.tag);
+      if (tag !== null) {
+        if (m.role !== "lider") throw new RuleError("OB003");
+        if (await tagTaken(tx, tag, Number(m.oba_id))) throw new RuleError("OB015");
+      }
       await tx`update public.obalar set
+                 tag = coalesce(${tag}, tag),
                  motto = coalesce(${f.motto}, motto),
                  join_mode = coalesce(${f.mode}, join_mode),
                  banner = coalesce(${f.banner}, banner),
@@ -417,7 +445,7 @@ async function run(
 
     case "oba_leave": {
       if (!(await membership(tx, uid))) throw new RuleError("OB002");
-      await removeMember(tx, uid, "obadan ayrıldı.");
+      await removeMember(tx, uid, "boydan ayrıldı.");
       return {};
     }
 
@@ -431,7 +459,7 @@ async function run(
       if (!(me.role === "lider" || (me.role === "yardimci" && t.role === "uye"))) {
         throw new RuleError("OB003");
       }
-      await removeMember(tx, player, "obadan çıkarıldı.");
+      await removeMember(tx, player, "boydan çıkarıldı.");
       await mailTo(tx, player, me.oba_id, "atildi", uid);
       return {};
     }
@@ -459,7 +487,7 @@ async function run(
         await tx`update public.oba_members set role = 'yardimci' where player_id = ${uid}`;
         await tx`update public.oba_members set role = 'lider' where player_id = ${player}`;
         await tx`update public.obalar set leader_id = ${player} where id = ${oba}`;
-        await system(tx, oba, `${await nameOf(tx, player)} obanın yeni lideri.`);
+        await system(tx, oba, `${await nameOf(tx, player)} boyun yeni lideri.`);
       } else {
         await tx`update public.oba_members set role = ${role} where player_id = ${player}`;
         if (role === "yardimci") {

@@ -103,9 +103,9 @@ class _ObaScreenState extends State<ObaScreen> {
     _note(
       err,
       joined
-          ? tx('${o.name} obasına katıldın.', 'You joined ${o.name}.')
+          ? tx('${o.name} boyuna katıldın.', 'You joined ${o.name}.')
           : tx(
-              'Başvurun ${o.name} obasına gitti.',
+              'Başvurun ${o.name} boyuna gitti.',
               'Your request was sent to ${o.name}.',
             ),
     );
@@ -174,7 +174,7 @@ class _ObaScreenState extends State<ObaScreen> {
               pending
                   ? tx('Başvurun bekliyor.', 'Your request is pending.')
                   : tx(
-                      'Bu obaya yalnız davetle girilir.',
+                      'Bu boya yalnız davetle girilir.',
                       'This clan is invite only.',
                     ),
               textAlign: TextAlign.center,
@@ -197,7 +197,7 @@ class _ObaScreenState extends State<ObaScreen> {
       showParchmentNote(
         context,
         tx(
-          '$name obası kuruldu. Sancağın dalgalansın!',
+          '$name boyu kuruldu. Sancağın dalgalansın!',
           '$name is founded. May your banner fly high!',
         ),
       );
@@ -208,7 +208,10 @@ class _ObaScreenState extends State<ObaScreen> {
     await showDialog<bool>(
       context: context,
       barrierColor: Colors.black54,
-      builder: (_) => _ObaFormDialog(edit: oba),
+      builder: (_) => _ObaFormDialog(
+        edit: oba,
+        leader: ObaService.state.value.myRole == ObaRole.lider,
+      ),
     );
   }
 
@@ -223,7 +226,7 @@ class _ObaScreenState extends State<ObaScreen> {
     _note(
       err,
       tx(
-        'Oba postası bütün üyelere gitti.',
+        'Boy postası bütün üyelere gitti.',
         'Clan mail was sent to all members.',
       ),
     );
@@ -234,10 +237,10 @@ class _ObaScreenState extends State<ObaScreen> {
     final alone = st.members.length <= 1;
     final choice = await showParchmentDialog<String>(
       context,
-      title: tx('Obadan ayrıl', 'Leave clan'),
+      title: tx('Boydan ayrıl', 'Leave clan'),
       message: alone
           ? tx(
-              'Obada senden başka kimse yok; ayrılırsan oba dağılır.',
+              'Boyda senden başka kimse yok; ayrılırsan boy dağılır.',
               'Nobody else is in the clan; if you leave, it disbands.',
             )
           : leader
@@ -254,7 +257,7 @@ class _ObaScreenState extends State<ObaScreen> {
       actions: [
         ParchmentAction(tx('Vazgeç', 'Cancel'), null),
         if (leader && !alone)
-          ParchmentAction(tx('Obayı dağıt', 'Disband clan'), 'disband'),
+          ParchmentAction(tx('Boyu dağıt', 'Disband clan'), 'disband'),
         ParchmentAction(tx('Ayrıl', 'Leave'), 'leave', primary: true),
       ],
     );
@@ -263,9 +266,9 @@ class _ObaScreenState extends State<ObaScreen> {
       if (!mounted) return;
       final sure = await showParchmentDialog<bool>(
         context,
-        title: tx('Obayı dağıt', 'Disband clan'),
+        title: tx('Boyu dağıt', 'Disband clan'),
         message: tx(
-          'Bütün üyeler obadan çıkar, açık teklifler sahiplerine döner. '
+          'Bütün üyeler boydan çıkar, açık teklifler sahiplerine döner. '
               'Bu geri alınmaz.',
           'All members leave the clan and open offers return to their owners. '
               'This cannot be undone.',
@@ -278,13 +281,13 @@ class _ObaScreenState extends State<ObaScreen> {
       if (sure != true) return;
       _note(
         await ObaService.disband(),
-        tx('Oba dağıldı.', 'The clan was disbanded.'),
+        tx('Boy dağıldı.', 'The clan was disbanded.'),
       );
       return;
     }
     _note(
       await ObaService.leave(),
-      tx('Obadan ayrıldın.', 'You left the clan.'),
+      tx('Boydan ayrıldın.', 'You left the clan.'),
     );
   }
 
@@ -303,7 +306,7 @@ class _ObaScreenState extends State<ObaScreen> {
       title: m.name,
       message: m.role.label,
       actions: [
-        if (canKick) ParchmentAction(tx('Obadan at', 'Kick from clan'), 'kick'),
+        if (canKick) ParchmentAction(tx('Boydan at', 'Kick from clan'), 'kick'),
         if (leader && m.role == ObaRole.uye)
           ParchmentAction(tx('Yardımcı yap', 'Make officer'), 'deputy'),
         if (leader && m.role == ObaRole.yardimci)
@@ -323,9 +326,9 @@ class _ObaScreenState extends State<ObaScreen> {
       case 'kick':
         final sure = await showParchmentDialog<bool>(
           context,
-          title: tx('Obadan at', 'Kick from clan'),
+          title: tx('Boydan at', 'Kick from clan'),
           message: tx(
-            '${m.name} obadan çıkarılsın mı?',
+            '${m.name} boydan çıkarılsın mı?',
             'Kick ${m.name} from the clan?',
           ),
           actions: [
@@ -337,7 +340,7 @@ class _ObaScreenState extends State<ObaScreen> {
           _note(
             await ObaService.kick(m.playerId),
             tx(
-              '${m.name} obadan çıkarıldı.',
+              '${m.name} boydan çıkarıldı.',
               '${m.name} was kicked from the clan.',
             ),
           );
@@ -380,14 +383,14 @@ class _ObaScreenState extends State<ObaScreen> {
   Future<void> _invitePlayer() async {
     final hit = await showParchmentSheet<PlayerHit>(
       context,
-      title: tx('Obaya davet et', 'Invite to clan'),
+      title: tx('Boya davet et', 'Invite to clan'),
       builder: (_) => const _InviteSearch(),
     );
     if (hit == null) return;
     _note(
       await ObaService.invite(hit.id),
       tx(
-        '${hit.name} obaya davet edildi.',
+        '${hit.name} boya davet edildi.',
         '${hit.name} was invited to the clan.',
       ),
     );
@@ -434,7 +437,7 @@ class _ObaScreenState extends State<ObaScreen> {
               leading: const SlotIcon(UiAsset.iconOba, Icons.groups, size: 34),
               title: r.obaName,
               subtitle: tx(
-                'Seni obasına çağırıyor.',
+                'Seni boyuna çağırıyor.',
                 'Invites you to their clan.',
               ),
               trailing: _busy.contains('req${r.id}')
@@ -460,7 +463,7 @@ class _ObaScreenState extends State<ObaScreen> {
                             () async => _note(
                               await ObaService.answer(r, true),
                               tx(
-                                '${r.obaName} obasına katıldın.',
+                                '${r.obaName} boyuna katıldın.',
                                 'You joined ${r.obaName}.',
                               ),
                             ),
@@ -502,10 +505,10 @@ class _ObaScreenState extends State<ObaScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionTitle(tx('Oba kur', 'Found a clan')),
+          SectionTitle(tx('Boy kur', 'Found a clan')),
           Text(
             tx(
-              'Kendi obanı kur, sancağını seç, kamları çağır. Oba içinde '
+              'Kendi boyunu kur, sancağını seç, kamları çağır. Boy içinde '
                   'sohbet eder, Pazar\'da birbirinizle takas edersiniz.',
               'Found your own clan, pick your banner, call the kams. Clan members '
                   'chat together and trade with each other in the Market.',
@@ -518,7 +521,7 @@ class _ObaScreenState extends State<ObaScreen> {
             child: ListenableBuilder(
               listenable: Wallet.instance,
               builder: (context, _) => _CostButton(
-                label: tx('Oba kur', 'Found a clan'),
+                label: tx('Boy kur', 'Found a clan'),
                 cost: ObaService.createCost,
                 enough: Wallet.instance.akce >= ObaService.createCost,
                 onTap: _create,
@@ -530,7 +533,7 @@ class _ObaScreenState extends State<ObaScreen> {
     ),
     const SizedBox(height: 14),
     _Section(
-      title: tx('Obalar', 'Clans'),
+      title: tx('Boylar', 'Clans'),
       header: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(
@@ -539,7 +542,7 @@ class _ObaScreenState extends State<ObaScreen> {
               child: _FieldFrame(
                 child: _plainField(
                   controller: _query,
-                  hint: tx('Oba adı', 'Clan name'),
+                  hint: tx('Boy adı', 'Clan name'),
                   maxLength: 20,
                   onSubmitted: (_) => _search(),
                 ),
@@ -561,7 +564,7 @@ class _ObaScreenState extends State<ObaScreen> {
       empty: _hits == null
           ? tx('Yükleniyor…', 'Loading…')
           : tx(
-              'Oba bulunamadı. İlk obayı sen kur!',
+              'Boy bulunamadı. İlk boyu sen kur!',
               'No clans found. Found the first one!',
             ),
       children: [
@@ -598,7 +601,7 @@ class _ObaScreenState extends State<ObaScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        oba.name,
+                        oba.tag.isEmpty ? oba.name : '[${oba.tag}] ${oba.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -678,7 +681,7 @@ class _ObaScreenState extends State<ObaScreen> {
                   ),
                 if (staff)
                   KamSmallButton(
-                    label: tx('Oba postası', 'Clan mail'),
+                    label: tx('Boy postası', 'Clan mail'),
                     icon: Icons.mail,
                     primary: false,
                     onTap: _mail,
@@ -789,7 +792,7 @@ class _ObaScreenState extends State<ObaScreen> {
                               () async => _note(
                                 await ObaService.answer(r, true),
                                 tx(
-                                  '${r.playerName} obaya katıldı.',
+                                  '${r.playerName} boya katıldı.',
                                   '${r.playerName} joined the clan.',
                                 ),
                               ),
@@ -834,7 +837,7 @@ class _ObaScreenState extends State<ObaScreen> {
       const SizedBox(height: 12),
       Text(
         tx(
-          'Oba pazarı Pazar\'ın Oba sekmesinde: üyeler birbirine kendi '
+          'Boy pazarı Pazar\'ın Boy sekmesinde: üyeler birbirine kendi '
               'koydukları bedelle mal satar.',
           'The clan market is in the Clan tab of the Market: members sell goods '
               'to each other at prices they set.',
@@ -916,7 +919,7 @@ class _ObaRow extends StatelessWidget {
     }
     return _Row(
       leading: ObaBanner(oba: oba, size: 40),
-      title: oba.name,
+      title: oba.tag.isEmpty ? oba.name : '[${oba.tag}] ${oba.name}',
       subtitle:
           '${oba.memberCount}/${ObaService.maxMembers} · ${oba.joinMode.label}'
           '${oba.minPower > 0 ? ' · ${groupThousands(oba.minPower)}+' : ''}',
@@ -1288,9 +1291,12 @@ class _DarkDialog extends StatelessWidget {
 
 /// Oba kurma ya da ayarlar penceresi.
 class _ObaFormDialog extends StatefulWidget {
-  const _ObaFormDialog({this.edit});
+  const _ObaFormDialog({this.edit, this.leader = false});
 
   final Oba? edit;
+
+  /// Kısa adı yalnız lider değiştirir.
+  final bool leader;
 
   @override
   State<_ObaFormDialog> createState() => _ObaFormDialogState();
@@ -1298,6 +1304,7 @@ class _ObaFormDialog extends StatefulWidget {
 
 class _ObaFormDialogState extends State<_ObaFormDialog> {
   late final _name = TextEditingController(text: widget.edit?.name ?? '');
+  late final _tag = TextEditingController(text: widget.edit?.tag ?? '');
   late final _motto = TextEditingController(text: widget.edit?.motto ?? '');
   late final _power = TextEditingController(
     text: (widget.edit?.minPower ?? 0) > 0 ? '${widget.edit!.minPower}' : '',
@@ -1310,6 +1317,7 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _tag.dispose();
     _motto.dispose();
     _power.dispose();
     super.dispose();
@@ -1321,8 +1329,21 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
     if (edit == null && (name.length < 3 || name.length > 20)) {
       setState(
         () => _error = tx(
-          'Oba adı 3-20 harf olmalı.',
+          'Boy adı 3-20 harf olmalı.',
           'Clan name must be 3-20 letters.',
+        ),
+      );
+      return;
+    }
+    final tagText = _tag.text.trim();
+    final tagEditable = edit == null || widget.leader;
+    final tagChanged =
+        tagEditable && normalizeObaTag(tagText) != (edit?.tag ?? '');
+    if (tagChanged && !isValidObaTag(tagText)) {
+      setState(
+        () => _error = tx(
+          'Kısa ad 2-4 harf ya da rakam olmalı.',
+          'Tag must be 2-4 letters or digits.',
         ),
       );
       return;
@@ -1335,12 +1356,14 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
     final err = edit == null
         ? await ObaService.create(
             name: name,
+            tag: tagText,
             motto: _motto.text,
             mode: _mode,
             banner: _banner,
             minPower: minPower,
           )
         : await ObaService.update(
+            tag: tagChanged ? tagText : null,
             motto: _motto.text.trim(),
             mode: _mode,
             banner: _banner,
@@ -1377,14 +1400,14 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
     final edit = widget.edit;
     return _DarkDialog(
       title: edit == null
-          ? tx('Oba kur', 'Found a clan')
-          : tx('Oba ayarları', 'Clan settings'),
+          ? tx('Boy kur', 'Found a clan')
+          : tx('Boy ayarları', 'Clan settings'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           if (edit == null) ...[
-            _label(tx('Oba adı', 'Clan name')),
+            _label(tx('Boy adı', 'Clan name')),
             _FieldFrame(
               child: _plainField(
                 controller: _name,
@@ -1393,11 +1416,25 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
               ),
             ),
           ],
+          if (edit == null || widget.leader) ...[
+            _label(tx('Kısa ad', 'Tag')),
+            _FieldFrame(
+              child: _plainField(
+                controller: _tag,
+                hint: tx(
+                  '2-4 harf, sohbette adının yanında',
+                  '2-4 letters, shown next to names in chat',
+                ),
+                maxLength: 4,
+                formatters: [_TagFormatter()],
+              ),
+            ),
+          ],
           _label(tx('Söz (isteğe bağlı)', 'Motto (optional)')),
           _FieldFrame(
             child: _plainField(
               controller: _motto,
-              hint: tx('Obanın sözü', 'Clan motto'),
+              hint: tx('Boyun sözü', 'Clan motto'),
               maxLength: 120,
               maxLines: 2,
             ),
@@ -1520,7 +1557,7 @@ class _MailDialogState extends State<_MailDialog> {
 
   @override
   Widget build(BuildContext context) => _DarkDialog(
-    title: tx('Oba postası', 'Clan mail'),
+    title: tx('Boy postası', 'Clan mail'),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -1660,6 +1697,24 @@ class _InviteSearchState extends State<_InviteSearch> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Kısa ad yazılırken harfleri büyütür, harf/rakam dışını atar.
+class _TagFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final up = normalizeObaTag(
+      newValue.text,
+    ).replaceAll(RegExp(r'[^A-ZÇĞİÖŞÜ0-9]'), '');
+    final t = up.length > 4 ? up.substring(0, 4) : up;
+    return TextEditingValue(
+      text: t,
+      selection: TextSelection.collapsed(offset: t.length),
     );
   }
 }

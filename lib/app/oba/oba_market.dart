@@ -102,7 +102,7 @@ class _ObaMarketViewState extends State<ObaMarketView> {
     if (ok == true && mounted) {
       showParchmentNote(
         context,
-        tx('Teklifin obanın pazarında.', 'Your offer is in the clan market.'),
+        tx('Teklifin boyun pazarında.', 'Your offer is in the clan market.'),
       );
     }
   }
@@ -168,7 +168,7 @@ class _ObaMarketViewState extends State<ObaMarketView> {
                     ),
                   const SizedBox(height: 8),
                 ],
-                _Heading(tx('Obadaki teklifler', 'Clan offers')),
+                _Heading(tx('Boydaki teklifler', 'Clan offers')),
                 if (others.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 18),
@@ -211,8 +211,8 @@ class _ObaMarketViewState extends State<ObaMarketView> {
           Text(
             loaded
                 ? tx(
-                    'Oba pazarı oba üyelerine açık. Bir obaya katıl ya da '
-                        'kendi obanı kur; üyeler birbirine istediği malı '
+                    'Boy pazarı boy üyelerine açık. Bir boya katıl ya da '
+                        'kendi boyunu kur; üyeler birbirine istediği malı '
                         'istediği bedelle satar.',
                     'The clan market is open to clan members. Join a clan or '
                         'found your own; members sell any goods to each other '
@@ -229,7 +229,7 @@ class _ObaMarketViewState extends State<ObaMarketView> {
           const SizedBox(height: 14),
           if (loaded)
             KamSmallButton(
-              label: tx('Obalar', 'Clans'),
+              label: tx('Boylar', 'Clans'),
               icon: Icons.groups,
               onTap: () => ObaScreen.open(context),
             ),

@@ -6,9 +6,30 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../chat/chat_service.dart';
 import '../server/game_server.dart';
 
-/// Özel sohbet (Murat 20 Ara): arkadaşla birebir mesajlaşma. Yalnız
-/// arkadaşlar yazabilir, engel varsa yazılamaz; iki taraf okur. Şema:
-/// supabase/migrations/20261220103000_blocks_reports_dm.sql.
+/// Bir özel sohbetin listedeki özeti: kiminle, son mesaj.
+@immutable
+class DmThread {
+  const DmThread({
+    required this.peerId,
+    required this.peerName,
+    required this.lastBody,
+    required this.lastAt,
+    required this.lastMine,
+  });
+
+  final String peerId;
+  final String peerName;
+  final String lastBody;
+  final DateTime lastAt;
+
+  /// Son mesajı ben mi yazdım ("Sen: ..." diye gösterilir).
+  final bool lastMine;
+}
+
+/// Özel sohbet (Murat 20 Ara): birebir mesajlaşma. İlk sürümde yalnız
+/// arkadaşlar yazabiliyordu; Murat 20 Ara: arkadaş olmadan da yazılabilsin.
+/// Engel varsa yazılamaz; iki taraf okur. Şema:
+/// supabase/migrations/20261220103000_blocks_reports_dm.sql (+ 20261220220000).
 ///
 /// Oyuncuya gelen ve onun gönderdiği mesajlar tek Realtime kanalından
 /// dinlenir: açık sohbet varsa oraya eklenir, yoksa okunmamış sayısı artar.
@@ -20,6 +41,15 @@ class DmService {
 
   /// Arkadaş kimliği → okunmamış mesaj sayısı.
   static final unread = ValueNotifier<Map<String, int>>(const {});
+
+  /// Sohbetler, son mesajı en yeni olan üstte (Özel sekmesinin listesi).
+  static final threads = ValueNotifier<List<DmThread>>(const []);
+
+  /// Sohbet listesi en az bir kez çekildi mi.
+  static final threadsLoaded = ValueNotifier<bool>(false);
+
+  /// Oyuncu kimliği → ad (arkadaş olmayanların adı profillerden).
+  static final Map<String, String> _names = {};
 
   static SupabaseClient? _db;
   static String? _me;
@@ -53,17 +83,22 @@ class DmService {
           schema: 'public',
           table: 'private_messages',
           filter: by('sender'),
-          callback: (p) => _open?._addRow(p.newRecord),
+          callback: (p) {
+            _open?._addRow(p.newRecord);
+            unawaited(_touchThread(p.newRecord));
+          },
         )
         .subscribe((status, _) {
           if (status == RealtimeSubscribeStatus.subscribed) {
             unawaited(refreshUnread());
+            unawaited(refreshThreads());
             unawaited(_open?.refresh());
           }
         });
   }
 
   static void _incoming(Map<String, dynamic> row) {
+    unawaited(_touchThread(row));
     final sender = row['sender'] as String;
     final open = _open;
     if (open != null && open.peerId == sender) {
@@ -97,6 +132,83 @@ class DmService {
     }
   }
 
+  /// Bilinen bir ad (arkadaş listesi, açılan sohbet) önbelleğe yazılır.
+  static void rememberName(String playerId, String name) {
+    if (name.isNotEmpty) _names[playerId] = name;
+  }
+
+  static Future<void> _fetchNames(SupabaseClient db, Set<String> ids) async {
+    final want = [
+      for (final id in ids)
+        if (!_names.containsKey(id)) id,
+    ];
+    if (want.isEmpty) return;
+    try {
+      final rows = await db
+          .from('profiles')
+          .select('id, display_name')
+          .inFilter('id', want);
+      for (final r in rows) {
+        _names[r['id'] as String] = (r['display_name'] as String?) ?? '?';
+      }
+    } catch (e) {
+      debugPrint('Özel sohbet: adlar alınamadı: $e');
+    }
+  }
+
+  static DmThread _threadOf(Map<String, dynamic> r, String me) {
+    final mine = r['sender'] == me;
+    final peer = (mine ? r['recipient'] : r['sender']) as String;
+    return DmThread(
+      peerId: peer,
+      peerName: _names[peer] ?? '?',
+      lastBody: r['body'] as String,
+      lastAt: DateTime.parse(r['created_at'] as String).toLocal(),
+      lastMine: mine,
+    );
+  }
+
+  /// Sohbet listesini çeker: son mesajlardan her kişinin en yenisi.
+  static Future<void> refreshThreads() async {
+    final db = _db;
+    final me = _me;
+    if (db == null || me == null) return;
+    try {
+      final rows = await db
+          .from('private_messages')
+          .select('id, sender, recipient, body, created_at')
+          .or('sender.eq.$me,recipient.eq.$me')
+          .order('id', ascending: false)
+          .limit(500);
+      final latest = <String, Map<String, dynamic>>{};
+      for (final r in rows) {
+        final peer =
+            (r['sender'] == me ? r['recipient'] : r['sender']) as String;
+        latest.putIfAbsent(peer, () => r);
+      }
+      await _fetchNames(db, latest.keys.toSet());
+      threads.value = [for (final r in latest.values) _threadOf(r, me)];
+      threadsLoaded.value = true;
+    } catch (e) {
+      debugPrint('Özel sohbet: sohbetler alınamadı: $e');
+    }
+  }
+
+  /// Yeni mesaj gelince ya da gidince o kişinin sohbeti en üste çıkar.
+  static Future<void> _touchThread(Map<String, dynamic> r) async {
+    final db = _db;
+    final me = _me;
+    if (db == null || me == null) return;
+    final peer = (r['sender'] == me ? r['recipient'] : r['sender']) as String;
+    await _fetchNames(db, {peer});
+    final t = _threadOf(r, me);
+    threads.value = [
+      t,
+      for (final x in threads.value)
+        if (x.peerId != peer) x,
+    ];
+  }
+
   static Future<void> markRead(String peerId) async {
     final db = _db;
     if (db == null) return;
@@ -107,8 +219,9 @@ class DmService {
     if (!r.ok) debugPrint('Özel sohbet: okundu yazılamadı: ${r.error}');
   }
 
-  /// Bir arkadaşla sohbeti açar; ekran kapanınca [DmConversation.close].
+  /// Bir oyuncuyla sohbeti açar; ekran kapanınca [DmConversation.close].
   static DmConversation open(String peerId, String peerName) {
+    rememberName(peerId, peerName);
     _open?.close();
     final c = DmConversation._(peerId, peerName);
     _open = c;
@@ -176,7 +289,7 @@ class DmConversation {
     }
   }
 
-  /// Mesaj gönderir. Arkadaşlık bittiyse ya da engel varsa [notFriends].
+  /// Mesaj gönderir. Aralarında engel varsa [ChatSendResult.blocked].
   Future<ChatSendResult> send(String text) async {
     final body = text.trim();
     if (body.isEmpty) return ChatSendResult.empty;
@@ -194,10 +307,11 @@ class DmConversation {
           .select('id, sender, recipient, body, created_at')
           .single();
       _addRow(row);
+      unawaited(DmService._touchThread(row));
       return ChatSendResult.ok;
     } on PostgrestException catch (e) {
       if (e.code == 'P0429') return ChatSendResult.tooFast;
-      if (e.code == 'FR006') return ChatSendResult.notFriends;
+      if (e.code == 'FR006') return ChatSendResult.blocked;
       debugPrint('Özel sohbet: gönderilemedi: ${e.message}');
       return ChatSendResult.failed;
     } catch (e) {

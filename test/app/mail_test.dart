@@ -74,14 +74,14 @@ void main() {
       findsWidgets,
     );
 
-    // PvP sekmesi yalnız raporları gösterir; Oba sekmesi yakında notu.
+    // PvP sekmesi yalnız raporları gösterir; Boy sekmesi yakında notu.
     await tester.tap(find.text('PvP'));
     await tester.pump();
     expect(find.text('Satın alım onaylandı'), findsNothing);
     expect(find.text('Dostluk maçı: yenilgi'), findsOneWidget);
-    await tester.tap(find.text('Oba'));
+    await tester.tap(find.text('Boy'));
     await tester.pump();
-    expect(find.textContaining('Oba postası yok'), findsOneWidget);
+    expect(find.textContaining('Boy postası yok'), findsOneWidget);
   });
 
   testWidgets('İngilizce metinler', (tester) async {

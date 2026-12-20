@@ -897,7 +897,7 @@ class _ObaLineState extends State<_ObaLine> {
       context,
       err ??
           tx(
-            '${widget.name} obaya davet edildi.',
+            '${widget.name} boya davet edildi.',
             '${widget.name} was invited to the clan.',
           ),
       warn: err != null,
@@ -941,7 +941,7 @@ class _ObaLineState extends State<_ObaLine> {
             : KamSmallButton(
                 label: _busy
                     ? tx('Davet ediliyor…', 'Inviting…')
-                    : tx('Obaya davet et', 'Invite to clan'),
+                    : tx('Boya davet et', 'Invite to clan'),
                 icon: Icons.person_add,
                 onTap: _busy ? null : _invite,
               ),
@@ -1014,76 +1014,85 @@ class _FriendActionsState extends State<_FriendActions> {
           final entry = st.entryOf(id);
           switch (st.relationTo(id)) {
             case FriendRelation.none:
-              return KamButton(
-                label: tx('Arkadaş ekle', 'Add friend'),
-                icon: Icons.person_add,
-                kind: KamButtonKind.secondary,
-                onPressed: () => _run(() async {
-                  final r = await FriendService.request(id);
-                  return friendRequestText(r, name);
-                }),
-              );
-            case FriendRelation.outgoing:
-              return _note(
-                tx(
-                  'Arkadaş isteğin cevap bekliyor.',
-                  'Your friend request is pending.',
-                ),
+              return _withMessage(
                 KamButton(
-                  label: tx('İsteği geri al', 'Withdraw request'),
+                  label: tx('Arkadaş ekle', 'Add friend'),
+                  icon: Icons.person_add,
                   kind: KamButtonKind.secondary,
                   onPressed: () => _run(() async {
-                    await FriendService.remove(id);
-                    return null;
+                    final r = await FriendService.request(id);
+                    return friendRequestText(r, name);
                   }),
                 ),
               );
-            case FriendRelation.incoming:
-              return _note(
-                tx(
-                  '$name sana arkadaş isteği gönderdi.',
-                  '$name sent you a friend request.',
+            case FriendRelation.outgoing:
+              return _withMessage(
+                _note(
+                  tx(
+                    'Arkadaş isteğin cevap bekliyor.',
+                    'Your friend request is pending.',
+                  ),
+                  KamButton(
+                    label: tx('İsteği geri al', 'Withdraw request'),
+                    kind: KamButtonKind.secondary,
+                    onPressed: () => _run(() async {
+                      await FriendService.remove(id);
+                      return null;
+                    }),
+                  ),
                 ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: KamButton(
-                        label: tx('Reddet', 'Decline'),
-                        kind: KamButtonKind.secondary,
-                        onPressed: () => _run(() async {
-                          await FriendService.answer(entry!, false);
-                          return null;
-                        }),
+              );
+            case FriendRelation.incoming:
+              return _withMessage(
+                _note(
+                  tx(
+                    '$name sana arkadaş isteği gönderdi.',
+                    '$name sent you a friend request.',
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: KamButton(
+                          label: tx('Reddet', 'Decline'),
+                          kind: KamButtonKind.secondary,
+                          onPressed: () => _run(() async {
+                            await FriendService.answer(entry!, false);
+                            return null;
+                          }),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: KamButton(
-                        label: tx('Kabul et', 'Accept'),
-                        onPressed: () => _run(() async {
-                          try {
-                            final ok = await FriendService.answer(entry!, true);
-                            return ok
-                                ? tx(
-                                    '$name ile artık arkadaşsınız.',
-                                    'You and $name are now friends.',
-                                  )
-                                : tx(
-                                    'İstek artık geçerli değil.',
-                                    'The request is no longer valid.',
-                                  );
-                          } on FriendLimitError {
-                            return tx(
-                              'Arkadaş sınırı dolu '
-                                  '(${FriendService.maxFriends}).',
-                              'Friend limit reached '
-                                  '(${FriendService.maxFriends}).',
-                            );
-                          }
-                        }),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: KamButton(
+                          label: tx('Kabul et', 'Accept'),
+                          onPressed: () => _run(() async {
+                            try {
+                              final ok = await FriendService.answer(
+                                entry!,
+                                true,
+                              );
+                              return ok
+                                  ? tx(
+                                      '$name ile artık arkadaşsınız.',
+                                      'You and $name are now friends.',
+                                    )
+                                  : tx(
+                                      'İstek artık geçerli değil.',
+                                      'The request is no longer valid.',
+                                    );
+                            } on FriendLimitError {
+                              return tx(
+                                'Arkadaş sınırı dolu '
+                                    '(${FriendService.maxFriends}).',
+                                'Friend limit reached '
+                                    '(${FriendService.maxFriends}).',
+                              );
+                            }
+                          }),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             case FriendRelation.friend:
@@ -1126,6 +1135,27 @@ class _FriendActionsState extends State<_FriendActions> {
       ),
     );
   }
+
+  /// Arkadaş olmayanla da özel sohbet (Murat 20 Ara): asıl düğmenin altında
+  /// "Mesaj".
+  Widget _withMessage(Widget main) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      main,
+      const SizedBox(height: 8),
+      KamButton(
+        label: tx('Mesaj', 'Message'),
+        icon: Icons.chat_bubble,
+        asset: UiAsset.iconMessage,
+        kind: KamButtonKind.secondary,
+        onPressed: () => ChatScreen.openDm(
+          context,
+          peerId: widget.playerId,
+          peerName: widget.name,
+        ),
+      ),
+    ],
+  );
 
   Widget _note(String text, Widget action) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

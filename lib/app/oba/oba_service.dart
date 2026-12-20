@@ -62,6 +62,7 @@ class Oba {
   const Oba({
     required this.id,
     required this.name,
+    this.tag = '',
     required this.motto,
     required this.banner,
     required this.joinMode,
@@ -73,6 +74,7 @@ class Oba {
   factory Oba.fromRow(Map<String, dynamic> r) => Oba(
     id: (r['id'] as num).toInt(),
     name: r['name'] as String,
+    tag: (r['tag'] as String?) ?? '',
     motto: (r['motto'] as String?) ?? '',
     banner: (r['banner'] as String?) ?? 'bozkurt',
     joinMode: ObaJoinMode.fromDb(r['join_mode'] as String?),
@@ -82,10 +84,14 @@ class Oba {
   );
 
   static const columns =
-      'id, name, motto, banner, join_mode, min_power, leader_id, member_count';
+      'id, name, tag, motto, banner, join_mode, min_power, leader_id, member_count';
 
   final int id;
   final String name;
+
+  /// Kısa ad (etiket): genel sohbette oyuncu adının yanında görünür. Eski
+  /// obalarda boş olabilir (lider ayarlardan seçer).
+  final String tag;
   final String motto;
 
   /// Sancak: bir kahramanın kimliği (portresi çizilir).
@@ -237,32 +243,36 @@ String obaErrorText(Object e) {
       ? e.code
       : null;
   return switch (code) {
-    'OB001' => tx('Zaten bir obadasın.', 'You are already in a clan.'),
-    'OB002' => tx('Bu obada değilsin.', 'You are not in this clan.'),
+    'OB001' => tx('Zaten bir boydasın.', 'You are already in a clan.'),
+    'OB002' => tx('Bu boyda değilsin.', 'You are not in this clan.'),
     'OB003' => tx('Buna yetkin yok.', 'You do not have permission.'),
     'OB004' => tx(
-      'Bu adda bir oba var, başka bir ad seç.',
+      'Bu adda bir boy var, başka bir ad seç.',
       'A clan with this name exists. Pick another name.',
     ),
     'OB005' => tx(
-      'Oba dolu (${ObaService.maxMembers} kişi).',
+      'Boy dolu (${ObaService.maxMembers} kişi).',
       'The clan is full (${ObaService.maxMembers} members).',
     ),
-    'OB006' => tx('Bu oba artık yok.', 'This clan no longer exists.'),
+    'OB006' => tx('Bu boy artık yok.', 'This clan no longer exists.'),
     'OB007' => tx('Yetmiyor.', 'Not enough.'),
     'OB008' => tx('Geçersiz değer.', 'Invalid value.'),
     'OB009' => tx('Sınıra ulaştın.', 'You reached the limit.'),
     'OB010' => tx('Bu artık geçerli değil.', 'This is no longer valid.'),
     'OB011' => tx(
-      'Savaş gücün bu obaya yetmiyor.',
+      'Savaş gücün bu boya yetmiyor.',
       'Your war power is too low for this clan.',
     ),
     'OB012' => tx(
-      'Bu obaya yalnız davetle girilir.',
+      'Bu boya yalnız davetle girilir.',
       'This clan is invite only.',
     ),
     'OB013' => tx('Biraz yavaş yaz.', 'Slow down a little.'),
     'OB014' => tx('Günlük sınıra ulaştın.', 'You reached the daily limit.'),
+    'OB015' => tx(
+      'Bu kısa ad alınmış, başka bir kısa ad seç.',
+      'This tag is taken. Pick another tag.',
+    ),
     _ => _noConnection(),
   };
 }
@@ -440,6 +450,7 @@ class ObaService {
           isInvite: r['kind'] == 'davet',
         );
         _listenOba(null);
+        ChatService.setTag(me, '');
         state.value = ObaState(
           loaded: true,
           invites: [
@@ -519,6 +530,12 @@ class ObaService {
         offers: prev.oba?.id == obaId ? prev.offers : const [],
       );
       _listenOba(obaId);
+      // Kendi kısa adım: boy kurunca/değişince genel sohbette hemen görünsün.
+      // Boydaşların kısa adı da aynı.
+      for (final m in members) {
+        ChatService.setTag(m.playerId, oba.tag);
+      }
+      ChatService.setTag(me, oba.tag);
     } catch (e) {
       debugPrint('Oba: okunamadı: $e');
       if (!state.value.loaded) state.value = const ObaState(loaded: true);
@@ -735,6 +752,7 @@ class ObaService {
   /// Kurar (akçe sunucu envanterinden düşer).
   static Future<String?> create({
     required String name,
+    required String tag,
     required String motto,
     required ObaJoinMode mode,
     required String banner,
@@ -743,6 +761,7 @@ class ObaService {
     if (_db == null) return _noConnection();
     final r = await GameServer.instance.call('oba_create', {
       'name': name.trim(),
+      'tag': normalizeObaTag(tag),
       'motto': motto.trim(),
       'join_mode': mode.db,
       'banner': banner,
@@ -752,7 +771,7 @@ class ObaService {
       debugPrint('Oba: kurulamadı: ${r.error}');
       if (r.error == 'OB007') {
         return tx(
-          'Oba kurmak için $createCost akçe gerekir.',
+          'Boy kurmak için $createCost akçe gerekir.',
           'Founding a clan costs $createCost akçe.',
         );
       }
@@ -794,11 +813,13 @@ class ObaService {
   }
 
   static Future<String?> update({
+    String? tag,
     String? motto,
     ObaJoinMode? mode,
     String? banner,
     int? minPower,
   }) => _call('oba_update', {
+    'tag': tag == null ? null : normalizeObaTag(tag),
     'motto': motto,
     'join_mode': mode?.db,
     'banner': banner,
@@ -859,3 +880,13 @@ class ObaService {
     if (messages != null) chat.value = messages;
   }
 }
+
+/// Kısa adın kuralı (sunucuyla aynı): 2-4 harf ya da rakam.
+final obaTagPattern = RegExp(r'^[A-ZÇĞİÖŞÜ0-9]{2,4}$');
+
+/// Kısa adı Türkçe kurala göre büyük harfe çevirir (i → İ, ı → I).
+String normalizeObaTag(String s) =>
+    s.trim().replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+
+/// Kısa ad geçerli mi.
+bool isValidObaTag(String s) => obaTagPattern.hasMatch(normalizeObaTag(s));
