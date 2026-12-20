@@ -160,44 +160,61 @@ class _HeroPageState extends State<_HeroPage> {
         // basar. Çubuklar, kademe, statlar ve yetenekler aşağı kaydırınca.
         const headerH = 112.0;
         final stageH = (h * 0.66 - top - headerH).clamp(300.0, 900.0);
-        return SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-                children: [
-                  SizedBox(height: top),
-                  _Header(hero: widget.hero, tier: _tier),
-                  SizedBox(
-                    height: stageH,
-                    child: _Stage(hero: widget.hero, tier: _tier),
-                  ),
-                  // Kaydırınca panel ritüel alanının açık renkli yerlerine
-                  // biner: altını koyulaştırıp yazıyı okunur tut.
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x000A0705), Color(0xD90A0705)],
-                        stops: [0, 0.12],
+        // Başlık appbar gibi sabit; görsel ve panel altında birlikte kayar.
+        // Kayan içerik başlığın altında kısa bir geçişle kaybolur.
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              children: [
+                SizedBox(height: top),
+                _Header(hero: widget.hero, tier: _tier),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0xFF000000)],
+                    ).createShader(Rect.fromLTWH(0, 0, r.width, 18)),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: stageH,
+                            child: _Stage(hero: widget.hero, tier: _tier),
+                          ),
+                          // Kaydırınca panel ritüel alanının açık renkli
+                          // yerlerine biner: altını koyulaştırıp yazıyı
+                          // okunur tut.
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0x000A0705), Color(0xD90A0705)],
+                                stops: [0, 0.12],
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                const SizedBox(height: 6),
+                                _Vitals(hero: widget.hero),
+                                const SizedBox(height: 12),
+                                _BottomPanel(
+                                  hero: widget.hero,
+                                  tier: _tier,
+                                  onTier: (t) => setState(() => _tier = t),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 6),
-                        _Vitals(hero: widget.hero),
-                        const SizedBox(height: 12),
-                        _BottomPanel(
-                          hero: widget.hero,
-                          tier: _tier,
-                          onTier: (t) => setState(() => _tier = t),
-                        ),
-                      ],
-                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -577,10 +594,8 @@ class _Stage extends StatelessWidget {
             ),
           ),
         ),
-        // Dokununca tam ekran, yakınlaştırılabilir görsel.
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: art == null ? null : () => _openFullArt(context, art),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 350),
             transitionBuilder: (c, a) => FadeTransition(
@@ -602,38 +617,6 @@ class _Stage extends StatelessWidget {
       ],
     );
   }
-}
-
-void _openFullArt(BuildContext context, String art) {
-  Navigator.of(context).push(
-    PageRouteBuilder<void>(
-      opaque: false,
-      barrierColor: const Color(0xF20A0705),
-      barrierDismissible: true,
-      pageBuilder: (context, _, _) => Stack(
-        fit: StackFit.expand,
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            child: InteractiveViewer(
-              maxScale: 4,
-              child: Center(child: Image.asset(art, fit: BoxFit.contain)),
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: const KamCloseButton(),
-              ),
-            ),
-          ),
-        ],
-      ),
-      transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
-    ),
-  );
 }
 
 class _BottomPanel extends StatelessWidget {
