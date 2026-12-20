@@ -1588,4 +1588,89 @@ class LTr extends L {
 
   @override
   String get marketCrystalNote => 'Kristal takasa girmez.';
+
+  @override
+  String get mailTitle => 'Posta';
+
+  @override
+  String get mailAll => 'Tümü';
+
+  @override
+  String get mailPurchases => 'Satın alımlar';
+
+  @override
+  String get mailPvp => 'PvP';
+
+  @override
+  String get mailOba => 'Oba';
+
+  @override
+  String get mailEmpty => 'Posta kutun boş.';
+
+  @override
+  String get mailObaSoon => 'Obalar yakında. Oba mesajların burada toplanacak.';
+
+  @override
+  String get mailOffline => 'Posta şu an alınamıyor. Bağlantını denetle.';
+
+  @override
+  String get mailReadAll => 'Tümünü okundu say';
+
+  @override
+  String get mailDelete => 'Sil';
+
+  @override
+  String get mailDeleted => 'Posta silindi.';
+
+  @override
+  String get mailOpenProfile => 'Rakibin profili';
+
+  @override
+  String get mailPurchaseTitle => 'Satın alım onaylandı';
+
+  @override
+  String mailPurchaseBody(String product, String store) {
+    return '$product · $store';
+  }
+
+  @override
+  String get mailChallengeWin => 'Meydan okuma: zafer';
+
+  @override
+  String get mailChallengeLoss => 'Meydan okuma: yenilgi';
+
+  @override
+  String get mailChallengeDraw => 'Meydan okuma: berabere';
+
+  @override
+  String get mailFriendlyWin => 'Dostluk maçı: zafer';
+
+  @override
+  String get mailFriendlyLoss => 'Dostluk maçı: yenilgi';
+
+  @override
+  String get mailFriendlyDraw => 'Dostluk maçı: berabere';
+
+  @override
+  String get mailDesync => 'Savaş sonucu uyuşmadı';
+
+  @override
+  String get mailDesyncNote =>
+      'İki cihaz farklı sonuç buldu; savaş Şan\'sız kapandı.';
+
+  @override
+  String mailPvpBody(String name, int moves) {
+    return 'Rakip: $name · $moves hamle';
+  }
+
+  @override
+  String mailSan(String delta) {
+    return 'Şan $delta';
+  }
+
+  @override
+  String get mailObaTitle => 'Oba mesajı';
+
+  @override
+  String get mailSystemTitle => 'Duyuru';
 }
