@@ -18,6 +18,7 @@ import 'hero_bond.dart';
 import 'hero_progress.dart';
 import 'hero_xp.dart';
 import 'kam_level.dart';
+import '../l10n/tx.dart';
 
 /// Ekranlarda gösterilen kahraman.
 class HeroEntry {
@@ -57,26 +58,50 @@ class HeroEntry {
   };
 
   /// Kademe adları (1-3). Tasarlanmamış kahramanda yok.
-  List<String>? get tierNames => switch (id) {
-    'bozkurt' => const ['Börü', 'Bozkurt', 'Kök Börü'],
-    'tepegoz' => const ['Peri Oğlu', 'Tepegöz', 'Demir Dev'],
-    'dagHani' => const ['Dağ İyesi', 'Dağ Hanı', 'Ulu Dağ Han'],
-    'sahmeran' => const ['Yılan Kız', 'Şahmeran', 'Ulu Şahmeran'],
-    'arcura' => const ['Genç Arçura', 'Arçura', 'Ulu Arçura'],
-    'bayanay' => const ['Genç Bayanay', 'Bayanay Hatun', 'Ulu Bayanay Ana'],
-    'merkut' => const ['Ak Merküt', 'Merküt', 'Gök Merküt'],
-    'tulpar' => const ['Tay Tulpar', 'Tulpar', 'Gök Tulpar'],
-    'huma' => const ['Ak Hüma', 'Hüma', 'Ulu Hüma'],
-    'abra' => const ['Göl Abrası', 'Abra', 'Ulu Abra'],
-    'talayHan' => const ['Talay Oğlu', 'Talay Han', 'Ulu Talay Han'],
-    'yutpa' => const ['Genç Yutpa', 'Yutpa', 'Gün Yutan Yutpa'],
-    'yelbegen' => const ['Genç Yelbegen', 'Yelbegen', 'Yedi Başlı Yelbegen'],
-    'semruk' => const ['Kül Semruk', 'Semruk', 'Ulu Semruk'],
-    'yalcuk' => const ['Kara Ay', 'Yalçuk', 'Dolunay Yalçuk'],
-    'alKarisi' => const ['Al Kız', 'Al Karısı', 'Ulu Albastı'],
-    'itbarak' => const ['İt Oğlan', 'Itbarak', 'Barak Han'],
-    'kambar' => const ['Kara Tay Kambar', 'Kambar', 'Kambar Ata'],
-    _ => null,
+  List<String>? get tierNames =>
+      appIsTurkish ? _tierNamesTr[id] : _tierNamesEn[id];
+
+  static const _tierNamesTr = {
+    'bozkurt': ['Börü', 'Bozkurt', 'Kök Börü'],
+    'tepegoz': ['Peri Oğlu', 'Tepegöz', 'Demir Dev'],
+    'dagHani': ['Dağ İyesi', 'Dağ Hanı', 'Ulu Dağ Han'],
+    'sahmeran': ['Yılan Kız', 'Şahmeran', 'Ulu Şahmeran'],
+    'arcura': ['Genç Arçura', 'Arçura', 'Ulu Arçura'],
+    'bayanay': ['Genç Bayanay', 'Bayanay Hatun', 'Ulu Bayanay Ana'],
+    'merkut': ['Ak Merküt', 'Merküt', 'Gök Merküt'],
+    'tulpar': ['Tay Tulpar', 'Tulpar', 'Gök Tulpar'],
+    'huma': ['Ak Hüma', 'Hüma', 'Ulu Hüma'],
+    'abra': ['Göl Abrası', 'Abra', 'Ulu Abra'],
+    'talayHan': ['Talay Oğlu', 'Talay Han', 'Ulu Talay Han'],
+    'yutpa': ['Genç Yutpa', 'Yutpa', 'Gün Yutan Yutpa'],
+    'yelbegen': ['Genç Yelbegen', 'Yelbegen', 'Yedi Başlı Yelbegen'],
+    'semruk': ['Kül Semruk', 'Semruk', 'Ulu Semruk'],
+    'yalcuk': ['Kara Ay', 'Yalçuk', 'Dolunay Yalçuk'],
+    'alKarisi': ['Al Kız', 'Al Karısı', 'Ulu Albastı'],
+    'itbarak': ['İt Oğlan', 'Itbarak', 'Barak Han'],
+    'kambar': ['Kara Tay Kambar', 'Kambar', 'Kambar Ata'],
+  };
+
+  // Sıfatlar çevrilir, özel adlar kalır; orta kademe ARB'deki adla aynı.
+  static const _tierNamesEn = {
+    'bozkurt': ['Wolf', 'Grey Wolf', 'Sky Wolf'],
+    'tepegoz': ['Son of the Peri', 'Tepegöz', 'Iron Giant'],
+    'dagHani': ['Mountain Spirit', 'Mountain Khan', 'Great Mountain Khan'],
+    'sahmeran': ['Serpent Girl', 'Shahmaran', 'Great Shahmaran'],
+    'arcura': ['Young Archura', 'Archura', 'Great Archura'],
+    'bayanay': ['Young Bayanay', 'Lady Bayanay', 'Great Mother Bayanay'],
+    'merkut': ['White Merküt', 'Merküt', 'Sky Merküt'],
+    'tulpar': ['Tulpar Foal', 'Tulpar', 'Sky Tulpar'],
+    'huma': ['White Hüma', 'Hüma', 'Great Hüma'],
+    'abra': ['Lake Abra', 'Abra', 'Great Abra'],
+    'talayHan': ['Son of Talay', 'Talay Khan', 'Great Talay Khan'],
+    'yutpa': ['Young Yutpa', 'Yutpa', 'Sun-Swallowing Yutpa'],
+    'yelbegen': ['Young Yelbegen', 'Yelbegen', 'Seven-Headed Yelbegen'],
+    'semruk': ['Ash Semruk', 'Semruk', 'Great Semruk'],
+    'yalcuk': ['Dark Moon', 'Yalçuk', 'Full Moon Yalçuk'],
+    'alKarisi': ['Al Girl', 'Al Karısı', 'Great Albastı'],
+    'itbarak': ['Dog Boy', 'Itbarak', 'Barak Khan'],
+    'kambar': ['Black Foal Kambar', 'Kambar', 'Father Kambar'],
   };
 
   /// Kademe görselinin paketteki yolu (beyaz zemini silinmiş, en uzun kenar
