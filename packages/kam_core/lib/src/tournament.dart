@@ -254,3 +254,34 @@ extension TourHealth on PlayerData {
     }
   }
 }
+
+/// İki tarafı da botun oynadığı savaş (turnuva finalinde kimse gelmedi):
+/// sunucu baştan sona oynatır, hamleler izleyiciler için günlüğe yazılır.
+MoveOutcome autoBattle(BattleSetup setup, BotPersonality personality) {
+  final battle = Battle.start(setup);
+  final moves = <LoggedMove>[];
+  final bots = {
+    for (final s in Side.values)
+      s: Bot(s, personality: personality, seed: setup.seed + s.index),
+  };
+  var n = 0;
+  var guard = 0;
+  final st = battle.state;
+  while (!st.isOver && guard++ < 4000) {
+    final side = st.pendingRetreat != null
+        ? st.pendingRetreat!.other
+        : st.current;
+    final BattleAction a = st.pendingRetreat != null
+        ? RetreatAnswer(side, allow: true)
+        : (guard > 3000 ? Pass(side) : bots[side]!.next(battle, <String>{}));
+    final r = battle.apply(a);
+    if (!r.accepted) {
+      final p = battle.apply(Pass(side));
+      if (!p.accepted) break;
+      moves.add(LoggedMove(++n, Pass(side), st.hash, bot: true));
+      continue;
+    }
+    moves.add(LoggedMove(++n, a, st.hash, bot: true));
+  }
+  return MoveOutcome(moves, battle);
+}

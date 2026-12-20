@@ -22,6 +22,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { PVP_ACTIONS, pvpAction } from "./pvp.ts";
 import { TOUR_ACTIONS, tourAction, tourSettle, tourStart } from "./tour.ts";
+import { finalBotDone, finalVsBot } from "./final.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
@@ -96,6 +97,8 @@ Deno.serve(async (req) => {
           returning setup`;
         const tour = b?.setup?.meta?.tour;
         if (tour?.match) await tourSettle(tx, tour.match, false);
+        const fin = b?.setup?.meta?.final;
+        if (fin) await finalBotDone(k, tx, fin, id, false, uid, now);
         return {};
       });
       return reply(200, { result, now });
@@ -158,7 +161,15 @@ Deno.serve(async (req) => {
         args.rivalState = t?.data ?? null;
       }
       let tourInfo: Json = null;
-      if (action === "battle_start" && args.kind === "tournament") {
+      let finalLeg: Json = null;
+      if (action === "battle_start" && args.kind === "tournament_final") {
+        // Final: rakip gelmedi, rakibin takımıyla oynayan bota karşı.
+        const event = typeof args.event === "string" ? args.event : "";
+        const t = await finalVsBot(k, tx, uid, event, now);
+        Object.assign(args, t.args, { kind: "tournament" });
+        tourInfo = t.info;
+        finalLeg = t.leg;
+      } else if (action === "battle_start" && args.kind === "tournament") {
         // Turnuva lig maçı: bilet, rakip ve taraflar sunucudan.
         const event = typeof args.event === "string" ? args.event : "";
         const t = await tourStart(tx, uid, event, args.opponent, now);
@@ -202,6 +213,12 @@ Deno.serve(async (req) => {
           returning id`;
         battle = b;
         res.result.id = b.id;
+        if (finalLeg) {
+          // İzleyiciler ve sonuç için maç bu savaşa bağlanır.
+          await tx`update public.tournament_bracket set battle_id = ${b.id}
+                   where event_id = ${finalLeg.event_id} and round = ${finalLeg.round}
+                     and slot = ${finalLeg.slot} and leg = ${finalLeg.leg}`;
+        }
         if (tourInfo) res.result.info = tourInfo;
       }
       if (!res.error && battle) {
@@ -215,6 +232,19 @@ Deno.serve(async (req) => {
                        winner = ${res.result.winner === "a" ? uid : null},
                        result = ${tx.json(end as Json)}
                    where id = ${battle.id as string}`;
+          const fin = (args.record as Json)?.meta?.final;
+          if (fin) {
+            const w = res.result.winner;
+            await finalBotDone(
+              k,
+              tx,
+              fin,
+              battle.id as string,
+              w === "a" ? true : w === "b" ? false : null,
+              uid,
+              now,
+            );
+          }
           const tour = (args.record as Json)?.meta?.tour;
           if (tour?.match) {
             const delta = await tourSettle(tx, tour.match, res.result.winner === "a");

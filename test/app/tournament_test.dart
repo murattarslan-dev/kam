@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/events/event_service.dart';
@@ -7,44 +5,8 @@ import 'package:kam/app/events/events_screen.dart';
 import 'package:kam/app/events/final_bracket.dart';
 import 'package:kam/app/events/tournament_screen.dart';
 import 'package:kam/app/theme.dart';
-import 'package:kam/app/events/tournament_links.dart';
-import 'package:kam_engine/kam_engine.dart';
-
-BattleSetup _setup(int seed) {
-  final ids = Roster.all.toList()..shuffle(Random(seed));
-  SideSetup side(Iterable<HeroDef> defs) {
-    final list = [for (final d in defs) UnitSetup(def: d, ownedTier: 3)];
-    return SideSetup(
-      field: list.take(3).toList(),
-      bench: list.skip(3).toList(),
-      miracles: MiracleId.values.toSet(),
-    );
-  }
-
-  return BattleSetup(
-    mode: BattleMode.friendly,
-    seed: seed,
-    firstSide: seed.isEven ? Side.a : Side.b,
-    a: side(ids.take(5)),
-    b: side(ids.skip(5).take(5)),
-  );
-}
 
 void main() {
-  test('bot-bot finali deterministik: her cihazda aynı hamle ve sonuç', () {
-    for (final seed in [11, 12, 987654]) {
-      final x = simulateBotBattle(_setup(seed));
-      final y = simulateBotBattle(_setup(seed));
-      expect(x.state.isOver, isTrue);
-      expect(x.actions.length, y.actions.length);
-      expect(x.state.hash, y.state.hash);
-      expect(x.state.outcome?.winner, y.state.outcome?.winner);
-      // İzleyici aynı hamleleri oynatınca aynı sona varır.
-      final replay = Battle.replay(_setup(seed), x.actions);
-      expect(replay.state.hash, x.state.hash);
-    }
-  });
-
   final event = KamEvent(
     id: 'yeni_yil_2027',
     kind: 'turnuva',
