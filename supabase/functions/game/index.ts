@@ -165,6 +165,8 @@ Deno.serve(async (req) => {
         now,
         seed: seed(),
       })));
+      // Turnuva maçı kurulamadıysa bilet ve maç kaydı geri alınır.
+      if (res.error && tourInfo) throw new RuleError(res.error);
       let rev = row.rev as number;
       const unchanged = res.error || action === "state" ||
         action === "battle_start" ||
