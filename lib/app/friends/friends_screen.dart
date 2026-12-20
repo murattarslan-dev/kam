@@ -268,9 +268,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
         label: 'Kabul et',
         onTap: () => _request(h.id, h.name),
       ),
-      FriendRelation.none => _SmallButton(
-        label: 'Ekle',
-        onTap: () => _request(h.id, h.name),
+      FriendRelation.none => KamIconButton(
+        asset: UiAsset.iconAddFriend,
+        icon: Icons.person_add,
+        tooltip: 'Arkadaş ekle',
+        onPressed: () => _request(h.id, h.name),
       ),
     };
   }
