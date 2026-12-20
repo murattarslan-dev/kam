@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'widgets/kam_widgets.dart' show kamActionIconTheme;
+
 /// Kam paleti: koyu deri zemin, eski altın/bronz, köz turuncu, kemik metin,
 /// kilim kırmızısı; ikincil buton yeşil (karar: 11 Aralık, arayüz tasarımı).
 abstract final class KamColors {
@@ -70,6 +72,7 @@ ThemeData buildKamTheme() {
       labelMedium: titleFont(text.labelMedium),
       labelSmall: titleFont(text.labelSmall),
     ),
+    actionIconTheme: kamActionIconTheme(),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,

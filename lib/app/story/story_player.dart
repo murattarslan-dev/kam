@@ -9,7 +9,6 @@ import '../audio/sfx.dart';
 import '../audio/tap_sound.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
-import '../ui_assets.dart';
 import '../widgets/kam_dialog.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
@@ -415,9 +414,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                   right: 12,
                   child: Row(
                     children: [
-                      KamIconButton(
-                        asset: UiAsset.iconClose,
-                        icon: Icons.close_rounded,
+                      KamCloseButton(
                         tooltip: l.storyClose,
                         onPressed: () => Navigator.of(
                           context,
