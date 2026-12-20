@@ -573,17 +573,21 @@ class _TournamentScreenState extends State<TournamentScreen> {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: Column(
         children: [
+          // Afiş ~2,33:1 (Murat'ın görseli); tamamı görünsün.
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: AssetOr(
-              UiAsset.eventNewYear,
-              height: 150,
-              width: double.infinity,
-              fallback: const Center(
-                child: SlotIcon(
-                  UiAsset.chestEvent,
-                  Icons.emoji_events,
-                  size: 84,
+            child: AspectRatio(
+              aspectRatio: 1600 / 686,
+              child: AssetOr(
+                UiAsset.eventNewYear,
+                width: double.infinity,
+                height: double.infinity,
+                fallback: const Center(
+                  child: SlotIcon(
+                    UiAsset.chestEvent,
+                    Icons.emoji_events,
+                    size: 84,
+                  ),
                 ),
               ),
             ),
