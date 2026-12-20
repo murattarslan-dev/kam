@@ -55,7 +55,7 @@ scenes:
 
   - id: yukarisi
     title: { tr: "Yukarısı" }
-    music: gizemli
+    music: tamag
     bg: bg_b1_irmak.jpg
     tint: '#3E4A50'
     lines:
@@ -110,7 +110,7 @@ scenes:
 
   - id: yasli_hukumdar
     title: { tr: "Yaşlı hükümdar" }
-    music: gizemli
+    music: tamag
     bg: bg_b1_irmak_ates.jpg
     tint: '#4A3A30'
     lines:

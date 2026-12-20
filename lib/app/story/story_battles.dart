@@ -5,6 +5,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/battle_tutorial.dart';
+import '../audio/music.dart';
 import '../l10n/tx.dart';
 
 /// Hikaye savaşları: bölüm dosyasındaki `battle:` satırı buradan kurulur.
@@ -19,6 +20,7 @@ class StoryBattle {
     this.difficulty = BotDifficulty.acemi,
     this.coach,
     this.scriptedLoss = false,
+    this.music = MusicTrack.battle,
   });
 
   /// Sunucudaki kimlik (storyBattleDefs anahtarı).
@@ -30,6 +32,9 @@ class StoryBattle {
 
   /// Senaryo gereği yenilgi: sonuç ne olursa olsun hikaye devam eder.
   final bool scriptedLoss;
+
+  /// Savaşta çalan müzik.
+  final MusicTrack music;
 }
 
 /// Babanın öğretici sözleri (Murat onayı, 18 Ara): elementler, roller,
@@ -376,6 +381,7 @@ Map<String, StoryBattle> get storyBattles => {
       difficulty: e.value.difficulty,
       scriptedLoss: e.value.scriptedLoss,
       coach: _coaches[e.key],
+      music: e.key == 'b1_erlik' ? MusicTrack.erlik : MusicTrack.battle,
     ),
 };
 
