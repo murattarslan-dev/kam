@@ -93,6 +93,13 @@ enum UiAsset {
   iconChat('icon_chat.png'),
   iconFriends('icon_friends.png'),
   iconMail('icon_mail.png'),
+  // Posta (20 Ara, geçici game-icons.net + kendi mührümüz): okundu say,
+  // sil, oba mesajı, duyuru; okunmamış postada kırmızı mum mühür.
+  iconReadAll('icon_read_all.png'),
+  iconDelete('icon_delete.png'),
+  iconOba('icon_oba.png'),
+  iconAnnounce('icon_announce.png'),
+  mailSeal('mail_seal.png'),
   tab('tab_inactive.png'), // 2.8
   tabActive('tab_active.png'), // 2.8
   // 2.9: Murat'ın Nano Banana butonu (800×240, uçlar 220 px sabit,
