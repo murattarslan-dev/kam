@@ -233,7 +233,8 @@ class PlayerData {
     return false;
   }
 
-  int bonusStarsOf(String id) => EconomyRules.bonusStars(starsOf(id));
+  int bonusStarsOf(String id) =>
+      EconomyRules.bonusStars(starsOf(id), ownedTier(id));
 
   /// Koşulları (yıldız + kahraman seviyesi + kam kapısı) dolan en yüksek
   /// kademe.

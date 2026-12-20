@@ -35,6 +35,29 @@ void main() {
     expect(Rules.tierStatFactor(3, bonusStars: 5), closeTo(1.6, 1e-9));
   });
 
+  test('her dolan yıldız gücü hemen artırır (kademe atlamadan)', () {
+    final d = PlayerData()..granted.add('bozkurt');
+    final def = coreHeroById['bozkurt']!;
+    final p0 = d.heroPower(def, 0);
+    d.stars['bozkurt'] = 1;
+    final p1 = d.heroPower(def, 0);
+    d.stars['bozkurt'] = 3;
+    final p3 = d.heroPower(def, 0);
+    expect(p1, greaterThan(p0));
+    expect(p3, greaterThan(p1));
+    expect(d.bonusStarsOf('bozkurt'), 3);
+    // Savaşta 1. kademe (sahip kademe) yıldızlı statla girer.
+    final u = d.unitSetup(def, 0);
+    expect(u.ownedTier, 1);
+    expect(u.bonusStars, 3);
+    // 2. kademeye çıkınca 2. kademe yolu kademenin kendisine geçer.
+    d.stars['bozkurt'] = 7;
+    d.xp['bozkurt'] = xpForLevel(20);
+    d.kamXp = kamXpForLevel(20);
+    d.promote('bozkurt');
+    expect(d.bonusStarsOf('bozkurt'), 2);
+  });
+
   test('kademe için yıldız + seviye + kam kapısı birlikte', () {
     expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 4), 1);
     expect(ownedTierFor(heroLevel: 50, kamLevel: 99, stars: 5), 2);

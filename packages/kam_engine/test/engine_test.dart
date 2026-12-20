@@ -766,6 +766,23 @@ void main() {
       },
     );
 
+    test(
+      'sahip kademenin üstündeki yıldızlar yalnız sahip kademede sayılır',
+      () {
+        final b = battle(
+          aField: [
+            UnitSetup(def: hero('x'), ownedTier: 1, bonusStars: 3),
+            UnitSetup(def: hero('y'), ownedTier: 2, bonusStars: 2),
+          ],
+        );
+        expect(b.u('a0').maxHp, (1000 * 1.12).round());
+        // 2. kademedeki kahraman 1. kademede yıldızsız, evrimle +%28.
+        expect(b.u('a1').maxHp, 1000);
+        b.must(const Evolve(Side.a, unitId: 'a1'));
+        expect(b.u('a1').maxHp, (1000 * 1.28).round());
+      },
+    );
+
     test('tozBlocker: açılmamış, Kut yetmeyen ve bekleyen Töz pasif', () {
       final b = battle(
         aField: [

@@ -46,9 +46,13 @@ abstract final class EconomyRules {
   /// [tier]. kademe için dolu olması gereken yıldız.
   static int starsForTier(int tier) => Rules.starsPerTier * (tier - 1);
 
-  /// 3. kademeden sonraki ek yıldızlar (0-5).
-  static int bonusStars(int stars) =>
-      max(0, min(Rules.starsPerTier, stars - Rules.starsPerTier * 2));
+  /// Sahip olunan [ownedTier]'ın üstünde doldurulmuş yıldızlar (0-5). Her
+  /// dolan yıldız hemen stat verir (Murat 19 Ara); 1. kademedeki kahramanın
+  /// 3 yıldızı statlara +%12 olarak yansır.
+  static int bonusStars(int stars, int ownedTier) => max(
+    0,
+    min(Rules.starsPerTier, stars - Rules.starsPerTier * (ownedTier - 1)),
+  );
 
   /// Rastgele parçada rolün ağırlığı (Murat 19 Ara: role göre olasılık;
   /// Önder nadir).

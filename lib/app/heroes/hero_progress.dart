@@ -6,7 +6,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:kam_engine/kam_engine.dart';
 
-import '../economy/economy_rules.dart';
 import '../server/game_server.dart';
 import 'hero_shards.dart';
 
@@ -25,8 +24,9 @@ abstract final class HeroProgress {
   /// Dolu yıldız (0-15).
   static int stars(String id) => _s.data.starsOf(id);
 
-  /// 3. kademeden sonraki ek yıldızlar (0-5).
-  static int bonusStars(String id) => EconomyRules.bonusStars(stars(id));
+  /// Sahip olunan kademenin üstünde doldurulmuş yıldızlar (0-5); yalnız
+  /// sahip olunan kademede stat verir.
+  static int bonusStars(String id) => _s.data.bonusStarsOf(id);
 
   /// Koşulları (yıldız + kahraman seviyesi + kam kapısı) dolan en yüksek
   /// kademe.

@@ -995,7 +995,12 @@ class _CardBack extends StatelessWidget {
     final edited = heroDefOverrides.containsKey(d.id);
     final st = entry == null || edited
         ? d.baseStats
-        : entry.stats(1, level: level, bond: bond);
+        : entry.stats(
+            1,
+            level: level,
+            bond: bond,
+            bonusStars: tier == 1 ? stars : 0,
+          );
     final power = entry?.power(
       tier,
       level: level,
