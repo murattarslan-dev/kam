@@ -1,0 +1,201 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/events/event_service.dart';
+import 'package:kam/app/events/events_screen.dart';
+import 'package:kam/app/events/tournament_screen.dart';
+import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/theme.dart';
+import 'package:kam/app/ui_assets.dart';
+
+/// Etkinlikler ve turnuva ekranları telefon, katlanabilir (kapalı/açık) ve
+/// tablet boyutlarında taşmadan çizilir. KAM_SHOTS=klasör verilirse her
+/// boyutun ekran görüntüsünü oraya yazar (gerçek yazı tipleriyle).
+void main() {
+  final shots = Platform.environment['KAM_SHOTS'];
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await UiAssets.load();
+    if (shots != null) {
+      for (final (family, file) in const [
+        ('Cinzel', 'assets/fonts/Cinzel.ttf'),
+        ('NotoSans', 'assets/fonts/NotoSans.ttf'),
+        ('NotoSansOldTurkic', 'assets/fonts/NotoSansOldTurkic.ttf'),
+      ]) {
+        final loader = FontLoader(family)..addFont(rootBundle.load(file));
+        await loader.load();
+      }
+      // Simgeler (test ortamında Material simge yazı tipi yüklü değil).
+      final icons = File(
+        '${Platform.environment['FLUTTER_ROOT'] ?? '/tmp/flutter'}'
+        '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      );
+      if (icons.existsSync()) {
+        final loader = FontLoader(
+          'MaterialIcons',
+        )..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+        await loader.load();
+      }
+    }
+  });
+
+  const sizes = {
+    'kucuk_telefon': Size(320, 568),
+    'telefon': Size(390, 844),
+    'fold_dis': Size(344, 882),
+    'fold_acik_dikey': Size(690, 829),
+    'fold_acik_yatay': Size(829, 690),
+    'flip': Size(412, 1006),
+    'tablet_dikey': Size(800, 1280),
+    'tablet_yatay': Size(1280, 800),
+  };
+
+  KamEvent event({bool leagueOver = false}) => KamEvent(
+    id: 'yeni_yil_2027',
+    kind: 'turnuva',
+    startsAt: DateTime(2026, 12, 20),
+    endsAt: DateTime(2027, 1, 3, 23, 59),
+    leagueEnds: leagueOver
+        ? DateTime.now().subtract(const Duration(hours: 1))
+        : DateTime(2027, 1, 1, 23, 59),
+    legs: {
+      '1-1': DateTime(2027, 1, 2, 10),
+      '1-2': DateTime(2027, 1, 2, 20),
+      '2-1': DateTime(2027, 1, 3, 10),
+      '2-2': DateTime(2027, 1, 3, 14),
+      '3-1': DateTime(2027, 1, 3, 21),
+    },
+  );
+
+  final top = [
+    for (var i = 1; i <= 12; i++)
+      TournamentEntry(
+        playerId: 'p$i',
+        name: i == 3 ? 'Çok Uzun Adlı Bozkır Kamı $i' : 'Kam $i',
+        points: 1500 - i * 70,
+        rank: i,
+        wins: 30 - i,
+        losses: i,
+      ),
+  ];
+  final names = {for (final e in top) e.playerId: e.name};
+  final bracket = Bracket([
+    for (final (s, a, b) in [(1, 1, 8), (2, 4, 5), (3, 2, 7), (4, 3, 6)])
+      for (final leg in [1, 2])
+        BracketLeg(
+          round: 1,
+          slot: s,
+          leg: leg,
+          ready: true,
+          playerA: 'p$a',
+          playerB: 'p$b',
+          seedA: a,
+          seedB: b,
+          winner: leg == 1 ? 'p$a' : null,
+          decidedBy: leg == 1 ? 'canli' : null,
+        ),
+    for (final s in [1, 2])
+      for (final leg in [1, 2])
+        BracketLeg(round: 2, slot: s, leg: leg, ready: false),
+    const BracketLeg(round: 3, slot: 1, leg: 1, ready: false),
+  ], names);
+
+  final me = TournamentEntry(
+    playerId: 'p3',
+    name: names['p3']!,
+    points: 12340,
+    rank: 3,
+    wins: 27,
+    losses: 3,
+    streak: 4,
+    ticketsUsed: 2,
+  );
+  const team = ['bozkurt', 'tulpar', 'semruk', 'huma', 'merkut'];
+
+  final screens = <String, Widget Function()>{
+    'etkinlikler': () => EventsScreen(demo: [event()]),
+    'turnuva_lig': () => TournamentScreen(
+      event: event(),
+      demo: (me: me, top: top, team: team, bracket: null, myId: 'p3'),
+    ),
+    'turnuva_yeni': () => TournamentScreen(
+      event: event(),
+      demo: (
+        me: null,
+        top: const [],
+        team: const [],
+        bracket: null,
+        myId: null,
+      ),
+    ),
+    'turnuva_final': () => TournamentScreen(
+      event: event(leagueOver: true),
+      demo: (me: me, top: top, team: team, bracket: bracket, myId: 'p3'),
+    ),
+  };
+
+  for (final s in screens.entries) {
+    for (final z in sizes.entries) {
+      testWidgets('${s.key} ${z.key} ${z.value}', (tester) async {
+        tester.view.physicalSize = z.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: buildKamTheme(),
+              locale: const Locale('tr'),
+              localizationsDelegates: L.localizationsDelegates,
+              supportedLocales: L.supportedLocales,
+              home: s.value(),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+        if (shots == null) return;
+        // Görseller gerçek zamanda çözülsün.
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)),
+          );
+          await tester.pump();
+        }
+        await _shoot(tester, key, '$shots/${s.key}_${z.key}.png');
+        if (s.key.startsWith('turnuva')) {
+          // Sayfanın altı (sekmeler ve içerik).
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -700),
+          );
+          await tester.pump();
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)),
+          );
+          await tester.pump();
+          await _shoot(tester, key, '$shots/${s.key}_${z.key}_alt.png');
+        }
+      });
+    }
+  }
+}
+
+Future<void> _shoot(WidgetTester tester, GlobalKey key, String path) async {
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    File(path)
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(data!.buffer.asUint8List());
+  });
+}

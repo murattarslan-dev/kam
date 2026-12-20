@@ -17,6 +17,7 @@ import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../screens/settings_screen.dart' show KamPage;
 import '../theme.dart';
 import '../ui_assets.dart';
+import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'event_service.dart';
@@ -30,13 +31,25 @@ import '../pvp/pvp_service.dart';
 /// her bilet, puanı yakın bir katılımcının dijital kopyasına karşı bir
 /// savaş. Ganimetsiz: herkes tam canla, Şan değişmez; ödüller bitişte.
 class TournamentScreen extends StatefulWidget {
-  const TournamentScreen({super.key, required this.event});
+  const TournamentScreen({super.key, required this.event, this.demo});
 
   final KamEvent event;
+
+  /// Testte sunucusuz çizim için hazır veri (ben, ilk 100, takım, ağaç).
+  @visibleForTesting
+  final TournamentDemo? demo;
 
   @override
   State<TournamentScreen> createState() => _TournamentScreenState();
 }
+
+typedef TournamentDemo = ({
+  TournamentEntry? me,
+  List<TournamentEntry> top,
+  List<String> team,
+  Bracket? bracket,
+  String? myId,
+});
 
 enum _Tab { ranking, finals, rewards, rules }
 
@@ -59,6 +72,14 @@ class _TournamentScreenState extends State<TournamentScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.demo case final d?) {
+      _me = d.me;
+      _top = d.top;
+      _teamIds = d.team;
+      _bracket = d.bracket;
+      if (d.bracket != null) _tab = _Tab.finals;
+      return;
+    }
     _load();
     _channel = EventService.watch(_e.id, () {
       _debounce?.cancel();
@@ -271,8 +292,10 @@ class _TournamentScreenState extends State<TournamentScreen> {
   // ------------------------------------------------------------ final
 
   /// Oyuncunun sıradaki final maçı (penceresi açık ya da yaklaşan).
+  String? get _myId => widget.demo?.myId ?? PvpService.myId;
+
   BracketLeg? get _myLeg {
-    final me = PvpService.myId;
+    final me = _myId;
     final b = _bracket;
     if (me == null || b == null) return null;
     return b.nextFor(me);
@@ -289,7 +312,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final l = _myLeg;
     if (l == null) return null;
     final b = _bracket!;
-    final me = PvpService.myId;
+    final me = _myId;
     final rival = b.nameOf(l.playerA == me ? l.playerB : l.playerA);
     final open = _legOpen(l);
     final legName = l.round == 3 ? 'maç' : (l.leg == 1 ? '1. maç' : 'rövanş');
@@ -323,7 +346,6 @@ class _TournamentScreenState extends State<TournamentScreen> {
           const SizedBox(height: 12),
           KamButton(
             label: open ? 'MAÇA GİR' : 'BEKLENİYOR',
-            icon: Icons.sports_kabaddi,
             busy: _busy,
             onPressed: open && !_busy ? () => _joinFinal(l, rival) : null,
           ),
@@ -489,10 +511,33 @@ class _TournamentScreenState extends State<TournamentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final top = _top;
+    // Tablet yatay ve açık katlanabilir yatayda iki sütun: solda afiş ve
+    // oyuncunun paneli, sağda sekmeler.
+    final wide = MediaQuery.sizeOf(context).width >= 820;
+    final left = <Widget>[
+      _header(),
+      const SizedBox(height: 14),
+      if (_finalPanel() case final w?) ...[w, const SizedBox(height: 14)],
+      _myPanel(),
+    ];
+    final right = <Widget>[
+      KamTabs<_Tab>(
+        selected: _tab,
+        onChanged: (t) => setState(() => _tab = t),
+        tabs: [
+          (_Tab.ranking, 'Sıra', UiAsset.iconLeaderboard, Icons.leaderboard),
+          if (_e.hasFinal)
+            (_Tab.finals, 'Final', UiAsset.iconPvp, Icons.account_tree),
+          (_Tab.rewards, 'Ödül', UiAsset.chestEvent, Icons.card_giftcard),
+          (_Tab.rules, 'Kural', UiAsset.iconAbout, Icons.menu_book),
+        ],
+      ),
+      const SizedBox(height: 12),
+      _tabBody(),
+    ];
     return KamPage(
       title: eventTitle(_e),
-      maxWidth: 600,
+      maxWidth: wide ? 1180 : 640,
       actions: [
         KamIconButton(
           asset: UiAsset.iconRefresh,
@@ -501,71 +546,63 @@ class _TournamentScreenState extends State<TournamentScreen> {
           onPressed: _load,
         ),
       ],
-      children: [
-        _header(),
-        const SizedBox(height: 14),
-        if (_finalPanel() case final w?) ...[w, const SizedBox(height: 14)],
-        _myPanel(),
-        const SizedBox(height: 14),
-        SegmentedButton<_Tab>(
-          showSelectedIcon: false,
-          segments: [
-            const ButtonSegment(
-              value: _Tab.ranking,
-              label: Text('SIRA'),
-              icon: Icon(Icons.leaderboard),
-            ),
-            if (_e.hasFinal)
-              ButtonSegment(
-                value: _Tab.finals,
-                label: Text('FİNAL'),
-                icon: Icon(Icons.account_tree),
-              ),
-            const ButtonSegment(
-              value: _Tab.rewards,
-              label: Text('ÖDÜL'),
-              icon: Icon(Icons.card_giftcard),
-            ),
-            const ButtonSegment(
-              value: _Tab.rules,
-              label: Text('KURAL'),
-              icon: Icon(Icons.menu_book),
-            ),
-          ],
-          selected: {_tab},
-          onSelectionChanged: (v) => setState(() => _tab = v.first),
-        ),
-        const SizedBox(height: 12),
-        switch (_tab) {
-          _Tab.ranking =>
-            top == null
-                ? const Padding(
-                    padding: EdgeInsets.only(top: 40),
-                    child: Center(
-                      child: CircularProgressIndicator(color: KamColors.gold),
-                    ),
-                  )
-                : TournamentRanking(
-                    entries: top,
-                    myId: _me?.playerId,
-                    onTap: (e) => PlayerProfileScreen.open(
-                      context,
-                      playerId: e.playerId,
-                      name: e.name,
+      children: wide
+          ? [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: left,
                     ),
                   ),
-          _Tab.finals => FinalBracketView(
-            onWatch: _watch,
-            event: _e,
-            bracket: _bracket,
-            preview: (top ?? const []).take(8).toList(),
-            myId: PvpService.myId,
-          ),
-          _Tab.rewards => const TournamentRewards(),
-          _Tab.rules => TournamentRules(event: _e),
-        },
-      ],
+                  const SizedBox(width: 18),
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: right,
+                    ),
+                  ),
+                ],
+              ),
+            ]
+          : [...left, const SizedBox(height: 14), ...right],
     );
+  }
+
+  Widget _tabBody() {
+    final top = _top;
+    return switch (_tab) {
+      _Tab.ranking =>
+        top == null
+            ? const Padding(
+                padding: EdgeInsets.only(top: 40),
+                child: Center(
+                  child: CircularProgressIndicator(color: KamColors.gold),
+                ),
+              )
+            : TournamentRanking(
+                entries: top,
+                myId: _me?.playerId,
+                onTap: (e) => PlayerProfileScreen.open(
+                  context,
+                  playerId: e.playerId,
+                  name: e.name,
+                ),
+              ),
+      _Tab.finals => FinalBracketView(
+        onWatch: _watch,
+        event: _e,
+        bracket: _bracket,
+        preview: (top ?? const []).take(8).toList(),
+        myId: _myId,
+      ),
+      _Tab.rewards => const TournamentRewards(),
+      _Tab.rules => TournamentRules(event: _e),
+    };
   }
 
   Widget _header() {
@@ -599,26 +636,20 @@ class _TournamentScreenState extends State<TournamentScreen> {
             style: const TextStyle(
               fontFamily: KamFonts.title,
               fontWeight: FontWeight.w900,
-              fontSize: 20,
+              fontSize: 19,
               letterSpacing: 2,
               color: KamColors.gold,
             ),
           ),
           const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.timer, size: 16, color: KamColors.ember),
-              const SizedBox(width: 4),
-              Text(
-                eventTimeText(_e),
-                style: const TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  color: KamColors.bone,
-                ),
-              ),
-            ],
+          Text(
+            eventTimeText(_e),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              color: KamColors.ember,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -693,43 +724,58 @@ class _TournamentScreenState extends State<TournamentScreen> {
             const SizedBox(height: 10),
           ],
           if (team.isNotEmpty) ...[
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 6,
-              runSpacing: 6,
+            // Beş kahraman her genişlikte tek sırada; dar ekranda küçülür.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (final id in team)
-                  _HeroChip(name: heroById[id]?.name ?? id),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 66),
+                      child: _HeroChip(id: id),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
           ],
-          Row(
-            children: [
-              Expanded(
-                child: KamButton(
-                  label: me == null ? 'TAKIM KUR' : 'TAKIMI DEĞİŞTİR',
-                  kind: KamButtonKind.secondary,
-                  icon: Icons.groups,
-                  onPressed: _busy || _e.ended ? null : _editTeam,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: KamButton(
-                  label: !_e.started
-                      ? 'YAKINDA'
-                      : !_e.leagueOpen
-                      ? 'LİG BİTTİ'
-                      : (me != null && _ticketsLeft <= 0)
-                      ? 'YARIN'
-                      : 'SAVAŞ',
-                  icon: Icons.local_fire_department,
-                  busy: _busy,
-                  onPressed: _busy || !canFight ? null : _fight,
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              final teamButton = KamButton(
+                label: me == null ? 'TAKIM KUR' : 'TAKIMI DEĞİŞTİR',
+                kind: KamButtonKind.secondary,
+                onPressed: _busy || _e.ended ? null : _editTeam,
+              );
+              final fightButton = KamButton(
+                label: !_e.started
+                    ? 'YAKINDA'
+                    : !_e.leagueOpen
+                    ? 'LİG BİTTİ'
+                    : (me != null && _ticketsLeft <= 0)
+                    ? 'YARIN'
+                    : 'SAVAŞ',
+                busy: _busy,
+                onPressed: _busy || !canFight ? null : _fight,
+              );
+              // Dar ekranda yan yana sığmıyor: savaş üstte, takım altta.
+              if (box.maxWidth < 440) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    fightButton,
+                    const SizedBox(height: 8),
+                    teamButton,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: teamButton),
+                  const SizedBox(width: 10),
+                  Expanded(child: fightButton),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -737,24 +783,40 @@ class _TournamentScreenState extends State<TournamentScreen> {
   }
 }
 
+/// Turnuva takımındaki kahraman: sahip olunan kademenin portresi (bronz
+/// halkalı) ve altında adı.
 class _HeroChip extends StatelessWidget {
-  const _HeroChip({required this.name});
+  const _HeroChip({required this.id});
 
-  final String name;
+  final String id;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: const Color(0x33000000),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: KamColors.bronze.withValues(alpha: 0.5)),
-    ),
-    child: Text(
-      name,
-      style: const TextStyle(fontSize: 12, color: KamColors.bone),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final name = heroById[id]?.name ?? id;
+    final key = '${id}_${HeroProgress.ownedTier(id).clamp(1, 3)}';
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        children: [
+          KamAvatar(
+            name: name,
+            size: (box.maxWidth - 8).clamp(30, 48).toDouble(),
+            portrait: PlayerAvatars.path(key),
+            crop: PlayerAvatars.crop(key),
+            portraitAspect: PlayerAvatars.aspect(key),
+            background: PlayerAvatars.background(key),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11, color: KamColors.bone),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Turnuva sıralaması (ilk 100).
@@ -836,21 +898,31 @@ class TournamentRanking extends StatelessWidget {
           PlayerAvatar(playerId: e.playerId, name: e.name, size: 32),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              e.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: mine ? KamColors.gold : KamColors.bone,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  e.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: mine ? KamColors.gold : KamColors.bone,
+                  ),
+                ),
+                Text(
+                  '${e.wins} G · ${e.losses} M',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: KamColors.boneDim,
+                  ),
+                ),
+              ],
             ),
-          ),
-          Text(
-            '${e.wins}G ${e.losses}M',
-            style: const TextStyle(fontSize: 11, color: KamColors.boneDim),
           ),
           const SizedBox(width: 10),
           Text(
@@ -892,7 +964,7 @@ class TournamentRewards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget item(UiAsset a, IconData f, String v) => Padding(
-      padding: const EdgeInsets.only(left: 10),
+      padding: EdgeInsets.zero,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -930,6 +1002,7 @@ class TournamentRewards extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
+                    flex: 2,
                     child: Text(
                       rank,
                       style: const TextStyle(
@@ -939,32 +1012,26 @@ class TournamentRewards extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Flexible(
-                    flex: 2,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (crystal > 0)
-                            item(
-                              UiAsset.iconCrystal,
-                              Icons.diamond,
-                              '$crystal',
-                            ),
-                          if (akce > 0)
-                            item(
-                              UiAsset.iconAkce,
-                              Icons.monetization_on,
-                              groupThousands(akce),
-                            ),
-                          if (shards > 0)
-                            item(UiAsset.iconShard, Icons.extension, '$shards'),
-                          if (sticker)
-                            item(UiAsset.iconChat, Icons.emoji_emotions, 'Set'),
-                        ],
-                      ),
+                  Expanded(
+                    flex: 3,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 10,
+                      runSpacing: 4,
+                      children: [
+                        if (crystal > 0)
+                          item(UiAsset.iconCrystal, Icons.diamond, '$crystal'),
+                        if (akce > 0)
+                          item(
+                            UiAsset.iconAkce,
+                            Icons.monetization_on,
+                            groupThousands(akce),
+                          ),
+                        if (shards > 0)
+                          item(UiAsset.iconShard, Icons.extension, '$shards'),
+                        if (sticker)
+                          item(UiAsset.iconChat, Icons.emoji_emotions, 'Set'),
+                      ],
                     ),
                   ),
                 ],
@@ -1028,9 +1095,17 @@ class TournamentRules extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6, right: 8),
-                    child: Icon(Icons.circle, size: 6, color: KamColors.gold),
+                  // Altın baklava madde imi.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5, right: 9),
+                    child: Transform.rotate(
+                      angle: 0.785,
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        color: KamColors.gold,
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Text(
@@ -1123,9 +1198,15 @@ class _FinalWaitState extends State<_FinalWait> {
           '${widget.rival} bekleniyor. Gelince canlı maç başlar.',
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 10),
-        const LinearProgressIndicator(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        const SizedBox.square(
+          dimension: 28,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: KamColors.gold,
+          ),
+        ),
+        const SizedBox(height: 14),
         Text(
           canCopy
               ? 'Rakibin gelmedi, yerine bot oynayacak.'
@@ -1134,24 +1215,17 @@ class _FinalWaitState extends State<_FinalWait> {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 12),
         ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: KamButton(
-                label: 'VAZGEÇ',
-                kind: KamButtonKind.secondary,
-                onPressed: () => _close(null),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: KamButton(
-                label: 'BOTA KARŞI',
-                onPressed: canCopy ? () => _close('copy') : null,
-              ),
-            ),
-          ],
+        const SizedBox(height: 16),
+        // Pencere dar: düğmeler alt alta, ana eylem üstte.
+        KamButton(
+          label: 'BOTA KARŞI',
+          onPressed: canCopy ? () => _close('copy') : null,
+        ),
+        const SizedBox(height: 8),
+        KamButton(
+          label: 'VAZGEÇ',
+          kind: KamButtonKind.secondary,
+          onPressed: () => _close(null),
         ),
       ],
     );

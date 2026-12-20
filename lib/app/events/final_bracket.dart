@@ -59,23 +59,51 @@ class FinalBracketView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionTitle(roundName(r)),
-                for (
-                  var s = 1;
-                  s <=
-                      (r == 1
-                          ? 4
-                          : r == 2
-                          ? 2
-                          : 1);
-                  s++
-                )
-                  built ? _tie(b, r, s) : _previewTie(r, s),
+                _grid([
+                  for (var s = 1; s <= _slots(r); s++)
+                    built ? _tie(b, r, s) : _previewTie(r, s),
+                ]),
               ],
             ),
           ),
           const SizedBox(height: 14),
         ],
       ],
+    );
+  }
+
+  static int _slots(int round) => switch (round) {
+    1 => 4,
+    2 => 2,
+    _ => 1,
+  };
+
+  /// Geniş alanda eşleşmeler iki sütun, dar alanda alt alta.
+  Widget _grid(List<Widget> ties) {
+    if (ties.length < 2) return Column(children: ties);
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 520) return Column(children: ties);
+        return Column(
+          children: [
+            for (var i = 0; i < ties.length; i += 2)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: ties[i]),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: i + 1 < ties.length
+                          ? ties[i + 1]
+                          : const SizedBox(),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -247,7 +275,7 @@ class _TieCard extends StatelessWidget {
             children: [
               for (var i = 1; i <= legCount; i++) ...[
                 if (i > 1) const SizedBox(width: 8),
-                Expanded(child: _legChip(i)),
+                Expanded(child: _legChip(context, i)),
               ],
             ],
           ),
@@ -301,7 +329,7 @@ class _TieCard extends StatelessWidget {
               padding: EdgeInsets.only(right: 6),
               child: Icon(Icons.arrow_upward, size: 16, color: KamColors.jade),
             ),
-          if (legs.isNotEmpty)
+          if (legs.any((l) => l.decided))
             Text(
               '$wins',
               style: const TextStyle(
@@ -316,7 +344,7 @@ class _TieCard extends StatelessWidget {
     );
   }
 
-  Widget _legChip(int leg) {
+  Widget _legChip(BuildContext context, int leg) {
     final l = legs.where((x) => x.leg == leg).firstOrNull;
     final label = legCount == 1 ? 'Maç' : (leg == 1 ? '1. maç' : 'Rövanş');
     String status;
@@ -341,29 +369,62 @@ class _TieCard extends StatelessWidget {
         'bay' => 'bay',
         _ => w == a ? '1-0' : '0-1',
       };
-      if (l.decidedBy == 'kopya') status += ' (kopya)';
+      if (l.decidedBy == 'kopya') status += ' · bot';
       color = KamColors.bone;
     }
     final watch = l != null && l.watchable && onWatch != null;
     final live = l != null && l.battlePhase == 'savas';
-    final text = Text(
-      watch ? '$label · ${live ? 'CANLI' : status} ▶' : '$label · $status',
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: 11,
-        color: live ? KamColors.ember : (watch ? KamColors.gold : color),
-        fontWeight: watch ? FontWeight.w700 : FontWeight.normal,
-      ),
-    );
-    if (!watch) return text;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onWatch!(l),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: text,
+    final statusColor = live
+        ? KamColors.ember
+        : (watch ? KamColors.gold : color);
+    // İki satır: maç adı ve durumu; izlenebilen maç parıltılı çerçeve.
+    return KamFrame(
+      selected: watch,
+      semanticLabel: watch ? '$label izle' : '$label $status',
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      onTap: watch ? () => onWatch!(l) : null,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (watch) ...[
+            Icon(
+              live ? Icons.visibility : Icons.play_arrow_rounded,
+              size: 16,
+              color: statusColor,
+            ),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  kamUpper(context, label),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                    letterSpacing: 1,
+                    color: KamColors.boneDim,
+                  ),
+                ),
+                Text(
+                  live ? 'CANLI' : status,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    color: statusColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
