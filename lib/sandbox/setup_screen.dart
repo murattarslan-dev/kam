@@ -11,6 +11,7 @@ import '../app/heroes/hero_health.dart';
 import '../app/heroes/hero_progress.dart';
 import '../app/heroes/hero_xp.dart';
 import '../app/session.dart';
+import '../app/story/miracle_unlocks.dart';
 import '../app/widgets/parchment.dart';
 import '../app/theme.dart';
 import '../app/ui_assets.dart';
@@ -213,7 +214,7 @@ class _SetupScreenState extends State<SetupScreen> {
     SideSetup build(Side side, List<String> ids) => SideSetup(
       field: [for (final id in ids.take(3)) _unit(side, id)],
       bench: [for (final id in ids.skip(3)) _unit(side, id)],
-      miracles: MiracleId.values.toSet(),
+      miracles: unlockedMiracles(),
     );
     final first = switch (_first) {
       FirstMove.me => Side.a,

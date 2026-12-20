@@ -17,6 +17,7 @@ import 'audio/music.dart';
 import 'audio/sfx.dart';
 import 'kam_app.dart';
 import 'session.dart';
+import 'story/story_progress.dart';
 import 'ui_assets.dart';
 
 Future<void> main() async {
@@ -35,6 +36,8 @@ Future<void> main() async {
   await session.loadSettings();
   await Music.instance.load();
   await Sfx.instance.load();
+  // Açılmış mucizeler hikaye ilerlemesinden okunur (savaş ekranı).
+  await StoryProgress.instance.load();
   runApp(KamApp(session: session));
 }
 
