@@ -97,9 +97,7 @@ class PlayerAvatars {
 
   /// Yüzü dairede ortalayan kırpım.
   static (double, double, double) crop(String? key) =>
-      StoryAvatar.parse(key)?.$1.crop ??
-      portraitCrops[key] ??
-      defaultPortraitCrop;
+      StoryAvatar.parse(key)?.$1.crop ?? defaultPortraitCrop;
 
   /// Portrenin yükseklik / genişlik oranı.
   static double aspect(String? key) {
