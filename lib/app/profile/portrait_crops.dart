@@ -1,7 +1,7 @@
-/// Kahraman profil resimleri (Murat 20 Ara): portreler kare (320×320) ve
-/// kaynak görselden YÜZ ortada, çevresinde her yandan %10 boşlukla (taç,
-/// boynuz, saç, kanat yüzü küçültmez)
-/// kesilir; yani dairede kırpım gerekmez, portrenin tamamı gösterilir.
+/// Kahraman profil resimleri (Murat 20 Ara): portreler kare (320×320);
+/// avatar dairesinde YÜZ görünen alanın ortadaki %80'inde durur, çerçeveyle
+/// arasında her yandan %10 boşluk kalır (taç, boynuz, saç, kanat yüzü
+/// küçültmez). Dairede kırpım gerekmez, portrenin tamamı gösterilir.
 /// Portreleri üreten betik ve yüz kutuları: tool/portraits/make_portraits.py.
 library;
 
