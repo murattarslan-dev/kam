@@ -2653,6 +2653,132 @@ abstract class L {
   /// **'Araştırma ağı gelene kadar bütün tarifler açık.'**
   String get tozResearchNote;
 
+  /// No description provided for @marketTrade.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takas'**
+  String get marketTrade;
+
+  /// No description provided for @marketIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her şeyi her şeyle takas et: akçe, cevher, kahraman parçası. Pazar her takastan bir bedel alır.'**
+  String get marketIntro;
+
+  /// No description provided for @marketFee.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazar bedeli: %{pct}'**
+  String marketFee(int pct);
+
+  /// No description provided for @marketFeeResearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araştırmalar bu bedeli azaltacak.'**
+  String get marketFeeResearch;
+
+  /// No description provided for @marketGive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ver'**
+  String get marketGive;
+
+  /// No description provided for @marketTake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Al'**
+  String get marketTake;
+
+  /// No description provided for @marketPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seç'**
+  String get marketPick;
+
+  /// No description provided for @marketHave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elde {n}'**
+  String marketHave(String n);
+
+  /// No description provided for @marketCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vereceğin: {n}'**
+  String marketCost(String n);
+
+  /// No description provided for @marketMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok'**
+  String get marketMax;
+
+  /// No description provided for @marketSwap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer değiştir'**
+  String get marketSwap;
+
+  /// No description provided for @marketDo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takas et'**
+  String get marketDo;
+
+  /// No description provided for @marketDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takas tamam'**
+  String get marketDone;
+
+  /// No description provided for @marketNotEnough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetmiyor'**
+  String get marketNotEnough;
+
+  /// No description provided for @marketSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı şeyi takas edemezsin'**
+  String get marketSame;
+
+  /// No description provided for @marketHeroOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} açıldı!'**
+  String marketHeroOpened(String name);
+
+  /// No description provided for @marketRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 {take} = {give} {giveName}'**
+  String marketRate(String take, String give, String giveName);
+
+  /// No description provided for @marketPickGive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne vereceksin?'**
+  String get marketPickGive;
+
+  /// No description provided for @marketPickTake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne alacaksın?'**
+  String get marketPickTake;
+
+  /// No description provided for @marketShardOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} parçası'**
+  String marketShardOf(String name);
+
+  /// No description provided for @marketCrystalNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kristal takasa girmez.'**
+  String get marketCrystalNote;
+
   /// No description provided for @mailTitle.
   ///
   /// In tr, this message translates to:

@@ -85,6 +85,17 @@ abstract final class EconomyRules {
   static const marketDailyShards = 5;
   static const marketShardPrice = 150;
 
+  /// Pazar takası (Murat 20 Ara: her şey her şeyle, belli bir bedelle;
+  /// araştırmalar bedeli azaltır). Değerler akçe cinsinden: cevher 30,
+  /// parça 150 (Pazar parça fiyatı), Önder parçası düşme olasılığı üçte bir
+  /// olduğu için 450. Bedel verilen değerin %30'u; araştırmalar en çok
+  /// %10'a indirebilir.
+  static const tradeOreValue = 30;
+  static const tradeShardValue = marketShardPrice;
+  static const tradeOnderShardValue = marketShardPrice * 3;
+  static const tradeFee = 0.30;
+  static const tradeFeeMin = 0.10;
+
   /// Günlük ücretsiz sandık (24 saatte bir).
   static const dailyChestAkce = 300;
   static const dailyChestShards = 5;
