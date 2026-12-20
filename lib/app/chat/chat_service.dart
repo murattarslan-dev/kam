@@ -29,7 +29,7 @@ class ChatMessage {
 }
 
 /// Gönderim sonucu.
-enum ChatSendResult { ok, empty, tooFast, offline, failed }
+enum ChatSendResult { ok, empty, tooFast, offline, failed, notFriends }
 
 /// Oyun içi sohbet (Murat 19 Ara): tüm oyuncuların ortak "genel" kanalı.
 /// Açılışta son mesajlar çekilir, yenileri Supabase Realtime ile anında

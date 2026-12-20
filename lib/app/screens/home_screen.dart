@@ -30,6 +30,9 @@ import '../mail/mail_screen.dart';
 import '../mail/mail_service.dart';
 import '../profile/player_avatar.dart';
 import '../pvp/pvp_lobby.dart';
+import '../friends/dm_service.dart';
+import '../friends/friend_service.dart';
+import '../friends/friends_screen.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -64,6 +67,13 @@ class _HomeScreenState extends State<HomeScreen> {
       // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
       ChatService.start(account.client, account.playerId);
       PlayerAvatars.start(account.client, account.playerId);
+      // Arkadaşlar, engelli listesi ve özel mesajlar (Murat 20 Ara).
+      FriendService.start(account.client, account.playerId);
+      DmService.start(
+        account.client,
+        account.playerId,
+        AppScope.of(context).displayName,
+      );
       // Posta kutusu: okunmamış rozeti ve anlık yeni postalar.
       MailService.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
@@ -201,8 +211,8 @@ enum _Section { story, heroes, battle, market, inventory }
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
 /// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
 /// Sohbet alt menünün üstündeki şeritten açılır. Posta (Murat 20 Ara)
-/// okunmamış sayısını rozetle gösterir. Etkinlikler ve Arkadaşlar şimdilik
-/// "yakında".
+/// okunmamış sayısını, Arkadaşlar gelen istek + okunmamış özel mesaj
+/// sayısını rozetle gösterir. Etkinlikler şimdilik "yakında".
 enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -222,6 +232,12 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    return;
+  }
+  if (side == _Side.friends) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const FriendsScreen()));
     return;
   }
   if (side == _Side.mail) {
@@ -763,6 +779,10 @@ class _SideColumn extends StatelessWidget {
                   badge: badge,
                   onTap: () => _openSide(context, s),
                 );
+                if (s == _Side.friends) {
+                  // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
+                  return _FriendsBadge(builder: button);
+                }
                 if (s != _Side.mail) return button(0);
                 return ValueListenableBuilder<int>(
                   valueListenable: MailService.unread,
@@ -772,6 +792,28 @@ class _SideColumn extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Arkadaşlar ikonunun rozeti: gelen istekler + okunmamış özel mesajlar.
+class _FriendsBadge extends StatelessWidget {
+  const _FriendsBadge({required this.builder});
+
+  final Widget Function(int badge) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<FriendState>(
+      valueListenable: FriendService.state,
+      builder: (context, st, _) => ValueListenableBuilder<Map<String, int>>(
+        valueListenable: DmService.unread,
+        builder: (context, unread, _) {
+          final n =
+              st.incoming.length + unread.values.fold<int>(0, (a, b) => a + b);
+          return builder(n);
+        },
+      ),
     );
   }
 }

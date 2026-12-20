@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
 
+import '../chat/chat_screen.dart' show ChatScreen;
+import '../friends/friend_service.dart';
+import '../friends/report_dialog.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../heroes/kam_level.dart';
@@ -721,6 +724,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
     return KamPage(
       title: name.isEmpty ? l.profileTitle : name,
       maxWidth: 600,
+      actions: [_PlayerMenu(playerId: widget.playerId, name: name)],
       children: [
         PlayerAvatar(
           playerId: widget.playerId,
@@ -755,6 +759,8 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
             );
           },
         ),
+        const SizedBox(height: 12),
+        _FriendActions(playerId: widget.playerId, name: name),
         const SizedBox(height: 16),
         if (!_loaded)
           const Center(child: CircularProgressIndicator(color: KamColors.gold))
@@ -806,24 +812,272 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
             ),
           ),
         const SizedBox(height: 18),
-        KamButton(
-          label: 'Meydan oku',
-          icon: Icons.sports_kabaddi,
-          onPressed: () => PvpLobby.challenge(
-            context,
-            targetId: widget.playerId,
-            targetName: name,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, ganimet ve '
-          'Şan kazanılır. Değilse ya da reddederse dijital kopyasıyla '
-          'ganimetsiz savaşabilirsin.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: KamColors.boneDim),
+        ValueListenableBuilder<Map<String, String>>(
+          valueListenable: FriendService.blocked,
+          builder: (context, blocked, _) {
+            if (blocked.containsKey(widget.playerId)) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KamButton(
+                  label: 'Meydan oku',
+                  icon: Icons.sports_kabaddi,
+                  onPressed: () => PvpLobby.challenge(
+                    context,
+                    targetId: widget.playerId,
+                    targetName: name,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Çevrimiçiyse canlı savaşırsınız: kalan canla girersin, '
+                  'ganimet ve Şan kazanılır. Değilse ya da reddederse dijital '
+                  'kopyasıyla ganimetsiz savaşabilirsin.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: KamColors.boneDim),
+                ),
+              ],
+            );
+          },
         ),
       ],
+    );
+  }
+}
+
+/// Başka oyuncunun profilindeki arkadaşlık düğmeleri (Murat 20 Ara):
+/// ekle / isteği geri al / kabul-ret / mesaj + dostluk maçı / engeli kaldır.
+class _FriendActions extends StatefulWidget {
+  const _FriendActions({required this.playerId, required this.name});
+
+  final String playerId;
+  final String name;
+
+  @override
+  State<_FriendActions> createState() => _FriendActionsState();
+}
+
+class _FriendActionsState extends State<_FriendActions> {
+  bool _busy = false;
+
+  Future<void> _run(Future<String?> Function() job, {bool warn = false}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    String? note;
+    try {
+      note = await job();
+    } catch (_) {
+      note = 'Bağlantı kurulamadı.';
+      warn = true;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (note != null) showParchmentNote(context, note, warn: warn);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.playerId;
+    final name = widget.name;
+    return ValueListenableBuilder<Map<String, String>>(
+      valueListenable: FriendService.blocked,
+      builder: (context, blocked, _) => ValueListenableBuilder<FriendState>(
+        valueListenable: FriendService.state,
+        builder: (context, st, _) {
+          if (_busy) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(8),
+                child: CircularProgressIndicator(color: KamColors.gold),
+              ),
+            );
+          }
+          if (blocked.containsKey(id)) {
+            return _note(
+              'Bu oyuncuyu engelledin.',
+              KamButton(
+                label: 'Engeli kaldır',
+                kind: KamButtonKind.secondary,
+                onPressed: () => _run(() async {
+                  await FriendService.unblock(id);
+                  return '$name için engel kaldırıldı.';
+                }),
+              ),
+            );
+          }
+          final entry = st.entryOf(id);
+          switch (st.relationTo(id)) {
+            case FriendRelation.none:
+              return KamButton(
+                label: 'Arkadaş ekle',
+                icon: Icons.person_add,
+                kind: KamButtonKind.secondary,
+                onPressed: () => _run(() async {
+                  final r = await FriendService.request(id);
+                  return friendRequestText(r, name);
+                }),
+              );
+            case FriendRelation.outgoing:
+              return _note(
+                'Arkadaş isteğin cevap bekliyor.',
+                KamButton(
+                  label: 'İsteği geri al',
+                  kind: KamButtonKind.secondary,
+                  onPressed: () => _run(() async {
+                    await FriendService.remove(id);
+                    return null;
+                  }),
+                ),
+              );
+            case FriendRelation.incoming:
+              return _note(
+                '$name sana arkadaş isteği gönderdi.',
+                Row(
+                  children: [
+                    Expanded(
+                      child: KamButton(
+                        label: 'Reddet',
+                        kind: KamButtonKind.secondary,
+                        onPressed: () => _run(() async {
+                          await FriendService.answer(entry!, false);
+                          return null;
+                        }),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: KamButton(
+                        label: 'Kabul et',
+                        onPressed: () => _run(() async {
+                          try {
+                            final ok = await FriendService.answer(entry!, true);
+                            return ok
+                                ? '$name ile artık arkadaşsınız.'
+                                : 'İstek artık geçerli değil.';
+                          } on FriendLimitError {
+                            return 'Arkadaş sınırı dolu '
+                                '(${FriendService.maxFriends}).';
+                          }
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            case FriendRelation.friend:
+              return _note(
+                'Arkadaşsınız.',
+                Row(
+                  children: [
+                    Expanded(
+                      child: KamButton(
+                        label: 'Mesaj',
+                        icon: Icons.chat_bubble,
+                        kind: KamButtonKind.secondary,
+                        onPressed: () => ChatScreen.openDm(
+                          context,
+                          peerId: id,
+                          peerName: name,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: KamButton(
+                        label: 'Dostluk maçı',
+                        icon: Icons.handshake,
+                        kind: KamButtonKind.secondary,
+                        onPressed: () => PvpLobby.inviteFriend(
+                          context,
+                          targetId: id,
+                          targetName: name,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _note(String text, Widget action) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: KamFonts.title,
+          fontWeight: FontWeight.w700,
+          color: KamColors.bone,
+        ),
+      ),
+      const SizedBox(height: 8),
+      action,
+    ],
+  );
+}
+
+/// Profilin sağ üstündeki menü: şikâyet, engelle, arkadaşlıktan çıkar.
+class _PlayerMenu extends StatelessWidget {
+  const _PlayerMenu({required this.playerId, required this.name});
+
+  final String playerId;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: 'Diğer',
+      icon: const Icon(Icons.more_vert, color: KamColors.gold),
+      color: KamColors.leatherLight,
+      onSelected: (v) async {
+        switch (v) {
+          case 'report':
+            await showReportDialog(context, playerId: playerId, name: name);
+          case 'block':
+            await confirmBlock(context, playerId: playerId, name: name);
+          case 'unblock':
+            await FriendService.unblock(playerId);
+          case 'unfriend':
+            final go = await showParchmentDialog<bool>(
+              context,
+              title: 'Arkadaşlıktan çıkar',
+              message: '$name arkadaş listenden çıkarılsın mı?',
+              actions: const [
+                ParchmentAction('Vazgeç', false),
+                ParchmentAction('Çıkar', true, primary: true),
+              ],
+            );
+            if (go == true) await FriendService.remove(playerId);
+        }
+      },
+      itemBuilder: (_) {
+        const style = TextStyle(color: KamColors.bone);
+        final blocked = FriendService.isBlocked(playerId);
+        final friend =
+            FriendService.relationTo(playerId) == FriendRelation.friend;
+        return [
+          if (friend)
+            const PopupMenuItem(
+              value: 'unfriend',
+              child: Text('Arkadaşlıktan çıkar', style: style),
+            ),
+          const PopupMenuItem(
+            value: 'report',
+            child: Text('Şikâyet et', style: style),
+          ),
+          PopupMenuItem(
+            value: blocked ? 'unblock' : 'block',
+            child: Text(blocked ? 'Engeli kaldır' : 'Engelle', style: style),
+          ),
+        ];
+      },
     );
   }
 }

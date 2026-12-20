@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../friends/dm_service.dart';
+import '../friends/friend_service.dart';
+import '../friends/report_dialog.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../profile/player_avatar.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
@@ -14,9 +17,26 @@ import '../widgets/parchment.dart';
 import 'chat_service.dart';
 
 /// Sohbet ekranı (Murat 19 Ara): ortak "genel" kanal, en yeni mesaj altta.
-/// Bir oyuncunun adına dokununca o oyuncunun profili açılır.
+/// Bir oyuncunun adına dokununca o oyuncunun profili açılır; başkasının
+/// mesajına uzun basınca şikâyet/engelleme. Engellenen oyuncuların genel
+/// sohbetteki mesajları gizlenir. [peerId] verilirse aynı ekran o
+/// arkadaşla özel sohbettir (Murat 20 Ara).
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.peerId, this.peerName});
+
+  final String? peerId;
+  final String? peerName;
+
+  /// Arkadaşla özel sohbeti açar.
+  static Future<void> openDm(
+    BuildContext context, {
+    required String peerId,
+    required String peerName,
+  }) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ChatScreen(peerId: peerId, peerName: peerName),
+    ),
+  );
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -26,15 +46,22 @@ class _ChatScreenState extends State<ChatScreen> {
   final _ctrl = TextEditingController();
   final _focus = FocusNode();
   bool _sending = false;
+  DmConversation? _dm;
 
   @override
   void initState() {
     super.initState();
-    unawaited(ChatService.refresh());
+    final peer = widget.peerId;
+    if (peer != null) {
+      _dm = DmService.open(peer, widget.peerName ?? '');
+    } else {
+      unawaited(ChatService.refresh());
+    }
   }
 
   @override
   void dispose() {
+    _dm?.close();
     _ctrl.dispose();
     _focus.dispose();
     super.dispose();
@@ -46,7 +73,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _ctrl.text;
     if (text.trim().isEmpty) return;
     setState(() => _sending = true);
-    final r = await ChatService.send(text);
+    final dm = _dm;
+    final r = dm != null ? await dm.send(text) : await ChatService.send(text);
     if (!mounted) return;
     setState(() => _sending = false);
     final note = switch (r) {
@@ -54,6 +82,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ChatSendResult.tooFast => l.chatTooFast,
       ChatSendResult.offline => l.chatOffline,
       ChatSendResult.failed => l.chatFailed,
+      ChatSendResult.notFriends =>
+        'Yalnız arkadaşlarına özel mesaj gönderebilirsin.',
     };
     if (note == null) {
       _ctrl.clear();
@@ -71,7 +101,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(kamUpper(context, l.chatTitle)),
+        title: Text(
+          kamUpper(context, _dm != null ? _dm!.peerName : l.chatTitle),
+        ),
         leading: Padding(
           padding: const EdgeInsets.all(8),
           child: KamIconButton(
@@ -105,9 +137,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 constraints: const BoxConstraints(maxWidth: 640),
                 child: Column(
                   children: [
-                    const _ChannelBar(),
-                    const Expanded(child: _MessageList()),
+                    _ChannelBar(dm: _dm),
+                    Expanded(child: _MessageList(dm: _dm)),
                     _Composer(
+                      maxLength: _dm != null
+                          ? DmService.maxLength
+                          : ChatService.maxLength,
                       controller: _ctrl,
                       focus: _focus,
                       sending: _sending,
@@ -126,7 +161,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
 /// Kanal başlığı: kazınmış yazı ve altında Orhun şeridi.
 class _ChannelBar extends StatelessWidget {
-  const _ChannelBar();
+  const _ChannelBar({this.dm});
+
+  final DmConversation? dm;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +173,7 @@ class _ChannelBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SectionTitle(l.chatChannelGeneral),
+          SectionTitle(dm != null ? 'Özel sohbet' : l.chatChannelGeneral),
           const OrhunStrip(size: 12, opacity: 0.45),
         ],
       ),
@@ -145,56 +182,85 @@ class _ChannelBar extends StatelessWidget {
 }
 
 class _MessageList extends StatelessWidget {
-  const _MessageList();
+  const _MessageList({this.dm});
+
+  final DmConversation? dm;
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    return ValueListenableBuilder<List<ChatMessage>>(
-      valueListenable: ChatService.messages,
-      builder: (context, list, _) {
-        if (list.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                l.chatNoMessages,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: KamColors.boneDim),
+    final dm = this.dm;
+    return ValueListenableBuilder<Map<String, String>>(
+      valueListenable: FriendService.blocked,
+      builder: (context, blocked, _) => ValueListenableBuilder<List<ChatMessage>>(
+        valueListenable: dm?.messages ?? ChatService.messages,
+        builder: (context, all, _) {
+          // Engellenen oyuncuların mesajları görünmez.
+          final list = blocked.isEmpty
+              ? all
+              : [
+                  for (final m in all)
+                    if (!blocked.containsKey(m.playerId)) m,
+                ];
+          if (list.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  dm != null
+                      ? '${dm.peerName} ile henüz konuşmadınız. İlk sözü sen söyle.'
+                      : l.chatNoMessages,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: KamColors.boneDim),
+                ),
               ),
-            ),
+            );
+          }
+          // En yeni altta; liste ters çizilir ki açılışta sona kaymış olsun.
+          return ListView.builder(
+            reverse: true,
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            itemCount: list.length,
+            itemBuilder: (context, i) {
+              final m = list[list.length - 1 - i];
+              final prev = i + 1 < list.length
+                  ? list[list.length - 2 - i]
+                  : null;
+              // Aynı oyuncunun art arda mesajlarında ad bir kez yazılır.
+              final grouped =
+                  prev != null &&
+                  prev.playerId == m.playerId &&
+                  m.at.difference(prev.at).inMinutes < 3;
+              return _MessageRow(
+                message: m,
+                showName: !grouped,
+                context: dm != null ? 'ozel' : 'genel',
+              );
+            },
           );
-        }
-        // En yeni altta; liste ters çizilir ki açılışta sona kaymış olsun.
-        return ListView.builder(
-          reverse: true,
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          itemCount: list.length,
-          itemBuilder: (context, i) {
-            final m = list[list.length - 1 - i];
-            final prev = i + 1 < list.length ? list[list.length - 2 - i] : null;
-            // Aynı oyuncunun art arda mesajlarında ad bir kez yazılır.
-            final grouped =
-                prev != null &&
-                prev.playerId == m.playerId &&
-                m.at.difference(prev.at).inMinutes < 3;
-            return _MessageRow(message: m, showName: !grouped);
-          },
-        );
-      },
+        },
+      ),
     );
   }
 }
 
 class _MessageRow extends StatelessWidget {
-  const _MessageRow({required this.message, required this.showName});
+  const _MessageRow({
+    required this.message,
+    required this.showName,
+    required this.context,
+  });
 
   final ChatMessage message;
   final bool showName;
 
+  /// Şikâyette mesajın yeri: 'genel' ya da 'ozel'.
+  final String context;
+
   @override
   Widget build(BuildContext context) {
     final m = message;
+    final where = this.context;
     // Oyuncunun kendi mesajları sağa yaslı, avatarı sağda (Murat 19 Ara).
     final mine = m.playerId == ChatService.myId;
     final time =
@@ -257,7 +323,7 @@ class _MessageRow extends StatelessWidget {
             )
           : null,
     );
-    return Padding(
+    final row = Padding(
       padding: EdgeInsets.only(top: showName ? 10 : 3),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -277,6 +343,45 @@ class _MessageRow extends StatelessWidget {
         },
       ),
     );
+    if (mine) return row;
+    // Başkasının mesajına uzun basınca: profil, şikâyet, engelle.
+    return GestureDetector(
+      onLongPress: () => showMessageActions(context, m, where),
+      child: row,
+    );
+  }
+}
+
+/// Bir mesajın eylemleri: profili aç, şikâyet et, engelle.
+Future<void> showMessageActions(
+  BuildContext context,
+  ChatMessage m,
+  String where,
+) async {
+  final choice = await showParchmentDialog<String>(
+    context,
+    title: m.name,
+    message: '"${m.body.length > 80 ? '${m.body.substring(0, 80)}…' : m.body}"',
+    actions: const [
+      ParchmentAction('Engelle', 'block'),
+      ParchmentAction('Şikâyet et', 'report'),
+      ParchmentAction('Profil', 'profile', primary: true),
+    ],
+  );
+  if (choice == null || !context.mounted) return;
+  switch (choice) {
+    case 'profile':
+      await openChatPlayer(context, m);
+    case 'report':
+      await showReportDialog(
+        context,
+        playerId: m.playerId,
+        name: m.name,
+        where: where,
+        messageId: m.id,
+      );
+    case 'block':
+      await confirmBlock(context, playerId: m.playerId, name: m.name);
   }
 }
 
@@ -314,12 +419,14 @@ class _Bubble extends StatelessWidget {
 
 class _Composer extends StatelessWidget {
   const _Composer({
+    required this.maxLength,
     required this.controller,
     required this.focus,
     required this.sending,
     required this.onSend,
   });
 
+  final int maxLength;
   final TextEditingController controller;
   final FocusNode focus;
   final bool sending;
@@ -333,7 +440,7 @@ class _Composer extends StatelessWidget {
       focusNode: focus,
       minLines: 1,
       maxLines: 3,
-      maxLength: ChatService.maxLength,
+      maxLength: maxLength,
       maxLengthEnforcement: MaxLengthEnforcement.enforced,
       textInputAction: TextInputAction.send,
       onSubmitted: (_) => onSend(),
