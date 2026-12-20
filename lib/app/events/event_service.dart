@@ -1,24 +1,23 @@
 import 'package:flutter/foundation.dart';
+import 'package:kam_core/kam_core.dart' show OfferTier, TourRules;
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../pvp/pvp_service.dart';
 import '../server/battle_room.dart';
+import '../l10n/tx.dart';
 import '../server/game_server.dart';
 
-/// Etkinlikler (Murat 20 Ara). Şimdilik tek tür: turnuva (puan ligi).
-/// Etkinlik satırları sunucuda (events); kurallar config'te.
+/// Etkinlikler (Murat 20 Ara). Turnuva bir şablon: her turnuvanın adı,
+/// afişi, takvimi, ödülü ve kuralları sunucudaki satırın config'inde.
 class KamEvent {
   const KamEvent({
     required this.id,
     required this.kind,
     required this.startsAt,
     required this.endsAt,
-    this.tickets = 5,
-    this.win = 30,
-    this.loss = 10,
-    this.streakFrom = 3,
-    this.streakBonus = 10,
+    this.rules = const TourRules(),
+    this.name,
     this.leagueEnds,
     this.legs = const {},
     this.windowMin = 60,
@@ -29,11 +28,14 @@ class KamEvent {
   final String kind;
   final DateTime startsAt;
   final DateTime endsAt;
-  final int tickets;
-  final int win;
-  final int loss;
-  final int streakFrom;
-  final int streakBonus;
+
+  /// Turnuvanın kuralları (bilet, can anahtarı, kısıtlar, puanlar).
+  final TourRules rules;
+
+  /// Sunucudaki ad (tr/en); yoksa kimlikten.
+  final Map<String, String>? name;
+
+  int get tickets => rules.tickets;
 
   /// Lig bitişi (sonrası rövanşlı eleme); null ise final yok.
   final DateTime? leagueEnds;
@@ -63,11 +65,13 @@ class KamEvent {
       kind: r['kind'] as String,
       startsAt: DateTime.parse(r['starts_at'] as String).toLocal(),
       endsAt: DateTime.parse(r['ends_at'] as String).toLocal(),
-      tickets: n('tickets', 5),
-      win: n('win', 30),
-      loss: n('loss', 10),
-      streakFrom: n('streak_from', 3),
-      streakBonus: n('streak_bonus', 10),
+      rules: TourRules.fromJson(c.cast<String, Object?>()),
+      name: c['name'] is Map
+          ? {
+              for (final e in (c['name'] as Map).entries)
+                '${e.key}': '${e.value}',
+            }
+          : null,
       leagueEnds: c['league_ends'] is String
           ? DateTime.parse(c['league_ends'] as String).toLocal()
           : null,
@@ -240,6 +244,73 @@ class Bracket {
   String nameOf(String? id) => id == null ? '—' : names[id] ?? '?';
 }
 
+/// Bir biletle sunulan rakip (Murat 20 Ara 13:36): seçip kopyasına karşı
+/// savaşılır; puan rakibin gücüne göre.
+class TourOffer {
+  const TourOffer({
+    required this.id,
+    required this.name,
+    required this.tier,
+    required this.points,
+    required this.power,
+    required this.win,
+    required this.loss,
+  });
+
+  final String id;
+  final String name;
+  final OfferTier tier;
+  final int points;
+  final int power;
+
+  /// Kazanınca alınacak, kaybedince gidecek puan.
+  final int win;
+  final int loss;
+
+  factory TourOffer.fromJson(Map<String, dynamic> j) => TourOffer(
+    id: j['id'] as String,
+    name: j['name'] as String? ?? '?',
+    tier: OfferTier.values.asNameMap()[j['tier']] ?? OfferTier.even,
+    points: (j['points'] as num?)?.toInt() ?? 0,
+    power: (j['power'] as num?)?.toInt() ?? 0,
+    win: (j['win'] as num?)?.toInt() ?? 0,
+    loss: (j['loss'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// Bugünkü liste, kalan bilet, reklam bileti ve yenileme bedeli.
+class TourOffers {
+  const TourOffers({
+    required this.offers,
+    required this.ticketsLeft,
+    required this.adLeft,
+    required this.refreshCost,
+  });
+
+  final List<TourOffer> offers;
+  final int ticketsLeft;
+  final int adLeft;
+  final int refreshCost;
+
+  factory TourOffers.fromJson(Map<String, dynamic> j) => TourOffers(
+    offers: [
+      for (final o in j['offers'] as List? ?? const [])
+        TourOffer.fromJson(Map<String, dynamic>.from(o as Map)),
+    ],
+    ticketsLeft: (j['tickets_left'] as num?)?.toInt() ?? 0,
+    adLeft: (j['ad_left'] as num?)?.toInt() ?? 0,
+    refreshCost: (j['refresh_cost'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// Rakibin gücünün etiketi.
+String offerTierLabel(OfferTier t) => switch (t) {
+  OfferTier.strong => tx('Çok güçlü', 'Much stronger'),
+  OfferTier.above => tx('Güçlü', 'Stronger'),
+  OfferTier.even => tx('Denk', 'Even'),
+  OfferTier.weak => tx('Zayıf', 'Weaker'),
+};
+
 class TournamentError implements Exception {
   const TournamentError(this.code);
 
@@ -360,9 +431,34 @@ class EventService {
     if (!r.ok) throw TournamentError(_gameCode(r.error!));
   }
 
-  /// Bilet harcar, rakibi seçer ve lig maçını sunucuda açar.
-  static Future<BattleRoom> start(String eventId) async {
-    final args = {'kind': 'tournament', 'event': eventId};
+  /// Bugünkü rakip listesi (yoksa sunucu kurar), bilet ve yenileme bedeli.
+  static Future<TourOffers> offers(String eventId) =>
+      _offersCall('tour_offers', eventId);
+
+  /// Listeyi akçeyle yeniler (bedel gün içinde artar).
+  static Future<TourOffers> refresh(String eventId) =>
+      _offersCall('tour_refresh', eventId);
+
+  /// Ödüllü reklamla ek bilet.
+  static Future<TourOffers> adTicket(String eventId) =>
+      _offersCall('tour_ad_ticket', eventId);
+
+  static Future<TourOffers> _offersCall(String action, String eventId) async {
+    final r = await GameServer.instance.call(action, {'event': eventId});
+    if (!r.ok) throw TournamentError(_gameCode(r.error!));
+    return TourOffers.fromJson(
+      Map<String, dynamic>.from(r.result as Map? ?? const {}),
+    );
+  }
+
+  /// Bilet harcar ve seçilen rakibe karşı lig maçını sunucuda açar
+  /// ([opponent] null: başka katılımcı yok, Ayna Bekçisi).
+  static Future<BattleRoom> start(String eventId, String? opponent) async {
+    final args = {
+      'kind': 'tournament',
+      'event': eventId,
+      if (opponent != null) 'opponent': opponent,
+    };
     final r = await GameServer.instance.call('battle_start', args);
     if (!r.ok) throw TournamentError(_gameCode(r.error!));
     final room = await BattleRoom.fromReply(r, args);
@@ -395,6 +491,12 @@ class EventService {
     'ended' => 'ended',
     'no_entry' => 'noEntry',
     'no_ticket' => 'noTicket',
+    'not_enough' => 'akce',
+    'bad_opponent' => 'opponent',
+    'team_rule' => 'teamRule',
+    'entry_level' => 'entryLevel',
+    'entry_power' => 'entryPower',
+    'no_ad_ticket' => 'noAdTicket',
     _ => 'other',
   };
 

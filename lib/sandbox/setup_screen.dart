@@ -39,7 +39,11 @@ class SetupScreen extends StatefulWidget {
     super.key,
     this.practice = false,
     this.pvp = PvpPick.none,
+    this.allow,
   });
+
+  /// Turnuva kısıtı (takım/element): yalnız uyan kahramanlar listelenir.
+  final bool Function(HeroDef def)? allow;
 
   /// Çevrimiçi rakibe takım seçimi: yalnız kendi (sahip olunan)
   /// kahramanların seçilir, "Hazırım" seçilen kimlikleri döndürür.
@@ -74,7 +78,9 @@ class _SetupScreenState extends State<SetupScreen> {
   List<SandboxHero> get _grid => _pvpPick
       ? [
           for (final h in sandboxHeroes)
-            if (HeroProgress.owns(h.def.id)) h,
+            if (HeroProgress.owns(h.def.id) &&
+                (widget.allow?.call(h.def) ?? true))
+              h,
         ]
       : sandboxHeroes;
 

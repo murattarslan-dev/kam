@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
       if (action === "battle_start" && args.kind === "tournament") {
         // Turnuva lig maçı: bilet, rakip ve taraflar sunucudan.
         const event = typeof args.event === "string" ? args.event : "";
-        const t = await tourStart(tx, uid, event, now);
+        const t = await tourStart(tx, uid, event, args.opponent, now);
         Object.assign(args, t.args);
         tourInfo = t.info;
       }
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
       let rev = row.rev as number;
       const unchanged = res.error || action === "state" ||
         action === "battle_start" ||
-        (action === "battle_move" && !res.result?.rewards);
+        (action === "battle_move" && !res.result?.rewards && !res.result?.hp);
       if (!unchanged) {
         rev += 1;
         await tx`update public.player_state

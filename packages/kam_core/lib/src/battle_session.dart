@@ -16,6 +16,7 @@ import 'progress_rules.dart';
 import 'story.dart';
 import 'story_battles.dart';
 import 'toz.dart';
+import 'tournament.dart';
 
 /// Mucizeler hikayede kitap kitap açılır: kitabın son bölümü bitince o
 /// tengrinin üç mucizesi (istemci lib/app/story/miracle_unlocks.dart).
@@ -193,7 +194,14 @@ BattleRecord startBattle(
       );
     }
 
-    final a = side(args['mySide']);
+    // Takım kimlikleri geldiyse taraf oyuncunun güncel verisinden kurulur
+    // (can anahtarı: tam ya da kalan can); gelmediyse kayıttaki kadro.
+    final rules = TourRules.fromJson(
+      (args['rules'] as Map?)?.cast<String, Object?>(),
+    );
+    final a = args['team'] is List
+        ? tourSide(d, args['team'], rules, now)
+        : side(args['mySide']);
     final b = args['rivalSide'] == null ? a : side(args['rivalSide']);
     final setup = BattleSetup(
       mode: BattleMode.practice,
