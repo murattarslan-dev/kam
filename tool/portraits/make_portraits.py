@@ -1,13 +1,13 @@
 """Kahraman profil portrelerini üretir (Murat 20 Ara).
 
-KURAL: avatar dairesinde YÜZ, görünen alanın ortadaki %80'inde durur; yani
-yüz ile çerçeve arasında her yandan %10 boşluk kalır. Taç, boynuz, saç,
+KURAL: avatar dairesinde YÜZ, görünen alanın ortadaki %60'ında durur; yani
+yüz ile çerçeve arasında her yandan %20 boşluk kalır. Taç, boynuz, saç,
 kanat ve boyun yüzü küçültmez, gerekirse kenara taşar.
 
 Oyunda portre (320×320) KamAvatar'da çerçevenin %70'i çapında daireye
 basılır; çerçevenin (avatar_frame.png) iç deliği portrenin ~%94'ünü gösterir.
-Yüzün en uzun kenarı portrenin FILL (%64) kadarı olunca, yüz deliğin
-ortadaki %80'lik dairesine sığar (gözle denetlendi). Hayvan başlarında
+Yüzün en uzun kenarı portrenin FILL (%48) kadarı olunca, yüz deliğin
+ortadaki %60'lık dairesine sığar (gözle denetlendi). Hayvan başlarında
 gaga/burun dairenin köşesine uzadığı için ADJUST ile biraz daha küçültülür.
 
 Kullanım: python3 tool/portraits/make_portraits.py [anahtar ...]
@@ -23,7 +23,7 @@ from PIL import Image
 REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 ANIM = '/mnt/project-files/anim'
 OUT = 320
-FILL = 0.64
+FILL = 0.48
 
 # Kademe görseliyle aynı kadrajlı yüksek çözünürlüklü kesikler.
 SOURCE = {
