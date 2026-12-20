@@ -115,6 +115,23 @@ class PvpService {
     }
   }
 
+  /// Arkadaşa doğrudan dostluk maçı daveti (kod yok); 30 sn içinde cevap.
+  static Future<String> inviteFriend(String target, SideSetup side) async {
+    try {
+      return await _db.rpc(
+            'pvp_invite_friend',
+            params: {
+              'p_target': target,
+              'p_side': encodeSide(side),
+              'p_version': wireVersion,
+            },
+          )
+          as String;
+    } on PostgrestException catch (e) {
+      throw PvpError.from(e);
+    }
+  }
+
   /// Meydan okumaya cevap; kabul edildiyse true.
   static Future<bool> answer(String battleId, bool accept, SideSetup? side) =>
       _db
@@ -184,7 +201,11 @@ class PvpService {
           ),
           callback: (p) {
             final r = p.newRecord;
-            if (r['kind'] == 'pvp' && r['phase'] == 'davet') onChallenge(r);
+            // Meydan okuma (pvp) ya da arkadaşın dostluk daveti.
+            if ((r['kind'] == 'pvp' || r['kind'] == 'dostluk') &&
+                r['phase'] == 'davet') {
+              onChallenge(r);
+            }
           },
         )
         .subscribe();
@@ -367,13 +388,15 @@ class PlayerCard {
 class PvpError implements Exception {
   const PvpError(this.code);
 
-  /// notFound, own, version, unknown
+  /// notFound, own, version, blocked, notFriend, unknown
   final String code;
 
   factory PvpError.from(PostgrestException e) => PvpError(switch (e.code) {
     'PV001' => 'notFound',
     'PV002' => 'own',
     'PV003' => 'version',
+    'PV005' => 'blocked',
+    'FR006' => 'notFriend',
     _ => 'unknown',
   });
 }

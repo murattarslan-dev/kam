@@ -5,10 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/audio/music.dart';
 import 'package:kam/app/chat/chat_screen.dart';
 import 'package:kam/app/chat/chat_service.dart';
+import 'package:kam/app/friends/friend_service.dart';
+import 'package:kam/app/friends/friends_screen.dart';
 import 'package:kam/app/heroes/hero_catalog.dart';
 import 'package:kam/app/heroes/hero_detail_screen.dart';
 import 'package:kam/app/heroes/heroes_screen.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/mail/mail_screen.dart';
+import 'package:kam/app/mail/mail_service.dart';
 import 'package:kam/app/ranking/power_ranking.dart';
 import 'package:kam/app/ranking/ranking_screen.dart';
 import 'package:kam/app/screens/coming_soon_screen.dart';
@@ -133,6 +137,30 @@ void main() {
       ];
       return const ChatScreen();
     },
+    'arkadaşlar (boş)': () {
+      FriendService.state.value = const FriendState(loaded: true);
+      FriendService.blocked.value = const {};
+      return const FriendsScreen();
+    },
+    'arkadaşlar (dolu)': () {
+      FriendService.state.value = sampleFriends();
+      FriendService.blocked.value = const {'x1': 'Yirmi dört harflik bir ad'};
+      return const FriendsScreen();
+    },
+    'oyuncu profili (arkadaş)': () {
+      FriendService.state.value = sampleFriends();
+      return const PlayerProfileScreen(playerId: 'f1', name: 'Kam1001');
+    },
+    'oyuncu profili (gelen istek)': () {
+      FriendService.state.value = sampleFriends();
+      return const PlayerProfileScreen(playerId: 'i1', name: 'Kam2001');
+    },
+    'özel sohbet': () =>
+        const ChatScreen(peerId: 'f1', peerName: 'Yirmi dört harflik bir ad'),
+    'posta': () {
+      MailService.debugSet(sampleMail());
+      return const MailScreen();
+    },
     'yakında': () => const ComingSoonScreen(
       title: 'Kahramanlar',
       asset: UiAsset.iconHeroes,
@@ -181,3 +209,75 @@ void main() {
     }
   }
 }
+
+/// Örnek arkadaş listesi: 6 arkadaş, 2 gelen, 1 giden istek.
+FriendState sampleFriends() => FriendService.buildState(
+  'me',
+  [
+    for (var i = 1; i <= 6; i++)
+      {
+        'id': i,
+        'requester': i.isEven ? 'me' : 'f$i',
+        'addressee': i.isEven ? 'f$i' : 'me',
+        'status': 'arkadas',
+        'updated_at': '2026-12-20T10:00:00Z',
+      },
+    for (var i = 1; i <= 2; i++)
+      {
+        'id': 10 + i,
+        'requester': 'i$i',
+        'addressee': 'me',
+        'status': 'bekliyor',
+        'updated_at': '2026-12-20T10:0$i:00Z',
+      },
+    {
+      'id': 20,
+      'requester': 'me',
+      'addressee': 'o1',
+      'status': 'bekliyor',
+      'updated_at': '2026-12-20T10:00:00Z',
+    },
+  ],
+  {
+    for (final id in ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'i1', 'i2', 'o1'])
+      id: {
+        'id': id,
+        'display_name': id == 'f2' ? 'Yirmi dört harflik bir ad' : 'Kam $id',
+        'war_power': 123456789,
+      },
+  },
+);
+
+/// Her türden örnek posta (uzun adlar dahil).
+List<MailItem> sampleMail() => [
+  MailItem(
+    id: 1,
+    kind: MailKind.purchase,
+    data: const {'product_id': 'kristal_paketi_buyuk_1200', 'store': 'google'},
+    at: DateTime(2026, 12, 18, 9, 5),
+  ),
+  for (var i = 0; i < 6; i++)
+    MailItem(
+      id: 10 + i,
+      kind: MailKind.pvp,
+      data: {
+        'battle_kind': i.isEven ? 'pvp' : 'dostluk',
+        'opponent_id': 'p$i',
+        'opponent_name': i.isEven ? 'Yirmi dört harflik bir ad' : 'Kam1003',
+        'outcome': const ['win', 'loss', 'draw', 'desync', 'loss', 'win'][i],
+        if (i.isEven) 'san': i == 0 ? 16 : -14,
+        'moves': 40 + i,
+      },
+      at: DateTime(2026, 12, 20, 10, i),
+      readAt: i > 2 ? DateTime(2026, 12, 20, 11) : null,
+    ),
+  MailItem(
+    id: 30,
+    kind: MailKind.system,
+    data: {
+      'title': 'Nevruz etkinliği başladı',
+      'body': 'Bozkır yeşeriyor. ' * 8,
+    },
+    at: DateTime(2026, 12, 20, 12),
+  ),
+];

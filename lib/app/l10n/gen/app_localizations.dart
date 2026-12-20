@@ -2652,6 +2652,288 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Araştırma ağı gelene kadar bütün tarifler açık.'**
   String get tozResearchNote;
+
+  /// No description provided for @marketTrade.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takas'**
+  String get marketTrade;
+
+  /// No description provided for @marketIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her şeyi her şeyle takas et: akçe, cevher, kahraman parçası. Pazar her takastan bir bedel alır.'**
+  String get marketIntro;
+
+  /// No description provided for @marketFee.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazar bedeli: %{pct}'**
+  String marketFee(int pct);
+
+  /// No description provided for @marketFeeResearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araştırmalar bu bedeli azaltacak.'**
+  String get marketFeeResearch;
+
+  /// No description provided for @marketGive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ver'**
+  String get marketGive;
+
+  /// No description provided for @marketTake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Al'**
+  String get marketTake;
+
+  /// No description provided for @marketPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seç'**
+  String get marketPick;
+
+  /// No description provided for @marketHave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elde {n}'**
+  String marketHave(String n);
+
+  /// No description provided for @marketCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vereceğin: {n}'**
+  String marketCost(String n);
+
+  /// No description provided for @marketMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok'**
+  String get marketMax;
+
+  /// No description provided for @marketSwap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer değiştir'**
+  String get marketSwap;
+
+  /// No description provided for @marketDo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takas et'**
+  String get marketDo;
+
+  /// No description provided for @marketDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takas tamam'**
+  String get marketDone;
+
+  /// No description provided for @marketNotEnough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetmiyor'**
+  String get marketNotEnough;
+
+  /// No description provided for @marketSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı şeyi takas edemezsin'**
+  String get marketSame;
+
+  /// No description provided for @marketHeroOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} açıldı!'**
+  String marketHeroOpened(String name);
+
+  /// No description provided for @marketRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 {take} = {give} {giveName}'**
+  String marketRate(String take, String give, String giveName);
+
+  /// No description provided for @marketPickGive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne vereceksin?'**
+  String get marketPickGive;
+
+  /// No description provided for @marketPickTake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne alacaksın?'**
+  String get marketPickTake;
+
+  /// No description provided for @marketShardOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} parçası'**
+  String marketShardOf(String name);
+
+  /// No description provided for @marketCrystalNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kristal takasa girmez.'**
+  String get marketCrystalNote;
+
+  /// No description provided for @mailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Posta'**
+  String get mailTitle;
+
+  /// No description provided for @mailAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get mailAll;
+
+  /// No description provided for @mailPurchases.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alımlar'**
+  String get mailPurchases;
+
+  /// No description provided for @mailPvp.
+  ///
+  /// In tr, this message translates to:
+  /// **'PvP'**
+  String get mailPvp;
+
+  /// No description provided for @mailOba.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oba'**
+  String get mailOba;
+
+  /// No description provided for @mailEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Posta kutun boş.'**
+  String get mailEmpty;
+
+  /// No description provided for @mailObaSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Obalar yakında. Oba mesajların burada toplanacak.'**
+  String get mailObaSoon;
+
+  /// No description provided for @mailOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Posta şu an alınamıyor. Bağlantını denetle.'**
+  String get mailOffline;
+
+  /// No description provided for @mailReadAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü okundu say'**
+  String get mailReadAll;
+
+  /// No description provided for @mailDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get mailDelete;
+
+  /// No description provided for @mailDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Posta silindi.'**
+  String get mailDeleted;
+
+  /// No description provided for @mailOpenProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakibin profili'**
+  String get mailOpenProfile;
+
+  /// No description provided for @mailPurchaseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alım onaylandı'**
+  String get mailPurchaseTitle;
+
+  /// No description provided for @mailPurchaseBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{product} · {store}'**
+  String mailPurchaseBody(String product, String store);
+
+  /// No description provided for @mailChallengeWin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Meydan okuma: zafer'**
+  String get mailChallengeWin;
+
+  /// No description provided for @mailChallengeLoss.
+  ///
+  /// In tr, this message translates to:
+  /// **'Meydan okuma: yenilgi'**
+  String get mailChallengeLoss;
+
+  /// No description provided for @mailChallengeDraw.
+  ///
+  /// In tr, this message translates to:
+  /// **'Meydan okuma: berabere'**
+  String get mailChallengeDraw;
+
+  /// No description provided for @mailFriendlyWin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dostluk maçı: zafer'**
+  String get mailFriendlyWin;
+
+  /// No description provided for @mailFriendlyLoss.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dostluk maçı: yenilgi'**
+  String get mailFriendlyLoss;
+
+  /// No description provided for @mailFriendlyDraw.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dostluk maçı: berabere'**
+  String get mailFriendlyDraw;
+
+  /// No description provided for @mailDesync.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savaş sonucu uyuşmadı'**
+  String get mailDesync;
+
+  /// No description provided for @mailDesyncNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki cihaz farklı sonuç buldu; savaş Şan\'sız kapandı.'**
+  String get mailDesyncNote;
+
+  /// No description provided for @mailPvpBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rakip: {name} · {moves} hamle'**
+  String mailPvpBody(String name, int moves);
+
+  /// No description provided for @mailSan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şan {delta}'**
+  String mailSan(String delta);
+
+  /// No description provided for @mailObaTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oba mesajı'**
+  String get mailObaTitle;
+
+  /// No description provided for @mailSystemTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuru'**
+  String get mailSystemTitle;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

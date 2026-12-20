@@ -1515,4 +1515,167 @@ class LEn extends L {
   @override
   String get tozResearchNote =>
       'All recipes are open until the research tree arrives.';
+
+  @override
+  String get marketTrade => 'Trade';
+
+  @override
+  String get marketIntro =>
+      'Trade anything for anything: akçe, ore, hero shards. The market takes a fee on every trade.';
+
+  @override
+  String marketFee(int pct) {
+    return 'Market fee: $pct%';
+  }
+
+  @override
+  String get marketFeeResearch => 'Research will lower this fee.';
+
+  @override
+  String get marketGive => 'Give';
+
+  @override
+  String get marketTake => 'Get';
+
+  @override
+  String get marketPick => 'Pick';
+
+  @override
+  String marketHave(String n) {
+    return 'Owned $n';
+  }
+
+  @override
+  String marketCost(String n) {
+    return 'You give: $n';
+  }
+
+  @override
+  String get marketMax => 'Max';
+
+  @override
+  String get marketSwap => 'Swap';
+
+  @override
+  String get marketDo => 'Trade';
+
+  @override
+  String get marketDone => 'Trade done';
+
+  @override
+  String get marketNotEnough => 'Not enough';
+
+  @override
+  String get marketSame => 'You can\'t trade a thing for itself';
+
+  @override
+  String marketHeroOpened(String name) {
+    return '$name unlocked!';
+  }
+
+  @override
+  String marketRate(String take, String give, String giveName) {
+    return '1 $take = $give $giveName';
+  }
+
+  @override
+  String get marketPickGive => 'What will you give?';
+
+  @override
+  String get marketPickTake => 'What will you get?';
+
+  @override
+  String marketShardOf(String name) {
+    return '$name shard';
+  }
+
+  @override
+  String get marketCrystalNote => 'Crystals can\'t be traded.';
+
+  @override
+  String get mailTitle => 'Mail';
+
+  @override
+  String get mailAll => 'All';
+
+  @override
+  String get mailPurchases => 'Purchases';
+
+  @override
+  String get mailPvp => 'PvP';
+
+  @override
+  String get mailOba => 'Oba';
+
+  @override
+  String get mailEmpty => 'Your mailbox is empty.';
+
+  @override
+  String get mailObaSoon =>
+      'Obas are coming soon. Your oba messages will gather here.';
+
+  @override
+  String get mailOffline =>
+      'Mail is unreachable right now. Check your connection.';
+
+  @override
+  String get mailReadAll => 'Mark all as read';
+
+  @override
+  String get mailDelete => 'Delete';
+
+  @override
+  String get mailDeleted => 'Mail deleted.';
+
+  @override
+  String get mailOpenProfile => 'Opponent\'s profile';
+
+  @override
+  String get mailPurchaseTitle => 'Purchase confirmed';
+
+  @override
+  String mailPurchaseBody(String product, String store) {
+    return '$product · $store';
+  }
+
+  @override
+  String get mailChallengeWin => 'Challenge: victory';
+
+  @override
+  String get mailChallengeLoss => 'Challenge: defeat';
+
+  @override
+  String get mailChallengeDraw => 'Challenge: draw';
+
+  @override
+  String get mailFriendlyWin => 'Friendly match: victory';
+
+  @override
+  String get mailFriendlyLoss => 'Friendly match: defeat';
+
+  @override
+  String get mailFriendlyDraw => 'Friendly match: draw';
+
+  @override
+  String get mailDesync => 'Battle results didn\'t match';
+
+  @override
+  String get mailDesyncNote =>
+      'The two devices reached different results; the battle closed without Şan.';
+
+  @override
+  String mailPvpBody(String name, int moves) {
+    return 'Opponent: $name · $moves moves';
+  }
+
+  @override
+  String mailSan(String delta) {
+    return 'Şan $delta';
+  }
+
+  @override
+  String get mailObaTitle => 'Oba message';
+
+  @override
+  String get mailSystemTitle => 'Announcement';
 }

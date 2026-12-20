@@ -111,9 +111,14 @@ String countdownText(Duration d) {
 
 String eventTimeText(KamEvent e) {
   final now = DateTime.now();
-  if (!e.started)
+  if (!e.started) {
     return 'Başlamasına ${countdownText(e.startsAt.difference(now))}';
+  }
   if (e.ended) return 'Bitti';
+  if (e.hasFinal && e.leagueOpen) {
+    return 'Lig bitimine ${countdownText(e.leagueEnds!.difference(now))}';
+  }
+  if (e.hasFinal) return 'Eleme sürüyor';
   return 'Bitmesine ${countdownText(e.endsAt.difference(now))}';
 }
 

@@ -14,6 +14,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
+import 'market_panel.dart';
 import '../economy/wallet.dart';
 import 'profile_screen.dart';
 import '../heroes/hero_catalog.dart';
@@ -26,8 +27,13 @@ import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
+import '../mail/mail_screen.dart';
+import '../mail/mail_service.dart';
 import '../profile/player_avatar.dart';
 import '../pvp/pvp_lobby.dart';
+import '../friends/dm_service.dart';
+import '../friends/friend_service.dart';
+import '../friends/friends_screen.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -62,6 +68,15 @@ class _HomeScreenState extends State<HomeScreen> {
       // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
       ChatService.start(account.client, account.playerId);
       PlayerAvatars.start(account.client, account.playerId);
+      // Arkadaşlar, engelli listesi ve özel mesajlar (Murat 20 Ara).
+      FriendService.start(account.client, account.playerId);
+      DmService.start(
+        account.client,
+        account.playerId,
+        AppScope.of(context).displayName,
+      );
+      // Posta kutusu: okunmamış rozeti ve anlık yeni postalar.
+      MailService.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -75,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _Section.story => const _StoryHome(),
       _Section.heroes => const HeroesTab(),
       _Section.inventory => const InventoryPanel(),
+      _Section.market => const MarketPanel(),
       _Section.battle => ComingSoonPanel(
         key: const ValueKey('arena'),
         title: title,
@@ -85,12 +101,6 @@ class _HomeScreenState extends State<HomeScreen> {
           onFriendly: () => PvpLobby.openFriendly(context),
           onPractice: () => _openPractice(context),
         ),
-      ),
-      _ => ComingSoonPanel(
-        key: ValueKey(_tab),
-        title: title,
-        asset: asset,
-        icon: icon,
       ),
     };
     // Android geri tuşu: başka sekmedeyken önce Hikaye'ye döner.
@@ -201,8 +211,9 @@ enum _Section { story, heroes, battle, market, inventory }
 
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
 /// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
-/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama ve sohbet
-/// dışındakiler şimdilik "yakında".
+/// Sohbet alt menünün üstündeki şeritten açılır. Posta (Murat 20 Ara)
+/// okunmamış sayısını, Arkadaşlar gelen istek + okunmamış özel mesaj
+/// sayısını rozetle gösterir. Etkinlikler şimdilik "yakında".
 enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -228,6 +239,18 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const EventsScreen()));
+    return;
+  }
+  if (side == _Side.friends) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const FriendsScreen()));
+    return;
+  }
+  if (side == _Side.mail) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const MailScreen()));
     return;
   }
   if (side == _Side.chat) {
@@ -755,17 +778,49 @@ class _SideColumn extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 final (title, asset, icon) = _sideInfo(l, s);
-                return _SideButton(
+                Widget button(int badge) => _SideButton(
                   title: title,
                   asset: asset,
                   icon: icon,
                   size: compact ? 42 : 48,
+                  badge: badge,
                   onTap: () => _openSide(context, s),
+                );
+                if (s == _Side.friends) {
+                  // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
+                  return _FriendsBadge(builder: button);
+                }
+                if (s != _Side.mail) return button(0);
+                return ValueListenableBuilder<int>(
+                  valueListenable: MailService.unread,
+                  builder: (context, n, _) => button(n),
                 );
               },
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Arkadaşlar ikonunun rozeti: gelen istekler + okunmamış özel mesajlar.
+class _FriendsBadge extends StatelessWidget {
+  const _FriendsBadge({required this.builder});
+
+  final Widget Function(int badge) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<FriendState>(
+      valueListenable: FriendService.state,
+      builder: (context, st, _) => ValueListenableBuilder<Map<String, int>>(
+        valueListenable: DmService.unread,
+        builder: (context, unread, _) {
+          final n =
+              st.incoming.length + unread.values.fold<int>(0, (a, b) => a + b);
+          return builder(n);
+        },
+      ),
     );
   }
 }
@@ -777,6 +832,7 @@ class _SideButton extends StatelessWidget {
     required this.icon,
     required this.size,
     required this.onTap,
+    this.badge = 0,
   });
 
   final String title;
@@ -784,6 +840,9 @@ class _SideButton extends StatelessWidget {
   final IconData icon;
   final double size;
   final VoidCallback onTap;
+
+  /// Okunmamış sayısı (0: rozet yok).
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -830,6 +889,30 @@ class _SideButton extends StatelessWidget {
                         color: KamColors.gold,
                       ),
                     ),
+                    if (badge > 0)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 18),
+                          height: 18,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: KamColors.kilimRed,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: KamColors.gold),
+                          ),
+                          child: Text(
+                            badge > 99 ? '99+' : '$badge',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: KamColors.bone,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

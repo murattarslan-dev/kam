@@ -248,8 +248,26 @@ class PvpLobby {
     BuildContext context, {
     required String targetId,
     required String targetName,
+  }) => _invite(context, targetId, targetName, friendly: false);
+
+  /// Arkadaşın profilindeki "Dostluk maçı" (Murat 20 Ara): kod gerekmeden
+  /// doğrudan davet. Ganimetsiz; çevrimdışıysa ya da reddederse kopyası.
+  static Future<void> inviteFriend(
+    BuildContext context, {
+    required String targetId,
+    required String targetName,
+  }) => _invite(context, targetId, targetName, friendly: true);
+
+  static Future<void> _invite(
+    BuildContext context,
+    String targetId,
+    String targetName, {
+    required bool friendly,
   }) async {
-    final ids = await _pickTeam(context, PvpPick.challenge);
+    final ids = await _pickTeam(
+      context,
+      friendly ? PvpPick.friendly : PvpPick.challenge,
+    );
     if (ids == null || !context.mounted) return;
     if (!PvpService.isOnline(targetId)) {
       await _offerCopy(context, targetId, targetName, ids, offline: true);
@@ -257,19 +275,36 @@ class PvpLobby {
     }
     String battleId;
     try {
-      battleId = await PvpService.challenge(
-        targetId,
-        buildSide(ids, rewards: true),
-      );
+      battleId = friendly
+          ? await PvpService.inviteFriend(
+              targetId,
+              buildSide(ids, rewards: false),
+            )
+          : await PvpService.challenge(targetId, buildSide(ids, rewards: true));
+    } on PvpError catch (e) {
+      if (context.mounted) {
+        _snack(context, switch (e.code) {
+          'blocked' => 'Bu oyuncuya meydan okunamıyor.',
+          'notFriend' => '$targetName ile artık arkadaş değilsiniz.',
+          _ => friendly ? 'Davet gönderilemedi.' : 'Meydan okunamadı.',
+        }, warn: true);
+      }
+      return;
     } catch (_) {
-      if (context.mounted) _snack(context, 'Meydan okunamadı.', warn: true);
+      if (context.mounted) {
+        _snack(
+          context,
+          friendly ? 'Davet gönderilemedi.' : 'Meydan okunamadı.',
+          warn: true,
+        );
+      }
       return;
     }
     if (!context.mounted) return;
     final accepted = await showParchmentDialog<bool>(
       context,
       barrierDismissible: false,
-      title: 'Meydan okudun',
+      title: friendly ? 'Dostluk maçına çağırdın' : 'Meydan okudun',
       content: _RowWatcher(
         battleId: battleId,
         timeout: const Duration(seconds: 32),
@@ -305,9 +340,7 @@ class PvpLobby {
   }) async {
     final go = await showParchmentDialog<bool>(
       context,
-      title: offline
-          ? '$targetName burada değil'
-          : 'Meydan okuma kabul edilmedi',
+      title: offline ? '$targetName burada değil' : '$targetName kabul etmedi',
       message:
           '$targetName yerine dijital kopyası onun takımıyla savaşabilir. '
           'Kopyayla savaş hazırlık maçı gibidir: ganimet yok, herkes tam '
@@ -380,17 +413,21 @@ class PvpLobby {
     _busy = true;
     try {
       final id = row['id'] as String;
+      final friendly = row['kind'] == 'dostluk';
       final name = await PvpService.nameOf(row['player_a'] as String);
       if (!context.mounted) return;
       final accept = await showParchmentDialog<bool>(
         context,
         barrierDismissible: false,
-        title: 'Meydan okuma!',
+        title: friendly ? 'Dostluk maçı daveti' : 'Meydan okuma!',
         content: _Countdown(
           seconds: 28,
           builder: (left) => Text(
-            '$name sana meydan okuyor. Ganimetli savaş: kalan canla '
-            'girersin, kazanan Şan alır.\n\n$left sn',
+            friendly
+                ? '$name seni dostluk maçına çağırıyor. Ganimet yok, herkes '
+                      'tam canla girer, Şan değişmez.\n\n$left sn'
+                : '$name sana meydan okuyor. Ganimetli savaş: kalan canla '
+                      'girersin, kazanan Şan alır.\n\n$left sn',
           ),
         ),
         actions: const [
@@ -407,7 +444,10 @@ class PvpLobby {
       final ids =
           await _savedTeam() ??
           (context.mounted
-              ? await _pickTeam(context, PvpPick.challenge)
+              ? await _pickTeam(
+                  context,
+                  friendly ? PvpPick.friendly : PvpPick.challenge,
+                )
               : null);
       if (ids == null) {
         unawaited(PvpService.answer(id, false, null));
@@ -416,11 +456,15 @@ class PvpLobby {
       final ok = await PvpService.answer(
         id,
         true,
-        buildSide(ids, rewards: true),
+        buildSide(ids, rewards: !friendly),
       );
       if (!context.mounted) return;
       if (!ok) {
-        _snack(context, 'Meydan okumanın süresi doldu.', warn: true);
+        _snack(
+          context,
+          friendly ? 'Davetin süresi doldu.' : 'Meydan okumanın süresi doldu.',
+          warn: true,
+        );
         return;
       }
       await ready(context, id);
