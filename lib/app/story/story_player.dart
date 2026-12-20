@@ -125,7 +125,8 @@ class _StoryPlayerState extends State<StoryPlayer>
   bool _inBattle = false;
 
   /// Hikaye savaşı: kazanılınca sıradaki satıra geçer. Oyuncu kazanmadan
-  /// çıkarsa bölüm yarıda kalır (ilerleme yazılmaz).
+  /// çıkarsa bölüm yarıda kalır (ilerleme yazılmaz); senaryo gereği
+  /// yenilgide ([StoryBattle.scriptedLoss]) sonuç ne olursa olsun sürer.
   Future<void> _runBattle(String id) async {
     if (_inBattle || !mounted) return;
     final def = storyBattles[id];
@@ -152,7 +153,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     Ambience.instance.resume();
     if (!mounted) return;
     unawaited(Music.instance.playOrSilence(_sceneData.music));
-    if (won == true) {
+    if (won == true || def.scriptedLoss) {
       _next();
     } else {
       Navigator.of(context).pop(StoryEnd.closed);

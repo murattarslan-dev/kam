@@ -15,12 +15,16 @@ class StoryBattle {
     required this.botName,
     this.difficulty = BotDifficulty.acemi,
     this.coach,
+    this.scriptedLoss = false,
   });
 
   final BattleSetup Function() setup;
   final String botName;
   final BotDifficulty difficulty;
   final BattleCoach? coach;
+
+  /// Senaryo gereği yenilgi: sonuç ne olursa olsun hikaye devam eder.
+  final bool scriptedLoss;
 }
 
 /// Babanın öğretici sözleri (Murat onayı, 18 Ara): elementler, roller,
@@ -259,11 +263,12 @@ final Map<String, StoryBattle> storyBattles = {
   // Ö2: Şahmeran. Babanın kurdu ve dağ iyesi, yaşlı ve güçlü bir yılan
   // kadına karşı. Şahmeran Sub: su ateşi söndürür, kurt zorlanır; dağ
   // iyesi göğsünü siper eder. Murat 20 Ara: Şahmeran doğrudan 3.
-  // kademeyle girer (bütün Töz'leri açık), 10. turdan sonra çekilir ve
-  // savaş biter; amaç onu yenmek değil, ayakta kalmak. Erken yenilirse de
-  // kaçar (anlatı ikisine de uyar).
+  // kademeyle girer (bütün Töz'leri açık) ve savaşı ŞAHMERAN kazanır:
+  // 10. turdan sonra senaryo onu kazanmış sayar, ondan önce de çoğunlukla
+  // kendisi bitirir. Hikaye yenilgiyle devam eder (baba araya girer).
   'p2_sahmeran': StoryBattle(
     botName: 'Şahmeran',
+    scriptedLoss: true,
     coach: _babaP2Coach,
     setup: () => BattleSetup(
       mode: BattleMode.practice,
@@ -295,9 +300,10 @@ final Map<String, StoryBattle> storyBattles = {
           when: RoundReached(11),
           then: [
             ShowDialogue(
-              'Şahmeran tıslayarak geri çekildi, ağaçların arasında kayboldu',
+              'Şahmeran kuyruğunu savurdu; kimse onun karşısında ayakta '
+              'duramadı',
             ),
-            EndBattle(winner: Side.a),
+            EndBattle(winner: Side.b),
           ],
         ),
       ],
@@ -350,7 +356,7 @@ const _babaP2Coach = BattleCoach(
     'Arkamda dur, evlat! Bu yaşlı bir ruh; Gökbörü bile ona dişini zor '
         'geçirir.',
     'Onu yenemeyiz. Dağ iyesi göğsünü siper etsin, kurt fırsat kollasın; '
-        'on tur ayakta kalırsak yorulup çekilir.',
+        'dayanabildiğin kadar dayan.',
     'Zehrine dikkat et. Değdiği yeri yavaş yavaş eritir; uzatmadan '
         'bitirelim.',
   ],

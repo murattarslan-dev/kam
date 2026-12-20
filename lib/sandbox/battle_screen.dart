@@ -156,6 +156,8 @@ class _BattleScreenState extends State<BattleScreen>
     Side.b,
     personality: widget.bot,
     difficulty: widget.botDifficulty,
+    // Hikaye savaşlarında bot hep önce Kalkana vurur (Murat 20 Ara).
+    tankFirst: widget.story,
     seed: widget.setup.seed,
   );
   bool _botRunning = false;
