@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
+import '../server/battle_room.dart';
 import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
@@ -62,7 +63,6 @@ class PvpLobby {
     unawaited(
       GameServer.instance.call('set_team', {'kind': _teamKey, 'heroes': ids}),
     );
-    unawaited(PvpService.saveTeam(buildSide(ids, rewards: false)));
     return ids;
   }
 
@@ -104,13 +104,12 @@ class PvpLobby {
     }
     final ids = await _pickTeam(context, PvpPick.friendly);
     if (ids == null || !context.mounted) return;
-    final side = buildSide(ids, rewards: false);
     try {
       if (code != null) {
-        final id = await PvpService.joinRoom(code, side);
+        final id = await PvpService.joinRoom(code, ids);
         if (context.mounted) await ready(context, id);
       } else {
-        final (id, c) = await PvpService.createRoom(side);
+        final (id, c) = await PvpService.createRoom(ids);
         if (!context.mounted) return;
         final joined = await _waitRoom(context, id, c);
         if (joined && context.mounted) await ready(context, id);
@@ -299,11 +298,8 @@ class PvpLobby {
     String battleId;
     try {
       battleId = friendly
-          ? await PvpService.inviteFriend(
-              targetId,
-              buildSide(ids, rewards: false),
-            )
-          : await PvpService.challenge(targetId, buildSide(ids, rewards: true));
+          ? await PvpService.inviteFriend(targetId, ids)
+          : await PvpService.challenge(targetId, ids);
     } on PvpError catch (e) {
       if (context.mounted) {
         _snack(context, switch (e.code) {
@@ -405,9 +401,15 @@ class PvpLobby {
       ],
     );
     if (go != true || !context.mounted) return;
-    final team = await PvpService.teamOf(targetId);
+    // Kopya sunucuda kurulur ve oynanır: rakibin kayıtlı PvP takımı,
+    // sunucudaki gelişimiyle, tam canla; bot onun yerine oynar.
+    final room = await BattleRoom.start({
+      'kind': 'copy',
+      'target': targetId,
+      'team': ids,
+    });
     if (!context.mounted) return;
-    if (team == null) {
+    if (room == null) {
       _snack(
         context,
         tx(
@@ -418,38 +420,19 @@ class PvpLobby {
       );
       return;
     }
-    final rival = SideSetup(
-      field: [for (final u in team.field) _fullHp(u)],
-      bench: [for (final u in team.bench) _fullHp(u)],
-      miracles: team.miracles,
-    );
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => BattleScreen(
-          setup: BattleSetup(
-            mode: BattleMode.practice,
-            seed: DateTime.now().millisecondsSinceEpoch & 0x7FFFFFFF,
-            firstSide: Side.a,
-            a: buildSide(ids, rewards: false),
-            b: rival,
-          ),
+          setup: room.setup,
+          room: room,
           vsBot: true,
           practice: true,
-          bot: BotPreset.bilge.personality,
+          bot: room.record.bot,
           botName: tx('$targetName (kopya)', '$targetName (copy)'),
         ),
       ),
     );
   }
-
-  static UnitSetup _fullHp(UnitSetup u) => UnitSetup(
-    def: u.def,
-    ownedTier: u.ownedTier,
-    bonusStars: u.bonusStars,
-    baseStats: u.baseStats,
-    disobeyChance: u.disobeyChance,
-    gear: u.gear,
-  );
 
   // --------------------------------------------------- gelen meydan okuma
 
@@ -524,11 +507,7 @@ class PvpLobby {
         unawaited(PvpService.answer(id, false, null));
         return;
       }
-      final ok = await PvpService.answer(
-        id,
-        true,
-        buildSide(ids, rewards: !friendly),
-      );
+      final ok = await PvpService.answer(id, true, ids);
       if (!context.mounted) return;
       if (!ok) {
         _snack(

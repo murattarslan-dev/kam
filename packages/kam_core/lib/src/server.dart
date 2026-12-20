@@ -145,31 +145,6 @@ Map<String, Object?> _apply(
     case 'settings':
       d.setSettings(Map<String, Object?>.from(a['values'] as Map? ?? {}));
       return {};
-    case 'battle_end':
-      // Geçici (aşama 1): sonuç istemciden gelir, gelişim ve ganimet
-      // sunucuda hesaplanır. Savaş sunucuya taşınınca bu eylem kalkar.
-      final team = [
-        for (final u in a['team'] as List? ?? const [])
-          BattleUnitResult.fromJson(Map<String, Object?>.from(u as Map)),
-      ];
-      if (team.isEmpty || team.length > 10) {
-        throw const GameRuleError('bad_args');
-      }
-      final defeated = <HeroElement>[
-        for (final e in a['defeated'] as List? ?? const [])
-          for (final el in HeroElement.values)
-            if (el.name == '$e') el,
-      ];
-      if (defeated.length > 10) throw const GameRuleError('bad_args');
-      final r = d.applyBattle(
-        team: team,
-        won: a['won'] == true,
-        defeated: defeated,
-        pvp: a['pvp'] == true,
-        rng: rng,
-        now: now,
-      );
-      return r.toJson();
     case 'battle_start':
       // Edge işlevi kaydı battles satırına yazar, kimliği döndürür.
       final rec = startBattle(d, a, now, rng);
@@ -215,6 +190,59 @@ Map<String, Object?> _apply(
         ).toJson();
       }
       return result;
+    case 'pvp_side':
+      final side = pvpSide(d, a['team'], fullHp: a['full'] == true, now: now);
+      return {'side': encodeSide(side), 'v': wireVersion};
+    case 'pvp_move':
+      // setup ve log Edge işlevinden (battles/battle_moves); side oyuncunun
+      // tarafı. timeoutOk: rakip sıra süresini aştı, bu oyuncu rakibin
+      // süre aşımını yollayabilir.
+      final mine = Side.values.byName(_s(a, 'side'));
+      final BattleAction act;
+      try {
+        act = decodeAction(Map<String, Object?>.from(a['action'] as Map));
+      } catch (_) {
+        throw const GameRuleError('bad_args');
+      }
+      final claim =
+          act is SiraTimeout && act.side != mine && a['timeoutOk'] == true;
+      final rec = BattleRecord(
+        kind: 'pvp',
+        setupJson: Map<String, Object?>.from(a['setup'] as Map),
+        humans: {claim ? act.side : mine},
+      );
+      final log = [
+        for (final m in a['log'] as List? ?? const [])
+          decodeAction(Map<String, Object?>.from(m as Map)),
+      ];
+      final out = playMove(rec, log, act, _i(a, 'n'));
+      final o = out.outcome;
+      return {
+        'moves': [for (final m in out.moves) m.toJson()],
+        'over': o != null,
+        if (o != null) 'winner': o.winner?.name,
+        if (o != null) 'reason': o.reason.name,
+      };
+    case 'battle_settle':
+      // Biten ganimetli savaşın bu oyuncuya düşen gelişimi ve ganimeti.
+      final rec = BattleRecord(
+        kind: 'pvp',
+        setupJson: Map<String, Object?>.from(a['setup'] as Map),
+        humans: const {},
+      );
+      final log = [
+        for (final m in a['log'] as List? ?? const [])
+          decodeAction(Map<String, Object?>.from(m as Map)),
+      ];
+      return settleBattle(
+        d,
+        rec,
+        log,
+        me: Side.values.byName(_s(a, 'side')),
+        pvp: a['pvp'] == true,
+        rng: rng,
+        now: now,
+      ).toJson();
     default:
       throw const GameRuleError('unknown_action');
   }

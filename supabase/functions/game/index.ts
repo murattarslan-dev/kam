@@ -17,51 +17,18 @@
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
 // (.github/workflows/deploy.yml) ve buradan KAM_CORE_URL ile yüklenir.
 
-import postgres from "npm:postgres@3.4.5";
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
-
-const CORE_URL = Deno.env.get("KAM_CORE_URL") ??
-  "https://murattarslan-dev.github.io/kam/server/kam_core.js";
-const CORE_TTL_MS = 5 * 60 * 1000;
-
-type Core = { handle: (input: string) => string; version: number };
-
-let core: Core | null = null;
-let coreAt = 0;
-let coreTag = "";
-
-async function loadCore(): Promise<Core> {
-  if (core && Date.now() - coreAt < CORE_TTL_MS) return core;
-  try {
-    const res = await fetch(CORE_URL, {
-      headers: coreTag ? { "If-None-Match": coreTag } : {},
-    });
-    if (res.status === 304 && core) {
-      coreAt = Date.now();
-      return core;
-    }
-    if (!res.ok) throw new Error(`kam_core ${res.status}`);
-    const code = await res.text();
-    const g = globalThis as Record<string, unknown>;
-    g.self ??= globalThis;
-    (0, eval)(code);
-    core = g.kamCore as Core;
-    coreAt = Date.now();
-    coreTag = res.headers.get("etag") ?? "";
-  } catch (e) {
-    // Yeni sürüm alınamazsa eldeki çekirdekle devam edilir.
-    if (!core) throw e;
-    console.error("kam_core yenilenemedi", e);
-    coreAt = Date.now();
-  }
-  return core!;
-}
-
-const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
-  prepare: false,
-  max: 3,
-  idle_timeout: 20,
-});
+import { PVP_ACTIONS, pvpAction } from "./pvp.ts";
+import {
+  broadcast,
+  Json,
+  loadCore,
+  Move,
+  RuleError,
+  seed,
+  sql,
+  writeMoves,
+} from "./shared.ts";
 
 const auth = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -83,53 +50,6 @@ function reply(status: number, body: unknown): Response {
 }
 
 const BATTLE_KINDS = ["hikaye", "hazirlik"];
-
-type Move = { n: number; m: unknown; h: number; side: string; bot?: boolean };
-
-/// Savaş odasına yayın (Realtime REST yayını; dinleyen her cihaz alır).
-async function broadcast(
-  battleId: string,
-  moves: Move[],
-  end: Record<string, unknown> | null,
-) {
-  const messages: unknown[] = moves.map((m) => ({
-    topic: `battle:${battleId}`,
-    event: "move",
-    payload: m,
-    private: false,
-  }));
-  if (end) {
-    messages.push({
-      topic: `battle:${battleId}`,
-      event: "end",
-      payload: end,
-      private: false,
-    });
-  }
-  if (!messages.length) return;
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  try {
-    const res = await fetch(
-      `${Deno.env.get("SUPABASE_URL")}/realtime/v1/api/broadcast`,
-      {
-        method: "POST",
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ messages }),
-      },
-    );
-    if (!res.ok) console.error("broadcast", res.status, await res.text());
-  } catch (e) {
-    console.error("broadcast", e);
-  }
-}
-
-function seed(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0];
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -155,6 +75,21 @@ Deno.serve(async (req) => {
   const k = await loadCore();
   const now = Date.now();
   const args: Record<string, unknown> = { ...(body.args ?? {}) };
+  // İstemci sunucunun koyacağı alanları gönderemez.
+  delete args.record;
+  delete args.log;
+  delete args.rivalState;
+
+  if (PVP_ACTIONS.has(action)) {
+    try {
+      const result = await pvpAction(k, uid, action, args, now);
+      return reply(200, { result, now, core: k.version });
+    } catch (e) {
+      if (e instanceof RuleError) return reply(400, { error: e.code, now });
+      console.error("game", action, e);
+      return reply(500, { error: "server" });
+    }
+  }
   let toBroadcast: { id: string; moves: Move[]; end: Record<string, unknown> | null } | null = null;
   try {
     const out = await sql.begin(async (tx) => {
@@ -181,6 +116,14 @@ Deno.serve(async (req) => {
         logLen = log.length;
         args.record = b.setup;
         args.log = log.map((r) => r.move);
+      }
+      if (action === "battle_start" && args.kind === "copy") {
+        // Dijital kopya: rakibin verisi sunucudan (yalnız okunur).
+        const target = typeof args.target === "string" ? args.target : "";
+        const [t] = target
+          ? await tx`select data from public.player_state where player_id = ${target}`
+          : [];
+        args.rivalState = t?.data ?? null;
       }
 
       const res = JSON.parse(k.handle(JSON.stringify({
@@ -220,21 +163,14 @@ Deno.serve(async (req) => {
       }
       if (!res.error && battle) {
         const moves = (res.result.moves ?? []) as Move[];
-        for (const m of moves) {
-          if (m.n !== ++logLen) throw new Error("move order");
-          await tx`insert into public.battle_moves
-                     (battle_id, move_no, player_id, move, result)
-                   values (${battle.id as string}, ${m.n}, ${uid},
-                           ${tx.json(m.m as Record<string, unknown>)},
-                           ${tx.json({ h: m.h, side: m.side, bot: m.bot ?? false })})`;
-        }
+        await writeMoves(tx, battle.id as string, uid, moves, logLen);
         let end: Record<string, unknown> | null = null;
         if (res.result.over) {
           end = { winner: res.result.winner ?? null, reason: res.result.reason };
           await tx`update public.battles
                    set status = 'bitti', ended_at = now(),
                        winner = ${res.result.winner === "a" ? uid : null},
-                       result = ${tx.json(end)}
+                       result = ${tx.json(end as Json)}
                    where id = ${battle.id as string}`;
         }
         toBroadcast = { id: battle.id as string, moves, end };
