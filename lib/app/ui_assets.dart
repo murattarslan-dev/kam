@@ -96,8 +96,8 @@ enum UiAsset {
   iconChat('icon_chat.png'),
   iconFriends('icon_friends.png'),
   iconMail('icon_mail.png'),
-  // Arkadaşlar (20 Ara): düğme içi altın simgeler (icon_close/icon_edit
-  // gibi düz altın glif). Henüz yok; gelene kadar kod simgesi çizilir.
+  // Arkadaşlar (20 Ara): Murat'ın bronz düğme simgeleri (yeşil zemin
+  // kodla silindi; büyütecin camı saydam).
   iconAccept('icon_accept.png'),
   iconMessage('icon_message.png'),
   iconAddFriend('icon_add_friend.png'),
