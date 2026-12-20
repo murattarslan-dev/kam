@@ -69,8 +69,8 @@ enum UiAsset {
   chestDaily('chest_daily.png'),
   chestValuable('chest_valuable.png'),
   chestEvent('chest_event.png'),
-  // Etkinlikler (20 Ara): Yeni Yıl Turnuvası afişi, 2:1, yazısız (henüz yok,
-  // yerine etkinlik sandığı görünür).
+  // Etkinlikler (20 Ara): Yeni Yıl Turnuvası afişi, Murat'ın görseli,
+  // 1600×686 (~2,33:1), yazısız. Kaynak: /mnt/project-files/ui/v3/etkinlik/.
   eventNewYear('event_new_year.jpg'),
   tozSocket('toz_socket.png'),
   tozSocketLocked('toz_socket_locked.png'),
