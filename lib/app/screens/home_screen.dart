@@ -27,6 +27,9 @@ import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
 import '../profile/player_avatar.dart';
 import '../pvp/pvp_lobby.dart';
+import '../friends/dm_service.dart';
+import '../friends/friend_service.dart';
+import '../friends/friends_screen.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -61,6 +64,13 @@ class _HomeScreenState extends State<HomeScreen> {
       // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
       ChatService.start(account.client, account.playerId);
       PlayerAvatars.start(account.client, account.playerId);
+      // Arkadaşlar, engelli listesi ve özel mesajlar (Murat 20 Ara).
+      FriendService.start(account.client, account.playerId);
+      DmService.start(
+        account.client,
+        account.playerId,
+        AppScope.of(context).displayName,
+      );
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -200,8 +210,8 @@ enum _Section { story, heroes, battle, market, inventory }
 
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
 /// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
-/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama ve sohbet
-/// dışındakiler şimdilik "yakında".
+/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama, sohbet ve
+/// Arkadaşlar dışındakiler şimdilik "yakında".
 enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -221,6 +231,12 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    return;
+  }
+  if (side == _Side.friends) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const FriendsScreen()));
     return;
   }
   if (side == _Side.chat) {
@@ -748,17 +764,48 @@ class _SideColumn extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 final (title, asset, icon) = _sideInfo(l, s);
-                return _SideButton(
+                final button = _SideButton(
                   title: title,
                   asset: asset,
                   icon: icon,
                   size: compact ? 42 : 48,
                   onTap: () => _openSide(context, s),
                 );
+                if (s != _Side.friends) return button;
+                // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
+                return _FriendsBadge(child: button);
               },
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Arkadaşlar ikonunun rozeti: gelen istekler + okunmamış özel mesajlar.
+class _FriendsBadge extends StatelessWidget {
+  const _FriendsBadge({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<FriendState>(
+      valueListenable: FriendService.state,
+      builder: (context, st, _) => ValueListenableBuilder<Map<String, int>>(
+        valueListenable: DmService.unread,
+        builder: (context, unread, _) {
+          final n =
+              st.incoming.length + unread.values.fold<int>(0, (a, b) => a + b);
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              child,
+              if (n > 0) Positioned(right: 4, top: -2, child: CountBadge(n)),
+            ],
+          );
+        },
+      ),
     );
   }
 }
