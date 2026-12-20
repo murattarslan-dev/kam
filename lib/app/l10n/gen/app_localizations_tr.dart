@@ -1512,4 +1512,80 @@ class LTr extends L {
   @override
   String get tozResearchNote =>
       'Araştırma ağı gelene kadar bütün tarifler açık.';
+
+  @override
+  String get marketTrade => 'Takas';
+
+  @override
+  String get marketIntro =>
+      'Her şeyi her şeyle takas et: akçe, cevher, kahraman parçası. Pazar her takastan bir bedel alır.';
+
+  @override
+  String marketFee(int pct) {
+    return 'Pazar bedeli: %$pct';
+  }
+
+  @override
+  String get marketFeeResearch => 'Araştırmalar bu bedeli azaltacak.';
+
+  @override
+  String get marketGive => 'Ver';
+
+  @override
+  String get marketTake => 'Al';
+
+  @override
+  String get marketPick => 'Seç';
+
+  @override
+  String marketHave(String n) {
+    return 'Elde $n';
+  }
+
+  @override
+  String marketCost(String n) {
+    return 'Vereceğin: $n';
+  }
+
+  @override
+  String get marketMax => 'En çok';
+
+  @override
+  String get marketSwap => 'Yer değiştir';
+
+  @override
+  String get marketDo => 'Takas et';
+
+  @override
+  String get marketDone => 'Takas tamam';
+
+  @override
+  String get marketNotEnough => 'Yetmiyor';
+
+  @override
+  String get marketSame => 'Aynı şeyi takas edemezsin';
+
+  @override
+  String marketHeroOpened(String name) {
+    return '$name açıldı!';
+  }
+
+  @override
+  String marketRate(String take, String give, String giveName) {
+    return '1 $take = $give $giveName';
+  }
+
+  @override
+  String get marketPickGive => 'Ne vereceksin?';
+
+  @override
+  String get marketPickTake => 'Ne alacaksın?';
+
+  @override
+  String marketShardOf(String name) {
+    return '$name parçası';
+  }
+
+  @override
+  String get marketCrystalNote => 'Kristal takasa girmez.';
 }
