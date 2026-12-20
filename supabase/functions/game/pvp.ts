@@ -17,6 +17,7 @@ import {
   Tx,
   writeMoves,
 } from "./shared.ts";
+import { advance } from "./final.ts";
 
 /// Sıra süresi 60 sn; rakibin cihazı yollayamazsa 15 sn pay ile karşı
 /// taraf süre aşımını yollayabilir.
@@ -194,7 +195,9 @@ export async function pvpAction(
       case "pvp_cancel": {
         await tx`update public.battles
                  set status = 'iptal', phase = null, ended_at = now(), invite_code = null
-                 where id = ${str(args.id)} and player_a = ${uid}
+                 where id = ${str(args.id)}
+                   and (player_a = ${uid}
+                        or (kind = 'turnuva' and player_b = ${uid}))
                    and phase in ('davet', 'hazirlik')`;
         return {};
       }
@@ -238,7 +241,7 @@ export async function pvpAction(
         const id = str(args.id);
         // Önce savaş satırı kilitlenir: iki oyuncunun istekleri sıraya girer.
         const [b] = await tx`select * from public.battles
-          where id = ${id} and kind in ('pvp', 'dostluk')
+          where id = ${id} and kind in ('pvp', 'dostluk', 'turnuva')
           for update`;
         if (!b || (b.player_a !== uid && b.player_b !== uid)) {
           throw new RuleError("no_battle");
@@ -284,6 +287,10 @@ export async function pvpAction(
                          : null},
                        result = ${tx.json({ ...(b.result ?? {}), ...end })}
                    where id = ${id}`;
+          if (b.kind === "turnuva" && b.setup?.event) {
+            // Canlı final maçı: ganimet ve Şan yok, ağaç ilerler.
+            await advance(k, tx, b.setup.event, now);
+          }
           Object.assign(res, end);
         }
         toBroadcast = { id, moves, end };

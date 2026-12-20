@@ -7,9 +7,12 @@
 
 import { Core, Json, RuleError, runCore, sql, Tx } from "./shared.ts";
 import { lockStates, saveState } from "./shared.ts";
+import { finalJoin, finalSync } from "./final.ts";
 
 export const TOUR_ACTIONS = new Set([
   "tour_enter",
+  "tour_final_sync",
+  "tour_final_join",
   "tour_offers",
   "tour_refresh",
   "tour_ad_ticket",
@@ -174,6 +177,14 @@ export async function tourAction(
                              fee_paid = true, updated_at = now()`;
       return {};
     }
+    if (action === "tour_final_sync") {
+      // FİNAL sekmesi açılınca: ağaç kurulur/ilerler, istemci tabloyu okur.
+      await finalSync(k, tx, e, now);
+      return {};
+    }
+    if (action === "tour_final_join") {
+      return await finalJoin(k, tx, e, uid, now);
+    }
     leagueOpen(e, now);
     let en = await lockEntry(tx, e.id, uid);
     if (action === "tour_offers") {
@@ -287,10 +298,10 @@ export async function tourSettle(
                        where id = ${matchId} for update`;
   if (!m || m.status !== "suruyor") return null;
   if (m.final) {
+    // Eski final kopya maçı (artık açılmıyor).
     await tx`update public.tournament_matches
              set status = 'bitti', won = ${won}, delta = 0, ended_at = now()
              where id = ${matchId}`;
-    await tx`select public.tournament_final_advance(${m.event_id})`;
     return 0;
   }
   const [e] = await tx`select * from public.events where id = ${m.event_id}`;

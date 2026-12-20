@@ -293,4 +293,46 @@ void main() {
     expect(after.xp, xpBefore);
     expect(after.akce, akceBefore);
   });
+
+  test('bot-bot savaşı sonuna dek oynanır, günlük tekrar oynatılınca aynı', () {
+    final d = PlayerData()
+      ..granted.addAll(['bozkurt', 'tulpar', 'abra', 'semruk', 'huma']);
+    Map<String, Object?> side(List<String> ids) =>
+        (handleAction(
+                  state: d.toJson(),
+                  action: 'pvp_side',
+                  args: {'team': ids, 'full': true},
+                  now: 0,
+                  seed: 1,
+                ).result['side']
+                as Map)
+            .cast<String, Object?>();
+    final setup = {
+      'v': wireVersion,
+      'mode': 'friendly',
+      'seed': 77,
+      'first': 'b',
+      'a': side(['bozkurt', 'tulpar', 'abra']),
+      'b': side(['semruk', 'huma']),
+    };
+    final out = handleAction(
+      state: null,
+      action: 'battle_auto',
+      args: {'setup': setup},
+      now: 0,
+      seed: 1,
+    );
+    expect(out.error, isNull);
+    expect(out.result['over'], isTrue);
+    final moves = out.result['moves'] as List;
+    final replay = Battle.replay(
+      decodeSetup(setup, heroById: coreHeroOf, tozById: coreTozOf),
+      [
+        for (final m in moves)
+          decodeAction(((m as Map)['m'] as Map).cast<String, Object?>()),
+      ],
+    );
+    expect(replay.state.isOver, isTrue);
+    expect(replay.state.outcome?.winner?.name, out.result['winner']);
+  });
 }

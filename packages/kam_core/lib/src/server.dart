@@ -242,6 +242,21 @@ Map<String, Object?> _apply(
             {'id': id, 'tier': t.name},
         ],
       };
+    case 'battle_auto':
+      // Bot-bot savaşı (turnuva finali, kimse gelmedi): setup Edge'den.
+      final setup = decodeSetup(
+        Map<String, Object?>.from(a['setup'] as Map),
+        heroById: coreHeroOf,
+        tozById: coreTozOf,
+      );
+      final out = autoBattle(setup, BotPreset.bilge.personality);
+      final o = out.outcome;
+      return {
+        'moves': [for (final m in out.moves) m.toJson()],
+        'over': o != null,
+        if (o != null) 'winner': o.winner?.name,
+        if (o != null) 'reason': o.reason.name,
+      };
     case 'pvp_side':
       final side = pvpSide(d, a['team'], fullHp: a['full'] == true, now: now);
       return {'side': encodeSide(side), 'v': wireVersion};

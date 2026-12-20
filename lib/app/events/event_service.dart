@@ -497,15 +497,19 @@ class EventService {
     'entry_level' => 'entryLevel',
     'entry_power' => 'entryPower',
     'no_ad_ticket' => 'noAdTicket',
+    'no_match' => 'noMatch',
+    'too_early' => 'tooEarly',
+    'rival_here' => 'rivalHere',
+    'bot_playing' => 'botPlaying',
     _ => 'other',
   };
 
   // ----------------------------------------------------------------- final
 
-  /// Ağacı sunucuda kurar/ilerletir, sonra okur.
+  /// Ağacı sunucuda kurar/ilerletir (bot-bot maçları dahil), sonra okur.
   static Future<Bracket> bracket(String eventId) async {
     try {
-      await _db.rpc('tournament_final_sync', params: {'p_event': eventId});
+      await GameServer.instance.call('tour_final_sync', {'event': eventId});
     } catch (e) {
       debugPrint('Turnuva: final eşitlenemedi: $e');
     }
@@ -551,70 +555,24 @@ class EventService {
   }
 
   /// Maça gir: canlı oda (battle id, evre: davet | hazirlik | savas).
-  static Future<(String, String)> finalJoin(
-    String eventId,
-    SideSetup side,
-  ) async {
-    try {
-      final r = Map<String, dynamic>.from(
-        await _db.rpc(
-              'tournament_final_join',
-              params: {
-                'p_event': eventId,
-                'p_side': encodeSide(side),
-                'p_version': wireVersion,
-              },
-            )
-            as Map,
-      );
-      return (r['battle_id'] as String, r['phase'] as String? ?? 'davet');
-    } on PostgrestException catch (e) {
-      throw TournamentError(_code(e));
-    }
+  /// Taraf sunucuda turnuva takımından kurulur.
+  static Future<(String, String)> finalJoin(String eventId) async {
+    final r = await GameServer.instance.call('tour_final_join', {
+      'event': eventId,
+    });
+    if (!r.ok) throw TournamentError(_gameCode(r.error!));
+    final m = Map<String, dynamic>.from(r.result as Map);
+    return (m['battle_id'] as String, m['phase'] as String? ?? 'davet');
   }
 
-  /// Rakip gelmedi: rakibin takımıyla oynayan bota karşı maç (savaş satırı).
-  static Future<Map<String, dynamic>> finalVsBot(
-    String eventId,
-    SideSetup side,
-  ) async {
-    try {
-      return Map<String, dynamic>.from(
-        await _db.rpc(
-              'tournament_final_vs_bot',
-              params: {
-                'p_event': eventId,
-                'p_side': encodeSide(side),
-                'p_version': wireVersion,
-              },
-            )
-            as Map,
-      );
-    } on PostgrestException catch (e) {
-      throw TournamentError(_code(e));
-    }
-  }
-
-  /// Bot maçının sonucunu yazar (bot-bot'ta herkes hesaplayıp yazabilir).
-  static Future<void> reportBot(
-    String battleId,
-    Side? winner,
-    int hash,
-    int moves,
-  ) async {
-    try {
-      await _db.rpc(
-        'tournament_final_report',
-        params: {
-          'p_battle': battleId,
-          'p_winner': winner?.name ?? 'draw',
-          'p_hash': hash,
-          'p_moves': moves,
-        },
-      );
-    } catch (e) {
-      debugPrint('Turnuva: bot maçı sonucu yazılamadı: $e');
-    }
+  /// Rakip gelmedi: rakibin takımıyla sunucuda oynayan bota karşı maç.
+  static Future<BattleRoom> finalVsBot(String eventId) async {
+    final args = {'kind': 'tournament_final', 'event': eventId};
+    final r = await GameServer.instance.call('battle_start', args);
+    if (!r.ok) throw TournamentError(_gameCode(r.error!));
+    final room = await BattleRoom.fromReply(r, args);
+    if (room == null) throw const TournamentError('other');
+    return room;
   }
 
   /// Savaşın tüm hamleleri (tekrar oynatma).
@@ -628,33 +586,6 @@ class EventService {
       for (final r in rows)
         decodeAction(Map<String, Object?>.from(r['move'] as Map)),
     ];
-  }
-
-  /// Rakip gelmedi: kopyasıyla savaş (eski yol, kullanılmıyor).
-  static Future<TournamentMatch> finalCopy(String eventId) async {
-    try {
-      final r = Map<String, dynamic>.from(
-        await _db.rpc('tournament_final_copy', params: {'p_event': eventId})
-            as Map,
-      );
-      final t = r['team'];
-      return TournamentMatch(
-        id: r['match_id'] as String,
-        seed: (r['seed'] as num).toInt(),
-        opponentId: r['opponent_id'] as String?,
-        opponentName: r['opponent_name'] as String?,
-        team: t is Map
-            ? decodeSide(
-                Map<String, Object?>.from(t),
-                heroById: PvpService.heroById,
-                tozById: PvpService.tozById,
-              )
-            : null,
-        ticketsLeft: 0,
-      );
-    } on PostgrestException catch (e) {
-      throw TournamentError(_code(e));
-    }
   }
 
   /// Final ağacı değişince.
@@ -699,18 +630,4 @@ class EventService {
       await _db.removeChannel(ch);
     } catch (_) {}
   }
-
-  static String _code(PostgrestException e) => switch (e.code) {
-    'TR003' => 'notStarted',
-    'TR002' => 'ended',
-    'TR004' => 'noEntry',
-    'TR005' => 'noTicket',
-    'TR007' => 'noMatch',
-    'TR008' => 'copyStarted',
-    'TR009' => 'version',
-    'TR010' => 'tooEarly',
-    'TR011' => 'rivalHere',
-    'TR012' => 'botPlaying',
-    _ => 'other',
-  };
 }
