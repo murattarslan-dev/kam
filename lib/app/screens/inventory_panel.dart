@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../economy/chests.dart';
 import '../economy/economy_rules.dart';
 import '../economy/wallet.dart';
 import '../economy/toz_gear.dart';
@@ -17,6 +18,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import 'chest_open.dart';
+import 'market_panel.dart' show chestAsset, chestName;
 import '../../sandbox/battle_hud.dart';
 
 /// Cevher ikonunun yolu (`assets/ui/icon_ore_<element>.png`); yoksa null.
@@ -98,12 +101,7 @@ class InventoryPanel extends StatelessWidget {
               ),
             const SizedBox(height: 14),
             SectionTitle(l.invChests),
-            const _Faded([
-              UiAsset.chestDaily,
-              UiAsset.chestValuable,
-              UiAsset.chestEvent,
-            ]),
-            _empty(l.invChestsEmpty),
+            const _ChestRow(),
           ],
         ),
       ),
@@ -122,34 +120,6 @@ class InventoryPanel extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Henüz olmayan bölümde soluk örnek görseller (Töz yuvaları, sandıklar).
-class _Faded extends StatelessWidget {
-  const _Faded(this.assets);
-
-  final List<UiAsset> assets;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!assets.every(UiAssets.instance.has)) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Opacity(
-        opacity: 0.4,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final a in assets)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: SlotIcon(a, Icons.lock, size: 54),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// Kahraman parçası: Kahramanlar ekranındaki kartın küçüğü (takım
@@ -293,6 +263,84 @@ class _OreTile extends StatelessWidget {
                     fontFamily: KamFonts.title,
                     fontSize: 10,
                     color: KamColors.boneDim,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sandıklar: her tür bir kutu, sayısı ve Aç düğmesi; olmayan soluk.
+class _ChestRow extends StatelessWidget {
+  const _ChestRow();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Chests.instance,
+    builder: (context, _) {
+      final l = L.of(context);
+      return Column(
+        children: [
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final k in ChestKind.values) _ChestTile(kind: k)],
+          ),
+          if (Chests.instance.total == 0) _emptyNote(l.invChestsEmpty),
+        ],
+      );
+    },
+  );
+
+  static Widget _emptyNote(String t) => InventoryPanel._empty(t);
+}
+
+class _ChestTile extends StatelessWidget {
+  const _ChestTile({required this.kind});
+
+  final ChestKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final n = Chests.instance.countOf(kind);
+    return SizedBox(
+      width: 100,
+      child: KamFrame(
+        enabled: n > 0,
+        onTap: n > 0 ? () => openChestFlow(context, kind) : null,
+        semanticLabel: '${chestName(l, kind)} $n',
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Opacity(
+          opacity: n > 0 ? 1 : 0.45,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SlotIcon(chestAsset(kind), Icons.inventory_2, size: 54),
+              const SizedBox(height: 2),
+              Text(
+                '×${kamNum(n)}',
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  color: KamColors.bone,
+                ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  n > 0 ? kamUpper(context, l.chestOpen) : chestName(l, kind),
+                  style: TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                    color: n > 0 ? KamColors.gold : KamColors.boneDim,
                   ),
                 ),
               ),

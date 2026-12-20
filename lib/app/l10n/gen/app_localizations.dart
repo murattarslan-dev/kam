@@ -2988,6 +2988,54 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.'**
   String get marketObaSoon;
+
+  /// No description provided for @chestDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sandık'**
+  String get chestDaily;
+
+  /// No description provided for @chestValuable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değerli sandık'**
+  String get chestValuable;
+
+  /// No description provided for @chestEvent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinlik sandığı'**
+  String get chestEvent;
+
+  /// No description provided for @chestOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get chestOpen;
+
+  /// No description provided for @chestDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get chestDone;
+
+  /// No description provided for @chestPickHero.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçmeli parça: kahraman seç'**
+  String get chestPickHero;
+
+  /// No description provided for @chestPickChoice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçmeli parça seç (×{n})'**
+  String chestPickChoice(int n);
+
+  /// No description provided for @marketFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz'**
+  String get marketFree;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

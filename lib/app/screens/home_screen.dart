@@ -13,6 +13,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
+import '../economy/market.dart';
 import 'inventory_panel.dart';
 import 'market_panel.dart';
 import '../economy/wallet.dart';
@@ -62,7 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Genel güç sıralaması: güç değiştikçe sunucudaki profile yazılır.
-    final account = AppScope.of(context).account;
+    final session = AppScope.of(context);
+    // Pazar rafları kristali oturumdan okur ve harcar.
+    Market.crystals = () => session.crystals;
+    Market.spendCrystals = session.spendCrystals;
+    final account = session.account;
     if (account != null) {
       PowerRanking.startSync(account.client, account.playerId);
       // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
