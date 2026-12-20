@@ -236,7 +236,7 @@ enum _Side { events, ranking, mail, friends, oba, chat }
   _Side.chat => (l.navChat, UiAsset.iconChat, Icons.forum),
   _Side.friends => (l.navFriends, UiAsset.iconFriends, Icons.groups),
   _Side.oba => (
-    tx('Oba', 'Clan'),
+    tx('Boy', 'Clan'),
     UiAsset.iconOba,
     Icons.holiday_village_outlined,
   ),
@@ -983,16 +983,19 @@ class _ChatStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<ChatMessage>>(
-      valueListenable: ChatService.messages,
-      builder: (context, msgs, _) => _build(context, [
-        for (final m in msgs.reversed.take(2).toList().reversed)
-          (m.name, m.body),
-      ]),
+    return ValueListenableBuilder<Map<String, String>>(
+      valueListenable: ChatService.tags,
+      builder: (context, tags, _) => ValueListenableBuilder<List<ChatMessage>>(
+        valueListenable: ChatService.messages,
+        builder: (context, msgs, _) => _build(context, [
+          for (final m in msgs.reversed.take(2).toList().reversed)
+            (tags[m.playerId] ?? '', m.name, m.body),
+        ]),
+      ),
     );
   }
 
-  Widget _build(BuildContext context, List<(String, String)> last) {
+  Widget _build(BuildContext context, List<(String, String, String)> last) {
     final l = L.of(context);
     const style = TextStyle(fontSize: 12, height: 1.3, color: KamColors.bone);
     return Semantics(
@@ -1028,10 +1031,11 @@ class _ChatStrip extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            for (final (who, text) in last)
+                            for (final (tag, who, text) in last)
                               Text.rich(
                                 TextSpan(
                                   children: [
+                                    if (tag.isNotEmpty) chatTagSpan(tag),
                                     TextSpan(
                                       text: '$who: ',
                                       style: const TextStyle(

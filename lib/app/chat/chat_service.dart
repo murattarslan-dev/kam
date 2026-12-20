@@ -29,7 +29,7 @@ class ChatMessage {
 }
 
 /// Gönderim sonucu.
-enum ChatSendResult { ok, empty, tooFast, offline, failed, notFriends }
+enum ChatSendResult { ok, empty, tooFast, offline, failed, blocked }
 
 /// Oyun içi sohbet (Murat 19 Ara): tüm oyuncuların ortak "genel" kanalı.
 /// Açılışta son mesajlar çekilir, yenileri Supabase Realtime ile anında
@@ -47,6 +47,11 @@ class ChatService {
 
   /// Eskiden yeniye son mesajlar.
   static final messages = ValueNotifier<List<ChatMessage>>(const []);
+
+  /// Oyuncu kimliği → boyunun kısa adı (Murat 20 Ara: genel sohbette
+  /// oyuncunun hangi boydan olduğu görünsün). Boysuz oyuncu haritada
+  /// boş dizeyle durur ki tekrar sorulmasın.
+  static final tags = ValueNotifier<Map<String, String>>(const {});
 
   /// Sohbet sunucuya bağlı mı (tablo yoksa ya da bağlantı yoksa false).
   static final available = ValueNotifier<bool>(false);
@@ -101,12 +106,51 @@ class ChatService {
           .limit(keep);
       messages.value = [for (final r in rows.reversed) ChatMessage.fromRow(r)];
       available.value = true;
+      // Boy değişmiş olabilir: açılışta görünen herkesin kısa adı yenilenir.
+      unawaited(_loadTags({for (final m in messages.value) m.playerId}, true));
     } catch (e) {
       debugPrint('Sohbet: mesajlar alınamadı: $e');
     }
   }
 
+  /// Kısa adları sunucudan çeker ([all] değilse yalnız bilinmeyenleri).
+  static Future<void> _loadTags(Set<String> ids, bool all) async {
+    final db = _db;
+    if (db == null) return;
+    final want = all
+        ? ids.toList()
+        : [
+            for (final id in ids)
+              if (!tags.value.containsKey(id)) id,
+          ];
+    if (want.isEmpty) return;
+    try {
+      final rows = await db
+          .from('oba_members')
+          .select('player_id, obalar(tag)')
+          .inFilter('player_id', want);
+      final next = {...tags.value};
+      for (final id in want) {
+        next[id] = '';
+      }
+      for (final r in rows) {
+        next[r['player_id'] as String] =
+            ((r['obalar'] as Map?)?['tag'] as String?) ?? '';
+      }
+      tags.value = next;
+    } catch (e) {
+      debugPrint('Sohbet: kısa adlar alınamadı: $e');
+    }
+  }
+
+  /// Bir oyuncunun kısa adını bilinen değerle yazar (kendi boyu yenilenince).
+  static void setTag(String playerId, String tag) {
+    if (tags.value[playerId] == tag) return;
+    tags.value = {...tags.value, playerId: tag};
+  }
+
   static void _add(ChatMessage m) {
+    unawaited(_loadTags({m.playerId}, false));
     final list = messages.value;
     if (list.any((x) => x.id == m.id)) return;
     final next = [...list, m]..sort((a, b) => a.id.compareTo(b.id));

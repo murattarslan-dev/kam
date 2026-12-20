@@ -2806,7 +2806,7 @@ abstract class L {
   /// No description provided for @mailOba.
   ///
   /// In tr, this message translates to:
-  /// **'Oba'**
+  /// **'Boy'**
   String get mailOba;
 
   /// No description provided for @mailEmpty.
@@ -2818,7 +2818,7 @@ abstract class L {
   /// No description provided for @mailObaSoon.
   ///
   /// In tr, this message translates to:
-  /// **'Obalar yakında. Oba mesajların burada toplanacak.'**
+  /// **'Boylar yakında. Boy mesajların burada toplanacak.'**
   String get mailObaSoon;
 
   /// No description provided for @mailOffline.
@@ -2926,7 +2926,7 @@ abstract class L {
   /// No description provided for @mailObaTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Oba mesajı'**
+  /// **'Boy mesajı'**
   String get mailObaTitle;
 
   /// No description provided for @mailSystemTitle.
@@ -2944,7 +2944,7 @@ abstract class L {
   /// No description provided for @marketOba.
   ///
   /// In tr, this message translates to:
-  /// **'Oba'**
+  /// **'Boy'**
   String get marketOba;
 
   /// No description provided for @marketShelvesTitle.
@@ -2986,7 +2986,7 @@ abstract class L {
   /// No description provided for @marketObaSoon.
   ///
   /// In tr, this message translates to:
-  /// **'Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.'**
+  /// **'Boylar kurulunca, boy üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.'**
   String get marketObaSoon;
 
   /// No description provided for @chestDaily.

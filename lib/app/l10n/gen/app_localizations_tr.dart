@@ -1602,13 +1602,13 @@ class LTr extends L {
   String get mailPvp => 'PvP';
 
   @override
-  String get mailOba => 'Oba';
+  String get mailOba => 'Boy';
 
   @override
   String get mailEmpty => 'Posta kutun boş.';
 
   @override
-  String get mailObaSoon => 'Obalar yakında. Oba mesajların burada toplanacak.';
+  String get mailObaSoon => 'Boylar yakında. Boy mesajların burada toplanacak.';
 
   @override
   String get mailOffline => 'Posta şu an alınamıyor. Bağlantını denetle.';
@@ -1669,7 +1669,7 @@ class LTr extends L {
   }
 
   @override
-  String get mailObaTitle => 'Oba mesajı';
+  String get mailObaTitle => 'Boy mesajı';
 
   @override
   String get mailSystemTitle => 'Duyuru';
@@ -1678,7 +1678,7 @@ class LTr extends L {
   String get marketShelves => 'Raflar';
 
   @override
-  String get marketOba => 'Oba';
+  String get marketOba => 'Boy';
 
   @override
   String get marketShelvesTitle => 'Günün rafları';
@@ -1704,7 +1704,7 @@ class LTr extends L {
 
   @override
   String get marketObaSoon =>
-      'Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.';
+      'Boylar kurulunca, boy üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.';
 
   @override
   String get chestDaily => 'Günlük sandık';

@@ -99,6 +99,7 @@ class _ChatScreenState extends State<ChatScreen> {
         unawaited(ObaService.refreshChat());
       case ChatTab.ozel:
         unawaited(DmService.refreshUnread());
+        unawaited(DmService.refreshThreads());
     }
   }
 
@@ -155,9 +156,9 @@ class _ChatScreenState extends State<ChatScreen> {
       ChatSendResult.tooFast => l.chatTooFast,
       ChatSendResult.offline => l.chatOffline,
       ChatSendResult.failed => l.chatFailed,
-      ChatSendResult.notFriends => tx(
-        'Yalnız arkadaşlarına özel mesaj gönderebilirsin.',
-        'You can only send private messages to your friends.',
+      ChatSendResult.blocked => tx(
+        'Bu oyuncuya mesaj gönderemezsin.',
+        'You cannot message this player.',
       ),
     };
     if (note == null) {
@@ -282,7 +283,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               ),
                               (
                                 ChatTab.oba,
-                                tx('Oba', 'Clan'),
+                                tx('Boy', 'Clan'),
                                 null,
                                 Icons.holiday_village_outlined,
                               ),
@@ -328,8 +329,8 @@ class _NoObaNote extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             tx(
-              'Oba sohbeti obanın üyelerine açık. Bir obaya katıl ya da '
-                  'kendi obanı kur.',
+              'Boy sohbeti boyun üyelerine açık. Bir boya katıl ya da '
+                  'kendi boyunu kur.',
               'Clan chat is open to clan members. Join a clan or '
                   'found your own.',
             ),
@@ -341,7 +342,7 @@ class _NoObaNote extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           KamSmallButton(
-            label: tx('Obalar', 'Clans'),
+            label: tx('Boylar', 'Clans'),
             icon: Icons.groups,
             onTap: () => ObaScreen.open(context),
           ),
@@ -351,7 +352,9 @@ class _NoObaNote extends StatelessWidget {
   );
 }
 
-/// Özel sekmesi: arkadaşlar, okunmamışı olanlar üstte.
+/// Özel sekmesi (Murat 20 Ara): önce sohbetler, kişinin altında son mesaj,
+/// en yeni üstte; sonra henüz konuşulmamış arkadaşlar. Arkadaş olmayan
+/// biriyle de konuşulabilir (profilinden "Mesaj").
 class _DmList extends StatelessWidget {
   const _DmList({required this.onOpen});
 
@@ -360,60 +363,144 @@ class _DmList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<FriendState>(
     valueListenable: FriendService.state,
-    builder: (context, st, _) => ValueListenableBuilder<Map<String, int>>(
-      valueListenable: DmService.unread,
-      builder: (context, unread, _) {
-        final list = [...st.friends]
-          ..sort((a, b) {
-            final d = (unread[b.playerId] ?? 0) - (unread[a.playerId] ?? 0);
-            return d != 0
-                ? d
-                : a.name.toLowerCase().compareTo(b.name.toLowerCase());
-          });
-        if (list.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                st.loaded
-                    ? tx(
-                        'Özel sohbet arkadaşlarınla. Arkadaş ekleyince burada '
-                            'görünürler.',
-                        'Private chat is with your friends. Once you add friends, they '
-                            'show up here.',
-                      )
-                    : tx('Yükleniyor…', 'Loading…'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: KamColors.bone,
-                  shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+    builder: (context, st, _) => ValueListenableBuilder<List<DmThread>>(
+      valueListenable: DmService.threads,
+      builder: (context, threads, _) => ValueListenableBuilder<Map<String, String>>(
+        valueListenable: FriendService.blocked,
+        builder: (context, blocked, _) => ValueListenableBuilder<Map<String, int>>(
+          valueListenable: DmService.unread,
+          builder: (context, unread, _) {
+            for (final f in st.friends) {
+              DmService.rememberName(f.playerId, f.name);
+            }
+            final friendName = {for (final f in st.friends) f.playerId: f.name};
+            final shown = [
+              for (final t in threads)
+                if (!blocked.containsKey(t.peerId)) t,
+            ];
+            final talked = {for (final t in shown) t.peerId};
+            final rest =
+                [
+                  for (final f in st.friends)
+                    if (!talked.contains(f.playerId)) f,
+                ]..sort(
+                  (a, b) =>
+                      a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                );
+            if (shown.isEmpty && rest.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    st.loaded && DmService.threadsLoaded.value
+                        ? tx(
+                            'Henüz özel sohbetin yok. Bir oyuncunun profilinden '
+                                '"Mesaj" ile yazabilirsin; arkadaşların da burada '
+                                'görünür.',
+                            'No private chats yet. Message any player from their '
+                                'profile; your friends show up here too.',
+                          )
+                        : tx('Yükleniyor…', 'Loading…'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: KamColors.bone,
+                      shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          );
-        }
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+              children: [
+                if (shown.isNotEmpty) ...[
+                  SectionTitle(tx('Sohbetler', 'Chats')),
+                  for (final t in shown)
+                    _DmRow(
+                      playerId: t.peerId,
+                      name: friendName[t.peerId] ?? t.peerName,
+                      last: t,
+                      unread: unread[t.peerId] ?? 0,
+                      onOpen: onOpen,
+                    ),
+                ],
+                if (rest.isNotEmpty) ...[
+                  SectionTitle(tx('Arkadaşlar', 'Friends')),
+                  for (final f in rest)
+                    _DmRow(
+                      playerId: f.playerId,
+                      name: f.name,
+                      unread: unread[f.playerId] ?? 0,
+                      onOpen: onOpen,
+                    ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+/// Özel sekmesinde bir kişi: avatar, ad, altında son mesaj ve saati.
+class _DmRow extends StatelessWidget {
+  const _DmRow({
+    required this.playerId,
+    required this.name,
+    required this.unread,
+    required this.onOpen,
+    this.last,
+  });
+
+  final String playerId;
+  final String name;
+  final int unread;
+  final DmThread? last;
+  final void Function(String id, String name) onOpen;
+
+  static String _when(DateTime at) {
+    final now = DateTime.now();
+    final hm =
+        '${at.hour.toString().padLeft(2, '0')}:'
+        '${at.minute.toString().padLeft(2, '0')}';
+    if (at.year == now.year && at.month == now.month && at.day == now.day) {
+      return hm;
+    }
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (at.year == yesterday.year &&
+        at.month == yesterday.month &&
+        at.day == yesterday.day) {
+      return tx('Dün', 'Yesterday');
+    }
+    return '${at.day.toString().padLeft(2, '0')}.'
+        '${at.month.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last = this.last;
+    final bold = unread > 0;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: KamFrame(
+        onTap: () => onOpen(playerId, name),
+        semanticLabel: last == null ? name : '$name: ${last.lastBody}',
+        padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
+        child: Row(
           children: [
-            SectionTitle(tx('Özel sohbet', 'Private chat')),
-            for (final f in list)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: KamFrame(
-                  onTap: () => onOpen(f.playerId, f.name),
-                  semanticLabel: f.name,
-                  padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
-                  child: Row(
+            PlayerAvatar(playerId: playerId, name: name, size: 40),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     children: [
-                      PlayerAvatar(
-                        playerId: f.playerId,
-                        name: f.name,
-                        size: 36,
-                      ),
-                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          f.name,
+                          name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -424,17 +511,44 @@ class _DmList extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if ((unread[f.playerId] ?? 0) > 0)
-                        CountBadge(unread[f.playerId]!),
+                      if (last != null)
+                        Text(
+                          _when(last.lastAt),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: bold ? KamColors.gold : KamColors.boneDim,
+                          ),
+                        ),
                     ],
                   ),
-                ),
+                  if (last != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        last.lastMine
+                            ? tx(
+                                'Sen: ${last.lastBody}',
+                                'You: ${last.lastBody}',
+                              )
+                            : last.lastBody,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+                          color: bold ? KamColors.bone : KamColors.boneDim,
+                        ),
+                      ),
+                    ),
+                ],
               ),
+            ),
+            if (unread > 0) ...[const SizedBox(width: 8), CountBadge(unread)],
           ],
-        );
-      },
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }
 
 /// Kanal başlığı: kazınmış yazı ve altında Orhun şeridi.
@@ -454,7 +568,7 @@ class _ChannelBar extends StatelessWidget {
           SectionTitle(
             oba
                 ? tx(
-                    'Oba: ${ObaService.state.value.oba?.name ?? ''}',
+                    'Boy: ${ObaService.state.value.oba?.name ?? ''}',
                     'Clan: ${ObaService.state.value.oba?.name ?? ''}',
                   )
                 : l.chatChannelGeneral,
@@ -501,7 +615,7 @@ class _MessageList extends StatelessWidget {
                         )
                       : oba
                       ? tx(
-                          'Obada henüz kimse konuşmadı. İlk sözü sen söyle.',
+                          'Boyda henüz kimse konuşmadı. İlk sözü sen söyle.',
                           'Nobody in the clan has spoken yet. Say the first word.',
                         )
                       : l.chatNoMessages,
@@ -600,16 +714,28 @@ class _MessageRow extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => openChatPlayer(context, m),
-        child: Text(
-          m.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: KamFonts.title,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
-            color: mine ? KamColors.ember : KamColors.gold,
-          ),
+        child: ValueListenableBuilder<Map<String, String>>(
+          valueListenable: ChatService.tags,
+          builder: (context, tags, _) {
+            // Genel sohbette adın önünde boyun kısa adı (Murat 20 Ara).
+            final tag = where == 'genel' ? tags[m.playerId] ?? '' : '';
+            return Text.rich(
+              TextSpan(
+                children: [
+                  if (tag.isNotEmpty) chatTagSpan(tag),
+                  TextSpan(text: m.name),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: mine ? KamColors.ember : KamColors.gold,
+              ),
+            );
+          },
         ),
       ),
     );
@@ -869,3 +995,14 @@ class _Composer extends StatelessWidget {
 /// aynı ekran; Murat 19 Ara: küçük pencere değil).
 Future<void> openChatPlayer(BuildContext context, ChatMessage m) =>
     PlayerProfileScreen.open(context, playerId: m.playerId, name: m.name);
+
+/// Boy kısa adı, oyuncu adının önünde: [KAY] Murat.
+TextSpan chatTagSpan(String tag) => TextSpan(
+  text: '[$tag] ',
+  style: const TextStyle(
+    fontFamily: KamFonts.title,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.5,
+    color: KamColors.boneDim,
+  ),
+);

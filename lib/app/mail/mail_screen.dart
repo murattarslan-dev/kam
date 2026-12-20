@@ -124,7 +124,7 @@ class _MailScreenState extends State<MailScreen> {
                             return _EmptyNote(
                               _filter == MailFilter.oba
                                   ? tx(
-                                      'Oba postası yok. Oba haberleri, davetler '
+                                      'Boy postası yok. Boy haberleri, davetler '
                                           've satılan teklifler burada görünür.',
                                       'No clan mail. Clan news, invites '
                                           'and sold offers show up here.',
