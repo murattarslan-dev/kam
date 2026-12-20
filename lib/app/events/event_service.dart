@@ -3,6 +3,8 @@ import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../pvp/pvp_service.dart';
+import '../server/battle_room.dart';
+import '../server/game_server.dart';
 
 /// Etkinlikler (Murat 20 Ara). Şimdilik tek tür: turnuva (puan ligi).
 /// Etkinlik satırları sunucuda (events); kurallar config'te.
@@ -349,61 +351,52 @@ class EventService {
     }
   }
 
-  /// Katılır ya da takımı değiştirir.
-  static Future<void> enter(String eventId, SideSetup side) async {
-    try {
-      await _db.rpc(
-        'tournament_enter',
-        params: {'p_event': eventId, 'p_team': encodeSide(side)},
-      );
-    } on PostgrestException catch (e) {
-      throw TournamentError(_code(e));
-    }
+  /// Katılır ya da takımı değiştirir; kadroyu sunucu kurar (game işlevi).
+  static Future<void> enter(String eventId, List<String> team) async {
+    final r = await GameServer.instance.call('tour_enter', {
+      'event': eventId,
+      'team': team,
+    });
+    if (!r.ok) throw TournamentError(_gameCode(r.error!));
   }
 
-  /// Bilet harcar, rakibi getirir.
-  static Future<TournamentMatch> start(String eventId) async {
-    try {
-      final r = Map<String, dynamic>.from(
-        await _db.rpc('tournament_start', params: {'p_event': eventId}) as Map,
-      );
-      final t = r['team'];
-      return TournamentMatch(
-        id: r['match_id'] as String,
-        seed: (r['seed'] as num).toInt(),
-        opponentId: r['opponent_id'] as String?,
-        opponentName: r['opponent_name'] as String?,
-        opponentPoints: (r['opponent_points'] as num?)?.toInt(),
-        team: t is Map
-            ? decodeSide(
-                Map<String, Object?>.from(t),
-                heroById: PvpService.heroById,
-                tozById: PvpService.tozById,
-              )
-            : null,
-        ticketsLeft: (r['tickets_left'] as num).toInt(),
-      );
-    } on PostgrestException catch (e) {
-      throw TournamentError(_code(e));
-    }
+  /// Bilet harcar, rakibi seçer ve lig maçını sunucuda açar.
+  static Future<BattleRoom> start(String eventId) async {
+    final args = {'kind': 'tournament', 'event': eventId};
+    final r = await GameServer.instance.call('battle_start', args);
+    if (!r.ok) throw TournamentError(_gameCode(r.error!));
+    final room = await BattleRoom.fromReply(r, args);
+    if (room == null) throw const TournamentError('other');
+    return room;
   }
 
-  /// Sonucu yazar; puan değişimini döner (yazılamazsa null).
-  static Future<int?> finish(String matchId, bool won) async {
-    for (var i = 0; i < 3; i++) {
+  /// Sunucunun yazdığı puan değişimi (yazılmadıysa null).
+  static Future<int?> matchDelta(String matchId) async {
+    for (var i = 0; i < 4; i++) {
       try {
-        final d = await _db.rpc(
-          'tournament_finish',
-          params: {'p_match': matchId, 'p_won': won},
-        );
-        return (d as num?)?.toInt();
+        final r = await _db
+            .from('tournament_matches')
+            .select('status, delta')
+            .eq('id', matchId)
+            .maybeSingle();
+        if (r != null && r['status'] != 'suruyor') {
+          return (r['delta'] as num?)?.toInt();
+        }
       } catch (e) {
-        debugPrint('Turnuva: sonuç yazılamadı: $e');
-        await Future<void>.delayed(const Duration(seconds: 1));
+        debugPrint('Turnuva: sonuç okunamadı: $e');
       }
+      await Future<void>.delayed(const Duration(milliseconds: 700));
     }
     return null;
   }
+
+  static String _gameCode(String code) => switch (code) {
+    'not_started' => 'notStarted',
+    'ended' => 'ended',
+    'no_entry' => 'noEntry',
+    'no_ticket' => 'noTicket',
+    _ => 'other',
+  };
 
   // ----------------------------------------------------------------- final
 

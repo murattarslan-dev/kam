@@ -19,6 +19,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { PVP_ACTIONS, pvpAction } from "./pvp.ts";
+import { TOUR_ACTIONS, tourAction, tourSettle, tourStart } from "./tour.ts";
 import {
   broadcast,
   Json,
@@ -80,9 +81,32 @@ Deno.serve(async (req) => {
   delete args.log;
   delete args.rivalState;
 
-  if (PVP_ACTIONS.has(action)) {
+  if (action === "battle_quit") {
+    // Savaştan çıkıldı: savaş kapanır, turnuva maçıysa yenilgi yazılır.
     try {
-      const result = await pvpAction(k, uid, action, args, now);
+      const result = await sql.begin(async (tx) => {
+        const id = typeof args.id === "string" ? args.id : "";
+        const [b] = await tx`update public.battles
+          set status = 'iptal', ended_at = now()
+          where id = ${id} and player_a = ${uid} and status = 'suruyor'
+            and kind in ${tx(BATTLE_KINDS)}
+          returning setup`;
+        const tour = b?.setup?.meta?.tour;
+        if (tour?.match) await tourSettle(tx, tour.match, false);
+        return {};
+      });
+      return reply(200, { result, now });
+    } catch (e) {
+      console.error("game", action, e);
+      return reply(500, { error: "server" });
+    }
+  }
+
+  if (PVP_ACTIONS.has(action) || TOUR_ACTIONS.has(action)) {
+    try {
+      const result = PVP_ACTIONS.has(action)
+        ? await pvpAction(k, uid, action, args, now)
+        : await tourAction(k, uid, action, args, now);
       return reply(200, { result, now, core: k.version });
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code, now });
@@ -125,6 +149,14 @@ Deno.serve(async (req) => {
           : [];
         args.rivalState = t?.data ?? null;
       }
+      let tourInfo: Json = null;
+      if (action === "battle_start" && args.kind === "tournament") {
+        // Turnuva lig maçı: bilet, rakip ve taraflar sunucudan.
+        const event = typeof args.event === "string" ? args.event : "";
+        const t = await tourStart(tx, uid, event, now);
+        Object.assign(args, t.args);
+        tourInfo = t.info;
+      }
 
       const res = JSON.parse(k.handle(JSON.stringify({
         state: row.data,
@@ -160,6 +192,7 @@ Deno.serve(async (req) => {
           returning id`;
         battle = b;
         res.result.id = b.id;
+        if (tourInfo) res.result.info = tourInfo;
       }
       if (!res.error && battle) {
         const moves = (res.result.moves ?? []) as Move[];
@@ -172,6 +205,12 @@ Deno.serve(async (req) => {
                        winner = ${res.result.winner === "a" ? uid : null},
                        result = ${tx.json(end as Json)}
                    where id = ${battle.id as string}`;
+          const tour = (args.record as Json)?.meta?.tour;
+          if (tour?.match) {
+            const delta = await tourSettle(tx, tour.match, res.result.winner === "a");
+            res.result.tour = { delta };
+            end.tour = { delta };
+          }
         }
         toBroadcast = { id: battle.id as string, moves, end };
       }
@@ -191,6 +230,7 @@ Deno.serve(async (req) => {
       core: out.version,
     });
   } catch (e) {
+    if (e instanceof RuleError) return reply(400, { error: e.code, now });
     console.error("game", action, e);
     return reply(500, { error: "server" });
   }

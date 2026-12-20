@@ -56,7 +56,17 @@ class RoomReply {
 }
 
 class BattleRoom {
-  BattleRoom._(this.id, this.record, this.setup, this.opening, this._args);
+  BattleRoom._(
+    this.id,
+    this.record,
+    this.setup,
+    this.opening,
+    this._args, {
+    this.info = const {},
+  });
+
+  /// Sunucunun açılışta eklediği bilgiler (ör. turnuva rakibinin adı).
+  final Map<String, Object?> info;
 
   /// `battles.id`.
   final String id;
@@ -76,8 +86,14 @@ class BattleRoom {
   /// Savaşı sunucuda açar. Hikaye: `{kind: story, story: id}`; hazırlık:
   /// `{kind: practice, team, rival, rivalTier, rivalLevel, first, bot,
   /// difficulty}`. Açılamazsa null.
-  static Future<BattleRoom?> start(Map<String, Object?> args) async {
-    final r = await GameServer.instance.call('battle_start', args);
+  static Future<BattleRoom?> start(Map<String, Object?> args) async =>
+      fromReply(await GameServer.instance.call('battle_start', args), args);
+
+  /// battle_start cevabından oda (hata koduna bakmak isteyenler için).
+  static Future<BattleRoom?> fromReply(
+    GameReply r,
+    Map<String, Object?> args,
+  ) async {
     final id = r.result['id'];
     final rec = r.result['record'];
     if (!r.ok || id is! String || rec is! Map) {
@@ -91,6 +107,7 @@ class BattleRoom {
       record.setup(),
       _moves(r.result['moves']),
       args,
+      info: Map<String, Object?>.from(r.result['info'] as Map? ?? const {}),
     );
   }
 
@@ -156,7 +173,12 @@ class BattleRoom {
     }
   }
 
-  void close() {
+  /// Odayı kapatır. [quit]: savaş bitmeden çıkıldı (sunucu savaşı kapatır;
+  /// turnuva maçıysa yenilgi yazar).
+  void close({bool quit = false}) {
+    if (quit) {
+      GameServer.instance.call('battle_quit', {'id': id});
+    }
     final ch = _channel;
     _channel = null;
     if (ch != null) {
