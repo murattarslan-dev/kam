@@ -25,6 +25,8 @@ import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
+import '../mail/mail_screen.dart';
+import '../mail/mail_service.dart';
 import '../profile/player_avatar.dart';
 import '../pvp/pvp_lobby.dart';
 
@@ -61,6 +63,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // Oyun içi sohbet: son mesajlar ve anlık yenileri (şerit ve ekran).
       ChatService.start(account.client, account.playerId);
       PlayerAvatars.start(account.client, account.playerId);
+      // Posta kutusu: okunmamış rozeti ve anlık yeni postalar.
+      MailService.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -200,8 +204,9 @@ enum _Section { story, heroes, battle, market, inventory }
 
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
 /// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
-/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama ve sohbet
-/// dışındakiler şimdilik "yakında".
+/// Sohbet alt menünün üstündeki şeritten açılır. Posta (Murat 20 Ara)
+/// okunmamış sayısını rozetle gösterir. Etkinlikler ve Arkadaşlar şimdilik
+/// "yakında".
 enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -221,6 +226,12 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    return;
+  }
+  if (side == _Side.mail) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const MailScreen()));
     return;
   }
   if (side == _Side.chat) {
@@ -748,12 +759,18 @@ class _SideColumn extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 final (title, asset, icon) = _sideInfo(l, s);
-                return _SideButton(
+                Widget button(int badge) => _SideButton(
                   title: title,
                   asset: asset,
                   icon: icon,
                   size: compact ? 42 : 48,
+                  badge: badge,
                   onTap: () => _openSide(context, s),
+                );
+                if (s != _Side.mail) return button(0);
+                return ValueListenableBuilder<int>(
+                  valueListenable: MailService.unread,
+                  builder: (context, n, _) => button(n),
                 );
               },
             ),
@@ -770,6 +787,7 @@ class _SideButton extends StatelessWidget {
     required this.icon,
     required this.size,
     required this.onTap,
+    this.badge = 0,
   });
 
   final String title;
@@ -777,6 +795,9 @@ class _SideButton extends StatelessWidget {
   final IconData icon;
   final double size;
   final VoidCallback onTap;
+
+  /// Okunmamış sayısı (0: rozet yok).
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -823,6 +844,30 @@ class _SideButton extends StatelessWidget {
                         color: KamColors.gold,
                       ),
                     ),
+                    if (badge > 0)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 18),
+                          height: 18,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: KamColors.kilimRed,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: KamColors.gold),
+                          ),
+                          child: Text(
+                            badge > 99 ? '99+' : '$badge',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: KamColors.bone,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
