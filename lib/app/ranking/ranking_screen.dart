@@ -103,24 +103,52 @@ class _RankingScreenState extends State<RankingScreen> {
           // Güç / Şan sekmeleri (Murat 19 Ara).
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: SegmentedButton<RankBy>(
-              segments: const [
-                ButtonSegment(
-                  value: RankBy.power,
-                  label: Text('GÜÇ'),
-                  icon: Icon(Icons.shield_moon),
-                ),
-                ButtonSegment(
-                  value: RankBy.san,
-                  label: Text('ŞAN'),
-                  icon: Icon(Icons.military_tech),
-                ),
+            child: Row(
+              children: [
+                for (final (by, label, asset) in const [
+                  (RankBy.power, 'GÜÇ', UiAsset.iconPower),
+                  (RankBy.san, 'ŞAN', UiAsset.iconPvp),
+                ])
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: KamFrame(
+                        selected: _by == by,
+                        semanticLabel: label,
+                        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                        onTap: () {
+                          if (_by == by) return;
+                          setState(() => _by = by);
+                          _load();
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SlotIcon(
+                              asset,
+                              by == RankBy.power
+                                  ? Icons.shield_moon
+                                  : Icons.military_tech,
+                              size: 26,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontFamily: KamFonts.title,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                                color: _by == by
+                                    ? KamColors.gold
+                                    : KamColors.bone,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
               ],
-              selected: {_by},
-              onSelectionChanged: (v) {
-                setState(() => _by = v.first);
-                _load();
-              },
             ),
           ),
           RankingBody(
@@ -235,7 +263,12 @@ class _RankRow extends StatelessWidget {
           SizedBox(
             width: 36,
             child: medal != null
-                ? Icon(Icons.emoji_events, color: medal, size: large ? 30 : 26)
+                ? SlotIcon(
+                    trophyFor(r),
+                    Icons.emoji_events,
+                    color: medal,
+                    size: large ? 32 : 28,
+                  )
                 : Text(
                     r > 0 ? '$r' : '—',
                     textAlign: TextAlign.center,

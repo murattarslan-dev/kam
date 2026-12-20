@@ -77,3 +77,14 @@ revoke execute on function public.inv_add(uuid, text, text, bigint, boolean) fro
 -- PvP takımını kendisi değiştirebilir.
 revoke update on public.profiles from authenticated;
 grant update (display_name, avatar, pvp_team) on public.profiles to authenticated;
+
+-- Oba pazarındaki alışverişler satırı başka oyuncu adına değiştirir;
+-- istemci Realtime ile haberdar olur.
+alter publication supabase_realtime add table public.player_state;
+
+-- Ara çözüm player_inventory'deki (oba thread'i) akçe/cevher/parça
+-- toplamları ilk kayda taşınır.
+insert into public.player_state (player_id, data)
+select player_id, jsonb_build_object('akce', akce, 'ore', ore, 'shards', shards)
+from public.player_inventory
+on conflict (player_id) do nothing;

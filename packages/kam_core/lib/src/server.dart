@@ -8,6 +8,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'chests.dart';
 import 'market.dart';
 import 'player.dart';
 
@@ -115,6 +116,12 @@ Map<String, Object?> _apply(
       return {'opened': d.trade(give, take, _i(a, 'amount')).toList()};
     case 'shelf_buy':
       return {'opened': d.buyShelf(_s(a, 'offer'), now).toList()};
+    case 'chest_open':
+      final k = ChestKind.values.asNameMap()[_s(a, 'kind')];
+      if (k == null) throw const GameRuleError('bad_args');
+      return d.openChest(k, rng).toJson();
+    case 'chest_choice':
+      return {'opened': d.chooseChestShards(_hero(a).id).toList()};
     case 'heal_crystals':
       final heroes = [
         for (final id in _ids(a, 'heroes'))

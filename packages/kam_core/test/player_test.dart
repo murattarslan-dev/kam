@@ -301,4 +301,42 @@ void main() {
     expect(d.finishChapter(5), isFalse);
     expect(d.storyDone, 1);
   });
+
+  group('sandık', () {
+    test('günlük sandık ücretsiz, günde bir; açınca akçe ve 5+1 parça', () {
+      final d = PlayerData();
+      final t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
+      d.buyShelf('chestDaily', t);
+      expect(() => d.buyShelf('chestDaily', t), throwsA(isA<GameRuleError>()));
+      expect(d.chestsOf(ChestKind.daily), 1);
+      final r = d.openChest(ChestKind.daily, Random(3));
+      expect(d.chestsOf(ChestKind.daily), 0);
+      expect(d.akce, 300);
+      expect(r.shards.values.fold(0, (a, b) => a + b), 5);
+      expect(d.chestChoice, 1);
+      d.chooseChestShards('tepegoz');
+      expect(d.shardsOf('tepegoz'), (r.shards['tepegoz'] ?? 0) + 1);
+      expect(d.chestChoice, 0);
+      expect(() => d.chooseChestShards('tepegoz'), throwsA(isA<GameRuleError>()));
+      expect(() => d.openChest(ChestKind.daily, Random(1)), throwsA(isA<GameRuleError>()));
+    });
+
+    test('değerli sandık kristalsiz alınamaz, kristalle alınır', () {
+      final d = PlayerData();
+      final t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
+      expect(() => d.buyShelf('chestValuable', t), throwsA(isA<GameRuleError>()));
+      d.crystals = 150;
+      d.buyShelf('chestValuable', t);
+      expect(d.crystals, 50);
+      expect(d.chestsOf(ChestKind.valuable), 1);
+    });
+
+    test('kristal ve sandık takasa girmez', () {
+      final d = PlayerData()..crystals = 100;
+      expect(
+        () => d.trade(const TradeItem.crystal(), const TradeItem.akce(), 10),
+        throwsA(isA<GameRuleError>()),
+      );
+    });
+  });
 }

@@ -9,18 +9,21 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../economy/chests.dart';
 import '../economy/market.dart';
 import '../economy/shelves.dart';
 import '../economy/wallet.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../oba/oba_market.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import '../../sandbox/battle_hud.dart';
+import 'chest_open.dart';
 import 'inventory_panel.dart' show oreIconPath;
 
 /// Takas kaleminin adı.
@@ -28,6 +31,20 @@ String tradeItemName(L l, TradeItem item) => switch (item.kind) {
   TradeKind.akce => l.resAkce,
   TradeKind.ore => l.oreOf(elementLabel(l, item.element!)),
   TradeKind.shard => l.marketShardOf(item.hero?.name(l) ?? item.heroId!),
+  TradeKind.crystal => l.resCrystal,
+  TradeKind.chest => chestName(l, item.chest!),
+};
+
+String chestName(L l, ChestKind k) => switch (k) {
+  ChestKind.daily => l.chestDaily,
+  ChestKind.valuable => l.chestValuable,
+  ChestKind.event => l.chestEvent,
+};
+
+UiAsset chestAsset(ChestKind k) => switch (k) {
+  ChestKind.daily => UiAsset.chestDaily,
+  ChestKind.valuable => UiAsset.chestValuable,
+  ChestKind.event => UiAsset.chestEvent,
 };
 
 /// Takas kaleminin ikonu: akçe, cevher ya da kahramanın portresi.
@@ -42,6 +59,10 @@ class TradeItemIcon extends StatelessWidget {
     switch (item.kind) {
       case TradeKind.akce:
         return SlotIcon(UiAsset.iconAkce, Icons.toll, size: size);
+      case TradeKind.crystal:
+        return SlotIcon(UiAsset.iconCrystal, Icons.diamond, size: size);
+      case TradeKind.chest:
+        return SlotIcon(chestAsset(item.chest!), Icons.inventory_2, size: size);
       case TradeKind.ore:
         final e = item.element!;
         final path = oreIconPath(e) ?? elementIconPath(e);
@@ -131,7 +152,7 @@ class _TradePanelState extends State<TradePanel> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      builder: (_) => _ItemPicker(give: give, exclude: give ? _take : _give),
+      builder: (_) => TradeItemPicker(give: give, exclude: give ? _take : _give),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -226,7 +247,7 @@ class _TradePanelState extends State<TradePanel> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: _ItemBox(
+                  child: TradeItemBox(
                     label: l.marketGive,
                     item: _give,
                     onTap: () => _pick(give: true),
@@ -249,7 +270,7 @@ class _TradePanelState extends State<TradePanel> {
                   ),
                 ),
                 Expanded(
-                  child: _ItemBox(
+                  child: TradeItemBox(
                     label: l.marketTake,
                     item: take,
                     onTap: () => _pick(give: false),
@@ -277,7 +298,7 @@ class _TradePanelState extends State<TradePanel> {
                 ),
               ),
               const SizedBox(height: 14),
-              _AmountRow(
+              TradeAmountRow(
                 amount: _amount,
                 max: maxN,
                 onChanged: setAmount,
@@ -308,6 +329,7 @@ class _TradePanelState extends State<TradePanel> {
                   child: KamButton(
                     label: l.marketDo,
                     icon: Icons.handshake,
+                    asset: UiAsset.iconTrade,
                     busy: _busy,
                     onPressed: enough ? _trade : null,
                   ),
@@ -343,8 +365,9 @@ class _TradePanelState extends State<TradePanel> {
 const _shade = [Shadow(color: Colors.black, blurRadius: 6)];
 
 /// "Ver" / "Al" kutusu: başlık, ikon, ad, eldeki miktar.
-class _ItemBox extends StatelessWidget {
-  const _ItemBox({
+class TradeItemBox extends StatelessWidget {
+  const TradeItemBox({
+    super.key,
     required this.label,
     required this.item,
     required this.onTap,
@@ -408,8 +431,9 @@ class _ItemBox extends StatelessWidget {
 }
 
 /// Alınacak miktar: −10, −1, sayı, +1, +10, En çok.
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({
+class TradeAmountRow extends StatelessWidget {
+  const TradeAmountRow({
+    super.key,
     required this.amount,
     required this.max,
     required this.onChanged,
@@ -481,8 +505,8 @@ class _StepButton extends StatelessWidget {
 
 /// Seçim listesi: akçe, altı cevher, bütün kahramanların parçaları.
 /// Verirken elde olmayan soluk ve seçilemez.
-class _ItemPicker extends StatelessWidget {
-  const _ItemPicker({required this.give, required this.exclude});
+class TradeItemPicker extends StatelessWidget {
+  const TradeItemPicker({super.key, required this.give, required this.exclude});
 
   final bool give;
   final TradeItem? exclude;
@@ -523,6 +547,7 @@ class _ItemPicker extends StatelessWidget {
                       TradeKind.akce => l.resAkce,
                       TradeKind.ore => elementLabel(l, item.element!),
                       TradeKind.shard => item.hero?.name(l) ?? '',
+                      _ => tradeItemName(l, item),
                     },
                     style: const TextStyle(
                       fontSize: 10,
@@ -696,7 +721,7 @@ class _MarketPanelState extends State<MarketPanel> {
         Expanded(
           child: switch (_tab) {
             MarketTab.shelves => const _ShelvesView(),
-            MarketTab.oba => const _ObaView(),
+            MarketTab.oba => const ObaMarketView(),
             MarketTab.trade => const TradePanel(),
           },
         ),
@@ -723,6 +748,11 @@ class _ShelvesViewState extends State<_ShelvesView> {
     final r = await Shelves.instance.buy(o, opened: opened);
     if (!mounted) return;
     setState(() => _busy = null);
+    // Sandık alınınca hemen açılış ekranı (açmazsa Envanter'de kalır).
+    if (r == ShelfResult.ok && o.item.kind == TradeKind.chest) {
+      await openChestFlow(context, o.item.chest!);
+      return;
+    }
     final text = switch (r) {
       ShelfResult.ok when opened.isNotEmpty => l.marketHeroOpened(
         [
@@ -846,17 +876,29 @@ class _ShelfCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  kamNum(o.priceAmount),
-                  style: TextStyle(
-                    fontFamily: KamFonts.title,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: afford ? KamColors.bone : const Color(0xFFE5534B),
+                if (o.priceAmount == 0)
+                  Text(
+                    kamUpper(context, l.marketFree),
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: KamColors.gold,
+                    ),
+                  )
+                else ...[
+                  Text(
+                    kamNum(o.priceAmount),
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: afford ? KamColors.bone : const Color(0xFFE5534B),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                TradeItemIcon(o.price, size: 22),
+                  const SizedBox(width: 4),
+                  TradeItemIcon(o.price, size: 22),
+                ],
               ],
             ),
           ),
@@ -880,47 +922,5 @@ class _ShelfCard extends StatelessWidget {
             ),
             child: Padding(padding: const EdgeInsets.all(10), child: content),
           );
-  }
-}
-
-/// Oba takası: obalar gelince oyuncuların kendi koydukları teklifler.
-class _ObaView extends StatelessWidget {
-  const _ObaView();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SlotIcon(UiAsset.iconOba, Icons.groups, size: 72),
-            const SizedBox(height: 10),
-            Text(
-              kamUpper(context, l.comingSoonTitle),
-              style: const TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-                color: KamColors.gold,
-                shadows: _shade,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l.marketObaSoon,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: KamColors.bone,
-                shadows: _shade,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

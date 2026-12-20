@@ -73,8 +73,8 @@ void main() {
     () async {
       await start(akce: 100000);
       final day1 = Shelves.instance.today;
-      expect(day1.length, 5);
-      final hero = day1.first;
+      expect(day1.length, 7);
+      final hero = day1.firstWhere((o) => o.id == 'hero');
       expect(hero.price, const TradeItem.akce());
       for (var i = 0; i < hero.limit; i++) {
         expect(await Shelves.instance.buy(hero), ShelfResult.ok);
@@ -82,10 +82,8 @@ void main() {
       expect(await Shelves.instance.buy(hero), ShelfResult.soldOut);
       expect(HeroShards.instance.shardsOf(hero.item.heroId!), 5);
       t = DateTime.utc(2026, 12, 21, 9).millisecondsSinceEpoch;
-      expect(
-        Shelves.instance.leftOf(Shelves.instance.today.first),
-        Shelves.instance.today.first.limit,
-      );
+      final next = Shelves.instance.today.firstWhere((o) => o.id == 'hero');
+      expect(Shelves.instance.leftOf(next), next.limit);
     },
   );
 

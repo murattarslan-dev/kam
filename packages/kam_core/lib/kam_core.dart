@@ -4,6 +4,7 @@
 /// kodu yalnız ekranda göstermek için okur.
 library;
 
+export 'src/chests.dart';
 export 'src/economy_rules.dart';
 export 'src/loot.dart';
 export 'src/market.dart';

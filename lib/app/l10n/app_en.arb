@@ -481,5 +481,13 @@
   "marketSoldOut": "Sold out for today",
   "marketBought": "Purchased",
   "marketBuy": "Buy",
-  "marketObaSoon": "Once obas arrive, oba members will post their own trade offers here: any item, for anything they want, in amounts they set."
+  "marketObaSoon": "Once obas arrive, oba members will post their own trade offers here: any item, for anything they want, in amounts they set.",
+  "chestDaily": "Daily chest",
+  "chestValuable": "Valuable chest",
+  "chestEvent": "Event chest",
+  "chestOpen": "Open",
+  "chestDone": "Done",
+  "chestPickHero": "Choice shard: pick a hero",
+  "chestPickChoice": "Pick choice shard (×{n})",
+  "marketFree": "Free"
 }

@@ -116,11 +116,15 @@ class GameServer extends ChangeNotifier {
   GameBackend? _backend;
   PlayerData _data = PlayerData();
   bool _ready = false;
+  int _rev = 0;
   int _offsetMs = 0;
   Future<void> _queue = Future.value();
 
   /// Sunucudan okunan son veri (yalnız okumak için; değiştirmek eylemle).
   PlayerData get data => _data;
+
+  /// Sunucudaki verinin sürümü (her yazımda artar).
+  int get rev => _rev;
 
   /// Veri sunucudan en az bir kez okundu mu.
   bool get ready => _ready;
@@ -165,6 +169,7 @@ class GameServer extends ChangeNotifier {
     if (state is Map) {
       _data = PlayerData.fromJson(Map<String, Object?>.from(state));
       _ready = true;
+      _rev = (body['rev'] as num?)?.toInt() ?? _rev;
       final serverNow = (body['now'] as num?)?.toInt();
       if (serverNow != null) {
         final local = (sent + DateTime.now().millisecondsSinceEpoch) ~/ 2;

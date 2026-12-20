@@ -335,6 +335,7 @@ class KamButton extends StatefulWidget {
     required this.onPressed,
     this.kind = KamButtonKind.primary,
     this.icon,
+    this.asset,
     this.busy = false,
   });
 
@@ -342,6 +343,9 @@ class KamButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final KamButtonKind kind;
   final IconData? icon;
+
+  /// Temalı simge görseli; pakette varsa [icon] yerine çizilir.
+  final UiAsset? asset;
   final bool busy;
 
   @override
@@ -391,6 +395,15 @@ class _KamButtonState extends State<KamButton> {
                 strokeWidth: 2,
                 color: KamColors.bone,
               ),
+            ),
+          )
+        else if (widget.asset != null && UiAssets.instance.has(widget.asset!))
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: SlotIcon(
+              widget.asset!,
+              widget.icon ?? Icons.circle,
+              size: 26,
             ),
           )
         else if (widget.icon != null)

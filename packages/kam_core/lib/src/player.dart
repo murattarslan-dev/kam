@@ -14,6 +14,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'chests.dart';
 import 'economy_rules.dart';
 import 'loot.dart';
 import 'market.dart';
@@ -71,6 +72,11 @@ class PlayerData {
   /// Kaydı olmayan kahraman tam canlı.
   final Map<String, (int, int)> health = {};
 
+  /// Envanterdeki sandıklar ve açılan sandıklardan seçilmeyi bekleyen
+  /// seçmeli parça.
+  final Map<ChestKind, int> chests = {};
+  int chestChoice = 0;
+
   /// Töz kopyaları (tarif → adet) ve takılı tarifler (kahraman → tarifler).
   final Map<String, int> tozCopies = {};
   final Map<String, List<String>> tozEquipped = {};
@@ -121,6 +127,11 @@ class PlayerData {
       final l = e.value as List;
       d.health['${e.key}'] = ((l[0] as num).toInt(), (l[1] as num).toInt());
     }
+    for (final e in ints(j['chests']).entries) {
+      final k = ChestKind.values.asNameMap()[e.key];
+      if (k != null) d.chests[k] = e.value;
+    }
+    d.chestChoice = i(j['chestChoice']);
     final toz = j['toz'] as Map? ?? const {};
     d.tozCopies.addAll(ints(toz['copies']));
     for (final e in (toz['equipped'] as Map? ?? const {}).entries) {
@@ -164,6 +175,8 @@ class PlayerData {
     'health': {
       for (final e in health.entries) e.key: [e.value.$1, e.value.$2],
     },
+    'chests': {for (final e in chests.entries) e.key.name: e.value},
+    'chestChoice': chestChoice,
     'toz': {'copies': tozCopies, 'equipped': tozEquipped},
     'story': {'done': storyDone, 'side': side},
     'shelf': {'day': shelfDay, 'bought': shelfBought},
@@ -458,10 +471,15 @@ class PlayerData {
     if (on.isEmpty) tozEquipped.remove(heroId);
   }
 
+  int chestsOf(ChestKind k) => chests[k] ?? 0;
+  int get chestTotal => chests.values.fold(0, (a, b) => a + b);
+
   int ownedOf(TradeItem i) => switch (i.kind) {
     TradeKind.akce => akce,
     TradeKind.ore => oreOf(i.element!),
     TradeKind.shard => shardsOf(i.heroId!),
+    TradeKind.crystal => crystals,
+    TradeKind.chest => chestsOf(i.chest!),
   };
 
   /// [give]'den [giveN] verip [take]'ten [takeN] alır. Açılan kahramanlar
@@ -469,6 +487,9 @@ class PlayerData {
   Set<String> exchange(TradeItem give, int giveN, TradeItem take, int takeN) {
     _need(giveN >= 0 && takeN >= 0, 'bad_amount');
     _need(ownedOf(give) >= giveN, 'not_enough');
+    // Sandık bedel olarak verilmez; kristal yalnız satın almayla gelir.
+    _need(give.kind != TradeKind.chest || giveN == 0, 'bad_item');
+    _need(take.kind != TradeKind.crystal, 'bad_item');
     switch (give.kind) {
       case TradeKind.akce:
         akce -= giveN;
@@ -476,6 +497,10 @@ class PlayerData {
         ore[give.element!] = oreOf(give.element!) - giveN;
       case TradeKind.shard:
         shards[give.heroId!] = shardsOf(give.heroId!) - giveN;
+      case TradeKind.crystal:
+        crystals -= giveN;
+      case TradeKind.chest:
+        break;
     }
     switch (take.kind) {
       case TradeKind.akce:
@@ -484,6 +509,10 @@ class PlayerData {
         addOre({take.element!: takeN});
       case TradeKind.shard:
         return addShards({take.heroId!: takeN});
+      case TradeKind.chest:
+        chests[take.chest!] = chestsOf(take.chest!) + takeN;
+      case TradeKind.crystal:
+        break;
     }
     return const {};
   }
@@ -491,6 +520,7 @@ class PlayerData {
   /// Pazar takası: oyuncu alacağı miktarı seçer, bedeli kural hesaplar.
   Set<String> trade(TradeItem give, TradeItem take, int amount) {
     _need(give != take, 'same');
+    _need(give.tradable && take.tradable, 'bad_item');
     _need(amount > 0, 'nothing');
     return exchange(give, TradeRules.costFor(give, take, amount), take, amount);
   }
@@ -517,6 +547,36 @@ class PlayerData {
     final opened = exchange(o.price, o.priceAmount, o.item, o.amount);
     shelfBought[o.id] = (shelfBought[o.id] ?? 0) + 1;
     return opened;
+  }
+
+  /// Bir sandık açar: akçe, rastgele parça ve cevher hemen verilir;
+  /// seçmeli parçalar oyuncu seçince ([chooseChestShards]).
+  ChestReward openChest(ChestKind k, Random rng) {
+    _need(chestsOf(k) > 0, 'no_chest');
+    chests[k] = chestsOf(k) - 1;
+    if (chests[k] == 0) chests.remove(k);
+    final r = rollChest(k, rng, coreHeroes);
+    akce += r.akce;
+    addOre(r.ore);
+    final opened = addShards(r.shards);
+    chestChoice += r.choiceShards;
+    return ChestReward(
+      kind: r.kind,
+      akce: r.akce,
+      shards: r.shards,
+      ore: r.ore,
+      choiceShards: r.choiceShards,
+      opened: opened,
+    );
+  }
+
+  /// Bekleyen seçmeli parçaları seçilen kahramana verir.
+  Set<String> chooseChestShards(String heroId) {
+    _need(coreHeroById.containsKey(heroId), 'bad_hero');
+    _need(chestChoice > 0, 'no_choice');
+    final n = chestChoice;
+    chestChoice = 0;
+    return addShards({heroId: n});
   }
 
   /// Kristalle verilen kahramanların canını doldurur.

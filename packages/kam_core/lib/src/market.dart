@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'chests.dart';
 import 'economy_rules.dart';
 
 /// Oyunun bütün kahramanları, katalog sırasıyla (rafların günlük karışımı
@@ -16,22 +17,43 @@ final Map<String, HeroDef> coreHeroById = {
   for (final h in coreHeroes) h.id: h,
 };
 
-enum TradeKind { akce, ore, shard }
+/// [crystal] ve [chest] yalnız raflarda (fiyat ya da mal); takasa girmez.
+enum TradeKind { akce, ore, shard, crystal, chest }
 
 /// Takasta el değiştiren mal: akçe, bir elementin cevheri ya da bir
 /// kahramanın parçası.
 class TradeItem {
-  const TradeItem.akce() : kind = TradeKind.akce, element = null, heroId = null;
+  const TradeItem.akce()
+    : kind = TradeKind.akce,
+      element = null,
+      heroId = null,
+      chest = null;
   const TradeItem.ore(HeroElement this.element)
     : kind = TradeKind.ore,
-      heroId = null;
+      heroId = null,
+      chest = null;
   const TradeItem.shard(String this.heroId)
     : kind = TradeKind.shard,
-      element = null;
+      element = null,
+      chest = null;
+  const TradeItem.crystal()
+    : kind = TradeKind.crystal,
+      element = null,
+      heroId = null,
+      chest = null;
+  const TradeItem.chest(ChestKind this.chest)
+    : kind = TradeKind.chest,
+      element = null,
+      heroId = null;
 
   final TradeKind kind;
   final HeroElement? element;
   final String? heroId;
+  final ChestKind? chest;
+
+  /// Pazar takasına girer mi (kristal ve sandık girmez).
+  bool get tradable =>
+      kind == TradeKind.akce || kind == TradeKind.ore || kind == TradeKind.shard;
 
   HeroDef? get heroDef => coreHeroById[heroId];
 
@@ -43,6 +65,8 @@ class TradeItem {
       heroDef?.role == Role.onder
           ? EconomyRules.tradeOnderShardValue
           : EconomyRules.tradeShardValue,
+    // Takasta yok; sıfıra bölünmesin diye 1.
+    TradeKind.crystal || TradeKind.chest => 1,
   };
 
   /// Sunucuya giden biçim: "akce", "ore:od", "shard:bozkurt".
@@ -50,11 +74,14 @@ class TradeItem {
     TradeKind.akce => 'akce',
     TradeKind.ore => 'ore:${element!.name}',
     TradeKind.shard => 'shard:$heroId',
+    TradeKind.crystal => 'crystal',
+    TradeKind.chest => 'chest:${chest!.name}',
   };
 
   static TradeItem? parse(String? code) {
     if (code == null) return null;
     if (code == 'akce') return const TradeItem.akce();
+    if (code == 'crystal') return const TradeItem.crystal();
     final i = code.indexOf(':');
     if (i <= 0) return null;
     final rest = code.substring(i + 1);
@@ -65,6 +92,10 @@ class TradeItem {
         }
       case 'shard':
         if (coreHeroById.containsKey(rest)) return TradeItem.shard(rest);
+      case 'chest':
+        if (ChestKind.values.asNameMap()[rest] case final k?) {
+          return TradeItem.chest(k);
+        }
     }
     return null;
   }
@@ -74,10 +105,11 @@ class TradeItem {
       other is TradeItem &&
       other.kind == kind &&
       other.element == element &&
-      other.heroId == heroId;
+      other.heroId == heroId &&
+      other.chest == chest;
 
   @override
-  int get hashCode => Object.hash(kind, element, heroId);
+  int get hashCode => Object.hash(kind, element, heroId, chest);
 }
 
 enum TradeResult { ok, same, nothing, notEnough }
@@ -163,6 +195,24 @@ abstract final class ShelfRules {
         ? EconomyRules.tradeOnderShardValue
         : EconomyRules.marketShardPrice;
     return [
+      // Günlük ücretsiz sandık (denge tablosu: 24 saatte bir).
+      const ShelfOffer(
+        id: 'chestDaily',
+        item: TradeItem.chest(ChestKind.daily),
+        amount: 1,
+        price: TradeItem.akce(),
+        priceAmount: 0,
+        limit: 1,
+      ),
+      // Değerli sandık kristalle.
+      const ShelfOffer(
+        id: 'chestValuable',
+        item: TradeItem.chest(ChestKind.valuable),
+        amount: 1,
+        price: TradeItem.crystal(),
+        priceAmount: EconomyRules.crystalValuableChest,
+        limit: 1,
+      ),
       // Günün kahramanı: parça başına 150 akçe, günde 5 (Murat 19 Ara).
       ShelfOffer(
         id: 'hero',

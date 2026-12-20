@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Dostluk maçı: yenilgi'), findsOneWidget);
     await tester.tap(find.text('Oba'));
     await tester.pump();
-    expect(find.textContaining('Obalar yakında'), findsOneWidget);
+    expect(find.textContaining('Oba postası yok'), findsOneWidget);
   });
 
   testWidgets('İngilizce metinler', (tester) async {
