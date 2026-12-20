@@ -13,9 +13,7 @@ import 'economy_rules.dart';
 /// bu sıraya bağlı).
 const List<HeroDef> coreHeroes = Roster.all;
 
-final Map<String, HeroDef> coreHeroById = {
-  for (final h in coreHeroes) h.id: h,
-};
+final Map<String, HeroDef> coreHeroById = {for (final h in coreHeroes) h.id: h};
 
 /// [crystal] ve [chest] yalnız raflarda (fiyat ya da mal); takasa girmez.
 enum TradeKind { akce, ore, shard, crystal, chest }
@@ -53,7 +51,9 @@ class TradeItem {
 
   /// Pazar takasına girer mi (kristal ve sandık girmez).
   bool get tradable =>
-      kind == TradeKind.akce || kind == TradeKind.ore || kind == TradeKind.shard;
+      kind == TradeKind.akce ||
+      kind == TradeKind.ore ||
+      kind == TradeKind.shard;
 
   HeroDef? get heroDef => coreHeroById[heroId];
 

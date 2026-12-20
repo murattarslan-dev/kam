@@ -321,4 +321,3 @@ abstract final class HealthRules {
   static const reviveDelayMs = 1000;
   static const reviveHp = 2500;
 }
-

@@ -193,7 +193,9 @@ class _SetupScreenState extends State<SetupScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         parchmentSnack(
-          ok ? 'Canlar doldu (−$cost kristal)' : 'Yetersiz kristal ($cost gerekli)',
+          ok
+              ? 'Canlar doldu (−$cost kristal)'
+              : 'Yetersiz kristal ($cost gerekli)',
         ),
       );
   }

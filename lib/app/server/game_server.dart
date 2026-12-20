@@ -147,7 +147,10 @@ class GameServer extends ChangeNotifier {
 
   /// Eylemi sunucuya gönderir; eylemler sırayla gider. Yanıttaki veri
   /// ekrana yansır.
-  Future<GameReply> call(String action, [Map<String, Object?> args = const {}]) {
+  Future<GameReply> call(
+    String action, [
+    Map<String, Object?> args = const {},
+  ]) {
     final c = Completer<GameReply>();
     _queue = _queue.then((_) async {
       try {

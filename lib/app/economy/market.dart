@@ -10,8 +10,7 @@ import 'package:kam_core/kam_core.dart';
 import '../heroes/hero_catalog.dart';
 import '../server/game_server.dart';
 
-export 'package:kam_core/kam_core.dart'
-    show TradeItem, TradeKind, TradeResult;
+export 'package:kam_core/kam_core.dart' show TradeItem, TradeKind, TradeResult;
 
 extension TradeItemView on TradeItem {
   /// Katalogdaki kahraman (parça ise).

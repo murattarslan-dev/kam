@@ -43,8 +43,7 @@ class TozForge extends ChangeNotifier {
 
   static int slotsFor(int ownedTier) => tozSlotsFor(ownedTier);
 
-  bool canCraft(GearRecipe r) =>
-      _s.data.canAfford(akce: r.akce, ore: r.ore);
+  bool canCraft(GearRecipe r) => _s.data.canAfford(akce: r.akce, ore: r.ore);
 
   Future<bool> craft(GearRecipe r) async =>
       (await _s.call('toz_craft', {'recipe': r.id})).ok;

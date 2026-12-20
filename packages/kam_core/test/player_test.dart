@@ -218,7 +218,10 @@ void main() {
   group('takılan Töz', () {
     test('üretim bedeli düşer, yetmezse üretilmez', () {
       final d = PlayerData();
-      expect(() => d.craftToz('gear_koz_yuregi'), throwsA(isA<GameRuleError>()));
+      expect(
+        () => d.craftToz('gear_koz_yuregi'),
+        throwsA(isA<GameRuleError>()),
+      );
       d.akce = 1500;
       d.ore[HeroElement.od] = 25;
       d.craftToz('gear_koz_yuregi');
@@ -268,8 +271,9 @@ void main() {
       final d = PlayerData()..akce = 100000;
       // 20 Ara 2026 20:00 UTC = 23:00 TR.
       final t = DateTime.utc(2026, 12, 20, 20).millisecondsSinceEpoch;
-      final offer = ShelfRules.offersFor(ShelfRules.dayOf(t))
-          .firstWhere((o) => o.id == 'ore0');
+      final offer = ShelfRules.offersFor(
+        ShelfRules.dayOf(t),
+      ).firstWhere((o) => o.id == 'ore0');
       for (var i = 0; i < offer.limit; i++) {
         d.buyShelf('ore0', t);
       }
@@ -317,14 +321,23 @@ void main() {
       d.chooseChestShards('tepegoz');
       expect(d.shardsOf('tepegoz'), (r.shards['tepegoz'] ?? 0) + 1);
       expect(d.chestChoice, 0);
-      expect(() => d.chooseChestShards('tepegoz'), throwsA(isA<GameRuleError>()));
-      expect(() => d.openChest(ChestKind.daily, Random(1)), throwsA(isA<GameRuleError>()));
+      expect(
+        () => d.chooseChestShards('tepegoz'),
+        throwsA(isA<GameRuleError>()),
+      );
+      expect(
+        () => d.openChest(ChestKind.daily, Random(1)),
+        throwsA(isA<GameRuleError>()),
+      );
     });
 
     test('değerli sandık kristalsiz alınamaz, kristalle alınır', () {
       final d = PlayerData();
       final t = DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch;
-      expect(() => d.buyShelf('chestValuable', t), throwsA(isA<GameRuleError>()));
+      expect(
+        () => d.buyShelf('chestValuable', t),
+        throwsA(isA<GameRuleError>()),
+      );
       d.crystals = 150;
       d.buyShelf('chestValuable', t);
       expect(d.crystals, 50);

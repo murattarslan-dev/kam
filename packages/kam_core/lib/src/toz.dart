@@ -148,7 +148,6 @@ final List<GearRecipe> gearRecipes = [
 
 final Map<String, GearRecipe> gearById = {for (final r in gearRecipes) r.id: r};
 
-
 /// Sahip olunan kademeye göre yuva sayısı (1/2/3).
 int tozSlotsFor(int ownedTier) => ownedTier.clamp(1, 3);
 

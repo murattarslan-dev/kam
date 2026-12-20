@@ -3,8 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/heroes/hero_bond.dart';
 import 'package:kam/app/heroes/kam_level.dart';
-import 'package:kam_core/kam_core.dart'
-    show BattleUnitResult, PlayerData;
+import 'package:kam_core/kam_core.dart' show BattleUnitResult, PlayerData;
 import 'package:kam_engine/kam_engine.dart';
 
 void main() {
@@ -65,7 +64,8 @@ void main() {
 
     test('savaş: sahaya çıkan +2 (+1 galibiyet), yedek düşmez; '
         'götürülmeyen günde 1 düşer', () {
-      final d = PlayerData()..ensureBond(['merkut', 'abra', 'huma', 'tulpar'], 0);
+      final d = PlayerData()
+        ..ensureBond(['merkut', 'abra', 'huma', 'tulpar'], 0);
       final r = d.applyBattle(
         team: const [
           BattleUnitResult(
@@ -89,8 +89,14 @@ void main() {
         rng: Random(1),
         now: 0,
       );
-      expect((r.heroes['merkut']!.bondBefore, r.heroes['merkut']!.bondAfter), (50, 53));
-      expect((r.heroes['abra']!.bondBefore, r.heroes['abra']!.bondAfter), (50, 50));
+      expect(
+        (r.heroes['merkut']!.bondBefore, r.heroes['merkut']!.bondAfter),
+        (50, 53),
+      );
+      expect(
+        (r.heroes['abra']!.bondBefore, r.heroes['abra']!.bondAfter),
+        (50, 50),
+      );
       const t = 3 * Duration.millisecondsPerDay;
       expect(d.bondOf('merkut', t), closeTo(50, 1e-9)); // dengeli
       expect(d.bondOf('tulpar', t), closeTo(44, 1e-9)); // asi

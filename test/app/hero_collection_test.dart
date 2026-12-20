@@ -34,10 +34,7 @@ void main() {
       },
     );
     final d = GameServer.instance.data;
-    expect(
-      accountWarPower(),
-      d.warPower(GameServer.instance.now()),
-    );
+    expect(accountWarPower(), d.warPower(GameServer.instance.now()));
     expect(PlayerData.kamPowerPerLevel, kamPowerPerLevel);
   });
 }

@@ -259,7 +259,8 @@ class PlayerData {
   int tozEquippedCount(String recipe) =>
       tozEquipped.values.where((l) => l.contains(recipe)).length;
 
-  int tozFreeOf(String recipe) => tozCopiesOf(recipe) - tozEquippedCount(recipe);
+  int tozFreeOf(String recipe) =>
+      tozCopiesOf(recipe) - tozEquippedCount(recipe);
 
   List<GearRecipe> tozOn(String heroId) => [
     for (final id in tozEquipped[heroId] ?? const <String>[])
@@ -344,10 +345,15 @@ class PlayerData {
   int heroPower(HeroDef def, int now) {
     final tier = ownedTier(def.id);
     final s = def.baseStats
-        .scaled(levelStatFactor(levelOf(def.id)) * bondStatFactor(bondOf(def.id, now)))
+        .scaled(
+          levelStatFactor(levelOf(def.id)) *
+              bondStatFactor(bondOf(def.id, now)),
+        )
         .scaled(Rules.tierStatFactor(tier, bonusStars: bonusStarsOf(def.id)));
     final abilities =
-        (def.passive != null ? 1 : 0) + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
+        (def.passive != null ? 1 : 0) +
+        (tier >= 2 ? 1 : 0) +
+        (tier >= 3 ? 1 : 0);
     return (s.hp / 10 + s.attack * 2 + s.defense * 300 + abilities * 5000)
         .round();
   }
@@ -597,7 +603,8 @@ class PlayerData {
   /// Hiç kaydı olmayan kahramanlar için uyum saati başlatılır.
   void ensureBond(Iterable<String> ids, int now) {
     for (final id in ids) {
-      if (coreHeroById.containsKey(id)) bond.putIfAbsent(id, () => (BondRules.start, now));
+      if (coreHeroById.containsKey(id))
+        bond.putIfAbsent(id, () => (BondRules.start, now));
     }
   }
 
@@ -657,7 +664,10 @@ class PlayerData {
       for (final u in team)
         if (coreHeroById.containsKey(u.heroId)) u.heroId,
     ];
-    final units = [for (final u in team) if (coreHeroById.containsKey(u.heroId)) u];
+    final units = [
+      for (final u in team)
+        if (coreHeroById.containsKey(u.heroId)) u,
+    ];
 
     final levelBefore = {for (final id in ids) id: levelOf(id)};
     final tierBefore = {for (final id in ids) id: ownedTier(id)};

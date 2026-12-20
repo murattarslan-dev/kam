@@ -34,8 +34,7 @@ class HeroHealth extends ChangeNotifier {
   static GameServer get _s => GameServer.instance;
 
   /// [maxHp] (1. kademe, seviye ve uyum dahil) üstünden şu anki can.
-  int hpOf(String heroId, int maxHp) =>
-      _s.data.hpOf(heroId, maxHp, _s.now());
+  int hpOf(String heroId, int maxHp) => _s.data.hpOf(heroId, maxHp, _s.now());
 
   double ratioOf(String heroId, int maxHp) =>
       maxHp <= 0 ? 1 : hpOf(heroId, maxHp) / maxHp;
@@ -50,8 +49,7 @@ class HeroHealth extends ChangeNotifier {
   int missingOf(String heroId, int maxHp) => maxHp - hpOf(heroId, maxHp);
 
   /// [heroes] için kristalle doldurma bedeli (dolacak can kadar).
-  int healCost(Iterable<HeroDef> heroes) =>
-      _s.data.healCost(heroes, _s.now());
+  int healCost(Iterable<HeroDef> heroes) => _s.data.healCost(heroes, _s.now());
 
   Future<void> load() async {}
 
