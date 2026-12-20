@@ -794,7 +794,7 @@ class _Composer extends StatelessWidget {
                             color: KamColors.gold,
                           ),
                         )
-                      : const SlotIcon(UiAsset.iconSend, Icons.send, size: 24),
+                      : const SlotIcon(UiAsset.iconMessage, Icons.send, size: 24),
                 ),
               ],
             ),

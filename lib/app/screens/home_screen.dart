@@ -1100,7 +1100,7 @@ class _ArenaModes extends StatelessWidget {
         KamButton(
           label: l.arenaFriendly,
           icon: Icons.handshake,
-          asset: UiAsset.iconFriendly,
+          asset: UiAsset.iconTraining,
           kind: KamButtonKind.secondary,
           onPressed: onFriendly,
         ),

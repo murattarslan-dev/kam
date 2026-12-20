@@ -123,8 +123,6 @@ enum UiAsset {
   // dosya gelene kadar Material simgesi).
   iconChallenge('icon_challenge.png'),
   iconRandom('icon_random.png'),
-  iconSend('icon_send.png'),
-  iconFriendly('icon_friendly.png'),
   iconReady('icon_ready.png'),
   trophyGold('trophy_gold.png'),
   trophySilver('trophy_silver.png'),
