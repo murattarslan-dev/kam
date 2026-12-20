@@ -26,8 +26,8 @@ cast:
   dumrul:
     tr: "Deli Dumrul"
     en: "Deli Dumrul"
-    portrait: portrait_dumrul_{face}.png
-    faces: 1
+    portrait: portrait_dumrul_{face}.png  # 1 sakin, 2 gülen, 3 sert
+    faces: 3
     side: left
 
 scenes:
