@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../economy/economy_rules.dart';
+import '../economy/inventory_sync.dart';
 import '../economy/wallet.dart';
 
 /// Yıldız doldurulamama nedeni.
@@ -36,6 +37,39 @@ class HeroShards extends ChangeNotifier {
 
   /// Elde duran (harcanmamış) parça.
   int shardsOf(String id) => _shards[id] ?? 0;
+
+  /// Elinde parça kaydı olan kahramanlar.
+  Iterable<String> get shardIds => _shards.keys;
+
+  /// Sunucudaki parça toplamını yazar ([InventorySync]). Sahip olunmayan
+  /// kahramanın parçası 10'a ulaştıysa kahraman açılır (parçalar düşer;
+  /// fark sunucuya ayrıca bildirilir). Açılanları döndürür.
+  Set<String> applyServer(
+    Map<String, int> shards, {
+    required bool Function(String id) owned,
+  }) {
+    final opened = <String>{};
+    var changed = false;
+    for (final id in {..._shards.keys, ...shards.keys}) {
+      var n = shards[id] ?? 0;
+      if (n >= EconomyRules.unlockShards &&
+          !owned(id) &&
+          !_unlocked.contains(id)) {
+        n -= EconomyRules.unlockShards;
+        _unlocked.add(id);
+        opened.add(id);
+      }
+      if (shardsOf(id) != n) {
+        _shards[id] = n;
+        changed = true;
+      }
+    }
+    if (changed || opened.isNotEmpty) {
+      notifyListeners();
+      _save();
+    }
+    return opened;
+  }
 
   /// Dolu yıldız (0-15).
   int starsOf(String id) => _stars[id] ?? 0;
@@ -169,6 +203,7 @@ class HeroShards extends ChangeNotifier {
   ];
 
   Future<void> _save() async {
+    InventorySync.instance.markDirty();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_shardsKey, _encode(_shards));

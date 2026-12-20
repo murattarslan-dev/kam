@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
 
+import '../oba/oba_service.dart';
+import '../widgets/kam_tabs.dart';
 import '../chat/chat_screen.dart' show ChatScreen;
 import '../friends/friend_service.dart';
 import '../friends/report_dialog.dart';
@@ -759,6 +761,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
             );
           },
         ),
+        _ObaLine(playerId: widget.playerId, name: name),
         const SizedBox(height: 12),
         _FriendActions(playerId: widget.playerId, name: name),
         const SizedBox(height: 16),
@@ -849,6 +852,91 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
 
 /// Başka oyuncunun profilindeki arkadaşlık düğmeleri (Murat 20 Ara):
 /// ekle / isteği geri al / kabul-ret / mesaj + dostluk maçı / engeli kaldır.
+/// Profilde oyuncunun obası; oba yöneticisine "Obaya davet et".
+class _ObaLine extends StatefulWidget {
+  const _ObaLine({required this.playerId, required this.name});
+
+  final String playerId;
+  final String name;
+
+  @override
+  State<_ObaLine> createState() => _ObaLineState();
+}
+
+class _ObaLineState extends State<_ObaLine> {
+  (int, String)? _oba;
+  bool _loaded = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ObaService.obaOfPlayer(widget.playerId).then((o) {
+      if (mounted) {
+        setState(() {
+          _oba = o;
+          _loaded = true;
+        });
+      }
+    });
+  }
+
+  Future<void> _invite() async {
+    setState(() => _busy = true);
+    final err = await ObaService.invite(widget.playerId);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    showParchmentNote(
+      context,
+      err ?? '${widget.name} obaya davet edildi.',
+      warn: err != null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded) return const SizedBox.shrink();
+    final oba = _oba;
+    final st = ObaService.state.value;
+    final canInvite =
+        oba == null &&
+        st.isStaff &&
+        widget.playerId != ObaService.myId &&
+        !st.sentInvites.any((r) => r.playerId == widget.playerId);
+    if (oba == null && !canInvite) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Center(
+        child: oba != null
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SlotIcon(UiAsset.iconOba, Icons.groups, size: 22),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      oba.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontWeight: FontWeight.w700,
+                        color: KamColors.gold,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : KamSmallButton(
+                label: _busy ? 'Davet ediliyor…' : 'Obaya davet et',
+                icon: Icons.person_add,
+                onTap: _busy ? null : _invite,
+              ),
+      ),
+    );
+  }
+}
+
 class _FriendActions extends StatefulWidget {
   const _FriendActions({required this.playerId, required this.name});
 
