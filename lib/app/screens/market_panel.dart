@@ -1,0 +1,550 @@
+/// Pazar sekmesi (Murat 20 Ara): her şeyi her şeyle takas. Üstte "Ver" ve
+/// "Al" kutuları (dokununca seçim listesi), ortada alınacak miktar, altta
+/// verilecek miktar ve Pazar bedeli.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:kam_engine/kam_engine.dart';
+
+import '../economy/market.dart';
+import '../economy/wallet.dart';
+import '../heroes/hero_catalog.dart';
+import '../heroes/hero_progress.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../theme.dart';
+import '../ui_assets.dart';
+import '../widgets/kam_widgets.dart';
+import '../widgets/parchment.dart';
+import '../../sandbox/battle_hud.dart';
+import 'inventory_panel.dart' show oreIconPath;
+
+/// Takas kaleminin adı.
+String tradeItemName(L l, TradeItem item) => switch (item.kind) {
+  TradeKind.akce => l.resAkce,
+  TradeKind.ore => l.oreOf(elementLabel(l, item.element!)),
+  TradeKind.shard => l.marketShardOf(item.hero?.name(l) ?? item.heroId!),
+};
+
+/// Takas kaleminin ikonu: akçe, cevher ya da kahramanın portresi.
+class TradeItemIcon extends StatelessWidget {
+  const TradeItemIcon(this.item, {super.key, this.size = 40});
+
+  final TradeItem item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (item.kind) {
+      case TradeKind.akce:
+        return SlotIcon(UiAsset.iconAkce, Icons.toll, size: size);
+      case TradeKind.ore:
+        final e = item.element!;
+        final path = oreIconPath(e) ?? elementIconPath(e);
+        return SizedBox(
+          width: size,
+          height: size,
+          child: path == null
+              ? Icon(elementIcon(e), color: elementTint(e), size: size * 0.8)
+              : Image.asset(path, fit: BoxFit.contain),
+        );
+      case TradeKind.shard:
+        final h = item.hero;
+        final owned = h != null && HeroProgress.owns(h.id);
+        final art = h?.art(owned ? HeroProgress.ownedTier(h.id) : 1);
+        return SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: KamColors.leatherDeep,
+                  border: Border.all(
+                    color: h == null ? KamColors.bronze : teamTint(h.team),
+                    width: 1.5,
+                  ),
+                ),
+                child: ClipOval(
+                  child: art == null
+                      ? const Icon(Icons.pets, color: KamColors.boneDim)
+                      : FocusedArt(
+                          art,
+                          focus: art == h!.art(1) ? h.cardFocus : null,
+                          cache: 160,
+                        ),
+                ),
+              ),
+              if (UiAssets.instance.has(UiAsset.iconShard))
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: SizedBox(
+                    width: size * 0.32,
+                    height: size * 0.32,
+                    child: const AssetOr(
+                      UiAsset.iconShard,
+                      fit: BoxFit.contain,
+                      fallback: SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+    }
+  }
+}
+
+class MarketPanel extends StatefulWidget {
+  const MarketPanel({super.key});
+
+  @override
+  State<MarketPanel> createState() => _MarketPanelState();
+}
+
+class _MarketPanelState extends State<MarketPanel> {
+  TradeItem _give = const TradeItem.akce();
+  TradeItem? _take;
+  int _amount = 1;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Varsayılan: akçeyle, elde en az olan cevher.
+    var e = HeroElement.values.first;
+    for (final x in HeroElement.values) {
+      if (Wallet.instance.oreOf(x) < Wallet.instance.oreOf(e)) e = x;
+    }
+    _take = TradeItem.ore(e);
+  }
+
+  Future<void> _pick({required bool give}) async {
+    final picked = await showModalBottomSheet<TradeItem>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: KamColors.leather,
+      builder: (_) => _ItemPicker(give: give, exclude: give ? _take : _give),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (give) {
+        _give = picked;
+      } else {
+        _take = picked;
+      }
+      _amount = 1;
+    });
+  }
+
+  void _swap() {
+    final t = _take;
+    if (t == null) return;
+    setState(() {
+      _take = _give;
+      _give = t;
+      _amount = 1;
+    });
+  }
+
+  void _snack(String text, {bool warn = false}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(parchmentSnack(text, warn: warn));
+  }
+
+  Future<void> _trade() async {
+    final take = _take;
+    if (take == null || _busy) return;
+    final l = L.of(context);
+    setState(() => _busy = true);
+    final opened = <String>{};
+    final r = await Market.trade(_give, take, _amount, opened: opened);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _amount = 1;
+    });
+    switch (r) {
+      case TradeResult.ok:
+        if (opened.isNotEmpty) {
+          final names = [
+            for (final h in heroCatalog)
+              if (opened.contains(h.id)) h.name(l),
+          ];
+          _snack(l.marketHeroOpened(names.join(', ')));
+        } else {
+          _snack(l.marketDone);
+        }
+      case TradeResult.same:
+        _snack(l.marketSame, warn: true);
+      case TradeResult.nothing:
+      case TradeResult.notEnough:
+        _snack(l.marketNotEnough, warn: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([Wallet.instance, HeroProgress.listenable]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l = L.of(context);
+    final take = _take;
+    final maxN = take == null ? 0 : Market.maxFor(_give, take);
+    final cost = take == null ? 0 : Market.costFor(_give, take, _amount);
+    final enough = take != null && cost <= _give.owned && _give != take;
+    void setAmount(int n) => setState(() => _amount = n < 1 ? 1 : n);
+    final feePct = (Market.fee * 100).round();
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+          children: [
+            SectionTitle(l.marketTrade),
+            Text(
+              l.marketIntro,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: KamColors.boneDim),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: _ItemBox(
+                    label: l.marketGive,
+                    item: _give,
+                    onTap: () => _pick(give: true),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: IconButton(
+                    tooltip: l.marketSwap,
+                    onPressed: take == null ? null : _swap,
+                    icon: const Icon(Icons.swap_horiz, color: KamColors.gold),
+                    iconSize: 30,
+                  ),
+                ),
+                Expanded(
+                  child: _ItemBox(
+                    label: l.marketTake,
+                    item: take,
+                    onTap: () => _pick(give: false),
+                  ),
+                ),
+              ],
+            ),
+            if (take != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                l.marketRate(
+                  tradeItemName(l, take),
+                  _rateText(
+                    Market.costFor(_give, take, 1) == 0
+                        ? 0
+                        : take.value / ((1 - Market.fee) * _give.value),
+                  ),
+                  tradeItemName(l, _give),
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: KamColors.boneDim),
+              ),
+              const SizedBox(height: 14),
+              _AmountRow(
+                amount: _amount,
+                max: maxN,
+                onChanged: setAmount,
+                maxLabel: l.marketMax,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    l.marketCost(kamNum(cost)),
+                    style: TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: enough ? KamColors.bone : KamColors.kilimRed,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  TradeItemIcon(_give, size: 22),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: KamButton(
+                    label: l.marketDo,
+                    icon: Icons.handshake,
+                    busy: _busy,
+                    onPressed: enough ? _trade : null,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 18),
+            Text(
+              '${l.marketFee(feePct)} · ${l.marketFeeResearch}\n'
+              '${l.marketCrystalNote}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+                color: KamColors.boneDim,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Oran metni: tam sayıysa tam, değilse bir basamak.
+  static String _rateText(double v) {
+    if ((v - v.round()).abs() < 0.05) return kamNum(v.round());
+    return v.toStringAsFixed(v < 1 ? 2 : 1).replaceAll('.', ',');
+  }
+}
+
+/// "Ver" / "Al" kutusu: başlık, ikon, ad, eldeki miktar.
+class _ItemBox extends StatelessWidget {
+  const _ItemBox({
+    required this.label,
+    required this.item,
+    required this.onTap,
+  });
+
+  final String label;
+  final TradeItem? item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final it = item;
+    return KamFrame(
+      onTap: onTap,
+      semanticLabel: it == null ? label : '$label: ${tradeItemName(l, it)}',
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            kamUpper(context, label),
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: KamColors.gold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          if (it == null)
+            const Icon(
+              Icons.add_circle_outline,
+              color: KamColors.boneDim,
+              size: 44,
+            )
+          else
+            TradeItemIcon(it, size: 48),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 32,
+            child: Center(
+              child: Text(
+                it == null ? l.marketPick : tradeItemName(l, it),
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: KamColors.bone),
+              ),
+            ),
+          ),
+          if (it != null)
+            Text(
+              l.marketHave(kamNum(it.owned)),
+              style: const TextStyle(fontSize: 11, color: KamColors.boneDim),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Alınacak miktar: −10, −1, sayı, +1, +10, En çok.
+class _AmountRow extends StatelessWidget {
+  const _AmountRow({
+    required this.amount,
+    required this.max,
+    required this.onChanged,
+    required this.maxLabel,
+  });
+
+  final int amount;
+  final int max;
+  final ValueChanged<int> onChanged;
+  final String maxLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget step(String text, int delta) =>
+        _StepButton(text: text, onTap: () => onChanged(amount + delta));
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        step('−10', -10),
+        step('−1', -1),
+        Container(
+          constraints: const BoxConstraints(minWidth: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            kamNum(amount),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 24,
+              color: KamColors.bone,
+            ),
+          ),
+        ),
+        step('+1', 1),
+        step('+10', 10),
+        _StepButton(
+          text: maxLabel,
+          onTap: max > 0 ? () => onChanged(max) : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => KamFrame(
+    onTap: onTap,
+    enabled: onTap != null,
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontFamily: KamFonts.title,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+        color: KamColors.bone,
+      ),
+    ),
+  );
+}
+
+/// Seçim listesi: akçe, altı cevher, bütün kahramanların parçaları.
+/// Verirken elde olmayan soluk ve seçilemez.
+class _ItemPicker extends StatelessWidget {
+  const _ItemPicker({required this.give, required this.exclude});
+
+  final bool give;
+  final TradeItem? exclude;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    Widget tile(TradeItem item) {
+      final have = item.owned;
+      final enabled = item != exclude && (!give || have > 0);
+      return SizedBox(
+        width: 84,
+        child: KamFrame(
+          enabled: enabled,
+          onTap: enabled ? () => Navigator.of(context).pop(item) : null,
+          semanticLabel: tradeItemName(l, item),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Opacity(
+            opacity: enabled ? 1 : 0.4,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TradeItemIcon(item, size: 38),
+                const SizedBox(height: 2),
+                Text(
+                  kamNum(have),
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: KamColors.bone,
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    switch (item.kind) {
+                      TradeKind.akce => l.resAkce,
+                      TradeKind.ore => elementLabel(l, item.element!),
+                      TradeKind.shard => item.hero?.name(l) ?? '',
+                    },
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: KamColors.boneDim,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Parçalar: elde olanlar önce, sonra katalog sırası.
+    final heroes = [...heroCatalog];
+    if (give) {
+      heroes.sort(
+        (a, b) =>
+            TradeItem.shard(b.id).owned.compareTo(TradeItem.shard(a.id).owned),
+      );
+    }
+    Widget wrap(List<TradeItem> items) => Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [for (final i in items) tile(i)],
+    );
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.75,
+      maxChildSize: 0.95,
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
+        children: [
+          SectionTitle(give ? l.marketPickGive : l.marketPickTake),
+          wrap([
+            const TradeItem.akce(),
+            for (final e in HeroElement.values) TradeItem.ore(e),
+          ]),
+          const SizedBox(height: 14),
+          SectionTitle(l.invShards),
+          wrap([for (final h in heroes) TradeItem.shard(h.id)]),
+        ],
+      ),
+    );
+  }
+}

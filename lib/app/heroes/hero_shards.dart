@@ -103,6 +103,17 @@ class HeroShards extends ChangeNotifier {
     return opened;
   }
 
+  /// Elde duran parçadan [n] tanesini harcar (Pazar takası); yetmezse
+  /// hiçbirini harcamaz.
+  Future<bool> spendShards(String id, int n) async {
+    if (n <= 0) return true;
+    if (shardsOf(id) < n) return false;
+    _shards[id] = shardsOf(id) - n;
+    notifyListeners();
+    await _save();
+    return true;
+  }
+
   /// Sonraki yıldız neden doldurulamıyor (null: doldurulabilir).
   /// [ownedTier]: seviye ve kam kapısı dahil, yıldızlar hariç ulaşılan
   /// kademe değil; yıldızlar dahil sahip olunan kademe.

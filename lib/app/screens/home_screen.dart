@@ -13,6 +13,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
+import 'market_panel.dart';
 import '../economy/wallet.dart';
 import 'profile_screen.dart';
 import '../heroes/hero_catalog.dart';
@@ -84,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _Section.story => const _StoryHome(),
       _Section.heroes => const HeroesTab(),
       _Section.inventory => const InventoryPanel(),
+      _Section.market => const MarketPanel(),
       _Section.battle => ComingSoonPanel(
         key: const ValueKey('arena'),
         title: title,
@@ -94,12 +96,6 @@ class _HomeScreenState extends State<HomeScreen> {
           onFriendly: () => PvpLobby.openFriendly(context),
           onPractice: () => _openPractice(context),
         ),
-      ),
-      _ => ComingSoonPanel(
-        key: ValueKey(_tab),
-        title: title,
-        asset: asset,
-        icon: icon,
       ),
     };
     // Android geri tuşu: başka sekmedeyken önce Hikaye'ye döner.
