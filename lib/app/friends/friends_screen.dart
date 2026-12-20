@@ -11,6 +11,7 @@ import '../screens/settings_screen.dart' show KamPage;
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'dm_service.dart';
 import 'friend_service.dart';
@@ -178,18 +179,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
                             : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  _RoundIcon(
+                                  KamIconButton(
+                                    asset: UiAsset.iconClose,
                                     icon: Icons.close,
                                     tooltip: 'Reddet',
-                                    color: KamColors.kilimRed,
-                                    onTap: () => _answer(e, false),
+                                    onPressed: () => _answer(e, false),
                                   ),
                                   const SizedBox(width: 6),
-                                  _RoundIcon(
+                                  KamIconButton(
+                                    asset: UiAsset.iconAccept,
                                     icon: Icons.check,
                                     tooltip: 'Kabul et',
-                                    color: KamColors.jade,
-                                    onTap: () => _answer(e, true),
+                                    onPressed: () => _answer(e, true),
                                   ),
                                 ],
                               ),
@@ -353,11 +354,12 @@ class _Section extends StatelessWidget {
             children: [
               Expanded(child: SectionTitle(title)),
               if (onClose != null)
-                IconButton(
-                  onPressed: onClose,
-                  icon: const Icon(Icons.close, color: KamColors.boneDim),
+                KamIconButton(
+                  asset: UiAsset.iconClose,
+                  icon: Icons.close,
                   tooltip: 'Kapat',
-                  visualDensity: VisualDensity.compact,
+                  size: 34,
+                  onPressed: onClose!,
                 ),
             ],
           ),
@@ -469,6 +471,8 @@ class _PlayerRow extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
+                                    fontFamily: KamFonts.title,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 12,
                                     color: KamColors.gold,
                                   ),
@@ -513,25 +517,45 @@ class _SearchBox extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: controller,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => onSearch(),
-                  maxLength: 24,
-                  cursorColor: KamColors.gold,
-                  style: const TextStyle(color: KamColors.bone),
-                  decoration: const InputDecoration(
-                    hintText: 'Kam adı',
-                    hintStyle: TextStyle(color: KamColors.boneDim),
-                    counterText: '',
-                    isDense: true,
+                child: _FieldFrame(
+                  child: TextField(
+                    controller: controller,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => onSearch(),
+                    maxLength: 24,
+                    cursorColor: KamColors.gold,
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      color: KamColors.bone,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Kam adı',
+                      hintStyle: TextStyle(
+                        fontFamily: KamFonts.title,
+                        color: KamColors.boneDim,
+                      ),
+                      counterText: '',
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(vertical: 8),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               searching
                   ? const _Spinner()
-                  : _SmallButton(label: 'Ara', onTap: onSearch),
+                  : KamIconButton(
+                      asset: UiAsset.iconSearch,
+                      icon: Icons.search,
+                      tooltip: 'Ara',
+                      size: 46,
+                      onPressed: onSearch,
+                    ),
             ],
           ),
         ],
@@ -540,6 +564,37 @@ class _SearchBox extends StatelessWidget {
   }
 }
 
+/// Yazı kutusu çerçevesi: Murat'ın giriş alanı (input_field, 9-slice).
+class _FieldFrame extends StatelessWidget {
+  const _FieldFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!UiAssets.instance.has(UiAsset.textField)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xE6120D09),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: KamColors.bronze),
+        ),
+        child: child,
+      );
+    }
+    return NineSlice(
+      UiAsset.textField,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Satırdaki küçük düğme: Töz düğmesi çerçevesi (KamFrame) + altın Cinzel.
+/// Ana eylem ([quiet] false) köz parıltılı çerçeveyle öne çıkar.
 class _SmallButton extends StatelessWidget {
   const _SmallButton({
     required this.label,
@@ -553,65 +608,19 @@ class _SmallButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: quiet ? KamColors.boneDim : KamColors.leatherDeep,
-        backgroundColor: quiet ? const Color(0x33000000) : KamColors.gold,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        minimumSize: const Size(0, 34),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-          side: BorderSide(
-            color: quiet
-                ? KamColors.bronze.withValues(alpha: 0.5)
-                : KamColors.bronze,
-          ),
-        ),
-        textStyle: const TextStyle(
+    return KamFrame(
+      onTap: onTap,
+      selected: !quiet,
+      semanticLabel: label,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: Text(
+        label,
+        maxLines: 1,
+        style: TextStyle(
           fontFamily: KamFonts.title,
           fontWeight: FontWeight.w700,
           fontSize: 13,
-        ),
-      ),
-      child: Text(label),
-    );
-  }
-}
-
-/// Yuvarlak küçük düğme (gelen istekte kabul/ret).
-class _RoundIcon extends StatelessWidget {
-  const _RoundIcon({
-    required this.icon,
-    required this.tooltip,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        label: tooltip,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color,
-              border: Border.all(color: KamColors.bronze, width: 1.5),
-            ),
-            child: Icon(icon, color: KamColors.bone, size: 20),
-          ),
+          color: quiet ? KamColors.boneDim : KamColors.gold,
         ),
       ),
     );
@@ -629,12 +638,13 @@ class _MessageButton extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        IconButton(
-          onPressed: onTap,
+        KamIconButton(
+          asset: UiAsset.iconMessage,
+          icon: Icons.chat_bubble,
           tooltip: 'Özel mesaj',
-          icon: const Icon(Icons.chat_bubble, color: KamColors.gold),
+          onPressed: onTap,
         ),
-        if (count > 0) Positioned(right: 2, top: 2, child: CountBadge(count)),
+        if (count > 0) Positioned(right: -6, top: -6, child: CountBadge(count)),
       ],
     );
   }
@@ -654,14 +664,15 @@ class CountBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: KamColors.kilimRed,
         borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: KamColors.bone, width: 1.2),
+        border: Border.all(color: KamColors.gold),
       ),
       child: Text(
         count > 99 ? '99+' : '$count',
         textAlign: TextAlign.center,
         style: const TextStyle(
+          fontFamily: KamFonts.title,
           fontSize: 11,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           color: KamColors.bone,
           height: 1.2,
         ),

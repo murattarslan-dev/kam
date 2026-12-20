@@ -93,6 +93,15 @@ enum UiAsset {
   iconChat('icon_chat.png'),
   iconFriends('icon_friends.png'),
   iconMail('icon_mail.png'),
+  // Arkadaşlar (20 Ara): düğme içi altın simgeler (icon_close/icon_edit
+  // gibi düz altın glif). Henüz yok; gelene kadar kod simgesi çizilir.
+  iconAccept('icon_accept.png'),
+  iconMessage('icon_message.png'),
+  iconAddFriend('icon_add_friend.png'),
+  iconSearch('icon_search.png'),
+  iconMore('icon_more.png'),
+  iconBlock('icon_block.png'),
+  iconReport('icon_report.png'),
   // Posta (20 Ara, geçici game-icons.net + kendi mührümüz): okundu say,
   // sil, oba mesajı, duyuru; okunmamış postada kırmızı mum mühür.
   iconReadAll('icon_read_all.png'),
