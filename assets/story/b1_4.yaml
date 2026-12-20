@@ -72,6 +72,7 @@ scenes:
         tr: "Yaratıkların senin, yayım benim. Biri gece yarısı ormana gidiyor diye öbürü çadırda mı yatacak?"
       - tr: "Mağaranın ağzına vardıklarında yer titrer."
       - show: tepegoz
+        sfx: dev_bogurme
         fx: shake
         tr: "Mağaradan bir dev çıkar. Alnının ortasında tek bir göz, avuç kadar parmağında ince bir yüzük."
       - who: tepegoz
@@ -94,7 +95,8 @@ scenes:
       - who: tarkan
         tr: "Ok geçmiyorsa, ateş geçer."
       - tr: "Tarkan sessizce devin yanına sokulur."
-      - fx: shake
+      - sfx: dev_bogurme
+        fx: shake
         tr: "Şişi devin tek gözüne saplar. Dev böğürerek doğrulur, elleriyle yüzünü kapar, kayaları devirerek dağların arasına kaçar."
       - tr: "Delikanlı devin uzaklaşan böğürtüsünü uzun süre dinler. Sonra yılkı iyesine döner. Elini uzatır, dokunmaz. Aynı ağır, yorgun kalbi duyar; ama bu kez gitmek istemeyen bir kalp. Kambar o günden sonra onun yanında kalır."
 
@@ -110,7 +112,8 @@ scenes:
         tr: "Kartal Ana bir ağaç kâseye kımız doldurur."
       - who: kartalana
         tr: "Bugün biri ötekinin canı için kendi canını ortaya koydu. Böyle bir günden sonra ant içilir."
-      - tr: "Kartal Ana davulunu çalar. Tarkan bıçağıyla avucunu keser, bir damla kanını kâseye akıtır. Delikanlı da keser."
+      - sfx: kam_davulu
+        tr: "Kartal Ana davulunu çalar. Tarkan bıçağıyla avucunu keser, bir damla kanını kâseye akıtır. Delikanlı da keser."
       - who: kartalana
         tr: "Gök tanık olsun, yer tanık olsun. Su tanık olsun, ateş tanık olsun."
       - who: tarkan

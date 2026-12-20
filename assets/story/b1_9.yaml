@@ -35,11 +35,12 @@ scenes:
   - id: yerin_altinin_hani
     title: { tr: "Yerin altının hanı" }
     music: gergin
-    ambience: ruzgar
+    ambience: tamag
     bg: [bg_b1_tamag_yarik.jpg, bg_p4_gece_orman.jpg]
     tint: '#3A1A1A'
     lines:
-      - fx: shake
+      - sfx: deprem
+        fx: shake
         tr: "Yer yarılır. Yarığın içinden önce bir soğuk yükselir, sonra bir karaltı."
       - show: erlik
         tr: "Dev gibi bir gölge. Kara sakalı dizlerine iner, gözleri kara su gibidir. Başında demirden bir taç."
@@ -77,7 +78,7 @@ scenes:
   - id: mergen
     title: { tr: "Mergen" }
     music: sakin
-    ambience: ruzgar
+    ambience: tamag
     bg: [bg_b1_tamag.jpg, bg_p2_sis.jpg]
     tint: '#4A5058'
     lines:

@@ -55,7 +55,8 @@ scenes:
       - show: delikanli
         face: 2
         tr: "Bir kayanın üstüne çıkar, iz aramak için eğilir, birden doğrulur."
-      - tr: "Yukarıdan çığlıklar gelir. Kuş çığlıkları; ama hiçbir kuşun sesi bu kadar yüksek değildir."
+      - sfx: civciv_cigligi
+        tr: "Yukarıdan çığlıklar gelir. Kuş çığlıkları; ama hiçbir kuşun sesi bu kadar yüksek değildir."
 
   - id: yuva
     title: { tr: "Yuva" }
@@ -66,6 +67,7 @@ scenes:
     lines:
       - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine yeşil pullu, kanatlı bir ejderha sarılmıştır."
       - show: yutpa
+        sfx: ejderha_kukreme
         tr: "Yutpa’dır bu. Hiç doymayan, önüne çıkanı yutan ejderha."
       - who: aybuke
         tr: "Yavrular!"
@@ -75,7 +77,8 @@ scenes:
       - who: delikanli
         face: 3
         tr: "Okun ona işlemez. Buradan gitmeliyiz."
-      - fx: shake
+      - sfx: deprem
+        fx: shake
         tr: "O sırada Yutpa kuyruğunu savurur. Yamaçtan koca bir kaya kopar, üstlerine yuvarlanır."
       - tr: "Kartal Ana Aybüke’yi kolundan kapıp bir yana atılır, Tarkan ile delikanlı öbür yana. Kaya aralarından geçip uçuruma düşer. Toz dağıldığında aralarında derin bir yarık vardır."
       - who: kartalana
@@ -100,7 +103,8 @@ scenes:
     tint: '#3A3A30'
     lines:
       - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, kanatlarını açıp bulutların arasına kaçar."
-      - tr: "Gök kararır. Bir gölge vadinin üstünü örter."
+      - sfx: kanat_cirpma
+        tr: "Gök kararır. Bir gölge vadinin üstünü örter."
       - show: semruk
         tr: "Semruk iner. Kanatları bir obanın bütün çadırlarını örtecek kadar geniştir. Yuvasına bakar, yavrularını sağ salim bulur."
       - who: semruk

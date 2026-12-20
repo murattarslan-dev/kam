@@ -35,12 +35,13 @@ scenes:
   - id: basamaklar
     title: { tr: "Basamaklar" }
     music: gizemli
-    ambience: ruzgar
+    ambience: tamag
     bg: [bg_b1_basamak.jpg, bg_p4_gece_orman.jpg]
     tint: '#3A3A30'
     lines:
       - tr: "Basamaklar bitmez. Yukarıdaki ışık önce bir kapı, sonra bir pencere, sonra bir yıldız kadar kalır, sonra o da söner."
-      - tr: "Bir yerlerde su damlar. Her damla uzun uzun yankılanır."
+      - sfx: su_damlasi
+        tr: "Bir yerlerde su damlar. Her damla uzun uzun yankılanır."
       - show: dagiyesi
         tr: "Dağ iyesi delikanlının önüne geçer. Taşın, toprağın altında en rahat yürüyen odur."
 
@@ -66,7 +67,7 @@ scenes:
   - id: kopru
     title: { tr: "Köprü" }
     music: sakin
-    ambience: ruzgar
+    ambience: tamag
     bg: [bg_b1_kopru.jpg, bg_p2_sis.jpg]
     tint: '#3A3A30'
     lines:
@@ -77,7 +78,8 @@ scenes:
         tr: "Bu köprüden geçenden otuz üç akçe alırım. Geçmeyenden döverek kırk akçe alırım."
       - who: dumrul
         tr: "Yaşayan biri buraya kadar inmişse, bedelini de bilir."
-      - tr: "Delikanlı akçeyi verir. Dumrul paraları avucunda tartar, sonra onu süzer."
+      - sfx: akce
+        tr: "Delikanlı akçeyi verir. Dumrul paraları avucunda tartar, sonra onu süzer."
       - who: dumrul
         tr: "Ben de bir zamanlar senin gibi gözü kara biriydim. Can alıcıya meydan okudum."
       - who: dumrul
@@ -92,7 +94,7 @@ scenes:
   - id: ayna_dunya
     title: { tr: "Ayna dünya" }
     music: gizemli
-    ambience: ruzgar
+    ambience: tamag
     bg: [bg_b1_tamag.jpg, bg_p2_sis.jpg]
     tint: '#4A5058'
     lines:

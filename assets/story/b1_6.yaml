@@ -87,9 +87,11 @@ scenes:
     tint: '#3A3A30'
     lines:
       - tr: "Kamptan birkaç adım uzaklaşır, kayalık düzlükte diz çöker, iki avucunu toprağa koyar. Göğsündeki ateş kollarından ellerine akar."
-      - fx: shake
+      - sfx: deprem
+        fx: shake
         tr: "Yer inler. Kayalar çatlar, çatlaklardan soğuk, mavimsi bir ışık sızar. Rüzgâr ters eser; kamp ateşinin alevi yere yatar."
-      - fx: flash
+      - sfx: tas_kapi
+        fx: flash
         tr: "Toprak ikiye yarılır. Yarığın içinde, aşağıya, karanlığa inen taş basamaklar belirir. Basamakların dibinden yukarıya bir soğuk yükselir; ne kış soğuğu, ne gece soğuğu."
       - show: tarkan
         tr: "Sarsıntıyla uyanan üçü koşarak gelir ve yarığın başında donup kalır."

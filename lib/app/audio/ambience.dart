@@ -21,7 +21,8 @@ enum AmbienceTrack {
   nightForest('gece_orman'),
   wind('ruzgar'),
   cauldron('kazan'),
-  horses('atlar');
+  horses('atlar'),
+  tamag('tamag');
 
   const AmbienceTrack(this.key);
 
