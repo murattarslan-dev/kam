@@ -176,11 +176,17 @@ class BracketLeg {
   String? get battlePhase => battle?['phase'] as String?;
 
   /// Botun tarafı: 'a', 'b', bot-bot için 'ab'; canlı maçta null.
-  String? get bot => (battle?['setup'] as Map?)?['bot'] as String?;
+  /// (Bota karşı maçın kurulumu bir savaş kaydıdır; orada 'bot' kişiliktir.)
+  String? get bot {
+    final v = (battle?['setup'] as Map?)?['bot'];
+    return v is String ? v : null;
+  }
 
   /// İzlenebilir mi: savaş sürüyor ya da bitti.
   bool get watchable =>
-      battle != null && (battlePhase == 'savas' || battleStatus == 'bitti');
+      battle != null &&
+      battleStatus != 'iptal' &&
+      (battlePhase == 'savas' || battleStatus == 'bitti');
 
   BracketLeg withBattle(Map<String, dynamic>? b) => BracketLeg(
     round: round,
