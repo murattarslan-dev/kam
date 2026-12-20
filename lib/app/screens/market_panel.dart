@@ -14,6 +14,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import '../../sandbox/battle_hud.dart';
 import 'inventory_panel.dart' show oreIconPath;
@@ -124,7 +125,8 @@ class _MarketPanelState extends State<MarketPanel> {
     final picked = await showModalBottomSheet<TradeItem>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: KamColors.leather,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       builder: (_) => _ItemPicker(give: give, exclude: give ? _take : _give),
     );
     if (picked == null || !mounted) return;
@@ -205,11 +207,19 @@ class _MarketPanelState extends State<MarketPanel> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
           children: [
+            if (UiAssets.instance.has(UiAsset.iconMarket))
+              const Center(
+                child: SlotIcon(UiAsset.iconMarket, Icons.storefront, size: 76),
+              ),
             SectionTitle(l.marketTrade),
             Text(
               l.marketIntro,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: KamColors.boneDim),
+              style: const TextStyle(
+                fontSize: 13,
+                color: KamColors.bone,
+                shadows: _shade,
+              ),
             ),
             const SizedBox(height: 14),
             Row(
@@ -224,11 +234,18 @@ class _MarketPanelState extends State<MarketPanel> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: IconButton(
-                    tooltip: l.marketSwap,
-                    onPressed: take == null ? null : _swap,
-                    icon: const Icon(Icons.swap_horiz, color: KamColors.gold),
-                    iconSize: 30,
+                  child: Semantics(
+                    button: true,
+                    label: l.marketSwap,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: take == null ? null : _swap,
+                      child: const SlotIcon(
+                        UiAsset.battleIconSwap,
+                        Icons.swap_horiz,
+                        size: 46,
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -253,7 +270,11 @@ class _MarketPanelState extends State<MarketPanel> {
                   tradeItemName(l, _give),
                 ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: KamColors.boneDim),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: KamColors.bone,
+                  shadows: _shade,
+                ),
               ),
               const SizedBox(height: 14),
               _AmountRow(
@@ -269,6 +290,7 @@ class _MarketPanelState extends State<MarketPanel> {
                   Text(
                     l.marketCost(kamNum(cost)),
                     style: TextStyle(
+                      shadows: _shade,
                       fontFamily: KamFonts.title,
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
@@ -301,6 +323,7 @@ class _MarketPanelState extends State<MarketPanel> {
                 fontSize: 12,
                 fontStyle: FontStyle.italic,
                 color: KamColors.boneDim,
+                shadows: _shade,
               ),
             ),
           ],
@@ -315,6 +338,9 @@ class _MarketPanelState extends State<MarketPanel> {
     return v.toStringAsFixed(v < 1 ? 2 : 1).replaceAll('.', ',');
   }
 }
+
+/// Arka plan görselinin üstündeki serbest yazılar okunsun diye gölge.
+const _shade = [Shadow(color: Colors.black, blurRadius: 6)];
 
 /// "Ver" / "Al" kutusu: başlık, ikon, ad, eldeki miktar.
 class _ItemBox extends StatelessWidget {
@@ -407,9 +433,7 @@ class _AmountRow extends StatelessWidget {
       children: [
         step('−10', -10),
         step('−1', -1),
-        Container(
-          constraints: const BoxConstraints(minWidth: 64),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+        _AmountBox(
           child: Text(
             kamNum(amount),
             textAlign: TextAlign.center,
@@ -531,20 +555,70 @@ class _ItemPicker extends StatelessWidget {
       expand: false,
       initialChildSize: 0.75,
       maxChildSize: 0.95,
-      builder: (context, scroll) => ListView(
-        controller: scroll,
-        padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
-        children: [
-          SectionTitle(give ? l.marketPickGive : l.marketPickTake),
-          wrap([
-            const TradeItem.akce(),
-            for (final e in HeroElement.values) TradeItem.ore(e),
-          ]),
-          const SizedBox(height: 14),
-          SectionTitle(l.invShards),
-          wrap([for (final h in heroes) TradeItem.shard(h.id)]),
-        ],
+      builder: (context, scroll) => _PickerFrame(
+        child: ListView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(14, 22, 14, 22),
+          children: [
+            SectionTitle(give ? l.marketPickGive : l.marketPickTake),
+            wrap([
+              const TradeItem.akce(),
+              for (final e in HeroElement.values) TradeItem.ore(e),
+            ]),
+            const SizedBox(height: 14),
+            SectionTitle(l.invShards),
+            wrap([for (final h in heroes) TradeItem.shard(h.id)]),
+          ],
+        ),
       ),
     );
+  }
+}
+
+/// Seçim penceresinin çerçevesi: bronz perçinli panel (dialogPanel); görsel
+/// yoksa koyu deri kutu.
+class _PickerFrame extends StatelessWidget {
+  const _PickerFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+        child: UiAssets.instance.has(UiAsset.dialogPanel)
+            ? NineSlice(UiAsset.dialogPanel, scale: 5, child: child)
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  color: KamColors.leather,
+                  border: Border.all(color: KamColors.bronze, width: 2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: child,
+              ),
+      ),
+    ),
+  );
+}
+
+/// Miktar sayısının yuvası: yazı alanı çerçevesi (textField).
+class _AmountBox extends StatelessWidget {
+  const _AmountBox({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = Container(
+      constraints: const BoxConstraints(minWidth: 76),
+      height: 46,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      alignment: Alignment.center,
+      child: child,
+    );
+    if (!UiAssets.instance.has(UiAsset.textField)) return inner;
+    return IntrinsicWidth(child: NineSlice(UiAsset.textField, child: inner));
   }
 }
