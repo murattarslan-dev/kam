@@ -1678,4 +1678,36 @@ class LEn extends L {
 
   @override
   String get mailSystemTitle => 'Announcement';
+
+  @override
+  String get marketShelves => 'Shelves';
+
+  @override
+  String get marketOba => 'Oba';
+
+  @override
+  String get marketShelvesTitle => 'Today\'s shelves';
+
+  @override
+  String marketRefreshIn(int h, int m) {
+    return 'Shelves refresh in $h h $m min';
+  }
+
+  @override
+  String marketLeftToday(int left, int limit) {
+    return '$left/$limit left today';
+  }
+
+  @override
+  String get marketSoldOut => 'Sold out for today';
+
+  @override
+  String get marketBought => 'Purchased';
+
+  @override
+  String get marketBuy => 'Buy';
+
+  @override
+  String get marketObaSoon =>
+      'Once obas arrive, oba members will post their own trade offers here: any item, for anything they want, in amounts they set.';
 }

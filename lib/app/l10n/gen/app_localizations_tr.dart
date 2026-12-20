@@ -1673,4 +1673,36 @@ class LTr extends L {
 
   @override
   String get mailSystemTitle => 'Duyuru';
+
+  @override
+  String get marketShelves => 'Raflar';
+
+  @override
+  String get marketOba => 'Oba';
+
+  @override
+  String get marketShelvesTitle => 'Günün rafları';
+
+  @override
+  String marketRefreshIn(int h, int m) {
+    return 'Raflar $h sa $m dk sonra yenilenir';
+  }
+
+  @override
+  String marketLeftToday(int left, int limit) {
+    return 'Bugün $left/$limit kaldı';
+  }
+
+  @override
+  String get marketSoldOut => 'Bugünlük tükendi';
+
+  @override
+  String get marketBought => 'Satın alındı';
+
+  @override
+  String get marketBuy => 'Satın al';
+
+  @override
+  String get marketObaSoon =>
+      'Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.';
 }
