@@ -1078,7 +1078,7 @@ class _FriendActionsState extends State<_FriendActions> {
                       child: KamButton(
                         label: 'Dostluk maçı',
                         icon: Icons.handshake,
-                        asset: UiAsset.iconFriendly,
+                        asset: UiAsset.iconTraining,
                         kind: KamButtonKind.secondary,
                         onPressed: () => PvpLobby.inviteFriend(
                           context,
