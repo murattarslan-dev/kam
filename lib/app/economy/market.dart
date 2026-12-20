@@ -16,24 +16,42 @@ import 'package:kam_engine/kam_engine.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../heroes/hero_shards.dart';
+import 'chests.dart';
 import 'economy_rules.dart';
 import 'wallet.dart';
 
-enum TradeKind { akce, ore, shard }
+/// [crystal] ve [chest] yalnız raflarda (fiyat ya da mal); takasa girmez.
+enum TradeKind { akce, ore, shard, crystal, chest }
 
 @immutable
 class TradeItem {
-  const TradeItem.akce() : kind = TradeKind.akce, element = null, heroId = null;
+  const TradeItem.akce()
+    : kind = TradeKind.akce,
+      element = null,
+      heroId = null,
+      chest = null;
   const TradeItem.ore(HeroElement this.element)
     : kind = TradeKind.ore,
-      heroId = null;
+      heroId = null,
+      chest = null;
   const TradeItem.shard(String this.heroId)
     : kind = TradeKind.shard,
-      element = null;
+      element = null,
+      chest = null;
+  const TradeItem.crystal()
+    : kind = TradeKind.crystal,
+      element = null,
+      heroId = null,
+      chest = null;
+  const TradeItem.chest(ChestKind this.chest)
+    : kind = TradeKind.chest,
+      element = null,
+      heroId = null;
 
   final TradeKind kind;
   final HeroElement? element;
   final String? heroId;
+  final ChestKind? chest;
 
   HeroEntry? get hero {
     for (final h in heroCatalog) {
@@ -50,6 +68,8 @@ class TradeItem {
       hero?.role == Role.onder
           ? EconomyRules.tradeOnderShardValue
           : EconomyRules.tradeShardValue,
+    // Takasta yok; sıfıra bölünmesin diye 1.
+    TradeKind.crystal || TradeKind.chest => 1,
   };
 
   /// Oyuncunun elinde olan.
@@ -57,6 +77,8 @@ class TradeItem {
     TradeKind.akce => Wallet.instance.akce,
     TradeKind.ore => Wallet.instance.oreOf(element!),
     TradeKind.shard => HeroShards.instance.shardsOf(heroId!),
+    TradeKind.crystal => Market.crystals(),
+    TradeKind.chest => Chests.instance.countOf(chest!),
   };
 
   @override
@@ -64,16 +86,21 @@ class TradeItem {
       other is TradeItem &&
       other.kind == kind &&
       other.element == element &&
-      other.heroId == heroId;
+      other.heroId == heroId &&
+      other.chest == chest;
 
   @override
-  int get hashCode => Object.hash(kind, element, heroId);
+  int get hashCode => Object.hash(kind, element, heroId, chest);
 }
 
 /// Takas sonucu.
 enum TradeResult { ok, same, nothing, notEnough }
 
 abstract final class Market {
+  /// Kristal oturumda ([AppSession.crystals]); ana sayfa bağlar.
+  static int Function() crystals = () => 0;
+  static bool Function(int n) spendCrystals = (_) => false;
+
   /// Araştırmalardan gelen indirim (0-1 arası oran puanı). Araştırma ağı
   /// gelince buradan okunacak; şimdilik yok.
   static double researchCut = 0;
@@ -129,15 +156,21 @@ abstract final class Market {
     Set<String>? opened,
   }) async {
     if (give.owned < giveN) return false;
-    final spent = switch (give.kind) {
+    if (giveN == 0) {
+      // Ücretsiz raf (günlük sandık).
+    } else if (!switch (give.kind) {
       TradeKind.akce => await Wallet.instance.spendAkce(giveN),
       TradeKind.ore => await Wallet.instance.spend(ore: {give.element!: giveN}),
       TradeKind.shard => await HeroShards.instance.spendShards(
         give.heroId!,
         giveN,
       ),
-    };
-    if (!spent) return false;
+      TradeKind.crystal => spendCrystals(giveN),
+      // Sandık bir şeyin bedeli olarak verilmez.
+      TradeKind.chest => false,
+    }) {
+      return false;
+    }
     switch (take.kind) {
       case TradeKind.akce:
         await Wallet.instance.addAkce(takeN);
@@ -148,6 +181,11 @@ abstract final class Market {
           take.heroId!: takeN,
         }, owned: HeroProgress.owns);
         opened?.addAll(o);
+      case TradeKind.crystal:
+        // Kristal yalnız satın almayla gelir; raf vermez.
+        return false;
+      case TradeKind.chest:
+        await Chests.instance.add(take.chest!, takeN);
     }
     return true;
   }

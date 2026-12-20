@@ -1710,4 +1710,30 @@ class LEn extends L {
   @override
   String get marketObaSoon =>
       'Once obas arrive, oba members will post their own trade offers here: any item, for anything they want, in amounts they set.';
+
+  @override
+  String get chestDaily => 'Daily chest';
+
+  @override
+  String get chestValuable => 'Valuable chest';
+
+  @override
+  String get chestEvent => 'Event chest';
+
+  @override
+  String get chestOpen => 'Open';
+
+  @override
+  String get chestDone => 'Done';
+
+  @override
+  String get chestPickHero => 'Choice shard: pick a hero';
+
+  @override
+  String chestPickChoice(int n) {
+    return 'Pick choice shard (×$n)';
+  }
+
+  @override
+  String get marketFree => 'Free';
 }

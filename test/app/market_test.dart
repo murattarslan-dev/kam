@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/economy/chests.dart';
 import 'package:kam/app/economy/market.dart';
 import 'package:kam/app/economy/shelves.dart';
 import 'package:kam/app/economy/wallet.dart';
@@ -17,6 +20,7 @@ void main() {
     HeroCollection.instance.debugReset();
     Market.researchCut = 0;
     Shelves.instance.debugReset();
+    Chests.instance.debugReset();
     Shelves.clock = () => DateTime(2026, 12, 20, 13);
     await HeroShards.instance.load();
     await Wallet.instance.load();
@@ -69,8 +73,8 @@ void main() {
       await Shelves.instance.load();
       await Wallet.instance.addAkce(100000);
       final day1 = Shelves.instance.today;
-      expect(day1.length, 5);
-      final hero = day1.first;
+      expect(day1.length, 7);
+      final hero = day1.firstWhere((o) => o.id == 'hero');
       expect(hero.price, const TradeItem.akce());
       for (var i = 0; i < hero.limit; i++) {
         expect(await Shelves.instance.buy(hero), ShelfResult.ok);
@@ -78,12 +82,50 @@ void main() {
       expect(await Shelves.instance.buy(hero), ShelfResult.soldOut);
       expect(HeroShards.instance.shardsOf(hero.item.heroId!), 5);
       Shelves.clock = () => DateTime(2026, 12, 21, 9);
-      expect(
-        Shelves.instance.leftOf(Shelves.instance.today.first),
-        Shelves.instance.today.first.limit,
-      );
+      final next = Shelves.instance.today.firstWhere((o) => o.id == 'hero');
+      expect(Shelves.instance.leftOf(next), next.limit);
     },
   );
+
+  test('günlük sandık ücretsiz, günde bir; açınca akçe ve 5+1 parça', () async {
+    await Shelves.instance.load();
+    await Chests.instance.load();
+    final daily = Shelves.instance.today.firstWhere(
+      (o) => o.id == 'chestDaily',
+    );
+    expect(await Shelves.instance.buy(daily), ShelfResult.ok);
+    expect(await Shelves.instance.buy(daily), ShelfResult.soldOut);
+    expect(Chests.instance.countOf(ChestKind.daily), 1);
+    final r = await Chests.instance.open(ChestKind.daily, rng: Random(3));
+    expect(r, isNotNull);
+    expect(Chests.instance.countOf(ChestKind.daily), 0);
+    expect(Wallet.instance.akce, 300);
+    expect(r!.shards.values.fold(0, (a, b) => a + b), 5);
+    expect(r.choiceShards, 1);
+    Chests.instance.grantChoice('tepegoz', r.choiceShards);
+    expect(
+      HeroShards.instance.shardsOf('tepegoz'),
+      (r.shards['tepegoz'] ?? 0) + 1,
+    );
+    expect(await Chests.instance.open(ChestKind.daily), isNull);
+  });
+
+  test('değerli sandık kristalsiz alınamaz, kristalle alınır', () async {
+    await Shelves.instance.load();
+    final v = Shelves.instance.today.firstWhere((o) => o.id == 'chestValuable');
+    var crystals = 0;
+    Market.crystals = () => crystals;
+    Market.spendCrystals = (n) {
+      if (n > crystals) return false;
+      crystals -= n;
+      return true;
+    };
+    expect(await Shelves.instance.buy(v), ShelfResult.notEnough);
+    crystals = 150;
+    expect(await Shelves.instance.buy(v), ShelfResult.ok);
+    expect(crystals, 50);
+    expect(Chests.instance.countOf(ChestKind.valuable), 1);
+  });
 
   test('raf takastan ucuz: 10 cevher rafta 250, takasta daha pahalı', () {
     expect(Market.costFor(akce, od, 10), greaterThan(250));

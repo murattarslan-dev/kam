@@ -1134,5 +1134,14 @@
   "marketSoldOut": "Bugünlük tükendi",
   "marketBought": "Satın alındı",
   "marketBuy": "Satın al",
-  "marketObaSoon": "Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda."
+  "marketObaSoon": "Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.",
+  "chestDaily": "Günlük sandık",
+  "chestValuable": "Değerli sandık",
+  "chestEvent": "Etkinlik sandığı",
+  "chestOpen": "Aç",
+  "chestDone": "Tamam",
+  "chestPickHero": "Seçmeli parça: kahraman seç",
+  "chestPickChoice": "Seçmeli parça seç (×{n})",
+  "@chestPickChoice": {"placeholders": {"n": {"type": "int"}}},
+  "marketFree": "Ücretsiz"
 }
