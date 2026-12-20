@@ -22,6 +22,8 @@ import '../widgets/parchment.dart';
 import 'event_service.dart';
 import 'events_screen.dart';
 import 'final_bracket.dart';
+import 'tournament_links.dart';
+import '../pvp/pvp_link.dart';
 import '../pvp/pvp_service.dart';
 
 /// Turnuva sayfası (puan ligi, Murat 20 Ara). Oyuncu bir takımla katılır;
@@ -101,6 +103,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       _top = results[1] as List<TournamentEntry>;
       if (leagueOver) _bracket = results[2] as Bracket;
     });
+    if (leagueOver) unawaited(_settleBotBattles());
   }
 
   void _snack(String text, {bool warn = false}) => ScaffoldMessenger.of(context)
@@ -260,6 +263,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
     'version' => 'Rakibin oyunu farklı sürümde. İkiniz de güncelleyin.',
     'tooEarly' => 'Kopyayla savaş için biraz daha bekle.',
     'rivalHere' => 'Rakibin geldi, canlı maça gir.',
+    'botPlaying' =>
+      'Zamanında gelmediğin için yerine bot oynuyor. FİNAL sekmesinden izleyebilirsin.',
     _ => 'Bağlantı kurulamadı.',
   }, warn: true);
 
@@ -372,22 +377,112 @@ class _TournamentScreenState extends State<TournamentScreen> {
     }
   }
 
+  /// Rakip gelmedi: rakibin takımıyla oynayan bota karşı.
   Future<void> _fightCopy() async {
     final ids = _teamIds!;
-    final match = await EventService.finalCopy(_e.id);
-    if (!mounted) return;
-    final mine = PvpLobby.buildSide(ids, rewards: false);
-    final rival = match.team ?? mine;
-    final name = '${match.opponentName ?? '?'} (kopya)';
-    final won = await _runBotBattle(match.seed, mine, rival, name);
-    await EventService.finish(match.id, won == true);
-    if (!mounted) return;
-    await showParchmentDialog<void>(
-      context,
-      title: won == true ? 'Zafer!' : 'Yenilgi',
-      message: won == true ? 'Bu maçı kazandın.' : 'Bu maçı $name kazandı.',
-      actions: const [ParchmentAction('Tamam', null, primary: true)],
+    final row = await EventService.finalVsBot(
+      _e.id,
+      PvpLobby.buildSide(ids, rewards: false),
     );
+    if (!mounted) return;
+    final me = row['player_a'] == PvpService.myId ? Side.a : Side.b;
+    final rivalId = me == Side.a ? row['player_b'] : row['player_a'];
+    final rival = '${_bracket?.nameOf(rivalId as String?) ?? '?'} (bot)';
+    final setup = PvpService.decode(
+      Map<String, dynamic>.from(row['setup'] as Map),
+    );
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BattleScreen(
+          setup: setup,
+          vsBot: false,
+          pvp: BotRivalLink(
+            battleId: row['id'] as String,
+            setup: setup,
+            me: me,
+            rivalName: rival,
+          ),
+        ),
+      ),
+    );
+  }
+
+  final _settled = <String>{};
+
+  /// Kimsenin gelmediği bot-bot maçları: savaş deterministik, bu cihaz
+  /// hesaplar ve sonucu yazar (ilk yazan geçerli).
+  Future<void> _settleBotBattles() async {
+    final b = _bracket;
+    if (b == null) return;
+    var any = false;
+    for (final l in b.legs) {
+      final id = l.battleId;
+      if (id == null || l.bot != 'ab' || l.battleStatus != 'suruyor') continue;
+      if (!_settled.add(id)) continue;
+      try {
+        final setup = PvpService.decode(
+          Map<String, dynamic>.from(l.battle!['setup'] as Map),
+        );
+        final sim = simulateBotBattle(setup);
+        await EventService.reportBot(
+          id,
+          sim.state.outcome?.winner,
+          sim.state.hash,
+          sim.actions.length,
+        );
+        any = true;
+      } catch (e) {
+        debugPrint('Turnuva: bot-bot hesaplanamadı: $e');
+      }
+    }
+    if (any && mounted) await _load();
+  }
+
+  /// Maçı izle: canlıysa anlık, bittiyse baştan tekrar.
+  Future<void> _watch(BracketLeg l) async {
+    final row = l.battle;
+    final b = _bracket;
+    if (row == null || b == null || !l.watchable) {
+      _snack('Bu maç henüz başlamadı.');
+      return;
+    }
+    try {
+      final setup = PvpService.decode(
+        Map<String, dynamic>.from(row['setup'] as Map),
+      );
+      String name(String? id, String side) =>
+          b.nameOf(id) +
+          (l.bot != null && l.bot!.contains(side) ? ' (bot)' : '');
+      final names = {
+        Side.a: name(l.playerA, 'a'),
+        Side.b: name(l.playerB, 'b'),
+      };
+      final PvpLink link;
+      if (l.bot == 'ab') {
+        link = ReplayLink(simulateBotBattle(setup).actions);
+      } else if (l.battleStatus == 'bitti') {
+        link = ReplayLink(
+          await EventService.moves(row['id'] as String),
+          gap: const Duration(milliseconds: 1000),
+        );
+      } else {
+        link = await SpectatorLink.open(row['id'] as String);
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => BattleScreen(
+            setup: setup,
+            vsBot: false,
+            pvp: link,
+            spectate: true,
+            sideNames: names,
+          ),
+        ),
+      );
+    } catch (e) {
+      _snack('Maç açılamadı.', warn: true);
+    }
   }
 
   // ------------------------------------------------------------ çizim
@@ -460,6 +555,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
                     ),
                   ),
           _Tab.finals => FinalBracketView(
+            onWatch: _watch,
             event: _e,
             bracket: _bracket,
             preview: (top ?? const []).take(8).toList(),
@@ -980,6 +1076,8 @@ class _FinalWaitState extends State<_FinalWait> {
     _tick = Timer.periodic(const Duration(seconds: 1), (_) async {
       if (!mounted) return;
       setState(() => _n++);
+      // Rakip gelmedi: yerine bot oynar (Murat 20 Ara).
+      if (DateTime.now().isAfter(widget.copyAt)) return _close('copy');
       if (_n.isEven) {
         final row = await PvpService.fetchBattle(widget.battleId);
         if (row != null) _check(row);
@@ -1026,10 +1124,9 @@ class _FinalWaitState extends State<_FinalWait> {
         const SizedBox(height: 12),
         Text(
           canCopy
-              ? 'Rakibin gelmedi. İstersen onun kopyasıyla savaşabilirsin; '
-                    'sonuç bu maçı belirler.'
-              : 'Rakip gelmezse ${left.inMinutes}:${two(left.inSeconds % 60)} '
-                    'sonra kopyasıyla savaşabilirsin.',
+              ? 'Rakibin gelmedi, yerine bot oynayacak.'
+              : 'Rakip ${left.inMinutes}:${two(left.inSeconds % 60)} içinde '
+                    'gelmezse yerine onun takımıyla bot oynar.',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 12),
         ),
@@ -1046,7 +1143,7 @@ class _FinalWaitState extends State<_FinalWait> {
             const SizedBox(width: 10),
             Expanded(
               child: KamButton(
-                label: 'KOPYAYLA',
+                label: 'BOTA KARŞI',
                 onPressed: canCopy ? () => _close('copy') : null,
               ),
             ),

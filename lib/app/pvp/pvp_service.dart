@@ -227,6 +227,8 @@ class PvpService {
           .or('player_a.eq.$id,player_b.eq.$id')
           .eq('status', 'suruyor')
           .eq('phase', 'savas')
+          // Turnuvanın bot maçları PvP gibi sürdürülmez.
+          .isFilter('setup->>bot', null)
           .gt(
             'created_at',
             DateTime.now()

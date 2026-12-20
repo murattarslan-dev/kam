@@ -143,6 +143,7 @@ class BracketLeg {
     this.decidedBy,
     this.battleId,
     this.copyMatch,
+    this.battle,
   });
 
   final int round;
@@ -160,7 +161,36 @@ class BracketLeg {
   final String? battleId;
   final String? copyMatch;
 
+  /// Maçın savaş satırı (id, status, phase, setup, winner); yoksa null.
+  final Map<String, dynamic>? battle;
+
   bool get decided => decidedBy != null;
+
+  String? get battleStatus => battle?['status'] as String?;
+  String? get battlePhase => battle?['phase'] as String?;
+
+  /// Botun tarafı: 'a', 'b', bot-bot için 'ab'; canlı maçta null.
+  String? get bot => (battle?['setup'] as Map?)?['bot'] as String?;
+
+  /// İzlenebilir mi: savaş sürüyor ya da bitti.
+  bool get watchable =>
+      battle != null && (battlePhase == 'savas' || battleStatus == 'bitti');
+
+  BracketLeg withBattle(Map<String, dynamic>? b) => BracketLeg(
+    round: round,
+    slot: slot,
+    leg: leg,
+    ready: ready,
+    playerA: playerA,
+    playerB: playerB,
+    seedA: seedA,
+    seedB: seedB,
+    winner: winner,
+    decidedBy: decidedBy,
+    battleId: battleId,
+    copyMatch: copyMatch,
+    battle: b,
+  );
 
   static BracketLeg fromRow(Map<String, dynamic> r) => BracketLeg(
     round: (r['round'] as num).toInt(),
@@ -389,7 +419,19 @@ class EventService {
           .from('tournament_bracket')
           .select()
           .eq('event_id', eventId);
-      final legs = [for (final r in rows) BracketLeg.fromRow(r)];
+      var legs = [for (final r in rows) BracketLeg.fromRow(r)];
+      final bids = [
+        for (final l in legs)
+          if (l.battleId != null) l.battleId!,
+      ];
+      if (bids.isNotEmpty) {
+        final bs = await _db
+            .from('battles')
+            .select('id, status, phase, setup, winner, player_a, player_b')
+            .inFilter('id', bids);
+        final byId = {for (final b in bs) b['id'] as String: b};
+        legs = [for (final l in legs) l.withBattle(byId[l.battleId])];
+      }
       final ids = <String>{
         for (final l in legs) ...[
           if (l.playerA != null) l.playerA!,
@@ -436,7 +478,64 @@ class EventService {
     }
   }
 
-  /// Rakip gelmedi: kopyasıyla savaş.
+  /// Rakip gelmedi: rakibin takımıyla oynayan bota karşı maç (savaş satırı).
+  static Future<Map<String, dynamic>> finalVsBot(
+    String eventId,
+    SideSetup side,
+  ) async {
+    try {
+      return Map<String, dynamic>.from(
+        await _db.rpc(
+              'tournament_final_vs_bot',
+              params: {
+                'p_event': eventId,
+                'p_side': encodeSide(side),
+                'p_version': wireVersion,
+              },
+            )
+            as Map,
+      );
+    } on PostgrestException catch (e) {
+      throw TournamentError(_code(e));
+    }
+  }
+
+  /// Bot maçının sonucunu yazar (bot-bot'ta herkes hesaplayıp yazabilir).
+  static Future<void> reportBot(
+    String battleId,
+    Side? winner,
+    int hash,
+    int moves,
+  ) async {
+    try {
+      await _db.rpc(
+        'tournament_final_report',
+        params: {
+          'p_battle': battleId,
+          'p_winner': winner?.name ?? 'draw',
+          'p_hash': hash,
+          'p_moves': moves,
+        },
+      );
+    } catch (e) {
+      debugPrint('Turnuva: bot maçı sonucu yazılamadı: $e');
+    }
+  }
+
+  /// Savaşın tüm hamleleri (tekrar oynatma).
+  static Future<List<BattleAction>> moves(String battleId) async {
+    final rows = await _db
+        .from('battle_moves')
+        .select('move_no, move')
+        .eq('battle_id', battleId)
+        .order('move_no');
+    return [
+      for (final r in rows)
+        decodeAction(Map<String, Object?>.from(r['move'] as Map)),
+    ];
+  }
+
+  /// Rakip gelmedi: kopyasıyla savaş (eski yol, kullanılmıyor).
   static Future<TournamentMatch> finalCopy(String eventId) async {
     try {
       final r = Map<String, dynamic>.from(
@@ -516,6 +615,7 @@ class EventService {
     'TR009' => 'version',
     'TR010' => 'tooEarly',
     'TR011' => 'rivalHere',
+    'TR012' => 'botPlaying',
     _ => 'other',
   };
 }

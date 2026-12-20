@@ -178,11 +178,15 @@ class EventCard extends StatelessWidget {
                             : KamColors.boneDim,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        eventTimeText(event),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: KamColors.bone,
+                      Flexible(
+                        child: Text(
+                          eventTimeText(event),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: KamColors.bone,
+                          ),
                         ),
                       ),
                     ],

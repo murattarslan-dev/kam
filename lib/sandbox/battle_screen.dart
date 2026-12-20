@@ -92,7 +92,16 @@ class BattleScreen extends StatefulWidget {
     this.story = false,
     this.coach,
     this.pvp,
+    this.spectate = false,
+    this.sideNames,
   });
+
+  /// İzleyici (turnuva maçları, Murat 20 Ara): hamle yapılamaz, hamleler
+  /// yalnız bağlantıdan gelir, sonuç bildirilmez.
+  final bool spectate;
+
+  /// İzleyicide tarafların adları.
+  final Map<Side, String>? sideNames;
 
   final BattleSetup setup;
 
@@ -178,8 +187,11 @@ class _BattleScreenState extends State<BattleScreen>
   int _moves = 0;
   bool _desync = false;
 
-  bool get _humanTurn =>
-      _pvp != null ? _s.current == _me : !widget.vsBot || _s.current == Side.a;
+  bool get _humanTurn => widget.spectate
+      ? false
+      : _pvp != null
+      ? _s.current == _me
+      : !widget.vsBot || _s.current == Side.a;
 
   @override
   void initState() {
@@ -458,7 +470,10 @@ class _BattleScreenState extends State<BattleScreen>
       _onDesync();
       return;
     }
-    if (action is Retreat && action.side == _foe && _s.pendingRetreat != null) {
+    if (!widget.spectate &&
+        action is Retreat &&
+        action.side == _foe &&
+        _s.pendingRetreat != null) {
       _askRetreatAnswer(_me);
     }
   }
@@ -493,7 +508,7 @@ class _BattleScreenState extends State<BattleScreen>
 
   void _tickSira() {
     // Hikayede sıra süresi yok (PvP kararı yalnız PvP ve testler için).
-    if (!mounted || widget.story || _s.isOver) return;
+    if (!mounted || widget.story || widget.spectate || _s.isOver) return;
     if (!_humanTurn) {
       _tickRival();
       return;
@@ -580,7 +595,7 @@ class _BattleScreenState extends State<BattleScreen>
   /// Çekilme isteği: önce yanlışlıkla çıkmaya karşı uyarı, sonra motorun
   /// kuralı. Hikayede doğrudan yenilgi; insan rakipte rakibe sorulur.
   Future<void> _askRetreat() async {
-    if (_s.isOver) {
+    if (_s.isOver || widget.spectate) {
       Navigator.of(context).pop(_s.outcome?.winner == _me);
       return;
     }
@@ -661,7 +676,9 @@ class _BattleScreenState extends State<BattleScreen>
       final xp = _noRewards ? const <String, XpResult>{} : _awardXp();
       final kamAfter = KamProgress.instance.level;
       final loot = _noRewards ? null : _awardLoot();
-      final kind = pvp == null
+      final kind = widget.spectate
+          ? ' · İzleyici'
+          : pvp == null
           ? (widget.practice && !widget.story ? ' · Hazırlık maçı' : '')
           : pvp.rewards
           ? ' · Meydan okuma${sanDelta == null ? '' : ' · Şan ${sanDelta >= 0 ? '+' : ''}$sanDelta'}'
@@ -682,7 +699,9 @@ class _BattleScreenState extends State<BattleScreen>
                 newMertebe: mertebeFor(kamBefore) != mertebeFor(kamAfter),
               ),
         title: '${outcomeText(o)}$kind',
-        sideNames: pvp != null
+        sideNames: widget.sideNames != null
+            ? widget.sideNames!
+            : pvp != null
             ? {_me: 'Senin takımın', _foe: pvp.rivalName}
             : {
                 Side.a: widget.vsBot ? 'Senin takımın' : '1. oyuncu',
@@ -1228,7 +1247,9 @@ class _BattleScreenState extends State<BattleScreen>
         ? f.first
         : (st.units.isEmpty ? null : st.units.first);
     final lost = st.units.where((u) => u.location == UnitLocation.dead).length;
-    final name = _pvp != null
+    final name = widget.sideNames?[side] != null
+        ? kamUpper(context, widget.sideNames![side]!)
+        : _pvp != null
         ? (side == _me ? 'SEN' : kamUpper(context, _pvp!.rivalName))
         : widget.vsBot
         ? kamUpper(context, widget.botName)
