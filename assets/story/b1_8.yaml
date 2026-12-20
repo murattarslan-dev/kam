@@ -2,7 +2,6 @@
 #
 # Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
 # Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
-# bg listesindeki ikinci (var olan) görsel gösterilir.
 
 id: b1_8
 cast:
