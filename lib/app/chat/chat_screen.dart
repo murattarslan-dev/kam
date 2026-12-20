@@ -106,12 +106,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         leading: Padding(
           padding: const EdgeInsets.all(8),
-          child: KamIconButton(
-            asset: UiAsset.iconBack,
-            icon: Icons.arrow_back,
-            tooltip: l.back,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
+          child: const KamBackButton(),
         ),
       ),
       body: Stack(

@@ -151,19 +151,13 @@ class KamPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = L.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(kamUpper(context, title)),
         leading: Padding(
           padding: const EdgeInsets.all(8),
-          child: KamIconButton(
-            asset: UiAsset.iconBack,
-            icon: Icons.arrow_back,
-            tooltip: l.back,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
+          child: const KamBackButton(),
         ),
         actions: [
           for (final a in actions)

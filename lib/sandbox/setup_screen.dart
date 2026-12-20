@@ -344,13 +344,7 @@ class _SetupScreenState extends State<SetupScreen> {
     final row = Row(
       children: [
         if (canPop)
-          KamIconButton(
-            asset: UiAsset.iconBack,
-            icon: Icons.arrow_back,
-            tooltip: 'Geri',
-            size: 38,
-            onPressed: () => Navigator.of(context).maybePop(),
-          )
+          const KamBackButton(size: 38)
         else
           const SizedBox(width: 38),
         Expanded(
