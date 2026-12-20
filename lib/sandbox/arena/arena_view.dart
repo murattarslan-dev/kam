@@ -219,6 +219,8 @@ class ArenaView extends StatelessWidget {
   }
 
   List<Widget> _overlay(ViewUnit v, _Geo geo) {
+    // Düşmüşün can çubuğu ve dokunma alanı yok.
+    if (v.fallen) return const [];
     final a = geo.anchor(v);
     final head = geo.headHeight(v);
     final w = geo.unit;
@@ -392,6 +394,8 @@ class _ArenaPainter extends CustomPainter {
       rect,
       Paint()..color = Colors.black.withValues(alpha: 0.35 * o),
     );
+    // Düşmüşün halkası yok: hedef olamaz, seçilemez.
+    if (u.fallen) return;
     final ringImg = u.id == targetId
         ? ArenaRings.target
         : (u.id == selectedId
