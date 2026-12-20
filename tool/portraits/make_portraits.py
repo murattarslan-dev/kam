@@ -1,12 +1,19 @@
 """Kahraman profil portrelerini üretir (Murat 20 Ara).
 
-Kural: portre kare; YÜZ ortada, çevresinde her yandan %10 boşluk kalır.
-Taç, boynuz, saç ve kanat yüzü küçültmez, kadraj dışına taşabilir. Kaynak, ortak
-klasördeki yüksek çözünürlüklü kesik görsel; yoksa paketteki kademe görseli.
+KURAL: avatar dairesinde YÜZ, görünen alanın ortadaki %80'inde durur; yani
+yüz ile çerçeve arasında her yandan %10 boşluk kalır. Taç, boynuz, saç,
+kanat ve boyun yüzü küçültmez, gerekirse kenara taşar.
+
+Oyunda portre (320×320) KamAvatar'da çerçevenin %70'i çapında daireye
+basılır; çerçevenin (avatar_frame.png) iç deliği portrenin ~%94'ünü gösterir.
+Yüzün en uzun kenarı portrenin FILL (%64) kadarı olunca, yüz deliğin
+ortadaki %80'lik dairesine sığar (gözle denetlendi). Hayvan başlarında
+gaga/burun dairenin köşesine uzadığı için ADJUST ile biraz daha küçültülür.
 
 Kullanım: python3 tool/portraits/make_portraits.py [anahtar ...]
-Yeni kahraman: HEAD'e yüz kutusunu (kademe görseline oranla x0, x1, y0, y1)
-ve varsa SOURCE'a kesik görseli ekle, çalıştır, sonucu gözle denetle.
+Yeni kahraman: FACE'e yüz kutusunu (kaynak görsele oranla x0, x1, y0, y1;
+alından çeneye, yanaktan yanağa) ve varsa SOURCE'a kesik görseli ekle,
+çalıştır, çerçeveli hâlini gözle denetle.
 """
 import os
 import sys
@@ -16,9 +23,7 @@ from PIL import Image
 REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 ANIM = '/mnt/project-files/anim'
 OUT = 320
-MARGIN = 0.10
-# Elle işaretlenen yüz kutuları dar kaldığı için hepsine ortak pay.
-GLOBAL_ZOOM = 1.15
+FILL = 0.64
 
 # Kademe görseliyle aynı kadrajlı yüksek çözünürlüklü kesikler.
 SOURCE = {
@@ -75,87 +80,90 @@ SOURCE = {
     'yutpa_3': 'yutpa/gunyutanyutpa_kesik.png',
 }
 
-# YÜZ kutusu (alından çeneye, yanaktan yanağa; taç, boynuz, saç, kulak, ibik
-# ve kanat sayılmaz; çok başlıda öndeki baş): (x0, x1, y0, y1), görsele oranla.
-HEAD = {
-    'yalcuk_1': (0.37, 0.6, 0.06, 0.16),
-    'yalcuk_2': (0.425, 0.535, 0.15, 0.215),
-    'yalcuk_3': (0.405, 0.515, 0.155, 0.22),
-    'abra_1': (0.23, 0.45, 0.1, 0.25),
-    'abra_2': (0.07, 0.27, 0.38, 0.57),
-    'abra_3': (0.63, 0.87, 0.15, 0.28),
-    'alKarisi_1': (0.44, 0.56, 0.04, 0.14),
-    'alKarisi_2': (0.44, 0.57, 0.04, 0.135),
-    'alKarisi_3': (0.43, 0.55, 0.045, 0.135),
-    'arcura_1': (0.37, 0.53, 0.045, 0.16),
-    'arcura_2': (0.4, 0.54, 0.21, 0.33),
-    'arcura_3': (0.42, 0.57, 0.19, 0.32),
-    'bayanay_1': (0.37, 0.57, 0.08, 0.19),
-    'bayanay_2': (0.42, 0.56, 0.1, 0.18),
-    'bayanay_3': (0.43, 0.575, 0.155, 0.245),
-    'dagHani_1': (0.4, 0.62, 0.06, 0.2),
-    'dagHani_2': (0.465, 0.625, 0.085, 0.18),
-    'dagHani_3': (0.455, 0.585, 0.055, 0.145),
-    'huma_1': (0.23, 0.36, 0.1, 0.215),
-    'huma_2': (0.49, 0.665, 0.11, 0.205),
-    'huma_3': (0.355, 0.475, 0.26, 0.365),
-    'itbarak_1': (0.6, 0.86, 0.09, 0.24),
-    'itbarak_2': (0.55, 0.8, 0.1, 0.255),
-    'itbarak_3': (0.46, 0.7, 0.06, 0.21),
-    'kambar_1': (0.385, 0.485, 0.1, 0.205),
-    'kambar_2': (0.42, 0.53, 0.115, 0.2),
-    'kambar_3': (0.38, 0.49, 0.12, 0.21),
-    'merkut_1': (0.36, 0.585, 0.09, 0.22),
-    'merkut_2': (0.525, 0.67, 0.26, 0.37),
-    'merkut_3': (0.375, 0.555, 0.315, 0.425),
-    'sahmeran_1': (0.42, 0.56, 0.06, 0.175),
-    'sahmeran_2': (0.445, 0.575, 0.11, 0.195),
-    'sahmeran_3': (0.425, 0.555, 0.135, 0.21),
-    'semruk_1': (0.54, 0.81, 0.1, 0.245),
-    'semruk_2': (0.45, 0.625, 0.05, 0.17),
-    'semruk_3': (0.33, 0.475, 0.26, 0.37),
-    'talayHan_1': (0.45, 0.6, 0.105, 0.195),
-    'talayHan_2': (0.43, 0.58, 0.1, 0.185),
-    'talayHan_3': (0.43, 0.56, 0.13, 0.215),
-    'tepegoz_1': (0.39, 0.62, 0.02, 0.21),
-    'tepegoz_2': (0.38, 0.56, 0.13, 0.27),
-    'tepegoz_3': (0.43, 0.57, 0.01, 0.145),
-    'tulpar_1': (0.04, 0.245, 0.1, 0.315),
-    'tulpar_2': (0.24, 0.4, 0.21, 0.41),
-    'tulpar_3': (0.6, 0.755, 0.16, 0.325),
-    'yelbegen_1': (0.515, 0.665, 0.18, 0.315),
-    'yelbegen_2': (0.38, 0.505, 0.12, 0.245),
-    'yelbegen_3': (0.485, 0.605, 0.095, 0.205),
-    'yutpa_1': (0.78, 0.94, 0.36, 0.66),
-    'yutpa_2': (0.78, 0.965, 0.24, 0.48),
-    'yutpa_3': (0.04, 0.17, 0.4, 0.64),
-    'bozkurt_1': (0.745, 0.955, 0.24, 0.545),
-    'bozkurt_2': (0.07, 0.29, 0.11, 0.355),
-    'bozkurt_3': (0.775, 0.97, 0.1, 0.365),
+# Yüz kutusu (x0, x1, y0, y1), kaynak görselin genişlik/yüksekliğine oranla.
+FACE = {
+    'yalcuk_1': (0.3957, 0.5743, 0.0626, 0.1603),
+    'yalcuk_2': (0.44, 0.52, 0.1449, 0.2271),
+    'yalcuk_3': (0.3438, 0.436, 0.1546, 0.2317),
+    'abra_1': (0.2135, 0.4665, 0.1197, 0.2746),
+    'abra_2': (0.0376, 0.3024, 0.3931, 0.5979),
+    'abra_3': (0.5948, 0.9052, 0.1408, 0.2998),
+    'alKarisi_1': (0.4399, 0.5601, 0.0541, 0.1547),
+    'alKarisi_2': (0.4064, 0.516, 0.0534, 0.149),
+    'alKarisi_3': (0.4469, 0.5331, 0.0548, 0.1533),
+    'arcura_1': (0.3526, 0.5335, 0.0364, 0.1769),
+    'arcura_2': (0.3814, 0.5586, 0.2182, 0.3563),
+    'arcura_3': (0.4171, 0.5729, 0.1896, 0.3391),
+    'bayanay_1': (0.3762, 0.5638, 0.0876, 0.1983),
+    'bayanay_2': (0.4184, 0.5668, 0.1055, 0.1918),
+    'bayanay_3': (0.4427, 0.5694, 0.1677, 0.2582),
+    'dagHani_1': (0.4022, 0.6178, 0.0596, 0.1803),
+    'dagHani_2': (0.5498, 0.6927, 0.0984, 0.1666),
+    'dagHani_3': (0.505, 0.6172, 0.067, 0.133),
+    'huma_1': (0.1906, 0.3606, 0.0939, 0.2484),
+    'huma_2': (0.4895, 0.7033, 0.1, 0.2245),
+    'huma_3': (0.3379, 0.4825, 0.2672, 0.3729),
+    'itbarak_1': (0.5805, 0.8608, 0.068, 0.2759),
+    'itbarak_2': (0.5133, 0.8367, 0.1009, 0.2924),
+    'itbarak_3': (0.4243, 0.7357, 0.0703, 0.232),
+    'kambar_1': (0.3718, 0.4982, 0.0921, 0.2053),
+    'kambar_2': (0.3899, 0.509, 0.1086, 0.1942),
+    'kambar_3': (0.3723, 0.4977, 0.1262, 0.2103),
+    'merkut_1': (0.3593, 0.5695, 0.0676, 0.2424),
+    'merkut_2': (0.5141, 0.6392, 0.2481, 0.3707),
+    'merkut_3': (0.3744, 0.5426, 0.3202, 0.4298),
+    'sahmeran_1': (0.4259, 0.5541, 0.0596, 0.1754),
+    'sahmeran_2': (0.4539, 0.5661, 0.1149, 0.2026),
+    'sahmeran_3': (0.4339, 0.5461, 0.1232, 0.2289),
+    'semruk_1': (0.5586, 0.8302, 0.082, 0.2781),
+    'semruk_2': (0.4495, 0.6255, 0.0409, 0.1791),
+    'semruk_3': (0.3295, 0.4755, 0.2668, 0.3632),
+    'talayHan_1': (0.4798, 0.6431, 0.1112, 0.2018),
+    'talayHan_2': (0.4295, 0.5805, 0.1052, 0.2022),
+    'talayHan_3': (0.4296, 0.5604, 0.1315, 0.234),
+    'tepegoz_1': (0.3952, 0.6148, -0.0079, 0.2242),
+    'tepegoz_2': (0.4109, 0.5881, 0.1094, 0.2704),
+    'tepegoz_3': (0.4243, 0.5757, -0.0098, 0.1454),
+    'tulpar_1': (-0.0379, 0.3229, 0.0993, 0.3466),
+    'tulpar_2': (0.1818, 0.4409, 0.195, 0.425),
+    'tulpar_3': (0.572, 0.8282, 0.1595, 0.3255),
+    'yelbegen_1': (0.5099, 0.6701, 0.1796, 0.3348),
+    'yelbegen_2': (0.3804, 0.5046, 0.1196, 0.2634),
+    'yelbegen_3': (0.4846, 0.6054, 0.1026, 0.2212),
+    'yutpa_1': (0.7664, 0.9688, 0.3105, 0.7344),
+    'yutpa_2': (0.7701, 1.0041, 0.1926, 0.5513),
+    'yutpa_3': (0.0203, 0.1791, 0.3992, 0.6753),
+    'bozkurt_1': (0.6931, 1.0069, 0.2171, 0.5898),
+    'bozkurt_2': (0.0219, 0.2749, 0.0883, 0.3767),
+    'bozkurt_3': (0.7439, 1.0011, 0.0801, 0.3849),
 }
 
-# Gözle düzeltme: (büyütme, x kayması, y kayması; kare kenarına oranla).
+# Düzeltme: (FILL çarpanı, x kayması, y kayması; kare kenarına oranla).
 ADJUST = {
-    'tepegoz_2': (1, 0.1, 0),
-    'talayHan_1': (1, 0.12, 0),
-    'kambar_2': (1, -0.15, 0),
-    'yalcuk_1': (1, 0, 0.05),
-    'yalcuk_2': (1.15, 0, 0.06),
-    'yalcuk_3': (1.1, -0.38, 0.08),
-    'alKarisi_2': (1, -0.2, 0),
-    'huma_1': (1.1, -0.08, 0),
-    'yutpa_1': (1.1, 0.08, 0),
-    'yutpa_2': (1.1, 0.1, 0),
-    'tulpar_1': (1, 0, 0.05),
-    'semruk_3': (1, -0.05, 0),
-    'bozkurt_2': (1, -0.1, 0),
-    'huma_2': (1, 0.05, 0),
-    'merkut_1': (1, 0.05, 0),
-    'merkut_3': (1, 0.05, 0),
-    'semruk_1': (1, 0.05, 0),
-    'tulpar_3': (1, 0.05, 0),
-    'dagHani_2': (1, 0.27, 0),
-    'dagHani_3': (1, 0.22, 0),
+    'merkut_1': (0.82, 0.03, 0),
+    'merkut_2': (0.82, 0.03, 0),
+    'merkut_3': (0.82, 0.03, 0),
+    'huma_2': (0.86, 0, 0),
+    'huma_3': (0.86, 0, 0),
+    'semruk_1': (0.86, 0, 0),
+    'semruk_2': (0.86, 0, 0),
+    'semruk_3': (0.86, 0, 0),
+    'tulpar_1': (0.86, 0, 0),
+    'tulpar_2': (0.86, 0, 0),
+    'tulpar_3': (0.86, 0, 0),
+    'bozkurt_1': (0.86, 0.02, 0),
+    'bozkurt_2': (0.86, 0, 0),
+    'bozkurt_3': (0.86, 0, 0),
+    'itbarak_1': (0.86, 0.02, 0),
+    'itbarak_2': (0.86, 0, 0),
+    'itbarak_3': (0.86, 0, 0),
+    'abra_1': (0.86, 0, 0),
+    'abra_2': (0.86, 0, 0),
+    'abra_3': (0.86, 0, 0),
+    'yutpa_1': (0.86, -0.03, 0),
+    'yutpa_2': (0.86, 0, 0),
+    'yutpa_3': (0.86, 0, 0),
+    'huma_1': (0.8, -0.04, 0),
 }
 
 
@@ -165,10 +173,9 @@ def make(key):
             os.path.join(REPO, f'assets/ui/heroes/hero_{key}.webp'))
     im = Image.open(path).convert('RGBA')
     w, h = im.size
-    x0, x1, y0, y1 = HEAD[key]
-    side = max((x1 - x0) * w, (y1 - y0) * h) / (1 - 2 * MARGIN)
-    zoom, dx, dy = ADJUST.get(key, (1, 0, 0))
-    side *= zoom * GLOBAL_ZOOM
+    x0, x1, y0, y1 = FACE[key]
+    fill, dx, dy = ADJUST.get(key, (1, 0, 0))
+    side = max((x1 - x0) * w, (y1 - y0) * h) / (FILL * fill)
     cx = (x0 + x1) / 2 * w + dx * side
     cy = (y0 + y1) / 2 * h + dy * side
     box = tuple(round(v) for v in
@@ -180,5 +187,5 @@ def make(key):
 
 
 if __name__ == '__main__':
-    for k in sys.argv[1:] or HEAD:
+    for k in sys.argv[1:] or FACE:
         make(k)
