@@ -8,6 +8,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'battle_session.dart';
 import 'chests.dart';
 import 'market.dart';
 import 'player.dart';
@@ -169,6 +170,51 @@ Map<String, Object?> _apply(
         now: now,
       );
       return r.toJson();
+    case 'battle_start':
+      // Edge işlevi kaydı battles satırına yazar, kimliği döndürür.
+      final rec = startBattle(d, a, now, rng);
+      final open = openingMoves(rec);
+      return {
+        'record': rec.toJson(),
+        'seed': rec.setup().seed,
+        'moves': [for (final m in open.moves) m.toJson()],
+      };
+    case 'battle_move':
+      // record ve log'u Edge işlevi battles/battle_moves'tan koyar;
+      // istemcinin gönderdiği record/log yok sayılır.
+      final rec = BattleRecord.fromJson(
+        Map<String, Object?>.from(a['record'] as Map? ?? const {}),
+      );
+      final log = [
+        for (final m in a['log'] as List? ?? const [])
+          decodeAction(Map<String, Object?>.from(m as Map)),
+      ];
+      final BattleAction action;
+      try {
+        action = decodeAction(Map<String, Object?>.from(a['action'] as Map));
+      } catch (_) {
+        throw const GameRuleError('bad_args');
+      }
+      final out = playMove(rec, log, action, _i(a, 'n'));
+      final o = out.outcome;
+      final result = <String, Object?>{
+        'moves': [for (final m in out.moves) m.toJson()],
+        'over': o != null,
+        if (o != null) 'winner': o.winner?.name,
+        if (o != null) 'reason': o.reason.name,
+      };
+      if (o != null && rec.rewards) {
+        result['rewards'] = settleBattle(
+          d,
+          rec,
+          [...log, for (final m in out.moves) m.action],
+          me: rec.humans.first,
+          pvp: false,
+          rng: rng,
+          now: now,
+        ).toJson();
+      }
+      return result;
     default:
       throw const GameRuleError('unknown_action');
   }
