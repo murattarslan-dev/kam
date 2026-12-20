@@ -1515,4 +1515,80 @@ class LEn extends L {
   @override
   String get tozResearchNote =>
       'All recipes are open until the research tree arrives.';
+
+  @override
+  String get marketTrade => 'Trade';
+
+  @override
+  String get marketIntro =>
+      'Trade anything for anything: akçe, ore, hero shards. The market takes a fee on every trade.';
+
+  @override
+  String marketFee(int pct) {
+    return 'Market fee: $pct%';
+  }
+
+  @override
+  String get marketFeeResearch => 'Research will lower this fee.';
+
+  @override
+  String get marketGive => 'Give';
+
+  @override
+  String get marketTake => 'Get';
+
+  @override
+  String get marketPick => 'Pick';
+
+  @override
+  String marketHave(String n) {
+    return 'Owned $n';
+  }
+
+  @override
+  String marketCost(String n) {
+    return 'You give: $n';
+  }
+
+  @override
+  String get marketMax => 'Max';
+
+  @override
+  String get marketSwap => 'Swap';
+
+  @override
+  String get marketDo => 'Trade';
+
+  @override
+  String get marketDone => 'Trade done';
+
+  @override
+  String get marketNotEnough => 'Not enough';
+
+  @override
+  String get marketSame => 'You can\'t trade a thing for itself';
+
+  @override
+  String marketHeroOpened(String name) {
+    return '$name unlocked!';
+  }
+
+  @override
+  String marketRate(String take, String give, String giveName) {
+    return '1 $take = $give $giveName';
+  }
+
+  @override
+  String get marketPickGive => 'What will you give?';
+
+  @override
+  String get marketPickTake => 'What will you get?';
+
+  @override
+  String marketShardOf(String name) {
+    return '$name shard';
+  }
+
+  @override
+  String get marketCrystalNote => 'Crystals can\'t be traded.';
 }

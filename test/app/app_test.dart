@@ -85,19 +85,21 @@ void main() {
     expect(_tab('Inventory'), findsOneWidget);
   });
 
-  testWidgets('sekmeye dokununca "yakında" açılır', (tester) async {
+  testWidgets('sekmeler alt menüde açılır; Pazar takas gösterir', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(_session()..displayName = 'A', const HomeScreen()),
     );
     await tester.tap(_tab('Pazar'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.text('YAKINDA'), findsOneWidget);
+    expect(find.text('TAKAS ET'), findsOneWidget);
     // Alt menü sabit kalır; Hikaye ana sayfaya döner, yeni sayfa açmaz.
     await tester.tap(_tab('Hikaye'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.text('YAKINDA'), findsNothing);
+    expect(find.text('TAKAS ET'), findsNothing);
     expect(find.text('DEVAM ET'), findsOneWidget);
     await tester.tap(_tab('Arena'));
     await tester.pump(const Duration(seconds: 1));
