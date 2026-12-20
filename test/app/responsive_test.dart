@@ -11,6 +11,8 @@ import 'package:kam/app/heroes/hero_catalog.dart';
 import 'package:kam/app/heroes/hero_detail_screen.dart';
 import 'package:kam/app/heroes/heroes_screen.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/mail/mail_screen.dart';
+import 'package:kam/app/mail/mail_service.dart';
 import 'package:kam/app/ranking/power_ranking.dart';
 import 'package:kam/app/ranking/ranking_screen.dart';
 import 'package:kam/app/screens/coming_soon_screen.dart';
@@ -155,6 +157,10 @@ void main() {
     },
     'özel sohbet': () =>
         const ChatScreen(peerId: 'f1', peerName: 'Yirmi dört harflik bir ad'),
+    'posta': () {
+      MailService.debugSet(sampleMail());
+      return const MailScreen();
+    },
     'yakında': () => const ComingSoonScreen(
       title: 'Kahramanlar',
       asset: UiAsset.iconHeroes,
@@ -241,3 +247,37 @@ FriendState sampleFriends() => FriendService.buildState(
       },
   },
 );
+
+/// Her türden örnek posta (uzun adlar dahil).
+List<MailItem> sampleMail() => [
+  MailItem(
+    id: 1,
+    kind: MailKind.purchase,
+    data: const {'product_id': 'kristal_paketi_buyuk_1200', 'store': 'google'},
+    at: DateTime(2026, 12, 18, 9, 5),
+  ),
+  for (var i = 0; i < 6; i++)
+    MailItem(
+      id: 10 + i,
+      kind: MailKind.pvp,
+      data: {
+        'battle_kind': i.isEven ? 'pvp' : 'dostluk',
+        'opponent_id': 'p$i',
+        'opponent_name': i.isEven ? 'Yirmi dört harflik bir ad' : 'Kam1003',
+        'outcome': const ['win', 'loss', 'draw', 'desync', 'loss', 'win'][i],
+        if (i.isEven) 'san': i == 0 ? 16 : -14,
+        'moves': 40 + i,
+      },
+      at: DateTime(2026, 12, 20, 10, i),
+      readAt: i > 2 ? DateTime(2026, 12, 20, 11) : null,
+    ),
+  MailItem(
+    id: 30,
+    kind: MailKind.system,
+    data: {
+      'title': 'Nevruz etkinliği başladı',
+      'body': 'Bozkır yeşeriyor. ' * 8,
+    },
+    at: DateTime(2026, 12, 20, 12),
+  ),
+];

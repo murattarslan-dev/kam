@@ -1591,4 +1591,91 @@ class LEn extends L {
 
   @override
   String get marketCrystalNote => 'Crystals can\'t be traded.';
+
+  @override
+  String get mailTitle => 'Mail';
+
+  @override
+  String get mailAll => 'All';
+
+  @override
+  String get mailPurchases => 'Purchases';
+
+  @override
+  String get mailPvp => 'PvP';
+
+  @override
+  String get mailOba => 'Oba';
+
+  @override
+  String get mailEmpty => 'Your mailbox is empty.';
+
+  @override
+  String get mailObaSoon =>
+      'Obas are coming soon. Your oba messages will gather here.';
+
+  @override
+  String get mailOffline =>
+      'Mail is unreachable right now. Check your connection.';
+
+  @override
+  String get mailReadAll => 'Mark all as read';
+
+  @override
+  String get mailDelete => 'Delete';
+
+  @override
+  String get mailDeleted => 'Mail deleted.';
+
+  @override
+  String get mailOpenProfile => 'Opponent\'s profile';
+
+  @override
+  String get mailPurchaseTitle => 'Purchase confirmed';
+
+  @override
+  String mailPurchaseBody(String product, String store) {
+    return '$product · $store';
+  }
+
+  @override
+  String get mailChallengeWin => 'Challenge: victory';
+
+  @override
+  String get mailChallengeLoss => 'Challenge: defeat';
+
+  @override
+  String get mailChallengeDraw => 'Challenge: draw';
+
+  @override
+  String get mailFriendlyWin => 'Friendly match: victory';
+
+  @override
+  String get mailFriendlyLoss => 'Friendly match: defeat';
+
+  @override
+  String get mailFriendlyDraw => 'Friendly match: draw';
+
+  @override
+  String get mailDesync => 'Battle results didn\'t match';
+
+  @override
+  String get mailDesyncNote =>
+      'The two devices reached different results; the battle closed without Şan.';
+
+  @override
+  String mailPvpBody(String name, int moves) {
+    return 'Opponent: $name · $moves moves';
+  }
+
+  @override
+  String mailSan(String delta) {
+    return 'Şan $delta';
+  }
+
+  @override
+  String get mailObaTitle => 'Oba message';
+
+  @override
+  String get mailSystemTitle => 'Announcement';
 }

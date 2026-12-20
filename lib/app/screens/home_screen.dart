@@ -26,6 +26,8 @@ import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
+import '../mail/mail_screen.dart';
+import '../mail/mail_service.dart';
 import '../profile/player_avatar.dart';
 import '../pvp/pvp_lobby.dart';
 import '../friends/dm_service.dart';
@@ -72,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
         account.playerId,
         AppScope.of(context).displayName,
       );
+      // Posta kutusu: okunmamış rozeti ve anlık yeni postalar.
+      MailService.start(account.client, account.playerId);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -206,8 +210,9 @@ enum _Section { story, heroes, battle, market, inventory }
 
 /// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
 /// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
-/// Sohbet alt menünün üstündeki şeritten açılır. Sıralama, sohbet ve
-/// Arkadaşlar dışındakiler şimdilik "yakında".
+/// Sohbet alt menünün üstündeki şeritten açılır. Posta (Murat 20 Ara)
+/// okunmamış sayısını, Arkadaşlar gelen istek + okunmamış özel mesaj
+/// sayısını rozetle gösterir. Etkinlikler şimdilik "yakında".
 enum _Side { events, ranking, mail, friends, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -233,6 +238,12 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const FriendsScreen()));
+    return;
+  }
+  if (side == _Side.mail) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const MailScreen()));
     return;
   }
   if (side == _Side.chat) {
@@ -760,16 +771,23 @@ class _SideColumn extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 final (title, asset, icon) = _sideInfo(l, s);
-                final button = _SideButton(
+                Widget button(int badge) => _SideButton(
                   title: title,
                   asset: asset,
                   icon: icon,
                   size: compact ? 42 : 48,
+                  badge: badge,
                   onTap: () => _openSide(context, s),
                 );
-                if (s != _Side.friends) return button;
-                // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
-                return _FriendsBadge(child: button);
+                if (s == _Side.friends) {
+                  // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
+                  return _FriendsBadge(builder: button);
+                }
+                if (s != _Side.mail) return button(0);
+                return ValueListenableBuilder<int>(
+                  valueListenable: MailService.unread,
+                  builder: (context, n, _) => button(n),
+                );
               },
             ),
           ),
@@ -780,9 +798,9 @@ class _SideColumn extends StatelessWidget {
 
 /// Arkadaşlar ikonunun rozeti: gelen istekler + okunmamış özel mesajlar.
 class _FriendsBadge extends StatelessWidget {
-  const _FriendsBadge({required this.child});
+  const _FriendsBadge({required this.builder});
 
-  final Widget child;
+  final Widget Function(int badge) builder;
 
   @override
   Widget build(BuildContext context) {
@@ -793,13 +811,7 @@ class _FriendsBadge extends StatelessWidget {
         builder: (context, unread, _) {
           final n =
               st.incoming.length + unread.values.fold<int>(0, (a, b) => a + b);
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              child,
-              if (n > 0) Positioned(right: 4, top: -2, child: CountBadge(n)),
-            ],
-          );
+          return builder(n);
         },
       ),
     );
@@ -813,6 +825,7 @@ class _SideButton extends StatelessWidget {
     required this.icon,
     required this.size,
     required this.onTap,
+    this.badge = 0,
   });
 
   final String title;
@@ -820,6 +833,9 @@ class _SideButton extends StatelessWidget {
   final IconData icon;
   final double size;
   final VoidCallback onTap;
+
+  /// Okunmamış sayısı (0: rozet yok).
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -866,6 +882,30 @@ class _SideButton extends StatelessWidget {
                         color: KamColors.gold,
                       ),
                     ),
+                    if (badge > 0)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 18),
+                          height: 18,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: KamColors.kilimRed,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: KamColors.gold),
+                          ),
+                          child: Text(
+                            badge > 99 ? '99+' : '$badge',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: KamColors.bone,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
