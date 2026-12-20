@@ -13,7 +13,7 @@ import 'package:kam/sandbox/battle_tutorial.dart';
 import 'package:kam/sandbox/status_info.dart';
 import 'package:kam_engine/kam_engine.dart';
 
-/// Bölüm dosyaları ayrıştırılır ve Ö1 baştan sona (bağ dersi dahil)
+/// Bölüm dosyaları ayrıştırılır ve Önsöz bölümleri baştan sona
 /// oynanır; küçük ve büyük ekranda taşma olmamalı.
 void main() {
   setUpAll(() async {
@@ -34,64 +34,67 @@ void main() {
     }
   });
 
-  for (final size in const [Size(320, 568), Size(430, 932)]) {
-    for (final locale in const [Locale('tr'), Locale('en')]) {
-      testWidgets('Ö1 baştan sona $size $locale', (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final script = ChapterScript.parse(
-          File('assets/story/p1.yaml').readAsStringSync(),
-        );
-        bool? result;
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: locale,
-            supportedLocales: L.supportedLocales,
-            localizationsDelegates: L.localizationsDelegates,
-            home: Builder(
-              builder: (context) => TextButton(
-                onPressed: () async =>
-                    result = await StoryPlayer.open(context, script),
-                child: const Text('aç'),
+  for (final chapter in const ['p1', 'p2', 'p3', 'p4'])
+    for (final size in const [Size(320, 568), Size(430, 932)]) {
+      for (final locale in const [Locale('tr'), Locale('en')]) {
+        testWidgets('$chapter baştan sona $size $locale', (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final raw = File('assets/story/$chapter.yaml').readAsStringSync();
+          final script = ChapterScript.parse(raw);
+          final hasBattle = script.scenes.any(
+            (s) => s.lines.any((l) => l.battle != null),
+          );
+          bool? result;
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: locale,
+              supportedLocales: L.supportedLocales,
+              localizationsDelegates: L.localizationsDelegates,
+              home: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () async =>
+                      result = await StoryPlayer.open(context, script),
+                  child: const Text('aç'),
+                ),
               ),
             ),
-          ),
-        );
-        await tester.tap(find.text('aç'));
-        await tester.pump(const Duration(milliseconds: 700));
+          );
+          await tester.tap(find.text('aç'));
+          await tester.pump(const Duration(milliseconds: 700));
 
-        final l = locale.languageCode == 'en'
-            ? lookupL(const Locale('en'))
-            : lookupL(const Locale('tr'));
-        var guard = 0;
-        var sawBattle = false;
-        while (find.text(l.chapterComplete).evaluate().isEmpty) {
-          expect(guard++, lessThan(200));
-          // Tanıtım savaşı: savaş ekranı açıldıysa kazanılmış gibi kapat.
-          if (find.byType(BattleScreen).evaluate().isNotEmpty) {
-            sawBattle = true;
-            final nav = tester.state<NavigatorState>(find.byType(Navigator));
-            nav.pop(true);
-            await tester.pump(const Duration(milliseconds: 500));
-            await tester.pump(const Duration(milliseconds: 500));
-            continue;
+          final l = locale.languageCode == 'en'
+              ? lookupL(const Locale('en'))
+              : lookupL(const Locale('tr'));
+          var guard = 0;
+          var sawBattle = false;
+          while (find.text(l.chapterComplete).evaluate().isEmpty) {
+            expect(guard++, lessThan(200));
+            // Tanıtım savaşı: savaş ekranı açıldıysa kazanılmış gibi kapat.
+            if (find.byType(BattleScreen).evaluate().isNotEmpty) {
+              sawBattle = true;
+              final nav = tester.state<NavigatorState>(find.byType(Navigator));
+              nav.pop(true);
+              await tester.pump(const Duration(milliseconds: 500));
+              await tester.pump(const Duration(milliseconds: 500));
+              continue;
+            }
+            // Satırı tamamla, sonra geç.
+            await tester.tapAt(Offset(size.width / 2, size.height * 0.4));
+            await tester.pump(const Duration(milliseconds: 50));
+            await tester.tapAt(Offset(size.width / 2, size.height * 0.4));
+            await tester.pump(const Duration(milliseconds: 50));
           }
-          // Satırı tamamla, sonra geç.
-          await tester.tapAt(Offset(size.width / 2, size.height * 0.4));
-          await tester.pump(const Duration(milliseconds: 50));
-          await tester.tapAt(Offset(size.width / 2, size.height * 0.4));
-          await tester.pump(const Duration(milliseconds: 50));
-        }
-        await tester.tapAt(Offset(size.width / 2, size.height / 2));
-        await tester.pump(const Duration(milliseconds: 700));
-        expect(result, isTrue);
-        expect(sawBattle, isTrue);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 13));
-      });
+          await tester.tapAt(Offset(size.width / 2, size.height / 2));
+          await tester.pump(const Duration(milliseconds: 700));
+          expect(result, isTrue);
+          expect(sawBattle, hasBattle);
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 13));
+        });
+      }
     }
-  }
 
   testWidgets('Ö1 tanıtım savaşı: adım adım öğretici baştan sona', (
     tester,

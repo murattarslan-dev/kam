@@ -1,0 +1,133 @@
+# Önsöz 2 · Şahmeran
+#
+# Metin 19 Ara anlatı belgesinin Önsöz'ünden; sahneler bölüm planından
+# (eve dönüş ve susan orman, Şahmeran ve kehanet, savaş, o gece ocak başı).
+# Kehanet Murat'ın metni, aynen ve girişsiz (Murat 19 Ara 23:30).
+# Savaş kazanılınca Şahmeran yaralanıp kaçar (anlatıdaki gibi).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: p2
+cast:
+  baba:
+    tr: Baba
+    en: Father
+    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  cocuk:
+    tr: Çocuk
+    en: The Boy
+    portrait: portrait_cocuk_{face}.png  # 1 gülen, 2 meraklı, 3 korkmuş
+    faces: 3
+    side: right
+  gokboru:
+    tr: Gökbörü
+    en: Gökbörü
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+  sahmeran:
+    tr: Şahmeran
+    en: Shahmaran
+    portrait: ../ui/heroes/hero_sahmeran_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: donus
+    title: { tr: Eve dönüş, en: Homeward }
+    music: sakin
+    ambience: orman_sabah
+    bg: [bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    tint: '#5A4630'
+    lines:
+      - tr: Bir akşamüstü baba ile oğul ormandan eve dönerler. Gökbörü önlerinden yürür.
+      - who: cocuk
+        face: 1
+        tr: Baba, bir gün ben de ıslık çalınca gelecekler mi?
+      - who: baba
+        face: 1
+        tr: Islıkla gelmezler, evlat. Seni duydukları için gelirler.
+
+  - id: sessizlik
+    music: sessiz
+    ambience: yok
+    bg: [bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    tint: '#5A4630'
+    lines:
+      - tr: Orman birden susar. Kuşlar kesilir, yaprakların hışırtısı durur.
+      - show: gokboru
+        sfx: bozkurt_hirlama
+        tr: Gökbörü tüylerini kabartıp hırlar.
+      - tr: Ağaçların arasından önce bir koku gelir; nemli toprak ve ezilmiş otlar gibi.
+
+  - id: sahmeran
+    title: { tr: Şahmeran, en: Shahmaran }
+    music: gizemli
+    ambience: ruzgar
+    bg: [bg_p2_sis.jpg, bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    tint: '#3E4A48'
+    lines:
+      - show: sahmeran
+        sfx: yilan_tislama
+        tr: Sonra o görünür. Belden yukarısı kadın, belden aşağısı yılan; başında taç gibi duran pullarıyla Şahmeran.
+      - show: baba
+        face: 3
+        tr: Baba çocuğu arkasına çeker. Şahmeran onlara değil, havaya bakar. Uzun uzun koklar.
+      - who: sahmeran
+        tr: Bu koku... Bu kokuyu bir insan taşıyamaz.
+      - who: sahmeran
+        tr: Nerededir o? Buradan geliyor.
+      - show: cocuk
+        face: 3
+        tr: Gözleri çocuğu bulur. Çocuk o gözlerin içinde kendini görür; ama kendisinden büyük, kendisinden yorgun birini.
+      - show: sahmeran
+        tr: Şahmeran'ın yüzü değişir, sanki korkunç ve güzel bir şeye aynı anda bakıyordur. Bir adım yaklaşır.
+      - who: sahmeran
+        tr: "Kurdun dişine kan değecek.\nKızıl elmadan vaz geçecek."
+      - who: sahmeran
+        tr: "Dört kişi çıkılan yoldan,\nBir kişi geri dönecek."
+      - who: sahmeran
+        tr: "Kahramanlar birden olmaz.\nİleri gitmek için ok, önce geri çekilecek."
+      - show: baba
+        face: 3
+        sfx: kilic_cekme
+        fx: flash
+        tr: Baba kılıcını çeker. Gökbörü atılır.
+      - battle: p2_sahmeran
+      - show: sahmeran
+        sfx: yilan_tislama
+        fx: shake
+        tr: Şahmeran geri çekilirken kuyruğunu savurur. Baba araya girer, kılıç pulları yarar.
+      - tr: Şahmeran tıslayarak ağaçların arasına süzülür ve kaybolur.
+
+  - id: siyrik
+    music: sessiz
+    ambience: orman_sabah
+    bg: [bg_p2_orman.jpg, bg_p1_nehir.jpg]
+    tint: '#5A4630'
+    lines:
+      - tr: Orman yeniden konuşmaya başladığında baba hâlâ ayaktadır.
+      - show: baba
+        face: 2
+        tr: Kolunda ince bir sıyrık vardır, o kadar.
+
+  - id: gece
+    title: { tr: O gece, en: That night }
+    music: kederli
+    ambience: ocak
+    bg: [bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    tint: '#5A2C14'
+    lines:
+      - tr: O gece ateşin başında babası çok sessizdir. Kolunu sarmış, kimseye göstermez.
+      - sfx: baykus
+        tr: Uzaktan bir baykuş öter.
+      - who: cocuk
+        face: 2
+        tr: Baba, o ne demek istedi?
+      - who: baba
+        face: 1
+        tr: Yaşlı bir yılanın sayıklamaları.
+      - show: baba
+        face: 2
+        tr: Gülümser. Ama gülümsemesi gözlerine çıkmaz.

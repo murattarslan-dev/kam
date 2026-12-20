@@ -3,7 +3,9 @@ import 'dart:ui' show Color;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:yaml/yaml.dart';
 
+import '../audio/ambience.dart';
 import '../audio/music.dart';
+import '../audio/sfx.dart';
 
 /// Bölüm metni: `assets/story/<bölüm kimliği>.yaml`.
 ///
@@ -69,6 +71,10 @@ class ChapterScript {
             ritual: lm['ritual'] as String?,
             battle: lm['battle'] as String?,
             face: lm['face'] as int?,
+            sfx: lm['sfx'] == null
+                ? null
+                : SfxSound.byFile(lm['sfx'] as String) ??
+                      (throw FormatException('Bilinmeyen ses: ${lm['sfx']}')),
             fx: switch (lm['fx']) {
               'shake' => LineFx.shake,
               'flash' => LineFx.flash,
@@ -82,14 +88,25 @@ class ChapterScript {
           ? null
           : MusicTrack.byKey(music) ??
                 (throw FormatException('Bilinmeyen müzik: $music'));
+      final amb = m['ambience'] as String?;
+      final ambience = amb == null || amb == 'yok'
+          ? null
+          : AmbienceTrack.byKey(amb) ??
+                (throw FormatException('Bilinmeyen ortam sesi: $amb'));
       scenes.add(
         StoryScene(
           id: m['id'] as String,
           title: m['title'] is YamlMap ? Tr.from(m['title'] as YamlMap) : null,
-          background: _path(m['bg'] as String?),
+          backgrounds: switch (m['bg']) {
+            final String f => [_path(f)!],
+            final YamlList l => [for (final f in l) _path(f as String)!],
+            _ => const [],
+          },
           tint: _color(m['tint'] as String?),
           setsMusic: m.containsKey('music'),
           music: track,
+          setsAmbience: m.containsKey('ambience'),
+          ambience: ambience,
           lines: lines,
         ),
       );
@@ -167,14 +184,21 @@ class StoryScene {
     required this.lines,
     required this.tint,
     this.title,
-    this.background,
+    this.backgrounds = const [],
     this.setsMusic = false,
     this.music,
+    this.setsAmbience = false,
+    this.ambience,
   });
 
   final String id;
   final Tr? title;
-  final String? background;
+
+  /// Arka plan görseli ve yedekleri: ilk bulunan gösterilir (YAML'da
+  /// `bg:` tek dosya ya da liste; yeni görsel gelene dek eskisi durur).
+  final List<String> backgrounds;
+
+  String? get background => backgrounds.isEmpty ? null : backgrounds.first;
 
   /// Sahne müziği değiştiriyor mu (`music:` yazılı mı). Yazılı değilse
   /// önceki sahnenin müziği sürer.
@@ -182,6 +206,13 @@ class StoryScene {
 
   /// Sahnenin müziği; null ise sessiz (`music: sessiz`).
   final MusicTrack? music;
+
+  /// Sahne ortam sesini değiştiriyor mu (`ambience:` yazılı mı). Yazılı
+  /// değilse önceki sahnenin ortam sesi sürer.
+  final bool setsAmbience;
+
+  /// Sahnenin ortam sesi; null ise ortam sesi yok (`ambience: yok`).
+  final AmbienceTrack? ambience;
 
   /// Arka plan görseli yoksa yer tutucunun rengi.
   final Color tint;
@@ -198,6 +229,7 @@ class StoryLine {
     this.ritual,
     this.battle,
     this.face,
+    this.sfx,
     this.fx = LineFx.none,
   });
 
@@ -216,6 +248,9 @@ class StoryLine {
 
   /// Karakterin ifadesi (1'den); null ise önceki ifade sürer.
   final int? face;
+
+  /// Satır başlarken bir kez çalan ses efekti.
+  final SfxSound? sfx;
   final LineFx fx;
 
   String? get portraitOf => who ?? show;

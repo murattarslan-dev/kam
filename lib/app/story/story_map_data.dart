@@ -7,7 +7,7 @@ import '../ui_assets.dart';
 /// bölüm ve yan hikaye pinleri.
 ///
 /// Konumlar görselin oranı: x 0-1 soldan, y 0-1 yukarıdan. Pinler anlatı
-/// belgesinin bölüm başlıklarından çıkarıldı (Önsöz 5, 1. kitap 9, 2. kitap
+/// belgesinin bölüm başlıklarından çıkarıldı (Önsöz 4, 1. kitap 9, 2. kitap
 /// 9, 3. kitap 5). Yerleşim şeması: /mnt/project-files/ui/v3/harita/.
 class StoryChapter {
   const StoryChapter(
@@ -41,7 +41,6 @@ class StoryChapter {
     'p2' => l.chP2,
     'p3' => l.chP3,
     'p4' => l.chP4,
-    'p5' => l.chP5,
     'b1_1' => l.ch1_1,
     'b1_2' => l.ch1_2,
     'b1_3' => l.ch1_3,
@@ -79,12 +78,12 @@ class StoryChapter {
 /// Ana hikaye, oynanış sırasıyla. Konumlar 1500×2000 ölçeğinde ölçülüp
 /// orana çevrildi.
 const List<StoryChapter> storyChapters = [
-  // Önsöz: buzlu nehir, kayın ormanı, dere boyu köy, yuğ (güneybatı).
+  // Önsöz (bölüm planı 19 Ara): bağ dersi, Şahmeran, zehir, yıllar
+  // (güneybatı). Harita en sonda yeniden planlanacak.
   StoryChapter('p1', 0, 1, 200 / 1500, 1730 / 2000),
   StoryChapter('p2', 0, 2, 180 / 1500, 1100 / 2000),
   StoryChapter('p3', 0, 3, 115 / 1500, 1420 / 2000),
   StoryChapter('p4', 0, 4, 380 / 1500, 1390 / 2000),
-  StoryChapter('p5', 0, 5, 620 / 1500, 1510 / 2000),
   // 1. kitap: obalardan kuzeye, yarığa ve Tamag'a.
   StoryChapter('b1_1', 1, 1, 880 / 1500, 1590 / 2000),
   StoryChapter('b1_2', 1, 2, 960 / 1500, 1395 / 2000),

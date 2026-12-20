@@ -290,19 +290,16 @@ class LEn extends L {
   String get resCrystal => 'Crystal';
 
   @override
-  String get chP1 => 'The Frozen River';
+  String get chP1 => 'The Bond';
 
   @override
-  String get chP2 => 'The Forest';
+  String get chP2 => 'Shahmaran';
 
   @override
-  String get chP3 => 'By the Fire';
+  String get chP3 => 'Poison';
 
   @override
-  String get chP4 => 'The Burning Village';
-
-  @override
-  String get chP5 => 'The Yuğ';
+  String get chP4 => 'The Years';
 
   @override
   String get ch1_1 => 'Door to Door';

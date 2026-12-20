@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../audio/ambience.dart';
 import '../audio/music.dart';
+import '../audio/sfx.dart';
 import '../audio/tap_sound.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
@@ -41,6 +43,7 @@ class StoryPlayer extends StatefulWidget {
       );
     } finally {
       unawaited(music.restore(before));
+      unawaited(Ambience.instance.play(null));
     }
     return done ?? false;
   }
@@ -82,6 +85,9 @@ class _StoryPlayerState extends State<StoryPlayer>
       if (_sceneData.setsMusic) {
         unawaited(Music.instance.playOrSilence(_sceneData.music));
       }
+      if (_sceneData.setsAmbience) {
+        unawaited(Ambience.instance.play(_sceneData.ambience));
+      }
       _stage.clear();
       _faces.clear();
     }
@@ -107,6 +113,7 @@ class _StoryPlayerState extends State<StoryPlayer>
       return;
     }
     _inBattle = true;
+    Ambience.instance.suspend();
     final won = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => BattleScreen(
@@ -121,6 +128,7 @@ class _StoryPlayerState extends State<StoryPlayer>
       ),
     );
     _inBattle = false;
+    Ambience.instance.resume();
     if (!mounted) return;
     unawaited(Music.instance.playOrSilence(_sceneData.music));
     if (won == true) {
@@ -160,6 +168,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     _autoTimer?.cancel();
     _shown = 0;
     _updateStage();
+    if (_lineData.sfx != null) Sfx.instance.play(_lineData.sfx!);
     switch (_lineData.fx) {
       case LineFx.shake:
         _shake.forward(from: 0);
@@ -287,7 +296,11 @@ class _StoryPlayerState extends State<StoryPlayer>
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 700),
                   child: _SceneBackground(
-                    key: ValueKey(_sceneData.background ?? _sceneData.id),
+                    key: ValueKey(
+                      _sceneData.backgrounds.isEmpty
+                          ? _sceneData.id
+                          : _sceneData.backgrounds.join(),
+                    ),
                     scene: _sceneData,
                   ),
                 ),
@@ -420,19 +433,21 @@ class _SceneBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = CustomPaint(painter: _TintPainter(scene.tint));
-    final bg = scene.background;
+    Widget image(int i) {
+      if (i >= scene.backgrounds.length) {
+        return CustomPaint(painter: _TintPainter(scene.tint));
+      }
+      return Image.asset(
+        scene.backgrounds[i],
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => image(i + 1),
+      );
+    }
+
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (bg == null)
-          fallback
-        else
-          Image.asset(
-            bg,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => fallback,
-          ),
+        image(0),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

@@ -290,19 +290,16 @@ class LTr extends L {
   String get resCrystal => 'Kristal';
 
   @override
-  String get chP1 => 'Buzlu nehir';
+  String get chP1 => 'Bağ dersi';
 
   @override
-  String get chP2 => 'Orman';
+  String get chP2 => 'Şahmeran';
 
   @override
-  String get chP3 => 'Ateş başı';
+  String get chP3 => 'Zehir';
 
   @override
-  String get chP4 => 'Yanan köy';
-
-  @override
-  String get chP5 => 'Yuğ';
+  String get chP4 => 'Yıllar';
 
   @override
   String get ch1_1 => 'Kapı kapı';

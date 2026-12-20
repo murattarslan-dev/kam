@@ -1,0 +1,93 @@
+# Önsöz 3 · Zehir
+#
+# Metin 19 Ara anlatı belgesinin Önsöz'ünden; sahneler bölüm planından
+# (baba solar, son gece ve veda, yuğ). Savaş yok. Babanın vedasında
+# nasihat yok, yalnız sevgi sözü (Murat 19 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: p3
+cast:
+  baba:
+    tr: Baba
+    en: Father
+    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  cocuk:
+    tr: Çocuk
+    en: The Boy
+    portrait: portrait_cocuk_{face}.png  # 1 gülen, 2 meraklı, 3 korkmuş
+    faces: 3
+    side: right
+  emci:
+    tr: Emçi
+    en: The Healer
+    portrait: portrait_emci_{face}.png  # 1 sakin, 2 kaygılı, 3 umutsuz
+    faces: 3
+    side: right
+  gokboru:
+    tr: Gökbörü
+    en: Gökbörü
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: solgunluk
+    title: { tr: Zehir, en: Poison }
+    music: kederli
+    ambience: kazan
+    bg: [bg_p3_tutsu.jpg, bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A2A'
+    lines:
+      - tr: Sonraki günlerde baba yavaş yavaş solmaya başlar. Önce yürürken durup soluklanır olur, sonra ormana gitmez olur.
+      - show: baba
+        face: 2
+        sfx: oksuruk
+        tr: Kolundaki sıyrık kapanmamış, kararmıştır.
+      - show: emci
+        face: 1
+        tr: Obanın emçisi otlar kaynatır, tütsüler yakar.
+      - who: emci
+        face: 2
+        tr: Bu yara kapanmıyor. Hangi otu sürsem altında kararıyor.
+      - show: emci
+        face: 3
+        tr: Otlar da, tütsüler de fayda etmez.
+      - show: cocuk
+        face: 3
+        tr: Çocuk o zaman anlar. Şahmeran'ın zehri babasının kanına karışmıştır.
+
+  - id: songece
+    title: { tr: Son gece, en: The last night }
+    ambience: ruzgar
+    bg: [bg_p1_cadir.jpg, bg_p1_ocak.jpg]
+    tint: '#2A1A12'
+    lines:
+      - tr: Son gecesinde baba oğlunu yanına çağırır.
+      - show: gokboru
+        tr: Gökbörü çadırın kapısında yatar.
+      - who: baba
+        face: 1
+        tr: Seninle geçen her gün güzeldi, evlat.
+      - who: baba
+        face: 1
+        tr: Ormanı, kurdu, gece yarısı kovaladığımız gölgeleri... Hepsini seninle paylaştım. Daha ne isterim.
+      - show: cocuk
+        face: 3
+        tr: Çocuk ağlar. Baba elini onun saçlarına koyar ve öyle kalır.
+      - tr: Sabah olduğunda eli soğumuştur.
+
+  - id: yug
+    title: { tr: Yuğ, en: The funeral }
+    ambience: atlar
+    bg: [bg_p3_yug.jpg, bg_p1_cember.jpg]
+    tint: '#3A3A40'
+    lines:
+      - tr: Yuğ günü obanın bütün çadırları babanın çadırının önünde toplanır.
+      - tr: Kadınlar ağıt yakar. Erkekler atlarını çadırın çevresinde döndürür.
+      - show: gokboru
+        sfx: bozkurt_uluma
+        tr: Gökbörü kimseye görünmeden mezarın başına kadar gelir, uzun uzun ulur.
+      - show: gokboru
+        tr: Sonra bozkıra doğru yürür ve bir daha görünmez.

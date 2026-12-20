@@ -85,6 +85,7 @@ flutter:
     - assets/battle/
     - assets/audio/music/
     - assets/audio/sfx/
+    - assets/audio/ambience/
     - assets/story/
     - assets/fonts/OFL-Cinzel.txt
     - assets/fonts/OFL-Noto.txt
