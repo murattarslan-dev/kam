@@ -30,8 +30,8 @@ class UnitSetup {
   /// kademeyle girer); [ownedTier]'ı aşamaz. Oyuncu kahramanları 1'dir.
   final int startTier;
 
-  /// 3. kademeden sonra doldurulan ek yıldızlar (0-5); yalnız 3. kademede
-  /// stat verir.
+  /// Sahip olunan kademenin üstünde doldurulmuş yıldızlar (0-5); yalnız
+  /// sahip olunan kademede stat verir.
   final int bonusStars;
 
   /// Seviye ve ekipman dahil 1. kademe statları. Verilmezse şablonunki.

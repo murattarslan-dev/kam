@@ -51,10 +51,15 @@ class _HeroesTabState extends State<HeroesTab> {
     final tier = HeroProgress.ownedTier(h.id);
     final level = HeroProgress.level(h.id);
     final bond = HeroBond.instance.statFactorOf(h.id);
-    Stats st() => h.stats(tier, level: level, bond: bond);
+    Stats st() => h.stats(
+      tier,
+      level: level,
+      bond: bond,
+      bonusStars: HeroProgress.bonusStars(h.id),
+    );
     return switch (_sort) {
       HeroSort.power =>
-        '${l.heroPower} ${kamNum(h.power(tier, level: level, bond: bond))}',
+        '${l.heroPower} ${kamNum(h.power(tier, level: level, bond: bond, bonusStars: HeroProgress.bonusStars(h.id)))}',
       HeroSort.level => l.heroLevel(level),
       HeroSort.hp => '${l.statHp} ${kamNum(st().hp)}',
       HeroSort.attack => '${l.statAttack} ${kamNum(st().attack)}',
@@ -69,9 +74,19 @@ class _HeroesTabState extends State<HeroesTab> {
       final tier = HeroProgress.ownedTier(h.id);
       final level = HeroProgress.level(h.id);
       final bond = HeroBond.instance.statFactorOf(h.id);
-      Stats st() => h.stats(tier, level: level, bond: bond);
+      Stats st() => h.stats(
+        tier,
+        level: level,
+        bond: bond,
+        bonusStars: HeroProgress.bonusStars(h.id),
+      );
       return switch (_sort) {
-        HeroSort.power => h.power(tier, level: level, bond: bond),
+        HeroSort.power => h.power(
+          tier,
+          level: level,
+          bond: bond,
+          bonusStars: HeroProgress.bonusStars(h.id),
+        ),
         HeroSort.level => HeroXp.instance.xpOf(h.id),
         HeroSort.hp => st().hp,
         HeroSort.attack => st().attack,

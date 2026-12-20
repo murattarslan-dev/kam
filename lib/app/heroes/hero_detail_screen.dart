@@ -268,7 +268,7 @@ class _Header extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  '${kamUpper(context, l.heroPower)} ${kamNum(hero.power(tier, level: HeroXp.instance.levelOf(hero.id), bond: HeroBond.instance.statFactorOf(hero.id), bonusStars: HeroProgress.bonusStars(hero.id)))}',
+                  '${kamUpper(context, l.heroPower)} ${kamNum(hero.power(tier, level: HeroXp.instance.levelOf(hero.id), bond: HeroBond.instance.statFactorOf(hero.id), bonusStars: tier == HeroProgress.ownedTier(hero.id) ? HeroProgress.bonusStars(hero.id) : 0))}',
                   maxLines: 1,
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
@@ -603,7 +603,10 @@ class _BottomPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final level = HeroXp.instance.levelOf(hero.id);
-    final bonusStars = HeroProgress.bonusStars(hero.id);
+    // Sahip kademenin üstündeki yıldızlar yalnız sahip kademede sayılır.
+    final bonusStars = tier == HeroProgress.ownedTier(hero.id)
+        ? HeroProgress.bonusStars(hero.id)
+        : 0;
     // Takılı Töz'lerin saldırı/can artışı da dahil (Murat 19 Ara).
     final s = TozForge.instance.applyStats(
       hero.stats(

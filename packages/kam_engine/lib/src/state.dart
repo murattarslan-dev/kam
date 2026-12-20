@@ -348,8 +348,9 @@ class Unit {
           (location == UnitLocation.withdrawn &&
               restedSira >= Rules.restSiraToReturn));
 
-  Stats get stats =>
-      baseStats.scaled(Rules.tierStatFactor(tier, bonusStars: bonusStars));
+  Stats get stats => baseStats.scaled(
+    Rules.tierStatFactor(tier, bonusStars: tier == ownedTier ? bonusStars : 0),
+  );
 
   int get maxHp => stats.hp;
 
