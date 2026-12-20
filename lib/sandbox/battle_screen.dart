@@ -1412,8 +1412,10 @@ class _BattleScreenState extends State<BattleScreen>
   Widget _opponentBar(Side side) {
     final st = _s.sideOf(side);
     final f = st.field.toList();
-    final maxHp = f.fold<int>(0, (a, u) => a + u.maxHp);
-    final hp = f.fold<int>(0, (a, u) => a + u.hp);
+    // Sahada düşmüşler 0 canla sayılır: ölüm oranı yükseltmez (Murat 20 Ara).
+    final hpSet = st.fieldWithFallen.toList();
+    final maxHp = hpSet.fold<int>(0, (a, u) => a + u.maxHp);
+    final hp = hpSet.fold<int>(0, (a, u) => a + u.hp);
     final ratio = maxHp == 0 ? 0.0 : hp / maxHp;
     final lead = f.isNotEmpty
         ? f.first

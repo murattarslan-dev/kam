@@ -460,6 +460,25 @@ class SideState {
   Iterable<Unit> get bench =>
       units.where((u) => u.location == UnitLocation.bench);
 
+  /// Sahada düşmüşler: ölmüş ama yuvasına henüz kimse sürülmemiş kahramanlar.
+  /// Saldıramaz, hedef olamaz; yalnız can oranına 0 canla girer.
+  Iterable<Unit> get fallen => units.where(
+    (u) =>
+        u.location == UnitLocation.dead &&
+        u.slot != null &&
+        atSlot(u.slot!) == null,
+  );
+
+  /// Sahadakiler ve sahada düşmüşler: takımın kalan can oranı bunlarla
+  /// hesaplanır.
+  Iterable<Unit> get fieldWithFallen => units.where(
+    (u) =>
+        u.onField ||
+        (u.location == UnitLocation.dead &&
+            u.slot != null &&
+            atSlot(u.slot!) == null),
+  );
+
   /// Şu an sahaya sürülebilecekler: yedek + dinlenmesini bitirenler.
   Iterable<Unit> get deployable => units.where((u) => u.deployable);
 
