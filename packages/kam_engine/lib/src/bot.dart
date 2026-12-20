@@ -182,10 +182,15 @@ class Bot {
     this.side, {
     this.personality = const BotPersonality(),
     this.difficulty = BotDifficulty.usta,
+    this.tankFirst = false,
     int seed = 0,
   }) : _rng = Random(seed);
 
   final Side side;
+
+  /// Hikaye savaşları (Murat 20 Ara): sahada Kalkan varsa hep önce ona
+  /// saldırır; kişilik ve zorluk yalnız Kalkanlar arasında sıralar.
+  final bool tankFirst;
   final BotPersonality personality;
   final BotDifficulty difficulty;
 
@@ -566,6 +571,13 @@ class Bot {
     }
     if (ranked.length > 1 && _rng.nextDouble() < _mistake) {
       ranked.insert(0, ranked.removeAt(1 + _rng.nextInt(ranked.length - 1)));
+    }
+    if (tankFirst) {
+      // Sıralamayı bozmadan Kalkanları öne al.
+      final tanks = ranked.where((t) => t.def.role == Role.kalkan).toList();
+      if (tanks.isNotEmpty) {
+        return [...tanks, ...ranked.where((t) => t.def.role != Role.kalkan)];
+      }
     }
     return ranked;
   }
