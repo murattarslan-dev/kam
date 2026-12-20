@@ -12,6 +12,7 @@ import '../widgets/kam_widgets.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../profile/player_avatar.dart';
 import 'power_ranking.dart';
+import '../l10n/tx.dart';
 
 /// Ana sayfadaki Sıralama düğmesinin ekranı: oyundaki tüm oyuncuların genel
 /// savaş gücü sıralaması. En üstte oyuncunun kendi sırası, altında ilk 100.
@@ -105,9 +106,9 @@ class _RankingScreenState extends State<RankingScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
-                for (final (by, label, asset) in const [
-                  (RankBy.power, 'GÜÇ', UiAsset.iconPower),
-                  (RankBy.san, 'ŞAN', UiAsset.iconPvp),
+                for (final (by, label, asset) in [
+                  (RankBy.power, tx('GÜÇ', 'POWER'), UiAsset.iconPower),
+                  (RankBy.san, tx('ŞAN', 'GLORY'), UiAsset.iconPvp),
                 ])
                   Expanded(
                     child: Padding(

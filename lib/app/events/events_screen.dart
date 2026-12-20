@@ -10,6 +10,7 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import 'event_service.dart';
 import 'tournament_screen.dart';
+import '../l10n/tx.dart';
 
 /// Ana sayfadaki Etkinlikler ekranı: süren ve yaklaşan etkinlikler.
 class EventsScreen extends StatefulWidget {
@@ -68,11 +69,14 @@ class _EventsScreenState extends State<EventsScreen> {
             ),
           )
         else if (events.isEmpty)
-          const KamPanel(
+          KamPanel(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Text(
-                'Şu an süren bir etkinlik yok. Yakında yenileri gelecek.',
+                tx(
+                  'Şu an süren bir etkinlik yok. Yakında yenileri gelecek.',
+                  'No events are running right now. New ones are coming soon.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: KamColors.boneDim),
               ),
@@ -98,37 +102,59 @@ class _EventsScreenState extends State<EventsScreen> {
 
 /// Etkinlik adı (sunucudaki kimlikten).
 String eventTitle(KamEvent e) => switch (e.id) {
-  'yeni_yil_2027' => 'Yeni Yıl Turnuvası',
-  _ => e.kind == 'turnuva' ? 'Turnuva' : 'Etkinlik',
+  'yeni_yil_2027' => tx('Yeni Yıl Turnuvası', 'New Year Tournament'),
+  _ =>
+    e.kind == 'turnuva' ? tx('Turnuva', 'Tournament') : tx('Etkinlik', 'Event'),
 };
 
 String eventBlurb(KamEvent e) => switch (e.id) {
-  'yeni_yil_2027' =>
+  'yeni_yil_2027' => tx(
     'Nardugan geldi: en uzun gecenin ardından güneş yeniden doğuyor. '
         'Kamlar yılın son şöleninde güçlerini sınıyor. Takımını kur, '
         'rakiplerin kopyalarını yen, sıralamada yüksel.',
+    'Nardugan is here: after the longest night the sun is born again. '
+        'Kams test their strength at the last feast of the year. Build your team, '
+        'beat your rivals\' copies, climb the rankings.',
+  ),
   _ => '',
 };
 
 /// "3g 4sa" / "5sa 12dk" / "8dk".
 String countdownText(Duration d) {
-  if (d.isNegative) return '0dk';
-  if (d.inDays > 0) return '${d.inDays}g ${d.inHours % 24}sa';
-  if (d.inHours > 0) return '${d.inHours}sa ${d.inMinutes % 60}dk';
-  return '${d.inMinutes.clamp(1, 59)}dk';
+  if (d.isNegative) return tx('0dk', '0m');
+  if (d.inDays > 0)
+    return tx(
+      '${d.inDays}g ${d.inHours % 24}sa',
+      '${d.inDays}d ${d.inHours % 24}h',
+    );
+  if (d.inHours > 0)
+    return tx(
+      '${d.inHours}sa ${d.inMinutes % 60}dk',
+      '${d.inHours}h ${d.inMinutes % 60}m',
+    );
+  return tx('${d.inMinutes.clamp(1, 59)}dk', '${d.inMinutes.clamp(1, 59)}m');
 }
 
 String eventTimeText(KamEvent e) {
   final now = DateTime.now();
   if (!e.started) {
-    return 'Başlamasına ${countdownText(e.startsAt.difference(now))}';
+    return tx(
+      'Başlamasına ${countdownText(e.startsAt.difference(now))}',
+      'Starts in ${countdownText(e.startsAt.difference(now))}',
+    );
   }
-  if (e.ended) return 'Bitti';
+  if (e.ended) return tx('Bitti', 'Ended');
   if (e.hasFinal && e.leagueOpen) {
-    return 'Lig bitimine ${countdownText(e.leagueEnds!.difference(now))}';
+    return tx(
+      'Lig bitimine ${countdownText(e.leagueEnds!.difference(now))}',
+      'League ends in ${countdownText(e.leagueEnds!.difference(now))}',
+    );
   }
-  if (e.hasFinal) return 'Eleme sürüyor';
-  return 'Bitmesine ${countdownText(e.endsAt.difference(now))}';
+  if (e.hasFinal) return tx('Eleme sürüyor', 'Knockouts underway');
+  return tx(
+    'Bitmesine ${countdownText(e.endsAt.difference(now))}',
+    'Ends in ${countdownText(e.endsAt.difference(now))}',
+  );
 }
 
 /// Etkinlik kartı: üstte afişin tamamı, altında ad, süre, kısa anlatı ve
@@ -204,7 +230,7 @@ class EventCard extends StatelessWidget {
                 ),
                 if (onTap != null) ...[
                   const SizedBox(width: 10),
-                  KamSmallButton(label: 'Gir', onTap: onTap),
+                  KamSmallButton(label: tx('Gir', 'Enter'), onTap: onTap),
                 ],
               ],
             ),

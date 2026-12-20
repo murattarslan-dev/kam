@@ -26,6 +26,7 @@ import 'final_bracket.dart';
 import 'tournament_links.dart';
 import '../pvp/pvp_link.dart';
 import '../pvp/pvp_service.dart';
+import '../l10n/tx.dart';
 
 /// Turnuva sayfası (puan ligi, Murat 20 Ara). Oyuncu bir takımla katılır;
 /// her bilet, puanı yakın bir katılımcının dijital kopyasına karşı bir
@@ -167,7 +168,12 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final ids = await _pickTeam();
     if (ids != null) {
       _snack(
-        _me == null ? 'Turnuvaya katıldın.' : 'Turnuva takımın güncellendi.',
+        _me == null
+            ? tx('Turnuvaya katıldın.', 'You joined the tournament.')
+            : tx(
+                'Turnuva takımın güncellendi.',
+                'Your tournament team was updated.',
+              ),
       );
       await _load();
     }
@@ -195,8 +201,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
       final mine = PvpLobby.buildSide(ids, rewards: false);
       final rival = match.team ?? mine; // rakip yoksa Ayna Bekçisi
       final name = match.opponentName != null
-          ? '${match.opponentName} (kopya)'
-          : 'Ayna Bekçisi';
+          ? tx('${match.opponentName} (kopya)', '${match.opponentName} (copy)')
+          : tx('Ayna Bekçisi', 'Mirror Warden');
       final won = await _runBotBattle(match.seed, mine, rival, name);
       // Savaştan çıkmak (geri) yenilgi sayılır.
       final delta = await EventService.finish(match.id, won == true);
@@ -207,7 +213,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     } on TournamentError catch (e) {
       _error(e);
     } catch (e) {
-      _snack('Bağlantı kurulamadı.', warn: true);
+      _snack(tx('Bağlantı kurulamadı.', 'Could not connect.'), warn: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -261,35 +267,73 @@ class _TournamentScreenState extends State<TournamentScreen> {
   Future<void> _showResult(bool won, int? delta, String rival) {
     final me = _me;
     final pts = delta == null
-        ? 'Sonuç sunucuya yazılamadı.'
-        : '${delta >= 0 ? '+' : ''}$delta puan';
+        ? tx(
+            'Sonuç sunucuya yazılamadı.',
+            'The result could not be saved to the server.',
+          )
+        : tx(
+            '${delta >= 0 ? '+' : ''}$delta puan',
+            '${delta >= 0 ? '+' : ''}$delta points',
+          );
     return showParchmentDialog<void>(
       context,
-      title: won ? 'Zafer!' : 'Yenilgi',
+      title: won ? tx('Zafer!', 'Victory!') : tx('Yenilgi', 'Defeat'),
       message: [
-        won ? '$rival yenildi.' : '$rival seni yendi.',
+        won
+            ? tx('$rival yenildi.', '$rival was defeated.')
+            : tx('$rival seni yendi.', '$rival defeated you.'),
         pts,
-        if (me != null) 'Puanın ${me.points}, sıran ${me.rank}.',
+        if (me != null)
+          tx(
+            'Puanın ${me.points}, sıran ${me.rank}.',
+            'Your points: ${me.points}, rank: ${me.rank}.',
+          ),
         if (won && me != null && me.streak >= _e.streakFrom)
-          '${me.streak} galibiyet üst üste!',
+          tx('${me.streak} galibiyet üst üste!', '${me.streak} wins in a row!'),
       ].join('\n'),
-      actions: const [ParchmentAction('Tamam', null, primary: true)],
+      actions: [ParchmentAction(tx('Tamam', 'OK'), null, primary: true)],
     );
   }
 
   void _error(TournamentError e) => _snack(switch (e.code) {
-    'notStarted' => 'Turnuva henüz başlamadı.',
-    'ended' => 'Turnuva bitti.',
-    'noTicket' => 'Bugünlük biletin bitti. Yarın yeni biletler gelir.',
-    'noEntry' => 'Önce turnuva takımını kur.',
-    'noMatch' => 'Şu an oynanacak bir final maçın yok.',
-    'copyStarted' => 'Bu maç için kopya savaşı zaten başladı.',
-    'version' => 'Rakibin oyunu farklı sürümde. İkiniz de güncelleyin.',
-    'tooEarly' => 'Kopyayla savaş için biraz daha bekle.',
-    'rivalHere' => 'Rakibin geldi, canlı maça gir.',
-    'botPlaying' =>
+    'notStarted' => tx(
+      'Turnuva henüz başlamadı.',
+      'The tournament has not started yet.',
+    ),
+    'ended' => tx('Turnuva bitti.', 'The tournament is over.'),
+    'noTicket' => tx(
+      'Bugünlük biletin bitti. Yarın yeni biletler gelir.',
+      'You are out of tickets for today. New tickets come tomorrow.',
+    ),
+    'noEntry' => tx(
+      'Önce turnuva takımını kur.',
+      'Set up your tournament team first.',
+    ),
+    'noMatch' => tx(
+      'Şu an oynanacak bir final maçın yok.',
+      'You have no final match to play right now.',
+    ),
+    'copyStarted' => tx(
+      'Bu maç için kopya savaşı zaten başladı.',
+      'The copy battle for this match has already started.',
+    ),
+    'version' => tx(
+      'Rakibin oyunu farklı sürümde. İkiniz de güncelleyin.',
+      'Your rival is on a different game version. Both of you should update.',
+    ),
+    'tooEarly' => tx(
+      'Kopyayla savaş için biraz daha bekle.',
+      'Wait a little longer to fight the copy.',
+    ),
+    'rivalHere' => tx(
+      'Rakibin geldi, canlı maça gir.',
+      'Your rival is here, join the live match.',
+    ),
+    'botPlaying' => tx(
       'Zamanında gelmediğin için yerine bot oynuyor. FİNAL sekmesinden izleyebilirsin.',
-    _ => 'Bağlantı kurulamadı.',
+      'You did not arrive in time, so a bot is playing for you. You can watch it in the FINAL tab.',
+    ),
+    _ => tx('Bağlantı kurulamadı.', 'Could not connect.'),
   }, warn: true);
 
   // ------------------------------------------------------------ final
@@ -318,7 +362,9 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final me = _myId;
     final rival = b.nameOf(l.playerA == me ? l.playerB : l.playerA);
     final open = _legOpen(l);
-    final legName = l.round == 3 ? 'maç' : (l.leg == 1 ? '1. maç' : 'rövanş');
+    final legName = l.round == 3
+        ? tx('maç', 'match')
+        : (l.leg == 1 ? tx('1. maç', '1st leg') : tx('rövanş', 'return leg'));
     return KamPanel(
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       child: Column(
@@ -326,7 +372,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         children: [
           SectionTitle(roundName(l.round)),
           Text(
-            'Rakibin $rival · $legName',
+            tx('Rakibin $rival · $legName', 'Rival: $rival · $legName'),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: KamFonts.title,
@@ -338,8 +384,14 @@ class _TournamentScreenState extends State<TournamentScreen> {
           const SizedBox(height: 4),
           Text(
             open
-                ? 'Maç başladı · kapanış ${legTimeText(_e.legCloses(l.round, l.leg))}'
-                : 'Açılış ${legTimeText(_e.legOpens(l.round, l.leg))}',
+                ? tx(
+                    'Maç başladı · kapanış ${legTimeText(_e.legCloses(l.round, l.leg))}',
+                    'Match started · closes ${legTimeText(_e.legCloses(l.round, l.leg))}',
+                  )
+                : tx(
+                    'Açılış ${legTimeText(_e.legOpens(l.round, l.leg))}',
+                    'Opens ${legTimeText(_e.legOpens(l.round, l.leg))}',
+                  ),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -348,7 +400,9 @@ class _TournamentScreenState extends State<TournamentScreen> {
           ),
           const SizedBox(height: 12),
           KamButton(
-            label: open ? 'MAÇA GİR' : 'BEKLENİYOR',
+            label: open
+                ? tx('MAÇA GİR', 'JOIN MATCH')
+                : tx('BEKLENİYOR', 'WAITING'),
             busy: _busy,
             onPressed: open && !_busy ? () => _joinFinal(l, rival) : null,
           ),
@@ -360,7 +414,10 @@ class _TournamentScreenState extends State<TournamentScreen> {
   Future<void> _joinFinal(BracketLeg l, String rival) async {
     final ids = _teamIds;
     if (ids == null || ids.isEmpty) {
-      _snack('Önce turnuva takımını kur.', warn: true);
+      _snack(
+        tx('Önce turnuva takımını kur.', 'Set up your tournament team first.'),
+        warn: true,
+      );
       return;
     }
     setState(() => _busy = true);
@@ -378,7 +435,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         final res = await showParchmentDialog<String>(
           context,
           barrierDismissible: false,
-          title: 'Rakip bekleniyor',
+          title: tx('Rakip bekleniyor', 'Waiting for rival'),
           content: _FinalWait(battleId: battleId, rival: rival, copyAt: copyAt),
         );
         if (!mounted) return;
@@ -393,7 +450,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     } on TournamentError catch (e) {
       _error(e);
     } catch (e) {
-      _snack('Bağlantı kurulamadı.', warn: true);
+      _snack(tx('Bağlantı kurulamadı.', 'Could not connect.'), warn: true);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -468,7 +525,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final row = l.battle;
     final b = _bracket;
     if (row == null || b == null || !l.watchable) {
-      _snack('Bu maç henüz başlamadı.');
+      _snack(tx('Bu maç henüz başlamadı.', 'This match has not started yet.'));
       return;
     }
     try {
@@ -506,7 +563,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         ),
       );
     } catch (e) {
-      _snack('Maç açılamadı.', warn: true);
+      _snack(tx('Maç açılamadı.', 'Could not open the match.'), warn: true);
     }
   }
 
@@ -528,11 +585,26 @@ class _TournamentScreenState extends State<TournamentScreen> {
         selected: _tab,
         onChanged: (t) => setState(() => _tab = t),
         tabs: [
-          (_Tab.ranking, 'Sıra', UiAsset.iconLeaderboard, Icons.leaderboard),
+          (
+            _Tab.ranking,
+            tx('Sıra', 'Rank'),
+            UiAsset.iconLeaderboard,
+            Icons.leaderboard,
+          ),
           if (_e.hasFinal)
             (_Tab.finals, 'Final', UiAsset.iconPvp, Icons.account_tree),
-          (_Tab.rewards, 'Ödül', UiAsset.chestEvent, Icons.card_giftcard),
-          (_Tab.rules, 'Kural', UiAsset.iconAbout, Icons.menu_book),
+          (
+            _Tab.rewards,
+            tx('Ödül', 'Rewards'),
+            UiAsset.chestEvent,
+            Icons.card_giftcard,
+          ),
+          (
+            _Tab.rules,
+            tx('Kural', 'Rules'),
+            UiAsset.iconAbout,
+            Icons.menu_book,
+          ),
         ],
       ),
       const SizedBox(height: 12),
@@ -545,7 +617,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         KamIconButton(
           asset: UiAsset.iconRefresh,
           icon: Icons.refresh,
-          tooltip: 'Yenile',
+          tooltip: tx('Yenile', 'Refresh'),
           onPressed: _load,
         ),
       ],
@@ -695,12 +767,15 @@ class _TournamentScreenState extends State<TournamentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('SENİN TURNUVAN'),
+          SectionTitle(tx('SENİN TURNUVAN', 'YOUR TOURNAMENT')),
           if (me == null)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: Text(
-                'Henüz katılmadın. Turnuva takımını kur ve ilk savaşına çık.',
+                tx(
+                  'Henüz katılmadın. Turnuva takımını kur ve ilk savaşına çık.',
+                  'You have not joined yet. Set up your tournament team and fight your first battle.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: KamColors.bone),
               ),
@@ -708,18 +783,22 @@ class _TournamentScreenState extends State<TournamentScreen> {
           else ...[
             Row(
               children: [
-                stat('PUAN', groupThousands(me.points)),
-                stat('SIRA', '${me.rank}'),
-                stat('G / M', '${me.wins} / ${me.losses}'),
-                stat('BİLET', '$_ticketsLeft/${_e.tickets}'),
+                stat(tx('PUAN', 'POINTS'), groupThousands(me.points)),
+                stat(tx('SIRA', 'RANK'), '${me.rank}'),
+                stat(tx('G / M', 'W / L'), '${me.wins} / ${me.losses}'),
+                stat(tx('BİLET', 'TICKETS'), '$_ticketsLeft/${_e.tickets}'),
               ],
             ),
             if (me.streak >= 2)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  '${me.streak} galibiyet üst üste'
-                  '${me.streak + 1 >= _e.streakFrom ? ' · sıradaki zafer +${_e.streakBonus} bonus' : ''}',
+                  tx(
+                    '${me.streak} galibiyet üst üste'
+                        '${me.streak + 1 >= _e.streakFrom ? ' · sıradaki zafer +${_e.streakBonus} bonus' : ''}',
+                    '${me.streak} wins in a row'
+                        '${me.streak + 1 >= _e.streakFrom ? ' · next win +${_e.streakBonus} bonus' : ''}',
+                  ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12, color: KamColors.ember),
                 ),
@@ -745,18 +824,20 @@ class _TournamentScreenState extends State<TournamentScreen> {
           LayoutBuilder(
             builder: (context, box) {
               final teamButton = KamButton(
-                label: me == null ? 'TAKIM KUR' : 'TAKIMI DEĞİŞTİR',
+                label: me == null
+                    ? tx('TAKIM KUR', 'SET TEAM')
+                    : tx('TAKIMI DEĞİŞTİR', 'CHANGE TEAM'),
                 kind: KamButtonKind.secondary,
                 onPressed: _busy || _e.ended ? null : _editTeam,
               );
               final fightButton = KamButton(
                 label: !_e.started
-                    ? 'YAKINDA'
+                    ? tx('YAKINDA', 'SOON')
                     : !_e.leagueOpen
-                    ? 'LİG BİTTİ'
+                    ? tx('LİG BİTTİ', 'LEAGUE OVER')
                     : (me != null && _ticketsLeft <= 0)
-                    ? 'YARIN'
-                    : 'SAVAŞ',
+                    ? tx('YARIN', 'TOMORROW')
+                    : tx('SAVAŞ', 'FIGHT'),
                 busy: _busy,
                 onPressed: _busy || !canFight ? null : _fight,
               );
@@ -848,12 +929,15 @@ class TournamentRanking extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('İLK 100'),
+          SectionTitle(tx('İLK 100', 'TOP 100')),
           if (entries.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Text(
-                'Henüz kimse savaşmadı. İlk sen ol!',
+                tx(
+                  'Henüz kimse savaşmadı. İlk sen ol!',
+                  'Nobody has fought yet. Be the first!',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: KamColors.boneDim),
               ),
@@ -959,14 +1043,14 @@ class TournamentRanking extends StatelessWidget {
 class TournamentRewards extends StatelessWidget {
   const TournamentRewards({super.key});
 
-  static const tiers = <(String, int, int, int, bool)>[
+  static List<(String, int, int, int, bool)> get tiers => [
     // (sıra, kristal, akçe, seçmeli parça, Nardugan çıkartma seti)
-    ('Şampiyon', 500, 0, 30, true),
-    ('Finalist', 300, 0, 20, true),
-    ('Yarı finalist', 200, 0, 15, true),
-    ('Çeyrek finalist', 100, 0, 10, true),
-    ('Lig 9.–50.', 0, 10000, 5, true),
-    ('Katılan herkes', 0, 2000, 0, true),
+    (tx('Şampiyon', 'Champion'), 500, 0, 30, true),
+    (tx('Finalist', 'Finalist'), 300, 0, 20, true),
+    (tx('Yarı finalist', 'Semifinalist'), 200, 0, 15, true),
+    (tx('Çeyrek finalist', 'Quarterfinalist'), 100, 0, 10, true),
+    (tx('Lig 9.–50.', 'League 9th–50th'), 0, 10000, 5, true),
+    (tx('Katılan herkes', 'Everyone who joined'), 0, 2000, 0, true),
   ];
 
   @override
@@ -995,7 +1079,7 @@ class TournamentRewards extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('SIRALAMA ÖDÜLLERİ'),
+          SectionTitle(tx('SIRALAMA ÖDÜLLERİ', 'RANKING REWARDS')),
           for (final (rank, crystal, akce, shards, sticker) in tiers)
             Container(
               margin: const EdgeInsets.only(bottom: 6),
@@ -1046,10 +1130,15 @@ class TournamentRewards extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 4),
-          const Text(
-            'Parçalar seçmelidir: istediğin kahramanın parçası olur. "Set": '
-            'Nardugan çıkartma seti. Ödüller turnuva bitince posta kutuna gelir. '
-            'Ödül almak için en az bir savaş yapmış olmalısın.',
+          Text(
+            tx(
+              'Parçalar seçmelidir: istediğin kahramanın parçası olur. "Set": '
+                  'Nardugan çıkartma seti. Ödüller turnuva bitince posta kutuna gelir. '
+                  'Ödül almak için en az bir savaş yapmış olmalısın.',
+              'Shards are your choice: they become shards of any hero you want. "Set": '
+                  'Nardugan sticker set. Rewards arrive in your mailbox when the tournament ends. '
+                  'You must fight at least one battle to get rewards.',
+            ),
             style: TextStyle(fontSize: 12, color: KamColors.boneDim),
           ),
         ],
@@ -1067,28 +1156,69 @@ class TournamentRules extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = event;
     final lines = [
-      'Turnuvaya 5 kahramanlık bir takımla katılırsın. Takımını turnuva '
-          'bitene dek değiştirebilirsin.',
-      'Her gün ${e.tickets} biletin olur (Türkiye saatiyle gece yarısı '
-          'yenilenir). Her bilet bir savaş.',
-      'Rakibin, puanı sana yakın bir kamın dijital kopyasıdır; onun turnuva '
-          'takımıyla savaşır. Rakip bulunamazsa kendi takımının yansıması '
-          'Ayna Bekçisi karşına çıkar.',
-      'Galibiyet +${e.win}, yenilgi −${e.loss} puan (puan sıfırın altına '
-          'inmez). ${e.streakFrom}. galibiyetten itibaren üst üste her zafere '
-          '+${e.streakBonus} bonus.',
-      'Turnuva ganimetsizdir: herkes tam canla girer, Şan ve kahraman canı '
-          'değişmez.',
-      'Savaştan çekilmek ya da yarım bırakmak yenilgi sayılır.',
-      'Eşit puanda o puana önce ulaşan üstte yer alır.',
+      tx(
+        'Turnuvaya 5 kahramanlık bir takımla katılırsın. Takımını turnuva '
+            'bitene dek değiştirebilirsin.',
+        'You join the tournament with a team of 5 heroes. You can change your team '
+            'until the tournament ends.',
+      ),
+      tx(
+        'Her gün ${e.tickets} biletin olur (Türkiye saatiyle gece yarısı '
+            'yenilenir). Her bilet bir savaş.',
+        'You get ${e.tickets} tickets every day (renewed at midnight '
+            'Turkey time). Each ticket is one battle.',
+      ),
+      tx(
+        'Rakibin, puanı sana yakın bir kamın dijital kopyasıdır; onun turnuva '
+            'takımıyla savaşır. Rakip bulunamazsa kendi takımının yansıması '
+            'Ayna Bekçisi karşına çıkar.',
+        'Your rival is the digital copy of a kam with points close to yours; it fights '
+            'with their tournament team. If no rival is found, the Mirror Warden, '
+            'a reflection of your own team, faces you.',
+      ),
+      tx(
+        'Galibiyet +${e.win}, yenilgi −${e.loss} puan (puan sıfırın altına '
+            'inmez). ${e.streakFrom}. galibiyetten itibaren üst üste her zafere '
+            '+${e.streakBonus} bonus.',
+        'Win +${e.win}, loss −${e.loss} points (points never go below '
+            'zero). From win ${e.streakFrom} on, every win in a row gets '
+            '+${e.streakBonus} bonus.',
+      ),
+      tx(
+        'Turnuva ganimetsizdir: herkes tam canla girer, Şan ve kahraman canı '
+            'değişmez.',
+        'The tournament has no spoils: everyone fights at full health, and Glory and hero health '
+            'do not change.',
+      ),
+      tx(
+        'Savaştan çekilmek ya da yarım bırakmak yenilgi sayılır.',
+        'Retreating or leaving a battle unfinished counts as a loss.',
+      ),
+      tx(
+        'Eşit puanda o puana önce ulaşan üstte yer alır.',
+        'On equal points, whoever reached them first ranks higher.',
+      ),
       if (e.hasFinal) ...[
-        'Lig ${legTimeText(e.leagueEnds)} saatinde biter. İlk 8 rövanşlı '
-            'elemeye çıkar: çeyrek final ve yarı final iki maç, büyük final '
-            'tek maç (takvim FİNAL sekmesinde).',
-        'Final maçları canlı PvP\'dir. Rakibin ${e.copyAfterMin} dakika '
-            'içinde gelmezse onun kopyasıyla savaşırsın, sonuç maçı belirler. '
-            'Kimse gelmezse maç berabere sayılır.',
-        'Turu daha çok maç kazanan geçer; eşitlikte ligi üstte bitiren.',
+        tx(
+          'Lig ${legTimeText(e.leagueEnds)} saatinde biter. İlk 8 rövanşlı '
+              'elemeye çıkar: çeyrek final ve yarı final iki maç, büyük final '
+              'tek maç (takvim FİNAL sekmesinde).',
+          'The league ends at ${legTimeText(e.leagueEnds)}. The top 8 advance to two-legged '
+              'knockouts: quarterfinals and semifinals are two matches, the grand final '
+              'is one match (schedule in the FINAL tab).',
+        ),
+        tx(
+          'Final maçları canlı PvP\'dir. Rakibin ${e.copyAfterMin} dakika '
+              'içinde gelmezse onun kopyasıyla savaşırsın, sonuç maçı belirler. '
+              'Kimse gelmezse maç berabere sayılır.',
+          'Final matches are live PvP. If your rival does not arrive within ${e.copyAfterMin} minutes, '
+              'you fight their copy and that result decides the match. '
+              'If nobody arrives, the match is a draw.',
+        ),
+        tx(
+          'Turu daha çok maç kazanan geçer; eşitlikte ligi üstte bitiren.',
+          'Whoever wins more matches advances; on a tie, whoever finished higher in the league.',
+        ),
       ],
     ];
     return KamPanel(
@@ -1096,7 +1226,7 @@ class TournamentRules extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('KURALLAR'),
+          SectionTitle(tx('KURALLAR', 'RULES')),
           for (final l in lines)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -1217,21 +1347,28 @@ class _FinalWaitState extends State<_FinalWait> {
         const SizedBox(height: 14),
         Text(
           canCopy
-              ? 'Rakibin gelmedi, yerine bot oynayacak.'
-              : 'Rakip ${left.inMinutes}:${two(left.inSeconds % 60)} içinde '
-                    'gelmezse yerine onun takımıyla bot oynar.',
+              ? tx(
+                  'Rakibin gelmedi, yerine bot oynayacak.',
+                  'Your rival did not come; a bot will play for them.',
+                )
+              : tx(
+                  'Rakip ${left.inMinutes}:${two(left.inSeconds % 60)} içinde '
+                      'gelmezse yerine onun takımıyla bot oynar.',
+                  'If your rival does not come within ${left.inMinutes}:${two(left.inSeconds % 60)}, '
+                      'a bot plays their team instead.',
+                ),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 12),
         ),
         const SizedBox(height: 16),
         // Pencere dar: düğmeler alt alta, ana eylem üstte.
         KamButton(
-          label: 'BOTA KARŞI',
+          label: tx('BOTA KARŞI', 'VS BOT'),
           onPressed: canCopy ? () => _close('copy') : null,
         ),
         const SizedBox(height: 8),
         KamButton(
-          label: 'VAZGEÇ',
+          label: tx('VAZGEÇ', 'CANCEL'),
           kind: KamButtonKind.secondary,
           onPressed: () => _close(null),
         ),

@@ -12,6 +12,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'mail_service.dart';
+import '../l10n/tx.dart';
 
 /// Posta kutusunun sekmeleri.
 enum MailFilter { all, purchases, pvp, oba }
@@ -122,8 +123,12 @@ class _MailScreenState extends State<MailScreen> {
                           if (list.isEmpty) {
                             return _EmptyNote(
                               _filter == MailFilter.oba
-                                  ? 'Oba postası yok. Oba haberleri, davetler '
-                                        've satılan teklifler burada görünür.'
+                                  ? tx(
+                                      'Oba postası yok. Oba haberleri, davetler '
+                                          've satılan teklifler burada görünür.',
+                                      'No clan mail. Clan news, invites '
+                                          'and sold offers show up here.',
+                                    )
                                   : MailService.available.value
                                   ? l.mailEmpty
                                   : l.mailOffline,
