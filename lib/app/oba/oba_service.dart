@@ -813,12 +813,14 @@ class ObaService {
   }
 
   static Future<String?> update({
+    String? name,
     String? tag,
     String? motto,
     ObaJoinMode? mode,
     String? banner,
     int? minPower,
   }) => _call('oba_update', {
+    'name': name?.trim(),
     'tag': tag == null ? null : normalizeObaTag(tag),
     'motto': motto,
     'join_mode': mode?.db,

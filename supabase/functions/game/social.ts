@@ -336,13 +336,23 @@ async function run(
     case "oba_update": {
       const m = await staffOf(tx, uid);
       const f = checkObaFields(a, true);
-      // Kısa adı yalnız lider değiştirir.
+      // Adı ve kısa adı yalnız lider değiştirir.
       const tag = a.tag == null ? null : normTag(a.tag);
       if (tag !== null) {
         if (m.role !== "lider") throw new RuleError("OB003");
         if (await tagTaken(tx, tag, Number(m.oba_id))) throw new RuleError("OB015");
       }
+      const name = a.name == null ? null : str(a.name).trim();
+      if (name !== null) {
+        if (name.length < 3 || name.length > 20) throw new RuleError("OB008");
+        if (m.role !== "lider") throw new RuleError("OB003");
+        const [taken] = await tx`select 1 from public.obalar
+                                 where lower(btrim(name)) = lower(${name})
+                                   and id <> ${m.oba_id}`;
+        if (taken) throw new RuleError("OB004");
+      }
       await tx`update public.obalar set
+                 name = coalesce(${name}, name),
                  tag = coalesce(${tag}, tag),
                  motto = coalesce(${f.motto}, motto),
                  join_mode = coalesce(${f.mode}, join_mode),
