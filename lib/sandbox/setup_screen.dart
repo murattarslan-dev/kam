@@ -31,7 +31,7 @@ enum FirstMove { me, rival, random }
 
 /// PvP takım seçimi: dostluk ganimetsizdir (tam can), meydan okuma
 /// ganimetli (kalan canla).
-enum PvpPick { none, friendly, challenge }
+enum PvpPick { none, friendly, challenge, tournament }
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({
@@ -365,6 +365,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     switch (widget.pvp) {
                       PvpPick.friendly => 'DOSTLUK MAÇI',
                       PvpPick.challenge => 'MEYDAN OKUMA',
+                      PvpPick.tournament => 'TURNUVA TAKIMI',
                       PvpPick.none =>
                         widget.practice ? 'HAZIRLIK MAÇI' : 'SAVAŞ HAZIRLIĞI',
                     },
@@ -384,6 +385,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       'Takımını kur · ganimet yok, herkes tam canla',
                     PvpPick.challenge =>
                       'Takımını kur · kalan canla girersin, ganimet ×1,5',
+                    PvpPick.tournament =>
+                      'Turnuva takımın · kopyan da bununla savaşır, herkes tam canla',
                     PvpPick.none =>
                       widget.practice
                           ? 'Rakibini kur · XP, uyum ve can etkilenmez'

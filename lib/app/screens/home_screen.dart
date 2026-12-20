@@ -7,6 +7,7 @@ import '../audio/sfx.dart';
 import '../../sandbox/setup_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
+import '../events/events_screen.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -232,6 +233,12 @@ void _openSide(BuildContext context, _Side side) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    return;
+  }
+  if (side == _Side.events) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const EventsScreen()));
     return;
   }
   if (side == _Side.friends) {

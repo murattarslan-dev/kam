@@ -69,6 +69,9 @@ enum UiAsset {
   chestDaily('chest_daily.png'),
   chestValuable('chest_valuable.png'),
   chestEvent('chest_event.png'),
+  // Etkinlikler (20 Ara): Yeni Yıl Turnuvası afişi, 2:1, yazısız (henüz yok,
+  // yerine etkinlik sandığı görünür).
+  eventNewYear('event_new_year.jpg'),
   tozSocket('toz_socket.png'),
   tozSocketLocked('toz_socket_locked.png'),
   // 2.6: 800×270, solda yuva, sağda + düğmesi; yüksekliğe oturur.
