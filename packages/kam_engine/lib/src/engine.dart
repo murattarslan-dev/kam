@@ -1306,6 +1306,14 @@ class Battle {
         u.slot = null;
       }
     }
+    // Geri dönen düşmüşler, yuvası artık dolu ise sahadan kalkar.
+    for (final u in current.units) {
+      if (u.location == UnitLocation.dead &&
+          u.slot != null &&
+          current.atSlot(u.slot!) != null) {
+        u.slot = null;
+      }
+    }
     _events.add(SideRewound(side, key));
   }
 
@@ -2041,7 +2049,9 @@ class Battle {
         }
       }
       if (slot == null) {
-        u.location = UnitLocation.bench;
+        u
+          ..location = UnitLocation.bench
+          ..slot = null;
       } else {
         _deployUnit(u, slot);
       }
@@ -2236,7 +2246,8 @@ class Battle {
 
   BattleOutcome _judgeByHp() {
     double pct(Side s) {
-      final f = _sortedField(s).toList();
+      // Sahada düşmüşler de 0 canla sayılır: ölüm oranı yükseltmesin.
+      final f = state.sideOf(s).fieldWithFallen.toList();
       final max = f.fold<int>(0, (a, u) => a + u.maxHp);
       final hp = f.fold<int>(0, (a, u) => a + u.hp);
       return max == 0 ? 0 : hp * 100 / max;
@@ -2415,6 +2426,9 @@ class Battle {
       Rules.withdrawalsPerSira;
 
   void _deployUnit(Unit u, int slot) {
+    for (final f in state.sideOf(u.side).units) {
+      if (f.location == UnitLocation.dead && f.slot == slot) f.slot = null;
+    }
     u.location = UnitLocation.field;
     u.slot = slot;
     u.deployedOnSira = state.sira;
@@ -2431,7 +2445,8 @@ class Battle {
     }
     u.hp = 0;
     u.location = UnitLocation.dead;
-    u.slot = null;
+    // Yuvası boşalmaz: ölü kahraman yerine biri sürülene dek sahada düşmüş
+    // olarak kalır ve takımın can oranına 0 canla girer (Murat 20 Ara).
     u.statuses.clear();
     _events.add(UnitDied(u.id, sacrificed: sacrificed));
   }

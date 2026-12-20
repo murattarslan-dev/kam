@@ -77,6 +77,9 @@ class ViewUnit {
   String motion = 'bekleme';
   double motionT0 = 0;
 
+  /// Sahada düşmüş: ölüm karesinde yatar, yerine biri sürülünce kalkar.
+  bool fallen = false;
+
   Offset? _from;
   Offset? _to;
   double _moveT0 = 0;
@@ -242,12 +245,23 @@ class ArenaFx {
     final t = now;
     final seen = <String>{};
     for (final side in Side.values) {
-      for (final u in s.sideOf(side).field) {
+      for (final u in s.sideOf(side).fieldWithFallen) {
         seen.add(u.id);
         final v = units[u.id];
+        final dead = !u.isAlive;
         if (v == null) {
-          units[u.id] = ViewUnit(u, t);
+          final nv = ViewUnit(u, t);
+          if (dead) _layFallen(nv, t);
+          units[u.id] = nv;
+        } else if (dead) {
+          if (!v.fallen) _layFallen(v, t);
+          v
+            ..slot = u.slot ?? v.slot
+            ..hp = 0;
         } else {
+          v.fallen = false;
+          if (v.motion == 'olum') v.setMotion('bekleme', t);
+          if (v.opacity(t) < 1) v.fade(1, t, 0.2);
           v
             ..slot = u.slot ?? v.slot
             ..tier = u.tier
@@ -262,6 +276,17 @@ class ArenaFx {
     floats.removeWhere((f) => n - f.t0 > FloatText.life);
     banners.removeWhere((b) => n - b.t0 > FxBanner.life);
   }
+
+  /// Düşmüş kahramanı ölüm karesinin sonunda, biraz soluk yatırır.
+  void _layFallen(ViewUnit v, double t) {
+    v
+      ..fallen = true
+      ..hp = 0
+      ..setMotion('olum', t - 60)
+      ..fade(_fallenOpacity, t, 0);
+  }
+
+  static const _fallenOpacity = 0.7;
 
   /// Bir hamlenin olaylarını kuyruğa ekler.
   void play(List<BattleEvent> events) {
@@ -533,14 +558,18 @@ class ArenaFx {
         s?.has('olum') ?? false ? s!.duration('olum') : 0.6,
       );
     }
+    // Ölen sahadan çıkmaz: yerine biri sürülene dek düşmüş olarak yatar
+    // (Murat 20 Ara).
     await _wait(longest * 0.75);
     for (final id in ids) {
-      units[id]?.fade(0, now, longest * 0.3);
+      final u = units[id];
+      if (u == null) continue;
+      u
+        ..fallen = true
+        ..hp = 0
+        ..fade(_fallenOpacity, now, longest * 0.3);
     }
     await _wait(longest * 0.3);
-    for (final id in ids) {
-      units.remove(id);
-    }
   }
 
   Future<void> _evolve(UnitEvolved e) async {
@@ -574,6 +603,18 @@ class ArenaFx {
   Future<void> _deploy(UnitDeployed d) async {
     final real = _state().unitById(d.unitId);
     if (real == null) return;
+    // Yuvadaki düşmüş kalkar.
+    final gone = [
+      for (final v in units.values)
+        if (v.fallen && v.side == real.side && v.slot == d.slot) v,
+    ];
+    for (final v in gone) {
+      v.fade(0, now, 0.3);
+    }
+    if (gone.isNotEmpty) await _wait(0.3);
+    for (final v in gone) {
+      units.remove(v.id);
+    }
     final u = ViewUnit(real, now)..slot = d.slot;
     units[u.id] = u;
     u.fade(0, now, 0);

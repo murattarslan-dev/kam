@@ -667,6 +667,48 @@ void main() {
       expect(b.state.outcome?.reason, OutcomeReason.fieldCleared);
     });
 
+    test('ölen kahraman yerine biri sürülene dek sahada düşmüş kalır', () {
+      final b = battle(
+        bField: [
+          unit(hero('hb0'), hpRatio: 0.01),
+          unit(hero('hb1')),
+          unit(hero('hb2')),
+        ],
+        bBench: [unit(hero('hb3'))],
+        seed: 11,
+      );
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      final side = b.state.sideOf(Side.b);
+      expect(b.u('b0').isAlive, isFalse);
+      expect(b.u('b0').slot, 0);
+      expect(side.atSlot(0), isNull);
+      expect(side.fallen.map((u) => u.id), ['b0']);
+      expect(side.fieldWithFallen.length, 3);
+      b.must(const Pass(Side.a));
+      b.must(const Deploy(Side.b, benchUnitId: 'b3', slot: 0));
+      expect(b.u('b0').slot, isNull);
+      expect(side.fallen, isEmpty);
+      expect(side.fieldWithFallen.map((u) => u.id), containsAll(['b1', 'b3']));
+    });
+
+    test('tur sonu can yüzdesinde sahada düşmüş 0 canla sayılır', () {
+      final b = battle(
+        bField: [
+          unit(hero('hb0'), hpRatio: 0.01),
+          unit(hero('hb1')),
+          unit(hero('hb2')),
+        ],
+        seed: 11,
+      );
+      b.must(const Attack(Side.a, attackerId: 'a0', targetId: 'b0'));
+      while (!b.state.isOver) {
+        b.must(Pass(b.state.current));
+      }
+      // Düşmüş sayılmasaydı B %100 ile berabere kalırdı.
+      expect(b.state.outcome!.winner, Side.a);
+      expect(b.state.outcome!.reason, OutcomeReason.roundLimit);
+    });
+
     test('25 tur sonunda can yüzdesi farkı 5 puandan azsa berabere', () {
       final b = battle();
       for (var i = 0; i < Rules.maxRounds; i++) {
