@@ -141,9 +141,11 @@ scenes:
     lines:
       - tr: "Delikanlı babasının ellerine bakar. Sonra heybesinden Semruk’un tüyünü çıkarır."
       - tr: "Tüyü Tamag’ın küllerine gömer ve ateşe verir."
-      - fx: flash
+      - sfx: kanat_cirpma
+        fx: flash
         tr: "Tamag’ın soluk göğü yarılır. Semruk karanlığı yararak iner; Tamag’da ikinci sıcak renk onun kanatlarıdır."
       - who: semruk
         tr: "Çağırdın, yiğit. Babanı Uçmağ’a taşıyabilirim. Sırtım geniş."
-      - fx: shake
+      - sfx: deprem
+        fx: shake
         tr: "O an Tamag sarsılır."

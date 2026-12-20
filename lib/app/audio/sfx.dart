@@ -32,7 +32,19 @@ enum SfxSound {
   yilanTislama('yilan_tislama'),
   kilicCekme('kilic_cekme'),
   baykus('baykus'),
-  oksuruk('oksuruk');
+  oksuruk('oksuruk'),
+
+  // Birinci Sezon (tool/sfx/s1.py).
+  akce('akce'),
+  zincirKirilma('zincir_kirilma'),
+  suDamlasi('su_damlasi'),
+  deprem('deprem'),
+  tasKapi('tas_kapi'),
+  kanatCirpma('kanat_cirpma'),
+  devBogurme('dev_bogurme'),
+  ejderhaKukreme('ejderha_kukreme'),
+  civcivCigligi('civciv_cigligi'),
+  kamDavulu('kam_davulu');
 
   const SfxSound(this.file, [this.volume = 1.0]);
 

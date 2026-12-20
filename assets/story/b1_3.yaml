@@ -105,7 +105,8 @@ scenes:
     lines:
       - show: kambar
         tr: "Savaş biter. Yılkı iyesi yenilmiş, diz çöker. Delikanlı yanına gider, zinciri kayaya koyup bıçağının sapıyla halkayı kırar."
-      - tr: "Zincir düşer. Karanlıkta bir ayak sesi uzaklaşır; kara kam kaçmıştır."
+      - sfx: zincir_kirilma
+        tr: "Zincir düşer. Karanlıkta bir ayak sesi uzaklaşır; kara kam kaçmıştır."
       - sfx: kalp_atisi
         tr: "Delikanlı elini uzatır, dokunmaz. Ağır, yorgun, uzak bozkırları özleyen bir kalp duyar."
       - tr: "Yılkı iyesi doğrulur, bir an ona bakar, sonra bozkıra doğru dörtnala uzaklaşır. Boynunda artık kimsenin zinciri yoktur; özgürdür. Delikanlı onu bağlamaz, ardından da çağırmaz."

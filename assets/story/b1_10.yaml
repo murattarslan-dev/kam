@@ -57,7 +57,8 @@ scenes:
       - show: alpertunga
         tr: "Alp Er Tunga uzun uzun bakar. Önce babaya, sonra delikanlıya."
       - tr: "Sonra bir şey söylemeden Semruk’un sırtına biner."
-      - fx: flash
+      - sfx: kanat_cirpma
+        fx: flash
         tr: "Semruk onu karanlığın içinden yukarıya, Uçmağ’a taşır. Bir an bütün Tamag aydınlanır, sonra yeniden solar."
       - tr: "Yaşlı hükümdarın intikamı onunla birlikte göğe yükselir. Dinip dinmediğini kimse bilmez."
 
@@ -90,7 +91,8 @@ scenes:
       - show: delikanli
         face: 1
         tr: "Babası Tamag’da kalmıştır. Ama delikanlı artık orasının bir yer olduğunu bilir."
-      - tr: "Arkasında kaya ağır ağır kapanır. Son bir parmak aralık kalır. Delikanlı görmez."
+      - sfx: tas_kapi
+        tr: "Arkasında kaya ağır ağır kapanır. Son bir parmak aralık kalır. Delikanlı görmez."
       - show: delikanli
         face: 3
         tr: "Şahmeran ise hâlâ bir yerlerdedir."
