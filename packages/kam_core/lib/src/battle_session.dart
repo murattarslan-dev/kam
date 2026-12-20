@@ -60,7 +60,12 @@ class BattleRecord {
     this.difficulty = BotDifficulty.usta,
     this.tankFirst = false,
     this.rewards = false,
+    this.meta = const {},
   });
+
+  /// Sunucunun savaşa iliştirdiği bilgiler (ör. turnuva maçı); kurallar
+  /// okumaz, Edge işlevi savaş bitince kullanır.
+  final Map<String, Object?> meta;
 
   /// `battles.kind`: 'hikaye' ya da 'hazirlik'.
   final String kind;
@@ -96,6 +101,7 @@ class BattleRecord {
     'difficulty': difficulty.name,
     if (tankFirst) 'tankFirst': true,
     if (rewards) 'rewards': true,
+    if (meta.isNotEmpty) 'meta': meta,
   };
 
   factory BattleRecord.fromJson(Map<String, Object?> j) {
@@ -114,6 +120,7 @@ class BattleRecord {
           BotDifficulty.usta,
       tankFirst: j['tankFirst'] == true,
       rewards: j['rewards'] == true,
+      meta: (j['meta'] as Map?)?.cast<String, Object?>() ?? const {},
     );
   }
 }
@@ -171,6 +178,37 @@ BattleRecord startBattle(
       humans: {Side.a},
       botSide: Side.b,
       bot: BotPreset.bilge.personality,
+    );
+  }
+  if (kind == 'tournament') {
+    // Turnuva lig maçı (ganimetsiz, tam can): taraflar katılımda sunucunun
+    // kurduğu takımlar; rakip yoksa oyuncunun yansıması (Ayna Bekçisi).
+    // Edge işlevi mySide/rivalSide/meta'yı koyar.
+    SideSetup side(Object? raw) {
+      if (raw is! Map) throw const GameRuleError('no_entry');
+      return decodeSide(
+        Map<String, Object?>.from(raw),
+        heroById: coreHeroOf,
+        tozById: coreTozOf,
+      );
+    }
+
+    final a = side(args['mySide']);
+    final b = args['rivalSide'] == null ? a : side(args['rivalSide']);
+    final setup = BattleSetup(
+      mode: BattleMode.practice,
+      seed: rng.nextInt(0x7fffffff),
+      firstSide: Side.a,
+      a: a,
+      b: b,
+    );
+    return BattleRecord(
+      kind: 'hazirlik',
+      setupJson: encodeSetup(setup),
+      humans: {Side.a},
+      botSide: Side.b,
+      bot: BotPreset.bilge.personality,
+      meta: (args['meta'] as Map?)?.cast<String, Object?>() ?? const {},
     );
   }
   if (kind != 'practice') throw const GameRuleError('bad_args');

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
+import '../server/battle_room.dart';
 import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
@@ -150,7 +151,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       unawaited(
         GameServer.instance.call('set_team', {'kind': _teamKey, 'heroes': ids}),
       );
-      await EventService.enter(_e.id, PvpLobby.buildSide(ids, rewards: false));
+      await EventService.enter(_e.id, ids);
       return ids;
     } on TournamentError catch (e) {
       _error(e);
@@ -188,22 +189,22 @@ class _TournamentScreenState extends State<TournamentScreen> {
         if (ids == null || !mounted) return;
       } else {
         // Takım her savaştan önce güncel gelişimiyle yeniden yazılır
-        // (kopyası en son gücüyle savaşsın).
-        await EventService.enter(
-          _e.id,
-          PvpLobby.buildSide(ids, rewards: false),
-        );
+        // (kopyası en son gücüyle savaşsın); kadroyu sunucu kurar.
+        await EventService.enter(_e.id, ids);
       }
-      final match = await EventService.start(_e.id);
+      // Lig maçı sunucuda açılır ve oynanır (Murat 20 Ara): bilet, rakip ve
+      // puan sunucuda; bot rakibin kopyası olarak sunucuda oynar.
+      final room = await EventService.start(_e.id);
       if (!mounted) return;
-      final mine = PvpLobby.buildSide(ids, rewards: false);
-      final rival = match.team ?? mine; // rakip yoksa Ayna Bekçisi
-      final name = match.opponentName != null
-          ? tx('${match.opponentName} (kopya)', '${match.opponentName} (copy)')
+      final opp = room.info['opponent_name'] as String?;
+      final name = opp != null
+          ? tx('$opp (kopya)', '$opp (copy)')
           : tx('Ayna Bekçisi', 'Mirror Warden');
-      final won = await _runBotBattle(match.seed, mine, rival, name);
-      // Savaştan çıkmak (geri) yenilgi sayılır.
-      final delta = await EventService.finish(match.id, won == true);
+      final won = await _runBotBattle(room, name);
+      // Savaştan çıkmak (geri) yenilgi sayılır; sunucu yazar.
+      final delta = await EventService.matchDelta(
+        room.info['match_id'] as String? ?? '',
+      );
       if (!mounted) return;
       await _load();
       if (!mounted) return;
@@ -217,33 +218,19 @@ class _TournamentScreenState extends State<TournamentScreen> {
     }
   }
 
-  /// Kopyaya karşı savaş; sonuç (null: savaştan çıkıldı).
-  Future<bool?> _runBotBattle(
-    int seed,
-    SideSetup mine,
-    SideSetup rival,
-    String name,
-  ) async {
+  /// Kopyaya karşı sunucu savaşı; sonuç (null: savaştan çıkıldı).
+  Future<bool?> _runBotBattle(BattleRoom room, String name) async {
     final music = Music.instance;
     final before = music.state;
     try {
       return await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => BattleScreen(
-            setup: BattleSetup(
-              mode: BattleMode.practice,
-              seed: seed,
-              firstSide: Side.a,
-              a: mine,
-              b: SideSetup(
-                field: [for (final u in rival.field) _fullHp(u)],
-                bench: [for (final u in rival.bench) _fullHp(u)],
-                miracles: rival.miracles,
-              ),
-            ),
+            setup: room.setup,
+            room: room,
             vsBot: true,
             practice: true,
-            bot: BotPreset.bilge.personality,
+            bot: room.record.bot,
             botName: name,
           ),
         ),
@@ -252,15 +239,6 @@ class _TournamentScreenState extends State<TournamentScreen> {
       unawaited(music.restore(before));
     }
   }
-
-  static UnitSetup _fullHp(UnitSetup u) => UnitSetup(
-    def: u.def,
-    ownedTier: u.ownedTier,
-    bonusStars: u.bonusStars,
-    baseStats: u.baseStats,
-    disobeyChance: u.disobeyChance,
-    gear: u.gear,
-  );
 
   Future<void> _showResult(bool won, int? delta, String rival) {
     final me = _me;

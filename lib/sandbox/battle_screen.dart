@@ -245,7 +245,7 @@ class _BattleScreenState extends State<BattleScreen>
   void dispose() {
     _siraTimer?.cancel();
     _pvp?.close();
-    _room?.close();
+    _room?.close(quit: !_s.isOver);
     arenaMe = Side.a;
     _ticker.dispose();
     _clock.dispose();

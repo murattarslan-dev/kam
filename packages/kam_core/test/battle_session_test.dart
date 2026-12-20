@@ -377,4 +377,43 @@ void main() {
     );
     expect(none.error, 'no_team');
   });
+
+  test('turnuva lig maçı: taraflar sunucudan, rakip yoksa ayna', () {
+    final me = PlayerData()..granted.addAll(['bozkurt']);
+    final side =
+        (handleAction(
+                  state: me.toJson(),
+                  action: 'pvp_side',
+                  args: {
+                    'team': ['bozkurt'],
+                    'full': true,
+                  },
+                  now: 0,
+                  seed: 1,
+                ).result['side']
+                as Map)
+            .cast<String, Object?>();
+    final out = handleAction(
+      state: me.toJson(),
+      action: 'battle_start',
+      args: {
+        'kind': 'tournament',
+        'mySide': side,
+        'rivalSide': null,
+        'meta': {
+          'tour': {'event': 'e', 'match': 'm'},
+        },
+      },
+      now: 0,
+      seed: 4,
+    );
+    expect(out.error, isNull);
+    final rec = BattleRecord.fromJson(
+      (out.result['record'] as Map).cast<String, Object?>(),
+    );
+    expect(rec.meta['tour'], isNotNull);
+    expect(rec.setup().b.field.single.def.id, 'bozkurt');
+    final r = playOut(rec.toJson());
+    expect(r.last['over'], isTrue);
+  });
 }
