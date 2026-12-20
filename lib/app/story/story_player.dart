@@ -8,10 +8,11 @@ import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../audio/tap_sound.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../server/battle_room.dart';
 import '../theme.dart';
 import '../widgets/kam_dialog.dart';
 import '../widgets/kam_widgets.dart';
-import '../widgets/nine_slice.dart';
+import '../widgets/parchment.dart';
 import '../../sandbox/battle_screen.dart';
 import 'bond_ritual.dart';
 import 'chapter_script.dart';
@@ -134,11 +135,22 @@ class _StoryPlayerState extends State<StoryPlayer>
       return;
     }
     _inBattle = true;
+    // Savaş sunucuda açılır ve oynanır (Murat 20 Ara); kadroyu bölüm kurar.
+    final room = await BattleRoom.start({'kind': 'story', 'story': id});
+    if (!mounted) return;
+    if (room == null) {
+      _inBattle = false;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(parchmentSnack('Savaş sunucuda açılamadı'));
+      return;
+    }
     Ambience.instance.suspend();
     final won = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => BattleScreen(
-          setup: def.setup(),
+          setup: room.setup,
+          room: room,
           vsBot: true,
           botDifficulty: def.difficulty,
           botName: def.botName,

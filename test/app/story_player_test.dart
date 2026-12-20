@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/server/battle_room.dart';
+import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/story/chapter_script.dart';
 import 'package:kam/app/story/story_map_data.dart';
 import 'package:kam/app/story/story_player.dart';
@@ -20,6 +22,8 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     await UiAssets.load();
   });
+  // Savaşlar sunucuda açılır: testte aynı kurallar bellekte.
+  setUp(() => GameServer.instance.debugUseLocal());
 
   test('tüm bölüm dosyaları ayrışır ve haritadaki bir bölüme ait', () {
     final ids = storyChapters.map((c) => c.id).toSet();
@@ -105,10 +109,18 @@ void main() {
     SeenStatuses.debugSet({});
     addTearDown(() => SeenStatuses.debugSet(null));
     final def = storyBattles['p1_yilki']!;
+    BattleRoom? room;
+    BattleRoom.start({
+      'kind': 'story',
+      'story': 'p1_yilki',
+    }).then((r) => room = r);
+    await tester.pump();
+    expect(room, isNotNull);
     await tester.pumpWidget(
       MaterialApp(
         home: BattleScreen(
-          setup: def.setup(),
+          setup: room!.setup,
+          room: room,
           vsBot: true,
           botDifficulty: def.difficulty,
           botName: def.botName,
@@ -157,6 +169,10 @@ void main() {
     expect(seen, contains(contains('Evrim')));
     expect(seen, contains(contains('Kurdun uluması')));
     expect(SeenStatuses.markSeen(StatusKind.attackBuff), isFalse);
+    // Bot sunucuda oynadı: günlük sunucuda, ekranla aynı.
+    final backend = GameServer.instance.debugBackend as LocalGameBackend;
+    final log = backend.battles[room!.id]!.log;
+    expect(log.where((m) => m['s'] == 'b'), isNotEmpty);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 13));

@@ -1,0 +1,168 @@
+/// Sunucudaki savaşın istemci ucu (Murat 20 Ara: bot ve hikaye dahil her
+/// savaş sunucuda, kendi yayın odasıyla).
+///
+/// Savaş `game` işlevinde açılır (battle_start), oyuncunun her hamlesi
+/// REST ile gider (battle_move). Sunucu hamleyi doğrular, botun cevabını
+/// kendisi oynar ve yeni hamleleri `battle:<id>` odasından yayınlar.
+/// Hamleyi gönderen cihaz aynı hamleleri REST cevabında da alır; ekran
+/// hamle numarasıyla tekrarları ayıklar.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:kam_core/kam_core.dart';
+import 'package:kam_engine/kam_engine.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'game_server.dart';
+
+/// Günlükteki bir hamle (sunucunun yayınladığı biçim).
+class RoomMove {
+  const RoomMove(this.n, this.action, this.hash, {this.bot = false});
+
+  final int n;
+  final BattleAction action;
+  final int hash;
+  final bool bot;
+
+  static RoomMove? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final n = (raw['n'] as num?)?.toInt();
+    final m = raw['m'];
+    if (n == null || m is! Map) return null;
+    try {
+      return RoomMove(
+        n,
+        decodeAction(Map<String, Object?>.from(m)),
+        (raw['h'] as num?)?.toInt() ?? 0,
+        bot: raw['bot'] == true,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// Hamle gönderiminin sonucu.
+class RoomReply {
+  const RoomReply({this.moves = const [], this.error, this.rewards});
+
+  final List<RoomMove> moves;
+  final String? error;
+
+  /// Ganimetli savaş bittiyse sunucunun hesapladığı gelişim ve ganimet.
+  final BattleRewards? rewards;
+
+  bool get ok => error == null;
+}
+
+class BattleRoom {
+  BattleRoom._(this.id, this.record, this.setup, this.opening, this._args);
+
+  /// `battles.id`.
+  final String id;
+  final BattleRecord record;
+  final BattleSetup setup;
+
+  /// İlk sıra bottaysa botun açılış hamleleri.
+  final List<RoomMove> opening;
+  final Map<String, Object?> _args;
+
+  RealtimeChannel? _channel;
+
+  static List<RoomMove> _moves(Object? raw) => [
+    for (final m in raw as List? ?? const []) ?RoomMove.tryParse(m),
+  ];
+
+  /// Savaşı sunucuda açar. Hikaye: `{kind: story, story: id}`; hazırlık:
+  /// `{kind: practice, team, rival, rivalTier, rivalLevel, first, bot,
+  /// difficulty}`. Açılamazsa null.
+  static Future<BattleRoom?> start(Map<String, Object?> args) async {
+    final r = await GameServer.instance.call('battle_start', args);
+    final id = r.result['id'];
+    final rec = r.result['record'];
+    if (!r.ok || id is! String || rec is! Map) {
+      debugPrint('battle_start: ${r.error}');
+      return null;
+    }
+    final record = BattleRecord.fromJson(Map<String, Object?>.from(rec));
+    return BattleRoom._(
+      id,
+      record,
+      record.setup(),
+      _moves(r.result['moves']),
+      args,
+    );
+  }
+
+  /// Aynı ayarlarla yeni savaş ("tekrar").
+  Future<BattleRoom?> again() => start(_args);
+
+  /// Oyuncunun [n]. hamlesini gönderir.
+  Future<RoomReply> send(BattleAction action, int n) async {
+    final r = await GameServer.instance.call('battle_move', {
+      'id': id,
+      'n': n,
+      'action': encodeAction(action),
+    });
+    if (!r.ok) return RoomReply(error: r.error);
+    final rw = r.result['rewards'];
+    return RoomReply(
+      moves: _moves(r.result['moves']),
+      rewards: rw is Map
+          ? BattleRewards.fromJson(Map<String, Object?>.from(rw))
+          : null,
+    );
+  }
+
+  /// Odayı dinler (izleyiciler ve bağlantı kopmalarına karşı).
+  void listen(void Function(RoomMove move) onMove) {
+    try {
+      _channel = Supabase.instance.client
+          .channel('battle:$id')
+          .onBroadcast(
+            event: 'move',
+            callback: (msg) {
+              final p = msg['payload'] is Map ? msg['payload'] : msg;
+              final m = RoomMove.tryParse(p);
+              if (m != null) onMove(m);
+            },
+          )
+          .subscribe();
+    } catch (e) {
+      // Testlerde Supabase yok: REST cevabı yeter.
+      debugPrint('Savaş odası dinlenemedi: $e');
+    }
+  }
+
+  /// Sunucudaki günlüğün tamamı (bozulma sonrası yeniden kurmak için).
+  Future<List<RoomMove>?> fetchLog() async {
+    try {
+      final rows = await Supabase.instance.client
+          .from('battle_moves')
+          .select('move_no, move, result')
+          .eq('battle_id', id)
+          .order('move_no');
+      return [
+        for (final r in rows)
+          ?RoomMove.tryParse({
+            'n': r['move_no'],
+            'm': r['move'],
+            'h': (r['result'] as Map?)?['h'],
+          }),
+      ];
+    } catch (e) {
+      debugPrint('Savaş günlüğü okunamadı: $e');
+      return null;
+    }
+  }
+
+  void close() {
+    final ch = _channel;
+    _channel = null;
+    if (ch != null) {
+      try {
+        Supabase.instance.client.removeChannel(ch);
+      } catch (_) {}
+    }
+  }
+}

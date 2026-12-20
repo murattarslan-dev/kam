@@ -1,5 +1,6 @@
 import 'dart:ui' show Offset;
 
+import 'package:kam_core/kam_core.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../../sandbox/battle_screen.dart';
@@ -12,6 +13,7 @@ import '../l10n/tx.dart';
 /// savaş gelişime (XP, uyum, can) dokunmaz.
 class StoryBattle {
   const StoryBattle({
+    this.id = '',
     required this.setup,
     required this.botName,
     this.difficulty = BotDifficulty.acemi,
@@ -19,6 +21,8 @@ class StoryBattle {
     this.scriptedLoss = false,
   });
 
+  /// Sunucudaki kimlik (storyBattleDefs anahtarı).
+  final String id;
   final BattleSetup Function() setup;
   final String botName;
   final BotDifficulty difficulty;
@@ -312,131 +316,33 @@ BattleCoach get _babaCoach => BattleCoach(
   },
 );
 
-Map<String, StoryBattle> get storyBattles => {
-  // Ö1 tanıtım savaşı: yılkıya dadanan itbarak sürüsü. Babanın bozkurdu
-  // (Od, Önder) ve dağ iyesi (Toprak, Kalkan), ilk kademeleriyle. Itbarak
-  // Temür: ateş demiri eritir, kurt üstün gelir.
-  'p1_yilki': StoryBattle(
-    botName: tx('Itbarak sürüsü', 'Itbarak pack'),
-    coach: _babaCoach,
-    setup: () => BattleSetup(
-      mode: BattleMode.practice,
-      seed: 1801,
-      firstSide: Side.a,
-      a: const SideSetup(
-        field: [
-          // Yaşlı kurt: üç kademesi de babanın (Töz 2 açık), savaşa Börü
-          // olarak girer ve evrimleşir; Dağ İyesi ilk kademesinde.
-          UnitSetup(def: Roster.bozkurt, ownedTier: 3),
-          UnitSetup(def: Roster.dagHani),
-        ],
-        bench: [],
-        miracles: {},
-      ),
-      b: SideSetup(
-        field: [
-          UnitSetup(
-            def: Roster.itbarak,
-            baseStats: Roster.itbarak.baseStats.scaled(0.6),
-          ),
-          UnitSetup(
-            def: Roster.itbarak,
-            baseStats: Roster.itbarak.baseStats.scaled(0.6),
-          ),
-        ],
-        bench: const [],
-        miracles: const {},
-      ),
-    ),
-  ),
-  // Ö2: Şahmeran. Babanın kurdu ve dağ iyesi, yaşlı ve güçlü bir yılan
-  // kadına karşı. Şahmeran Sub: su ateşi söndürür, kurt zorlanır; dağ
-  // iyesi göğsünü siper eder. Murat 20 Ara: Şahmeran doğrudan 3.
-  // kademeyle girer (bütün Töz'leri açık) ve savaşı ŞAHMERAN kazanır:
-  // 10. turdan sonra senaryo onu kazanmış sayar, ondan önce de çoğunlukla
-  // kendisi bitirir. Hikaye yenilgiyle devam eder (baba araya girer).
-  'p2_sahmeran': StoryBattle(
-    botName: tx('Şahmeran', 'Shahmaran'),
-    scriptedLoss: true,
-    coach: _babaP2Coach,
-    setup: () => BattleSetup(
-      mode: BattleMode.practice,
-      seed: 1902,
-      firstSide: Side.a,
-      a: const SideSetup(
-        field: [
-          UnitSetup(def: Roster.bozkurt, ownedTier: 3),
-          UnitSetup(def: Roster.dagHani, ownedTier: 2),
-        ],
-        bench: [],
-        miracles: {},
-      ),
-      b: SideSetup(
-        field: [
-          UnitSetup(
-            def: Roster.sahmeran,
-            ownedTier: 3,
-            startTier: 3,
-            baseStats: Roster.sahmeran.baseStats.scaled(_sahmeranScale),
-          ),
-        ],
-        bench: const [],
-        miracles: const {},
-      ),
-      scenario: [
-        ScenarioEvent(
-          id: 'sahmeranCekilir',
-          when: RoundReached(11),
-          then: [
-            ShowDialogue(
-              tx(
-                'Şahmeran kuyruğunu savurdu; kimse onun karşısında ayakta '
-                    'duramadı',
-                'Shahmaran swung her tail; nobody could stay standing '
-                    'before her',
-              ),
-            ),
-            EndBattle(winner: Side.b),
-          ],
-        ),
-      ],
-    ),
-  ),
-  // Ö4: çocuğun ilk tek başına savaşı, Ö1'in aynası (aynı ağıl, baba yok).
-  // Kendi bağladığı üç yaratık, ilk kademeleriyle.
-  'p4_agil': StoryBattle(
-    botName: tx('Itbarak sürüsü', 'Itbarak pack'),
-    setup: () => BattleSetup(
-      mode: BattleMode.practice,
-      seed: 1904,
-      firstSide: Side.a,
-      a: const SideSetup(
-        field: [
-          UnitSetup(def: Roster.dagHani),
-          UnitSetup(def: Roster.tulpar),
-          UnitSetup(def: Roster.abra),
-        ],
-        bench: [],
-        miracles: {},
-      ),
-      b: SideSetup(
-        field: [
-          for (var i = 0; i < 3; i++)
-            UnitSetup(
-              def: Roster.itbarak,
-              baseStats: Roster.itbarak.baseStats.scaled(_p4ItbarakScale),
-            ),
-        ],
-        bench: const [],
-        miracles: const {},
-      ),
-    ),
-  ),
+/// Koç sözleri ve öğretici (yalnız istemcide).
+Map<String, BattleCoach> get _coaches => {
+  'p1_yilki': _babaCoach,
+  'p2_sahmeran': _babaP2Coach,
 };
 
-/// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).
-const double _sahmeranScale = 2.9;
-const double _p4ItbarakScale = 0.9;
+/// Kadrolar sunucuyla ortak (package:kam_core story_battles.dart).
+/// Sunucudaki Türkçe rakip adının uygulama dilindeki karşılığı.
+String _botName(String tr) => appIsTurkish
+    ? tr
+    : switch (tr) {
+        'Itbarak sürüsü' => 'Itbarak pack',
+        'Şahmeran' => 'Shahmaran',
+        _ => tr,
+      };
+
+Map<String, StoryBattle> get storyBattles => {
+  for (final e in storyBattleDefs.entries)
+    e.key: StoryBattle(
+      id: e.key,
+      setup: e.value.setup,
+      botName: _botName(e.value.botName),
+      difficulty: e.value.difficulty,
+      scriptedLoss: e.value.scriptedLoss,
+      coach: _coaches[e.key],
+    ),
+};
 
 /// Ö2'de baba: öğretici yok, yalnız savaşın başında konuşur (zehir sözü
 /// sonraki bölümün habercisi).
