@@ -10,6 +10,7 @@ import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
 import '../../sandbox/setup_screen.dart';
 import '../heroes/hero_progress.dart';
+import '../story/miracle_unlocks.dart';
 import '../widgets/parchment.dart';
 import 'pvp_service.dart';
 
@@ -42,7 +43,7 @@ class PvpLobby {
     return SideSetup(
       field: [for (final id in ids.take(3)) unit(id)],
       bench: [for (final id in ids.skip(3)) unit(id)],
-      miracles: MiracleId.values.toSet(),
+      miracles: unlockedMiracles(),
     );
   }
 

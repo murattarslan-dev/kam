@@ -1009,45 +1009,55 @@ class _BattleScreenState extends State<BattleScreen>
       builder: (ctx) => ListView(
         shrinkWrap: true,
         children: [
-          for (final t in Tengri.values) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
-              child: Text(
-                tengriName(t).toUpperCase(),
-                style: const TextStyle(
-                  fontFamily: 'Cinzel',
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  letterSpacing: 1,
-                  color: KamColors.kilimRed,
+          // Yalnız açılmış mucizeler listelenir; açılmamış tengri başlığı
+          // da görünmez (Murat 20 Ara).
+          for (final t in Tengri.values)
+            if (_s
+                .sideOf(_s.current)
+                .availableMiracles
+                .any((m) => miracleDefs[m]!.tengri == t)) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+                child: Text(
+                  tengriName(t).toUpperCase(),
+                  style: const TextStyle(
+                    fontFamily: 'Cinzel',
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14,
+                    letterSpacing: 1,
+                    color: KamColors.kilimRed,
+                  ),
                 ),
               ),
-            ),
-            for (final m in miracleDefs.values.where((d) => d.tengri == t))
-              () {
-                // Kut'u yetmeyen, kullanılmış ya da şu an uygulanamayan
-                // mucize seçilemez; nedeni altında yazar (Murat 17 Ara).
-                final block = _battle.miracleBlocker(m.id);
-                return ParchmentRow(
-                  enabled: block == null,
-                  leading: uiImage(
-                    block == null
-                        ? UiAsset.miracleReady
-                        : UiAsset.miracleCharging,
-                    cacheWidth: 120,
-                  ),
-                  title: '${miracleName(m.id)} · ${m.kutCost} Kut',
-                  subtitle: block == null
-                      ? miracleDesc(m.id)
-                      : block.code == RejectionCode.miracleLocked
-                      // Etki grupları 5/10/15. tur sonrası açılır.
-                      ? '${_battle.miracleOpensAtRound(m.id)}. turda açılır. '
-                            '${miracleDesc(m.id)}'
-                      : '${rejectionText(block)} ${miracleDesc(m.id)}',
-                  onTap: () => Navigator.of(ctx).pop(m.id),
-                );
-              }(),
-          ],
+              for (final m in miracleDefs.values.where(
+                (d) =>
+                    d.tengri == t &&
+                    _s.sideOf(_s.current).availableMiracles.contains(d.id),
+              ))
+                () {
+                  // Kut'u yetmeyen, kullanılmış ya da şu an uygulanamayan
+                  // mucize seçilemez; nedeni altında yazar (Murat 17 Ara).
+                  final block = _battle.miracleBlocker(m.id);
+                  return ParchmentRow(
+                    enabled: block == null,
+                    leading: uiImage(
+                      block == null
+                          ? UiAsset.miracleReady
+                          : UiAsset.miracleCharging,
+                      cacheWidth: 120,
+                    ),
+                    title: '${miracleName(m.id)} · ${m.kutCost} Kut',
+                    subtitle: block == null
+                        ? miracleDesc(m.id)
+                        : block.code == RejectionCode.miracleLocked
+                        // Etki grupları 5/10/15. tur sonrası açılır.
+                        ? '${_battle.miracleOpensAtRound(m.id)}. turda açılır. '
+                              '${miracleDesc(m.id)}'
+                        : '${rejectionText(block)} ${miracleDesc(m.id)}',
+                    onTap: () => Navigator.of(ctx).pop(m.id),
+                  );
+                }(),
+            ],
         ],
       ),
     );
@@ -1966,8 +1976,12 @@ class _BattleScreenState extends State<BattleScreen>
                 const SizedBox(width: 8),
                 _tutMark(TutAnchor.kut, KutOrb(side.kut)),
                 const SizedBox(width: 8),
-                _tutMark(TutAnchor.miracle, _miracleButton(enabled)),
-                const SizedBox(width: 6),
+                // Hiç mucizesi açılmamış oyuncuya düğme hiç görünmez
+                // (Murat 20 Ara: spoiler olmasın).
+                if (side.availableMiracles.isNotEmpty) ...[
+                  _tutMark(TutAnchor.miracle, _miracleButton(enabled)),
+                  const SizedBox(width: 6),
+                ],
                 _tutMark(
                   TutAnchor.endTurn,
                   HudButton(

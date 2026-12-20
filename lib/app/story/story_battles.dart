@@ -162,12 +162,6 @@ const _p1Tutorial = <TutStep>[
     anchor: TutAnchor.withdraw,
   ),
   TutStep(
-    'Mucizeler tengrilerden gelir. Savaşın beşinci, onuncu ve on beşinci '
-    'turlarından sonra sırayla açılır, Kut\'la buradan çağrılır; her biri '
-    'savaşta bir kez. Bu gece mucize yok, iş bağda.',
-    anchor: TutAnchor.miracle,
-  ),
-  TutStep(
     'Günlük: savaşta olan her şey burada yazar. İşaretlerin anlamı da '
     'orada.',
     anchor: TutAnchor.log,

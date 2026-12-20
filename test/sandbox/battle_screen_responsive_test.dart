@@ -27,7 +27,7 @@ void main() {
     'tablet yatay': Size(1280, 800),
   };
 
-  BattleSetup setup() {
+  BattleSetup setup({Set<MiracleId>? miracles}) {
     SideSetup side(List<String> ids) => SideSetup(
       field: [
         for (final id in ids.take(3))
@@ -37,7 +37,7 @@ void main() {
         for (final id in ids.skip(3))
           UnitSetup(def: currentDef(id), ownedTier: 2),
       ],
-      miracles: MiracleId.values.toSet(),
+      miracles: miracles ?? MiracleId.values.toSet(),
     );
     return BattleSetup(
       mode: BattleMode.friendly,
@@ -214,4 +214,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  Finder miracleButton() => find.byWidgetPredicate(
+    (w) => w is Semantics && w.properties.label == 'Mucize',
+  );
+
+  testWidgets('hiç mucize açılmamışsa mucize düğmesi yok', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattleScreen(setup: setup(miracles: {}), vsBot: false),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(miracleButton(), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('yalnız açılmış mucizeler listelenir', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final erlik = {
+      for (final d in miracleDefs.values)
+        if (d.tengri == Tengri.erlik) d.id,
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattleScreen(setup: setup(miracles: erlik), vsBot: false),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(miracleButton().first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('MUCİZELER'), findsOneWidget);
+    expect(find.textContaining('Kargaşa'), findsWidgets);
+    expect(find.textContaining('Ak Su'), findsNothing);
+    expect(find.textContaining('Kök Bağı'), findsNothing);
+    expect(find.text('ÜLGEN'), findsNothing);
+    expect(find.text('KAYRA'), findsNothing);
+  });
 }
