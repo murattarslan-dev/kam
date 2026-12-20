@@ -106,17 +106,10 @@ Future<T?> showParchmentDialog<T>(
                     label: a.label,
                     onPressed: () => Navigator.of(ctx).pop(a.value),
                   )
-                : TextButton(
+                : KamButton(
+                    label: a.label,
+                    kind: KamButtonKind.secondary,
                     onPressed: () => Navigator.of(ctx).pop(a.value),
-                    style: TextButton.styleFrom(
-                      foregroundColor: KamColors.inkDim,
-                      textStyle: const TextStyle(
-                        fontFamily: KamFonts.title,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
-                    ),
-                    child: Text(a.label),
                   ),
         ],
       ),
