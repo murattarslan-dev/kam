@@ -173,11 +173,14 @@ async function botBot(k: Core, tx: Tx, e: Json, m: Json, now: number) {
       (kind, player_a, player_b, seed, setup, status, phase, starts_at, ended_at,
        winner, result)
     values ('turnuva', ${m.player_a}, ${m.player_b}, ${seed}, ${tx.json(setup)},
-            'bitti', null, now(), now(),
+            'bitti', 'savas', now(), now(),
             ${winner === "a" ? m.player_a : winner === "b" ? m.player_b : null},
             ${tx.json({ winner, reason: out.result.reason, bot: "ab" })})
     returning id`;
+  // Hamle günlüğü yalnız 'savas' evresindeki savaşa yazılabilir
+  // (check_move_no); evre sonra kapanır (status değişmez, tetik çalışmaz).
   await writeMoves(tx, bt.id, m.player_a, out.result.moves, 0);
+  await tx`update public.battles set phase = null where id = ${bt.id}`;
   await tx`update public.tournament_bracket set battle_id = ${bt.id}
            where event_id = ${e.id} and round = ${m.round}
              and slot = ${m.slot} and leg = ${m.leg}`;
