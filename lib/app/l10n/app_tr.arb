@@ -1123,5 +1123,16 @@
   "mailSan": "Şan {delta}",
   "@mailSan": {"placeholders": {"delta": {"type": "String"}}},
   "mailObaTitle": "Oba mesajı",
-  "mailSystemTitle": "Duyuru"
+  "mailSystemTitle": "Duyuru",
+  "marketShelves": "Raflar",
+  "marketOba": "Oba",
+  "marketShelvesTitle": "Günün rafları",
+  "marketRefreshIn": "Raflar {h} sa {m} dk sonra yenilenir",
+  "@marketRefreshIn": {"placeholders": {"h": {"type": "int"}, "m": {"type": "int"}}},
+  "marketLeftToday": "Bugün {left}/{limit} kaldı",
+  "@marketLeftToday": {"placeholders": {"left": {"type": "int"}, "limit": {"type": "int"}}},
+  "marketSoldOut": "Bugünlük tükendi",
+  "marketBought": "Satın alındı",
+  "marketBuy": "Satın al",
+  "marketObaSoon": "Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda."
 }

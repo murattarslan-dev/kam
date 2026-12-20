@@ -2934,6 +2934,60 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Duyuru'**
   String get mailSystemTitle;
+
+  /// No description provided for @marketShelves.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raflar'**
+  String get marketShelves;
+
+  /// No description provided for @marketOba.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oba'**
+  String get marketOba;
+
+  /// No description provided for @marketShelvesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün rafları'**
+  String get marketShelvesTitle;
+
+  /// No description provided for @marketRefreshIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Raflar {h} sa {m} dk sonra yenilenir'**
+  String marketRefreshIn(int h, int m);
+
+  /// No description provided for @marketLeftToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {left}/{limit} kaldı'**
+  String marketLeftToday(int left, int limit);
+
+  /// No description provided for @marketSoldOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünlük tükendi'**
+  String get marketSoldOut;
+
+  /// No description provided for @marketBought.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın alındı'**
+  String get marketBought;
+
+  /// No description provided for @marketBuy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satın al'**
+  String get marketBuy;
+
+  /// No description provided for @marketObaSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Obalar kurulunca, oba üyeleri buraya kendi takas tekliflerini koyacak: istediği malı, istediği karşılıkla, kendi belirlediği miktarda.'**
+  String get marketObaSoon;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

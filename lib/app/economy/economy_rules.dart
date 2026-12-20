@@ -96,6 +96,15 @@ abstract final class EconomyRules {
   static const tradeFee = 0.30;
   static const tradeFeeMin = 0.10;
 
+  /// Pazar rafları (Murat 20 Ara; takastan ucuz): 10 cevher 250 akçe
+  /// (takasta ~430), günde 3; kendi elementinin 6 cevheriyle 1 parça
+  /// (Önder 18), günde 2; 10 cevher satışı 250 akçe, günde 3.
+  static const shelfOreBundle = 10;
+  static const shelfOreBundlePrice = 250;
+  static const shelfOreLimit = 3;
+  static const shelfShardOre = 6;
+  static const shelfShardOreLimit = 2;
+
   /// Günlük ücretsiz sandık (24 saatte bir).
   static const dailyChestAkce = 300;
   static const dailyChestShards = 5;

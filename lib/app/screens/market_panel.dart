@@ -1,12 +1,16 @@
-/// Pazar sekmesi (Murat 20 Ara): her şeyi her şeyle takas. Üstte "Ver" ve
-/// "Al" kutuları (dokununca seçim listesi), ortada alınacak miktar, altta
-/// verilecek miktar ve Pazar bedeli.
+/// Pazar sekmesi (Murat 20 Ara): üç bölüm. Raflar (bizim günlük sattığımız
+/// mallar), Oba (oba içi oyuncu teklifleri; obalar gelince) ve Takas (her
+/// şeyi her şeyle, bedelli; oyuncu ilk ikisinde bulamadığını buradan alır).
+///
+/// Takas: üstte "Ver" ve "Al" kutuları (dokununca seçim listesi), ortada
+/// alınacak miktar, altta verilecek miktar ve Pazar bedeli.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/market.dart';
+import '../economy/shelves.dart';
 import '../economy/wallet.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
@@ -97,14 +101,14 @@ class TradeItemIcon extends StatelessWidget {
   }
 }
 
-class MarketPanel extends StatefulWidget {
-  const MarketPanel({super.key});
+class TradePanel extends StatefulWidget {
+  const TradePanel({super.key});
 
   @override
-  State<MarketPanel> createState() => _MarketPanelState();
+  State<TradePanel> createState() => _TradePanelState();
 }
 
-class _MarketPanelState extends State<MarketPanel> {
+class _TradePanelState extends State<TradePanel> {
   TradeItem _give = const TradeItem.akce();
   TradeItem? _take;
   int _amount = 1;
@@ -207,10 +211,6 @@ class _MarketPanelState extends State<MarketPanel> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
           children: [
-            if (UiAssets.instance.has(UiAsset.iconMarket))
-              const Center(
-                child: SlotIcon(UiAsset.iconMarket, Icons.storefront, size: 76),
-              ),
             SectionTitle(l.marketTrade),
             Text(
               l.marketIntro,
@@ -620,5 +620,307 @@ class _AmountBox extends StatelessWidget {
     );
     if (!UiAssets.instance.has(UiAsset.textField)) return inner;
     return IntrinsicWidth(child: NineSlice(UiAsset.textField, child: inner));
+  }
+}
+
+enum MarketTab { shelves, oba, trade }
+
+/// Pazar: üstte terazi ve üç sekme, altında seçili bölüm.
+class MarketPanel extends StatefulWidget {
+  const MarketPanel({super.key});
+
+  @override
+  State<MarketPanel> createState() => _MarketPanelState();
+}
+
+class _MarketPanelState extends State<MarketPanel> {
+  MarketTab _tab = MarketTab.shelves;
+
+  @override
+  void initState() {
+    super.initState();
+    Shelves.instance.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    String label(MarketTab t) => switch (t) {
+      MarketTab.shelves => l.marketShelves,
+      MarketTab.oba => l.marketOba,
+      MarketTab.trade => l.marketTrade,
+    };
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (UiAssets.instance.has(UiAsset.iconMarket))
+                const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: SlotIcon(
+                    UiAsset.iconMarket,
+                    Icons.storefront,
+                    size: 44,
+                  ),
+                ),
+              for (final t in MarketTab.values)
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: KamFrame(
+                      selected: t == _tab,
+                      semanticLabel: label(t),
+                      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                      onTap: () => setState(() => _tab = t),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label(t),
+                          style: TextStyle(
+                            fontFamily: KamFonts.title,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: t == _tab ? KamColors.gold : KamColors.bone,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: switch (_tab) {
+            MarketTab.shelves => const _ShelvesView(),
+            MarketTab.oba => const _ObaView(),
+            MarketTab.trade => const TradePanel(),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Raflar: günün malları, her birinde günlük kalan hak ve fiyat düğmesi.
+class _ShelvesView extends StatefulWidget {
+  const _ShelvesView();
+
+  @override
+  State<_ShelvesView> createState() => _ShelvesViewState();
+}
+
+class _ShelvesViewState extends State<_ShelvesView> {
+  String? _busy;
+
+  Future<void> _buy(ShelfOffer o) async {
+    final l = L.of(context);
+    setState(() => _busy = o.id);
+    final opened = <String>{};
+    final r = await Shelves.instance.buy(o, opened: opened);
+    if (!mounted) return;
+    setState(() => _busy = null);
+    final text = switch (r) {
+      ShelfResult.ok when opened.isNotEmpty => l.marketHeroOpened(
+        [
+          for (final h in heroCatalog)
+            if (opened.contains(h.id)) h.name(l),
+        ].join(', '),
+      ),
+      ShelfResult.ok => l.marketBought,
+      ShelfResult.soldOut => l.marketSoldOut,
+      ShelfResult.notEnough => l.marketNotEnough,
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(parchmentSnack(text, warn: r != ShelfResult.ok));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      Shelves.instance,
+      Wallet.instance,
+      HeroProgress.listenable,
+    ]),
+    builder: (context, _) {
+      final l = L.of(context);
+      final left = Shelves.untilRefresh();
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
+            children: [
+              SectionTitle(l.marketShelvesTitle),
+              Text(
+                l.marketRefreshIn(left.inHours, left.inMinutes % 60),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: KamColors.bone,
+                  shadows: _shade,
+                ),
+              ),
+              const SizedBox(height: 10),
+              for (final o in Shelves.instance.today)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _ShelfCard(
+                    offer: o,
+                    left: Shelves.instance.leftOf(o),
+                    busy: _busy == o.id,
+                    onBuy: () => _buy(o),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _ShelfCard extends StatelessWidget {
+  const _ShelfCard({
+    required this.offer,
+    required this.left,
+    required this.busy,
+    required this.onBuy,
+  });
+
+  final ShelfOffer offer;
+  final int left;
+  final bool busy;
+  final VoidCallback onBuy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final o = offer;
+    final afford = o.price.owned >= o.priceAmount;
+    final can = left > 0 && afford && !busy;
+    final content = Row(
+      children: [
+        TradeItemIcon(o.item, size: 46),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${kamNum(o.amount)} × ${tradeItemName(l, o.item)}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: KamColors.bone,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                left > 0 ? l.marketLeftToday(left, o.limit) : l.marketSoldOut,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: left > 0 ? KamColors.boneDim : KamColors.kilimRed,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        KamFrame(
+          enabled: left > 0,
+          onTap: can ? onBuy : null,
+          semanticLabel: '${l.marketBuy} ${kamNum(o.priceAmount)}',
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+          // Alınamazken de fiyat okunur kalır; yetmeyen fiyat kırmızı.
+          child: Opacity(
+            opacity: can ? 1 : 0.85,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  kamNum(o.priceAmount),
+                  style: TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: afford ? KamColors.bone : const Color(0xFFE5534B),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                TradeItemIcon(o.price, size: 22),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+    return UiAssets.instance.has(UiAsset.battlePanel)
+        ? NineSlice(
+            UiAsset.battlePanel,
+            scale: 8,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 14, 12),
+              child: content,
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xE61B140F),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: KamColors.bronze),
+            ),
+            child: Padding(padding: const EdgeInsets.all(10), child: content),
+          );
+  }
+}
+
+/// Oba takası: obalar gelince oyuncuların kendi koydukları teklifler.
+class _ObaView extends StatelessWidget {
+  const _ObaView();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SlotIcon(UiAsset.iconOba, Icons.groups, size: 72),
+            const SizedBox(height: 10),
+            Text(
+              kamUpper(context, l.comingSoonTitle),
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: KamColors.gold,
+                shadows: _shade,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l.marketObaSoon,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                color: KamColors.bone,
+                shadows: _shade,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

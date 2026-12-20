@@ -472,5 +472,14 @@
   "mailPvpBody": "Opponent: {name} · {moves} moves",
   "mailSan": "Şan {delta}",
   "mailObaTitle": "Oba message",
-  "mailSystemTitle": "Announcement"
+  "mailSystemTitle": "Announcement",
+  "marketShelves": "Shelves",
+  "marketOba": "Oba",
+  "marketShelvesTitle": "Today's shelves",
+  "marketRefreshIn": "Shelves refresh in {h} h {m} min",
+  "marketLeftToday": "{left}/{limit} left today",
+  "marketSoldOut": "Sold out for today",
+  "marketBought": "Purchased",
+  "marketBuy": "Buy",
+  "marketObaSoon": "Once obas arrive, oba members will post their own trade offers here: any item, for anything they want, in amounts they set."
 }

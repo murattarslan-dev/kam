@@ -113,26 +113,42 @@ abstract final class Market {
     if (amount <= 0) return TradeResult.nothing;
     final cost = costFor(give, take, amount);
     if (give.owned < cost) return TradeResult.notEnough;
+    if (!await exchange(give, cost, take, amount, opened: opened)) {
+      return TradeResult.notEnough;
+    }
+    return TradeResult.ok;
+  }
+
+  /// [giveN] tane [give] verip [takeN] tane [take] alır (raflar da kullanır).
+  /// Yetmezse hiçbir şey değişmez.
+  static Future<bool> exchange(
+    TradeItem give,
+    int giveN,
+    TradeItem take,
+    int takeN, {
+    Set<String>? opened,
+  }) async {
+    if (give.owned < giveN) return false;
     final spent = switch (give.kind) {
-      TradeKind.akce => await Wallet.instance.spendAkce(cost),
-      TradeKind.ore => await Wallet.instance.spend(ore: {give.element!: cost}),
+      TradeKind.akce => await Wallet.instance.spendAkce(giveN),
+      TradeKind.ore => await Wallet.instance.spend(ore: {give.element!: giveN}),
       TradeKind.shard => await HeroShards.instance.spendShards(
         give.heroId!,
-        cost,
+        giveN,
       ),
     };
-    if (!spent) return TradeResult.notEnough;
+    if (!spent) return false;
     switch (take.kind) {
       case TradeKind.akce:
-        await Wallet.instance.addAkce(amount);
+        await Wallet.instance.addAkce(takeN);
       case TradeKind.ore:
-        await Wallet.instance.addOre({take.element!: amount});
+        await Wallet.instance.addOre({take.element!: takeN});
       case TradeKind.shard:
         final o = HeroShards.instance.add({
-          take.heroId!: amount,
+          take.heroId!: takeN,
         }, owned: HeroProgress.owns);
         opened?.addAll(o);
     }
-    return TradeResult.ok;
+    return true;
   }
 }
