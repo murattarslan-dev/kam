@@ -365,6 +365,10 @@ class _BattleScreenState extends State<BattleScreen>
     for (final e in events) {
       final t = eventText(_s, e);
       if (t != null) _log.add(t);
+      // Boss uyarısı ve senaryo sözü arenanın ortasında da yazılır.
+      if (sound && t != null && (e is BossTelegraph || e is ScenarioFired)) {
+        _snack(t, warn: e is BossTelegraph, seconds: 3);
+      }
       if (sound && e is StatusApplied && _tutStep != null) {
         // Öğretici sürerken işaretleri öğretici anlatır.
         SeenStatuses.markSeen(e.kind);

@@ -149,6 +149,21 @@ class UnitIsDead extends ScenarioCondition {
   final String unitId;
 }
 
+/// [side] tarafında en az [count] kahraman öldü.
+class SideDeaths extends ScenarioCondition {
+  const SideDeaths(this.side, this.count);
+
+  final Side side;
+  final int count;
+}
+
+/// Koşullardan biri gerçekleşti (hangisi önce gelirse).
+class AnyOf extends ScenarioCondition {
+  const AnyOf(this.conditions);
+
+  final List<ScenarioCondition> conditions;
+}
+
 sealed class ScenarioOutcome {
   const ScenarioOutcome();
 }
@@ -156,11 +171,15 @@ sealed class ScenarioOutcome {
 /// Savaşın ortasında kahraman iner. [slot] boşsa oraya, değilse ilk boş
 /// yuvaya, o da yoksa yedeğe.
 class SpawnUnit extends ScenarioOutcome {
-  const SpawnUnit(this.side, this.unit, {this.slot});
+  const SpawnUnit(this.side, this.unit, {this.slot, this.force = false});
 
   final Side side;
   final UnitSetup unit;
   final int? slot;
+
+  /// Boş yuva yoksa canı (oranca) en düşük sahadaki kahraman yedeğe geçer,
+  /// inen kahraman onun yerine sahaya çıkar (Merküt'ün inişi).
+  final bool force;
 }
 
 /// Savaşı bitirir. [winner] null ise berabere.
@@ -175,4 +194,59 @@ class ShowDialogue extends ScenarioOutcome {
   const ShowDialogue(this.key);
 
   final String key;
+}
+
+/// Kahraman maks canının [percent] oranını kaybeder (savunma yok sayılır;
+/// Mergen'in oku). [cause] arayüzde gösterilir.
+class StrikeUnit extends ScenarioOutcome {
+  const StrikeUnit(this.unitId, this.percent, {this.cause = 'senaryo'});
+
+  final String unitId;
+  final double percent;
+  final String cause;
+}
+
+/// Kahramana senaryo etkisi: boss'ta da kısaltılmaz. [ticks], kahramanın
+/// kendi tarafının sırası bittikçe azalır.
+class AddStatus extends ScenarioOutcome {
+  const AddStatus(
+    this.unitId,
+    this.kind,
+    this.value,
+    this.ticks, {
+    this.source = 'senaryo',
+  });
+
+  final String unitId;
+  final StatusKind kind;
+  final double value;
+  final int ticks;
+  final String source;
+}
+
+/// [side] tarafının ölmüş kahramanları maks canlarının [hpRatio] oranıyla
+/// kalkar: yuvası boşsa yerinde, doluysa yedekte.
+class ReviveFallen extends ScenarioOutcome {
+  const ReviveFallen(this.side, this.hpRatio);
+
+  final Side side;
+  final double hpRatio;
+}
+
+/// [side] tarafının sahadaki kahramanlarına etki (ör. 3 sıra saldırı
+/// artışı). [ticks] o tarafın sırası bittikçe azalır.
+class BuffSide extends ScenarioOutcome {
+  const BuffSide(
+    this.side,
+    this.kind,
+    this.value,
+    this.ticks, {
+    this.source = 'senaryo',
+  });
+
+  final Side side;
+  final StatusKind kind;
+  final double value;
+  final int ticks;
+  final String source;
 }

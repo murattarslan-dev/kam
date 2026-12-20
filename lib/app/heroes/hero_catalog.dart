@@ -412,6 +412,12 @@ String passiveDescription(L l, PassiveDef p, int tier) {
       l.passiveKillReward(v[0].round()),
       if (v[1] > 0) l.passiveKillRewardHeal(_pct(v[1])),
     ].join(' '),
+    PassiveKind.soulHarvest => tx(
+      'Düşman düşünce en yüksek canının %${_pct(v[0])}\'ini toplar, sonraki '
+          'vuruşu %${_pct(v[1])} güçlenir.',
+      'When an enemy falls, it gathers ${_pct(v[0])}% of its max health and '
+          'its next blow is ${_pct(v[1])}% stronger.',
+    ),
     PassiveKind.sizeShift => l.passiveSizeShift(
       _pct(Rules.sizeShiftThreshold),
       _pct(v[0]),

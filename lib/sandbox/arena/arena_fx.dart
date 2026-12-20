@@ -51,6 +51,10 @@ Offset slotPos(Side side, int slot) => side == arenaMe
         Offset(0.372, -0.005),
       ][slot];
 
+/// Boss'un yeri: tarafının ortası, sıraların biraz gerisi (Murat 20 Ara).
+Offset bossPos(Side side) =>
+    side == arenaMe ? const Offset(-0.19, 0.09) : const Offset(0.19, -0.09);
+
 class ViewUnit {
   ViewUnit(Unit u, double now)
     : id = u.id,
@@ -61,6 +65,7 @@ class ViewUnit {
       tier = u.tier,
       hp = u.hp,
       maxHp = u.maxHp,
+      boss = u.def.isBoss,
       // Bekleme döngüleri aynı anda dönmesin.
       phase = (u.id.hashCode % 97) / 37;
 
@@ -68,6 +73,9 @@ class ViewUnit {
   final String heroId;
   final Side side;
   final Team team;
+
+  /// Boss (Erlik): tarafın ortasında, kahramanların ~3 katı boyda durur.
+  final bool boss;
   int slot;
   int tier;
   int hp;
@@ -97,7 +105,7 @@ class ViewUnit {
   /// Son darbe anı (beyaz parlama için).
   double hitT0 = -10;
 
-  Offset get home => slotPos(side, slot);
+  Offset get home => boss ? bossPos(side) : slotPos(side, slot);
 
   void setMotion(String m, double now) {
     motion = m;

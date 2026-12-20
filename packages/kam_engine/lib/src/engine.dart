@@ -690,10 +690,9 @@ class Battle {
           }
         case TozDrain d:
           if (target != null && target.isAlive) {
-            final amount = (target.maxHp * d.percent).round().clamp(
-              1,
-              target.hp,
-            );
+            final amount = (target.maxHp * d.percent * _dotScale(target))
+                .round()
+                .clamp(1, target.hp);
             target.hp -= amount;
             _wardDeath(target);
             _events.add(
@@ -832,7 +831,8 @@ class Battle {
             _hit(
               u,
               target,
-              multiplier: target.hpRatio < x.threshold
+              // Boss'u eşik altında bitiren etkiler ona normal vuruştur.
+              multiplier: target.hpRatio < x.threshold && !target.def.isBoss
                   ? x.lowMultiplier
                   : x.multiplier,
               cause: toz.id,
@@ -1124,7 +1124,11 @@ class Battle {
         _kargasaBedel();
       case MiracleId.olumCagrisi:
         final victims = enemies
-            .where((e) => e.hpRatio < MiracleRules.olumCagrisiThreshold)
+            .where(
+              (e) =>
+                  e.hpRatio < MiracleRules.olumCagrisiThreshold &&
+                  !e.def.isBoss,
+            )
             .toList();
         for (final v in victims) {
           _kill(v);
@@ -1944,6 +1948,7 @@ class Battle {
           case PassiveKind.healCut:
           case PassiveKind.packHunt:
           case PassiveKind.guardLowest:
+          case PassiveKind.soulHarvest:
             break;
         }
       }
@@ -2024,6 +2029,7 @@ class Battle {
     _guardLowest();
     _castShadows();
     _regenLost();
+    _bossSiraStart();
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
     _afterAction();
@@ -2078,7 +2084,10 @@ class Battle {
     for (final u in _sortedField(state.current)) {
       for (final st in [...u.statuses]) {
         if (st.kind != StatusKind.poison || !u.isAlive) continue;
-        final amount = (u.maxHp * st.value).round().clamp(1, 1 << 30);
+        final amount = (u.maxHp * st.value * _dotScale(u)).round().clamp(
+          1,
+          1 << 30,
+        );
         u.hp = (u.hp - amount).clamp(0, u.maxHp);
         _wardDeath(u);
         _events.add(
@@ -2215,6 +2224,7 @@ class Battle {
 
   void _endSira() {
     final ending = state.current;
+    _bossTelegraph(ending);
     for (final u in _sortedField(ending)) {
       if (u.def.passive?.kind == PassiveKind.regenLost) u.hpAtSiraEnd = u.hp;
     }
@@ -2269,6 +2279,7 @@ class Battle {
 
   void _afterAction() {
     if (state.isOver) return;
+    _trimBossControl();
     _checkHeadsLost();
     _runScenario();
     if (state.isOver) return;
@@ -2297,6 +2308,45 @@ class Battle {
             dialogue = d.key;
           case SpawnUnit s:
             _spawn(s);
+          case StrikeUnit x:
+            final u = state.unitById(x.unitId);
+            if (u != null && u.isAlive) {
+              final lost = (u.maxHp * x.percent).round().clamp(0, u.hp - 1);
+              u.hp -= lost;
+              _events.add(HpLost(u.id, lost, x.cause));
+            }
+          case AddStatus x:
+            final u = state.unitById(x.unitId);
+            if (u != null && u.isAlive) {
+              u.statuses.add(
+                Status(
+                  kind: x.kind,
+                  value: x.value,
+                  // Sırası sürerken verilirse bu sıra sayılmaz.
+                  ticksLeft: x.ticks + (state.current == u.side ? 1 : 0),
+                  tickOn: u.side,
+                  source: x.source,
+                  sourceSide: u.side.other,
+                )..trimmed = true,
+              );
+              _events.add(StatusApplied(u.id, x.kind, x.source));
+            }
+          case ReviveFallen r:
+            _reviveFallen(r);
+          case BuffSide b:
+            for (final u in _sortedField(b.side)) {
+              u.statuses.add(
+                Status(
+                  kind: b.kind,
+                  value: b.value,
+                  ticksLeft: b.ticks + (state.current == b.side ? 1 : 0),
+                  tickOn: b.side,
+                  source: b.source,
+                  sourceSide: b.side,
+                ),
+              );
+              _events.add(StatusApplied(u.id, b.kind, b.source));
+            }
           case EndBattle e:
             _events.add(ScenarioFired(ev.id, dialogue: dialogue));
             _finish(
@@ -2319,6 +2369,9 @@ class Battle {
       final u = state.unitById(d.unitId);
       return u != null && !u.isAlive;
     }(),
+    SideDeaths d =>
+      state.sideOf(d.side).units.where((u) => !u.isAlive).length >= d.count,
+    AnyOf a => a.conditions.any(_conditionMet),
   };
 
   void _spawn(SpawnUnit s) {
@@ -2335,6 +2388,18 @@ class Battle {
         }
       }
     }
+    if (slot == null && s.force) {
+      final weakest = _sortedField(s.side).toList()
+        ..sort((x, y) => x.hpRatio.compareTo(y.hpRatio));
+      if (weakest.isNotEmpty) {
+        final w = weakest.first;
+        slot = w.slot;
+        w
+          ..location = UnitLocation.bench
+          ..slot = null;
+        _events.add(UnitWithdrawn(w.id));
+      }
+    }
     final unit = _buildUnit(
       s.side,
       s.unit,
@@ -2344,6 +2409,182 @@ class Battle {
     );
     side.units.add(unit);
     if (slot != null) _events.add(UnitDeployed(unit.id, slot));
+  }
+
+  void _reviveFallen(ReviveFallen r) {
+    final side = state.sideOf(r.side);
+    for (final u in side.units.where((u) => !u.isAlive && !u.sacrificed)) {
+      final slot = u.slot;
+      u.hp = (u.maxHp * r.hpRatio).round().clamp(1, u.maxHp);
+      if (slot != null && side.atSlot(slot) == null) {
+        u.location = UnitLocation.field;
+        _events.add(UnitDeployed(u.id, slot));
+      } else {
+        u
+          ..location = UnitLocation.bench
+          ..slot = null;
+      }
+      _events.add(UnitHealed(u.id, u.hp, cause: 'dirilis'));
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Boss (Murat 20 Ara, Erlik)
+
+  double _dotScale(Unit u) => u.def.boss?.dotScale ?? 1;
+
+  static const _controlKinds = {
+    StatusKind.rooted,
+    StatusKind.confused,
+    StatusKind.lassoed,
+    StatusKind.blinded,
+  };
+
+  /// Saldırıyı engelleyen denetimler boss'ta [BossDef.controlTrim] sıra kısa
+  /// sürer: tek saldırısı olduğundan aksi halde sırası tümden yanardı.
+  void _trimBossControl() {
+    for (final side in state.sides.values) {
+      for (final u in side.units) {
+        final boss = u.def.boss;
+        if (boss == null || !u.isAlive) continue;
+        for (final st in u.statuses) {
+          if (st.trimmed || !_controlKinds.contains(st.kind)) continue;
+          st
+            ..trimmed = true
+            ..ticksLeft -= boss.controlTrim;
+        }
+        u.statuses.removeWhere((st) => st.ticksLeft <= 0);
+      }
+    }
+  }
+
+  Iterable<Unit> _bosses(Side side) =>
+      _sortedField(side).where((u) => u.def.isBoss);
+
+  bool _skillDue(Unit u, BossSkill k, int sira) {
+    if (k.every > 0) return sira % k.every == 0;
+    return k.hpBelow > 0 &&
+        !u.bossFired.contains(k.id) &&
+        u.hpRatio < k.hpBelow;
+  }
+
+  /// Boss sırası başında: sersem (kök) değilse sayaç ilerler ve sırası
+  /// gelen yetenekler kendiliğinden kullanılır.
+  void _bossSiraStart() {
+    for (final u in _bosses(state.current).toList()) {
+      if (u.isRooted) continue;
+      u.bossSira += 1;
+      for (final k in u.def.boss!.skills) {
+        if (state.isOver || !u.isAlive) return;
+        if (!_skillDue(u, k, u.bossSira)) continue;
+        if (k.every == 0) u.bossFired.add(k.id);
+        _events.add(TozUsed(u.id, k.id));
+        _bossSkill(u, k);
+      }
+    }
+  }
+
+  /// Boss sırası biterken, bir sonraki boss sırasında gelecek haberli
+  /// ritim yetenekleri duyurulur.
+  void _bossTelegraph(Side ending) {
+    for (final u in _bosses(ending)) {
+      for (final k in u.def.boss!.skills) {
+        if (k.warn && k.every > 0 && (u.bossSira + 1) % k.every == 0) {
+          _events.add(BossTelegraph(u.id, k.id));
+        }
+      }
+    }
+  }
+
+  void _bossSkill(Unit boss, BossSkill k) {
+    final foe = boss.side.other;
+    final enemies = _sortedField(foe).toList();
+    if (enemies.isEmpty) return;
+    switch (k.kind) {
+      case BossSkillKind.chain:
+        final t = [...enemies]..sort((a, b) => b.hp.compareTo(a.hp));
+        final target = t.first;
+        for (final (kind, value) in [
+          (StatusKind.held, 0.0),
+          (StatusKind.defenseDown, k.values[0]),
+        ]) {
+          target.statuses.add(
+            Status(
+              kind: kind,
+              value: value,
+              ticksLeft: k.ticks,
+              tickOn: foe,
+              source: k.id,
+              sourceSide: boss.side,
+              sourceUnitId: boss.id,
+            ),
+          );
+          _events.add(StatusApplied(target.id, kind, k.id));
+        }
+      case BossSkillKind.cauldron:
+        for (final e in enemies) {
+          if (!e.isAlive) continue;
+          _hit(boss, e, multiplier: k.values[0], cause: k.id);
+          if (!e.isAlive) continue;
+          e.statuses.add(
+            Status(
+              kind: StatusKind.poison,
+              value: k.values[1],
+              ticksLeft: k.ticks,
+              tickOn: foe,
+              source: k.id,
+              sourceSide: boss.side,
+              sourceUnitId: boss.id,
+            ),
+          );
+          _events.add(StatusApplied(e.id, StatusKind.poison, k.id));
+        }
+      case BossSkillKind.chaosShadow:
+        if (enemies.length < 2) return;
+        for (final e in enemies) {
+          if (!e.isAlive) continue;
+          final allies = _sortedField(foe).where((x) => x.id != e.id).toList();
+          if (allies.isEmpty) break;
+          final victim = allies[state.rng.nextInt(allies.length)];
+          _hit(e, victim, redirected: true, cause: k.id, grantsKut: false);
+        }
+      case BossSkillKind.deathCall:
+        final victims = enemies.where((e) => e.hpRatio < k.values[0]).toList();
+        for (final v in victims) {
+          _kill(v);
+        }
+        if (victims.isNotEmpty) {
+          final lost = (boss.maxHp * k.values[1] * victims.length)
+              .round()
+              .clamp(0, boss.hp - 1);
+          boss.hp -= lost;
+          _events.add(HpLost(boss.id, lost, k.id));
+        }
+    }
+  }
+
+  /// Buraya İnen Benimdir: düşman düşünce sahadaki boss can toplar ve
+  /// sonraki vuruşu güçlenir.
+  void _soulHarvest(Unit dead) {
+    for (final b in _bosses(dead.side.other)) {
+      final p = b.def.passive;
+      if (p?.kind != PassiveKind.soulHarvest) continue;
+      if (state.sideOf(b.side).passivesSuppressed) continue;
+      final v = p!.valuesFor(b.tier);
+      _heal(b, (b.maxHp * v[0]).round(), by: b.id, cause: p.id);
+      b.statuses.removeWhere((st) => st.kind == StatusKind.empowered);
+      b.statuses.add(
+        Status(
+          kind: StatusKind.empowered,
+          value: v[1],
+          ticksLeft: 99,
+          tickOn: b.side,
+          source: p.id,
+          sourceSide: b.side,
+          sourceUnitId: b.id,
+        ),
+      );
+    }
   }
 
   void _finish(BattleOutcome outcome) {
@@ -2449,6 +2690,7 @@ class Battle {
     // olarak kalır ve takımın can oranına 0 canla girer (Murat 20 Ara).
     u.statuses.clear();
     _events.add(UnitDied(u.id, sacrificed: sacrificed));
+    _soulHarvest(u);
   }
 
   void _heal(Unit u, int amount, {String? by, String? cause}) {

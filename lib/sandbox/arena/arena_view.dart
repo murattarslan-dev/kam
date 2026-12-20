@@ -224,7 +224,7 @@ class ArenaView extends StatelessWidget {
     final a = geo.anchor(v);
     final head = geo.headHeight(v);
     final w = geo.unit;
-    final bw = w * 0.22;
+    final bw = w * (v.boss ? 0.42 : 0.22);
     final real = battle.state.unitById(v.id);
     final ratio = v.maxHp == 0 ? 0.0 : (v.hp / v.maxHp).clamp(0.0, 1.0);
     final hpColor = ratio > 0.5
@@ -233,8 +233,12 @@ class ArenaView extends StatelessWidget {
     final opacity = v.opacity(geo.now);
     return [
       Positioned(
-        left: a.dx - bw / 2,
-        top: a.dy - head - 30,
+        left: (a.dx - bw / 2).clamp(
+          2.0,
+          math.max(2.0, geo.size.width - bw - 2),
+        ),
+        // Boss'un başı alanın üstüne taşabilir: çubuk alanda kalır.
+        top: math.max(2.0, a.dy - head - 30),
         width: bw,
         child: IgnorePointer(
           child: Opacity(
@@ -301,10 +305,10 @@ class ArenaView extends StatelessWidget {
         ),
       ),
       Positioned(
-        left: a.dx - w * 0.1,
-        top: a.dy - head,
-        width: w * 0.2,
-        height: head + w * 0.04,
+        left: a.dx - w * (v.boss ? 0.22 : 0.1),
+        top: math.max(0.0, a.dy - head),
+        width: w * (v.boss ? 0.44 : 0.2),
+        height: math.min(head, a.dy) + w * 0.04,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onTap(v.id),
@@ -337,9 +341,13 @@ class _Geo {
 
   Offset anchor(ViewUnit v) => center + v.pos(now) * unit;
 
+  /// Bir kare sayfasının ekran ölçeği (boss sayfası daha büyük çizilir).
+  double sheetScale(SpriteSheet s) => scale * SpriteSheet.renderSize / s.render;
+
   double headHeight(ViewUnit v) {
     final s = SpriteBank.get(v.heroId, v.tier, v.side);
-    return s == null ? unit * 0.22 : s.ground.dy * scale * 0.95;
+    if (s == null) return unit * (v.boss ? 0.6 : 0.22);
+    return s.ground.dy * sheetScale(s) * 0.95;
   }
 }
 
@@ -389,7 +397,12 @@ class _ArenaPainter extends CustomPainter {
   void _ring(Canvas canvas, ViewUnit u, double w) {
     final a = geo.anchor(u);
     final o = u.opacity(now);
-    final rect = Rect.fromCenter(center: a, width: w * 0.15, height: w * 0.055);
+    final rk = u.boss ? 2.6 : 1.0;
+    final rect = Rect.fromCenter(
+      center: a,
+      width: w * 0.15 * rk,
+      height: w * 0.055 * rk,
+    );
     canvas.drawOval(
       rect,
       Paint()..color = Colors.black.withValues(alpha: 0.35 * o),
@@ -472,11 +485,12 @@ class _ArenaPainter extends CustomPainter {
         : (1 - (now - u.glowT0) / u.glowDur).clamp(0.0, 1.0);
     if (sheet != null) {
       final src = sheet.frameRect(u.frame(sheet, now));
+      final k = geo.sheetScale(sheet);
       final dst = Rect.fromLTWH(
-        a.dx - sheet.ground.dx * geo.scale,
-        a.dy - sheet.ground.dy * geo.scale,
-        sheet.fw * geo.scale,
-        sheet.fh * geo.scale,
+        a.dx - sheet.ground.dx * k,
+        a.dy - sheet.ground.dy * k,
+        sheet.fw * k,
+        sheet.fh * k,
       );
       _draw(canvas, sheet.image, src, dst, o, sinceHit, u.glow, glowK);
       return;
@@ -573,10 +587,11 @@ class _ArenaPainter extends CustomPainter {
     final from = fx.units[p.fromId];
     final to = fx.units[p.toId];
     if (from == null || to == null) return;
+    final fs = SpriteBank.get(from.heroId, from.tier, from.side);
+    final sk = fs == null ? geo.scale : geo.sheetScale(fs);
     final start =
         geo.anchor(from) +
-        (p.fromPx ?? Offset(0, -geo.headHeight(from) / geo.scale * 0.6)) *
-            geo.scale;
+        (p.fromPx ?? Offset(0, -geo.headHeight(from) / sk * 0.6)) * sk;
     final end = geo.anchor(to) - Offset(0, geo.headHeight(to) * 0.45);
     // Taş kavisli uçar, ateş ve büyü dümdüz.
     Offset at(double t) {
