@@ -302,31 +302,34 @@ class LEn extends L {
   String get chP4 => 'The Years';
 
   @override
-  String get ch1_1 => 'Door to Door';
+  String get ch1_1 => 'Setting Out';
 
   @override
-  String get ch1_2 => 'The Rebels';
+  String get ch1_2 => 'The Nomads';
 
   @override
-  String get ch1_3 => 'The Oath';
+  String get ch1_3 => 'The Rebels';
 
   @override
-  String get ch1_4 => 'The Secret Bond';
+  String get ch1_4 => 'Tepegöz';
 
   @override
-  String get ch1_5 => 'Albastı';
+  String get ch1_5 => 'Yutpa';
 
   @override
-  String get ch1_6 => 'Black Magic';
+  String get ch1_6 => 'Semruk';
 
   @override
-  String get ch1_7 => 'The Grey Wolf Returns';
+  String get ch1_7 => 'The Dry Stream';
 
   @override
-  String get ch1_8 => 'Tamag';
+  String get ch1_8 => 'The Mirror World';
 
   @override
   String get ch1_9 => 'Erlik';
+
+  @override
+  String get ch1_10 => 'The Exchange';
 
   @override
   String get ch2_1 => 'The Open Door';

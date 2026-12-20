@@ -302,31 +302,34 @@ class LTr extends L {
   String get chP4 => 'Yıllar';
 
   @override
-  String get ch1_1 => 'Kapı kapı';
+  String get ch1_1 => 'Yola çıkış';
 
   @override
-  String get ch1_2 => 'Asiler';
+  String get ch1_2 => 'Göçebeler';
 
   @override
-  String get ch1_3 => 'And';
+  String get ch1_3 => 'Asiler';
 
   @override
-  String get ch1_4 => 'Gizli bağ';
+  String get ch1_4 => 'Tepegöz';
 
   @override
-  String get ch1_5 => 'Albastı';
+  String get ch1_5 => 'Yutpa';
 
   @override
-  String get ch1_6 => 'Kara büyü';
+  String get ch1_6 => 'Semruk';
 
   @override
-  String get ch1_7 => 'Bozkurdun dönüşü';
+  String get ch1_7 => 'Kuru dere';
 
   @override
-  String get ch1_8 => 'Tamag';
+  String get ch1_8 => 'Ayna dünya';
 
   @override
   String get ch1_9 => 'Erlik';
+
+  @override
+  String get ch1_10 => 'Yer değiştirme';
 
   @override
   String get ch2_1 => 'Açık kapı';

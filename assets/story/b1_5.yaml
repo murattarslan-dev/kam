@@ -1,0 +1,122 @@
+# Birinci Sezon 5 · Yutpa
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_5
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    portrait: ../ui/heroes/hero_yutpa_2.webp
+    cutout: true
+    side: left
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: sarp_yamac
+    title: { tr: "Sarp yamaç" }
+    music: gizemli
+    ambience: ruzgar
+    bg: [bg_b1_sarp_yamac.jpg, bg_p2_sis.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Şahmeran’ın izi yukarı, hep yukarı çıkar. Delikanlı önden yürür. Pul izleri kayaların arasında kaybolur; o izi bir kırık dalda, bir ezik otta, bir taşın üstündeki ince çizikte yeniden bulur. Ötekiler onun bunları nasıl gördüğüne şaşar."
+      - show: delikanli
+        face: 2
+        tr: "Bir kayanın üstüne çıkar, iz aramak için eğilir, birden doğrulur."
+      - tr: "Yukarıdan çığlıklar gelir. Kuş çığlıkları; ama hiçbir kuşun sesi bu kadar yüksek değildir."
+
+  - id: yuva
+    title: { tr: "Yuva" }
+    music: gergin
+    ambience: ruzgar
+    bg: [bg_b1_yuva.jpg, bg_p2_sis.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine yeşil pullu, kanatlı bir ejderha sarılmıştır."
+      - show: yutpa
+        tr: "Yutpa’dır bu. Hiç doymayan, önüne çıkanı yutan ejderha."
+      - who: aybuke
+        tr: "Yavrular!"
+      - who: kartalana
+        tr: "Yutpa doymaz. Bir gün güneşi yutmaya kalktığını anlatırlar. Yavruları bitirince annelerini bekleyecek."
+      - tr: "Tarkan yayını gerer. Oku ejderhanın pullarından seker."
+      - who: delikanli
+        face: 3
+        tr: "Okun ona işlemez. Buradan gitmeliyiz."
+      - fx: shake
+        tr: "O sırada Yutpa kuyruğunu savurur. Yamaçtan koca bir kaya kopar, üstlerine yuvarlanır."
+      - tr: "Kartal Ana Aybüke’yi kolundan kapıp bir yana atılır, Tarkan ile delikanlı öbür yana. Kaya aralarından geçip uçuruma düşer. Toz dağıldığında aralarında derin bir yarık vardır."
+      - who: kartalana
+        tr: "Sağ mısınız?"
+      - who: tarkan
+        tr: "Sağız! Biz yamaçtan dolanıp geliriz. Siz inin, aşağıda bekleyin!"
+      - tr: "Kartal Ana ile Aybüke aşağı inen patikada gözden kaybolur."
+      - tr: "Delikanlı Tarkan’a bakar. Sırrını o gece ormanda saklayan odur; bugün de saklayacaktır."
+      - who: delikanli
+        face: 2
+        tr: "Yavruları burada bırakamam."
+      - who: tarkan
+        tr: "Ben bir şey görmedim. Hadi."
+      - tr: "Delikanlı yaratıklarını çağırır."
+      - battle: b1_yutpa
+
+  - id: semruk
+    title: { tr: "Semruk" }
+    music: destansi
+    ambience: ruzgar
+    bg: [bg_b1_yuva.jpg, bg_p2_sis.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, kanatlarını açıp bulutların arasına kaçar."
+      - tr: "Gök kararır. Bir gölge vadinin üstünü örter."
+      - show: semruk
+        tr: "Semruk iner. Kanatları bir obanın bütün çadırlarını örtecek kadar geniştir. Yuvasına bakar, yavrularını sağ salim bulur."
+      - who: semruk
+        tr: "Yavrularım bir yabancının yaratıklarıyla korunmuş."
+      - tr: "Kanatlarından bir tüy koparır, delikanlıya uzatır."
+      - who: semruk
+        tr: "Bu tüyü yaktığında, nerede olursan ol, yanına gelirim."
+      - show: tarkan
+        tr: "Tarkan Semruk’un kanatlarına bakar, ağzı açık kalır."
+      - who: tarkan
+        tr: "Bunu da kimseye anlatmayacağım galiba."
+      - tr: "Akşam patikanın dibinde Aybüke ile Kartal Ana’ya kavuşurlar. Göğü örten o kanatları onlar da aşağıdan görmüştür. Ateşin başında yalnızca Semruk’u konuşurlar."
+      - who: aybuke
+        tr: "Kanatları bütün vadiyi örttü. Bir an gece oldu sandım."
+      - who: tarkan
+        tr: "İnerken ağaçlar önünde eğildi. Rüzgârı hep böyle eğdiğini sanırdım."
+      - who: kartalana
+        tr: "Masallarda dinlerdim. Gözümle görmek de varmış."
+      - tr: "Delikanlı bir şey söylemez. Eli heybesindeki tüyün üstünde durur."

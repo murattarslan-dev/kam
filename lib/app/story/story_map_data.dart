@@ -7,7 +7,7 @@ import '../ui_assets.dart';
 /// bölüm ve yan hikaye pinleri.
 ///
 /// Konumlar görselin oranı: x 0-1 soldan, y 0-1 yukarıdan. Pinler anlatı
-/// belgesinin bölüm başlıklarından çıkarıldı (Önsöz 4, 1. kitap 9, 2. kitap
+/// belgesinin bölüm başlıklarından çıkarıldı (Önsöz 4, 1. kitap 10, 2. kitap
 /// 9, 3. kitap 5). Yerleşim şeması: /mnt/project-files/ui/v3/harita/.
 class StoryChapter {
   const StoryChapter(
@@ -50,6 +50,7 @@ class StoryChapter {
     'b1_7' => l.ch1_7,
     'b1_8' => l.ch1_8,
     'b1_9' => l.ch1_9,
+    'b1_10' => l.ch1_10,
     'b2_1' => l.ch2_1,
     'b2_2' => l.ch2_2,
     'b2_3' => l.ch2_3,
@@ -94,6 +95,8 @@ const List<StoryChapter> storyChapters = [
   StoryChapter('b1_7', 1, 7, 700 / 1500, 800 / 2000),
   StoryChapter('b1_8', 1, 8, 765 / 1500, 505 / 2000),
   StoryChapter('b1_9', 1, 9, 800 / 1500, 395 / 2000),
+  // Geçici konum (S1 10 bölüm, 20 Ara); harita en sonda yeniden planlanacak.
+  StoryChapter('b1_10', 1, 10, 720 / 1500, 330 / 2000),
   // 2. kitap: yarıktan batıdaki ruh avına, kuzeyden doğuya, yarığa dönüş.
   StoryChapter('b2_1', 2, 1, 650 / 1500, 320 / 2000),
   StoryChapter('b2_2', 2, 2, 235 / 1500, 520 / 2000),
@@ -144,11 +147,11 @@ class SideStory {
   int get anchorIndex => storyChapters.indexWhere((c) => c.id == anchor);
 }
 
-/// Şimdilik çıpası belli olan tek yan hikaye Bozkurt (1.7 Bozkurdun
-/// dönüşü), üç anı: Itbarak sürüsü (boğaz yakını), Arçura'lar (orman),
+/// Şimdilik çıpası belli olan tek yan hikaye Bozkurt (1.8 Ayna dünya;
+/// S1 senaryosunda bozkurt dönmediği için çıpa geçici), üç anı: Itbarak sürüsü (boğaz yakını), Arçura'lar (orman),
 /// göçebe ailenin hasta çocuğu (dere boyu).
 const List<SideStory> sideStories = [
-  SideStory('bozkurt', 'b1_7', UiAsset.portraitBozkurt, [
+  SideStory('bozkurt', 'b1_8', UiAsset.portraitBozkurt, [
     Offset(585 / 1500, 840 / 2000),
     Offset(260 / 1500, 1000 / 2000),
     Offset(560 / 1500, 1250 / 2000),

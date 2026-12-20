@@ -1,0 +1,96 @@
+# Birinci Sezon 10 · Yer değiştirme
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_10
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  alpertunga:
+    tr: "Alp Er Tunga"
+    en: "Alp Er Tunga"
+    portrait: portrait_alpertunga_{face}.png  # 1 dalgın, 2 öfkeli
+    faces: 2
+    side: left
+
+scenes:
+  - id: semruk_bekliyor
+    title: { tr: "Semruk bekliyor" }
+    music: kederli
+    ambience: ocak
+    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A30'
+    lines:
+      - tr: "Savaştan sonra Tamag yeniden sessizliğine gömülür. Semruk kanatlarını yere sermiş bekler."
+      - show: delikanli
+        face: 1
+        tr: "Delikanlı babasının elini tutar. Elleri ilk kez babasının elinden sıcaktır."
+      - who: delikanli
+        tr: "Hadi, baba."
+      - show: baba
+        face: 2
+        tr: "Ama babası ondan önce davranır. Alp Er Tunga’ya döner."
+      - who: baba
+        tr: "Git. Senin yerin burası değil."
+      - who: baba
+        face: 1
+        tr: "Benim yerim burası."
+
+  - id: goge
+    title: { tr: "Göğe" }
+    music: destansi
+    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A30'
+    lines:
+      - show: alpertunga
+        tr: "Alp Er Tunga uzun uzun bakar. Önce babaya, sonra delikanlıya."
+      - tr: "Sonra bir şey söylemeden Semruk’un sırtına biner."
+      - fx: flash
+        tr: "Semruk onu karanlığın içinden yukarıya, Uçmağ’a taşır. Bir an bütün Tamag aydınlanır, sonra yeniden solar."
+      - tr: "Yaşlı hükümdarın intikamı onunla birlikte göğe yükselir. Dinip dinmediğini kimse bilmez."
+
+  - id: veda
+    title: { tr: "Veda" }
+    music: kederli
+    ambience: ocak
+    bg: [bg_b1_irmak_ates.jpg, bg_p1_ocak.jpg]
+    tint: '#4A3A30'
+    lines:
+      - who: delikanli
+        face: 2
+        tr: "Neden?"
+      - show: baba
+        face: 1
+        tr: "Babası cevap vermez. Elini oğlunun saçlarına koyar, yıllar önce son gecesinde yaptığı gibi. Öyle kalır."
+      - who: baba
+        tr: "Seni çok özledim, evlat."
+      - tr: "Delikanlı başını babasının göğsüne yaslar. Ateş çıtırdar. Burada bile."
+
+  - id: isiga_dogru
+    title: { tr: "Işığa doğru" }
+    music: sakin
+    ambience: ruzgar
+    bg: [bg_b1_basamak_isik.jpg, bg_p4_mezar.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Delikanlı kuru dereden geçer. Deli Dumrul köprünün başında ona el sallar; bu kez akçe istemez."
+      - tr: "Basamakları çıkar. Önce bir yıldız kadar ışık görünür, sonra bir pencere, sonra bir kapı."
+      - show: delikanli
+        face: 1
+        tr: "Babası Tamag’da kalmıştır. Ama delikanlı artık orasının bir yer olduğunu bilir."
+      - tr: "Arkasında kaya ağır ağır kapanır. Son bir parmak aralık kalır. Delikanlı görmez."
+      - show: delikanli
+        face: 3
+        tr: "Şahmeran ise hâlâ bir yerlerdedir."

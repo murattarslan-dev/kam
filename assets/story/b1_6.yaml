@@ -1,0 +1,128 @@
+# Birinci Sezon 6 · Semruk
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_6
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: semruk_un_sozleri
+    title: { tr: "Semruk’un sözleri" }
+    music: gizemli
+    ambience: ocak
+    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    tint: '#5A2C14'
+    lines:
+      - tr: "Gece herkes uyur. Delikanlı ateşin başında tek başına oturur, Semruk’un tüyünü ateşin ışığında çevirir."
+      - tr: "Yuvada, Tarkan aşağıda beklerken, Semruk’la kısa bir süre baş başa kalmıştı. Semruk’un o an söylediklerini kimseye anlatmamıştır. Şimdi o sözler kulağında yeniden çınlar."
+      - who: semruk
+        tr: "Dünya üç kattır, yiğit. En üstte Uçmağ; göğün ışığı orada, yiğitlerin ruhları orada."
+      - who: semruk
+        tr: "Ortada sizin yurdunuz. En altta Tamag; güneşi olmayan, soğuk bir yer. Ölenlerin çoğu oraya iner."
+      - who: semruk
+        tr: "Ruh bedeni bırakır, kırk gün evinin çevresinde dolaşır. Sonra yolunu bulur; kimi yukarı, kimi aşağı."
+      - who: delikanli
+        face: 2
+        tr: "Babam... babam nerede?"
+      - who: semruk
+        tr: "Baban seni yalnız bırakmadı. Sen onun peşinden gidecek kadar güçlüsün. Yalnızca bunu henüz bilmiyorsun."
+      - who: semruk
+        tr: "Tamag’ın kapısını kamlar arar, bulamaz. O kapı aranmaz, yiğit. Yolu olan onu kendi açar."
+
+  - id: kut
+    title: { tr: "Kut" }
+    music: sessiz
+    ambience: yok
+    bg: [bg_b1_kamp_atesi.jpg, bg_p1_ocak.jpg]
+    tint: '#5A2C14'
+    lines:
+      - show: delikanli
+        face: 2
+        sfx: kalp_atisi
+        tr: "Delikanlı gözlerini kapar. Kendi kalbini dinler; sonra ormanın kıyısında, karanlıkta bekleyen yaratıklarının kalplerini."
+      - sfx: kalp_atisi
+        tr: "Sonra bir kalp daha duyar. Ne kendi kalbidir bu, ne yaratıklarının."
+      - fx: flash
+        tr: "Göğsünde bir ateş yanar. Sıcak, ağır, eski. Doğduğundan beri içinde uyuyan bir şey."
+      - tr: "Kut’tur bu."
+      - tr: "Delikanlı ayağa kalkar. Nereye gideceğini bilir."
+
+  - id: kapi
+    title: { tr: "Kapı" }
+    music: destansi
+    ambience: ruzgar
+    bg: [bg_b1_kapi.jpg, bg_p4_gece_orman.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Kamptan birkaç adım uzaklaşır, kayalık düzlükte diz çöker, iki avucunu toprağa koyar. Göğsündeki ateş kollarından ellerine akar."
+      - fx: shake
+        tr: "Yer inler. Kayalar çatlar, çatlaklardan soğuk, mavimsi bir ışık sızar. Rüzgâr ters eser; kamp ateşinin alevi yere yatar."
+      - fx: flash
+        tr: "Toprak ikiye yarılır. Yarığın içinde, aşağıya, karanlığa inen taş basamaklar belirir. Basamakların dibinden yukarıya bir soğuk yükselir; ne kış soğuğu, ne gece soğuğu."
+      - show: tarkan
+        tr: "Sarsıntıyla uyanan üçü koşarak gelir ve yarığın başında donup kalır."
+      - who: aybuke
+        face: 3
+        tr: "Bu... bu ne?"
+      - who: kartalana
+        face: 2
+        tr: "Kırk yıl kamlık ettim. Ruhları çağırdım, ateşle konuştum. Böylesini ne gördüm ne duydum."
+      - who: kartalana
+        tr: "Yeri yaran bu el... bir insan eli değil."
+      - tr: "Tarkan’ın eli kılıcına gider, sonra yavaşça iner. Gözünü delikanlıdan ayıramaz."
+      - who: delikanli
+        face: 2
+        tr: "Burası Tamag’ın kapısı. Babam aşağıda. Onu almaya gidiyorum."
+      - who: tarkan
+        tr: "O zaman ben de geliyorum. Andımız var."
+      - who: delikanli
+        face: 3
+        tr: "Andımız var, o yüzden kalacaksın. Bu kapı yaşayanlar için değil. İçimdeki ateş beni geri getirir. Seni getiremez."
+      - who: aybuke
+        tr: "Ya sen de dönemezsen?"
+      - who: delikanli
+        face: 1
+        tr: "Biri kapının başında beklemeli. Ben dönene kadar buradan kimse aşağı inmesin. Aşağıdan da hiçbir şey yukarı çıkmasın. Bunu yalnız size emanet edebilirim."
+      - tr: "Kartal Ana elini Aybüke’nin omzuna koyar."
+      - who: kartalana
+        tr: "Haklı, kızım. Ölüler yaşayanı kokusundan tanır. Biz burada bekleriz."
+      - who: tarkan
+        face: 3
+        tr: "Üç gün. Üç günde dönmezsen ardından inerim. Andım bunu emreder."
+      - tr: "Delikanlı başını sallar."
+      - who: aybuke
+        tr: "Döneceksin."
+      - tr: "Bir soru değildir bu."
+      - tr: "Delikanlı basamaklara adım atar. Yaratıkları kayaların gölgesinde, kimsenin görmediği yerde bekler; karanlığa ilk adımı atınca yanına süzülürler. Birlikte yerin altına inerler."

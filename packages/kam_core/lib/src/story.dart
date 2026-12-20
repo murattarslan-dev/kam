@@ -7,6 +7,7 @@ library;
 const List<String> storyChapterIds = [
   'p1', 'p2', 'p3', 'p4', //
   'b1_1', 'b1_2', 'b1_3', 'b1_4', 'b1_5', 'b1_6', 'b1_7', 'b1_8', 'b1_9',
+  'b1_10',
   'b2_1', 'b2_2', 'b2_3', 'b2_4', 'b2_5', 'b2_6', 'b2_7', 'b2_8', 'b2_9',
   'b3_1', 'b3_2', 'b3_3', 'b3_4', 'b3_5',
 ];
@@ -22,6 +23,6 @@ class SideStoryDef {
   int get anchorIndex => storyChapterIds.indexOf(anchor);
 }
 
-const List<SideStoryDef> sideStoryDefs = [SideStoryDef('bozkurt', 'b1_7', 3)];
+const List<SideStoryDef> sideStoryDefs = [SideStoryDef('bozkurt', 'b1_8', 3)];
 
 enum SideStoryState { hidden, open, done }

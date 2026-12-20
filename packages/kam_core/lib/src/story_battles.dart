@@ -108,7 +108,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     ),
   ),
   // Ö4: çocuğun ilk tek başına savaşı, Ö1'in aynası (aynı ağıl, baba yok).
-  // Kendi bağladığı üç yaratık, ilk kademeleriyle.
+  // Kendi bağladığı iki yaratık (dağ iyesi, yel ruhu), ilk kademeleriyle.
+  // Murat 20 Ara: kara su gölgesi (Abra) çıktı.
   'p4_agil': StoryBattleDef(
     botName: 'Itbarak sürüsü',
     setup: () => BattleSetup(
@@ -119,7 +120,6 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
         field: [
           UnitSetup(def: Roster.dagHani),
           UnitSetup(def: Roster.tulpar),
-          UnitSetup(def: Roster.abra),
         ],
         bench: [],
         miracles: {},
@@ -137,8 +137,187 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ),
   ),
+  // --- Birinci Sezon (S1 senaryosu, Murat onayı 20 Ara) ---
+  // B1: Şaşırtan ormanın iyesi Arçura; yenilince ekibe katılır.
+  'b1_arcura': _boss(
+    'Arçura',
+    seed: 2101,
+    boss: UnitSetup(
+      def: Roster.arcura,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.arcura.baseStats.scaled(_b1ArcuraScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+    ],
+  ),
+  // B2: göçebelerin avına el koyan Bayanay; payını alınca barışır.
+  'b1_bayanay': _boss(
+    'Bayanay',
+    seed: 2102,
+    boss: UnitSetup(
+      def: Roster.bayanay,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.bayanay.baseStats.scaled(_b1BayanayScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+    ],
+  ),
+  // B3: kara kamın zincirli Kambar'ı; savaştan sonra özgür kalır.
+  'b1_kambar': _boss(
+    'Kara kamın Kambar\'ı',
+    seed: 2103,
+    boss: UnitSetup(
+      def: Roster.kambar,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.kambar.baseStats.scaled(_b1KambarScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+    ],
+  ),
+  // B4: Tepegöz. Yarı canına inince Kambar kendiliğinden döner, yedeğe
+  // iner (yedekten sahaya çağırmak burada öğretilir). Tepegöz ölmez: canı
+  // %30'un altına inince dev yaralı düşer, savaşı biz kazanırız.
+  'b1_tepegoz': _boss(
+    'Tepegöz',
+    seed: 2104,
+    boss: UnitSetup(
+      def: Roster.tepegoz,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.tepegoz.baseStats.scaled(_b1TepegozScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.tulpar, ownedTier: 2),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'kambarGelir',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Bozkırdan dörtnala bir yılkı iyesi gelir'),
+          SpawnUnit(Side.a, UnitSetup(def: Roster.kambar, ownedTier: 2)),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'tepegozDuser',
+        when: UnitHpBelow('b0', 0.3),
+        then: [
+          ShowDialogue('Dev yaralı düşer, mağarasının ağzına yığılır'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // B5: Semruk'un yuvasını saran Yutpa.
+  'b1_yutpa': _boss(
+    'Yutpa',
+    seed: 2105,
+    boss: UnitSetup(
+      def: Roster.yutpa,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.yutpa.baseStats.scaled(_b1YutpaScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.tulpar, ownedTier: 2),
+      UnitSetup(def: Roster.kambar, ownedTier: 2),
+    ],
+    bench: const [UnitSetup(def: Roster.arcura, ownedTier: 2)],
+  ),
+  // B7: Tamag eşiğinin köpek başlı bekçileri (Ö4'tekilerden güçlü).
+  'b1_esik': StoryBattleDef(
+    botName: 'Eşik bekçileri',
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 2107,
+      firstSide: Side.a,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.kambar, ownedTier: 2),
+          UnitSetup(def: Roster.dagHani, ownedTier: 2),
+          UnitSetup(def: Roster.arcura, ownedTier: 2),
+        ],
+        bench: [UnitSetup(def: Roster.tulpar, ownedTier: 2)],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [
+          for (var i = 0; i < 3; i++)
+            UnitSetup(
+              def: Roster.itbarak,
+              ownedTier: 2,
+              startTier: i == 0 ? 2 : 1,
+              baseStats: Roster.itbarak.baseStats.scaled(_b1EsikScale),
+            ),
+        ],
+        bench: const [],
+        miracles: const {},
+      ),
+    ),
+  ),
+  // B8: soluk ırmakta Al Karısı.
+  'b1_alkarisi': _boss(
+    'Al Karısı',
+    seed: 2108,
+    boss: UnitSetup(
+      def: Roster.alKarisi,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.alKarisi.baseStats.scaled(_b1AlKarisiScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.kambar, ownedTier: 2),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+    ],
+    bench: const [UnitSetup(def: Roster.tulpar, ownedTier: 2)],
+  ),
 };
+
+/// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
+/// yalnız [boss].
+StoryBattleDef _boss(
+  String botName, {
+  required int seed,
+  required UnitSetup boss,
+  required List<UnitSetup> field,
+  List<UnitSetup> bench = const [],
+  List<ScenarioEvent> scenario = const [],
+  BotDifficulty difficulty = BotDifficulty.acemi,
+}) => StoryBattleDef(
+  botName: botName,
+  difficulty: difficulty,
+  setup: () => BattleSetup(
+    mode: BattleMode.practice,
+    seed: seed,
+    firstSide: Side.a,
+    a: SideSetup(field: field, bench: bench, miracles: const {}),
+    b: SideSetup(field: [boss], bench: const [], miracles: const {}),
+    scenario: scenario,
+  ),
+);
 
 /// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).
 const double _sahmeranScale = 2.9;
-const double _p4ItbarakScale = 0.9;
+const double _p4ItbarakScale = 0.82;
+const double _b1ArcuraScale = 1.05;
+const double _b1BayanayScale = 1.75;
+const double _b1KambarScale = 1.9;
+const double _b1TepegozScale = 1.95;
+const double _b1YutpaScale = 2.2;
+const double _b1EsikScale = 1.0;
+const double _b1AlKarisiScale = 2.35;

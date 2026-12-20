@@ -1,0 +1,118 @@
+# Birinci Sezon 1 · Yola çıkış
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+# bg listesindeki ikinci (var olan) görsel gösterilir.
+
+id: b1_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    portrait: ../ui/heroes/hero_dagHani_1.webp
+    cutout: true
+    side: left
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    portrait: ../ui/heroes/hero_arcura_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: safak
+    title: { tr: "Şafak" }
+    music: sakin
+    ambience: atlar
+    bg: bg_p4_oba.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Bir bahar sabahı, oba daha uyanmadan delikanlı atını eyerler."
+      - show: delikanli
+        face: 2
+        tr: "Heybesinde kuru et, bir tulum kımız ve babasından kalan eski bıçak vardır."
+      - tr: "Atını çadırların arasından çekerken bir kapının önünde bir torba görür. İçinde talkan, peynir, bir parça yağ. Kimin bıraktığını bilmez. Ama bu obada kimin bırakabileceğini bilir; kışın sırtına kürk örten, ona at binmeyi öğreten, sofrasında yer açan herkes."
+      - show: delikanli
+        face: 1
+        tr: "Torbayı heybesine koyar. Kimseye nereye gittiğini söylemez."
+
+  - id: mezar
+    title: { tr: "Mezar" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_p4_mezar.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Yolu babasının mezarından geçer. Atından inmez; yalnızca durur."
+      - who: delikanli
+        face: 2
+        tr: "Gidiyorum, baba."
+      - who: delikanli
+        face: 3
+        tr: "Onu bulacağım. Hesabını sorduğumu orada da duyacaksın."
+
+  - id: iz
+    title: { tr: "İz" }
+    music: gizemli
+    ambience: ruzgar
+    bg: [bg_b1_kuru_dere.jpg, bg_p1_nehir.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "Şahmeran’ın izi eski çobanların anlattıklarında saklıdır. Kuzeydeki dağlarda yılanların toplandığı mağaralar varmış. Bir zamanlar orada, kuru bir derenin kıyısında, insan boyunda pullar bulunmuş."
+      - tr: "Delikanlı günlerce kuzeye sürer. Bir öğle vakti kurumuş bir derenin yatağında bir şey parlar."
+      - show: delikanli
+        face: 3
+        tr: "Diz çöker. Kumun içinde, avuç büyüklüğünde, yeşile çalan bir pul."
+      - who: delikanli
+        tr: "Sen misin?"
+      - show: dagiyesi
+        tr: "Dağ iyesi pulun yanına çöker, kokusunu alır, başını kuzeydeki ormana çevirir."
+
+  - id: saskin_orman
+    title: { tr: "Şaşkın orman" }
+    music: gergin
+    ambience: gece_orman
+    bg: [bg_b1_sasirtan_orman.jpg, bg_p2_orman.jpg]
+    tint: '#3A3A30'
+    lines:
+      - tr: "İz ormanın içine girer. Delikanlı izi takip eder; bir kırık ağacın yanından geçer, bir yosunlu kayanın, bir kurumuş pınarın."
+      - tr: "Sonra yine aynı kırık ağacın yanından geçer."
+      - who: delikanli
+        face: 2
+        tr: "Üçüncü kez bu ağacın önündeyim."
+      - tr: "Tepeden bir kahkaha gelir. İnce, uzun, ağaçların arasında yankılanan bir kahkaha."
+      - show: arcura
+        tr: "Dalların arasında bir gölge uzanır, ağaç boyuna erişir, sonra bir ot boyuna kısalır. Arçura’dır bu; ormanda yolcuların yolunu şaşırtıp onları güle güle yoran orman iyesi."
+      - who: arcura
+        tr: "Kaybolmuş bir yolcu! Ne zamandır kaybolmuş yolcu gelmemişti."
+      - who: delikanli
+        face: 3
+        tr: "Yolumu bırak. Bir yılanın izindeyim."
+      - who: arcura
+        tr: "Bu ormanda iz, benim dediğim yere gider, yiğit."
+      - battle: b1_arcura
+
+  - id: dorduncu
+    title: { tr: "Dördüncü" }
+    music: sakin
+    bg: [bg_b1_sasirtan_orman.jpg, bg_p2_orman.jpg]
+    tint: '#3A3A30'
+    lines:
+      - show: arcura
+        tr: "Arçura yorgun düşer, ot boyuna küçülür. Bir köke sinip delikanlıya bakar."
+      - sfx: kalp_atisi
+        tr: "Delikanlı ona yaklaşır, elini uzatır ama dokunmaz. Küçük, hızlı, kıpır kıpır bir kalp duyar. Bir çocuğun kalbi gibi."
+      - who: arcura
+        tr: "Sen... duyuyorsun."
+      - who: delikanli
+        face: 1
+        tr: "Duyuyorum."
+      - who: arcura
+        tr: "Pul izi kuzeye, dağlara gider. O yolu ben bilirim. Bir daha senin yolunu şaşırtmam."
+      - tr: "O geceden sonra delikanlının yanında iki değil, üç yaratık yürür."
