@@ -28,7 +28,11 @@ class FinalBracketView extends StatelessWidget {
     required this.bracket,
     required this.preview,
     this.myId,
+    this.onWatch,
   });
+
+  /// Maça dokununca (izle / tekrar).
+  final void Function(BracketLeg leg)? onWatch;
 
   final KamEvent event;
   final Bracket? bracket;
@@ -171,6 +175,7 @@ class FinalBracketView extends StatelessWidget {
       event: event,
       round: r,
       myId: myId,
+      onWatch: onWatch,
     );
   }
 }
@@ -188,8 +193,10 @@ class _TieCard extends StatelessWidget {
     this.seedA,
     this.seedB,
     this.myId,
+    this.onWatch,
   });
 
+  final void Function(BracketLeg leg)? onWatch;
   final String? a;
   final String? b;
   final String aName;
@@ -337,12 +344,27 @@ class _TieCard extends StatelessWidget {
       if (l.decidedBy == 'kopya') status += ' (kopya)';
       color = KamColors.bone;
     }
-    return Text(
-      '$label · $status',
+    final watch = l != null && l.watchable && onWatch != null;
+    final live = l != null && l.battlePhase == 'savas';
+    final text = Text(
+      watch ? '$label · ${live ? 'CANLI' : status} ▶' : '$label · $status',
       textAlign: TextAlign.center,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 11, color: color),
+      style: TextStyle(
+        fontSize: 11,
+        color: live ? KamColors.ember : (watch ? KamColors.gold : color),
+        fontWeight: watch ? FontWeight.w700 : FontWeight.normal,
+      ),
+    );
+    if (!watch) return text;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onWatch!(l),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: text,
+      ),
     );
   }
 }
