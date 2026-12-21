@@ -70,10 +70,10 @@ scenes:
     bg: bg_b1_kuru_dere.jpg
     tint: '#3A3A30'
     lines:
-      - tr: "Şahmeran’ın izi eski çobanların anlattıklarında saklıdır. Kuzeydeki dağlarda yılanların toplandığı mağaralar varmış. Bir zamanlar orada, kuru bir derenin kıyısında, insan boyunda pullar bulunmuş."
-        en: "Şahmeran's trail hides in the tales of old shepherds. In the northern mountains, they say, there are caves where snakes gather. Once, by a dry stream there, scales as tall as a man were found."
-      - tr: "Delikanlı günlerce kuzeye sürer. Bir öğle vakti kurumuş bir derenin yatağında bir şey parlar."
-        en: "For days the young man rides north. One noon, something glints in the bed of a dried-up stream."
+      - tr: "Şahmeran’ın izi eski çobanların anlattıklarında saklıdır. Batıdaki dağlarda yılanların toplandığı mağaralar varmış. Bir zamanlar orada, kuru bir derenin kıyısında, insan boyunda pullar bulunmuş."
+        en: "Şahmeran's trail hides in the tales of old shepherds. In the western mountains, they say, there are caves where snakes gather. Once, by a dry stream there, scales as tall as a man were found."
+      - tr: "Delikanlı günlerce batıya sürer. Bir öğle vakti kurumuş bir derenin yatağında bir şey parlar."
+        en: "For days the young man rides west. One noon, something glints in the bed of a dried-up stream."
       - show: delikanli
         face: 3
         tr: "Diz çöker. Kumun içinde, avuç büyüklüğünde, yeşile çalan bir pul."
@@ -82,8 +82,8 @@ scenes:
         tr: "Sen misin?"
         en: "Is it you?"
       - show: dagiyesi
-        tr: "Dağ iyesi pulun yanına çöker, kokusunu alır, başını kuzeydeki ormana çevirir."
-        en: "The mountain spirit crouches beside the scale, takes its scent, and turns its head toward the northern forest."
+        tr: "Dağ iyesi pulun yanına çöker, kokusunu alır, başını batıdaki ormana çevirir."
+        en: "The mountain spirit crouches beside the scale, takes its scent, and turns its head toward the western forest."
 
   - id: saskin_orman
     title: { tr: "Şaşkın orman", en: "The Bewildering Forest" }
@@ -138,7 +138,7 @@ scenes:
         tr: "Duyuyorum."
         en: "I hear."
       - who: arcura
-        tr: "Pul izi kuzeye, dağlara gider. O yolu ben bilirim. Bir daha senin yolunu şaşırtmam."
-        en: "The scale trail goes north, to the mountains. I know that road. I won't lead you astray again."
+        tr: "Pul izi batıya, dağlara gider. O yolu ben bilirim. Bir daha senin yolunu şaşırtmam."
+        en: "The scale trail goes west, to the mountains. I know that road. I won't lead you astray again."
       - tr: "O geceden sonra delikanlının yanında iki değil, üç yaratık yürür."
         en: "After that night, not two but three creatures walk beside the young man."

@@ -84,8 +84,8 @@ scenes:
       - sfx: fisilti
         who: aybuke
         face: 2
-        tr: "Babam yine geldi dün gece. Bir yer söyledi. Doğuda, obaların ortasında bir kaya varmış."
-        en: "My father came again last night. He named a place. In the east, in the middle of the clans, there's a rock."
+        tr: "Babam yine geldi dün gece. Bir yer söyledi. Güneyde, obaların ortasında bir kaya varmış."
+        en: "My father came again last night. He named a place. In the south, in the middle of the clans, there's a rock."
       - who: delikanli
         face: 1
         tr: "Kutlu Dağ kayası. Herkes bilir. Obaların bereketini o tutarmış."
