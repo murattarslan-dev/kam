@@ -1,0 +1,121 @@
+# Üçüncü Sezon 8 · Demir dağ
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_8
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.png  # 1 yorgun, 2 korkmuş, 3 minnettar
+    faces: 3
+    side: left
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+  dagHani:
+    tr: "Dağ Hanı"
+    en: "Mountain Khan"
+    portrait: ../ui/heroes/hero_dagHani_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: kayanin_tepesinde
+    title: { tr: "Kayanın tepesinde", en: "On the Crag" }
+    music: sakin
+    ambience: gece_orman
+    bg: [bg_b3_kaya_tepe.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#22283A'
+    lines:
+      - sfx: bozkurt_uluma
+        show: bozkurt
+        tr: "Vadinin en yüksek kayasının tepesinde, ay ışığında, boz tüylü bir kurt durmaktadır."
+        en: "On the top of the valley's highest crag, in the moonlight, stands a grey-furred wolf."
+      - tr: "Delikanlı onu hemen tanır. Dizlerinin bağı çözülür."
+        en: "The young man knows him at once. His knees give way."
+      - who: delikanli
+        face: 2
+        tr: "Gökbörü..."
+        en: "Gökbörü..."
+      - tr: "Babasının kurdu. Yuğ gününden beri ilk kez."
+        en: "His father's wolf. For the first time since the day of the funeral."
+      - tr: "Kurt kayadan iner, delikanlının önünde durur. Delikanlı elini uzatır ama dokunmaz. Kurt burnunu avucuna yaklaştırır."
+        en: "The wolf comes down from the rock and stops before the young man. He holds out his hand but does not touch. The wolf brings its nose to his palm."
+      - sfx: kalp_atisi
+        tr: "Delikanlı kendi kalbinin yanında o eski, ağır, sabırlı kalbi duyar."
+        en: "Beside his own heart, the young man hears that old, heavy, patient heart."
+  - id: demir
+    title: { tr: "Demir", en: "Iron" }
+    music: gizemli
+    bg: [bg_b3_demir_ates.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#3A2A2A'
+    lines:
+      - show: bozkurt
+        tr: "Gökbörü onu dağın eteğine götürür, pençesiyle kayayı kazır. Kayanın altından demir parlar."
+        en: "Gökbörü leads him to the foot of the mountain and scrapes the rock with his claws. Beneath the rock, iron gleams."
+      - show: dagHani
+        tr: "Dağ Hanı yaklaşır, taşa elini koyar, uzun uzun dinler."
+        en: "Mountain Khan comes closer, lays his hand on the stone and listens for a long time."
+      - who: dagHani
+        tr: "Bu dağ baştan aşağı demir. Ben taşları yerinden oynatırım, ama demir benim sözümü dinlemez. Onu ancak ateş dinletir."
+        en: "This mountain is iron from top to bottom. I can move stones, but iron does not listen to me. Only fire can make it listen."
+      - who: delikanli
+        face: 1
+        tr: "O zaman ateş."
+        en: "Then fire it is."
+  - id: korukler
+    title: { tr: "Körükler", en: "The Bellows" }
+    music: destansi
+    ambience: yangin
+    bg: [bg_b3_demir_ates.jpg, bg_b2_yanan_oba.jpg]
+    tint: '#5A2A1E'
+    lines:
+      - tr: "Delikanlı halkı toplar. Kadınlar, erkekler, çocuklar, yaşlılar, herkes koşar."
+        en: "The young man gathers the people. Women, men, children, the old: everyone comes running."
+      - tr: "Ormanlardan odun taşırlar, dağın dibine yığarlar. Hayvanların derisinden körükler dikerler, sıra sıra dizilip çekerler."
+        en: "They carry wood from the forests and pile it at the foot of the mountain. They sew bellows from the hides of their animals and line up in rows to work them."
+      - who: aybuke
+        face: 1
+        tr: "Bir körük de bana."
+        en: "One bellows for me too."
+      - tr: "Aybüke de bir körüğün başına geçer. Elleri kabarır, bırakmaz."
+        en: "Aybüke takes her place at a bellows. Her hands blister; she does not let go."
+  - id: sondurmeye_gelenler
+    title: { tr: "Söndürmeye gelenler", en: "Those Who Came to Douse It" }
+    music: gergin
+    bg: [bg_b3_demir_ates.jpg, bg_b2_yanan_oba.jpg]
+    tint: '#3A1E1E'
+    lines:
+      - tr: "Üçüncü gece rüzgâr döner. Ateşin üstüne kara bir yel çöker; alevler yatar."
+        en: "On the third night the wind turns. A black gale falls on the fire; the flames bow low."
+      - tr: "Yedi başlı bir gölge ateşin üstünde döner, çevresinde itbaraklar."
+        en: "A seven-headed shadow circles above the fire, itbaraks all around it."
+      - who: yasli
+        face: 2
+        tr: "Ateşi söndürecekler!"
+        en: "They will put out the fire!"
+      - who: delikanli
+        face: 3
+        tr: "Körükleri bırakmayın!"
+        en: "Do not let go of the bellows!"
+      - battle: b3_demir
+      - tr: "Savaştan sonra ateş yeniden kabarır. Günler geçer. Demir kızarır, akar ve dağın böğründe bir yol açılır."
+        en: "After the battle the fire swells again. Days pass. The iron glows red, it flows, and a road opens in the mountain's flank."

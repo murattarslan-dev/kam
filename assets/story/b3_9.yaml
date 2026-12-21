@@ -1,0 +1,99 @@
+# Üçüncü Sezon 9 · Yüzleşme
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_9
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  erlikTarkan:
+    tr: "Tarkan (Erlik)"
+    en: "Tarkan (Erlik)"
+    portrait: portrait_tarkan_erlik_{face}.png  # 1 soğuk gülüş, 2 zalim sevinç, 3 içindeki Tarkan (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+  erlik:
+    tr: "Erlik"
+    en: "Erlik"
+    portrait: portrait_erlik_{face}.png  # Birinci Sezon portresi
+    faces: 2
+    side: left
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+
+scenes:
+  - id: yolun_agzi
+    title: { tr: "Yolun ağzı", en: "The Mouth of the Road" }
+    music: erlik
+    ambience: ruzgar
+    bg: [bg_b3_eriyen_yol.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#2A1E1E'
+    lines:
+      - show: erlikTarkan
+        face: 1
+        tr: "Açılan yolun ağzında Tarkan beklemektedir."
+        en: "At the mouth of the new road, Tarkan is waiting."
+      - who: erlikTarkan
+        face: 2
+        tr: "Dağı erittin. Babanın kurdunu buldun. Hâlâ bana el kaldıramıyorsun ama."
+        en: "You melted the mountain. You found your father's wolf. But you still cannot raise a hand against me."
+      - tr: "Delikanlı bu kez kaçmaz. Yürür."
+        en: "This time the young man does not run. He walks forward."
+      - who: delikanli
+        face: 1
+        tr: "Sana el kaldırmaya gelmedim. Onu almaya geldim."
+        en: "I did not come to raise a hand against you. I came to take him back."
+  - id: kut
+    title: { tr: "Kut", en: "Kut" }
+    music: erlik
+    bg: [bg_b3_eriyen_yol.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#2A1E1E'
+    lines:
+      - fx: flash
+        tr: "Delikanlının göğsünde bir ateş yanar; Semruk'un yamacında uyanan, Tamag'da büyüyen, Ülgen'in bahçesinde hafifleyen ateş. Bu kez sonuna kadar uyanır."
+        en: "A fire burns in the young man's chest; the fire that woke on Semruk's slope, grew in Tamag and grew lighter in Ülgen's garden. This time it wakes completely."
+      - show: erlik
+        tr: "Tarkan'ın gölgesi kalkar, dev bir kara karaltıya dönüşür. Erlik."
+        en: "Tarkan's shadow rises and becomes a giant black shape. Erlik."
+      - battle: b3_erlik
+  - id: sokulen_golge
+    title: { tr: "Sökülen gölge", en: "The Shadow Torn Out" }
+    music: sessiz
+    ambience: yok
+    bg: [bg_b3_eriyen_yol.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#3A3A44'
+    lines:
+      - tr: "Son darbede delikanlı karaltının içine yürür, Tarkan'ın elini tutar ve çeker."
+        en: "With the final blow the young man walks into the darkness, takes Tarkan's hand and pulls."
+      - sfx: deprem
+        fx: shake
+        tr: "Erlik Tarkan'ın bedeninden kopar. Delikanlının Kut'u onu yere bastırır, yerin içine, yerin dokuz kat altına iter."
+        en: "Erlik tears loose from Tarkan's body. The young man's Kut presses him down into the earth, nine layers beneath the ground."
+      - who: erlik
+        face: 2
+        tr: "Unutmam, kam. Hiçbir şeyi unutmam!"
+        en: "I will not forget, shaman. I forget nothing!"
+      - tr: "Ses yerin altında kaybolur."
+        en: "The voice fades beneath the earth."
+      - tr: "Tarkan yere düşer. Ağlamaktadır."
+        en: "Tarkan falls to the ground. He is weeping."
+      - who: tarkan
+        face: 2
+        tr: "Kartal Ana... Ben... Ellerim..."
+        en: "Mother Eagle... I... My hands..."
+      - tr: "Delikanlı ona elini uzatır."
+        en: "The young man holds out his hand to him."
+      - who: delikanli
+        face: 1
+        tr: "Kalk, andaş."
+        en: "Get up, sworn brother."

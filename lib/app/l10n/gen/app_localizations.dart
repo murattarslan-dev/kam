@@ -784,32 +784,62 @@ abstract class L {
   /// No description provided for @ch3_1.
   ///
   /// In tr, this message translates to:
-  /// **'Töre'**
+  /// **'Göç'**
   String get ch3_1;
 
   /// No description provided for @ch3_2.
   ///
   /// In tr, this message translates to:
-  /// **'Yenilgi'**
+  /// **'Susuzluk'**
   String get ch3_2;
 
   /// No description provided for @ch3_3.
   ///
   /// In tr, this message translates to:
-  /// **'Kayra'**
+  /// **'Karanlık geçit'**
   String get ch3_3;
 
   /// No description provided for @ch3_4.
   ///
   /// In tr, this message translates to:
-  /// **'Kargaşa'**
+  /// **'Yağmacılar'**
   String get ch3_4;
 
   /// No description provided for @ch3_5.
   ///
   /// In tr, this message translates to:
-  /// **'Son'**
+  /// **'Nöbet'**
   String get ch3_5;
+
+  /// No description provided for @ch3_6.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vadinin ağzı'**
+  String get ch3_6;
+
+  /// No description provided for @ch3_7.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayra'**
+  String get ch3_7;
+
+  /// No description provided for @ch3_8.
+  ///
+  /// In tr, this message translates to:
+  /// **'Demir dağ'**
+  String get ch3_8;
+
+  /// No description provided for @ch3_9.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüzleşme'**
+  String get ch3_9;
+
+  /// No description provided for @ch3_10.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayat ağacı'**
+  String get ch3_10;
 
   /// No description provided for @bookPrologue.
   ///

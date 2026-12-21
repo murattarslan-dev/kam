@@ -595,6 +595,189 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ],
     ),
   ),
+  // --- Üçüncü Sezon (S3 senaryosu, Murat onayı 21 Ara) ---
+  // Ekip S2 sonundaki gibi: Dağ Hanı, Tulpar, Kambar, Arçura, Hüma; Abra
+  // 2. bölümde, Gökbörü 8. bölümde katılır. Ekip 3. kademede.
+  // B2: kuruyan son pınarın suyunu dibe çeken Abra (tek başına, büyütülmüş).
+  'b3_abra': _boss(
+    'Abra',
+    seed: 2302,
+    boss: UnitSetup(
+      def: Roster.abra,
+      ownedTier: 3,
+      startTier: 3,
+      baseStats: Roster.abra.baseStats.scaled(_b3AbraScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 3),
+      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+      UnitSetup(def: Roster.kambar, ownedTier: 3),
+    ],
+    bench: const [
+      UnitSetup(def: Roster.arcura, ownedTier: 3),
+      UnitSetup(def: Roster.huma, ownedTier: 3),
+    ],
+  ),
+  // B3: güneş girmeyen geçitte Yalçuk ve itbaraklar.
+  'b3_gecit': _pack(
+    'Yalçuk',
+    seed: 2303,
+    field: const [
+      UnitSetup(def: Roster.huma, ownedTier: 3),
+      UnitSetup(def: Roster.arcura, ownedTier: 3),
+      UnitSetup(def: Roster.abra, ownedTier: 3),
+    ],
+    bench: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 3),
+      UnitSetup(def: Roster.kambar, ownedTier: 3),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.yalcuk,
+        ownedTier: 3,
+        startTier: 3,
+        baseStats: Roster.yalcuk.baseStats.scaled(_b3GecitScale),
+      ),
+      _itbarak(_b3GecitItbarakScale, tier: 2),
+      _itbarak(_b3GecitItbarakScale, tier: 2),
+    ],
+    enemyBench: [_itbarak(_b3GecitItbarakScale, tier: 2)],
+  ),
+  // B4: hain beyin yağmacıları; zincirle zorla bağlanmış itbaraklar.
+  'b3_yagmaci': _pack(
+    'Yağmacılar',
+    seed: 2304,
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 3),
+      UnitSetup(def: Roster.kambar, ownedTier: 3),
+      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+    ],
+    bench: const [
+      UnitSetup(def: Roster.abra, ownedTier: 3),
+      UnitSetup(def: Roster.huma, ownedTier: 3),
+    ],
+    enemies: [for (var i = 0; i < 3; i++) _itbarak(_b3YagmaciScale, tier: 3)],
+    enemyBench: [_itbarak(_b3YagmaciScale, tier: 3)],
+  ),
+  // B6: vadinin ağzında Erlik'in ele geçirdiği Tarkan, kendi (sıradan)
+  // kahramanlarıyla. Murat 21 Ara: savunma savaşı ama oyuncu geri durmaz
+  // (saldırabilir); kazanılamaz. 6 tur dayanınca ya da Tarkan'ın bir
+  // kahramanı düşünce dağ çöker; ekip düşerse de hikaye devam eder.
+  'b3_vadi': StoryBattleDef(
+    botName: 'Tarkan',
+    difficulty: BotDifficulty.usta,
+    scriptedLoss: true,
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 2306,
+      firstSide: Side.b,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.dagHani, ownedTier: 3),
+          UnitSetup(def: Roster.tulpar, ownedTier: 3),
+          UnitSetup(def: Roster.kambar, ownedTier: 3),
+        ],
+        bench: [
+          UnitSetup(def: Roster.arcura, ownedTier: 3),
+          UnitSetup(def: Roster.huma, ownedTier: 3),
+        ],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [
+          _tarkans(Roster.bayanay),
+          _tarkans(Roster.tulpar),
+          _tarkans(Roster.itbarak),
+        ],
+        bench: [_tarkans(Roster.yelbegen), _tarkans(Roster.yalcuk)],
+        miracles: const {},
+      ),
+      scenario: const [
+        ScenarioEvent(
+          id: 'dagCoker',
+          when: AnyOf([RoundReached(7), SideDeaths(Side.b, 1)]),
+          then: [
+            ShowDialogue('Tarkan\'ın son darbesi ıskaladı; dağ çöktü'),
+            EndBattle(winner: Side.b),
+          ],
+        ),
+      ],
+    ),
+  ),
+  // B8: dağı eritecek ateşi söndürmeye gelen Yelbeğen ve itbaraklar.
+  // Gökbörü (babanın kurdu) ilk kez bizim yanımızda.
+  'b3_demir': _pack(
+    'Yelbeğen',
+    seed: 2308,
+    field: const [
+      UnitSetup(def: Roster.bozkurt, ownedTier: 3),
+      UnitSetup(def: Roster.dagHani, ownedTier: 3),
+      UnitSetup(def: Roster.abra, ownedTier: 3),
+    ],
+    bench: const [
+      UnitSetup(def: Roster.kambar, ownedTier: 3),
+      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+    ],
+    enemies: [
+      _yelbegen(_b3DemirScale, tier: 3),
+      _itbarak(_b3DemirItbarakScale, tier: 3),
+      _itbarak(_b3DemirItbarakScale, tier: 3),
+    ],
+  ),
+  // B9: S3 finali, S1'deki gibi tek başına Erlik (Tarkan'ın bedeninden
+  // çıkan gölge), Birinci Sezon'dakinden güçlü. Erlik'in canı %30'a inince
+  // ya da bizden iki kahraman düşünce delikanlının Kut'u tam uyanır:
+  // düşenler yarı canla kalkar, dostlar 3 sıra +%50 saldırı (S1'deki
+  // Mergen anının karşılığı, güç bu kez içeriden). Erlik ölünce sökülür.
+  'b3_erlik': StoryBattleDef(
+    botName: 'Erlik',
+    difficulty: BotDifficulty.usta,
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 2309,
+      firstSide: Side.a,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.bozkurt, ownedTier: 3),
+          UnitSetup(def: Roster.dagHani, ownedTier: 3),
+          UnitSetup(def: Roster.tulpar, ownedTier: 3),
+        ],
+        bench: [
+          UnitSetup(def: Roster.kambar, ownedTier: 3),
+          UnitSetup(def: Roster.huma, ownedTier: 3),
+        ],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [
+          UnitSetup(
+            def: Roster.erlik,
+            id: 'b0',
+            baseStats: Roster.erlik.baseStats.scaled(_b3ErlikScale),
+          ),
+        ],
+        bench: const [],
+        miracles: const {},
+      ),
+      scenario: const [
+        ScenarioEvent(
+          id: 'kutUyanir',
+          when: AnyOf([UnitHpBelow('b0', 0.3), SideDeaths(Side.a, 2)]),
+          then: [
+            ShowDialogue('Delikanlının Kut\'u tam uyandı'),
+            ReviveFallen(Side.a, 0.5),
+            BuffSide(
+              Side.a,
+              StatusKind.attackBuff,
+              0.5,
+              3,
+              source: 'kutUyanir',
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -649,6 +832,14 @@ UnitSetup _itbarak(double scale, {int tier = 1}) => UnitSetup(
   baseStats: Roster.itbarak.baseStats.scaled(scale),
 );
 
+/// Vadinin ağzında Tarkan'ın kahramanları (S3 B6): 3. kademe, büyütülmüş.
+UnitSetup _tarkans(HeroDef h) => UnitSetup(
+  def: h,
+  ownedTier: 3,
+  startTier: 3,
+  baseStats: h.baseStats.scaled(_b3VadiScale),
+);
+
 UnitSetup _yelbegen(double scale, {int tier = 2}) => UnitSetup(
   def: Roster.yelbegen,
   ownedTier: tier,
@@ -677,3 +868,11 @@ const double _b2SahmeranScale = 0.75;
 const double _b2YolScale = 1.1;
 const double _b2YolItbarakScale = 0.75;
 const double _b2AlbastiScale = 1.4;
+const double _b3AbraScale = 2.95;
+const double _b3GecitScale = 1.05;
+const double _b3GecitItbarakScale = 0.8;
+const double _b3YagmaciScale = 0.95;
+const double _b3VadiScale = 1.6;
+const double _b3DemirScale = 1.5;
+const double _b3DemirItbarakScale = 1.0;
+const double _b3ErlikScale = 0.72;
