@@ -58,8 +58,10 @@ const Map<String, HeroLines> heroLines = {
     ),
     encounters: {
       'itbarak': Line(
-        'Kaf Dağı\'nda sürünüzü dağıttım. Bu kez tek bir köpek bile kaçmayacak.',
-        'I scattered your pack on Mount Kaf. This time not a single dog escapes.',
+        'O gece ağıldan kaçtın, korkak. Kam kardeşine acıdı; ben sana '
+            'acımam.',
+        'You fled the fold that night, coward. The kam spared your brother; '
+            'I will not spare you.',
       ),
       'sahmeran': Line(
         'O gece kanımı toprağa sen akıttın. Bu gece borcunu ödeyeceksin.',

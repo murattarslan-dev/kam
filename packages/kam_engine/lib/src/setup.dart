@@ -164,6 +164,22 @@ class AnyOf extends ScenarioCondition {
   final List<ScenarioCondition> conditions;
 }
 
+/// Koşulların hepsi gerçekleşti.
+class AllOf extends ScenarioCondition {
+  const AllOf(this.conditions);
+
+  final List<ScenarioCondition> conditions;
+}
+
+/// [side] tarafında canı [ratio] oranının altına düşmüş canlı bir kahraman
+/// var (hangisi olduğu fark etmez).
+class SideUnitHpBelow extends ScenarioCondition {
+  const SideUnitHpBelow(this.side, this.ratio);
+
+  final Side side;
+  final double ratio;
+}
+
 sealed class ScenarioOutcome {
   const ScenarioOutcome();
 }

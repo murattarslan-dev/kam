@@ -13,6 +13,7 @@ class StoryBattleDef {
     required this.botName,
     this.difficulty = BotDifficulty.acemi,
     this.scriptedLoss = false,
+    this.bot = const BotPersonality(),
   });
 
   final BattleSetup Function() setup;
@@ -21,14 +22,26 @@ class StoryBattleDef {
 
   /// Senaryo gereği yenilgi: sonuç ne olursa olsun hikaye devam eder.
   final bool scriptedLoss;
+
+  /// Rakip botun kişiliği.
+  final BotPersonality bot;
 }
 
+/// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
+const double _p1ItbarakScale = 0.6;
+
 final Map<String, StoryBattleDef> storyBattleDefs = {
-  // Ö1 tanıtım savaşı: yılkıya dadanan itbarak sürüsü. Babanın bozkurdu
+  // Ö1 tanıtım savaşı: ağıla dadanan üç itbarak. Babanın bozkurdu
   // (Od, Önder) ve dağ iyesi (Toprak, Kalkan), ilk kademeleriyle. Itbarak
-  // Temür: ateş demiri eritir, kurt üstün gelir.
+  // Temür: ateş demiri eritir, kurt üstün gelir. Murat 21 Ara: biri ölüp
+  // bir diğerinin canı ~%10'a inince sağlam olan korkup kaçar, yaralı pes
+  // eder (Itbarak yan hikayesi o yaralı itbarakla açılır). İlk ölümden
+  // sonra kalanlar ölümcül vuruşu 1 canla atlatır; böylece yaralı hep
+  // sağ kalır.
   'p1_yilki': StoryBattleDef(
     botName: 'Itbarak sürüsü',
+    // Sürü yaralısını kenara çekmez; senaryo yaralıyı sahada ister.
+    bot: BotPersonality(endureVsRest: -1),
     setup: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 1801,
@@ -45,18 +58,40 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
       b: SideSetup(
         field: [
-          UnitSetup(
-            def: Roster.itbarak,
-            baseStats: Roster.itbarak.baseStats.scaled(0.6),
-          ),
-          UnitSetup(
-            def: Roster.itbarak,
-            baseStats: Roster.itbarak.baseStats.scaled(0.6),
-          ),
+          for (var i = 0; i < 3; i++)
+            UnitSetup(
+              def: Roster.itbarak,
+              baseStats: Roster.itbarak.baseStats.scaled(_p1ItbarakScale),
+            ),
         ],
         bench: const [],
         miracles: const {},
       ),
+      scenario: const [
+        ScenarioEvent(
+          id: 'sonDirenis',
+          when: SideDeaths(Side.b, 1),
+          then: [
+            AddStatus('b0', StatusKind.deathWard, 0, 99),
+            AddStatus('b1', StatusKind.deathWard, 0, 99),
+            AddStatus('b2', StatusKind.deathWard, 0, 99),
+          ],
+        ),
+        ScenarioEvent(
+          id: 'suruDagilir',
+          when: AnyOf([
+            AllOf([SideDeaths(Side.b, 1), SideUnitHpBelow(Side.b, 0.12)]),
+            SideDeaths(Side.b, 2),
+          ]),
+          then: [
+            ShowDialogue(
+              'Sürüdeki itbarak kuyruğunu kıstırıp karanlığa kaçtı; yaralı '
+              'olan yere yattı, boynunu uzattı',
+            ),
+            EndBattle(winner: Side.a),
+          ],
+        ),
+      ],
     ),
   ),
   // Ö2: Şahmeran. Babanın kurdu ve dağ iyesi, yaşlı ve güçlü bir yılan
