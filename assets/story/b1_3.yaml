@@ -42,97 +42,130 @@ cast:
 
 scenes:
   - id: toz_bulutu
-    title: { tr: "Toz bulutu" }
+    title: { tr: "Toz bulutu", en: "Cloud of Dust" }
     music: gergin
     ambience: atlar
     bg: bg_b1_kervan.jpg
     tint: '#6A5A3A'
     lines:
       - tr: "Ufukta bir toz bulutu yükselir. Tarkan atını durdurur, gözlerini kısar."
+        en: "A cloud of dust rises on the horizon. Tarkan reins in his horse and narrows his eyes."
       - who: tarkan
         tr: "Yine buldular."
+        en: "They've found us again."
       - who: aybuke
         tr: "Arabayı bırakalım mı?"
+        en: "Shall we leave the cart?"
       - who: kartalana
         tr: "Bırakmayız. Vadiye sapın. Gece olunca iz kaybolur."
+        en: "We won't. Turn into the valley. When night falls the trail will be lost."
       - tr: "Kervan yolu bırakıp bir vadiye girer. Delikanlı hiçbir şey sormaz, yalnızca yardım eder."
+        en: "The caravan leaves the road and turns into a valley. The young man asks nothing; he only helps."
 
   - id: gocebe_degil
-    title: { tr: "Göçebe değil" }
+    title: { tr: "Göçebe değil", en: "Not Nomads" }
     music: kederli
     ambience: ocak
     bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - tr: "Gece ateş küçük yakılır. Kartal Ana delikanlının yanına oturur."
+        en: "That night the fire is kept small. Mother Eagle sits down beside the young man."
       - who: kartalana
         tr: "Bize göçebe dedin. Biz göçebe değiliz, kuzum."
+        en: "You called us nomads. We are not nomads, my lamb."
       - who: kartalana
         tr: "Bu ikisinin babası bir obanın beyiydi. Ben onun baş kamıydım. Bu ikisini kucağımda büyüttüm."
+        en: "These two's father was the bey of a clan. I was his chief shaman. I raised these two in my arms."
       - who: kartalana
         tr: "Beyin bir kan kardeşi vardı. Aynı kımızı içtiler, aynı ata bindiler. Bir kış o kardeş beyi bir ava çağırdı. Bey o avdan dönmedi. Kardeş onu kendi eliyle vurmadı; ama ölümüne yol açan tuzağı o kurdu."
+        en: "The bey had a blood brother. They drank the same kumis, rode the same horses. One winter that brother invited the bey on a hunt. The bey never came back from it. The brother did not strike him with his own hand; but he set the trap that led to his death."
       - who: kartalana
         tr: "Tarkan beyin en büyük oğluydu, ama henüz reşit değildi. Oba, Tarkan yetişene kadar kardeşe emanet edildi. Emanetçi, emaneti bırakmamaya karar verdi. Şimdi beyin soyundan kimse kalmasın istiyor."
+        en: "Tarkan was the bey's eldest son, but not yet of age. The clan was left in the brother's trust until Tarkan grew up. The trustee decided never to give it back. Now he wants no one of the bey's bloodline left alive."
       - who: tarkan
         tr: "Bize asi diyor. Varsın desin. Babamın adını onun ağzından duymaktansa asi olmayı yeğlerim."
+        en: "He calls us rebels. Let him. I'd rather be a rebel than hear my father's name in his mouth."
       - show: aybuke
         tr: "Aybüke ateşe bakar. O gün yarım kalan cümlesini delikanlı şimdi anlar."
+        en: "Aybüke looks into the fire. Now the young man understands the sentence she left unfinished that day."
 
   - id: zincir
-    title: { tr: "Zincir" }
+    title: { tr: "Zincir", en: "The Chain" }
     music: gizemli
     ambience: gece_orman
     bg: bg_p4_gece_orman.jpg
     tint: '#1A2430'
     lines:
       - tr: "Herkes uyuduğunda delikanlı her gece yaptığı gibi ormana gider. Yaratıkları onu bekler."
+        en: "When everyone is asleep, the young man goes to the forest as he does every night. His creatures wait for him."
       - tr: "Ama bu gece orman boş değildir. Ağaçların arasından demir şıngırtısı gelir."
+        en: "But tonight the forest is not empty. The clank of iron comes from between the trees."
       - show: kambar
         tr: "Bir yılkı iyesidir bu; belden yukarısı ağaç kabuğu tenli bir adam, belden aşağısı at. Boynunda kalın bir demir zincir. Zincirin ucu karanlıkta kaybolur."
+        en: "It is a yılkı iyesi, a herd spirit: above the waist a man with skin of bark, below the waist a horse. A thick iron chain around his neck. The end of the chain vanishes into the dark."
       - tr: "Karanlıktan bir ses gelir. Hain beyin kara kamı."
+        en: "A voice comes from the dark. The treacherous bey's black shaman."
       - who: karakam
         tr: "Kokla, hayvan. Kızın, oğlanın kokusunu bul."
+        en: "Sniff, beast. Find the scent of the girl and the boy."
       - tr: "Zincir gerilir. Yılkı iyesi acıyla kişner ve delikanlıya döner."
+        en: "The chain pulls taut. The herd spirit neighs in pain and turns toward the young man."
       - tr: "Delikanlı yaratıklarını öne sürer. Dağ iyesi göğsünü siper eder, Arçura ağaç boyuna uzanır, yel ruhu kanatlarını açıp havalanır. Yılkı iyesi zincirini savurarak üstlerine atılır."
+        en: "The young man sends his creatures forward. The mountain spirit shields them with its chest, Archura stretches as tall as a tree, the wind spirit spreads its wings and takes off. Swinging its chain, the herd spirit charges at them."
       - battle: b1_kambar
 
   - id: bag_ile_zincir
-    title: { tr: "Bağ ile zincir" }
+    title: { tr: "Bağ ile zincir", en: "Bond and Chain" }
     music: sakin
     bg: bg_p4_gece_orman.jpg
     tint: '#1A2430'
     lines:
       - show: kambar
         tr: "Savaş biter. Yılkı iyesi yenilmiş, diz çöker. Delikanlı yanına gider, zinciri kayaya koyup bıçağının sapıyla halkayı kırar."
+        en: "The battle ends. The herd spirit is beaten and sinks to its knees. The young man goes to it, lays the chain on a rock, and breaks the link with the hilt of his knife."
       - sfx: zincir_kirilma
         tr: "Zincir düşer. Karanlıkta bir ayak sesi uzaklaşır; kara kam kaçmıştır."
+        en: "The chain falls. In the dark, footsteps hurry away; the black shaman has fled."
       - sfx: kalp_atisi
         tr: "Delikanlı elini uzatır, dokunmaz. Ağır, yorgun, uzak bozkırları özleyen bir kalp duyar."
+        en: "The young man holds out his hand, but does not touch. He hears a heavy, weary heart that longs for the distant steppe."
       - tr: "Yılkı iyesi doğrulur, bir an ona bakar, sonra bozkıra doğru dörtnala uzaklaşır. Boynunda artık kimsenin zinciri yoktur; özgürdür. Delikanlı onu bağlamaz, ardından da çağırmaz."
+        en: "The herd spirit rises, looks at him for a moment, then gallops off toward the steppe. No one's chain hangs from its neck now; it is free. The young man does not bind it, and does not call after it."
 
   - id: tarkan
-    title: { tr: "Tarkan" }
+    title: { tr: "Tarkan", en: "Tarkan" }
     music: gizemli
     bg: bg_p4_gece_orman.jpg
     tint: '#1A2430'
     lines:
       - show: tarkan
         tr: "Bir ağacın gölgesinden Tarkan çıkar."
+        en: "Tarkan steps out of a tree's shadow."
       - who: tarkan
         tr: "Demek gece yarıları buraya geliyorsun."
+        en: "So this is where you come at midnight."
       - show: delikanli
         face: 3
         tr: "Delikanlının eli bıçağına gider."
+        en: "The young man's hand goes to his knife."
       - who: tarkan
         tr: "Yaratıklarla konuşuyorsun."
+        en: "You talk to creatures."
       - who: delikanli
         tr: "Kimse bilmeyecek."
+        en: "No one must know."
       - tr: "Tarkan bir süre susar. Delikanlının arkasında duran üç yaratığa bakar."
+        en: "Tarkan is silent for a while. He looks at the three creatures standing behind the young man."
       - who: tarkan
         tr: "O kara kamın zinciri ile senin bu yaptığın aynı şey değil, değil mi?"
+        en: "That black shaman's chain and what you do aren't the same thing, are they?"
       - who: delikanli
         face: 2
         tr: "Değil. Zincir boyun eğdirir. Bağ yalnızca duyurur."
+        en: "They aren't. A chain forces a bow. A bond only lets you hear."
       - who: tarkan
         tr: "Bilmeyecek."
+        en: "No one will know."
       - tr: "Tarkan arkasını döner, kampa yürür. O geceden sonra delikanlının sırrını bilen ikinci insan odur. Kimseye söylemez."
+        en: "Tarkan turns and walks back to camp. From that night on he is the second person who knows the young man's secret. He tells no one."

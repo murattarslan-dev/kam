@@ -76,38 +76,51 @@ scenes:
     tint: '#3A4A3A'
     lines:
       - tr: Ormanın kıyısında, ağaçların seyreldiği bir açıklıkta bir baba ile oğlu diz çökmüş oturur.
+        en: "At the edge of the forest, in a clearing where the trees thin out, a father and his son kneel side by side."
       - show: gokboru
         tr: Karşılarında boz tüylü, iri bir kurt durur. Babanın kurdu Gökbörü'dür bu; çocuk onu kendini bildi bileli tanır.
+        en: "Before them stands a big wolf with grey fur. It is the father's wolf, Gökbörü; the boy has known him for as long as he can remember."
       - who: baba
         face: 1
         tr: Hadi evlat. Elini uzat ama dokunma. Bağ elle kurulmaz. Önce o seni tanıyacak.
+        en: "Come, son. Hold out your hand, but don't touch. A bond is not made by hand. First he must know you."
       - show: gokboru
         tr: Kurt bir süre kıpırdamaz. Sonra burnunu çocuğun avucuna yaklaştırıp koklar.
+        en: "For a while the wolf does not move. Then he brings his nose close to the boy's palm and sniffs."
       - show: cocuk
         face: 2
         sfx: kalp_atisi
         tr: O an çocuk, kendi kalbinin yanında başka bir kalbin attığını duyar. Ağır, sabırlı, eski bir kalp.
+        en: "In that moment the boy hears another heart beating beside his own. Heavy, patient, old."
       - show: cocuk
         face: 3
         tr: Korkuyla elini çeker. Babası güler.
+        en: "Frightened, he pulls his hand back. His father laughs."
       - who: baba
         face: 1
         tr: Duydun mu?
+        en: "Did you hear it?"
       - who: cocuk
         face: 2
         tr: Duydum.
+        en: "I heard it."
       - who: baba
         tr: İşte bağ budur. O sana boyun eğmez, sen ona sahip olmazsın. Yalnızca birbirinizi duyarsınız.
+        en: "That is the bond. He does not bow to you, and you do not own him. You simply hear each other."
       - who: baba
         face: 3
         tr: Bunu kimse bilmeyecek, evlat.
+        en: "No one must know of this, son."
       - who: cocuk
         tr: Neden?
+        en: "Why?"
       - who: baba
         face: 2
         tr: Yaratıklarla bağ kurmak zordur, evlat. Tengrilerden Kut almamış bir yürek bu yükü kaldıramaz.
+        en: "Binding with creatures is hard, son. A heart that has not received Kut from the Tengri cannot carry that weight."
       - who: baba
         tr: İnsanlar bunu bilmez. İnsan da bilmediğinden korkar.
+        en: "People don't know this. And people fear what they don't know."
 
   - id: orman
     title: { tr: Orman, en: The forest }
@@ -116,14 +129,19 @@ scenes:
     tint: '#4A5A50'
     lines:
       - tr: O gün de, sonraki günlerde de baba ona ormanın ruhlarını gösterir; ağaçların iyelerini, suyun dibindeki gölgeleri.
+        en: "That day and the days after, his father shows him the spirits of the forest: the guardians of the trees, the shadows at the bottom of the water."
       - tr: Dere kıyısında yaralı bir geyik bulurlar. Baba yarasını otlarla sarar, çocuk geyiğin başını tutar.
+        en: "By the stream they find a wounded deer. The father binds its wound with herbs while the boy holds its head."
       - show: dagiyesi
         tr: Bir sabah taşların arasında taş yüzlü bir dağ iyesine rastlarlar. Yolunu şaşırmış, yuvasını arıyordur.
+        en: "One morning, among the rocks, they come upon a stone-faced mountain spirit. It has lost its way and is looking for its home."
       - who: baba
         face: 1
         tr: Ruhlar da yolunu kaybeder, evlat. Onu taşına götürelim.
+        en: "Spirits lose their way too, son. Let's take it back to its stone."
       - show: dagiyesi
         tr: Dağ iyesini ait olduğu kayaya geri götürürler. O günden sonra baba ıslık çaldığında o da gelir.
+        en: "They carry the mountain spirit back to the rock where it belongs. From that day on, when the father whistles, it comes too."
 
   - id: agil
     title: { tr: Ağıl, en: The fold }
@@ -133,17 +151,22 @@ scenes:
     tint: '#1E2A44'
     lines:
       - tr: Bir gece obanın ağıllarına kötü bir gölge dadanır. Koyunlar bağrışır, köpekler susar.
+        en: "One night an evil shadow haunts the clan's sheepfolds. The sheep bleat, the dogs fall silent."
       - show: itbarak
         fx: shake
         tr: Yakından bakınca gölge değil, köpek başlı itbaraklardır.
+        en: "Up close it is no shadow, but dog-headed itbaraks."
       - who: baba
         face: 2
         tr: Bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
+        en: "You will hold the bond. I am beside you; listen to my words."
       - battle: p1_yilki
       - tr: Itbaraklar karanlığa dağılır. Sabah çobanlar ağılların çevresinde kurt izleri görür, Gök Tengri'ye şükreder.
+        en: "The itbaraks scatter into the dark. In the morning the shepherds find wolf tracks around the folds and thank Gök Tengri."
       - who: baba
         face: 1
         tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
+        en: "You see? No one knew. As it should be."
 
   - id: ocak
     title: { tr: Ateş başı, en: By the fire }
@@ -153,14 +176,20 @@ scenes:
     tint: '#5A2C14'
     lines:
       - tr: Baba ateşe bir parça yağ atar.
+        en: "The father throws a piece of fat into the fire."
       - who: baba
         face: 2
         tr: Od Ana, ocağımız sönmesin.
+        en: "Mother Od, may our hearth never go out."
       - tr: Obada kimse babanın gecelerini nerede geçirdiğini bilmez. Çocuk bilir.
+        en: "No one in the clan knows where the father spends his nights. The boy knows."
       - who: cocuk
         face: 1
         tr: Yarın yine ormana gidecek miyiz?
+        en: "Will we go to the forest again tomorrow?"
       - who: baba
         face: 1
         tr: Gideceğiz. Gökbörü artık seni de bekler.
+        en: "We will. Gökbörü waits for you now too."
       - tr: O akşam baba kopuzunu çok uzun çalar. Bu sır, çocuğun dünyadaki en sevdiği şeydir.
+        en: "That evening the father plays his kopuz for a very long time. This secret is the thing the boy loves most in the world."

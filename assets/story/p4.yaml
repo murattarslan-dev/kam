@@ -49,10 +49,13 @@ scenes:
     tint: '#5A4A30'
     lines:
       - tr: Çocuğun annesi yoktur; kimse de bilmez kim olduğunu. Babası hiç anlatmamıştır.
+        en: "The boy has no mother, and no one knows who she was. His father never spoke of her."
       - tr: Obanın insanları yetimi kendi çadırlarına alır. Kimi ona yemek verir, kimi at binmeyi öğretir, kimi kışın kendi kürkünü sırtına örter.
+        en: "The people of the clan take the orphan into their tents. One feeds him, one teaches him to ride, one throws his own fur over the boy's back in winter."
       - show: cocuk
         face: 1
         tr: Çocuk onlarla büyür; onları sever de. Ama babasının sırrını onlardan saklar.
+        en: "The boy grows up among them, and he loves them too. But he keeps his father's secret from them."
 
   - id: gece
     title: { tr: Gece, en: Night }
@@ -65,15 +68,20 @@ scenes:
         face: 2
         sfx: kalp_atisi
         tr: Geceleri tek başına ormana gider, yaratıkların kalplerini dinler. Bağı kendi kendine öğrenir.
+        en: "At night he goes to the forest alone and listens to the hearts of the creatures. He learns the bond by himself."
       - show: dagiyesi
         tr: Babasıyla taşına götürdükleri dağ iyesi onu tanır ve yanında kalmayı seçer.
+        en: "The mountain spirit he and his father carried back to its stone knows him, and chooses to stay with him."
       - show: tulpar
         tr: Ardından bir yel ruhu gelir; rüzgârdan doğmuş, ayağı yere değmeyen kanatlı bir tay.
+        en: "Then a wind spirit comes: a winged foal born of the wind, its hooves never touching the ground."
       - show: itbarak
         fx: shake
         tr: Bir gece itbaraklar yine obanın ağıllarına dadanır. Bu kez babası yanında değildir.
+        en: "One night the itbaraks haunt the clan's folds again. This time his father is not beside him."
       - battle: p4_agil
       - tr: Sabah çobanlar ağılların çevresinde tuhaf izler görür, Gök Tengri'ye şükreder. Kimse bilmez.
+        en: "In the morning the shepherds find strange tracks around the folds and thank Gök Tengri. No one knows."
 
   - id: yillar
     title: { tr: Yıllar, en: Years }
@@ -83,9 +91,12 @@ scenes:
     tint: '#4A3040'
     lines:
       - tr: Yıllar geçer. Çocuk, delikanlı olur.
+        en: "The years pass. The boy becomes a young man."
       - show: delikanli
         face: 2
         tr: Babasının mezarının başına her gidişinde aynı şeyi tekrar eder.
+        en: "Every time he goes to his father's grave, he says the same thing."
       - who: delikanli
         face: 3
         tr: Şahmeran'ı bulacağım, baba. Hesabını soracağım.
+        en: "I will find Şahmeran, father. I will make her pay."

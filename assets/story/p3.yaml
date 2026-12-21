@@ -41,22 +41,28 @@ scenes:
     tint: '#4A3A2A'
     lines:
       - tr: Sonraki günlerde baba yavaş yavaş solmaya başlar. Önce yürürken durup soluklanır olur, sonra ormana gitmez olur.
+        en: "In the days that follow the father slowly begins to fade. First he stops to catch his breath as he walks, then he stops going to the forest."
       - show: baba
         face: 2
         sfx: oksuruk
         tr: Kolundaki sıyrık kapanmamış, kararmıştır.
+        en: "The scratch on his arm has not closed; it has turned black."
       - show: emci
         face: 1
         tr: Obanın emçisi otlar kaynatır, tütsüler yakar.
+        en: "The clan's healer boils herbs and burns incense."
       - who: emci
         face: 2
         tr: Bu yara kapanmıyor. Hangi otu sürsem altında kararıyor.
+        en: "This wound won't close. Whatever herb I rub on it, it darkens underneath."
       - show: emci
         face: 3
         tr: Otlar da, tütsüler de fayda etmez.
+        en: "Neither herbs nor incense help."
       - show: cocuk
         face: 3
         tr: Çocuk o zaman anlar. Şahmeran'ın zehri babasının kanına karışmıştır.
+        en: "Then the boy understands. Şahmeran's venom has mixed into his father's blood."
 
   - id: songece
     title: { tr: Son gece, en: The last night }
@@ -65,18 +71,24 @@ scenes:
     tint: '#2A1A12'
     lines:
       - tr: Son gecesinde baba oğlunu yanına çağırır.
+        en: "On his last night the father calls his son to his side."
       - show: gokboru
         tr: Gökbörü çadırın kapısında yatar.
+        en: "Gökbörü lies at the door of the tent."
       - who: baba
         face: 1
         tr: Seninle geçen her gün güzeldi, evlat.
+        en: "Every day with you was beautiful, son."
       - who: baba
         face: 1
         tr: Ormanı, kurdu, gece yarısı kovaladığımız gölgeleri... Hepsini seninle paylaştım. Daha ne isterim.
+        en: "The forest, the wolf, the shadows we chased at midnight... I shared it all with you. What more could I want."
       - show: cocuk
         face: 3
         tr: Çocuk ağlar. Baba elini onun saçlarına koyar ve öyle kalır.
+        en: "The boy weeps. His father lays a hand on his hair and leaves it there."
       - tr: Sabah olduğunda eli soğumuştur.
+        en: "By morning the hand has gone cold."
 
   - id: yug
     title: { tr: Yuğ, en: The funeral }
@@ -85,9 +97,13 @@ scenes:
     tint: '#3A3A40'
     lines:
       - tr: Yuğ günü obanın bütün çadırları babanın çadırının önünde toplanır.
+        en: "On the day of the yuğ, every tent of the clan gathers before the father's tent."
       - tr: Kadınlar ağıt yakar. Erkekler atlarını çadırın çevresinde döndürür.
+        en: "The women sing laments. The men ride their horses in circles around the tent."
       - show: gokboru
         sfx: bozkurt_uluma
         tr: Gökbörü kimseye görünmeden mezarın başına kadar gelir, uzun uzun ulur.
+        en: "Unseen by anyone, Gökbörü comes all the way to the grave and howls long and low."
       - show: gokboru
         tr: Sonra bozkıra doğru yürür ve bir daha görünmez.
+        en: "Then he walks off toward the steppe and is never seen again."

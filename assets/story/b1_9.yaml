@@ -32,7 +32,7 @@ cast:
 
 scenes:
   - id: yerin_altinin_hani
-    title: { tr: "Yerin altının hanı" }
+    title: { tr: "Yerin altının hanı", en: "Khan of the underworld" }
     music: erlik
     ambience: tamag
     bg: bg_b1_tamag_yarik.jpg
@@ -41,41 +41,53 @@ scenes:
       - sfx: deprem
         fx: shake
         tr: "Yer yarılır. Yarığın içinden önce bir soğuk yükselir, sonra bir karaltı."
+        en: "The earth splits. From the chasm rises first a cold, then a dark shape."
       - show: erlik
         tr: "Dev gibi bir gölge. Kara sakalı dizlerine iner, gözleri kara su gibidir. Başında demirden bir taç."
+        en: "A shadow like a giant. His black beard reaches his knees, his eyes are like black water. On his head, a crown of iron."
       - who: erlik
         tr: "Benim yurduma kim izinsiz girdi?"
+        en: "Who has entered my land without leave?"
       - who: erlik
         tr: "Benim yurdumdan ruh çıkarmaya kim kalktı?"
+        en: "Who dares to take a soul out of my land?"
       - who: delikanli
         face: 3
         tr: "Babamı almaya geldim."
+        en: "I have come for my father."
       - who: erlik
         tr: "Baban mı? Burada kimse kimsenin babası değildir. Buraya inen herkes benimdir."
+        en: "Your father? Here no one is anyone's father. Everyone who comes down here is mine."
       - who: erlik
         tr: "Kayra’nın göğü size yetmedi mi, yukarının çocukları? Bir de benim karanlığıma mı göz diktiniz?"
+        en: "Was Kayra's sky not enough for you, children of the world above? Now you covet my darkness too?"
       - show: baba
         face: 3
         tr: "Babası oğlunun önüne geçmek ister. Delikanlı onu kolundan tutup geri çeker."
+        en: "His father wants to step in front of his son. The young man takes him by the arm and pulls him back."
       - who: delikanli
         face: 3
         tr: "Bu kez arkamda dur, baba."
+        en: "This time, stand behind me, father."
       - battle: b1_erlik
 
   - id: gokten_bir_ok
-    title: { tr: "Gökten bir ok" }
+    title: { tr: "Gökten bir ok", en: "An arrow from the sky" }
     music: destansi
     bg: bg_b1_tamag_yarik.jpg
     tint: '#3A1A1A'
     lines:
       - show: erlik
         tr: "Erlik yaralı, geri çekilir. Yer yeniden yarılır."
+        en: "Wounded, Erlik draws back. The earth splits again."
       - who: erlik
         tr: "Bugün Kayra’nın oğlu seni korudu, yabancı. Yarın kimse korumayacak."
+        en: "Today Kayra's son protected you, stranger. Tomorrow no one will."
       - tr: "Erlik yarığın içine çekilir. Yarık kapanır. Yenilmemiştir; yalnızca yerin daha derin katlarına çekilip gözden kaybolmuştur."
+        en: "Erlik withdraws into the chasm. The chasm closes. He has not been defeated; he has only withdrawn to the deeper layers of the earth and vanished from sight."
 
   - id: mergen
-    title: { tr: "Mergen" }
+    title: { tr: "Mergen", en: "Mergen" }
     music: sakin
     ambience: tamag
     bg: bg_b1_tamag.jpg
@@ -83,21 +95,32 @@ scenes:
     lines:
       - show: mergen
         tr: "Mergen yayını indirip delikanlının yanına gelir. Uzun boylu, kartal tüylü bir avcı. Erlik’in kaybolduğu karanlığa uzun uzun bakar."
+        en: "Mergen lowers his bow and comes to the young man's side. A tall hunter with eagle feathers. He gazes long into the darkness where Erlik vanished."
       - who: mergen
         tr: "Onu ilk kez görüyorsun. Ben onu dünya daha yokken tanırım. Dinle, sana anlatayım."
+        en: "You are seeing him for the first time. I have known him since before the world existed. Listen, let me tell you."
       - who: mergen
         tr: "En başta ne yer vardı ne gök. Yalnızca uçsuz bucaksız bir su vardı. Babam Kayra Han o suyun üstünde yalnızdı."
+        en: "In the beginning there was neither earth nor sky. There was only an endless water. My father Kayra Khan was alone above that water."
       - who: mergen
         tr: "Yalnızlığından bir yoldaş yarattı; ilk yaratılan oydu. İkisi iki kara kaz olup suyun üstünde uçtular."
+        en: "Out of his loneliness he created a companion; he was the first to be created. The two of them became two black geese and flew above the water."
       - who: mergen
         tr: "Yoldaşı kendini Kayra’dan üstün görmek istedi, yükseğe uçmaya kalktı, düştü. Kayra onu kurtardı ve ondan bir şey istedi: suyun dibine dalıp bir avuç toprak getirmesini."
+        en: "The companion wanted to think himself greater than Kayra, tried to fly higher, and fell. Kayra saved him and asked one thing of him: to dive to the bottom of the water and bring back a handful of earth."
       - who: mergen
         tr: "O daldı, toprağı getirdi. Ama bir parçasını, kendine ait bir dünya kurmak için ağzında sakladı."
+        en: "He dove and brought the earth. But he hid a piece of it in his mouth, to build a world of his own."
       - who: mergen
         tr: "Kayra avucundaki toprağı suyun üstüne serpti, toprak büyüdü, yer oldu. Ağızdaki toprak da büyüdü. Öyle büyüdü ki onu boğacak oldu, tükürmek zorunda kaldı. Tükürdüğü yerlerde bataklıklar oluştu."
+        en: "Kayra scattered the earth in his palm over the water; the earth grew and became the land. The earth in the mouth grew too. It grew so much that it nearly choked him, and he had to spit it out. Where he spat, marshes formed."
       - who: mergen
         tr: "Kayra ona kızmadı, yalnızca dedi ki: “Bundan sonra senin adın Erlik olsun. Göğün ışığı sana yasak. Yerin altına git.” Erlik o gün yerin altına indi, o günden beri de orada."
+        en: "Kayra was not angry with him; he only said: “From now on your name shall be Erlik. The light of the sky is forbidden to you. Go beneath the earth.” That day Erlik went beneath the earth, and he has been there ever since."
       - tr: "Mergen susar. Sonra delikanlıya döner."
+        en: "Mergen falls silent. Then he turns to the young man."
       - who: mergen
         tr: "Yenilmedi, unutma. Yalnızca çekildi. Erlik hiçbir şeyi unutmaz."
+        en: "He was not defeated, remember that. He only withdrew. Erlik forgets nothing."
       - tr: "Mergen bir göz kırpımında yoktur. Yalnızca yerde, okunun düştüğü yerde, bir kartal tüyü kalır."
+        en: "In the blink of an eye Mergen is gone. Only an eagle feather remains on the ground, where his arrow fell."
