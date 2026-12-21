@@ -43,7 +43,8 @@ scenes:
         face: 3
         tr: "Aybüke!"
         en: "Aybüke!"
-      - show: alkarisi
+      - sfx: albasti
+        show: alkarisi
         tr: "Aybüke yavaşça döner. Yüzü onun yüzüdür; ama gözleri sıcak bir şeye bakan aç bir hayvanın gözleridir. Ayakları ters basar."
         en: "Aybüke turns slowly. Her face is her own; but her eyes are those of a hungry beast looking at something warm. Her feet are set backwards."
       - who: alkarisi
@@ -95,7 +96,8 @@ scenes:
     bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
     tint: '#3A3A44'
     lines:
-      - tr: "Son darbede Al Karısı bir çığlıkla Aybüke'nin bedeninden kopar, rüzgâra karışıp dağılır."
+      - sfx: fisilti
+        tr: "Son darbede Al Karısı bir çığlıkla Aybüke'nin bedeninden kopar, rüzgâra karışıp dağılır."
         en: "With the final blow Al Karısı tears free of Aybüke's body with a scream, mingles with the wind and scatters."
       - tr: "Aybüke delikanlının kollarına yığılır. Gözlerini açtığında gözleri yeniden kendi gözleridir."
         en: "Aybüke collapses into the young man's arms. When she opens her eyes, they are her own again."

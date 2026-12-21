@@ -45,7 +45,13 @@ enum SfxSound {
   ejderhaKukreme('ejderha_kukreme'),
   civcivCigligi('civciv_cigligi'),
   kamDavulu('kam_davulu'),
-  kahkaha('kahkaha');
+  kahkaha('kahkaha'),
+
+  // İkinci Sezon (21 Ara, tool/sfx/s2.py).
+  fisilti('fisilti'),
+  albasti('albasti'),
+  tasCatlama('tas_catlama'),
+  budama('budama');
 
   const SfxSound(this.file, [this.volume = 1.0]);
 

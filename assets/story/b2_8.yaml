@@ -48,7 +48,7 @@ scenes:
         en: "By the time the young man arrives, it is all over."
       - tr: "Kutlu Dağ kayasının çevresinde büyük bir ateş yakılmış, kızan taşın üstüne sirke dökülmüş."
         en: "A great fire has been lit around the rock of Kutlu Dağ, and vinegar poured over the glowing stone."
-      - sfx: deprem
+      - sfx: tas_catlama
         fx: shake
         tr: "Kaya bin parçaya ayrılmıştır."
         en: "The rock has split into a thousand pieces."
