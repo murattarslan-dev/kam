@@ -876,23 +876,26 @@ class _RoadPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
     final p = [for (final r in points) r.pos];
+    // Yumuşak, bulanık iz (ilk sürümdeki gibi) üstüne adım adım noktalar.
     canvas.drawPath(
       _smooth(p),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 9
+        ..strokeWidth = 10
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0x592B1B11),
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0x402B1B11)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
+    final shade = Paint()..color = const Color(0x552B1B11);
     for (var i = 0; i < p.length - 1; i++) {
-      final dash = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.5
-        ..strokeCap = StrokeCap.round
-        ..color = points[i].color;
+      final dot = Paint()..color = points[i].color;
       for (final m in _segment(p, i).computeMetrics()) {
-        for (var d = 0.0; d < m.length; d += 16) {
-          canvas.drawPath(m.extractPath(d, math.min(d + 9, m.length)), dash);
+        for (var d = 0.0; d < m.length; d += 13) {
+          final t = m.getTangentForOffset(d);
+          if (t == null) continue;
+          canvas.drawCircle(t.position, 3.4, shade);
+          canvas.drawCircle(t.position, 2.4, dot);
         }
       }
     }
@@ -931,8 +934,9 @@ void _cubic(Path path, List<Offset> p, int i) {
   final p1 = p[i];
   final p2 = p[i + 1];
   final p3 = i + 2 < p.length ? p[i + 2] : p2;
-  final c1 = p1 + (p2 - p0) / 6;
-  final c2 = p2 - (p3 - p1) / 6;
+  // Teğetler Catmull-Rom'dan biraz uzun: kıvrımlar daha yuvarlak.
+  final c1 = p1 + (p2 - p0) / 4.5;
+  final c2 = p2 - (p3 - p1) / 4.5;
   path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
 }
 
