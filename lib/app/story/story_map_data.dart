@@ -8,7 +8,7 @@ import '../ui_assets.dart';
 ///
 /// Konumlar görselin oranı: x 0-1 soldan, y 0-1 yukarıdan. Pinler anlatı
 /// belgesinin bölüm başlıklarından çıkarıldı (Önsöz 4, 1. kitap 10, 2. kitap
-/// 10, 3. kitap 5). Yerleşim şeması: /mnt/project-files/ui/v3/harita/.
+/// 10, 3. kitap 10). Yerleşim şeması: /mnt/project-files/ui/v3/harita/.
 class StoryChapter {
   const StoryChapter(
     this.id,
@@ -66,6 +66,11 @@ class StoryChapter {
     'b3_3' => l.ch3_3,
     'b3_4' => l.ch3_4,
     'b3_5' => l.ch3_5,
+    'b3_6' => l.ch3_6,
+    'b3_7' => l.ch3_7,
+    'b3_8' => l.ch3_8,
+    'b3_9' => l.ch3_9,
+    'b3_10' => l.ch3_10,
     _ => id,
   };
 
@@ -117,12 +122,18 @@ const List<StoryChapter> storyChapters = [
   StoryChapter('b2_9', 2, 9, 835 / 1500, 600 / 2000),
   // Geçici konum (S2 10 bölüm, 21 Ara); harita en sonda yeniden planlanacak.
   StoryChapter('b2_10', 2, 10, 1000 / 1500, 720 / 2000),
-  // 3. kitap: Tarkan'ın kül izi, doğu ve güneydoğu.
+  // 3. kitap: göç yolu doğudan güneye, Ergenekon güneydoğuda. 6-10 geçici
+  // konum (S3 10 bölüm, 21 Ara); harita en sonda yeniden planlanacak.
   StoryChapter('b3_1', 3, 1, 1250 / 1500, 850 / 2000),
   StoryChapter('b3_2', 3, 2, 1110 / 1500, 975 / 2000),
   StoryChapter('b3_3', 3, 3, 1385 / 1500, 1110 / 2000),
-  StoryChapter('b3_4', 3, 4, 1210 / 1500, 1470 / 2000),
-  StoryChapter('b3_5', 3, 5, 1260 / 1500, 1730 / 2000),
+  StoryChapter('b3_4', 3, 4, 1210 / 1500, 1290 / 2000),
+  StoryChapter('b3_5', 3, 5, 1350 / 1500, 1420 / 2000),
+  StoryChapter('b3_6', 3, 6, 1210 / 1500, 1470 / 2000),
+  StoryChapter('b3_7', 3, 7, 1100 / 1500, 1560 / 2000),
+  StoryChapter('b3_8', 3, 8, 1300 / 1500, 1600 / 2000),
+  StoryChapter('b3_9', 3, 9, 1260 / 1500, 1730 / 2000),
+  StoryChapter('b3_10', 3, 10, 1050 / 1500, 1760 / 2000),
 ];
 
 /// Yan hikaye: çıpa bölümü geçilince açılır.

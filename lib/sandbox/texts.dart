@@ -166,6 +166,7 @@ String _tozNameEn(String id) {
     'karabasan' => 'Nightmare',
     'aybukeDirenir' => 'Aybüke Resists',
     'mergenOku' => 'Mergen\'s Arrow',
+    'kutUyanir' => 'Kut Awakened',
     'okYarasi' => 'Arrow Wound',
     'dirilis' => 'Revival',
     'gecici_onderDarbesi' => 'Leader\'s Blow',
@@ -194,6 +195,7 @@ String tozNameTr(String id) => switch (id) {
   'karabasan' => 'Karabasan',
   'aybukeDirenir' => 'Aybüke Direniyor',
   'mergenOku' => 'Mergen\'in Oku',
+  'kutUyanir' => 'Kut Uyandı',
   'okYarasi' => 'Ok Yarası',
   'dirilis' => 'Diriliş',
   'boru_yuregi' => 'Börü Yüreği',
@@ -765,12 +767,15 @@ String scenarioLine(String tr) => appIsTurkish
         'Şahmeran kuyruğunu savurdu; kimse onun karşısında ayakta duramadı' =>
           'Shahmaran swung her tail; no one could stand against her',
         'Sürüdeki itbarak kuyruğunu kıstırıp karanlığa kaçtı; yaralı olan '
-                'yere yattı, boynunu uzattı' =>
+            'yere yattı, boynunu uzattı' =>
           'One itbarak tucked its tail and fled into the dark; the wounded '
               'one lay down and bared its neck',
         'Hüma düştü' => 'Hüma has fallen',
         'Şahmeran yere yığıldı' => 'Shahmaran collapsed',
         'Aybüke: Yanıyorum!' => 'Aybüke: I\'m burning!',
         'Aybüke: Bırak beni!' => 'Aybüke: Let me go!',
+        'Tarkan\'ın son darbesi ıskaladı; dağ çöktü' =>
+          'Tarkan\'s final blow missed; the mountain fell',
+        'Delikanlının Kut\'u tam uyandı' => 'The young man\'s Kut fully awoke',
         _ => tr,
       };

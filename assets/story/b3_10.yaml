@@ -1,0 +1,111 @@
+# Üçüncü Sezon 10 · Hayat ağacı
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_10
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  tulparT:
+    tr: "Tulpar"
+    en: "Tulpar"
+    portrait: ../ui/heroes/hero_tulpar_3.webp
+    cutout: true
+    side: left
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    portrait: ../ui/heroes/hero_huma_3.webp
+    cutout: true
+    side: left
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: irmak_kiyisi
+    title: { tr: "Irmak kıyısı", en: "The Riverbank" }
+    music: sakin
+    ambience: dere
+    bg: [bg_b3_irmak.jpg, bg_p1_nehir.jpg]
+    tint: '#3A5A4A'
+    lines:
+      - tr: "Birkaç gün sonra Tarkan ırmak kıyısına iner. Bir kişneme duyar."
+        en: "A few days later Tarkan goes down to the riverbank. He hears a neigh."
+      - show: tulparT
+        tr: "Kıyıda kanatlı gibi bir at beklemektedir; Tarkan'ın Tulpar'ı. Erlik sökülünce kaçıp buraya gelmiş, günlerdir beklemiştir."
+        en: "On the bank a horse that seems winged is waiting: Tarkan's Tulpar. When Erlik was torn out it fled here, and it has waited for days."
+      - tr: "Tulpar Tarkan'ın önünde durur, başını omzuna dayar."
+        en: "Tulpar stops before Tarkan and rests its head on his shoulder."
+      - who: tarkan
+        face: 2
+        tr: "Beni affettin mi?"
+        en: "Have you forgiven me?"
+  - id: veda
+    title: { tr: "Veda", en: "Farewell" }
+    music: destansi
+    ambience: atlar
+    bg: [bg_b3_eriyen_yol.jpg, bg_b1_kervan.jpg]
+    tint: '#5A4A30'
+    lines:
+      - tr: "Tarkan ile Aybüke atlarının başında durur."
+        en: "Tarkan and Aybüke stand beside their horses."
+      - who: tarkan
+        face: 3
+        tr: "Babamızı arkadan vuran adam hâlâ onun yerinde oturuyor. Kardeşimin peşine adam salıyor. Gidip indireceğiz onu."
+        en: "The man who stabbed our father in the back still sits in his place. He sends men after my sister. We are going to bring him down."
+      - who: aybuke
+        face: 2
+        tr: "Babamın yarım kalan işini bitireceğiz."
+        en: "We will finish our father's unfinished work."
+      - tr: "Aybüke delikanlıya döner. Bir şey söyleyecek gibi olur, söylemez. Elini onun eline bırakır, sonra çeker."
+        en: "Aybüke turns to the young man. She seems about to say something, but does not. She lays her hand in his, then draws it back."
+      - who: tarkan
+        face: 1
+        tr: "Andımız duruyor, kardeşim."
+        en: "Our oath still stands, brother."
+      - who: delikanli
+        face: 1
+        tr: "Duruyor."
+        en: "It stands."
+      - tr: "Tarkan Tulpar'ını mahmuzlar. Delikanlı onun uzaklaşmasını izlerken Tamag'da tanıdığı yaşlı hükümdarı, yüzündeki dinmeyen öfkeyi düşünür."
+        en: "Tarkan spurs his Tulpar. Watching him ride away, the young man thinks of the old ruler he met in Tamag, and the anger that never left his face."
+      - tr: "Halk Ergenekon'dan çıkıp bozkıra yayılır."
+        en: "The people leave Ergenekon and spread across the steppe."
+  - id: agac
+    title: { tr: "Ağaç", en: "The Tree" }
+    music: destansi
+    ambience: ruzgar
+    bg: [bg_b3_hayat_agaci.jpg, bg_b2_kayali_bozkir.jpg]
+    tint: '#4A5A3A'
+    lines:
+      - tr: "Ve bir sabah, bozkırın tam ortasında, bir gecede dev bir ağaç yükselir. Kökleri yerin altına, dalları göğe uzanır."
+        en: "And one morning, in the very middle of the steppe, a giant tree rises overnight. Its roots reach beneath the earth, its branches into the sky."
+      - tr: "Kimse onun nereden geldiğini bilmez."
+        en: "No one knows where it came from."
+      - show: bozkurt
+        tr: "Delikanlı onun gölgesinde durur. Hüma bir dala, Gökbörü ayaklarının dibine yerleşir."
+        en: "The young man stands in its shade. Hüma settles on a branch, Gökbörü at his feet."
+      - tr: "Delikanlı, babasının elini saçlarında hisseder gibi olur."
+        en: "The young man almost feels his father's hand in his hair."

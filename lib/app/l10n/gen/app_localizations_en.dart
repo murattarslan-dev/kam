@@ -362,19 +362,34 @@ class LEn extends L {
   String get ch2_10 => 'Pruning';
 
   @override
-  String get ch3_1 => 'The Custom';
+  String get ch3_1 => 'The Migration';
 
   @override
-  String get ch3_2 => 'Defeat';
+  String get ch3_2 => 'Thirst';
 
   @override
-  String get ch3_3 => 'Kayra';
+  String get ch3_3 => 'The Dark Pass';
 
   @override
-  String get ch3_4 => 'Chaos';
+  String get ch3_4 => 'The Raiders';
 
   @override
-  String get ch3_5 => 'The End';
+  String get ch3_5 => 'The Watch';
+
+  @override
+  String get ch3_6 => 'The Mouth of the Valley';
+
+  @override
+  String get ch3_7 => 'Kayra';
+
+  @override
+  String get ch3_8 => 'The Iron Mountain';
+
+  @override
+  String get ch3_9 => 'The Reckoning';
+
+  @override
+  String get ch3_10 => 'The Tree of Life';
 
   @override
   String get bookPrologue => 'Prologue';

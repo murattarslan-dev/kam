@@ -354,6 +354,18 @@ Map<String, BattleCoach> get _coaches => {
           'the bench and send someone else in its place.',
     ),
   ]),
+  'b3_vadi': _delikanliCoach([
+    tx(
+      'Halk arkamda. Dayanmalıyım; ama ona zarar vermeden.',
+      'The people are behind me. I must hold; but without harming him.',
+    ),
+  ]),
+  'b3_erlik': _delikanliCoach([
+    tx(
+      'Ona el kaldırmaya gelmedim. İçindekini söküp alacağım.',
+      'I did not come to strike him. I will tear out what is inside him.',
+    ),
+  ]),
   'b2_albasti': _delikanliCoach([
     tx(
       'Aybüke hâlâ orada, içeride. Al Karısı zayıfladıkça o da direnecek.',
@@ -385,6 +397,8 @@ String _botName(String tr) => appIsTurkish
         'Eşik bekçileri' => 'Threshold Guards',
         'Al Karısı' => 'Al Karısı',
         'Yelbeğen' => 'Yelbegen',
+        'Yalçuk' => 'Yalchuk',
+        'Yağmacılar' => 'Raiders',
         _ => tr,
       };
 
@@ -398,7 +412,10 @@ Map<String, StoryBattle> get storyBattles => {
       scriptedLoss: e.value.scriptedLoss,
       coach: _coaches[e.key],
       music: switch (e.key) {
-        'b1_erlik' || 'b2_albasti' => MusicTrack.erlik,
+        'b1_erlik' ||
+        'b2_albasti' ||
+        'b3_vadi' ||
+        'b3_erlik' => MusicTrack.erlik,
         'b2_sahmeran' => MusicTrack.tamag,
         _ => null,
       },

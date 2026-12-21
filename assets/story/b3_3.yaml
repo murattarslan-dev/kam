@@ -1,0 +1,77 @@
+# Üçüncü Sezon 3 · Karanlık geçit
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    portrait: ../ui/heroes/hero_huma_3.webp
+    cutout: true
+    side: left
+  yalcuk:
+    tr: "Yalçuk"
+    en: "Yalchuk"
+    portrait: ../ui/heroes/hero_yalcuk_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: gunes_girmeyen
+    title: { tr: "Güneş girmeyen yer", en: "Where the Sun Never Reaches" }
+    music: gizemli
+    ambience: ruzgar
+    bg: [bg_b3_gecit.jpg, bg_b1_magara.jpg]
+    tint: '#1E2230'
+    lines:
+      - tr: "Kervan iki dağın arasında dar bir geçide girer. Kayalar o kadar yüksektir ki öğlen bile gün ışığı dibe inmez."
+        en: "The caravan enters a narrow pass between two mountains. The rocks are so high that even at noon the daylight never reaches the floor."
+      - sfx: fisilti
+        tr: "Fısıltılar yankılanır; kimin ağzından çıktığı belli değildir."
+        en: "Whispers echo; no one can tell whose mouths they come from."
+      - who: aybuke
+        face: 3
+        tr: "Ay doğdu mu?"
+        en: "Has the moon risen?"
+      - who: delikanli
+        face: 2
+        tr: "Bilmiyorum. Burada gökyüzü yok."
+        en: "I do not know. There is no sky here."
+      - sfx: kanat_cirpma
+        show: huma
+        tr: "Hüma bir an kanatlanır, geri gelir. Delikanlının omzuna sıkıca tutunur."
+        en: "Hüma takes wing for a moment, then returns. It clings tightly to the young man's shoulder."
+  - id: ay_yiyen
+    title: { tr: "Ay yiyen", en: "The Moon Eater" }
+    music: gergin
+    bg: [bg_b3_gecit.jpg, bg_b1_magara.jpg]
+    tint: '#22263A'
+    lines:
+      - tr: "Geçidin ortasında soğuk, solgun bir ışık yanar. Ay gibi; ama gökte değil, kayaların arasında."
+        en: "In the middle of the pass a cold, pale light glows. Like the moon; but not in the sky, among the rocks."
+      - show: yalcuk
+        tr: "Işığın ortasında Yalçuk durmaktadır. Çevresinde itbaraklar ulur."
+        en: "In the heart of the light stands Yalchuk. Around it, itbaraks howl."
+      - who: yalcuk
+        tr: "Kapı kapandı ama biz kapanmadık, kam. Karanlık bizim yurdumuz. Siz buraya kendi ayağınızla girdiniz."
+        en: "The gate was closed, but we were not, shaman. Darkness is our homeland. You walked in here on your own feet."
+      - tr: "Arabalardaki çocuklar ağlamaya başlar."
+        en: "The children in the carts begin to cry."
+      - battle: b3_gecit
+      - tr: "Savaştan sonra solgun ışık söner. Geçidin ucunda gerçek gün ışığı görünür. Halk koşar gibi çıkar."
+        en: "After the battle the pale light dies. At the end of the pass, true daylight appears. The people all but run out."

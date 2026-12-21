@@ -23,7 +23,7 @@ import 'tournament.dart';
 const Map<Tengri, String> miracleUnlockChapter = {
   Tengri.erlik: 'b1_9',
   Tengri.ulgen: 'b2_10',
-  Tengri.kayra: 'b3_5',
+  Tengri.kayra: 'b3_7',
 };
 
 /// [storyDone] tamamlanan ana bölüm sayısıyla açık mucizeler.

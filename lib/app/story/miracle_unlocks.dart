@@ -7,9 +7,8 @@ import 'story_progress.dart';
 /// Oyuncunun hikayede açtığı mucizeler.
 ///
 /// Mucizeler tengrilerden gelir ve hikayede kitap kitap açılır: 1. kitabın
-/// sonunda Erlik'in, 2. kitabın sonunda Ülgen'in, 3. kitabın sonunda
-/// Kayra'nın üç mucizesi (sıralama 13 Ara önerisi; hikaye yazıldıkça
-/// kesinleşecek). Açılmamış mucize savaş ekranında hiç görünmez
+/// sonunda Erlik'in, 2. kitabın sonunda Ülgen'in, 3. kitabın 7. bölümünde
+/// (Kayra dersi) Kayra'nın üç mucizesi. Açılmamış mucize savaş ekranında hiç görünmez
 /// (Murat 20 Ara: spoiler olmasın).
 /// [done] tamamlanan ana bölüm sayısı (varsayılan: kayıtlı ilerleme).
 Set<MiracleId> unlockedMiracles([int? done]) {
