@@ -105,25 +105,46 @@ class ArenaView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final size = c.biggest;
+        // Sarsıntıda kenarlar boş görünmesin diye arka plan biraz büyük.
+        final background = Transform.scale(
+          scale: 1.05,
+          child: switch (arenaBackgroundFor(size)) {
+            final bg? => Image.asset(
+              bg,
+              fit: BoxFit.cover,
+              // Dizilişin ortası alanın %60'ında: görselin ortası oraya
+              // yakın düşsün.
+              alignment: const Alignment(0, 0.2),
+            ),
+            null => const CustomPaint(painter: _PlaceholderGround()),
+          },
+        );
         return ClipRect(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              switch (arenaBackgroundFor(size)) {
-                final bg? => Image.asset(
-                  bg,
-                  fit: BoxFit.cover,
-                  // Dizilişin ortası alanın %60'ında: görselin ortası oraya
-                  // yakın düşsün.
-                  alignment: const Alignment(0, 0.2),
-                ),
-                null => const CustomPaint(painter: _PlaceholderGround()),
-              },
-              ValueListenableBuilder<double>(
-                valueListenable: clock,
-                builder: (context, _, _) => _frame(size),
-              ),
-            ],
+          child: ValueListenableBuilder<double>(
+            valueListenable: clock,
+            child: background,
+            builder: (context, _, bg) {
+              final now = fx.now;
+              final flash = fx.flashAt(now);
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Transform.translate(
+                    offset: fx.shakeOffset(now) * arenaUnit(size),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [bg!, _frame(size)],
+                    ),
+                  ),
+                  if (flash != null)
+                    IgnorePointer(
+                      child: ColoredBox(
+                        color: flash.$1.withValues(alpha: flash.$2),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         );
       },
@@ -132,6 +153,16 @@ class ArenaView extends StatelessWidget {
 
   Widget _frame(Size size) {
     final now = fx.now;
+    fx.prune();
+    // Kalıcı etkilerin neon parıltısı (Murat 21 Ara).
+    final auras = <String, Color>{};
+    for (final v in fx.units.values) {
+      if (v.fallen) continue;
+      final real = battle.state.unitById(v.id);
+      if (real == null) continue;
+      final c = auraColor([for (final st in real.statuses) st.kind]);
+      if (c != null) auras[v.id] = c;
+    }
     final w = arenaUnit(size);
     final scale = w * _frameToWidth / SpriteSheet.renderSize;
     final geo = _Geo(fx, size, scale, now);
@@ -149,6 +180,7 @@ class ArenaView extends StatelessWidget {
               targetId: targetId,
               targetable: targetable,
               ready: ready,
+              auras: auras,
             ),
           ),
         ),
@@ -318,6 +350,43 @@ class ArenaView extends StatelessWidget {
   }
 }
 
+/// Kalıcı etkinin neon rengi: en önemli etki seçilir (zehir > lanet >
+/// yenilenme > güç > koruma > bağ); yoksa null.
+Color? auraColor(List<StatusKind> kinds) {
+  bool has(Iterable<StatusKind> ks) => kinds.any(ks.contains);
+  if (has(const [StatusKind.poison])) return FxColors.poison;
+  if (has(const [
+    StatusKind.cursed,
+    StatusKind.curseAura,
+    StatusKind.blinded,
+    StatusKind.confused,
+    StatusKind.defenseDown,
+  ])) {
+    return FxColors.curse;
+  }
+  if (has(const [StatusKind.regen])) return FxColors.heal;
+  if (has(const [
+    StatusKind.empowered,
+    StatusKind.attackBuff,
+    StatusKind.sureCrit,
+  ])) {
+    return FxColors.power;
+  }
+  if (has(const [
+    StatusKind.damageReduction,
+    StatusKind.defenseBuff,
+    StatusKind.cover,
+    StatusKind.deathWard,
+    StatusKind.reflect,
+  ])) {
+    return FxColors.shield;
+  }
+  if (has(const [StatusKind.rooted, StatusKind.held, StatusKind.lassoed])) {
+    return const Color(0xFFD9B36A);
+  }
+  return null;
+}
+
 /// Arena birimi: dizilişin (ve kahraman boylarının) ölçüldüğü uzunluk.
 /// Telefonda alan genişliği; alan genişse (katlanabilir açık, tablet yatay)
 /// yükseklikten türetilir ki diziliş ve başlar alana sığsın.
@@ -360,7 +429,11 @@ class _ArenaPainter extends CustomPainter {
     this.targetId,
     required this.targetable,
     required this.ready,
+    required this.auras,
   });
+
+  /// Kahraman → kalıcı etki neon rengi.
+  final Map<String, Color> auras;
 
   final ArenaFx fx;
   final _Geo geo;
@@ -382,6 +455,12 @@ class _ArenaPainter extends CustomPainter {
     }
     for (final u in units) {
       _unit(canvas, u, w);
+    }
+    for (final u in units) {
+      _ambient(canvas, u, w);
+    }
+    for (final p in fx.particles) {
+      _particle(canvas, p, w);
     }
     for (final p in fx.projectiles) {
       _projectile(canvas, p, w);
@@ -492,7 +571,7 @@ class _ArenaPainter extends CustomPainter {
         sheet.fw * k,
         sheet.fh * k,
       );
-      _draw(canvas, sheet.image, src, dst, o, sinceHit, u.glow, glowK);
+      _draw(canvas, sheet.image, src, dst, o, u, glowK);
       return;
     }
     // Karesi yok: kademe görseli, o da yoksa takım renginde daire.
@@ -513,7 +592,7 @@ class _ArenaPainter extends CustomPainter {
         canvas.translate(dst.center.dx * 2, 0);
         canvas.scale(-1, 1);
       }
-      _draw(canvas, img, src, dst, o, sinceHit, u.glow, glowK);
+      _draw(canvas, img, src, dst, o, u, glowK);
       canvas.restore();
       return;
     }
@@ -543,30 +622,52 @@ class _ArenaPainter extends CustomPainter {
     Rect src,
     Rect dst,
     double opacity,
-    double sinceHit,
-    Color? glow,
+    ViewUnit u,
     double glowK,
   ) {
-    final paint = Paint()
-      ..filterQuality = FilterQuality.medium
-      ..color = Colors.white.withValues(alpha: opacity);
-    canvas.drawImageRect(img, src, dst, paint);
-    // Darbe anında kısa beyaz parlama.
-    if (sinceHit < 0.16) {
-      final k = 1 - sinceHit / 0.16;
+    final sinceHit = now - u.hitT0;
+    final glow = u.glow;
+    // Yanan kahraman alev sönene dek turuncu neonla parlar.
+    final aura = auras[u.id] ?? (now < u.burnUntil ? FxColors.fire : null);
+    final w = geo.unit;
+    // Kalıcı etki: gövdenin ardında nabız gibi atan bulanık neon.
+    if (aura != null && !u.fallen) {
+      final pulse = 0.45 + 0.2 * math.sin(now * 4 + u.phase * 3);
+      final sigma = w * 0.012;
       canvas.drawImageRect(
         img,
         src,
-        dst,
+        dst.inflate(w * 0.006),
         Paint()
-          ..filterQuality = FilterQuality.medium
+          ..filterQuality = FilterQuality.low
+          ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
           ..colorFilter = ColorFilter.mode(
-            Colors.white.withValues(alpha: 0.75 * k * opacity),
+            aura.withValues(alpha: pulse * opacity),
             BlendMode.srcIn,
           ),
       );
     }
-    if (glow != null && glowK > 0) {
+    final paint = Paint()
+      ..filterQuality = FilterQuality.medium
+      ..color = Colors.white.withValues(alpha: opacity);
+    canvas.drawImageRect(img, src, dst, paint);
+    // Darbe: önce bembeyaz parlama, ardından darbe renginde iki kez yanıp
+    // sönme.
+    double tint = 0;
+    var tintColor = Colors.white;
+    if (sinceHit >= 0 && sinceHit < 0.08) {
+      tint = 0.9;
+    } else if (sinceHit >= 0.08 && sinceHit < 0.4) {
+      final on = ((sinceHit - 0.08) / 0.08).floor().isEven;
+      tint = on ? 0.6 * (1 - (sinceHit - 0.08) / 0.32) : 0;
+      tintColor = u.hitColor;
+    }
+    // Canı çok azalan kahraman kırmızı nabız atar.
+    if (tint == 0 && !u.fallen && u.maxHp > 0 && u.hp / u.maxHp < 0.25) {
+      tint = 0.12 + 0.12 * math.sin(now * 7);
+      tintColor = const Color(0xFFFF2A1A);
+    }
+    if (tint > 0) {
       canvas.drawImageRect(
         img,
         src,
@@ -574,10 +675,262 @@ class _ArenaPainter extends CustomPainter {
         Paint()
           ..filterQuality = FilterQuality.medium
           ..colorFilter = ColorFilter.mode(
-            glow.withValues(alpha: 0.55 * glowK * opacity),
+            tintColor.withValues(alpha: tint * opacity),
+            BlendMode.srcATop,
+          ),
+      );
+    }
+    if (glow != null && glowK > 0) {
+      // Neon dış ışık + gövdeye hafif renk.
+      final sigma = w * 0.014;
+      canvas.drawImageRect(
+        img,
+        src,
+        dst.inflate(w * 0.008),
+        Paint()
+          ..filterQuality = FilterQuality.low
+          ..blendMode = BlendMode.plus
+          ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
+          ..colorFilter = ColorFilter.mode(
+            glow.withValues(alpha: 0.8 * glowK * opacity),
             BlendMode.srcIn,
           ),
       );
+      canvas.drawImageRect(
+        img,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..colorFilter = ColorFilter.mode(
+            glow.withValues(alpha: 0.4 * glowK * opacity),
+            BlendMode.srcATop,
+          ),
+      );
+    }
+  }
+
+  /// Etkiler sürdükçe kahramanın çevresinde dönen küçük efektler:
+  /// zehirde kabarcık, yenilenmede yükselen ışık, yanmada alev dilleri.
+  void _ambient(Canvas canvas, ViewUnit u, double w) {
+    if (u.fallen) return;
+    final o = u.opacity(now);
+    if (o <= 0.05) return;
+    final a = geo.anchor(u);
+    final head = geo.headHeight(u);
+    final aura = auras[u.id];
+    final burning = now < u.burnUntil;
+    if (aura == null && !burning) return;
+    final seed = u.phase * 13;
+    double rnd(int i, int k) {
+      final x = math.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453;
+      return x - x.floorToDouble();
+    }
+
+    if (aura == FxColors.poison || aura == FxColors.heal) {
+      final c = aura!;
+      final poison = c == FxColors.poison;
+      for (var i = 0; i < 4; i++) {
+        final cyc = (now / (poison ? 1.4 : 1.8) + i / 4) % 1.0;
+        final n = (now / (poison ? 1.4 : 1.8) + i / 4).floor();
+        final x = a.dx + (rnd(i, n) - 0.5) * w * 0.09;
+        final y = a.dy - head * (0.15 + cyc * 0.8);
+        final alpha = math.sin(cyc * math.pi) * 0.8 * o;
+        final r = w * (poison ? 0.008 + cyc * 0.005 : 0.005);
+        if (poison) {
+          canvas.drawCircle(
+            Offset(x, y),
+            r,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4
+              ..color = c.withValues(alpha: alpha),
+          );
+          canvas.drawCircle(
+            Offset(x, y),
+            r,
+            Paint()..color = c.withValues(alpha: alpha * 0.25),
+          );
+        } else {
+          canvas.drawCircle(
+            Offset(x, y),
+            r * 2.4,
+            Paint()
+              ..blendMode = BlendMode.plus
+              ..color = c.withValues(alpha: alpha * 0.4)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 1.5),
+          );
+          canvas.drawCircle(
+            Offset(x, y),
+            r * 0.7,
+            Paint()..color = Colors.white.withValues(alpha: alpha),
+          );
+        }
+      }
+    }
+    if (burning) {
+      final left = ((u.burnUntil - now) / 0.5).clamp(0.0, 1.0);
+      for (var i = 0; i < 6; i++) {
+        final cyc = (now / 0.55 + i / 6) % 1.0;
+        final n = (now / 0.55 + i / 6).floor();
+        final x = a.dx + (rnd(i, n) - 0.5) * w * 0.1;
+        final y = a.dy - head * (0.1 + rnd(i + 7, n) * 0.5) - cyc * w * 0.06;
+        final r = w * 0.02 * (1 - cyc * 0.7);
+        final c = Color.lerp(
+          const Color(0xFFFFF0A0),
+          const Color(0xFFFF3A0A),
+          cyc,
+        )!;
+        canvas.drawCircle(
+          Offset(x, y),
+          r * 1.8,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..color = c.withValues(alpha: 0.75 * left * o * (1 - cyc))
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r),
+        );
+      }
+    }
+  }
+
+  void _particle(Canvas canvas, FxParticle p, double w) {
+    final t = now - p.t0;
+    if (t < 0 || t > p.life) return;
+    final k = t / p.life;
+    final u = p.unitId == null ? null : fx.units[p.unitId];
+    final ground = geo.center + p.base * w;
+    final head = u == null ? w * 0.2 : geo.headHeight(u);
+    var pos =
+        Offset(ground.dx, ground.dy - head * p.lift) +
+        (p.vel * t + Offset(0, 0.5 * p.gravity * t * t)) * w;
+    final r = p.size * w;
+    final fadeIn = t < 0.04 ? t / 0.04 : 1.0;
+    switch (p.kind) {
+      case PKind.spark:
+        final alpha = (1 - k) * fadeIn;
+        canvas.drawCircle(
+          pos,
+          r * 2.2,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..color = p.color.withValues(alpha: 0.55 * alpha)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 1.4),
+        );
+        canvas.drawCircle(
+          pos,
+          r * (1 - k * 0.5),
+          Paint()
+            ..color = Color.lerp(
+              Colors.white,
+              p.color,
+              k,
+            )!.withValues(alpha: alpha),
+        );
+      case PKind.blood:
+        // Yere değince yayvan leke olur ve söner.
+        final floor = ground.dy + r;
+        final landed = pos.dy >= floor && p.gravity > 0;
+        if (landed) pos = Offset(pos.dx, floor);
+        final alpha = (k < 0.7 ? 1.0 : 1 - (k - 0.7) / 0.3) * 0.85;
+        final paint = Paint()..color = p.color.withValues(alpha: alpha);
+        if (landed) {
+          canvas.drawOval(
+            Rect.fromCenter(center: pos, width: r * 2.6, height: r * 0.9),
+            paint,
+          );
+        } else {
+          canvas.drawCircle(pos, r, paint);
+        }
+      case PKind.flame:
+        final c = Color.lerp(
+          const Color(0xFFFFF0A0),
+          k < 0.5 ? p.color : const Color(0xFF8A1A05),
+          k < 0.5 ? k * 2 : (k - 0.5) * 2,
+        )!;
+        final rr = r * (1 - k * 0.6);
+        canvas.drawCircle(
+          pos,
+          rr * 1.6,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..color = c.withValues(alpha: 0.6 * (1 - k) * fadeIn)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, rr * 0.8),
+        );
+      case PKind.bubble:
+        final alpha = math.sin(k * math.pi) * 0.9;
+        final rr = r * (0.6 + k * 0.8);
+        canvas.drawCircle(
+          pos,
+          rr,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = p.color.withValues(alpha: alpha),
+        );
+        canvas.drawCircle(
+          pos,
+          rr * 1.6,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..color = p.color.withValues(alpha: alpha * 0.25)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, rr),
+        );
+      case PKind.dust:
+        canvas.drawCircle(
+          pos,
+          r * (0.6 + k),
+          Paint()
+            ..color = p.color.withValues(alpha: 0.35 * (1 - k) * fadeIn)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.5),
+        );
+      case PKind.ring:
+        final e = Curves.easeOut.transform(k);
+        final rect = Rect.fromCenter(
+          center: ground,
+          width: r * (0.4 + e),
+          height: r * (0.4 + e) * 0.36,
+        );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 6 * (1 - k) + 1
+            ..color = p.color.withValues(alpha: 0.5 * (1 - k))
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2 * (1 - k) + 0.5
+            ..color = p.color.withValues(alpha: 0.9 * (1 - k)),
+        );
+      case PKind.pillar:
+        final alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+        final width = r * (1 - k * 0.4);
+        final h = head * 1.6;
+        final rect = Rect.fromLTWH(
+          ground.dx - width / 2,
+          ground.dy - h,
+          width,
+          h,
+        );
+        canvas.drawRect(
+          rect,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.3)
+            ..shader = LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                p.color.withValues(alpha: 0.55 * alpha),
+                p.color.withValues(alpha: 0.25 * alpha),
+                p.color.withValues(alpha: 0),
+              ],
+            ).createShader(rect),
+        );
     }
   }
 

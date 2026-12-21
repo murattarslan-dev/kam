@@ -27,6 +27,17 @@ enum SfxSound {
   bozkurtUluma('bozkurt_uluma'),
   bozkurtHirlama('bozkurt_hirlama'),
 
+  // Savaş vuruşları ve etkileri (21 Ara, tool/sfx/savas.py).
+  vurus('vurus'),
+  vurusKritik('vurus_kritik'),
+  kan('kan', 0.8),
+  iska('iska'),
+  olum('olum'),
+  iyilesme('iyilesme'),
+  zehir('zehir'),
+  yanma('yanma'),
+  guc('guc'),
+
   // Hikaye satır sesleri (YAML'da `sfx:` dosya adıyla).
   kalpAtisi('kalp_atisi'),
   yilanTislama('yilan_tislama'),
