@@ -57,11 +57,6 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
   Size _viewport = Size.zero;
   Size _map = Size.zero;
 
-  /// Önizleme (Murat 21 Ara): bütün pinler, yollar ve yer simgeleri yalnız
-  /// ekranda görünür; ilerlemeye hiçbir şey yazılmaz. Yayından önce
-  /// kaldırılacak test aracı.
-  bool _preview = false;
-
   /// Üst çubukla alt kısım (Devam et, sohbet şeridi, alt menü) arasındaki
   /// açık bölge; pinler bunun dışında çubukların arkasında kalır.
   Rect? _visible;
@@ -195,7 +190,6 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
                 size: _map,
                 progress: _progress,
                 pulse: _pulse,
-                preview: _preview,
               ),
             ),
             Positioned.fill(
@@ -211,14 +205,6 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            Positioned(
-              left: (_area ?? _open).left + 8,
-              top: (_area ?? _open).bottom - 56,
-              child: _PreviewToggle(
-                on: _preview,
-                onTap: () => setState(() => _preview = !_preview),
-              ),
-            ),
           ],
         );
       },
@@ -232,22 +218,19 @@ class _MapContent extends StatelessWidget {
     required this.size,
     required this.progress,
     required this.pulse,
-    this.preview = false,
   });
 
   final Size size;
   final StoryProgress progress;
   final Animation<double> pulse;
-  final bool preview;
 
-  /// Çizimde sayılan geçilmiş bölüm (önizlemede hepsi).
-  int get _done => preview ? storyChapters.length : progress.done;
+  int get _done => progress.done;
   bool get _finished => _done >= storyChapters.length;
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final cur = preview ? null : progress.current;
+    final cur = progress.current;
     Offset at(Offset rel) => Offset(rel.dx * size.width, rel.dy * size.height);
     final pins = <Widget>[];
     for (var i = 0; i < _done; i++) {
@@ -364,50 +347,6 @@ class _MapContent extends StatelessWidget {
         height: box + dy * 2,
         child: child,
       );
-}
-
-/// Önizleme düğmesi: göz simgesi, açıkken altın.
-class _PreviewToggle extends StatelessWidget {
-  const _PreviewToggle({required this.on, required this.onTap});
-
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = tx('Haritanın tamamı', 'Whole map');
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        toggled: on,
-        label: label,
-        child: GestureDetector(
-          onTap: () {
-            Sfx.instance.play(SfxSound.tiklama);
-            onTap();
-          },
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xCC2B1B11),
-              border: Border.all(
-                color: on ? KamColors.gold : const Color(0x88E8D9B5),
-                width: 2,
-              ),
-            ),
-            child: Icon(
-              on ? Icons.visibility : Icons.visibility_outlined,
-              color: on ? KamColors.gold : const Color(0xFFE8D9B5),
-              size: 24,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Haritanın ortasındaki Hayat Ağacı; dokununca araştırma ekranı.
