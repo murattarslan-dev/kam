@@ -41,7 +41,8 @@ scenes:
     lines:
       - tr: "Herkes uyurken Aybüke ateşin başında oturur."
         en: "While everyone sleeps, Aybüke sits by the fire."
-      - show: babahayali
+      - sfx: fisilti
+        show: babahayali
         tr: "Ateşin öbür yanında, dumanın arasında bir adam belirir. İri yarı, ak sakallı, kaftanı yırtık."
         en: "On the other side of the fire, in the smoke, a man appears. Broad-shouldered, white-bearded, his kaftan torn."
       - who: aybuke

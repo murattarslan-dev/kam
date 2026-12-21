@@ -56,7 +56,8 @@ scenes:
         face: 1
         tr: "Söz."
         en: "I promise."
-      - tr: "Delikanlı güneye döner. Aybüke onun arkasından bakar; yüzünde ne sevgi ne hüzün vardır. Boştur."
+      - sfx: albasti
+        tr: "Delikanlı güneye döner. Aybüke onun arkasından bakar; yüzünde ne sevgi ne hüzün vardır. Boştur."
         en: "The young man turns south. Aybüke watches him go; on her face there is neither love nor sorrow. It is empty."
   - id: magara
     title: { tr: "Mağara", en: "The Cave" }

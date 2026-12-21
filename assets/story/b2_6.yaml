@@ -29,7 +29,7 @@ scenes:
   - id: yanan_oba
     title: { tr: "Yanan oba", en: "The Burning Clan" }
     music: gergin
-    ambience: ocak
+    ambience: yangin
     bg: [bg_b2_yanan_oba.jpg, bg_p4_oba.jpg]
     tint: '#5A1E10'
     lines:
@@ -81,7 +81,8 @@ scenes:
     bg: bg_b1_kamp_atesi.jpg
     tint: '#2A2238'
     lines:
-      - who: aybuke
+      - sfx: fisilti
+        who: aybuke
         face: 2
         tr: "Babam yine geldi dün gece. Bir yer söyledi. Doğuda, obaların ortasında bir kaya varmış."
         en: "My father came again last night. He named a place. In the east, in the middle of the clans, there's a rock."
@@ -101,5 +102,6 @@ scenes:
         face: 1
         tr: "Babamın sesini tanımam mı sanıyorsun?"
         en: "Do you think I wouldn't know my own father's voice?"
-      - tr: "Aybüke'nin gözleri ateşi yansıtır. Ama ateşten daha soğuk bir şey yansıtır."
+      - sfx: albasti
+        tr: "Aybüke'nin gözleri ateşi yansıtır. Ama ateşten daha soğuk bir şey yansıtır."
         en: "Aybüke's eyes reflect the fire. But they reflect something colder than fire, too."

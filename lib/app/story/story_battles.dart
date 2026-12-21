@@ -397,7 +397,11 @@ Map<String, StoryBattle> get storyBattles => {
       difficulty: e.value.difficulty,
       scriptedLoss: e.value.scriptedLoss,
       coach: _coaches[e.key],
-      music: e.key == 'b1_erlik' ? MusicTrack.erlik : null,
+      music: switch (e.key) {
+        'b1_erlik' || 'b2_albasti' => MusicTrack.erlik,
+        'b2_sahmeran' => MusicTrack.tamag,
+        _ => null,
+      },
     ),
 };
 

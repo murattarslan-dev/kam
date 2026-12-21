@@ -47,7 +47,8 @@ scenes:
     bg: [bg_b2_ulgen_bahce.jpg, bg_p1_aciklik.jpg]
     tint: '#5A6A3A'
     lines:
-      - tr: "Sabah yolu, kurak toprağın ortasında yemyeşil kalmış küçük bir bahçeye düşer. Yaşlı bir adam meyve ağaçlarını budamaktadır."
+      - sfx: budama
+        tr: "Sabah yolu, kurak toprağın ortasında yemyeşil kalmış küçük bir bahçeye düşer. Yaşlı bir adam meyve ağaçlarını budamaktadır."
         en: "In the morning his road leads to a small garden that has stayed lush and green amid the parched land. An old man is pruning the fruit trees."
       - sfx: kanat_cirpma
         tr: "Hüma omuzdan kalkar, ağacın en üst dalına konar."
@@ -60,7 +61,8 @@ scenes:
         face: 1
         tr: "İnanıyorum. Kış sert geçecekse ne yaparsın, oğul? Odun mu biriktirirsin, yoksa o an ısınmak için ateşe bir odun daha mı atarsın?"
         en: "I believe it. If a hard winter is coming, what do you do, son? Do you store up firewood, or throw one more log on the fire to keep warm right now?"
-      - tr: "Delikanlı cevap vermez. Yaşlı adam bir dalı daha keser."
+      - sfx: budama
+        tr: "Delikanlı cevap vermez. Yaşlı adam bir dalı daha keser."
         en: "The young man doesn't answer. The old man cuts another branch."
       - who: ulgen
         face: 3

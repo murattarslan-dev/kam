@@ -52,7 +52,8 @@ scenes:
       - sfx: kalp_atisi
         tr: "Delikanlı onun içinde bir şeyin kıpırdadığını duyar; bağ kurduğu yaratıkların kalbini duyduğu gibi."
         en: "The young man hears something stir inside her, the way he hears the hearts of the creatures he has bonded with."
-      - tr: "Ama bu kalp Aybüke'nin değildir. Aç, sabırsız, eski bir kalp."
+      - sfx: albasti
+        tr: "Ama bu kalp Aybüke'nin değildir. Aç, sabırsız, eski bir kalp."
         en: "But this heart is not Aybüke's. A hungry, impatient, ancient heart."
       - who: aybuke
         face: 1
