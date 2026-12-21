@@ -26,93 +26,119 @@ cast:
 
 scenes:
   - id: safak
-    title: { tr: "Şafak" }
+    title: { tr: "Şafak", en: "Dawn" }
     music: sakin
     ambience: atlar
     bg: bg_p4_oba.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Bir bahar sabahı, oba daha uyanmadan delikanlı atını eyerler."
+        en: "One spring morning, before the clan is awake, the young man saddles his horse."
       - show: delikanli
         face: 2
         tr: "Heybesinde kuru et, bir tulum kımız ve babasından kalan eski bıçak vardır."
+        en: "In his saddlebag: dried meat, a skin of kumis, and the old knife his father left him."
       - tr: "Atını çadırların arasından çekerken bir kapının önünde bir torba görür. İçinde talkan, peynir, bir parça yağ. Kimin bıraktığını bilmez. Ama bu obada kimin bırakabileceğini bilir; kışın sırtına kürk örten, ona at binmeyi öğreten, sofrasında yer açan herkes."
+        en: "As he leads his horse between the tents, he sees a bag before one of the doors. Inside are talkan, cheese, a piece of butter. He doesn't know who left it. But he knows who in this clan might have: everyone who threw a fur over his back in winter, taught him to ride, made room for him at their table."
       - show: delikanli
         face: 1
         tr: "Torbayı heybesine koyar. Kimseye nereye gittiğini söylemez."
+        en: "He puts the bag in his saddlebag. He tells no one where he is going."
 
   - id: mezar
-    title: { tr: "Mezar" }
+    title: { tr: "Mezar", en: "The Grave" }
     music: kederli
     ambience: ruzgar
     bg: bg_p4_mezar.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Yolu babasının mezarından geçer. Atından inmez; yalnızca durur."
+        en: "His road passes his father's grave. He does not dismount; he only stops."
       - who: delikanli
         face: 2
         tr: "Gidiyorum, baba."
+        en: "I'm going, father."
       - who: delikanli
         face: 3
         tr: "Onu bulacağım. Hesabını sorduğumu orada da duyacaksın."
+        en: "I will find her. Even down there, you will hear me make her pay."
 
   - id: iz
-    title: { tr: "İz" }
+    title: { tr: "İz", en: "The Trail" }
     music: gizemli
     ambience: ruzgar
     bg: bg_b1_kuru_dere.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Şahmeran’ın izi eski çobanların anlattıklarında saklıdır. Kuzeydeki dağlarda yılanların toplandığı mağaralar varmış. Bir zamanlar orada, kuru bir derenin kıyısında, insan boyunda pullar bulunmuş."
+        en: "Şahmeran's trail hides in the tales of old shepherds. In the northern mountains, they say, there are caves where snakes gather. Once, by a dry stream there, scales as tall as a man were found."
       - tr: "Delikanlı günlerce kuzeye sürer. Bir öğle vakti kurumuş bir derenin yatağında bir şey parlar."
+        en: "For days the young man rides north. One noon, something glints in the bed of a dried-up stream."
       - show: delikanli
         face: 3
         tr: "Diz çöker. Kumun içinde, avuç büyüklüğünde, yeşile çalan bir pul."
+        en: "He kneels. In the sand lies a scale the size of a palm, glinting green."
       - who: delikanli
         tr: "Sen misin?"
+        en: "Is it you?"
       - show: dagiyesi
         tr: "Dağ iyesi pulun yanına çöker, kokusunu alır, başını kuzeydeki ormana çevirir."
+        en: "The mountain spirit crouches beside the scale, takes its scent, and turns its head toward the northern forest."
 
   - id: saskin_orman
-    title: { tr: "Şaşkın orman" }
+    title: { tr: "Şaşkın orman", en: "The Bewildering Forest" }
     music: gergin
     ambience: gece_orman
     bg: bg_b1_sasirtan_orman.jpg
     tint: '#3A3A30'
     lines:
       - tr: "İz ormanın içine girer. Delikanlı izi takip eder; bir kırık ağacın yanından geçer, bir yosunlu kayanın, bir kurumuş pınarın."
+        en: "The trail leads into the forest. The young man follows it, past a broken tree, a mossy rock, a dried-up spring."
       - tr: "Sonra yine aynı kırık ağacın yanından geçer."
+        en: "Then he passes the same broken tree again."
       - who: delikanli
         face: 2
         tr: "Üçüncü kez bu ağacın önündeyim."
+        en: "This is the third time I'm in front of this tree."
       - sfx: kahkaha
         tr: "Tepeden bir kahkaha gelir. İnce, uzun, ağaçların arasında yankılanan bir kahkaha."
+        en: "A laugh comes from above. Thin, long, echoing between the trees."
       - show: arcura
         tr: "Dalların arasında bir gölge uzanır, ağaç boyuna erişir, sonra bir ot boyuna kısalır. Arçura’dır bu; ormanda yolcuların yolunu şaşırtıp onları güle güle yoran orman iyesi."
+        en: "A shadow stretches among the branches, grows as tall as a tree, then shrinks to the height of the grass. It is Archura, the forest spirit who leads travellers astray and wears them out with laughter."
       - who: arcura
         tr: "Kaybolmuş bir yolcu! Ne zamandır kaybolmuş yolcu gelmemişti."
+        en: "A lost traveller! It's been so long since a lost traveller came by."
       - who: delikanli
         face: 3
         tr: "Yolumu bırak. Bir yılanın izindeyim."
+        en: "Let me pass. I'm following a snake's trail."
       - who: arcura
         tr: "Bu ormanda iz, benim dediğim yere gider, yiğit."
+        en: "In this forest, a trail goes where I say it goes, brave one."
       - battle: b1_arcura
 
   - id: dorduncu
-    title: { tr: "Dördüncü" }
+    title: { tr: "Dördüncü", en: "The Fourth" }
     music: sakin
     bg: bg_b1_sasirtan_orman.jpg
     tint: '#3A3A30'
     lines:
       - show: arcura
         tr: "Arçura yorgun düşer, ot boyuna küçülür. Bir köke sinip delikanlıya bakar."
+        en: "Archura tires and shrinks to the height of the grass. It cowers against a root and looks at the young man."
       - sfx: kalp_atisi
         tr: "Delikanlı ona yaklaşır, elini uzatır ama dokunmaz. Küçük, hızlı, kıpır kıpır bir kalp duyar. Bir çocuğun kalbi gibi."
+        en: "The young man comes closer, holds out his hand but does not touch. He hears a small, quick, restless heart. Like a child's heart."
       - who: arcura
         tr: "Sen... duyuyorsun."
+        en: "You... you can hear."
       - who: delikanli
         face: 1
         tr: "Duyuyorum."
+        en: "I hear."
       - who: arcura
         tr: "Pul izi kuzeye, dağlara gider. O yolu ben bilirim. Bir daha senin yolunu şaşırtmam."
+        en: "The scale trail goes north, to the mountains. I know that road. I won't lead you astray again."
       - tr: "O geceden sonra delikanlının yanında iki değil, üç yaratık yürür."
+        en: "After that night, not two but three creatures walk beside the young man."

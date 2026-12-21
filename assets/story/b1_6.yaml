@@ -38,30 +38,38 @@ cast:
 
 scenes:
   - id: semruk_un_sozleri
-    title: { tr: "Semruk’un sözleri" }
+    title: { tr: "Semruk’un sözleri", en: "Semruk's words" }
     music: gizemli
     ambience: ocak
     bg: bg_b1_kamp_atesi.jpg
     tint: '#5A2C14'
     lines:
       - tr: "Gece herkes uyur. Delikanlı ateşin başında tek başına oturur, Semruk’un tüyünü ateşin ışığında çevirir."
+        en: "At night everyone sleeps. The young man sits alone by the fire, turning Semruk's feather in the firelight."
       - tr: "Yuvada, Tarkan aşağıda beklerken, Semruk’la kısa bir süre baş başa kalmıştı. Semruk’un o an söylediklerini kimseye anlatmamıştır. Şimdi o sözler kulağında yeniden çınlar."
+        en: "At the nest, while Tarkan waited below, he had been alone with Semruk for a short while. He has told no one what Semruk said then. Now those words ring in his ears again."
       - who: semruk
         tr: "Dünya üç kattır, yiğit. En üstte Uçmağ; göğün ışığı orada, yiğitlerin ruhları orada."
+        en: "The world has three layers, brave one. At the top is Uchmag; the light of the sky is there, the souls of heroes are there."
       - who: semruk
         tr: "Ortada sizin yurdunuz. En altta Tamag; güneşi olmayan, soğuk bir yer. Ölenlerin çoğu oraya iner."
+        en: "In the middle is your homeland. At the bottom is Tamag; a cold place without a sun. Most of the dead go down there."
       - who: semruk
         tr: "Ruh bedeni bırakır, kırk gün evinin çevresinde dolaşır. Sonra yolunu bulur; kimi yukarı, kimi aşağı."
+        en: "The soul leaves the body and wanders around its home for forty days. Then it finds its way; some go up, some go down."
       - who: delikanli
         face: 2
         tr: "Babam... babam nerede?"
+        en: "My father... where is my father?"
       - who: semruk
         tr: "Baban seni yalnız bırakmadı. Sen onun peşinden gidecek kadar güçlüsün. Yalnızca bunu henüz bilmiyorsun."
+        en: "Your father did not leave you alone. You are strong enough to follow him. You just don't know it yet."
       - who: semruk
         tr: "Tamag’ın kapısını kamlar arar, bulamaz. O kapı aranmaz, yiğit. Yolu olan onu kendi açar."
+        en: "Shamans search for the gate of Tamag and never find it. That gate is not searched for, brave one. The one who has the way opens it himself."
 
   - id: kut
-    title: { tr: "Kut" }
+    title: { tr: "Kut", en: "Kut" }
     music: sessiz
     ambience: yok
     bg: bg_b1_kamp_atesi.jpg
@@ -71,59 +79,84 @@ scenes:
         face: 2
         sfx: kalp_atisi
         tr: "Delikanlı gözlerini kapar. Kendi kalbini dinler; sonra ormanın kıyısında, karanlıkta bekleyen yaratıklarının kalplerini."
+        en: "The young man closes his eyes. He listens to his own heart; then to the hearts of his creatures waiting in the dark at the edge of the forest."
       - sfx: kalp_atisi
         tr: "Sonra bir kalp daha duyar. Ne kendi kalbidir bu, ne yaratıklarının."
+        en: "Then he hears one more heart. It is neither his own nor his creatures'."
       - fx: flash
         tr: "Göğsünde bir ateş yanar. Sıcak, ağır, eski. Doğduğundan beri içinde uyuyan bir şey."
+        en: "A fire burns in his chest. Warm, heavy, ancient. Something that has slept inside him since he was born."
       - tr: "Kut’tur bu."
+        en: "It is Kut."
       - tr: "Delikanlı ayağa kalkar. Nereye gideceğini bilir."
+        en: "The young man stands up. He knows where he must go."
 
   - id: kapi
-    title: { tr: "Kapı" }
+    title: { tr: "Kapı", en: "The gate" }
     music: destansi
     ambience: ruzgar
     bg: bg_b1_kapi.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Kamptan birkaç adım uzaklaşır, kayalık düzlükte diz çöker, iki avucunu toprağa koyar. Göğsündeki ateş kollarından ellerine akar."
+        en: "He walks a few steps from the camp, kneels on the rocky flat and lays both palms on the ground. The fire in his chest flows down his arms into his hands."
       - sfx: deprem
         fx: shake
         tr: "Yer inler. Kayalar çatlar, çatlaklardan soğuk, mavimsi bir ışık sızar. Rüzgâr ters eser; kamp ateşinin alevi yere yatar."
+        en: "The earth groans. The rocks crack, and a cold, bluish light seeps from the cracks. The wind blows backward; the campfire's flame lies flat on the ground."
       - sfx: tas_kapi
         fx: flash
         tr: "Toprak ikiye yarılır. Yarığın içinde, aşağıya, karanlığa inen taş basamaklar belirir. Basamakların dibinden yukarıya bir soğuk yükselir; ne kış soğuğu, ne gece soğuğu."
+        en: "The earth splits in two. Inside the chasm, stone steps appear, leading down into the dark. A cold rises from the bottom of the steps; neither the cold of winter nor the cold of night."
       - show: tarkan
         tr: "Sarsıntıyla uyanan üçü koşarak gelir ve yarığın başında donup kalır."
+        en: "Woken by the tremor, the other three come running and freeze at the edge of the chasm."
       - who: aybuke
         face: 3
         tr: "Bu... bu ne?"
+        en: "What... what is this?"
       - who: kartalana
         face: 2
         tr: "Kırk yıl kamlık ettim. Ruhları çağırdım, ateşle konuştum. Böylesini ne gördüm ne duydum."
+        en: "I have been a shaman for forty years. I have called spirits and spoken with fire. I have never seen nor heard of such a thing."
       - who: kartalana
         tr: "Yeri yaran bu el... bir insan eli değil."
+        en: "The hand that split the earth... it is not a human hand."
       - tr: "Tarkan’ın eli kılıcına gider, sonra yavaşça iner. Gözünü delikanlıdan ayıramaz."
+        en: "Tarkan's hand goes to his sword, then slowly drops. He cannot take his eyes off the young man."
       - who: delikanli
         face: 2
         tr: "Burası Tamag’ın kapısı. Babam aşağıda. Onu almaya gidiyorum."
+        en: "This is the gate of Tamag. My father is down there. I am going to bring him back."
       - who: tarkan
         tr: "O zaman ben de geliyorum. Andımız var."
+        en: "Then I'm coming too. We have an oath."
       - who: delikanli
         face: 3
         tr: "Andımız var, o yüzden kalacaksın. Bu kapı yaşayanlar için değil. İçimdeki ateş beni geri getirir. Seni getiremez."
+        en: "We have an oath, and that is why you will stay. This gate is not for the living. The fire inside me will bring me back. It cannot bring you."
       - who: aybuke
         tr: "Ya sen de dönemezsen?"
+        en: "And what if you can't come back either?"
       - who: delikanli
         face: 1
         tr: "Biri kapının başında beklemeli. Ben dönene kadar buradan kimse aşağı inmesin. Aşağıdan da hiçbir şey yukarı çıkmasın. Bunu yalnız size emanet edebilirim."
+        en: "Someone must wait at the gate. Until I return, let no one go down from here. And let nothing come up from below. I can trust this only to you."
       - tr: "Kartal Ana elini Aybüke’nin omzuna koyar."
+        en: "Mother Eagle puts her hand on Aybüke's shoulder."
       - who: kartalana
         tr: "Haklı, kızım. Ölüler yaşayanı kokusundan tanır. Biz burada bekleriz."
+        en: "He is right, my girl. The dead know the living by their scent. We will wait here."
       - who: tarkan
         face: 3
         tr: "Üç gün. Üç günde dönmezsen ardından inerim. Andım bunu emreder."
+        en: "Three days. If you aren't back in three days, I'm coming down after you. My oath commands it."
       - tr: "Delikanlı başını sallar."
+        en: "The young man nods."
       - who: aybuke
         tr: "Döneceksin."
+        en: "You will come back."
       - tr: "Bir soru değildir bu."
+        en: "It is not a question."
       - tr: "Delikanlı basamaklara adım atar. Yaratıkları kayaların gölgesinde, kimsenin görmediği yerde bekler; karanlığa ilk adımı atınca yanına süzülürler. Birlikte yerin altına inerler."
+        en: "The young man steps onto the stairs. His creatures wait in the shadows of the rocks, where no one can see; as he takes his first step into the dark, they glide to his side. Together they descend beneath the earth."
