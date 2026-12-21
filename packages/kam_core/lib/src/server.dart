@@ -146,6 +146,9 @@ Map<String, Object?> _apply(
     case 'set_team':
       d.setTeam(_s(a, 'kind'), _ids(a, 'heroes'));
       return {};
+    case 'sticker_buy':
+      d.buyStickerSet(_s(a, 'set'));
+      return {};
     case 'settings':
       d.setSettings(Map<String, Object?>.from(a['values'] as Map? ?? {}));
       return {};

@@ -19,6 +19,9 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'chat_service.dart';
+import 'package:kam_core/kam_core.dart' show stickerBody, stickerOf;
+
+import 'stickers.dart';
 import '../l10n/tx.dart';
 
 /// Sohbetin sekmesi (Murat 20 Ara: bütün sohbetler tek ekranda).
@@ -137,10 +140,19 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> _send() async {
+  Future<void> _send() => _deliver(_ctrl.text, clear: true);
+
+  /// Çıkartma penceresini açar, seçileni gönderir.
+  Future<void> _sticker() async {
+    if (_sending) return;
+    final id = await showStickerPicker(context);
+    if (id == null || !mounted) return;
+    await _deliver(stickerBody(id), clear: false);
+  }
+
+  Future<void> _deliver(String text, {required bool clear}) async {
     if (_sending) return;
     final l = L.of(context);
-    final text = _ctrl.text;
     if (text.trim().isEmpty) return;
     setState(() => _sending = true);
     final dm = _dm;
@@ -160,10 +172,16 @@ class _ChatScreenState extends State<ChatScreen> {
         'Bu oyuncuya mesaj gönderemezsin.',
         'You cannot message this player.',
       ),
+      ChatSendResult.locked => tx(
+        'Bu çıkartma seti sende açık değil.',
+        'You have not unlocked this sticker set.',
+      ),
     };
     if (note == null) {
-      _ctrl.clear();
-      _focus.requestFocus();
+      if (clear) {
+        _ctrl.clear();
+        _focus.requestFocus();
+      }
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -228,6 +246,7 @@ class _ChatScreenState extends State<ChatScreen> {
         focus: _focus,
         sending: _sending,
         onSend: _send,
+        onSticker: _sticker,
       ),
     ],
   );
@@ -743,33 +762,55 @@ class _MessageRow extends StatelessWidget {
       time,
       style: const TextStyle(fontSize: 11, color: KamColors.boneDim),
     );
-    final bubble = _Bubble(
-      mine: mine,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: mine
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
-        children: [
-          if (showName)
-            Row(
+    // Çıkartma balonsuz, büyükçe çizilir; ad ve saat üstünde.
+    final sticker = stickerOf(m.body);
+    final bubble = sticker != null
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: mine
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
+            children: [
+              if (showName)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: mine
+                        ? [timeText, const SizedBox(width: 8), nameText]
+                        : [nameText, const SizedBox(width: 8), timeText],
+                  ),
+                ),
+              StickerImage(sticker),
+            ],
+          )
+        : _Bubble(
+            mine: mine,
+            child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: mine
-                  ? [timeText, const SizedBox(width: 8), nameText]
-                  : [nameText, const SizedBox(width: 8), timeText],
+              crossAxisAlignment: mine
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                if (showName)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: mine
+                        ? [timeText, const SizedBox(width: 8), nameText]
+                        : [nameText, const SizedBox(width: 8), timeText],
+                  ),
+                SelectableText(
+                  m.body,
+                  textAlign: mine ? TextAlign.right : TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.3,
+                    color: KamColors.bone,
+                  ),
+                ),
+              ],
             ),
-          SelectableText(
-            m.body,
-            textAlign: mine ? TextAlign.right : TextAlign.left,
-            style: const TextStyle(
-              fontSize: 14,
-              height: 1.3,
-              color: KamColors.bone,
-            ),
-          ),
-        ],
-      ),
-    );
+          );
     final avatar = SizedBox(
       width: 40,
       child: showName
@@ -817,7 +858,8 @@ Future<void> showMessageActions(
   final choice = await showParchmentDialog<String>(
     context,
     title: m.name,
-    message: '"${m.body.length > 80 ? '${m.body.substring(0, 80)}…' : m.body}"',
+    message:
+        '"${chatPreview(m.body).length > 80 ? '${chatPreview(m.body).substring(0, 80)}…' : chatPreview(m.body)}"',
     actions: [
       ParchmentAction(tx('Engelle', 'Block'), 'block'),
       ParchmentAction(tx('Şikâyet et', 'Report'), 'report'),
@@ -880,8 +922,10 @@ class _Composer extends StatelessWidget {
     required this.focus,
     required this.sending,
     required this.onSend,
+    required this.onSticker,
   });
 
+  final VoidCallback onSticker;
   final int maxLength;
   final TextEditingController controller;
   final FocusNode focus;
@@ -959,8 +1003,21 @@ class _Composer extends StatelessWidget {
         ),
       ),
     );
+    final sticker = Tooltip(
+      message: tx('Çıkartma', 'Sticker'),
+      child: IconButton(
+        onPressed: sending ? null : onSticker,
+        icon: const Icon(Icons.emoji_emotions_outlined),
+        color: KamColors.gold,
+        iconSize: 26,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 36, height: 40),
+      ),
+    );
     final row = Row(
       children: [
+        sticker,
+        const SizedBox(width: 2),
         Expanded(child: field),
         const SizedBox(width: 6),
         send,
