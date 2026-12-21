@@ -35,7 +35,7 @@ scenes:
         en: "He walks and walks. In a corner of the valley he comes upon a small garden. An old man is working the soil with a hoe."
   - id: capa
     title: { tr: "Çapa", en: "The Hoe" }
-    music: sakin
+    music: kayra
     ambience: gece_orman
     bg: [bg_b3_kayra_bahce.jpg, bg_b2_ulgen_bahce.jpg]
     tint: '#2A3A2A'

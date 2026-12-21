@@ -65,7 +65,7 @@ scenes:
         en: "Have you forgiven me?"
   - id: veda
     title: { tr: "Veda", en: "Farewell" }
-    music: destansi
+    music: veda
     ambience: atlar
     bg: [bg_b3_eriyen_yol.jpg, bg_b1_kervan.jpg]
     tint: '#5A4A30'
@@ -97,7 +97,7 @@ scenes:
         en: "The people leave Ergenekon and spread across the steppe."
   - id: agac
     title: { tr: "Ağaç", en: "The Tree" }
-    music: destansi
+    music: veda
     ambience: ruzgar
     bg: [bg_b3_hayat_agaci.jpg, bg_b2_kayali_bozkir.jpg]
     tint: '#4A5A3A'

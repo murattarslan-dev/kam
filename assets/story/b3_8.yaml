@@ -83,7 +83,7 @@ scenes:
         en: "Then fire it is."
   - id: korukler
     title: { tr: "Körükler", en: "The Bellows" }
-    music: destansi
+    music: ergenekon
     ambience: yangin
     bg: [bg_b3_demir_ates.jpg, bg_b2_yanan_oba.jpg]
     tint: '#5A2A1E'
