@@ -1,0 +1,111 @@
+# İkinci Sezon 1 · Aralık kapı
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    portrait: ../ui/heroes/hero_kambar_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: esikte
+    title: { tr: "Eşikte bekleyenler", en: "Those Waiting at the Threshold" }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_b1_kapi.jpg
+    tint: '#4A3A2A'
+    lines:
+      - tr: "Delikanlı Tamag'ın son basamağını çıkar. Gün ışığı yüzüne vurur; gözlerini kısar."
+        en: "The young man climbs the last step out of Tamag. Daylight strikes his face; he narrows his eyes."
+      - tr: "Kapının önünde üç kişi oturmaktadır. Tarkan ayağa fırlar."
+        en: "Three people are sitting before the door. Tarkan leaps to his feet."
+      - who: tarkan
+        face: 1
+        tr: "Üç gün oldu! Üç gün! Kartal Ana \"döner\" dedi, ben inanmadım."
+        en: "Three days! Three whole days! Mother Eagle said \"he'll come back,\" and I didn't believe her."
+      - who: kartalana
+        face: 1
+        tr: "İnandın. Yalnız uyuyamadın."
+        en: "You believed. You just couldn't sleep."
+      - who: aybuke
+        face: 2
+        tr: "Baban... onu gördün mü?"
+        en: "Your father... did you see him?"
+      - who: delikanli
+        face: 2
+        tr: "Gördüm. Orada kaldı. Kendi isteğiyle."
+        en: "I saw him. He stayed there. By his own will."
+      - tr: "Aybüke bir şey sormaz. Gözleri kapının karanlığına kayar, orada biraz fazla kalır."
+        en: "Aybüke asks nothing more. Her eyes slip to the darkness of the door and stay there a little too long."
+  - id: yeniden_iz
+    title: { tr: "Yeniden iz", en: "The Trail Again" }
+    ambience: ruzgar
+    bg: bg_b1_kervan.jpg
+    tint: '#6A5A3A'
+    lines:
+      - who: kartalana
+        face: 2
+        tr: "Şahmeran'ın izi doğuya gidiyor. Çobanlar kara bir yılanın sürüleri ürküttüğünü söylüyor."
+        en: "Shahmaran's trail leads east. The shepherds say a black serpent has been spooking their flocks."
+      - who: delikanli
+        face: 3
+        tr: "O zaman doğuya."
+        en: "Then east it is."
+      - sfx: tas_kapi
+        tr: "Yola çıkarlar. Arkalarında Tamag'ın kapısı ağır ağır kapanır, ama tam kapanmaz."
+        en: "They set out. Behind them the door of Tamag swings slowly shut, but not all the way."
+      - tr: "Kimse fark etmez; aralıktan ince, soğuk bir rüzgâr sızar."
+        en: "No one notices; a thin, cold wind seeps through the gap."
+  - id: ilk_gece
+    title: { tr: "İlk gece", en: "The First Night" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A2238'
+    lines:
+      - tr: "Gece kamp ateşinin başında Kambar birden kulaklarını diker, hırlar."
+        en: "That night by the campfire, Kambar suddenly pricks up its ears and growls."
+      - show: kambar
+        tr: "Karanlıkta kırmızı gözler parlar. Biri, iki, beş."
+        en: "Red eyes gleam in the dark. One, two, five."
+      - who: tarkan
+        face: 3
+        tr: "İtbarak! Ama bunlar... bunlar yeraltında olur."
+        en: "Itbarak! But these... these belong underground."
+      - who: delikanli
+        face: 3
+        tr: "Kapı. Kapı açık kalmış."
+        en: "The door. The door was left open."
+      - battle: b2_kapi
+      - tr: "Savaştan sonra delikanlı geldikleri yöne bakar. Uzakta, kapının olduğu yerde, soluk bir ışık titrer."
+        en: "After the battle the young man looks back the way they came. Far off, where the door stands, a pale light flickers."

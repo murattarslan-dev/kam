@@ -1,0 +1,108 @@
+# İkinci Sezon 3 · Kapıyı kapatmak
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: soguk
+    title: { tr: "Soğuk", en: "Cold" }
+    music: gizemli
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A2238'
+    lines:
+      - tr: "Delikanlı Aybüke'nin yanına oturur. Elini tutar."
+        en: "The young man sits beside Aybüke. He takes her hand."
+      - tr: "Eli buz gibidir. Ateşin başında oturan birinin eli değil, kar altında kalmış birinin eli."
+        en: "Her hand is ice-cold. Not the hand of someone sitting by a fire, but of someone left under the snow."
+      - sfx: kalp_atisi
+        tr: "Delikanlı onun içinde bir şeyin kıpırdadığını duyar; bağ kurduğu yaratıkların kalbini duyduğu gibi."
+        en: "The young man hears something stir inside her, the way he hears the hearts of the creatures he has bonded with."
+      - tr: "Ama bu kalp Aybüke'nin değildir. Aç, sabırsız, eski bir kalp."
+        en: "But this heart is not Aybüke's. A hungry, impatient, ancient heart."
+      - who: aybuke
+        face: 1
+        tr: "Ne oldu? Neden öyle bakıyorsun?"
+        en: "What is it? Why are you looking at me like that?"
+      - who: delikanli
+        face: 2
+        tr: "Hiç. Üşümüşsün."
+        en: "Nothing. You're cold."
+      - tr: "Aybüke güler, elini çeker. Delikanlı ateşe bakar ama ateşi görmez."
+        en: "Aybüke laughs and pulls her hand away. The young man stares at the fire but does not see it."
+  - id: geri_donus
+    title: { tr: "Geri dönüş", en: "Turning Back" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_kapi.jpg
+    tint: '#3A2E2A'
+    lines:
+      - who: delikanli
+        face: 3
+        tr: "Kapıya dönüyorum. Ben açtım, ben kapatmalıyım."
+        en: "I'm going back to the door. I opened it; I must close it."
+      - who: tarkan
+        face: 3
+        tr: "Yalnız mı? Andımız ne oldu?"
+        en: "Alone? What happened to our oath?"
+      - show: yelbegen
+        tr: "Kapıya vardıklarında aralığın önünde dev bir gölge bekler. Yedi başlı, her başında ayrı bir göz."
+        en: "When they reach the door, a giant shadow waits before the gap. Seven-headed, a single eye on each head."
+      - who: kartalana
+        face: 3
+        tr: "Yelbeğen! Kapıdan çıkan en büyüğü bu."
+        en: "Yelbegen! This is the greatest of those that came through."
+      - battle: b2_yelbegen_kapi
+  - id: kapanan_kapi
+    title: { tr: "Kapanan kapı", en: "The Door Closes" }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_b1_kapi.jpg
+    tint: '#3A2E2A'
+    lines:
+      - tr: "Delikanlı iki elini kapının taşına dayar. İçindeki Kut ısınır, avuçlarından taşa akar."
+        en: "The young man presses both hands to the stone of the door. The Kut within him grows warm and flows from his palms into the stone."
+      - sfx: tas_kapi
+        fx: shake
+        tr: "Kapı inleyerek kapanır. Aralık kaybolur. Rüzgâr kesilir."
+        en: "The door groans shut. The gap vanishes. The wind falls still."
+      - who: kartalana
+        face: 2
+        tr: "Kapattın. Ama içeri dönmeyenler var. Bu üç gecede kimbilir kaç ruh çıktı."
+        en: "You've closed it. But some will not return inside. Who knows how many spirits came out in these three nights."
+      - tr: "Delikanlı başını kaldırıp ufka bakar. Her yönde, uzak obaların üstünde, ince kara dumanlar yükselmektedir."
+        en: "The young man raises his head to the horizon. In every direction, over distant clans, thin black smoke is rising."

@@ -8,7 +8,7 @@ import '../ui_assets.dart';
 ///
 /// Konumlar görselin oranı: x 0-1 soldan, y 0-1 yukarıdan. Pinler anlatı
 /// belgesinin bölüm başlıklarından çıkarıldı (Önsöz 4, 1. kitap 10, 2. kitap
-/// 9, 3. kitap 5). Yerleşim şeması: /mnt/project-files/ui/v3/harita/.
+/// 10, 3. kitap 5). Yerleşim şeması: /mnt/project-files/ui/v3/harita/.
 class StoryChapter {
   const StoryChapter(
     this.id,
@@ -60,6 +60,7 @@ class StoryChapter {
     'b2_7' => l.ch2_7,
     'b2_8' => l.ch2_8,
     'b2_9' => l.ch2_9,
+    'b2_10' => l.ch2_10,
     'b3_1' => l.ch3_1,
     'b3_2' => l.ch3_2,
     'b3_3' => l.ch3_3,
@@ -114,6 +115,8 @@ const List<StoryChapter> storyChapters = [
   StoryChapter('b2_7', 2, 7, 1270 / 1500, 545 / 2000),
   StoryChapter('b2_8', 2, 8, 945 / 1500, 300 / 2000),
   StoryChapter('b2_9', 2, 9, 835 / 1500, 600 / 2000),
+  // Geçici konum (S2 10 bölüm, 21 Ara); harita en sonda yeniden planlanacak.
+  StoryChapter('b2_10', 2, 10, 1000 / 1500, 720 / 2000),
   // 3. kitap: Tarkan'ın kül izi, doğu ve güneydoğu.
   StoryChapter('b3_1', 3, 1, 1250 / 1500, 850 / 2000),
   StoryChapter('b3_2', 3, 2, 1110 / 1500, 975 / 2000),

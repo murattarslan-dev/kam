@@ -346,6 +346,21 @@ Map<String, BattleCoach> get _coaches => {
           'bench; call her if needed.',
     ),
   ]),
+  'b2_huma': _delikanliCoach([
+    tx(
+      'Hüma yaralı. Düşerse her şey biter; gerekirse onu yedeğe çek, '
+          'yerine bir başkasını sür.',
+      'Hüma is wounded. If it falls, all is lost; if you must, pull it to '
+          'the bench and send someone else in its place.',
+    ),
+  ]),
+  'b2_albasti': _delikanliCoach([
+    tx(
+      'Aybüke hâlâ orada, içeride. Al Karısı zayıfladıkça o da direnecek.',
+      'Aybüke is still in there. As Al Karısı weakens, she will fight back '
+          'too.',
+    ),
+  ]),
 };
 
 /// S1 savaşlarında delikanlının kendi kendine söyledikleri.
@@ -369,6 +384,7 @@ String _botName(String tr) => appIsTurkish
         'Kara kamın Kambar\'ı' => 'The Black Shaman\'s Kambar',
         'Eşik bekçileri' => 'Threshold Guards',
         'Al Karısı' => 'Al Karısı',
+        'Yelbeğen' => 'Yelbegen',
         _ => tr,
       };
 
