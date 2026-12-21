@@ -413,10 +413,10 @@ Map<String, StoryBattle> get storyBattles => {
       coach: _coaches[e.key],
       music: switch (e.key) {
         'b1_erlik' ||
-        'b2_albasti' ||
         'b3_vadi' ||
         'b3_erlik' => MusicTrack.erlik,
         'b2_sahmeran' => MusicTrack.tamag,
+        'b2_albasti' => MusicTrack.albasti,
         _ => null,
       },
     ),
