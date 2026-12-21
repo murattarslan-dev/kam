@@ -20,6 +20,9 @@ enum MusicTrack {
   /// Ana menü: Murat'ın Gemini'de ürettiği parçadan 78,5 sn döngü
   /// (110 BPM, 36 ölçü; 21 Ara).
   mainMenu('ana_menu'),
+  /// Sakin, mutlu, destansı: Murat'ın Gemini parçalarından döngüler (21 Ara).
+  /// Sakin 94,5 sn ~122 BPM; destansı 33,3 sn 144 BPM (güçlü iki bölüm
+  /// birleştirildi); mutlu 20 sn 144 BPM (destansı parçanın 1:42-2:02'si).
   calm('sakin'),
   happy('mutlu'),
   tense('gergin'),
