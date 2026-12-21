@@ -17,10 +17,9 @@ import 'music_backend.dart';
 /// çalmaz; iOS derlemesi geldiğinde bu parçalar için iOS'a uygun biçim
 /// (ör. FLAC/CAF) eklenmeli.
 enum MusicTrack {
+  /// Ana menü: Murat'ın Gemini'de ürettiği parçadan 78,5 sn döngü
+  /// (110 BPM, 36 ölçü; 21 Ara).
   mainMenu('ana_menu'),
-  menuJourney('menu_yol'),
-  menuHearth('menu_ocak'),
-  menuKhagan('menu_gokturk'),
   calm('sakin'),
   happy('mutlu'),
   tense('gergin'),
@@ -47,17 +46,10 @@ enum MusicTrack {
 
   String get asset => 'assets/audio/music/$key.ogg';
 
-  /// Ana menüde sırayla, rastgele çalınan parçalar ([Music.playMenu]):
-  /// aynı parçayı uzun süre dinleyen kulak sıkılmasın diye.
-  /// Tamag ve Erlik de listede (Murat 20 Ara kart).
-  static const menu = [
-    mainMenu,
-    menuJourney,
-    menuHearth,
-    menuKhagan,
-    tamag,
-    erlik,
-  ];
+  /// Ana menüde çalan parçalar ([Music.playMenu]). Murat 21 Ara: tüm
+  /// sekme ve ekranlarda, aksi belirtilmedikçe yalnız ana menü müziği.
+  /// Birden çok parça yazılırsa sırayla rastgele döner.
+  static const menu = [mainMenu];
 
   /// Savaş müzikleri sırayla döner: her yeni savaş bir sonrakini çalar
   /// (Murat 20 Ara kart). Hikayede boss savaşı kendi parçasını seçer.
@@ -173,6 +165,7 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
       for (final t in MusicTrack.menu)
         if (t != _track) t,
     ];
+    if (options.isEmpty) return MusicTrack.menu.first;
     return options[_random.nextInt(options.length)];
   }
 
