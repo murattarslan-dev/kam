@@ -34,7 +34,7 @@ cast:
 scenes:
   - id: arkadan_gelen_atli
     title: { tr: "Arkadan gelen atlı", en: "The Rider Behind" }
-    music: destansi
+    music: ergenekon
     ambience: atlar
     bg: [bg_b3_vadi_agzi.jpg, bg_b1_sarp_yamac.jpg]
     tint: '#3A4A2A'

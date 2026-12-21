@@ -33,6 +33,14 @@ enum MusicTrack {
   tamag('tamag'),
   erlik('erlik'),
 
+  /// İkinci ve Üçüncü Sezon temaları (Murat'ın Gemini parçalarından tam ölçülü
+  /// döngü, 21 Ara): Al Karısı 96 BPM, Ülgen 80, Ergenekon 110, Kayra 85, Veda 104.
+  albasti('albasti'),
+  ulgen('ulgen'),
+  ergenekon('ergenekon'),
+  kayra('kayra'),
+  veda('veda'),
+
   /// Savaş hazırlığı (takım seçimi): Murat'ın verdiği "Iron Under Hoof"
   /// parçasının girişinden 36 sn'lik döngü.
   battlePrep('savas_hazirlik'),

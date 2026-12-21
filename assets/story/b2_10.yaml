@@ -42,7 +42,7 @@ scenes:
         en: "One night the young man goes walking alone. Hüma is on his shoulder."
   - id: bahce
     title: { tr: "Bahçe", en: "The Garden" }
-    music: sakin
+    music: ulgen
     ambience: orman_sabah
     bg: [bg_b2_ulgen_bahce.jpg, bg_p1_aciklik.jpg]
     tint: '#5A6A3A'

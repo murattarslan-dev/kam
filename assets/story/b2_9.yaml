@@ -34,7 +34,7 @@ cast:
 scenes:
   - id: hatirladin_mi
     title: { tr: "Hatırladın mı beni?", en: "Do You Remember Me?" }
-    music: gizemli
+    music: albasti
     ambience: ruzgar
     bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
     tint: '#2E2A3A'
