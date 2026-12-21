@@ -845,12 +845,13 @@ class _ArrowPainter extends CustomPainter {
 }
 
 /// Oynanan yol: kesik altın noktalar, altında koyu gölge.
-/// Sezon renkleri: Önsöz fildişi, 1. Sezon mavi, 2. kırmızı, 3. yeşil.
+/// Sezon renkleri temanın paletinden (Murat 21 Ara): Önsöz kemik, 1. Sezon
+/// okra, 2. kilim kırmızısı, 3. yeşim.
 const _seasonColors = [
-  Color(0xFFF4EBD6),
-  Color(0xFF2F63B8),
-  Color(0xFFB8322A),
-  Color(0xFF2E8B45),
+  KamColors.bone,
+  KamColors.ochre,
+  KamColors.kilimRed,
+  KamColors.jade,
 ];
 
 class _RoadPoint {
