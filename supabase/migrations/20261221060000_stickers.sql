@@ -43,3 +43,22 @@ create trigger private_messages_sticker before insert on public.private_messages
   for each row execute function public.sticker_guard('sender');
 create trigger oba_messages_sticker before insert on public.oba_messages
   for each row execute function public.sticker_guard('player_id');
+
+-- Düzeltme: oba_message_stamp security definer içinde current_user'a
+-- bakıyordu (orada hep tanımlayıcı, postgres); boy sohbetinde ad yazılmıyor,
+-- hız sınırı çalışmıyordu. Oyuncu isteği auth.uid() ile anlaşılır.
+create or replace function public.oba_message_stamp()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is not null then
+    if exists (select 1 from public.oba_messages where player_id = new.player_id
+               and created_at > now() - interval '1 second') then
+      raise exception 'çok hızlı' using errcode = 'OB013';
+    end if;
+    new.sender_name := public.oba_name_of(new.player_id);
+    new.created_at := now();
+    new.body := btrim(new.body);
+  end if;
+  return new;
+end $$;
+revoke execute on function public.oba_message_stamp() from public, anon, authenticated;
