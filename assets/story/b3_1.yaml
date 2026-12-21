@@ -66,7 +66,8 @@ scenes:
     bg: [bg_b1_kervan.jpg]
     tint: '#5A4A30'
     lines:
-      - tr: "Sabah kervan yola çıkar. Yaşlılar arabalarda, çocuklar annelerinin kucağında, sürüler arkada."
+      - sfx: kervan
+        tr: "Sabah kervan yola çıkar. Yaşlılar arabalarda, çocuklar annelerinin kucağında, sürüler arkada."
         en: "In the morning the caravan sets out. The old ride in the carts, the children in their mothers' arms, the herds behind."
       - tr: "Delikanlı ve yaratıkları kervanın önünde yürür. Halk yaratıklara çekinerek bakar; bir çocuk Kambar'a dokunmak için elini uzatır, annesi onu geri çeker."
         en: "The young man and his creatures walk at the head of the caravan. The people eye the creatures warily; a child reaches out to touch Kambar, and his mother pulls him back."

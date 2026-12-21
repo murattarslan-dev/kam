@@ -51,7 +51,14 @@ enum SfxSound {
   fisilti('fisilti'),
   albasti('albasti'),
   tasCatlama('tas_catlama'),
-  budama('budama');
+  budama('budama'),
+
+  // Üçüncü Sezon (21 Ara, tool/sfx/s3.py).
+  kervan('kervan'),
+  atNali('at_nali'),
+  kisneme('kisneme'),
+  capa('capa'),
+  koruk('koruk');
 
   const SfxSound(this.file, [this.volume = 1.0]);
 

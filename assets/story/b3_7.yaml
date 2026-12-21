@@ -54,7 +54,8 @@ scenes:
         face: 1
         tr: "Bak."
         en: "Look."
-      - tr: "İhtiyar çapasını toprağa vurur."
+      - sfx: capa
+        tr: "İhtiyar çapasını toprağa vurur."
         en: "The old man strikes the ground with his hoe."
       - who: kayra
         face: 2

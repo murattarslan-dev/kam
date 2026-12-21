@@ -10,3 +10,5 @@ Seçimler (Murat, 17 Ara): savunma sesi yok; uluma = tek kurt (`bozkurt_uluma_a`
 `s1.py HAM_KLASOR SFX_CIKTI AMBIENCE_CIKTI`: Birinci Sezon efektleri (akçe, zincir, su damlası, deprem, taş kapı, kanat, dev böğürmesi, ejderha, civciv, kam davulu) ve Tamag ortam döngüsü; eldeki CC0 kayıtlar + kodla sentez (20 Ara'da Freesound erişilemedi, kahkaha 21 Ara'da eklendi).
 
 `s2.py HAM_KLASOR SFX_CIKTI AMBIENCE_CIKTI`: İkinci Sezon efektleri (fısıltı, albastı çınlaması, taş çatlaması, budama) ve yanan oba ortam döngüsü (yangin); Freesound CC0 kayıtlar + kodla sentez (21 Ara).
+
+`s3.py HAM_KLASOR SFX_CIKTI`: Üçüncü Sezon efektleri (kervan, at nalı, kişneme, çapa, körük); Freesound CC0 kayıtlar + kodla sentez (deve çanları, körük havası; 21 Ara).

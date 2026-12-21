@@ -51,7 +51,8 @@ scenes:
     bg: [bg_b3_irmak.jpg, bg_p1_nehir.jpg]
     tint: '#3A5A4A'
     lines:
-      - tr: "Birkaç gün sonra Tarkan ırmak kıyısına iner. Bir kişneme duyar."
+      - sfx: kisneme
+        tr: "Birkaç gün sonra Tarkan ırmak kıyısına iner. Bir kişneme duyar."
         en: "A few days later Tarkan goes down to the riverbank. He hears a neigh."
       - show: tulparT
         tr: "Kıyıda kanatlı gibi bir at beklemektedir; Tarkan'ın Tulpar'ı. Erlik sökülünce kaçıp buraya gelmiş, günlerdir beklemiştir."
@@ -89,7 +90,8 @@ scenes:
         face: 1
         tr: "Duruyor."
         en: "It stands."
-      - tr: "Tarkan Tulpar'ını mahmuzlar. Delikanlı onun uzaklaşmasını izlerken Tamag'da tanıdığı yaşlı hükümdarı, yüzündeki dinmeyen öfkeyi düşünür."
+      - sfx: at_nali
+        tr: "Tarkan Tulpar'ını mahmuzlar. Delikanlı onun uzaklaşmasını izlerken Tamag'da tanıdığı yaşlı hükümdarı, yüzündeki dinmeyen öfkeyi düşünür."
         en: "Tarkan spurs his Tulpar. Watching him ride away, the young man thinks of the old ruler he met in Tamag, and the anger that never left his face."
       - tr: "Halk Ergenekon'dan çıkıp bozkıra yayılır."
         en: "The people leave Ergenekon and spread across the steppe."
