@@ -18,6 +18,12 @@ cast:
     portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
     faces: 3
     side: left
+  sahmeran:
+    tr: "Şahmeran"
+    en: "Shahmaran"
+    portrait: ../ui/heroes/hero_sahmeran_3.webp
+    cutout: true
+    side: left
   alkarisi:
     tr: "Al Karısı"
     en: "Al Karısı"
@@ -74,6 +80,13 @@ scenes:
         face: 3
         tr: "Çık onun içinden!"
         en: "Get out of her!"
+      - sfx: yilan_tislama
+        show: sahmeran
+        tr: "Kırık taşların arasından kara pullar parlar. Şahmeran sessizce delikanlının yanına süzülür."
+        en: "Black scales glint among the broken stones. Shahmaran glides silently to the young man's side."
+      - who: sahmeran
+        tr: "Kılıcını indirdin, öksüz. Yılan sokar, ama borcunu da unutmaz. Bu kızın içindeki şey benden de eski bir zehir."
+        en: "You lowered your sword, orphan. A serpent bites, but it does not forget a debt either. The thing inside this girl is a poison older than mine."
       - battle: b2_albasti
   - id: sokulen_ruh
     title: { tr: "Sökülen ruh", en: "The Spirit Torn Out" }
@@ -102,3 +115,5 @@ scenes:
         en: "The young man pulls her close. All around them lie the scattered pieces of the rock of Kutlu Dağ."
       - tr: "Delikanlı bir parçayı alır, öbürüne yaklaştırır. Parçalar birleşmez."
         en: "The young man picks up one piece and holds it to another. The pieces do not join."
+      - tr: "Başını kaldırdığında Şahmeran gitmiştir. Taşların arasında yalnız ince bir iz kalmıştır."
+        en: "When he looks up, Shahmaran is gone. Only a thin trail remains among the stones."
