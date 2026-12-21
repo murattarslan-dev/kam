@@ -40,10 +40,10 @@ scenes:
     tint: '#5A4A5A'
     lines:
       - show: coban
-        tr: "Sabah bir çoban koşarak gelir. Kara bir yılan kadını güneydeki mağaralara girerken görmüştür."
-        en: "In the morning a shepherd comes running. He has seen a black serpent woman entering the caves to the south."
-      - tr: "Delikanlı güneye bakar. Sonra doğuya, Kutlu Dağ'ın olduğu yana. Sonra Aybüke'ye."
-        en: "The young man looks south. Then east, toward Kutlu Dağ. Then at Aybüke."
+        tr: "Sabah bir çoban koşarak gelir. Kara bir yılan kadını kayalıklardaki mağaralara girerken görmüştür."
+        en: "In the morning a shepherd comes running. He has seen a black serpent woman entering the caves in the rocklands."
+      - tr: "Delikanlı kayalıklara bakar. Sonra güneye, Kutlu Dağ'ın olduğu yana. Sonra Aybüke'ye."
+        en: "The young man looks toward the rocklands. Then south, toward Kutlu Dağ. Then at Aybüke."
       - who: aybuke
         face: 1
         tr: "Git. Yıllardır bunu bekliyorsun. Ben burada beklerim."
@@ -57,8 +57,8 @@ scenes:
         tr: "Söz."
         en: "I promise."
       - sfx: albasti
-        tr: "Delikanlı güneye döner. Aybüke onun arkasından bakar; yüzünde ne sevgi ne hüzün vardır. Boştur."
-        en: "The young man turns south. Aybüke watches him go; on her face there is neither love nor sorrow. It is empty."
+        tr: "Delikanlı kayalıklara döner. Aybüke onun arkasından bakar; yüzünde ne sevgi ne hüzün vardır. Boştur."
+        en: "The young man turns toward the rocklands. Aybüke watches him go; on her face there is neither love nor sorrow. It is empty."
   - id: magara
     title: { tr: "Mağara", en: "The Cave" }
     music: gizemli

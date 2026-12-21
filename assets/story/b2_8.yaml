@@ -27,8 +27,8 @@ scenes:
     bg: [bg_b2_firtina.jpg, bg_b1_kervan.jpg]
     tint: '#3A4A44'
     lines:
-      - tr: "Delikanlı Tulpar'ın sırtında doğuya uçar gibi gider. Bulutlar kararır."
-        en: "On Tulpar's back the young man races east as if flying. The clouds darken."
+      - tr: "Delikanlı Tulpar'ın sırtında güneye uçar gibi gider. Bulutlar kararır."
+        en: "On Tulpar's back the young man races south as if flying. The clouds darken."
       - show: yelbegen
         tr: "Yolun ortasında yedi başlı bir gölge, çevresinde itbaraklar bekler. Sanki biri onları oraya, tam oraya koymuştur."
         en: "In the middle of the road waits a seven-headed shadow, itbaraks all around it. As if someone had placed them there, exactly there."

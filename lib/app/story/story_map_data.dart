@@ -82,58 +82,53 @@ class StoryChapter {
   };
 }
 
-/// Ana hikaye, oynanış sırasıyla. Konumlar 1500×2000 ölçeğinde ölçülüp
-/// orana çevrildi.
+/// Tamag kapısı (Kaf'ın eteği): 1.6'dan yeraltına inilir, 2.2'den sonra
+/// kapıya dönülür.
+const Offset kapiPos = Offset(0.21, 0.4);
+
+/// Ana hikaye, oynanış sırasıyla. Konumlar zemin görselinin oranı
+/// (Murat 21 Ara rotası: /mnt/project-files/ui/v3/harita/v4/
+/// rota-zemin-3-simgeli.jpg).
 const List<StoryChapter> storyChapters = [
-  // Önsöz (bölüm planı 19 Ara): bağ dersi, Şahmeran, zehir, yıllar
-  // (güneybatı). Harita en sonda yeniden planlanacak.
-  StoryChapter('p1', 0, 1, 200 / 1500, 1730 / 2000),
-  StoryChapter('p2', 0, 2, 180 / 1500, 1100 / 2000),
-  StoryChapter('p3', 0, 3, 115 / 1500, 1420 / 2000),
-  StoryChapter('p4', 0, 4, 380 / 1500, 1390 / 2000),
-  // 1. kitap: obalardan kuzeye, yarığa ve Tamag'a.
-  StoryChapter('b1_1', 1, 1, 880 / 1500, 1590 / 2000),
-  StoryChapter('b1_2', 1, 2, 960 / 1500, 1395 / 2000),
-  StoryChapter('b1_3', 1, 3, 790 / 1500, 1300 / 2000),
-  StoryChapter('b1_4', 1, 4, 720 / 1500, 1150 / 2000),
-  StoryChapter('b1_5', 1, 5, 940 / 1500, 1170 / 2000),
-  StoryChapter('b1_6', 1, 6, 920 / 1500, 905 / 2000),
-  StoryChapter('b1_7', 1, 7, 700 / 1500, 800 / 2000),
-  StoryChapter('b1_8', 1, 8, 765 / 1500, 505 / 2000),
-  StoryChapter('b1_9', 1, 9, 800 / 1500, 395 / 2000),
-  // Geçici konum (S1 10 bölüm, 20 Ara); harita en sonda yeniden planlanacak.
-  StoryChapter('b1_10', 1, 10, 720 / 1500, 330 / 2000),
-  // 2. kitap: yarıktan batıdaki ruh avına, kuzeyden doğuya, yarığa dönüş.
-  StoryChapter('b2_1', 2, 1, 650 / 1500, 320 / 2000),
-  StoryChapter('b2_2', 2, 2, 235 / 1500, 520 / 2000),
-  StoryChapter('b2_3', 2, 3, 280 / 1500, 725 / 2000),
-  StoryChapter('b2_4', 2, 4, 115 / 1500, 880 / 2000),
-  StoryChapter(
-    'b2_5',
-    2,
-    5,
-    340 / 1500,
-    300 / 2000,
-    waypoints: [Offset(800 / 1500, 140 / 2000)],
-  ),
-  StoryChapter('b2_6', 2, 6, 1330 / 1500, 265 / 2000),
-  StoryChapter('b2_7', 2, 7, 1270 / 1500, 545 / 2000),
-  StoryChapter('b2_8', 2, 8, 945 / 1500, 300 / 2000),
-  StoryChapter('b2_9', 2, 9, 835 / 1500, 600 / 2000),
-  // Geçici konum (S2 10 bölüm, 21 Ara); harita en sonda yeniden planlanacak.
-  StoryChapter('b2_10', 2, 10, 1000 / 1500, 720 / 2000),
-  // 3. kitap: göç yolu doğudan güneye, Ergenekon güneydoğuda. 6-10 geçici
-  // konum (S3 10 bölüm, 21 Ara); harita en sonda yeniden planlanacak.
-  StoryChapter('b3_1', 3, 1, 1250 / 1500, 850 / 2000),
-  StoryChapter('b3_2', 3, 2, 1110 / 1500, 975 / 2000),
-  StoryChapter('b3_3', 3, 3, 1385 / 1500, 1110 / 2000),
-  StoryChapter('b3_4', 3, 4, 1210 / 1500, 1290 / 2000),
-  StoryChapter('b3_5', 3, 5, 1350 / 1500, 1420 / 2000),
-  StoryChapter('b3_6', 3, 6, 1210 / 1500, 1470 / 2000),
-  StoryChapter('b3_7', 3, 7, 1100 / 1500, 1560 / 2000),
-  StoryChapter('b3_8', 3, 8, 1300 / 1500, 1600 / 2000),
-  StoryChapter('b3_9', 3, 9, 1260 / 1500, 1730 / 2000),
-  StoryChapter('b3_10', 3, 10, 1050 / 1500, 1760 / 2000),
+  // Önsöz: kuzeydoğu çam ormanındaki oba.
+  StoryChapter('p1', 0, 1, 0.7, 0.07),
+  StoryChapter('p2', 0, 2, 0.88, 0.06),
+  StoryChapter('p3', 0, 3, 0.93, 0.2),
+  StoryChapter('p4', 0, 4, 0.8, 0.14),
+  // 1. kitap: ırmak boyunca batıya, Kaf'a; kapıdan yeraltına (1.7-1.10).
+  StoryChapter('b1_1', 1, 1, 0.72, 0.27),
+  StoryChapter('b1_2', 1, 2, 0.62, 0.22),
+  StoryChapter('b1_3', 1, 3, 0.44, 0.33),
+  StoryChapter('b1_4', 1, 4, 0.33, 0.37),
+  StoryChapter('b1_5', 1, 5, 0.25, 0.23),
+  StoryChapter('b1_6', 1, 6, 0.12, 0.09, waypoints: [kapiPos]),
+  StoryChapter('b1_7', 1, 7, 0.06, 0.27),
+  StoryChapter('b1_8', 1, 8, 0.05, 0.4),
+  StoryChapter('b1_9', 1, 9, 0.13, 0.46),
+  StoryChapter('b1_10', 1, 10, 0.14, 0.34),
+  // 2. kitap: kapıdan doğuya, doğu kayalıklarından (Şahmeran) güneye,
+  // Kutlu Dağ tepesi.
+  StoryChapter('b2_1', 2, 1, 0.29, 0.47),
+  StoryChapter('b2_2', 2, 2, 0.38, 0.43, waypoints: [kapiPos]),
+  StoryChapter('b2_3', 2, 3, 0.22, 0.31),
+  StoryChapter('b2_4', 2, 4, 0.56, 0.32),
+  StoryChapter('b2_5', 2, 5, 0.78, 0.34),
+  StoryChapter('b2_6', 2, 6, 0.9, 0.43),
+  StoryChapter('b2_7', 2, 7, 0.82, 0.56),
+  StoryChapter('b2_8', 2, 8, 0.58, 0.85),
+  StoryChapter('b2_9', 2, 9, 0.7, 0.92),
+  StoryChapter('b2_10', 2, 10, 0.45, 0.9),
+  // 3. kitap: batı yaylasından ortadaki Ergenekon'a, hayat ağacı.
+  StoryChapter('b3_1', 3, 1, 0.3, 0.82),
+  StoryChapter('b3_2', 3, 2, 0.12, 0.62),
+  StoryChapter('b3_3', 3, 3, 0.21, 0.55),
+  StoryChapter('b3_4', 3, 4, 0.27, 0.63),
+  StoryChapter('b3_5', 3, 5, 0.38, 0.63),
+  StoryChapter('b3_6', 3, 6, 0.35, 0.53),
+  StoryChapter('b3_7', 3, 7, 0.45, 0.5),
+  StoryChapter('b3_8', 3, 8, 0.53, 0.53),
+  StoryChapter('b3_9', 3, 9, 0.49, 0.43),
+  StoryChapter('b3_10', 3, 10, 0.61, 0.4),
 ];
 
 /// Yan hikaye: çıpa bölümü geçilince açılır.
@@ -162,12 +157,59 @@ class SideStory {
 }
 
 /// Şimdilik çıpası belli olan tek yan hikaye Bozkurt (1.8 Ayna dünya;
-/// S1 senaryosunda bozkurt dönmediği için çıpa geçici), üç anı: Itbarak sürüsü (boğaz yakını), Arçura'lar (orman),
-/// göçebe ailenin hasta çocuğu (dere boyu).
+/// S1 senaryosunda bozkurt dönmediği için çıpa geçici); üç anının konumu
+/// geçici.
 const List<SideStory> sideStories = [
   SideStory('bozkurt', 'b1_8', UiAsset.portraitBozkurt, [
-    Offset(585 / 1500, 840 / 2000),
-    Offset(260 / 1500, 1000 / 2000),
-    Offset(560 / 1500, 1250 / 2000),
+    Offset(0.42, 0.09),
+    Offset(0.64, 0.64),
+    Offset(0.14, 0.76),
   ]),
 ];
+
+/// Haritadaki önemli yer (Murat 21 Ara): zeminde yalnız arazi var; yer
+/// simgesi ayrı görsel, oyuncu [from] bölümüne varınca (sıradaki ya da
+/// geçilmiş) belirir, [until] verilirse o bölüm geçilince kaybolur.
+class MapLandmark {
+  const MapLandmark(
+    this.asset,
+    this.from,
+    this.x,
+    this.bottom,
+    this.width, {
+    this.until,
+  });
+
+  final UiAsset asset;
+  final String from;
+  final String? until;
+
+  /// Görselin alt ortası (oran) ve genişliği (harita genişliğine oran).
+  final double x;
+  final double bottom;
+  final double width;
+
+  static int _index(String id) => storyChapters.indexWhere((c) => c.id == id);
+
+  /// [done]: geçilen bölüm sayısı.
+  bool visible(int done) =>
+      _index(from) <= done && (until == null || _index(until!) >= done);
+}
+
+const List<MapLandmark> mapLandmarks = [
+  MapLandmark(UiAsset.mapOba, 'p1', 0.70, 0.081, 0.110),
+  MapLandmark(UiAsset.mapTepegoz, 'b1_4', 0.33, 0.381, 0.098),
+  MapLandmark(UiAsset.mapSemruk, 'b1_6', 0.12, 0.101, 0.116),
+  MapLandmark(UiAsset.mapTamagKapi, 'b1_6', 0.21, 0.411, 0.098),
+  MapLandmark(UiAsset.mapHuma, 'b2_5', 0.78, 0.351, 0.104),
+  MapLandmark(UiAsset.mapSahmeran, 'b2_7', 0.82, 0.571, 0.116),
+  // Kaya 2.8'de ateş ve sirkeyle kırılır.
+  MapLandmark(UiAsset.mapKutluTas, 'b2_8', 0.58, 0.861, 0.116, until: 'b2_8'),
+  MapLandmark(UiAsset.mapKutluTasKirik, 'b2_9', 0.58, 0.861, 0.116),
+  MapLandmark(UiAsset.mapUlgenBahce, 'b2_10', 0.45, 0.911, 0.127),
+  MapLandmark(UiAsset.mapErgenekon, 'b3_9', 0.49, 0.456, 0.110),
+  MapLandmark(UiAsset.mapHayatAgaci, 'b3_10', 0.61, 0.411, 0.145),
+];
+
+/// Hayat ağacının dokunma noktası (hikaye bitince araştırma ekranı).
+const Offset lifeTreePos = Offset(0.61, 0.36);

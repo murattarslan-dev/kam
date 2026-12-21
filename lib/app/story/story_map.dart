@@ -1,8 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -21,7 +19,8 @@ import '../widgets/parchment.dart';
 /// Ana sayfanın hikaye haritası.
 ///
 /// Büyük harita parmakla kaydırılır. Oynanan bölümler tikli, sıradaki bölüm
-/// köz rengiyle parlar, gelecek bölümler sis altındadır ve görünmez. Ekranda
+/// köz rengiyle parlar; gelecek bölümlerin pini, yolu ve yer simgesi hiç
+/// çizilmez (Murat 21 Ara: sis yok). Her sezonun yolu kendi renginde. Ekranda
 /// olmayan OYNANABİLİR pinler (sıradaki bölüm, açık yan hikayeler) kenarda
 /// yön okuyla durur; dokununca harita oraya kayar.
 class StoryMap extends StatefulWidget {
@@ -73,7 +72,6 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
       final a = _panAnim;
       if (a != null) _controller.value = a.value;
     });
-    _FogTexture.load();
     _progress.load();
   }
 
@@ -261,7 +259,7 @@ class _MapContent extends StatelessWidget {
     if (progress.finished) {
       pins.add(
         _place(
-          at(const Offset(0.5, 0.5)),
+          at(lifeTreePos),
           130,
           _TreePin(
             onTap: () => Navigator.of(context).push(
@@ -296,18 +294,20 @@ class _MapContent extends StatelessWidget {
               fallback: const ColoredBox(color: Color(0xFF4A3A28)),
             ),
           ),
-          if (!progress.finished)
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: _FogPainter(
-                    reveals: _reveals(),
-                    route: _route(),
-                    version: _FogTexture.version,
+          for (final m in mapLandmarks)
+            if (m.visible(progress.done) && UiAssets.instance.has(m.asset))
+              Positioned(
+                left: (m.x - m.width / 2) * size.width,
+                bottom: (1 - m.bottom) * size.height,
+                width: m.width * size.width,
+                child: IgnorePointer(
+                  child: Image.asset(
+                    m.asset.path,
+                    fit: BoxFit.fitWidth,
+                    cacheWidth: 512,
                   ),
                 ),
               ),
-            ),
           Positioned.fill(child: CustomPaint(painter: _RoadPainter(_route()))),
           ...pins,
         ],
@@ -315,29 +315,26 @@ class _MapContent extends StatelessWidget {
     );
   }
 
-  /// Oynanan yol: ilk bölümden sıradakine (bittiyse sonuna) kadar.
-  List<Offset> _route() {
+  /// Oynanan yol: ilk bölümden sıradakine (bittiyse sonuna) kadar. Her
+  /// noktanın rengi ondan sonraki parçanın sezonudur.
+  List<_RoadPoint> _route() {
     final last = progress.finished ? storyChapters.length - 1 : progress.done;
-    final pts = <Offset>[];
-    for (var i = 0; i <= last; i++) {
+    final pts = <_RoadPoint>[];
+    for (var i = 0; i <= last && i < storyChapters.length; i++) {
       final c = storyChapters[i];
-      pts.add(Offset(c.x * size.width, c.y * size.height));
+      final book = i < last ? storyChapters[i + 1].book : c.book;
+      final color = _seasonColors[book];
+      pts.add(_RoadPoint(Offset(c.x * size.width, c.y * size.height), color));
       if (i < last) {
         for (final w in c.waypoints) {
-          pts.add(Offset(w.dx * size.width, w.dy * size.height));
+          pts.add(
+            _RoadPoint(Offset(w.dx * size.width, w.dy * size.height), color),
+          );
         }
       }
     }
     return pts;
   }
-
-  List<Offset> _reveals() => [
-    for (var i = 0; i <= progress.done && i < storyChapters.length; i++)
-      Offset(storyChapters[i].x * size.width, storyChapters[i].y * size.height),
-    for (final s in sideStories)
-      if (progress.sidePin(s) case final p?)
-        Offset(p.dx * size.width, p.dy * size.height),
-  ];
 
   Widget _place(Offset p, double box, Widget child, {double dy = 0}) =>
       Positioned(
@@ -369,7 +366,10 @@ class _TreePin extends StatelessWidget {
         child: Column(
           children: [
             Expanded(
-              child: UiAssets.instance.has(UiAsset.lifeTree)
+              // Ağacın kendisi haritadaki yer simgesi; burası dokunma alanı.
+              child: UiAssets.instance.has(UiAsset.mapHayatAgaci)
+                  ? const SizedBox.expand()
+                  : UiAssets.instance.has(UiAsset.lifeTree)
                   ? Image.asset(UiAsset.lifeTree.path, fit: BoxFit.contain)
                   : CustomPaint(
                       size: Size.infinite,
@@ -781,28 +781,55 @@ class _ArrowPainter extends CustomPainter {
 }
 
 /// Oynanan yol: kesik altın noktalar, altında koyu gölge.
+/// Sezon renkleri: Önsöz fildişi, 1. Sezon mavi, 2. kırmızı, 3. yeşil.
+const _seasonColors = [
+  Color(0xFFF4EBD6),
+  Color(0xFF2F63B8),
+  Color(0xFFB8322A),
+  Color(0xFF2E8B45),
+];
+
+class _RoadPoint {
+  const _RoadPoint(this.pos, this.color);
+
+  final Offset pos;
+  final Color color;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RoadPoint && other.pos == pos && other.color == color;
+
+  @override
+  int get hashCode => Object.hash(pos, color);
+}
+
 class _RoadPainter extends CustomPainter {
   _RoadPainter(this.points);
 
-  final List<Offset> points;
+  final List<_RoadPoint> points;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
-    final path = _smooth(points);
+    final p = [for (final r in points) r.pos];
     canvas.drawPath(
-      path,
+      _smooth(p),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 7
+        ..strokeWidth = 9
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0x732B1B11),
+        ..color = const Color(0x592B1B11),
     );
-    final dot = Paint()..color = KamColors.gold;
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 11) {
-        final t = m.getTangentForOffset(d);
-        if (t != null) canvas.drawCircle(t.position, 2.1, dot);
+    for (var i = 0; i < p.length - 1; i++) {
+      final dash = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round
+        ..color = points[i].color;
+      for (final m in _segment(p, i).computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 16) {
+          canvas.drawPath(m.extractPath(d, math.min(d + 9, m.length)), dash);
+        }
       }
     }
   }
@@ -811,7 +838,7 @@ class _RoadPainter extends CustomPainter {
   bool shouldRepaint(_RoadPainter old) => !_same(old.points, points);
 }
 
-bool _same(List<Offset> a, List<Offset> b) {
+bool _same<T>(List<T> a, List<T> b) {
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;
@@ -823,108 +850,26 @@ bool _same(List<Offset> a, List<Offset> b) {
 Path _smooth(List<Offset> p) {
   final path = Path()..moveTo(p[0].dx, p[0].dy);
   for (var i = 0; i < p.length - 1; i++) {
-    final p0 = i > 0 ? p[i - 1] : p[i];
-    final p1 = p[i];
-    final p2 = p[i + 1];
-    final p3 = i + 2 < p.length ? p[i + 2] : p2;
-    final c1 = p1 + (p2 - p0) / 6;
-    final c2 = p2 - (p3 - p1) / 6;
-    path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+    _cubic(path, p, i);
   }
   return path;
 }
 
-/// Sis dokusu (döşenebilir), bir kez yüklenir.
-abstract final class _FogTexture {
-  static ui.Image? image;
-  static int version = 0;
-  static bool _loading = false;
-
-  static Future<void> load() async {
-    if (image != null || _loading) return;
-    if (!UiAssets.instance.has(UiAsset.mapFog)) return;
-    _loading = true;
-    try {
-      final data = await rootBundle.load(UiAsset.mapFog.path);
-      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-      image = (await codec.getNextFrame()).image;
-      version++;
-      _repaint.value = version;
-    } catch (_) {
-      // Doku yoksa düz sis çizilir.
-    } finally {
-      _loading = false;
-    }
-  }
-
-  static final _repaint = ValueNotifier<int>(0);
+/// Eğrinin yalnız i. parçası (sezon rengiyle ayrı çizmek için).
+Path _segment(List<Offset> p, int i) {
+  final path = Path()..moveTo(p[i].dx, p[i].dy);
+  _cubic(path, p, i);
+  return path;
 }
 
-/// Sis: haritayı örter; oynanan bölümlerin, sıradaki bölümün ve açık yan
-/// hikayelerin çevresi ile aralarındaki yol açılır.
-class _FogPainter extends CustomPainter {
-  _FogPainter({
-    required this.reveals,
-    required this.route,
-    required this.version,
-  }) : super(repaint: _FogTexture._repaint);
-
-  final List<Offset> reveals;
-  final List<Offset> route;
-  final int version;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.saveLayer(rect, Paint());
-    final img = _FogTexture.image;
-    if (img != null) {
-      // Doku harita genişliğinin ~yarısı kadar döşenir.
-      final s = (size.width / 2) / img.width;
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = ImageShader(
-            img,
-            TileMode.repeated,
-            TileMode.repeated,
-            Matrix4.diagonal3Values(s, s, 1).storage,
-          ),
-      );
-    } else {
-      canvas.drawRect(rect, Paint()..color = const Color(0xEE2C231E));
-    }
-    final r = size.width * 0.12;
-    final clear = Paint()..blendMode = BlendMode.dstOut;
-    if (route.length >= 2) {
-      canvas.drawPath(
-        _smooth(route),
-        Paint()
-          ..blendMode = BlendMode.dstOut
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = r * 1.1
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.35),
-      );
-    }
-    for (final p in reveals) {
-      clear.shader = ui.Gradient.radial(
-        p,
-        r * 1.5,
-        const [Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
-        const [0, 0.45, 1],
-      );
-      canvas.drawCircle(p, r * 1.5, clear);
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_FogPainter old) =>
-      old.version != version ||
-      !_same(old.reveals, reveals) ||
-      !_same(old.route, route);
+void _cubic(Path path, List<Offset> p, int i) {
+  final p0 = i > 0 ? p[i - 1] : p[i];
+  final p1 = p[i];
+  final p2 = p[i + 1];
+  final p3 = i + 2 < p.length ? p[i + 2] : p2;
+  final c1 = p1 + (p2 - p0) / 6;
+  final c2 = p2 - (p3 - p1) / 6;
+  path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
 }
 
 /// Bölüm kartı: başlık, kitap, Oyna / Yeniden oyna.

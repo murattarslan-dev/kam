@@ -162,10 +162,20 @@ enum UiAsset {
   iconBack('icon_back.png'), // 2.10
   iconClose('icon_close.png'), // 2.10
   iconEdit('icon_edit.png'), // 2.10
-  // Hikaye haritası (Murat'ın Nano Banana görseli, 3:4, yalnız arazi;
-  // pin, yol ve sis kodla çizilir). Sis dokusu döşenebilir, kodla üretildi.
+  // Hikaye haritası (Murat'ın görseli, 3:4, yalnız arazi; pin ve yol kodla
+  // çizilir) ve oyuncu varınca beliren önemli yer simgeleri (21 Ara).
   storyMap('map_story.jpg'),
-  mapFog('map_fog.png'),
+  mapOba('map_oba.png'),
+  mapTepegoz('map_tepegoz_kaya.png'),
+  mapSemruk('map_semruk_yuva.png'),
+  mapTamagKapi('map_tamag_kapi.png'),
+  mapHuma('map_huma_kaya.png'),
+  mapSahmeran('map_sahmeran_ini.png'),
+  mapKutluTas('map_kutlu_tas.png'),
+  mapKutluTasKirik('map_kutlu_tas_kirik.png'),
+  mapUlgenBahce('map_ulgen_bahce.png'),
+  mapErgenekon('map_ergenekon_yamac.png'),
+  mapHayatAgaci('map_hayat_agaci.png'),
   portraitBozkurt('portrait_bozkurt.jpg'),
   // Hikaye oynatıcı (Murat'ın Nano Banana görselleri, yeşil zemin silindi).
   // Konuşma kutusu: iki ucu kemik topuzlu rulo parşömen, 1600×598. Rulolar

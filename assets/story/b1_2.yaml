@@ -44,8 +44,8 @@ scenes:
     bg: bg_b1_kervan.jpg
     tint: '#6A5A3A'
     lines:
-      - tr: "Kuzeye giden yolda bir kervana rastlar. Birkaç yük atı, keçe örtülü bir araba, arkada bir avuç koyun."
-        en: "On the road north he comes upon a caravan. A few pack horses, a felt-covered cart, a handful of sheep behind."
+      - tr: "Batıya giden yolda bir kervana rastlar. Birkaç yük atı, keçe örtülü bir araba, arkada bir avuç koyun."
+        en: "On the road west he comes upon a caravan. A few pack horses, a felt-covered cart, a handful of sheep behind."
       - show: tarkan
         tr: "Önden kara saçlı, gözü pek bir delikanlı gelir. Yayı omzunda, eli kılıcının kabzasında."
         en: "At the front rides a fearless young man with black hair. Bow on his shoulder, hand on the hilt of his sword."
