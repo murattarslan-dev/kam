@@ -31,6 +31,7 @@ import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
+import '../chat/stickers.dart';
 import '../mail/mail_screen.dart';
 import '../mail/mail_service.dart';
 import '../profile/player_avatar.dart';
@@ -989,7 +990,7 @@ class _ChatStrip extends StatelessWidget {
         valueListenable: ChatService.messages,
         builder: (context, msgs, _) => _build(context, [
           for (final m in msgs.reversed.take(2).toList().reversed)
-            (tags[m.playerId] ?? '', m.name, m.body),
+            (tags[m.playerId] ?? '', m.name, chatPreview(m.body)),
         ]),
       ),
     );

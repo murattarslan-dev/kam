@@ -88,6 +88,7 @@ flutter:
     - assets/audio/sfx/
     - assets/audio/ambience/
     - assets/story/
+    - assets/stickers/
     - assets/fonts/OFL-Cinzel.txt
     - assets/fonts/OFL-Noto.txt
 

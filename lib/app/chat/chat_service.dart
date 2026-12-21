@@ -29,7 +29,7 @@ class ChatMessage {
 }
 
 /// Gönderim sonucu.
-enum ChatSendResult { ok, empty, tooFast, offline, failed, blocked }
+enum ChatSendResult { ok, empty, tooFast, offline, failed, blocked, locked }
 
 /// Oyun içi sohbet (Murat 19 Ara): tüm oyuncuların ortak "genel" kanalı.
 /// Açılışta son mesajlar çekilir, yenileri Supabase Realtime ile anında
@@ -180,6 +180,7 @@ class ChatService {
       return ChatSendResult.ok;
     } on PostgrestException catch (e) {
       if (e.code == 'P0429') return ChatSendResult.tooFast;
+      if (e.code == 'ST001') return ChatSendResult.locked;
       debugPrint('Sohbet: gönderilemedi: ${e.message}');
       return ChatSendResult.failed;
     } catch (e) {

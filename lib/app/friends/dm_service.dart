@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../chat/chat_service.dart';
+import '../chat/stickers.dart';
 import '../server/game_server.dart';
 
 /// Bir özel sohbetin listedeki özeti: kiminle, son mesaj.
@@ -162,7 +163,7 @@ class DmService {
     return DmThread(
       peerId: peer,
       peerName: _names[peer] ?? '?',
-      lastBody: r['body'] as String,
+      lastBody: chatPreview(r['body'] as String),
       lastAt: DateTime.parse(r['created_at'] as String).toLocal(),
       lastMine: mine,
     );
@@ -312,6 +313,7 @@ class DmConversation {
     } on PostgrestException catch (e) {
       if (e.code == 'P0429') return ChatSendResult.tooFast;
       if (e.code == 'FR006') return ChatSendResult.blocked;
+      if (e.code == 'ST001') return ChatSendResult.locked;
       debugPrint('Özel sohbet: gönderilemedi: ${e.message}');
       return ChatSendResult.failed;
     } catch (e) {

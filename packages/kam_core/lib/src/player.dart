@@ -20,6 +20,7 @@ import 'loot.dart';
 import 'market.dart';
 import 'progress_rules.dart';
 import 'research.dart';
+import 'stickers.dart';
 import 'story.dart';
 import 'toz.dart';
 
@@ -99,6 +100,9 @@ class PlayerData {
   /// Oyuncu ayarları (dil, ses, hazırlık botu vb.); kurala tabi değil.
   final Map<String, Object?> settings = {};
 
+  /// Kazanılmış/alınmış çıkartma setleri (varsayılan setler yazılmaz).
+  final Set<String> stickers = {};
+
   // ---------------------------------------------------------------------
   // JSON
 
@@ -157,6 +161,10 @@ class PlayerData {
     for (final e in (j['teams'] as Map? ?? const {}).entries) {
       d.teams['${e.key}'] = [for (final s in e.value as List) '$s'];
     }
+    d.stickers.addAll([
+      for (final s in j['stickers'] as List? ?? [])
+        if (stickerSetById.containsKey('$s')) '$s',
+    ]);
     d.settings.addAll({
       for (final e in (j['settings'] as Map? ?? const {}).entries)
         '${e.key}': e.value,
@@ -191,6 +199,7 @@ class PlayerData {
     'shelf': {'day': shelfDay, 'bought': shelfBought},
     'teams': teams,
     'settings': settings,
+    'stickers': stickers.toList()..sort(),
   };
 
   static HeroElement? _element(String name) {
@@ -713,6 +722,31 @@ class PlayerData {
     side[s.id] = episode + 1;
     if (side[s.id]! >= s.episodes) akce += EconomyRules.sideStoryAkce;
     return true;
+  }
+
+  /// Çıkartma seti açık mı (varsayılan setler herkese açık).
+  bool ownsStickerSet(String id) {
+    final set = stickerSetById[id];
+    if (set == null) return false;
+    return set.unlock == StickerUnlock.varsayilan || stickers.contains(id);
+  }
+
+  /// Kristalle çıkartma seti alır.
+  void buyStickerSet(String id) {
+    final set = stickerSetById[id];
+    _need(set != null && set.unlock == StickerUnlock.satin, 'bad_sticker');
+    _need(!stickers.contains(id), 'owned');
+    _need(crystals >= set!.price, 'not_enough');
+    crystals -= set.price;
+    stickers.add(id);
+  }
+
+  /// Etkinlik ödülü olarak seti verir (sunucu içi; istemci eylemi yok).
+  /// Zaten varsa false.
+  bool grantStickerSet(String id) {
+    final set = stickerSetById[id];
+    _need(set != null && set.unlock != StickerUnlock.varsayilan, 'bad_sticker');
+    return stickers.add(id);
   }
 
   void setTeam(String kind, List<String> ids) {

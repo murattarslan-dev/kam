@@ -129,7 +129,9 @@ void main() {
             id: i,
             playerId: 'p${i ~/ 2}',
             name: i.isEven ? 'Yirmi dört harflik bir ad' : 'Kam${1000 + i}',
-            body: i % 3 == 0
+            body: i % 5 == 4
+                ? ':stk:insan_${i % 8 + 1}:'
+                : i % 3 == 0
                 ? 'Selam kamlar! ' * 14
                 : 'Bugün Şahmeran bölümünü geçen var mı?',
             at: DateTime(2026, 12, 19, 14, i),
@@ -187,6 +189,27 @@ void main() {
         }
       }
     }
+    // Çıkartma penceresi (Murat 21 Ara): sohbetteki düğmeden açılır.
+    testWidgets('çıkartma penceresi · ${size.key} · yazı x1.3', (tester) async {
+      tester.view.physicalSize = size.value;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      ChatService.messages.value = const [];
+      await tester.pumpWidget(
+        _wrap(const ChatScreen(), const Locale('tr'), 1.3),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.byIcon(Icons.emoji_emotions_outlined));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Yol Arkadaşları'), findsOneWidget);
+      // Kilitli kristal setine geçilince satın alma düğmesi görünür.
+      await tester.tap(find.bySemanticsLabel('Tepegöz'));
+      await tester.pump();
+      expect(find.textContaining('120'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
     // Ana sayfanın her sekmesi (alt menü sabit, içerik değişir).
     for (final tab in const ['Kahramanlar', 'Arena', 'Pazar', 'Envanter']) {
       testWidgets('sekme $tab · ${size.key} · yazı x1.3', (tester) async {
