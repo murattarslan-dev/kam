@@ -55,7 +55,10 @@ enum MusicTrack {
   /// Dosya adı ve hikaye YAML'ındaki adı.
   final String key;
 
-  String get asset => 'assets/audio/music/$key.ogg';
+  /// Gergin sahneler Al Karısı döngüsünü çalar (Murat 21 Ara); YAML'daki
+  /// `music: gergin` adı aynen kalır, ikinci kopya dosya tutulmaz.
+  String get asset =>
+      'assets/audio/music/${this == tense ? albasti.key : key}.ogg';
 
   /// Ana menüde çalan parçalar ([Music.playMenu]). Murat 21 Ara: tüm
   /// sekme ve ekranlarda, aksi belirtilmedikçe yalnız ana menü müziği.
