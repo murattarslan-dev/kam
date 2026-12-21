@@ -332,31 +332,34 @@ class LEn extends L {
   String get ch1_10 => 'The Exchange';
 
   @override
-  String get ch2_1 => 'The Open Door';
+  String get ch2_1 => 'The Door Left Ajar';
 
   @override
-  String get ch2_2 => 'Teaching the Bond';
+  String get ch2_2 => 'The Father\'s Vision';
 
   @override
-  String get ch2_3 => 'Evil Spirits, Evil Men';
+  String get ch2_3 => 'Closing the Door';
 
   @override
-  String get ch2_4 => 'The Hunter';
+  String get ch2_4 => 'Teaching the Bond';
 
   @override
-  String get ch2_5 => 'Aybüke';
+  String get ch2_5 => 'Hüma';
 
   @override
-  String get ch2_6 => 'Tarkan and Mother Eagle';
+  String get ch2_6 => 'Kutlu Dağ';
 
   @override
-  String get ch2_7 => 'Ülgen';
+  String get ch2_7 => 'Revenge';
 
   @override
-  String get ch2_8 => 'The Reckoning';
+  String get ch2_8 => 'Too Late';
 
   @override
-  String get ch2_9 => 'The Father\'s Door';
+  String get ch2_9 => 'The Albasti';
+
+  @override
+  String get ch2_10 => 'Pruning';
 
   @override
   String get ch3_1 => 'The Custom';

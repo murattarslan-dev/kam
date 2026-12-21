@@ -1,0 +1,119 @@
+# İkinci Sezon 9 · Albastı
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_9
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  sahmeran:
+    tr: "Şahmeran"
+    en: "Shahmaran"
+    portrait: ../ui/heroes/hero_sahmeran_3.webp
+    cutout: true
+    side: left
+  alkarisi:
+    tr: "Al Karısı"
+    en: "Al Karısı"
+    portrait: portrait_aybuke_albasti_{face}.png  # Aybüke'nin içindeki Al Karısı: 1 soğuk, 2 zalim gülüş, 3 çırpınan (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+
+scenes:
+  - id: hatirladin_mi
+    title: { tr: "Hatırladın mı beni?", en: "Do You Remember Me?" }
+    music: gizemli
+    ambience: ruzgar
+    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#2E2A3A'
+    lines:
+      - who: delikanli
+        face: 3
+        tr: "Aybüke!"
+        en: "Aybüke!"
+      - show: alkarisi
+        tr: "Aybüke yavaşça döner. Yüzü onun yüzüdür; ama gözleri sıcak bir şeye bakan aç bir hayvanın gözleridir. Ayakları ters basar."
+        en: "Aybüke turns slowly. Her face is her own; but her eyes are those of a hungry beast looking at something warm. Her feet are set backwards."
+      - who: alkarisi
+        face: 2
+        tr: "Ne sıcak... Hatırladın mı beni, yiğit? Tamag'ın soluk ırmağında, ciğerinin sıcaklığını sormuştum sana."
+        en: "How warm... Do you remember me, hero? On the pale river of Tamag, I asked you about the warmth of your liver."
+      - who: delikanli
+        face: 3
+        tr: "Sen..."
+        en: "You..."
+      - who: alkarisi
+        face: 1
+        tr: "Sen kapıyı açık bıraktın. Ben de çıktım. Bu kızın içi sıcaktı. Babasını özlüyordu. Özleyen yürek kapısını açık bırakır."
+        en: "You left the door open. So I came out. This girl was warm inside. She missed her father. A longing heart leaves its door open."
+      - who: delikanli
+        face: 3
+        tr: "Kayayı ona sen kırdırdın."
+        en: "You made her break the rock."
+      - sfx: kahkaha
+        who: alkarisi
+        face: 2
+        tr: "Babası mı? Babası çoktan gitti, yiğit. Ben onun sesini taşıdım yalnızca. Ne kadar kolay inandı."
+        en: "Her father? Her father is long gone, hero. I only carried his voice. How easily she believed."
+  - id: pismanligin_ofkesi
+    title: { tr: "Pişmanlığın öfkesi", en: "The Fury of Regret" }
+    music: gergin
+    ambience: ruzgar
+    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#3A1E1E'
+    lines:
+      - tr: "Delikanlının içinde Kut bir ateş gibi kabarır. Öfkedir bu; kendine, Al Karısı'na, Şahmeran'ın mağarasında geçen her ana."
+        en: "The Kut swells inside the young man like a fire. It is fury: at himself, at Al Karısı, at every moment spent in Shahmaran's cave."
+      - who: delikanli
+        face: 3
+        tr: "Çık onun içinden!"
+        en: "Get out of her!"
+      - sfx: yilan_tislama
+        show: sahmeran
+        tr: "Kırık taşların arasından kara pullar parlar. Şahmeran sessizce delikanlının yanına süzülür."
+        en: "Black scales glint among the broken stones. Shahmaran glides silently to the young man's side."
+      - who: sahmeran
+        tr: "Kılıcını indirdin, öksüz. Yılan sokar, ama borcunu da unutmaz. Bu kızın içindeki şey benden de eski bir zehir."
+        en: "You lowered your sword, orphan. A serpent bites, but it does not forget a debt either. The thing inside this girl is a poison older than mine."
+      - battle: b2_albasti
+  - id: sokulen_ruh
+    title: { tr: "Sökülen ruh", en: "The Spirit Torn Out" }
+    music: sessiz
+    ambience: yok
+    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#3A3A44'
+    lines:
+      - tr: "Son darbede Al Karısı bir çığlıkla Aybüke'nin bedeninden kopar, rüzgâra karışıp dağılır."
+        en: "With the final blow Al Karısı tears free of Aybüke's body with a scream, mingles with the wind and scatters."
+      - tr: "Aybüke delikanlının kollarına yığılır. Gözlerini açtığında gözleri yeniden kendi gözleridir."
+        en: "Aybüke collapses into the young man's arms. When she opens her eyes, they are her own again."
+      - who: aybuke
+        face: 2
+        tr: "Babam... Babam yoktu, değil mi? Hiç yoktu."
+        en: "My father... He was never there, was he? Never at all."
+      - who: delikanli
+        face: 2
+        tr: "Yoktu."
+        en: "He wasn't."
+      - who: aybuke
+        face: 2
+        tr: "Kayayı ben kırdım. Kendi ellerimle. Ateşi ben yaktım."
+        en: "I broke the rock. With my own hands. I lit the fire."
+      - tr: "Delikanlı onu kendine çeker. Etraflarında Kutlu Dağ kayasının parçaları dağınık durur."
+        en: "The young man pulls her close. All around them lie the scattered pieces of the rock of Kutlu Dağ."
+      - tr: "Delikanlı bir parçayı alır, öbürüne yaklaştırır. Parçalar birleşmez."
+        en: "The young man picks up one piece and holds it to another. The pieces do not join."
+      - tr: "Başını kaldırdığında Şahmeran gitmiştir. Taşların arasında yalnız ince bir iz kalmıştır."
+        en: "When he looks up, Shahmaran is gone. Only a thin trail remains among the stones."

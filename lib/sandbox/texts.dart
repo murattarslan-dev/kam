@@ -162,6 +162,9 @@ String _tozNameEn(String id) {
     'kargasaGolgesi' => 'Shadow of Chaos',
     'olumCagrisiErlik' => 'Call of Death',
     'burayaInen' => 'All Who Descend Are Mine',
+    'buzGibiEl' => 'Icy Hand',
+    'karabasan' => 'Nightmare',
+    'aybukeDirenir' => 'Aybüke Resists',
     'mergenOku' => 'Mergen\'s Arrow',
     'okYarasi' => 'Arrow Wound',
     'dirilis' => 'Revival',
@@ -187,6 +190,9 @@ String tozNameTr(String id) => switch (id) {
   'kargasaGolgesi' => 'Kargaşa\'nın Gölgesi',
   'olumCagrisiErlik' => 'Ölüm Çağrısı',
   'burayaInen' => 'Buraya İnen Benimdir',
+  'buzGibiEl' => 'Buz Gibi El',
+  'karabasan' => 'Karabasan',
+  'aybukeDirenir' => 'Aybüke Direniyor',
   'mergenOku' => 'Mergen\'in Oku',
   'okYarasi' => 'Ok Yarası',
   'dirilis' => 'Diriliş',
@@ -762,5 +768,9 @@ String scenarioLine(String tr) => appIsTurkish
                 'yere yattı, boynunu uzattı' =>
           'One itbarak tucked its tail and fled into the dark; the wounded '
               'one lay down and bared its neck',
+        'Hüma düştü' => 'Hüma has fallen',
+        'Şahmeran yere yığıldı' => 'Shahmaran collapsed',
+        'Aybüke: Yanıyorum!' => 'Aybüke: I\'m burning!',
+        'Aybüke: Bırak beni!' => 'Aybüke: Let me go!',
         _ => tr,
       };

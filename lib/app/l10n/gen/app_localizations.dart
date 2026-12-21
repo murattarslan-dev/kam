@@ -724,56 +724,62 @@ abstract class L {
   /// No description provided for @ch2_1.
   ///
   /// In tr, this message translates to:
-  /// **'Açık kapı'**
+  /// **'Aralık kapı'**
   String get ch2_1;
 
   /// No description provided for @ch2_2.
   ///
   /// In tr, this message translates to:
-  /// **'Bağı öğretmek'**
+  /// **'Babanın hayali'**
   String get ch2_2;
 
   /// No description provided for @ch2_3.
   ///
   /// In tr, this message translates to:
-  /// **'Kötü ruhlar, kötü insanlar'**
+  /// **'Kapıyı kapatmak'**
   String get ch2_3;
 
   /// No description provided for @ch2_4.
   ///
   /// In tr, this message translates to:
-  /// **'Avcı'**
+  /// **'Bağı öğretmek'**
   String get ch2_4;
 
   /// No description provided for @ch2_5.
   ///
   /// In tr, this message translates to:
-  /// **'Aybüke'**
+  /// **'Hüma'**
   String get ch2_5;
 
   /// No description provided for @ch2_6.
   ///
   /// In tr, this message translates to:
-  /// **'Tarkan ve Kartal Ana'**
+  /// **'Kutlu Dağ'**
   String get ch2_6;
 
   /// No description provided for @ch2_7.
   ///
   /// In tr, this message translates to:
-  /// **'Ülgen'**
+  /// **'İntikam'**
   String get ch2_7;
 
   /// No description provided for @ch2_8.
   ///
   /// In tr, this message translates to:
-  /// **'Final'**
+  /// **'Geç kalmak'**
   String get ch2_8;
 
   /// No description provided for @ch2_9.
   ///
   /// In tr, this message translates to:
-  /// **'Babanın kapısı'**
+  /// **'Albastı'**
   String get ch2_9;
+
+  /// No description provided for @ch2_10.
+  ///
+  /// In tr, this message translates to:
+  /// **'Budama'**
+  String get ch2_10;
 
   /// No description provided for @ch3_1.
   ///
