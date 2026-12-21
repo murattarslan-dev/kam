@@ -22,7 +22,7 @@ import 'tournament.dart';
 /// tengrinin üç mucizesi (istemci lib/app/story/miracle_unlocks.dart).
 const Map<Tengri, String> miracleUnlockChapter = {
   Tengri.erlik: 'b1_9',
-  Tengri.ulgen: 'b2_9',
+  Tengri.ulgen: 'b2_10',
   Tengri.kayra: 'b3_5',
 };
 

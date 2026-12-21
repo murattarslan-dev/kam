@@ -361,6 +361,202 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ],
     ),
   ),
+  // --- İkinci Sezon (S2 senaryosu, Murat onayı 21 Ara) ---
+  // Ekip Birinci Sezon sonundaki gibi: Dağ Hanı, Tulpar, Kambar, Arçura;
+  // Hüma 5. bölümde katılır. Sezon ortasından (6. bölüm) sonra ekip 3.
+  // kademeye evrimleşebilir.
+  // B1: aralık kalan Tamag kapısından sızan itbaraklar.
+  'b2_kapi': _pack(
+    'Itbarak sürüsü',
+    seed: 2201,
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.tulpar, ownedTier: 2),
+      UnitSetup(def: Roster.kambar, ownedTier: 2),
+    ],
+    bench: const [UnitSetup(def: Roster.arcura, ownedTier: 2)],
+    enemies: [
+      for (var i = 0; i < 3; i++) _itbarak(_b2KapiScale, tier: i == 0 ? 2 : 1),
+    ],
+  ),
+  // B2: obaya musallat olan sürü, bu kez daha kalabalık.
+  'b2_oba': _pack(
+    'Itbarak sürüsü',
+    seed: 2202,
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.kambar, ownedTier: 2),
+    ],
+    bench: const [UnitSetup(def: Roster.tulpar, ownedTier: 2)],
+    enemies: [
+      for (var i = 0; i < 3; i++) _itbarak(_b2ObaScale, tier: i == 0 ? 2 : 1),
+    ],
+    enemyBench: [_itbarak(_b2ObaScale)],
+  ),
+  // B3: kapının önünde Yelbeğen ve iki itbarak.
+  'b2_yelbegen_kapi': _pack(
+    'Yelbeğen',
+    seed: 2203,
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.tulpar, ownedTier: 2),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+    ],
+    bench: const [UnitSetup(def: Roster.kambar, ownedTier: 2)],
+    enemies: [
+      _yelbegen(_b2YelbegenKapiScale),
+      _itbarak(_b2YelbegenKapiItbarakScale),
+      _itbarak(_b2YelbegenKapiItbarakScale),
+    ],
+  ),
+  // B5: yaralı Hüma'yı kovalayan itbaraklar. Hüma bizim sahamızda, yaralı
+  // girer; düşerse savaş kaybedilir (yedeğe çekip korumak serbest).
+  'b2_huma': _pack(
+    'Itbarak sürüsü',
+    seed: 2205,
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.tulpar, ownedTier: 2),
+      UnitSetup(def: Roster.huma, ownedTier: 2, hpRatio: 0.6, id: 'a_huma'),
+    ],
+    bench: const [
+      UnitSetup(def: Roster.kambar, ownedTier: 2),
+      UnitSetup(def: Roster.arcura, ownedTier: 2),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++) _itbarak(_b2HumaScale, tier: i == 0 ? 2 : 1),
+    ],
+    enemyBench: [_itbarak(_b2HumaScale)],
+    scenario: const [
+      ScenarioEvent(
+        id: 'humaDuser',
+        when: UnitIsDead('a_huma'),
+        then: [
+          ShowDialogue('Hüma düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // B6: obayı yakan ikinci Yelbeğen. Hüma ilk kez ekipte savaşır.
+  'b2_yelbegen_oba': _pack(
+    'Yelbeğen',
+    seed: 2206,
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 3),
+      UnitSetup(def: Roster.arcura, ownedTier: 3),
+      UnitSetup(def: Roster.huma, ownedTier: 2),
+    ],
+    bench: const [UnitSetup(def: Roster.tulpar, ownedTier: 3)],
+    enemies: [
+      _yelbegen(_b2YelbegenObaScale, tier: 2),
+      _itbarak(_b2YelbegenObaItbarakScale, tier: 2),
+      _itbarak(_b2YelbegenObaItbarakScale),
+    ],
+  ),
+  // B7: Şahmeran, Önsöz'ün intikamı. 3. kademe, büyütülmüş; bütün ekip
+  // (sahada üç, yedekte iki). Şahmeran ölmez: canı %20'nin altına inince
+  // yere yığılır, savaşı biz kazanırız.
+  'b2_sahmeran': _boss(
+    'Şahmeran',
+    seed: 2207,
+    boss: UnitSetup(
+      def: Roster.sahmeran,
+      ownedTier: 3,
+      startTier: 3,
+      baseStats: Roster.sahmeran.baseStats.scaled(_b2SahmeranScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, ownedTier: 3),
+      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+      UnitSetup(def: Roster.kambar, ownedTier: 3),
+    ],
+    bench: const [
+      UnitSetup(def: Roster.arcura, ownedTier: 3),
+      UnitSetup(def: Roster.huma, ownedTier: 2),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'sahmeranDuser',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Şahmeran yere yığıldı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // B8: Kutlu Dağ yolunu kesen Yelbeğen ve üç itbarak (Dağ Hanı yok).
+  'b2_yol': _pack(
+    'Yelbeğen',
+    seed: 2208,
+    field: const [
+      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+      UnitSetup(def: Roster.kambar, ownedTier: 3),
+      UnitSetup(def: Roster.arcura, ownedTier: 3),
+    ],
+    bench: const [UnitSetup(def: Roster.huma, ownedTier: 2)],
+    enemies: [
+      _yelbegen(_b2YolScale, tier: 2),
+      _itbarak(_b2YolItbarakScale, tier: 2),
+      _itbarak(_b2YolItbarakScale),
+    ],
+    enemyBench: [_itbarak(_b2YolItbarakScale)],
+  ),
+  // B9: S2 finali. Birinci Sezon'daki Al Karısı, Aybüke'nin bedeninde,
+  // boss olarak (tarafın ortasında tek başına). Canı azaldıkça Aybüke
+  // içeriden direnir: Al Karısı birer sıra sersem kalır.
+  'b2_albasti': StoryBattleDef(
+    botName: 'Al Karısı',
+    difficulty: BotDifficulty.usta,
+    setup: () => BattleSetup(
+      mode: BattleMode.practice,
+      seed: 2209,
+      firstSide: Side.a,
+      a: const SideSetup(
+        field: [
+          UnitSetup(def: Roster.dagHani, ownedTier: 3),
+          UnitSetup(def: Roster.tulpar, ownedTier: 3),
+          UnitSetup(def: Roster.kambar, ownedTier: 3),
+        ],
+        bench: [
+          UnitSetup(def: Roster.arcura, ownedTier: 3),
+          UnitSetup(def: Roster.huma, ownedTier: 2),
+        ],
+        miracles: {},
+      ),
+      b: SideSetup(
+        field: [
+          UnitSetup(
+            def: Roster.alKarisiBoss,
+            id: 'b0',
+            baseStats: Roster.alKarisiBoss.baseStats.scaled(_b2AlbastiScale),
+          ),
+        ],
+        bench: const [],
+        miracles: const {},
+      ),
+      scenario: const [
+        ScenarioEvent(
+          id: 'aybukeYaniyor',
+          when: UnitHpBelow('b0', 0.6),
+          then: [
+            ShowDialogue('Aybüke: Yanıyorum!'),
+            AddStatus('b0', StatusKind.rooted, 0, 1, source: 'aybukeDirenir'),
+          ],
+        ),
+        ScenarioEvent(
+          id: 'aybukeBirak',
+          when: UnitHpBelow('b0', 0.3),
+          then: [
+            ShowDialogue('Aybüke: Bırak beni!'),
+            AddStatus('b0', StatusKind.rooted, 0, 1, source: 'aybukeDirenir'),
+          ],
+        ),
+      ],
+    ),
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -386,6 +582,42 @@ StoryBattleDef _boss(
   ),
 );
 
+/// Sürü savaşı: oyuncu kadrosu [field] + [bench], rakipte [enemies] +
+/// [enemyBench].
+StoryBattleDef _pack(
+  String botName, {
+  required int seed,
+  required List<UnitSetup> field,
+  List<UnitSetup> bench = const [],
+  required List<UnitSetup> enemies,
+  List<UnitSetup> enemyBench = const [],
+  List<ScenarioEvent> scenario = const [],
+}) => StoryBattleDef(
+  botName: botName,
+  setup: () => BattleSetup(
+    mode: BattleMode.practice,
+    seed: seed,
+    firstSide: Side.a,
+    a: SideSetup(field: field, bench: bench, miracles: const {}),
+    b: SideSetup(field: enemies, bench: enemyBench, miracles: const {}),
+    scenario: scenario,
+  ),
+);
+
+UnitSetup _itbarak(double scale, {int tier = 1}) => UnitSetup(
+  def: Roster.itbarak,
+  ownedTier: tier,
+  startTier: tier,
+  baseStats: Roster.itbarak.baseStats.scaled(scale),
+);
+
+UnitSetup _yelbegen(double scale, {int tier = 2}) => UnitSetup(
+  def: Roster.yelbegen,
+  ownedTier: tier,
+  startTier: tier,
+  baseStats: Roster.yelbegen.baseStats.scaled(scale),
+);
+
 /// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).
 const double _sahmeranScale = 2.9;
 const double _p4ItbarakScale = 0.82;
@@ -396,3 +628,14 @@ const double _b1TepegozScale = 1.95;
 const double _b1YutpaScale = 2.2;
 const double _b1EsikScale = 1.0;
 const double _b1AlKarisiScale = 2.35;
+const double _b2KapiScale = 1.1;
+const double _b2ObaScale = 0.9;
+const double _b2YelbegenKapiScale = 1.55;
+const double _b2YelbegenKapiItbarakScale = 1.05;
+const double _b2HumaScale = 1.15;
+const double _b2YelbegenObaScale = 1.45;
+const double _b2YelbegenObaItbarakScale = 0.95;
+const double _b2SahmeranScale = 0.75;
+const double _b2YolScale = 1.1;
+const double _b2YolItbarakScale = 0.75;
+const double _b2AlbastiScale = 1.2;

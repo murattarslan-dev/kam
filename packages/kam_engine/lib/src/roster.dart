@@ -674,6 +674,46 @@ abstract final class Roster {
     ),
   );
 
+  /// Al Karısı, İkinci Sezon final boss'u (S2 9. bölüm; Murat 21 Ara):
+  /// Birinci Sezon'da soluk ırmakta karşılaşılan albastının kendisi,
+  /// Aybüke'nin bedeninde. Erlik gibi tarafın ortasında tek başına durur;
+  /// sırada tek hedefe tek vuruş, Kut'suz ritimli yetenekler. Statlar
+  /// hikaye savaşının denge benzetimiyle ayarlandı
+  /// (test/app/story_battles_test.dart).
+  static const alKarisiBoss = HeroDef(
+    id: 'alKarisi',
+    team: Team.yeralti,
+    element: HeroElement.sub,
+    role: Role.yardimci,
+    baseStats: Stats(hp: 420000, attack: 15000, defense: 40),
+    passive: PassiveDef(
+      id: 'alBasmasi',
+      kind: PassiveKind.healCut,
+      valuesByTier: [
+        [0.40],
+      ],
+    ),
+    boss: BossDef(
+      skills: [
+        BossSkill(
+          id: 'buzGibiEl',
+          kind: BossSkillKind.chain,
+          every: 2,
+          ticks: 2,
+          values: [0.30],
+        ),
+        BossSkill(
+          id: 'karabasan',
+          kind: BossSkillKind.cauldron,
+          every: 3,
+          warn: true,
+          ticks: 2,
+          values: [0.6, 0.03],
+        ),
+      ],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,
