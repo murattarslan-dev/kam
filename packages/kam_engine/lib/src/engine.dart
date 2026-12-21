@@ -2372,6 +2372,11 @@ class Battle {
     SideDeaths d =>
       state.sideOf(d.side).units.where((u) => !u.isAlive).length >= d.count,
     AnyOf a => a.conditions.any(_conditionMet),
+    AllOf a => a.conditions.every(_conditionMet),
+    SideUnitHpBelow h => state
+        .sideOf(h.side)
+        .units
+        .any((u) => u.isAlive && u.hpRatio < h.ratio),
   };
 
   void _spawn(SpawnUnit s) {

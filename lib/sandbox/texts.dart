@@ -764,6 +764,10 @@ String scenarioLine(String tr) => appIsTurkish
         'Erlik geri çekildi' => 'Erlik withdrew',
         'Şahmeran kuyruğunu savurdu; kimse onun karşısında ayakta duramadı' =>
           'Shahmaran swung her tail; no one could stand against her',
+        'Sürüdeki itbarak kuyruğunu kıstırıp karanlığa kaçtı; yaralı olan '
+                'yere yattı, boynunu uzattı' =>
+          'One itbarak tucked its tail and fled into the dark; the wounded '
+              'one lay down and bared its neck',
         'Hüma düştü' => 'Hüma has fallen',
         'Şahmeran yere yığıldı' => 'Shahmaran collapsed',
         'Aybüke: Yanıyorum!' => 'Aybüke: I\'m burning!',

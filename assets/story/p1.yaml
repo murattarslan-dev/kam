@@ -161,8 +161,21 @@ scenes:
         tr: Bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
         en: "You will hold the bond. I am beside you; listen to my words."
       - battle: p1_yilki
-      - tr: Itbaraklar karanlığa dağılır. Sabah çobanlar ağılların çevresinde kurt izleri görür, Gök Tengri'ye şükreder.
-        en: "The itbaraks scatter into the dark. In the morning the shepherds find wolf tracks around the folds and thank Gök Tengri."
+      - show: itbarak
+        tr: Sürüden biri kuyruğunu kıstırıp karanlığa kaçar. Yaralı olan yere yatar, boynunu uzatır.
+        en: "One of the pack tucks its tail and flees into the dark. The wounded one lies down and bares its neck."
+      - show: gokboru
+        tr: Gökbörü kaçanın ardından hırlar, sonra dişlerini yerde yatana çevirir.
+        en: "Gökbörü growls after the one that fled, then turns his teeth on the one lying on the ground."
+      - who: baba
+        face: 3
+        tr: Bırak onu. Aman dileyene diş geçirilmez.
+        en: "Leave it. No tooth is sunk into one who begs for mercy."
+      - show: itbarak
+        tr: Yaralı itbarak babaya uzun uzun bakar. Sonra topallayarak ormana girer.
+        en: "The wounded itbarak gives the father a long look. Then it limps away into the forest."
+      - tr: Sabah çobanlar ağılların çevresinde kurt izleri görür, Gök Tengri'ye şükreder.
+        en: "In the morning the shepherds find wolf tracks around the folds and thank Gök Tengri."
       - who: baba
         face: 1
         tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
