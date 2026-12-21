@@ -512,8 +512,9 @@ class ArenaFx {
   /// Ömrü biten parçacıkları atar (her karede çağrılır).
   void prune() {
     final n = now;
-    if (particles.length > 400)
+    if (particles.length > 400) {
       particles.removeRange(0, particles.length - 400);
+    }
     particles.removeWhere((p) => n - p.t0 > p.life);
   }
 
