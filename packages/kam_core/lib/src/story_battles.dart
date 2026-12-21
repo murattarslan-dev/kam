@@ -507,8 +507,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B9: S2 finali. Birinci Sezon'daki Al Karısı, Aybüke'nin bedeninde,
   // boss olarak (tarafın ortasında tek başına). Canı azaldıkça Aybüke
   // içeriden direnir: Al Karısı birer sıra sersem kalır. Murat 21 Ara:
-  // B7'de bağışlanan Şahmeran borcunu ödemek için ekibe katılır (Arçura
-  // bu savaşta yok).
+  // B7'de bağışlanan Şahmeran borcunu ödemek için ekibe katılır. Dağ
+  // Hanı bu savaşta yok (Murat 21 Ara: "taşların efendisi kayayı onarsa
+  // ya" sorusu doğmasın).
   'b2_albasti': StoryBattleDef(
     botName: 'Al Karısı',
     difficulty: BotDifficulty.usta,
@@ -518,9 +519,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       firstSide: Side.a,
       a: const SideSetup(
         field: [
-          UnitSetup(def: Roster.dagHani, ownedTier: 3),
           UnitSetup(def: Roster.sahmeran, ownedTier: 3, startTier: 3),
           UnitSetup(def: Roster.kambar, ownedTier: 3),
+          UnitSetup(def: Roster.arcura, ownedTier: 3),
         ],
         bench: [
           UnitSetup(def: Roster.tulpar, ownedTier: 3),
