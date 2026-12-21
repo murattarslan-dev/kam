@@ -82,8 +82,7 @@ class StoryChapter {
   };
 }
 
-/// Tamag kapısı (Kaf'ın eteği): 1.6'dan yeraltına inilir, 2.2'den sonra
-/// kapıya dönülür.
+/// Tamag kapısı (Kaf'ın eteği): 1.6'dan yeraltına inilir.
 const Offset kapiPos = Offset(0.21, 0.4);
 
 /// Ana hikaye, oynanış sırasıyla. Konumlar zemin görselinin oranı
@@ -96,21 +95,21 @@ const List<StoryChapter> storyChapters = [
   StoryChapter('p3', 0, 3, 0.93, 0.2),
   StoryChapter('p4', 0, 4, 0.8, 0.14),
   // 1. kitap: ırmak boyunca batıya, Kaf'a; kapıdan yeraltına (1.7-1.10).
-  StoryChapter('b1_1', 1, 1, 0.72, 0.27),
-  StoryChapter('b1_2', 1, 2, 0.62, 0.22),
-  StoryChapter('b1_3', 1, 3, 0.44, 0.33),
-  StoryChapter('b1_4', 1, 4, 0.33, 0.37),
-  StoryChapter('b1_5', 1, 5, 0.25, 0.23),
-  StoryChapter('b1_6', 1, 6, 0.12, 0.09, waypoints: [kapiPos]),
-  StoryChapter('b1_7', 1, 7, 0.06, 0.27),
-  StoryChapter('b1_8', 1, 8, 0.05, 0.4),
-  StoryChapter('b1_9', 1, 9, 0.13, 0.46),
-  StoryChapter('b1_10', 1, 10, 0.14, 0.34),
+  StoryChapter('b1_1', 1, 1, 0.7, 0.24),
+  StoryChapter('b1_2', 1, 2, 0.53, 0.13),
+  StoryChapter('b1_3', 1, 3, 0.44, 0.07),
+  StoryChapter('b1_4', 1, 4, 0.32, 0.11),
+  StoryChapter('b1_5', 1, 5, 0.21, 0.17),
+  StoryChapter('b1_6', 1, 6, 0.11, 0.1, waypoints: [kapiPos]),
+  StoryChapter('b1_7', 1, 7, 0.11, 0.34),
+  StoryChapter('b1_8', 1, 8, 0.05, 0.44),
+  StoryChapter('b1_9', 1, 9, 0.13, 0.51),
+  StoryChapter('b1_10', 1, 10, 0.22, 0.49),
   // 2. kitap: kapıdan doğuya, doğu kayalıklarından (Şahmeran) güneye,
   // Kutlu Dağ tepesi.
-  StoryChapter('b2_1', 2, 1, 0.29, 0.47),
-  StoryChapter('b2_2', 2, 2, 0.38, 0.43, waypoints: [kapiPos]),
-  StoryChapter('b2_3', 2, 3, 0.22, 0.31),
+  StoryChapter('b2_1', 2, 1, 0.31, 0.45),
+  StoryChapter('b2_2', 2, 2, 0.4, 0.41),
+  StoryChapter('b2_3', 2, 3, 0.28, 0.34),
   StoryChapter('b2_4', 2, 4, 0.56, 0.32),
   StoryChapter('b2_5', 2, 5, 0.78, 0.34),
   StoryChapter('b2_6', 2, 6, 0.9, 0.43),
@@ -121,7 +120,7 @@ const List<StoryChapter> storyChapters = [
   // 3. kitap: batı yaylasından ortadaki Ergenekon'a, hayat ağacı.
   StoryChapter('b3_1', 3, 1, 0.3, 0.82),
   StoryChapter('b3_2', 3, 2, 0.12, 0.62),
-  StoryChapter('b3_3', 3, 3, 0.21, 0.55),
+  StoryChapter('b3_3', 3, 3, 0.2, 0.57),
   StoryChapter('b3_4', 3, 4, 0.27, 0.63),
   StoryChapter('b3_5', 3, 5, 0.38, 0.63),
   StoryChapter('b3_6', 3, 6, 0.35, 0.53),
@@ -161,7 +160,7 @@ class SideStory {
 /// geçici.
 const List<SideStory> sideStories = [
   SideStory('bozkurt', 'b1_8', UiAsset.portraitBozkurt, [
-    Offset(0.42, 0.09),
+    Offset(0.43, 0.22),
     Offset(0.64, 0.64),
     Offset(0.14, 0.76),
   ]),
@@ -198,8 +197,8 @@ class MapLandmark {
 
 const List<MapLandmark> mapLandmarks = [
   MapLandmark(UiAsset.mapOba, 'p1', 0.70, 0.081, 0.110),
-  MapLandmark(UiAsset.mapTepegoz, 'b1_4', 0.33, 0.381, 0.098),
-  MapLandmark(UiAsset.mapSemruk, 'b1_6', 0.12, 0.101, 0.116),
+  MapLandmark(UiAsset.mapTepegoz, 'b1_4', 0.32, 0.121, 0.098),
+  MapLandmark(UiAsset.mapSemruk, 'b1_6', 0.11, 0.111, 0.116),
   MapLandmark(UiAsset.mapTamagKapi, 'b1_6', 0.21, 0.411, 0.098),
   MapLandmark(UiAsset.mapHuma, 'b2_5', 0.78, 0.351, 0.104),
   MapLandmark(UiAsset.mapSahmeran, 'b2_7', 0.82, 0.571, 0.116),
