@@ -43,7 +43,8 @@ scenes:
         en: "The caravan passes through the narrow gap and descends into the valley. An endless plain opens before them; the grass is taller than a horse, the river runs loud and full."
       - tr: "Halk ağlayarak, gülerek ovaya dağılır."
         en: "Weeping and laughing, the people spill out across the plain."
-      - tr: "Delikanlı en son geçer, geçidin ağzında durup geriye bakar. Arkalarından bir atlı gelmektedir."
+      - sfx: at_nali
+        tr: "Delikanlı en son geçer, geçidin ağzında durup geriye bakar. Arkalarından bir atlı gelmektedir."
         en: "The young man passes last; at the mouth of the pass he stops and looks back. A rider is coming up behind them."
       - who: aybuke
         face: 1

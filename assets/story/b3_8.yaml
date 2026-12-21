@@ -90,7 +90,8 @@ scenes:
     lines:
       - tr: "Delikanlı halkı toplar. Kadınlar, erkekler, çocuklar, yaşlılar, herkes koşar."
         en: "The young man gathers the people. Women, men, children, the old: everyone comes running."
-      - tr: "Ormanlardan odun taşırlar, dağın dibine yığarlar. Hayvanların derisinden körükler dikerler, sıra sıra dizilip çekerler."
+      - sfx: koruk
+        tr: "Ormanlardan odun taşırlar, dağın dibine yığarlar. Hayvanların derisinden körükler dikerler, sıra sıra dizilip çekerler."
         en: "They carry wood from the forests and pile it at the foot of the mountain. They sew bellows from the hides of their animals and line up in rows to work them."
       - who: aybuke
         face: 1
