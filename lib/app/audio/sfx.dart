@@ -44,7 +44,8 @@ enum SfxSound {
   devBogurme('dev_bogurme'),
   ejderhaKukreme('ejderha_kukreme'),
   civcivCigligi('civciv_cigligi'),
-  kamDavulu('kam_davulu');
+  kamDavulu('kam_davulu'),
+  kahkaha('kahkaha');
 
   const SfxSound(this.file, [this.volume = 1.0]);
 

@@ -1,6 +1,6 @@
 """Birinci Sezon sesleri: hikaye efektleri (MP3) ve Tamag ortam döngüsü (OGG).
 Kaynak: Freesound CC0 kayıtları (kaynaklar.json) + kodla sentez. Freesound
-20 Ara'da bu makineye 403 verdiği için yeni kayıt indirilemedi; kahkaha yok.
+20 Ara'da bu makineye 403 verdi; kahkaha 21 Ara'da eklendi (559107).
 Ham: <id>.wav 44.1 kHz mono; ruzgar.wav = assets/audio/ambience/ruzgar.ogg,
 tislama.wav = assets/audio/sfx/yilan_tislama.mp3 çözülmüş hali.
 Kullanım: python3 -I s1.py HAM_KLASOR SFX_CIKTI AMBIENCE_CIKTI"""
@@ -126,6 +126,12 @@ def kam_davulu():
     b = seg(419774, fout=0.3)
     return mix(*[(k * 0.42, b * (1.0 if k % 2 == 0 else 0.7)) for k in range(6)])
 
+def kahkaha():
+    # Arçura: ince, uzun, ağaçlar arasında yankılanan kahkaha (Freesound 559107).
+    x = seg(559107, 0.6, 4.2, fin=0.02, fout=0.5)
+    echo = mix((0, x), (0.32, x * 0.35), (0.71, x * 0.15))
+    return reverb(echo, 2.0, 0.4)
+
 def tamag_loop(length=30.0):
     x = load("ruzgar")[: int((length + 3) * SR)]
     n = int(length * SR)
@@ -146,7 +152,7 @@ SFX = {
     "akce": (-19, akce), "zincir_kirilma": (-15, zincir), "su_damlasi": (-22, su_damlasi),
     "deprem": (-14, deprem), "tas_kapi": (-15, tas_kapi), "kanat_cirpma": (-16, kanat),
     "dev_bogurme": (-14, dev_bogurme), "ejderha_kukreme": (-14, ejderha), "civciv_cigligi": (-18, civciv),
-    "kam_davulu": (-15, kam_davulu),
+    "kam_davulu": (-15, kam_davulu), "kahkaha": (-17, kahkaha),
 }
 AMB = {"tamag": (-27, tamag_loop)}
 

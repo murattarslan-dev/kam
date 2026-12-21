@@ -85,7 +85,8 @@ scenes:
       - who: delikanli
         face: 2
         tr: "Üçüncü kez bu ağacın önündeyim."
-      - tr: "Tepeden bir kahkaha gelir. İnce, uzun, ağaçların arasında yankılanan bir kahkaha."
+      - sfx: kahkaha
+        tr: "Tepeden bir kahkaha gelir. İnce, uzun, ağaçların arasında yankılanan bir kahkaha."
       - show: arcura
         tr: "Dalların arasında bir gölge uzanır, ağaç boyuna erişir, sonra bir ot boyuna kısalır. Arçura’dır bu; ormanda yolcuların yolunu şaşırtıp onları güle güle yoran orman iyesi."
       - who: arcura

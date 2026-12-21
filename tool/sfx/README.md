@@ -7,4 +7,4 @@
 
 Seçimler (Murat, 17 Ara): savunma sesi yok; uluma = tek kurt (`bozkurt_uluma_a` → `bozkurt_uluma.mp3`); kılıç sesi şimdilik oyunda yok.
 
-`s1.py HAM_KLASOR SFX_CIKTI AMBIENCE_CIKTI`: Birinci Sezon efektleri (akçe, zincir, su damlası, deprem, taş kapı, kanat, dev böğürmesi, ejderha, civciv, kam davulu) ve Tamag ortam döngüsü; eldeki CC0 kayıtlar + kodla sentez (20 Ara'da Freesound erişilemedi, kahkaha yok).
+`s1.py HAM_KLASOR SFX_CIKTI AMBIENCE_CIKTI`: Birinci Sezon efektleri (akçe, zincir, su damlası, deprem, taş kapı, kanat, dev böğürmesi, ejderha, civciv, kam davulu) ve Tamag ortam döngüsü; eldeki CC0 kayıtlar + kodla sentez (20 Ara'da Freesound erişilemedi, kahkaha 21 Ara'da eklendi).
