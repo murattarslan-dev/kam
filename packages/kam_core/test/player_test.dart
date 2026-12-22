@@ -559,4 +559,27 @@ void main() {
       );
     });
   });
+
+  test('reklamla ikiye katlama: yalnız son bölüm, yalnız bir kez', () {
+    ActionOutcome run(PlayerData d, String action, int index) => handleAction(
+      state: d.toJson(),
+      action: action,
+      args: {'index': index},
+      now: 0,
+      seed: 1,
+    );
+    var d = PlayerData();
+    expect(run(d, 'chapter_double', 0).error, 'bad_chapter');
+    d = run(d, 'chapter_done', 0).data;
+    final akce = d.akce;
+    final o = run(d, 'chapter_double', 0);
+    expect(o.error, isNull);
+    expect(o.data.akce - akce, EconomyRules.chapterAkce);
+    expect(o.data.shardsOf('bozkurt'), 2);
+    expect(run(o.data, 'chapter_double', 0).error, 'doubled');
+    d = run(o.data, 'chapter_done', 1).data;
+    // Sıradaki bölüm bitti: eskisi artık katlanmaz, yenisi katlanır.
+    expect(run(d, 'chapter_double', 0).error, 'bad_chapter');
+    expect(run(d, 'chapter_double', 1).error, isNull);
+  });
 }

@@ -14,6 +14,8 @@ import 'package:kam/app/screens/market_panel.dart';
 import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/ui_assets.dart';
 
+class _NoContext extends Fake implements BuildContext {}
+
 class FakeAds implements AdBackend {
   bool allowed = true;
   bool? reward = true;
@@ -22,7 +24,7 @@ class FakeAds implements AdBackend {
   @override
   Future<bool> start() async => allowed;
   @override
-  Future<bool?> showRewarded() async => reward;
+  Future<bool?> showRewarded(BuildContext context) async => reward;
   @override
   void loadInterstitial() {}
   @override
@@ -80,7 +82,7 @@ void main() {
 
   test('ödüllü reklamdan hemen sonra bölüm arası çıkmaz', () async {
     await begin();
-    expect(await ads.rewarded(), AdResult.earned);
+    expect(await ads.rewarded(_NoContext()), AdResult.earned);
     await ads.afterChapter();
     expect(fake.shown, 0);
   });
@@ -88,12 +90,12 @@ void main() {
   test('yarıda bırakılan, bulunamayan ve izinsiz reklam', () async {
     await begin();
     fake.reward = false;
-    expect(await ads.rewarded(), AdResult.skipped);
+    expect(await ads.rewarded(_NoContext()), AdResult.skipped);
     fake.reward = null;
-    expect(await ads.rewarded(), AdResult.unavailable);
+    expect(await ads.rewarded(_NoContext()), AdResult.unavailable);
     await begin(allowed: false);
     expect(ads.ready, isFalse);
-    expect(await ads.rewarded(), AdResult.unavailable);
+    expect(await ads.rewarded(_NoContext()), AdResult.unavailable);
     await ads.afterChapter();
     expect(fake.shown, 0);
   });

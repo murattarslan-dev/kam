@@ -935,6 +935,7 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
       onFinished: index == progress.done
           ? () => progress.finishChapter(index)
           : null,
+      onDouble: () => progress.doubleChapter(index),
     );
     if (end != StoryEnd.closed) await Ads.instance.afterChapter();
     if (end != StoryEnd.next || next == null) return;

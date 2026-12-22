@@ -157,6 +157,8 @@ Map<String, Object?> _apply(
     case 'chapter_done':
       final reward = d.finishChapter(_i(a, 'index'));
       return {'first': reward != null, ...?reward?.toJson()};
+    case 'chapter_double':
+      return d.doubleChapter(_i(a, 'index')).toJson();
     case 'side_done':
       return {'first': d.finishSideEpisode(_s(a, 'side'), _i(a, 'episode'))};
     case 'set_team':

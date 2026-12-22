@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:kam_core/kam_core.dart' show ChapterReward;
 
+import '../ads/ads.dart';
+import '../ads/watch_ad.dart';
 import '../audio/ambience.dart';
 import '../audio/music.dart';
 import '../audio/sfx.dart';
@@ -46,6 +48,7 @@ class StoryPlayer extends StatefulWidget {
     required this.script,
     this.hasNext = false,
     this.onFinished,
+    this.onDouble,
   });
 
   final ChapterScript script;
@@ -57,11 +60,15 @@ class StoryPlayer extends StatefulWidget {
   /// Yeniden oynanan bölümde null.
   final ChapterFinisher? onFinished;
 
+  /// Reklam izlenince ganimeti bir kez daha verir; olmazsa null.
+  final Future<ChapterReward?> Function()? onDouble;
+
   static Future<StoryEnd> open(
     BuildContext context,
     ChapterScript script, {
     bool hasNext = false,
     ChapterFinisher? onFinished,
+    Future<ChapterReward?> Function()? onDouble,
   }) async {
     // Hikayede sahneler kendi müziğini seçer (YAML'da `music:`); ilk sahne
     // seçmediyse sessiz başlar. Hikaye kapanınca önceki parça geri gelir.
@@ -77,6 +84,7 @@ class StoryPlayer extends StatefulWidget {
             script: script,
             hasNext: hasNext,
             onFinished: onFinished,
+            onDouble: onDouble,
           ),
           transitionsBuilder: (_, a, _, child) =>
               FadeTransition(opacity: a, child: child),
@@ -104,6 +112,12 @@ class _StoryPlayerState extends State<StoryPlayer>
   bool _saving = false;
   bool _saveFailed = false;
   ChapterReward? _reward;
+
+  /// Reklamla ikiye katlama: sürüyor / reklam izlendi ama ödül henüz
+  /// yazılamadı (yeniden izletilmez) / verildi.
+  bool _doubling = false;
+  bool _adWatched = false;
+  bool _doubled = false;
 
   /// Daktilo: gösterilen karakter sayısı.
   int _shown = 0;
@@ -285,7 +299,7 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   void _onTap() {
     if (_finished) {
-      if (_saving || _saveFailed) return;
+      if (_saving || _saveFailed || _doubling) return;
       Navigator.of(context).pop(StoryEnd.finished);
       return;
     }
@@ -363,6 +377,36 @@ class _StoryPlayerState extends State<StoryPlayer>
       _reward = r.reward;
     });
     if (r.reward != null) Sfx.instance.play(SfxSound.akce);
+  }
+
+  /// "Reklam izle, ödülü ikiye katla" (Murat 22 Ara).
+  Future<void> _double() async {
+    if (_doubling || _doubled) return;
+    setState(() => _doubling = true);
+    _adWatched = _adWatched || await watchRewardedAd(context);
+    final r = _adWatched ? await widget.onDouble!() : null;
+    if (!mounted) return;
+    setState(() {
+      _doubling = false;
+      if (r == null) return;
+      _doubled = true;
+      _reward = ChapterReward(
+        loot: r.loot,
+        opened: {..._reward!.opened, ...r.opened},
+      );
+    });
+    if (r != null) {
+      Sfx.instance.play(SfxSound.akce);
+    } else if (_adWatched) {
+      showParchmentNote(
+        context,
+        tx(
+          'Ödül verilemedi. Yeniden dokun, reklamı tekrar izlemezsin.',
+          'The reward could not be added. Tap again; no need to rewatch.',
+        ),
+        warn: true,
+      );
+    }
   }
 
   @override
@@ -448,63 +492,85 @@ class _StoryPlayerState extends State<StoryPlayer>
                     ),
                   ),
                 if (_finished)
+                  // Kalabalık ganimet küçük ekranda kayar.
                   Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l.chapterComplete,
-                          style: const TextStyle(
-                            fontFamily: KamFonts.title,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 24,
-                            color: KamColors.gold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (_saving)
-                          const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: SizedBox.square(
-                              dimension: 28,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3,
-                                color: KamColors.gold,
-                              ),
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                        top: MediaQuery.paddingOf(context).top + 56,
+                        bottom: MediaQuery.paddingOf(context).bottom + 16,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l.chapterComplete,
+                            style: const TextStyle(
+                              fontFamily: KamFonts.title,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 24,
+                              color: KamColors.gold,
                             ),
                           ),
-                        if (_reward case final r?) ...[
-                          _ChapterLoot(reward: r),
-                          const SizedBox(height: 16),
-                        ],
-                        if (_saveFailed) ...[
-                          Text(
-                            l.chapterLootFailed,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: KamColors.bone),
-                          ),
                           const SizedBox(height: 12),
-                          KamButton(
-                            label: l.chapterLootRetry,
-                            icon: Icons.refresh_rounded,
-                            onPressed: _save,
-                          ),
+                          if (_saving)
+                            const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: SizedBox.square(
+                                dimension: 28,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                  color: KamColors.gold,
+                                ),
+                              ),
+                            ),
+                          if (_reward case final r?) ...[
+                            _ChapterLoot(reward: r, factor: _doubled ? 2 : 1),
+                            const SizedBox(height: 16),
+                            if (widget.onDouble != null &&
+                                !_doubled &&
+                                Ads.instance.ready) ...[
+                              KamButton(
+                                label: tx(
+                                  'Reklam izle, ikiye katla',
+                                  'Watch ad, double it',
+                                ),
+                                icon: Icons.ondemand_video,
+                                onPressed: _doubling ? null : _double,
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ],
+                          if (_saveFailed) ...[
+                            Text(
+                              l.chapterLootFailed,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: KamColors.bone),
+                            ),
+                            const SizedBox(height: 12),
+                            KamButton(
+                              label: l.chapterLootRetry,
+                              icon: Icons.refresh_rounded,
+                              onPressed: _save,
+                            ),
+                          ],
+                          if (widget.hasNext && !_saving && !_saveFailed) ...[
+                            KamButton(
+                              label: l.storyNextChapter,
+                              icon: Icons.arrow_forward_rounded,
+                              onPressed: () =>
+                                  Navigator.of(context).pop(StoryEnd.next),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          if (!_saving && !_saveFailed)
+                            Text(
+                              widget.hasNext
+                                  ? l.storyBackToMap
+                                  : l.storyTapHint,
+                              style: const TextStyle(color: KamColors.boneDim),
+                            ),
                         ],
-                        if (widget.hasNext && !_saving && !_saveFailed) ...[
-                          KamButton(
-                            label: l.storyNextChapter,
-                            icon: Icons.arrow_forward_rounded,
-                            onPressed: () =>
-                                Navigator.of(context).pop(StoryEnd.next),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        if (!_saving && !_saveFailed)
-                          Text(
-                            widget.hasNext ? l.storyBackToMap : l.storyTapHint,
-                            style: const TextStyle(color: KamColors.boneDim),
-                          ),
-                      ],
+                      ),
                     ),
                   ),
                 IgnorePointer(
@@ -566,9 +632,10 @@ class _StoryPlayerState extends State<StoryPlayer>
 
 /// Bölüm sonunda ganimet: karolar ve varsa açılan kahraman.
 class _ChapterLoot extends StatelessWidget {
-  const _ChapterLoot({required this.reward});
+  const _ChapterLoot({required this.reward, this.factor = 1});
 
   final ChapterReward reward;
+  final int factor;
 
   @override
   Widget build(BuildContext context) {
@@ -583,7 +650,9 @@ class _ChapterLoot extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            kamUpper(context, l.chapterLoot),
+            factor > 1
+                ? '${kamUpper(context, l.chapterLoot)} ×$factor'
+                : kamUpper(context, l.chapterLoot),
             style: const TextStyle(
               fontFamily: KamFonts.title,
               fontWeight: FontWeight.w700,
@@ -599,7 +668,7 @@ class _ChapterLoot extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final (item, n) in lootItems(reward.loot))
-                RewardTile(item: item, amount: n),
+                RewardTile(item: item, amount: n * factor),
             ],
           ),
           if (opened.isNotEmpty) ...[

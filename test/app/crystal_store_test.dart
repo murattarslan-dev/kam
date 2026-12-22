@@ -125,6 +125,19 @@ void main() {
     expect({for (final o in store.offers) o.pack.id: o.price}, _prices);
   });
 
+  test('deneme sürümünde paketler görünür ama alınmaz', () async {
+    await begin(sells: false);
+    await store.start('u', billing: billing, preview: true);
+    expect({for (final o in store.offers) o.pack.id: o.price}, _prices);
+    await store.buy(store.offers.first);
+    expect(store.buying, isNull);
+    expect(GameServer.instance.data.crystals, 0);
+    // Satış açıldıysa gerçek fiyat ve gerçek satın alma gelir.
+    await begin();
+    await store.start('u', billing: billing, preview: true);
+    expect(store.offers.any((o) => o.preview), isFalse);
+  });
+
   test('ödenen paket kristali verir ve kapatılır; tekrarı vermez', () async {
     await begin();
     await store.start('u', billing: billing);

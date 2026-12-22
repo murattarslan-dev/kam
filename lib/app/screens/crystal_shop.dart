@@ -69,6 +69,22 @@ class CrystalShopView extends StatelessWidget {
                   child: _PackCard(offer: o, store: store),
                 ),
               const SizedBox(height: 6),
+              if (store.offers.any((o) => o.preview)) ...[
+                Text(
+                  tx(
+                    'Satış henüz açılmadı, fiyatlar örnektir.',
+                    'Not on sale yet. Prices are examples.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: KamColors.gold,
+                    shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
               Text(
                 tx(
                   'Kristalle kadronun canını doldurabilir, değerli sandık ve '
@@ -91,6 +107,18 @@ class CrystalShopView extends StatelessWidget {
     },
   );
 }
+
+/// Deneme sürümünde satın alma düğmesi: ödeme açılmaz, kristal verilmez.
+void _notOnSale(BuildContext context) => showParchmentDialog<void>(
+  context,
+  title: tx('Satış henüz açılmadı', 'Not on sale yet'),
+  message: tx(
+    'Bu bir önizleme. Ödeme alınmadı ve kristal eklenmedi. Paketler Google '
+        "Play'de satışa açılınca buradan alabileceksin.",
+    'This is a preview. You were not charged and no crystals were added. '
+        'Packs can be bought here once they go on sale on Google Play.',
+  ),
+);
 
 class _PackCard extends StatelessWidget {
   const _PackCard({required this.offer, required this.store});
@@ -152,7 +180,11 @@ class _PackCard extends StatelessWidget {
             const SizedBox(width: 6),
             KamFrame(
               enabled: can,
-              onTap: can ? () => store.buy(offer) : null,
+              onTap: !can
+                  ? null
+                  : offer.preview
+                  ? () => _notOnSale(context)
+                  : () => store.buy(offer),
               semanticLabel: tx(
                 'Satın al ${offer.price}',
                 'Buy ${offer.price}',

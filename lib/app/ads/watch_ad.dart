@@ -7,7 +7,7 @@ import 'ads.dart';
 /// Ödüllü reklamı oynatır; sonuna kadar izlendiyse true. İzlenmediyse ya da
 /// reklam yoksa nedenini söyler.
 Future<bool> watchRewardedAd(BuildContext context) async {
-  final r = await Ads.instance.rewarded();
+  final r = await Ads.instance.rewarded(context);
   if (r == AdResult.earned) return true;
   if (context.mounted) {
     showParchmentNote(

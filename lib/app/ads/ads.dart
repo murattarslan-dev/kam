@@ -3,14 +3,18 @@
 /// - Ödüllü: oyuncu isterse izler. Günlük sınırı sunucu tutar.
 /// - Bölüm arası: hikaye bölümü bitince. İlk [freeChapters] bölümde yok,
 ///   iki reklam arası en az [gap], kristal satın almış oyuncuya hiç yok.
+///
+/// AdMob bağlantısı e4ed759'da hazır; Play beyanlarıyla birlikte geri
+/// gelecek. O zamana kadar yalnız deneme sürümünde yer tutucu oynar.
 library;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
+import '../preview.dart';
 import '../server/game_server.dart';
 import '../story/story_progress.dart';
-import 'ad_backend.dart';
 import 'ad_backend_api.dart';
+import 'preview_ad.dart';
 
 enum AdResult { earned, skipped, unavailable }
 
@@ -37,7 +41,7 @@ class Ads extends ChangeNotifier {
   Future<void> start({AdBackend? backend}) async {
     if (_started) return;
     _started = true;
-    final b = _backend = backend ?? createAdBackend();
+    final b = _backend = backend ?? (kPreview ? PreviewAds() : null);
     if (b == null) return;
     try {
       _ready = await b.start();
@@ -49,10 +53,10 @@ class Ads extends ChangeNotifier {
     }
   }
 
-  Future<AdResult> rewarded() async {
+  Future<AdResult> rewarded(BuildContext context) async {
     if (!_ready) return AdResult.unavailable;
     try {
-      final r = await _backend!.showRewarded();
+      final r = await _backend!.showRewarded(context);
       if (r == null) return AdResult.unavailable;
       // İstenen reklamın hemen ardından bir de bölüm arası çıkmasın.
       _lastMs = GameServer.instance.now();

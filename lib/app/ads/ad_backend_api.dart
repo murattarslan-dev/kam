@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// Reklam aracının uygulamadan görünen yüzü; testte sahtesi takılır.
 abstract class AdBackend {
   /// İzin ekranını (gereken ülkelerde) gösterir ve reklam aracını açar.
@@ -6,7 +8,7 @@ abstract class AdBackend {
 
   /// Reklamı yükleyip gösterir. true: ödül kazanıldı (sonuna kadar izlendi);
   /// null: reklam bulunamadı.
-  Future<bool?> showRewarded();
+  Future<bool?> showRewarded(BuildContext context);
 
   void loadInterstitial();
 
