@@ -18,7 +18,7 @@ import 'story_avatars.dart';
 /// kademe portreleri; ileride başka özelleştirmeler eklenecek. Değer
 /// "kahramanId_kademe" (ör. `bozkurt_2`), `profiles.avatar` sütununda;
 /// boşsa varsayılan avatar (delikanlı kam). Bitirilen bölümlerdeki hikaye
-/// portreleri de seçilebilir (`hikaye_baba_1`, story_avatars.dart).
+/// portreleri de seçilebilir (`hikayebaba_1`, story_avatars.dart).
 /// Şema: 20261219150500_profile_avatar.sql.
 class PlayerAvatars {
   PlayerAvatars._();
@@ -86,7 +86,7 @@ class PlayerAvatars {
   /// hikaye portresinde sahnenin görseli.
   static String? background(String? key) {
     final story = StoryAvatar.parse(key);
-    if (story != null) return story.$1.backgroundPath;
+    if (story != null) return story.backgroundPath;
     return switch (_hero(key)?.team) {
       Team.yer => UiAsset.heroDetailBackground.path,
       Team.gok => UiAsset.heroDetailBackgroundGok.path,
@@ -97,19 +97,17 @@ class PlayerAvatars {
 
   /// Yüzü dairede ortalayan kırpım.
   static (double, double, double) crop(String? key) =>
-      StoryAvatar.parse(key)?.$1.crop ?? defaultPortraitCrop;
+      StoryAvatar.parse(key)?.crop ?? defaultPortraitCrop;
 
   /// Portrenin yükseklik / genişlik oranı.
-  static double aspect(String? key) {
-    final story = StoryAvatar.parse(key);
-    return story == null ? portraitAspect : story.$1.aspect(story.$2);
-  }
+  static double aspect(String? key) =>
+      StoryAvatar.parse(key)?.aspect ?? portraitAspect;
 
   /// Portre dosyası (pakette yoksa null).
   static String? path(String? key) {
     if (key == null || key.isEmpty) return null;
     final story = StoryAvatar.parse(key);
-    if (story != null) return story.$1.portrait(story.$2);
+    if (story != null) return story.portrait;
     final p = 'assets/ui/heroes/portrait_$key.webp';
     return UiAssets.instance.hasPath(p) ? p : null;
   }
@@ -165,10 +163,9 @@ class PlayerAvatars {
   }
 
   /// Seçilebilen hikaye portreleri: bitirilen bölümlerdeki karakterler.
-  static List<(StoryAvatar, int)> storyChoices() => [
+  static List<StoryAvatar> storyChoices() => [
     for (final a in storyAvatars)
-      if (a.unlocked)
-        for (var f = 1; f <= StoryAvatar.faces; f++) (a, f),
+      if (a.unlocked) a,
   ];
 
   /// Seçilebilen resimler: sahip olunan her kahramanın açtığı kademeler.
@@ -319,7 +316,7 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
                   tile(null, l.avatarDefault),
                   for (final (h, t) in choices)
                     tile('${h.id}_$t', h.tierNames?[t - 1] ?? h.name(l)),
-                  for (final (a, f) in stories) tile(a.key(f), a.name(lang)),
+                  for (final a in stories) tile(a.key, a.name(lang)),
                 ],
               ),
             ],
