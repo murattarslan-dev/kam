@@ -619,7 +619,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     ],
     bench: const [UnitSetup(def: Roster.tulpar)],
     enemies: [
-      _yelbegen(_b2YelbegenObaScale, tier: 2),
+      _yelbegen(_b2YelbegenObaScale),
       _itbarak(_b2YelbegenObaItbarakScale, tier: 2),
       _itbarak(_b2YelbegenObaItbarakScale),
     ],
@@ -669,7 +669,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     ],
     bench: const [UnitSetup(def: Roster.huma)],
     enemies: [
-      _yelbegen(_b2YolScale, tier: 2),
+      _yelbegen(_b2YolScale),
       _itbarak(_b2YolItbarakScale, tier: 2),
       _itbarak(_b2YolItbarakScale),
     ],
@@ -873,7 +873,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       UnitSetup(def: Roster.tulpar),
     ],
     enemies: [
-      _yelbegen(_b3DemirScale, tier: 3),
+      _yelbegen(_b3DemirScale),
       _itbarak(_b3DemirItbarakScale, tier: 3),
       _itbarak(_b3DemirItbarakScale, tier: 3),
     ],
@@ -1004,10 +1004,11 @@ UnitSetup _tarkans(HeroDef h) => UnitSetup(
   baseStats: h.baseStats.scaled(_b3VadiScale),
 );
 
-UnitSetup _yelbegen(double scale, {int tier = 2}) => UnitSetup(
+/// Metin yedi başlı der; yedi baş yalnız 3. kademededir.
+UnitSetup _yelbegen(double scale) => UnitSetup(
   def: Roster.yelbegen,
-  ownedTier: tier,
-  startTier: tier,
+  ownedTier: 3,
+  startTier: 3,
   baseStats: Roster.yelbegen.baseStats.scaled(scale),
 );
 
@@ -1024,13 +1025,13 @@ const double _b1EsikScale = 1.02;
 const double _b1AlKarisiScale = 2.71;
 const double _b2KapiScale = 1.18;
 const double _b2ObaScale = 0.97;
-const double _b2YelbegenKapiScale = 1.68;
+const double _b2YelbegenKapiScale = 0.98;
 const double _b2YelbegenKapiItbarakScale = 1.14;
 const double _b2HumaScale = 1.34;
-const double _b2YelbegenObaScale = 1.7;
+const double _b2YelbegenObaScale = 1.05;
 const double _b2YelbegenObaItbarakScale = 1.11;
 const double _b2SahmeranScale = 0.87;
-const double _b2YolScale = 1.33;
+const double _b2YolScale = 0.84;
 const double _b2YolItbarakScale = 0.91;
 const double _b1ErlikScale = 1.21;
 const double _b2AlbastiScale = 1.99;
