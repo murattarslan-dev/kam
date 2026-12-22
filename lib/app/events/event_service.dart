@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:kam_core/kam_core.dart' show OfferTier, TourRules;
+import 'package:kam_core/kam_core.dart' show OfferTier, TourPlace, TourRules;
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -308,6 +308,16 @@ class TourOffers {
     refreshCost: (j['refresh_cost'] as num?)?.toInt() ?? 0,
   );
 }
+
+/// Turnuvanın bitişindeki yer (ödül tablosu ve ödül postası).
+String tourPlaceLabel(TourPlace p) => switch (p) {
+  TourPlace.champion => tx('Şampiyon', 'Champion'),
+  TourPlace.finalist => tx('Finalist', 'Finalist'),
+  TourPlace.semifinalist => tx('Yarı finalist', 'Semifinalist'),
+  TourPlace.quarterfinalist => tx('Çeyrek finalist', 'Quarterfinalist'),
+  TourPlace.league => tx('Lig 9.–50.', 'League 9th–50th'),
+  TourPlace.joined => tx('Katılan herkes', 'Everyone who joined'),
+};
 
 /// Rakibin gücünün etiketi.
 String offerTierLabel(OfferTier t) => switch (t) {

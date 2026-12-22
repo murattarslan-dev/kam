@@ -203,7 +203,9 @@ class _BattleScreenState extends State<BattleScreen>
   bool get _noRewards {
     final room = _room;
     if (room != null) {
-      return !room.record.rewards || _s.outcome?.winner != _me;
+      // Sıralama savaşında yenilgi de (az) kazandırır.
+      return !room.record.rewards ||
+          (!room.ranked && _s.outcome?.winner != _me);
     }
     return widget.practice || (_pvp != null && !_pvp!.rewards);
   }
@@ -752,7 +754,7 @@ class _BattleScreenState extends State<BattleScreen>
     _room?.finished = true;
     final pvp = _pvp;
     final san = pvp == null || _desync
-        ? Future<int?>.value()
+        ? (_room?.ranked == true ? _room!.earnedSan() : Future<int?>.value())
         : pvp.finish(o.winner, _s.hash, _moves);
     _fx.idle().then((_) => san).then((sanDelta) async {
       if (!mounted || _desync) return;
@@ -764,6 +766,11 @@ class _BattleScreenState extends State<BattleScreen>
       final loot = rewards?.loot;
       final kind = widget.spectate
           ? tx(' · İzleyici', ' · Spectator')
+          : _room?.ranked == true
+          ? tx(
+              ' · Sıralama${sanDelta == null ? '' : ' · Şan ${sanDelta >= 0 ? '+' : ''}$sanDelta'}',
+              ' · Ranked${sanDelta == null ? '' : ' · Glory ${sanDelta >= 0 ? '+' : ''}$sanDelta'}',
+            )
           : pvp == null
           ? (widget.practice && !widget.story
                 ? tx(' · Hazırlık maçı', ' · Practice match')

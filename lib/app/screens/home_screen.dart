@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
+import '../arena/arena_screen.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
 import 'market_panel.dart';
@@ -107,7 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: icon,
         body: l.arenaIntro,
         action: _ArenaModes(
-          onFriendly: () => PvpLobby.openFriendly(context),
+          onRanked: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const ArenaScreen())),
           onPractice: () => _openPractice(context),
         ),
       ),
@@ -1092,44 +1095,34 @@ class _ChatPlate extends StatelessWidget {
   }
 }
 
-/// Arena modları: dostluk, hazırlık, sıralama (sıralama yakında).
+/// Arena modları: sıralama savaşı ve hazırlık maçı. Dostluk maçı arkadaşın
+/// profilinden (Murat 22 Ara).
 class _ArenaModes extends StatelessWidget {
-  const _ArenaModes({required this.onFriendly, required this.onPractice});
+  const _ArenaModes({required this.onRanked, required this.onPractice});
 
-  final VoidCallback onFriendly;
+  final VoidCallback onRanked;
   final VoidCallback onPractice;
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    void soon(String mode) => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(parchmentSnack(l.arenaModeSoon(mode)));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         KamButton(
-          label: l.arenaFriendly,
-          icon: Icons.handshake,
-          asset: UiAsset.iconTraining,
-          kind: KamButtonKind.secondary,
-          onPressed: onFriendly,
+          label: l.arenaRanked,
+          icon: Icons.emoji_events,
+          asset: UiAsset.trophyGold,
+          onPressed: onRanked,
         ),
         const SizedBox(height: 10),
         KamButton(
           label: l.arenaPractice,
           icon: Icons.sports_martial_arts,
           asset: UiAsset.iconPractice,
-          onPressed: onPractice,
-        ),
-        const SizedBox(height: 10),
-        KamButton(
-          label: l.arenaRanked,
-          icon: Icons.emoji_events,
-          asset: UiAsset.trophyGold,
           kind: KamButtonKind.secondary,
-          onPressed: () => soon(l.arenaRanked),
+          onPressed: onPractice,
         ),
       ],
     );

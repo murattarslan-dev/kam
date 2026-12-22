@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:kam_core/kam_core.dart' show TourPlace, stickerSetById;
+
+import '../events/event_service.dart' show tourPlaceLabel;
 import '../oba/oba_mail.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../screens/chest_open.dart' show showPrizeFlow;
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
+import '../server/game_server.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -52,8 +57,41 @@ class _MailScreenState extends State<MailScreen> {
     unawaited(MailService.markRead([m.id]));
   }
 
+  bool _claiming = false;
+
+  Future<void> _claim(MailItem m) async {
+    if (_claiming) return;
+    setState(() => _claiming = true);
+    final error = m.claimed ? null : await MailService.claim(m.id);
+    if (!mounted) return;
+    setState(() => _claiming = false);
+    if (error != null) {
+      return showParchmentNote(
+        context,
+        error == 'claimed'
+            ? tx('Bu ödülü zaten aldın.', 'You already claimed this reward.')
+            : tx('Bağlantı kurulamadı.', 'Could not connect.'),
+        warn: true,
+      );
+    }
+    await showPrizeFlow(
+      context,
+      title: tx('Turnuva ödülü', 'Tournament reward'),
+      // Alınmış ödülde yalnız yarım kalan parça seçimi kalır.
+      prize: m.claimed ? null : m.prize,
+    );
+    if (mounted) setState(() {});
+  }
+
   Future<void> _delete(MailItem m) async {
     final l = L.of(context);
+    if (m.prizeWaiting) {
+      return showParchmentNote(
+        context,
+        tx('Önce ödülünü al.', 'Claim your reward first.'),
+        warn: true,
+      );
+    }
     final ok = await MailService.delete(m.id);
     if (!mounted) return;
     showParchmentNote(context, ok ? l.mailDeleted : l.mailOffline, warn: !ok);
@@ -152,6 +190,7 @@ class _MailScreenState extends State<MailScreen> {
                                   open: _open == m.id,
                                   onTap: () => _toggle(m),
                                   onDelete: () => _delete(m),
+                                  onClaim: _claiming ? null : () => _claim(m),
                                 ),
                               );
                             },
@@ -324,6 +363,15 @@ class _DeleteBackground extends StatelessWidget {
         KamColors.bone,
       );
     case MailKind.system:
+      if (m.prize != null) {
+        return (
+          tx('Turnuva ödülün geldi', 'Your tournament reward is here'),
+          _prizeText(m),
+          UiAsset.trophyGold,
+          Icons.emoji_events,
+          KamColors.gold,
+        );
+      }
       return (
         m.title ?? l.mailSystemTitle,
         m.body ?? '',
@@ -332,6 +380,31 @@ class _DeleteBackground extends StatelessWidget {
         KamColors.bone,
       );
   }
+}
+
+/// Ödül postasının metni: turnuva, bitirdiği yer ve ödüller.
+String _prizeText(MailItem m) {
+  final p = m.prize!;
+  final set = stickerSetById[p.sticker];
+  final names = m.data['name'];
+  final event = names is Map
+      ? tx('${names['tr'] ?? ''}', '${names['en'] ?? names['tr'] ?? ''}')
+      : tx('Turnuva', 'Tournament');
+  final place = switch (m.place) {
+    TourPlace.league ||
+    TourPlace.joined ||
+    null => tx('${m.rank}. oldun', 'you finished #${m.rank}'),
+    final p => tourPlaceLabel(p),
+  };
+  final items = [
+    if (p.crystals > 0) tx('${p.crystals} kristal', '${p.crystals} crystals'),
+    if (p.akce > 0) '${kamNum(p.akce)} ${tx('akçe', 'akçe')}',
+    if (p.shards > 0)
+      tx('${p.shards} seçmeli parça', '${p.shards} shards of your choice'),
+    if (set != null) tx('çıkartma seti', 'sticker set'),
+  ].join(', ');
+  final state = m.claimed ? tx('Alındı', 'Claimed') : tx('Ödülün', 'Reward');
+  return '$event: $place. $state: $items.';
 }
 
 String _when(DateTime t) {
@@ -353,12 +426,14 @@ class _MailCard extends StatelessWidget {
     required this.open,
     required this.onTap,
     required this.onDelete,
+    required this.onClaim,
   });
 
   final MailItem mail;
   final bool open;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final VoidCallback? onClaim;
 
   @override
   Widget build(BuildContext context) {
@@ -465,12 +540,27 @@ class _MailCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
               ],
-              KamIconButton(
-                asset: UiAsset.iconDelete,
-                icon: Icons.delete_outline,
-                tooltip: l.mailDelete,
-                onPressed: onDelete,
-              ),
+              if (m.prizeWaiting ||
+                  (m.prize != null &&
+                      m.prize!.shards > 0 &&
+                      GameServer.instance.data.chestChoice > 0)) ...[
+                Flexible(
+                  child: KamButton(
+                    label: m.prizeWaiting
+                        ? tx('Ödülü al', 'Claim')
+                        : tx('Parçanı seç', 'Pick your shards'),
+                    onPressed: onClaim,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              if (!m.prizeWaiting)
+                KamIconButton(
+                  asset: UiAsset.iconDelete,
+                  icon: Icons.delete_outline,
+                  tooltip: l.mailDelete,
+                  onPressed: onDelete,
+                ),
             ],
           ),
         ],

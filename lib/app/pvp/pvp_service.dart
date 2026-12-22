@@ -85,16 +85,6 @@ class PvpService {
     return r.result;
   }
 
-  /// Dostluk odası açar; (savaş kimliği, 6 haneli kod).
-  static Future<(String, String)> createRoom(List<String> team) async {
-    final r = await _call('pvp_room', {'team': team});
-    return (r['id'] as String, r['code'] as String);
-  }
-
-  /// Koda katılır; savaş kimliğini döner. Hata: [PvpError].
-  static Future<String> joinRoom(String code, List<String> team) async =>
-      (await _call('pvp_join', {'code': code, 'team': team}))['id'] as String;
-
   /// Profilden meydan okuma; rakip 30 sn içinde cevaplar.
   static Future<String> challenge(String target, List<String> team) async =>
       (await _call('pvp_challenge', {'target': target, 'team': team}))['id']

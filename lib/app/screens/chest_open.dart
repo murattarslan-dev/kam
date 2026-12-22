@@ -7,11 +7,13 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show TourPrize;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/chests.dart';
 import '../economy/market.dart';
 import '../heroes/hero_catalog.dart';
+import '../server/game_server.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -35,10 +37,39 @@ Future<void> openChestFlow(BuildContext context, ChestKind kind) async {
   );
 }
 
+/// Postadan alınan ödül ([prize]): sandıkla aynı açılış, seçmeli parçalar
+/// burada dağıtılır. Seçim yarım kaldıysa [prize] null ile yeniden açılır.
+Future<void> showPrizeFlow(
+  BuildContext context, {
+  required String title,
+  TourPrize? prize,
+}) => showGeneralDialog<void>(
+  context: context,
+  barrierDismissible: false,
+  barrierColor: const Color(0xE6080503),
+  transitionDuration: const Duration(milliseconds: 250),
+  pageBuilder: (_, _, _) => _ChestOpening(
+    title: title,
+    crystals: prize?.crystals ?? 0,
+    reward: ChestReward(
+      kind: ChestKind.event,
+      akce: prize?.akce ?? 0,
+      choiceShards: prize?.shards ?? 0,
+      ore: const {},
+      shards: const {},
+      opened: const {},
+    ),
+  ),
+);
+
 class _ChestOpening extends StatefulWidget {
-  const _ChestOpening({required this.reward});
+  const _ChestOpening({required this.reward, this.title, this.crystals = 0});
 
   final ChestReward reward;
+
+  /// Boşsa sandığın adı.
+  final String? title;
+  final int crystals;
 
   @override
   State<_ChestOpening> createState() => _ChestOpeningState();
@@ -51,7 +82,12 @@ class _ChestOpeningState extends State<_ChestOpening>
     vsync: this,
     duration: const Duration(milliseconds: 2400),
   )..forward();
-  late int _choiceLeft = widget.reward.choiceShards;
+  // Yarım kalmış seçimden bekleyen parçalar da bu seçimle verilir.
+  late final int _choice = math.max(
+    widget.reward.choiceShards,
+    GameServer.instance.data.chestChoice,
+  );
+  late int _choiceLeft = _choice;
   String? _choiceHero;
   final Set<String> _opened = {};
 
@@ -70,13 +106,13 @@ class _ChestOpeningState extends State<_ChestOpening>
   List<(TradeItem, int)> get _items {
     final r = widget.reward;
     return [
+      if (widget.crystals > 0) (const TradeItem.crystal(), widget.crystals),
       if (r.akce > 0) (const TradeItem.akce(), r.akce),
       for (final e in HeroElement.values)
         if ((r.ore[e] ?? 0) > 0) (TradeItem.ore(e), r.ore[e]!),
       for (final h in heroCatalog)
         if ((r.shards[h.id] ?? 0) > 0) (TradeItem.shard(h.id), r.shards[h.id]!),
-      if (_choiceHero != null)
-        (TradeItem.shard(_choiceHero!), widget.reward.choiceShards),
+      if (_choiceHero != null) (TradeItem.shard(_choiceHero!), _choice),
     ];
   }
 
@@ -162,7 +198,10 @@ class _ChestOpeningState extends State<_ChestOpening>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        kamUpper(context, chestName(l, widget.reward.kind)),
+                        kamUpper(
+                          context,
+                          widget.title ?? chestName(l, widget.reward.kind),
+                        ),
                         style: const TextStyle(
                           fontFamily: KamFonts.title,
                           fontWeight: FontWeight.w700,

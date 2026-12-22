@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:kam_core/kam_core.dart' show BattleRecord, OfferTier;
+import 'package:kam_core/kam_core.dart' show BattleRecord, OfferTier, TourPlace, TourPrize, TourRules;
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
@@ -681,7 +681,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         preview: (top ?? const []).take(8).toList(),
         myId: _myId,
       ),
-      _Tab.rewards => const TournamentRewards(),
+      _Tab.rewards => TournamentRewards(prizes: _e.rules.prizes),
       _Tab.rules => TournamentRules(event: _e),
     };
   }
@@ -1175,7 +1175,10 @@ class TournamentRanking extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${e.wins} G · ${e.losses} M',
+                  tx(
+                    '${e.wins} G · ${e.losses} M',
+                    '${e.wins} W · ${e.losses} L',
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1208,20 +1211,12 @@ class TournamentRanking extends StatelessWidget {
   }
 }
 
-/// Sıralama ödülleri (TASLAK, Murat'ın onayını bekliyor). Turnuva bitince
-/// posta kutusundan dağıtılacak.
+/// Sıralama ödülleri: turnuvanın kendi tablosu ([TourRules.prizes]).
+/// Turnuva bitince postaya gelir.
 class TournamentRewards extends StatelessWidget {
-  const TournamentRewards({super.key});
+  const TournamentRewards({super.key, this.prizes = TourRules.defaultPrizes});
 
-  static List<(String, int, int, int, bool)> get tiers => [
-    // (sıra, kristal, akçe, seçmeli parça, Nardugan çıkartma seti)
-    (tx('Şampiyon', 'Champion'), 500, 0, 30, true),
-    (tx('Finalist', 'Finalist'), 300, 0, 20, true),
-    (tx('Yarı finalist', 'Semifinalist'), 200, 0, 15, true),
-    (tx('Çeyrek finalist', 'Quarterfinalist'), 100, 0, 10, true),
-    (tx('Lig 9.–50.', 'League 9th–50th'), 0, 10000, 5, true),
-    (tx('Katılan herkes', 'Everyone who joined'), 0, 2000, 0, true),
-  ];
+  final Map<TourPlace, TourPrize> prizes;
 
   @override
   Widget build(BuildContext context) {
@@ -1250,7 +1245,7 @@ class TournamentRewards extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionTitle(tx('SIRALAMA ÖDÜLLERİ', 'RANKING REWARDS')),
-          for (final (rank, crystal, akce, shards, sticker) in tiers)
+          for (final MapEntry(key: place, value: p) in prizes.entries)
             Container(
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
@@ -1266,7 +1261,7 @@ class TournamentRewards extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      rank,
+                      tourPlaceLabel(place),
                       style: const TextStyle(
                         fontFamily: KamFonts.title,
                         fontWeight: FontWeight.w700,
@@ -1281,17 +1276,25 @@ class TournamentRewards extends StatelessWidget {
                       spacing: 10,
                       runSpacing: 4,
                       children: [
-                        if (crystal > 0)
-                          item(UiAsset.iconCrystal, Icons.diamond, '$crystal'),
-                        if (akce > 0)
+                        if (p.crystals > 0)
+                          item(
+                            UiAsset.iconCrystal,
+                            Icons.diamond,
+                            '${p.crystals}',
+                          ),
+                        if (p.akce > 0)
                           item(
                             UiAsset.iconAkce,
                             Icons.monetization_on,
-                            groupThousands(akce),
+                            groupThousands(p.akce),
                           ),
-                        if (shards > 0)
-                          item(UiAsset.iconShard, Icons.extension, '$shards'),
-                        if (sticker)
+                        if (p.shards > 0)
+                          item(
+                            UiAsset.iconShard,
+                            Icons.extension,
+                            '${p.shards}',
+                          ),
+                        if (p.sticker != null)
                           item(UiAsset.iconChat, Icons.emoji_emotions, 'Set'),
                       ],
                     ),
@@ -1303,10 +1306,10 @@ class TournamentRewards extends StatelessWidget {
           Text(
             tx(
               'Parçalar seçmelidir: istediğin kahramanın parçası olur. "Set": '
-                  'Nardugan çıkartma seti. Ödüller turnuva bitince posta kutuna gelir. '
+                  'Nardugan çıkartma seti. Turnuva bitince ulaştığın en yüksek sıranın ödülü posta kutuna gelir; oradan alırsın. '
                   'Ödül almak için en az bir savaş yapmış olmalısın.',
               'Shards are your choice: they become shards of any hero you want. "Set": '
-                  'Nardugan sticker set. Rewards arrive in your mailbox when the tournament ends. '
+                  'Nardugan sticker set. When the tournament ends, the reward for your highest place arrives in your mailbox; claim it there. '
                   'You must fight at least one battle to get rewards.',
             ),
             style: TextStyle(fontSize: 12, color: KamColors.boneDim),

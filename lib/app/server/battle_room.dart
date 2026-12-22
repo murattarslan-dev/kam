@@ -44,13 +44,16 @@ class RoomMove {
 
 /// Hamle gönderiminin sonucu.
 class RoomReply {
-  const RoomReply({this.moves = const [], this.error, this.rewards});
+  const RoomReply({this.moves = const [], this.error, this.rewards, this.san});
 
   final List<RoomMove> moves;
   final String? error;
 
   /// Ganimetli savaş bittiyse sunucunun hesapladığı gelişim ve ganimet.
   final BattleRewards? rewards;
+
+  /// Biten sıralama savaşının Şan değişimi.
+  final int? san;
 
   bool get ok => error == null;
 }
@@ -86,6 +89,12 @@ class BattleRoom {
   /// Biten savaşın kazandırdıkları; son hamlenin cevabı beklenir. Kazanç
   /// yoksa (ör. hikayede yenilgi) null.
   Future<BattleRewards?> earned() async => (await _lastSend)?.rewards;
+
+  /// Arena sıralama savaşı mı.
+  bool get ranked => record.meta['arena'] != null;
+
+  /// Sıralama savaşının Şan değişimi (son hamlenin cevabı beklenir).
+  Future<int?> earnedSan() async => (await _lastSend)?.san;
 
   static List<RoomMove> _moves(Object? raw) => [
     for (final m in raw as List? ?? const []) ?RoomMove.tryParse(m),
@@ -139,6 +148,7 @@ class BattleRoom {
       rewards: rw is Map
           ? BattleRewards.fromJson(Map<String, Object?>.from(rw))
           : null,
+      san: ((r.result['arena'] as Map?)?['delta'] as num?)?.toInt(),
     );
   }
 

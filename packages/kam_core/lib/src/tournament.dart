@@ -12,6 +12,7 @@ import 'battle_session.dart';
 import 'market.dart';
 import 'player.dart';
 import 'progress_rules.dart';
+import 'stickers.dart';
 
 /// Ligde sunulan rakibin oyuncuya göre gücü.
 enum OfferTier {
@@ -28,6 +29,58 @@ enum OfferTier {
   weak,
 }
 
+/// Turnuvanın bitişindeki yer (ödül basamağı). Oyuncu yalnız en yüksek
+/// basamağının ödülünü alır.
+enum TourPlace {
+  champion,
+  finalist,
+  semifinalist,
+  quarterfinalist,
+
+  /// Lig 9.-50. (final yoksa 1.-50.).
+  league,
+
+  /// En az bir savaş yapan herkes.
+  joined,
+}
+
+/// Turnuva ödülü (Murat 22 Ara: tablo onaylı). Bitince posta kutusuna
+/// gelir; oyuncu postadan alır (`mail_claim`).
+class TourPrize {
+  const TourPrize({
+    this.crystals = 0,
+    this.akce = 0,
+    this.shards = 0,
+    this.sticker,
+  });
+
+  final int crystals;
+  final int akce;
+
+  /// Seçmeli parça: oyuncu hangi kahramana gideceğini seçer.
+  final int shards;
+
+  /// Çıkartma seti.
+  final String? sticker;
+
+  Map<String, Object?> toJson() => {
+    if (crystals > 0) 'crystals': crystals,
+    if (akce > 0) 'akce': akce,
+    if (shards > 0) 'shards': shards,
+    if (sticker != null) 'sticker': sticker,
+  };
+
+  factory TourPrize.fromJson(Map<String, Object?> j) {
+    int i(String k) => max(0, (j[k] as num?)?.toInt() ?? 0);
+    return TourPrize(
+      crystals: i('crystals'),
+      akce: i('akce'),
+      shards: i('shards'),
+      sticker: j['sticker'] as String?,
+    );
+  }
+}
+
 /// Bir turnuvanın kuralları (`events.config`). Eksik alan varsayılanı alır.
 class TourRules {
   const TourRules({
@@ -42,6 +95,7 @@ class TourRules {
     this.points = defaultPoints,
     this.refreshBase = 100,
     this.refreshMax = 1000,
+    this.prizes = defaultPrizes,
   });
 
   /// Günlük bilet (Türkiye günüyle yenilenir).
@@ -71,6 +125,33 @@ class TourRules {
   final int refreshBase;
   final int refreshMax;
 
+  final Map<TourPlace, TourPrize> prizes;
+
+  static const defaultPrizes = {
+    TourPlace.champion: TourPrize(
+      crystals: 500,
+      shards: 30,
+      sticker: 'nardugan',
+    ),
+    TourPlace.finalist: TourPrize(
+      crystals: 300,
+      shards: 20,
+      sticker: 'nardugan',
+    ),
+    TourPlace.semifinalist: TourPrize(
+      crystals: 200,
+      shards: 15,
+      sticker: 'nardugan',
+    ),
+    TourPlace.quarterfinalist: TourPrize(
+      crystals: 100,
+      shards: 10,
+      sticker: 'nardugan',
+    ),
+    TourPlace.league: TourPrize(akce: 10000, shards: 5, sticker: 'nardugan'),
+    TourPlace.joined: TourPrize(akce: 2000, sticker: 'nardugan'),
+  };
+
   /// Onaylı puanlar (Murat 20 Ara 14:06): çok güçlü +50/−5, denk +30/−10,
   /// zayıf +15/−15; biraz güçlü arada.
   static const defaultPoints = {
@@ -93,7 +174,15 @@ class TourRules {
         pts[t] = ((v[0] as num).toInt(), (v[1] as num).toInt());
       }
     }
+    final prizes = Map.of(defaultPrizes);
+    final rawPrizes = (j['prizes'] as Map?) ?? const {};
+    for (final p in TourPlace.values) {
+      if (rawPrizes[p.name] case final Map v) {
+        prizes[p] = TourPrize.fromJson(v.cast<String, Object?>());
+      }
+    }
     return TourRules(
+      prizes: prizes,
       tickets: i('tickets', 5),
       adTickets: i('ad_tickets', 1),
       remainingHp: j['health'] == 'remaining',
@@ -196,9 +285,9 @@ List<(String, OfferTier)> pickOffers({
   if (above.isNotEmpty) {
     final third = max(1, (above.length / 3).ceil());
     take(pick(above.sublist(0, third)), OfferTier.strong);
-    final near = above.sublist(above.length - third).where(
-      (c) => !used.contains(c.id),
-    );
+    final near = above
+        .sublist(above.length - third)
+        .where((c) => !used.contains(c.id));
     take(pick(near.toList()), OfferTier.above);
   }
   // Zayıf: alttakilerden rastgele (bana en yakın yarı hariç, yoksa hepsi).
@@ -220,9 +309,7 @@ List<(String, OfferTier)> pickOffers({
     if (out.length >= 5) break;
     take(
       c,
-      i < at
-          ? OfferTier.above
-          : (i > at ? OfferTier.weak : OfferTier.even),
+      i < at ? OfferTier.above : (i > at ? OfferTier.weak : OfferTier.even),
     );
   }
   const order = OfferTier.values;
@@ -237,9 +324,18 @@ int tourDelta(TourRules r, OfferTier tier, bool won, int points) {
 }
 
 extension TourHealth on PlayerData {
-  /// "Kalan canla devam et" turnuvasında savaşın sonunda yalnız can
-  /// işlenir (ganimet, XP, uyum yok).
-  void applyTourHp(BattleState s, Side me, int now) {
+  /// Ödülü envantere işler. Seçmeli parça, sandıktakiler gibi oyuncu
+  /// kahramanını seçince verilir.
+  void grantPrize(TourPrize p) {
+    crystals += p.crystals;
+    akce += p.akce;
+    chestChoice += p.shards;
+    if (stickerSetById.containsKey(p.sticker)) grantStickerSet(p.sticker!);
+  }
+
+  /// Yalnız can işlenir (ganimet, XP, uyum yok): "kalan canla devam et"
+  /// turnuvasında savaşın sonu, sıralama savaşından çıkış.
+  void applyBattleHp(BattleState s, Side me, int now) {
     for (final u in s.sideOf(me).units) {
       final h = coreHeroById[u.def.id];
       if (h == null) continue;
