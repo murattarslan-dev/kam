@@ -33,8 +33,7 @@ cast:
   dagHani:
     tr: "Dağ Hanı"
     en: "Mountain Khan"
-    portrait: ../ui/heroes/hero_dagHani_3.webp
-    cutout: true
+    hero: dagHani  # oyuncunun kademesiyle
     side: left
 
 scenes:
@@ -47,8 +46,8 @@ scenes:
     lines:
       - sfx: bozkurt_uluma
         show: bozkurt
-        tr: "Vadinin en yüksek kayasının tepesinde, ay ışığında, boz tüylü bir kurt durmaktadır."
-        en: "On the top of the valley's highest crag, in the moonlight, stands a grey-furred wolf."
+        tr: "Vadinin en yüksek kayasının tepesinde, ay ışığında, gök yeleli bir kurt durmaktadır."
+        en: "On the top of the valley's highest crag, in the moonlight, stands a sky-maned wolf."
       - tr: "Delikanlı onu hemen tanır. Dizlerinin bağı çözülür."
         en: "The young man knows him at once. His knees give way."
       - who: delikanli

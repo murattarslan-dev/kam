@@ -15,8 +15,7 @@ cast:
   huma:
     tr: "Hüma"
     en: "Hüma"
-    portrait: ../ui/heroes/hero_huma_2.webp
-    cutout: true
+    hero: huma  # oyuncunun kademesiyle
     side: left
   ulgen:
     tr: "Yaşlı adam"

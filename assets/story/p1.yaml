@@ -48,6 +48,8 @@ cast:
     faces: 3
     side: right
   # Yaratıklar kahraman görselleriyle (Murat 18 Ara): kesik boy görseli.
+  # Ekipteki kahraman `portrait` yerine `hero: <kimlik>` ile yazılır: oyuncu
+  # onu hangi kademeye çıkardıysa o görselle görünür (Murat 22 Ara).
   gokboru:
     tr: Gökbörü
     en: Gökbörü

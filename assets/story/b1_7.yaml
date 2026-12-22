@@ -14,8 +14,7 @@ cast:
   dagiyesi:
     tr: "Dağ iyesi"
     en: "Mountain Spirit"
-    portrait: ../ui/heroes/hero_dagHani_1.webp
-    cutout: true
+    hero: dagHani  # oyuncunun kademesiyle
     side: left
   itbarak:
     tr: "Itbarak"
