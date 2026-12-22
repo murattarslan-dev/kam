@@ -20,6 +20,7 @@ import '../arena/arena_screen.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
 import 'market_panel.dart';
+import '../ads/ads.dart';
 import '../economy/crystal_store.dart';
 import '../economy/wallet.dart';
 import 'crystal_shop.dart';
@@ -66,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Music.instance.playMenu();
     // Savaş gücü bütün kahramanların gelişiminden hesaplanır.
     HeroProgress.loadAll();
+    Ads.instance.start();
     _crystalNews = CrystalStore.instance.news.listen((n) {
       if (mounted) showCrystalNews(context, n);
     });

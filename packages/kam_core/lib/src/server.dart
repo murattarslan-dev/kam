@@ -140,6 +140,9 @@ Map<String, Object?> _apply(
       final k = ChestKind.values.asNameMap()[_s(a, 'kind')];
       if (k == null) throw const GameRuleError('bad_args');
       return d.openChest(k, rng).toJson();
+    case 'chest_ad':
+      d.takeAdChest(now);
+      return {};
     case 'chest_choice':
       return {'opened': d.chooseChestShards(_hero(a).id).toList()};
     case 'heal_crystals':
@@ -148,9 +151,6 @@ Map<String, Object?> _apply(
           if (coreHeroById[id] case final h?) h,
       ];
       return {'cost': d.healWithCrystals(heroes, now)};
-    case 'heal_ad':
-      d.healOne(_hero(a).id);
-      return {};
     case 'bond_ensure':
       d.ensureBond(_ids(a, 'heroes'), now);
       return {};

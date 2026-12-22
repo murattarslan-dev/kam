@@ -114,6 +114,9 @@ abstract final class EconomyRules {
   static const dailyChestShards = 5;
   static const dailyChestChoiceShards = 1;
 
+  /// Ödüllü reklamla günde alınan ek günlük sandık.
+  static const adChestsPerDay = 1;
+
   /// [k]. araştırma düğümünün bedeli (k 0'dan; her düğüm öncekinden pahalı).
   static int researchAkce(int k) => (500 * pow(1.15, k)).round();
   static int researchOre(int k) => (10 * pow(1.12, k)).round();

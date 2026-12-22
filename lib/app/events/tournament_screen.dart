@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:kam_core/kam_core.dart' show BattleRecord, OfferTier, TourPlace, TourPrize, TourRules;
+import 'package:kam_core/kam_core.dart'
+    show BattleRecord, OfferTier, TourPlace, TourPrize, TourRules;
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
+import '../ads/ads.dart';
+import '../ads/watch_ad.dart';
 import '../server/battle_room.dart';
 import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
@@ -247,12 +250,12 @@ class _TournamentScreenState extends State<TournamentScreen> {
     }
   }
 
-  /// Ödüllü reklamla ek bilet. Reklam altyapısı henüz yok: bilet
-  /// doğrudan verilir (reklam gelince önce reklam oynatılacak).
+  /// Ödüllü reklamla ek bilet.
   Future<void> _adTicket() async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
+      if (!await watchRewardedAd(context)) return;
       final o = await EventService.adTicket(_e.id);
       if (mounted) setState(() => _offers = o);
       _snack(tx('Ek bilet alındı.', 'Extra ticket received.'));
@@ -868,7 +871,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 style: const TextStyle(color: KamColors.bone),
               ),
             ),
-            if (o.adLeft > 0)
+            if (o.adLeft > 0 && Ads.instance.ready)
               Center(
                 child: KamSmallButton(
                   label: tx('Reklamla ek bilet', 'Extra ticket (ad)'),

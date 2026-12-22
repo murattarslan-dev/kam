@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../ads/ads.dart';
 import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -81,6 +82,15 @@ class SettingsScreen extends StatelessWidget {
                 label: tx('Geri bildirim gönder', 'Send feedback'),
                 onTap: () => _sendFeedback(context),
               ),
+              if (Ads.instance.hasPrivacyOptions) ...[
+                const SizedBox(height: 10),
+                _LinkRow(
+                  asset: UiAsset.iconSettings,
+                  icon: Icons.privacy_tip_outlined,
+                  label: tx('Reklam izinleri', 'Ad privacy choices'),
+                  onTap: Ads.instance.showPrivacyOptions,
+                ),
+              ],
               const SizedBox(height: 10),
               _LinkRow(
                 asset: UiAsset.iconAbout,

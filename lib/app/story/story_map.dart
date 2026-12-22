@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:kam_core/kam_core.dart' show Loot, chapterLoot;
 
+import '../ads/ads.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
@@ -935,6 +936,7 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
           ? () => progress.finishChapter(index)
           : null,
     );
+    if (end != StoryEnd.closed) await Ads.instance.afterChapter();
     if (end != StoryEnd.next || next == null) return;
     chapter = next;
     script = nextScript;

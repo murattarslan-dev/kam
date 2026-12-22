@@ -34,6 +34,12 @@ class Chests extends ChangeNotifier {
     return ChestReward.fromJson(r.result);
   }
 
+  /// Bugün reklamla alınabilecek sandık.
+  int get adLeft => _s.data.adChestLeft(_s.now());
+
+  /// Reklam izlendi: günlük sandık Envanter'e girer.
+  Future<bool> takeAdChest() async => (await _s.call('chest_ad')).ok;
+
   /// Bekleyen seçmeli parçaları seçilen kahramana verir; açılanları döner.
   Future<Set<String>> grantChoice(String heroId) async =>
       (await _s.call('chest_choice', {'hero': heroId})).opened;

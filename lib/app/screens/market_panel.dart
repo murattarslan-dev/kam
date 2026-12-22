@@ -9,6 +9,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../ads/ads.dart';
+import '../ads/watch_ad.dart';
 import '../economy/chests.dart';
 import '../economy/crystal_store.dart';
 import '../economy/market.dart';
@@ -758,6 +760,17 @@ class _ShelvesView extends StatefulWidget {
 class _ShelvesViewState extends State<_ShelvesView> {
   String? _busy;
 
+  /// Günlük sandık alındıysa bir tane daha, reklam izleyerek.
+  Future<void> _adChest() async {
+    if (_busy != null) return;
+    setState(() => _busy = 'ad');
+    final ok =
+        await watchRewardedAd(context) && await Chests.instance.takeAdChest();
+    if (!mounted) return;
+    setState(() => _busy = null);
+    if (ok) await openChestFlow(context, ChestKind.daily);
+  }
+
   Future<void> _buy(ShelfOffer o) async {
     final l = L.of(context);
     setState(() => _busy = o.id);
@@ -792,6 +805,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
       Shelves.instance,
       Wallet.instance,
       HeroProgress.listenable,
+      Ads.instance,
     ]),
     builder: (context, _) {
       final l = L.of(context);
@@ -821,6 +835,13 @@ class _ShelvesViewState extends State<_ShelvesView> {
                     left: Shelves.instance.leftOf(o),
                     busy: _busy == o.id,
                     onBuy: () => _buy(o),
+                    onAd:
+                        o.item.chest == ChestKind.daily &&
+                            Shelves.instance.leftOf(o) == 0 &&
+                            Chests.instance.adLeft > 0 &&
+                            Ads.instance.ready
+                        ? _adChest
+                        : null,
                   ),
                 ),
             ],
@@ -837,12 +858,16 @@ class _ShelfCard extends StatelessWidget {
     required this.left,
     required this.busy,
     required this.onBuy,
+    this.onAd,
   });
 
   final ShelfOffer offer;
   final int left;
   final bool busy;
   final VoidCallback onBuy;
+
+  /// Verilirse fiyat yerine "reklamla bir tane daha" düğmesi çıkar.
+  final VoidCallback? onAd;
 
   @override
   Widget build(BuildContext context) {
@@ -902,44 +927,76 @@ class _ShelfCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        KamFrame(
-          enabled: left > 0,
-          onTap: can ? onBuy : null,
-          semanticLabel: '${l.marketBuy} ${kamNum(o.priceAmount)}',
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-          // Alınamazken de fiyat okunur kalır; yetmeyen fiyat kırmızı.
-          child: Opacity(
-            opacity: can ? 1 : 0.85,
+        if (onAd != null)
+          KamFrame(
+            onTap: onAd,
+            semanticLabel: tx(
+              'Reklam izle, bir sandık daha al',
+              'Watch an ad for one more chest',
+            ),
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (o.priceAmount == 0)
-                  Text(
-                    kamUpper(context, l.marketFree),
-                    style: const TextStyle(
-                      fontFamily: KamFonts.title,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: KamColors.gold,
-                    ),
-                  )
-                else ...[
-                  Text(
-                    kamNum(o.priceAmount),
-                    style: TextStyle(
-                      fontFamily: KamFonts.title,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: afford ? KamColors.bone : const Color(0xFFE5534B),
-                    ),
+                const Icon(
+                  Icons.ondemand_video,
+                  size: 18,
+                  color: KamColors.gold,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  tx('REKLAMLA +1', 'AD: +1'),
+                  style: const TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    color: KamColors.gold,
                   ),
-                  const SizedBox(width: 4),
-                  TradeItemIcon(o.price, size: 22),
-                ],
+                ),
               ],
             ),
+          )
+        else
+          KamFrame(
+            enabled: left > 0,
+            onTap: can ? onBuy : null,
+            semanticLabel: '${l.marketBuy} ${kamNum(o.priceAmount)}',
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+            // Alınamazken de fiyat okunur kalır; yetmeyen fiyat kırmızı.
+            child: Opacity(
+              opacity: can ? 1 : 0.85,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (o.priceAmount == 0)
+                    Text(
+                      kamUpper(context, l.marketFree),
+                      style: const TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: KamColors.gold,
+                      ),
+                    )
+                  else ...[
+                    Text(
+                      kamNum(o.priceAmount),
+                      style: TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: afford
+                            ? KamColors.bone
+                            : const Color(0xFFE5534B),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    TradeItemIcon(o.price, size: 22),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
       ],
     );
     return UiAssets.instance.has(UiAsset.battlePanel)

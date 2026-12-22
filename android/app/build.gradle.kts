@@ -28,6 +28,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] =
+            System.getenv("KAM_ADMOB_APP_ID")?.takeIf { it.isNotEmpty() }
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     // Ortak TEST imza anahtarı (repoda, şifreler açık). CI'daki ve

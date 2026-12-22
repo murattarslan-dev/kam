@@ -703,6 +703,22 @@ class PlayerData {
     return opened;
   }
 
+  static const _adChest = 'adChest';
+
+  /// Bugün reklamla alınabilecek günlük sandık.
+  int adChestLeft(int now) => ShelfRules.dayOf(now) == shelfDay
+      ? max(0, EconomyRules.adChestsPerDay - (shelfBought[_adChest] ?? 0))
+      : EconomyRules.adChestsPerDay;
+
+  /// Ödüllü reklamın sandığı. Reklamın izlendiğini telefon bildirir;
+  /// kötüye kullanımı günlük sınır tutar.
+  void takeAdChest(int now) {
+    _rollShelfDay(now);
+    _need(adChestLeft(now) > 0, 'sold_out');
+    shelfBought[_adChest] = (shelfBought[_adChest] ?? 0) + 1;
+    chests[ChestKind.daily] = chestsOf(ChestKind.daily) + 1;
+  }
+
   /// Bir sandık açar: akçe, rastgele parça ve cevher hemen verilir;
   /// seçmeli parçalar oyuncu seçince ([chooseChestShards]).
   ChestReward openChest(ChestKind k, Random rng) {
@@ -743,10 +759,6 @@ class PlayerData {
     }
     return cost;
   }
-
-  /// Ödüllü reklamla bir kahramanın canı dolar (reklam doğrulaması gelince
-  /// sunucu ayrıca denetleyecek).
-  void healOne(String id) => health.remove(id);
 
   /// Hiç kaydı olmayan kahramanlar için uyum saati başlatılır.
   void ensureBond(Iterable<String> ids, int now) {
