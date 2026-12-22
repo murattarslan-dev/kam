@@ -832,7 +832,9 @@ class _BattleScreenState extends State<BattleScreen>
       );
       return null;
     }
-    final names = {for (final h in sandboxHeroes) h.def.id: h.name};
+    final names = {
+      for (final h in sandboxHeroes) h.def.id: heroDisplayName(h.def.id),
+    };
     return (
       xp: {
         for (final e in res.heroes.entries)

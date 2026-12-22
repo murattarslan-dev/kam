@@ -227,7 +227,11 @@ class KamPage extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(kamUpper(context, title)),
+        // Uzun başlık (İngilizce turnuva adı) kesilmesin, küçülsün.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(kamUpper(context, title)),
+        ),
         leading: Padding(
           padding: const EdgeInsets.all(8),
           child: const KamBackButton(),

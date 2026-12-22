@@ -650,7 +650,7 @@ class _SetupScreenState extends State<SetupScreen> {
               else if (id != null)
                 Center(
                   child: Text(
-                    _nameOf(id).characters.first,
+                    heroDisplayName(id).characters.first,
                     style: const TextStyle(
                       fontFamily: KamFonts.title,
                       fontWeight: FontWeight.w900,
@@ -869,13 +869,6 @@ CardFocus? _focusOf(String id) {
   return null;
 }
 
-String _nameOf(String id) {
-  for (final h in sandboxHeroes) {
-    if (h.def.id == id) return h.name;
-  }
-  return id;
-}
-
 /// Seçim ızgarasındaki kart: savaşın ve Kahramanlar ekranının takım
 /// çerçeveli kartı; seçilince altın parıltı ve üstte sıra mührü (1-3 saha,
 /// Y yedek).
@@ -952,7 +945,7 @@ class _HeroPickCard extends StatelessWidget {
               team: d.team,
               element: d.element,
               role: d.role,
-              name: hero.name,
+              name: heroDisplayName(d.id),
               art: art,
               focus: art == _artOf(d.id) ? _focusOf(d.id) : null,
               subtitle: () {
@@ -976,7 +969,7 @@ class _HeroPickCard extends StatelessWidget {
               strongGlow: selected,
               placeholder: Center(
                 child: Text(
-                  hero.name.characters.first,
+                  heroDisplayName(d.id).characters.first,
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontWeight: FontWeight.w900,
@@ -1132,7 +1125,7 @@ class _CardBack extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        hero.name.toUpperCase(),
+                        kamUpper(context, heroDisplayName(hero.def.id)),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         style: const TextStyle(

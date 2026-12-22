@@ -163,7 +163,9 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
     }
   }
 
-  Offset get _focusTarget => _progress.current?.pos ?? const Offset(0.5, 0.5);
+  /// Hikaye bitince ortada Hayat Ağacı durur; yoksa adı kenar ikonunun
+  /// altında kalıyordu.
+  Offset get _focusTarget => _progress.current?.pos ?? lifeTreePos;
 
   @override
   Widget build(BuildContext context) {
