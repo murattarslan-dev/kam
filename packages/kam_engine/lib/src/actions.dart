@@ -375,6 +375,176 @@ class RetreatDenied extends BattleEvent {
   bool get punished => keptUnitId != null;
 }
 
+/// Savaşın gidişini değiştiren, oyuncuya söylenen kurallar.
+enum BattleRule {
+  // Kahraman pasifleri.
+  /// Bozkurt, Dişine Kan Değen: yeniden saldırabilir.
+  bloodFang,
+
+  /// Tepegöz, Peri Yüzüğü.
+  firstHit,
+
+  /// Dağ Hanı, Yolcu Taşı.
+  defenseAura,
+
+  /// Şahmeran, Otların Dili.
+  healLowest,
+
+  /// Arçura, Ağaç Boyu: canı eşiğin üstünde (saldırı) / altında (kabuk).
+  treeTall,
+  barkSkin,
+
+  /// Bayanay, Avın Payı.
+  killReward,
+
+  /// Merküt, Göğün Habercisi.
+  attackAura,
+
+  /// Tulpar, Görünmez Kanat.
+  evade,
+
+  /// Hüma, Devlet Gölgesi.
+  critAura,
+
+  /// Abra, Derin Su.
+  regenLost,
+
+  /// Talay Han, Dalga Yatıştıran.
+  critDampen,
+
+  /// Yutpa, Doymayan Ağız.
+  killStack,
+
+  /// Yelbegen, Kesilen Baş.
+  headLost,
+
+  /// Semruk, Küllerinden Doğuş: köz kaldı / doğdu.
+  emberLeft,
+  reborn,
+
+  /// Yalçuk, Dolunay.
+  fullMoon,
+
+  /// Al Karısı, Al Basması.
+  healCut,
+
+  /// Itbarak, Sürü.
+  packHunt,
+
+  /// Kambar, Yılkı Piri.
+  guardLowest,
+
+  /// Erlik, Buraya İnen Benimdir.
+  soulHarvest,
+
+  // Takım erdem ve kusurları.
+  tevazu,
+  agirkanli,
+  kibir,
+  gozuKara,
+  blindRage,
+
+  // Etkilerin işlediği anlar.
+  lostWay,
+  blindMiss,
+  gearEvade,
+  deathWard,
+  cover,
+  counter,
+  reflect,
+
+  // Ortak kurallar.
+  feed,
+  rested,
+  kutInterest,
+  kutPower,
+  kutFull,
+  miraclesOpen,
+  lastRounds,
+}
+
+/// Bir kural işledi (ya da süren kural başladı/bitti): arayüz oyuncuya
+/// söyler. Yalnız bildirimdir; hasar, şifa ve Kut kendi olaylarındadır.
+class RuleTriggered extends BattleEvent {
+  const RuleTriggered(
+    this.rule,
+    this.side, {
+    this.unitId,
+    this.targetId,
+    this.value = 0,
+    this.count = 0,
+    this.ended = false,
+  });
+
+  final BattleRule rule;
+  final Side side;
+
+  /// Kuralın sahibi; takım kurallarında (Kut, tur) null.
+  final String? unitId;
+
+  /// Etkilenen öteki kahraman (korunan dost, vuran düşman, besleyen).
+  final String? targetId;
+
+  /// Oran (0,20 = %20); kurala göre.
+  final double value;
+
+  /// Adet (Kut, yığın, tur); kurala göre.
+  final int count;
+
+  /// Süren kural bitti (ör. saldırıyı artıran dost düştü).
+  final bool ended;
+}
+
+/// Sahadaki bir kahramanı şu an etkileyen süren kural (rozetler).
+class ActiveRule {
+  const ActiveRule(this.rule, this.value, this.sourceId);
+
+  final BattleRule rule;
+  final double value;
+  final String sourceId;
+}
+
+enum DamageFactorKind {
+  /// Saldırı statı ([DamageFactor.amount]).
+  attack,
+
+  /// Saldırıya eklenen oran; [DamageFactor.value] = 0,20 → +%20.
+  attackBonus,
+
+  /// Savunma ([DamageFactor.amount]) ve hasarı çarptığı oran.
+  defense,
+
+  /// Savunma satırına zaten giren kural (Kibir); ayrıca çarpılmaz.
+  defenseNote,
+  element,
+  rule,
+  status,
+  attackerKut,
+  targetKut,
+  gear,
+}
+
+/// Tahmini hasarın bir kalemi (Battle.damageOf trace).
+class DamageFactor {
+  const DamageFactor(
+    this.kind,
+    this.value, {
+    this.amount = 0,
+    this.rule,
+    this.status,
+    this.source,
+  });
+
+  final DamageFactorKind kind;
+  final double value;
+  final double amount;
+  final BattleRule? rule;
+  final StatusKind? status;
+
+  /// [status]'ı doğuran Töz, pasif ya da mucize kimliği.
+  final String? source;
+}
+
 class BattleEnded extends BattleEvent {
   const BattleEnded(this.outcome);
 

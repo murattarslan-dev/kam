@@ -15,6 +15,7 @@ import '../app/heroes/hero_catalog.dart'
         tozLabel;
 import '../app/l10n/tx.dart';
 import '../app/theme.dart';
+import 'battle_cues.dart';
 import 'heroes.dart';
 import 'arena/arena_fx.dart' show arenaMe;
 
@@ -705,6 +706,10 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     '${r.side == arenaMe ? 'Your' : 'The rival\'s'} team was rewound to turn ${r.toSira}',
   ),
   ContributionEarned() => null,
+  RuleTriggered() => switch (cueFor(s, e)) {
+    final c? => '${c.title}: ${c.body}',
+    null => null,
+  },
   ScenarioFired f => f.dialogue == null ? null : scenarioLine(f.dialogue!),
   BossTelegraph t => bossWarning(s, t),
   RetreatRequested r => tx(

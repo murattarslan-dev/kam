@@ -15,6 +15,7 @@ import '../badges.dart';
 import '../status_info.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
+import '../battle_cues.dart';
 import 'speech.dart';
 import 'sprites.dart';
 
@@ -284,11 +285,17 @@ class ArenaView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (real != null)
-                        for (final st in real.statuses.take(3))
+                        for (final (icon, color) in [
+                          for (final r in battle.activeRulesOf(real))
+                            if (ruleOnArena(r.rule))
+                              (ruleIcon(r.rule), ruleColor(r.rule)),
+                          for (final st in real.statuses)
+                            (statusIcon(st.kind), statusColor(st.kind)),
+                        ].take(5))
                           Icon(
-                            statusIcon(st.kind),
+                            icon,
                             size: 11,
-                            color: statusColor(st.kind),
+                            color: color,
                             shadows: const [Shadow(blurRadius: 3)],
                           ),
                     ],
@@ -998,7 +1005,13 @@ class _ArenaPainter extends CustomPainter {
         text: f.text,
         style: TextStyle(
           fontFamily: KamFonts.title,
-          fontSize: (f.big ? w * 0.065 : w * 0.05) * pop,
+          fontSize:
+              (f.big
+                  ? w * 0.065
+                  : f.lane > 0
+                  ? w * 0.036
+                  : w * 0.05) *
+              pop,
           fontWeight: FontWeight.w900,
           color: f.color.withValues(alpha: alpha),
           shadows: [
@@ -1008,7 +1021,7 @@ class _ArenaPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final y = a.dy - head * 0.75 - k * w * 0.1;
+    final y = a.dy - head * 0.75 - k * w * 0.1 - f.lane * w * 0.06;
     tp.paint(canvas, Offset(a.dx - tp.width / 2, y - tp.height / 2));
   }
 

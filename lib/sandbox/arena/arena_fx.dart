@@ -215,13 +215,23 @@ class Projectile {
 }
 
 class FloatText {
-  FloatText(this.unitId, this.text, this.color, this.t0, {this.big = false});
+  FloatText(
+    this.unitId,
+    this.text,
+    this.color,
+    this.t0, {
+    this.big = false,
+    this.lane = 0,
+  });
 
   final String unitId;
   final String text;
   final Color color;
   final double t0;
   final bool big;
+
+  /// 1: hasar sayısıyla üst üste binmesin diye bir satır yukarıda.
+  final int lane;
 
   static const life = 1.1;
 }
@@ -449,6 +459,17 @@ class ArenaFx {
   /// Kuyruk boşalınca (ekranı yenilemek için).
   VoidCallback? onIdle;
 
+  /// Olay sahnede sırası gelince: savaş ekranı kural bildirimini
+  /// (battle_cues.dart) tam o anda gösterir. Oynatmayı bekletmez.
+  void Function(BattleEvent)? onCue;
+
+  /// Kahramanın üstünde yükselen kısa ad (tekrarlanan bildirimler).
+  void label(String unitId, String text, Color color) {
+    if (units.containsKey(unitId)) {
+      floats.add(FloatText(unitId, text, color, now, lane: 1));
+    }
+  }
+
   bool get busy => _pending > 0;
 
   /// Kuyruk boşalana dek bekler.
@@ -584,10 +605,14 @@ class ArenaFx {
       } else {
         i++;
         switch (e) {
+          case RuleTriggered _ || BuffsWiped _:
+            out.add(() async => onCue?.call(e));
           case TozUsed t:
+            out.add(() async => onCue?.call(t));
             out.add(() => _cast(t));
           case MiracleCast m:
             out.add(() => _miracle(m));
+            out.add(() async => onCue?.call(m));
           case UnitEvolved v:
             out.add(() => _evolve(v));
           case UnitDeployed d:
@@ -597,6 +622,7 @@ class ArenaFx {
           case SideRewound _:
             out.add(() async => sync());
           case UnitDisobeyed d:
+            out.add(() async => onCue?.call(d));
             out.add(() => _disobey(d.unitId));
           case StatusApplied st:
             out.add(() => _status(st));
@@ -970,6 +996,7 @@ class ArenaFx {
     }
     u.flashGlow(c, now, 0.6);
     _ringAt(u, c, size: 0.16, life: 0.5);
+    label(st.unitId, statusName(st.kind), c);
     await _wait(0.12);
   }
 

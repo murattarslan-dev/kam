@@ -26,6 +26,9 @@ abstract final class Rules {
   /// oranda artırır ve düşmandan aldığı hasarı bu oranda azaltır.
   static const kutPowerPerKut = 0.015;
 
+  /// Kut gücünün oyuncuya söylendiği eşikler (yalnız bildirim).
+  static const kutPowerCues = [10, 15, 20];
+
   static const evolveCostTier2 = 3;
   static const evolveCostTier3 = 3;
 
