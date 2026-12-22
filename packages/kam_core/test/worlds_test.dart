@@ -45,7 +45,11 @@ BattleRecord _record(ActionOutcome o) =>
     BattleRecord.fromJson(Map<String, Object?>.from(o.result['record'] as Map));
 
 /// Savaşı sunucu eylemleriyle sonuna dek oynar.
-ActionOutcome _play(Map<String, Object?> s, ActionOutcome start) {
+ActionOutcome _play(
+  Map<String, Object?> s,
+  ActionOutcome start, {
+  bool Function(ActionOutcome)? until,
+}) {
   final rec = _record(start);
   final log = <Object?>[
     for (final m in start.result['moves'] as List) (m as Map)['m'],
@@ -63,6 +67,7 @@ ActionOutcome _play(Map<String, Object?> s, ActionOutcome start) {
     });
     expect(out.error, isNull);
     log.addAll([for (final m in out.result['moves'] as List) (m as Map)['m']]);
+    if (until?.call(out) ?? false) return out;
     if (out.result['over'] == true) return out;
   }
   fail('savaş bitmedi');
@@ -196,6 +201,22 @@ void main() {
     d.finishFloor(World.tamag, 5, WorldRules.weekOf(_now), next, Random(1));
     expect(d.worldFloor(World.tamag, next), 1);
     expect(d.worldRecord(World.tamag), 5);
+  });
+
+  test("Bozkır'dan yarıda çıkmak canı geri getirmez", () {
+    final s = _state();
+    bool hurt(ActionOutcome o) =>
+        o.data.missingHp(coreHeroById['kambar']!, _now) > 0;
+
+    // Savaş bitmeden, ilk can kaybında çıkılıyor.
+    final out = _play(s, _start(s, 'bozkir', ['kambar']), until: hurt);
+    expect(out.result['over'], isFalse);
+    expect(out.result['hp'], isTrue);
+    expect(hurt(out), isTrue);
+
+    // Uçmağ tam canla oynanır; can hiç yazılmaz.
+    final up = _play(s, _start(s, 'ucmag', ['huma']));
+    expect(up.result['hp'], isNull);
   });
 
   test("boss sandık ve takımın Önder'inden bir parça verir", () {
