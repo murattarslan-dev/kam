@@ -200,7 +200,14 @@ class Status {
   bool trimmed = false;
 
   String canonical() =>
-      '${kind.index}:$value:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}:$lowHpValue:$lowHpThreshold:$sourceUnitId';
+      '${kind.index}:${_num(value)}:$ticksLeft:${tickOn.index}:$source:${sourceSide.index}:${_num(lowHpValue)}:${_num(lowHpThreshold)}:$sourceUnitId';
+
+  /// Tam sayı değerli double telefonda "1.0", JS'e derlenen sunucuda "1"
+  /// yazılır; özet iki yerde aynı çıksın diye ikisi de "1" yazar.
+  static String _num(double? v) =>
+      v != null && v.isFinite && v == v.truncateToDouble()
+      ? '${v.toInt()}'
+      : '$v';
 }
 
 /// Taraf düzeyindeki etkiler (bir tarafın tümünü etkiler).

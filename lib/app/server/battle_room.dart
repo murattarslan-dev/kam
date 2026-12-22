@@ -174,6 +174,13 @@ class BattleRoom {
 
   /// Sunucudaki günlüğün tamamı (bozulma sonrası yeniden kurmak için).
   Future<List<RoomMove>?> fetchLog() async {
+    final local = GameServer.instance.localBattle(id);
+    if (local != null) {
+      return [
+        for (final (i, m) in local.log.indexed)
+          ?RoomMove.tryParse({'n': i + 1, 'm': m}),
+      ];
+    }
     try {
       final rows = await Supabase.instance.client
           .from('battle_moves')

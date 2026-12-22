@@ -977,9 +977,13 @@ class _BattleScreenState extends State<BattleScreen>
       _moves = _hashAt.length;
       _roomPending.clear();
       _fx.reset();
-      _selected = null;
+      // Seçili kahraman hâlâ oynayabiliyorsa seçimi düşürme.
+      final sel = _selected == null ? null : _s.unitById(_selected!);
+      final keep = sel != null && sel.onField && sel.side == _s.current;
+      if (!keep) _selected = null;
       _target = null;
-      _mode = _Mode.none;
+      _pendingMiracle = null;
+      _mode = keep ? _Mode.attack : _Mode.none;
     });
     _checkEnd();
   }
@@ -1375,8 +1379,27 @@ class _BattleScreenState extends State<BattleScreen>
     if (_tutStep?.wait case TutAction(:final test) when test(a)) _tut++;
   }
 
+  /// Öğretici bir kahramanla hamle beklerken seçim düşmüşse geri getirir:
+  /// yalnız aydınlanan yere dokunulabildiği için oyuncu kendisi seçemez.
+  void _tutKeepSelection() {
+    final step = _tutStep;
+    if (step == null || step.wait is TutSelect || _selected != null) return;
+    if (!_humanTurn || _s.isOver || _mode != _Mode.none) return;
+    for (final st in widget.coach!.tutorial.take(_tut).toList().reversed) {
+      if (st.wait case TutSelect(:final unitId)) {
+        final u = _s.unitById(unitId);
+        if (u != null && u.onField && u.side == _s.current) {
+          _selected = unitId;
+          _mode = _Mode.attack;
+        }
+        return;
+      }
+    }
+  }
+
   /// Seçim/hedef adımları: durum istenene geldiyse geçer.
   void _tutOnUi() {
+    _tutKeepSelection();
     switch (_tutStep?.wait) {
       case TutSelect(:final unitId) when _selected == unitId:
         _tut++;

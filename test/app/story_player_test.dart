@@ -259,4 +259,81 @@ scenes:
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 13));
   });
+
+  testWidgets('öğretici: ekran sunucudan yeniden kurulunca seçim düşmez', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SeenStatuses.debugSet({});
+    addTearDown(() => SeenStatuses.debugSet(null));
+    final backend = _WrongHashBackend();
+    await GameServer.instance.attach(backend);
+    final def = storyBattles['p1_yilki']!;
+    BattleRoom? room;
+    BattleRoom.start({
+      'kind': 'story',
+      'story': 'p1_yilki',
+    }).then((r) => room = r);
+    await tester.pump();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattleScreen(
+          setup: room!.setup,
+          room: room,
+          vsBot: true,
+          botDifficulty: def.difficulty,
+          botName: def.botName,
+          practice: true,
+          story: true,
+          coach: def.coach,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final steps = def.coach!.tutorial;
+    final aim = steps.firstWhere((s) => s.wait is TutTarget);
+    for (var i = 0; i < 60 && find.text(aim.text).evaluate().isEmpty; i++) {
+      if (find.text('DEVAM').evaluate().isNotEmpty) {
+        await tester.tap(find.text('DEVAM'));
+      } else if (find.byKey(const ValueKey('tut-hole')).evaluate().isNotEmpty) {
+        await tester.tapAt(
+          tester.getCenter(find.byKey(const ValueKey('tut-hole'))),
+        );
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(backend.wrong, 1);
+    expect(find.text(aim.text), findsOneWidget);
+    // Uluma'dan sonra itbaraka dokununca uyarı değil, hedef şeridi çıkar.
+    await tester.tapAt(
+      tester.getCenter(find.byKey(const ValueKey('tut-hole'))),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Önce kendi kahramanını seç.'), findsNothing);
+    expect(find.text('SALDIR'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 13));
+  });
+}
+
+/// İlk hamlenin özetini bozar: ekran sunucudan ayrışmış sayılır.
+class _WrongHashBackend extends LocalGameBackend {
+  int wrong = 0;
+
+  @override
+  Future<Map<String, Object?>> send(
+    String action,
+    Map<String, Object?> args,
+  ) async {
+    final r = await super.send(action, args);
+    final moves = (r['result'] as Map?)?['moves'] as List?;
+    if (action == 'battle_move' && wrong == 0 && moves != null) {
+      final m = moves.first as Map;
+      m['h'] = (m['h'] as int) ^ 1;
+      wrong++;
+    }
+    return r;
+  }
 }
