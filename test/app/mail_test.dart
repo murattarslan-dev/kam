@@ -55,6 +55,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Satın alım onaylandı'), findsOneWidget);
+    expect(find.textContaining('Bir avuç kristal'), findsOneWidget);
     expect(find.text('Meydan okuma: zafer'), findsOneWidget);
     expect(find.text('Şan +16'), findsOneWidget);
     expect(find.text('Nevruz etkinliği başladı'), findsOneWidget);
