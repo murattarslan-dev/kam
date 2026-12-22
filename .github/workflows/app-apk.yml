@@ -47,7 +47,7 @@ jobs:
           --build-number=${{ github.run_number }}
           --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
-          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          --dart-define=GOOGLE_WEB_CLIENT_ID=430093785717-tp5atift0pkdqg3pk4870p53hovh2env.apps.googleusercontent.com
 
       - uses: actions/upload-artifact@v4
         with:

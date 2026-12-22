@@ -1,7 +1,9 @@
-"""Mağaza metinlerini (tool/play/listing) Google Play'e yazar.
+"""Mağaza metinlerini ve görsellerini (tool/play/listing) Google Play'e yazar.
 
 Kullanım: PLAY_TOKEN=... python3 listing.py <paket adı>
 Her dil klasöründe title.txt (30), short.txt (80) ve full.txt (4000) durur.
+images/ varsa görseller de değişir: icon, featureGraphic, phoneScreenshots-1...
+Görseli olmayan dilde Play varsayılan dilinkileri gösterir.
 """
 
 import sys
@@ -23,6 +25,14 @@ def read(folder):
     return texts
 
 
+def images(folder):
+    """Görsel türü -> sırayla dosyalar."""
+    found = {}
+    for f in sorted((folder / "images").glob("*.*")):
+        found.setdefault(f.stem.split("-")[0], []).append(f)
+    return found
+
+
 def main(package):
     root = Path(__file__).parent / "listing"
     listings = {d.name: read(d) for d in sorted(root.iterdir())}
@@ -34,6 +44,18 @@ def main(package):
             f"{base}/{edit}/listings/{language}",
             body={"language": language, **texts},
         )
+        for kind, files in images(root / language).items():
+            path = f"{base}/{edit}/listings/{language}/{kind}"
+            call("DELETE", path)
+            for f in files:
+                data = f.read_bytes()
+                call(
+                    "POST",
+                    f"/upload{path}?uploadType=media",
+                    data=data,
+                    size=len(data),
+                    mime="image/png" if f.suffix == ".png" else "image/jpeg",
+                )
     call("POST", f"{base}/{edit}:commit")
     print("Güncellendi: " + ", ".join(listings))
 

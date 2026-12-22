@@ -18,10 +18,12 @@ class PlayError(Exception):
     pass
 
 
-def call(method, path, body=None, data=None, size=None):
+def call(
+    method, path, body=None, data=None, size=None, mime="application/octet-stream"
+):
     headers = {"Authorization": "Bearer " + os.environ["PLAY_TOKEN"]}
     if data is not None:
-        headers["Content-Type"] = "application/octet-stream"
+        headers["Content-Type"] = mime
         headers["Content-Length"] = str(size)
     elif body is not None:
         data = json.dumps(body).encode()
