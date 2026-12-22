@@ -16,21 +16,21 @@ import 'economy_rules.dart';
 import 'loot.dart';
 import 'story.dart';
 
-/// Bölüm → o bölümde ekibe katılan kahramanlar. Gökbörü 3. sezonda misafir
-/// savaşır, hikaye bitince oyuncunun olur.
+/// Bölüm → o bölümde ekibe katılan kahramanlar. Gökbörü (bozkurt) yok:
+/// ekibe hiç katılmaz, yalnız misafirdir (Murat 22 Ara).
 const Map<String, List<String>> chapterJoins = {
   'p4': ['dagHani', 'tulpar'],
   'b1_1': ['arcura'],
   'b1_4': ['kambar'],
   'b2_5': ['huma'],
   'b3_2': ['abra'],
-  'b3_10': ['bozkurt'],
 };
 
 /// Bölüm → karşılaşılan ama ekibe katılmayan kahramanlar.
 const Map<String, List<String>> chapterMeets = {
-  'p1': ['itbarak'],
-  'p2': ['sahmeran'],
+  'p1': ['bozkurt', 'itbarak'],
+  'p2': ['bozkurt', 'sahmeran'],
+  'p3': ['bozkurt'],
   'p4': ['itbarak'],
   'b1_2': ['bayanay'],
   'b1_4': ['tepegoz'],
@@ -52,7 +52,9 @@ const Map<String, List<String>> chapterMeets = {
   'b3_3': ['yalcuk'],
   'b3_4': ['itbarak'],
   'b3_6': ['bayanay', 'itbarak', 'yelbegen', 'yalcuk'],
-  'b3_8': ['yelbegen'],
+  'b3_8': ['bozkurt', 'yelbegen'],
+  'b3_9': ['bozkurt'],
+  'b3_10': ['bozkurt'],
 };
 
 Map<HeroElement, int> _all(int each) => {
@@ -89,6 +91,7 @@ final Map<String, Map<HeroElement, int>> _chapterOre = {
   'b3_7': {HeroElement.agac: 30},
   'b3_8': {HeroElement.temur: 30},
   'b3_9': _all(6),
+  'b3_10': {HeroElement.agac: 30},
 };
 
 /// Bölüm kimliği → ganimet.

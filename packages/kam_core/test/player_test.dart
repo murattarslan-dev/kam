@@ -421,7 +421,7 @@ void main() {
 
   test('hikaye: sıradaki bölüm ilerler ve ilk bitiriş ödülü bir kez', () {
     final d = PlayerData();
-    expect(d.finishChapter(0)!.loot.shards, {'itbarak': 1});
+    expect(d.finishChapter(0)!.loot.shards, {'bozkurt': 1, 'itbarak': 1});
     expect(d.finishChapter(0), isNull);
     expect(d.akce, EconomyRules.chapterAkce);
     expect(d.shardsOf('itbarak'), 1);
@@ -449,6 +449,9 @@ void main() {
       }
       expect(opened, {for (final l in chapterJoins.values) ...l});
       expect(d.shardsOf('bayanay'), 3);
+      // Gökbörü yalnız misafir: karşılaşma başına 1 parça, açılmaz.
+      expect(opened, isNot(contains('bozkurt')));
+      expect(d.shardsOf('bozkurt'), 6);
       for (final h in coreHeroes) {
         expect(d.owns(h.id), opened.contains(h.id), reason: h.id);
       }
