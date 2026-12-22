@@ -32,7 +32,7 @@ cast:
   bayanay:
     tr: "Bayanay"
     en: "Bayanay"
-    portrait: ../ui/heroes/hero_bayanay_2.webp
+    portrait: ../ui/heroes/hero_bayanay_1.webp
     cutout: true
     side: left
 
