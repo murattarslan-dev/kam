@@ -397,18 +397,6 @@ abstract class L {
   /// **'Ayarlar'**
   String get settingsTitle;
 
-  /// No description provided for @buyCrystals.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kristal al'**
-  String get buyCrystals;
-
-  /// No description provided for @shopComingSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Dükkân yakında açılacak.'**
-  String get shopComingSoon;
-
   /// No description provided for @back.
   ///
   /// In tr, this message translates to:
@@ -1080,18 +1068,6 @@ abstract class L {
   /// In tr, this message translates to:
   /// **'Hakkında'**
   String get heroAbout;
-
-  /// No description provided for @heroTraining.
-  ///
-  /// In tr, this message translates to:
-  /// **'Antrenman'**
-  String get heroTraining;
-
-  /// No description provided for @heroTrainingSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Antrenman yakında açılacak.'**
-  String get heroTrainingSoon;
 
   /// No description provided for @effDamage.
   ///

@@ -650,9 +650,6 @@ class _BottomPanel extends StatelessWidget {
       HeroProgress.ownedTier(hero.id),
     );
     final def = hero.def;
-    void soon() => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(parchmentSnack(l.heroTrainingSoon));
     return Padding(
       padding: EdgeInsets.fromLTRB(
         12,
@@ -746,47 +743,6 @@ class _BottomPanel extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            // Bronz Töz çerçevesi + kazınmış altın yazı (yeşil buton ve
-            // spor salonu ikonu temaya uymuyordu, Murat 17 Ara).
-            child: KamFrame(
-              onTap: soon,
-              semanticLabel: l.heroTraining,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (UiAssets.instance.has(UiAsset.iconTraining)) ...[
-                    const SlotIcon(
-                      UiAsset.iconTraining,
-                      Icons.shield,
-                      size: 40,
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        kamUpper(context, l.heroTraining),
-                        maxLines: 1,
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 17,
-                          letterSpacing: 2,
-                          color: KamColors.gold,
-                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );

@@ -32,6 +32,7 @@ import {
   arenaStake,
 } from "./arena.ts";
 import { closePrize, lockPrize, tourTick } from "./prizes.ts";
+import { clientReport } from "./reports.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
@@ -109,6 +110,16 @@ Deno.serve(async (req) => {
   delete args.rivalState;
   delete args.candidates;
   delete args.prize;
+
+  if (action === "client_report") {
+    try {
+      return reply(200, { result: await clientReport(uid, args) });
+    } catch (e) {
+      if (e instanceof RuleError) return reply(400, { error: e.code });
+      console.error("client_report", e);
+      return reply(500, { error: "server" });
+    }
+  }
 
   if (action === "battle_quit") {
     // Savaştan çıkıldı: savaş kapanır, turnuva maçıysa yenilgi yazılır.

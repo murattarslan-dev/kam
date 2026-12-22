@@ -1,7 +1,6 @@
 /// Kam'ın yeni uygulaması: açılış, ana sayfa, profil.
 ///
-/// Eski Firebase'li uygulamadan (lib/main.dart) bağımsızdır; hesap
-/// packages/kam_account ile Supabase'tedir.
+/// Hesap packages/kam_account ile Supabase'tedir.
 ///
 /// Çalıştırma:
 ///   flutter run -t lib/app/main.dart \
@@ -16,12 +15,14 @@ import 'package:flutter/services.dart';
 import 'audio/music.dart';
 import 'audio/sfx.dart';
 import 'kam_app.dart';
+import 'reports.dart';
 import 'session.dart';
 import 'story/story_progress.dart';
 import 'ui_assets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  Reports.install();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
