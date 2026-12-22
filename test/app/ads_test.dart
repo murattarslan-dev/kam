@@ -19,20 +19,11 @@ class _NoContext extends Fake implements BuildContext {}
 class FakeAds implements AdBackend {
   bool allowed = true;
   bool? reward = true;
-  int shown = 0;
 
   @override
   Future<bool> start() async => allowed;
   @override
   Future<bool?> showRewarded(BuildContext context) async => reward;
-  @override
-  void loadInterstitial() {}
-  @override
-  Future<bool> showInterstitial() async {
-    shown++;
-    return true;
-  }
-
   @override
   Future<bool> needsPrivacyOptions() async => false;
   @override
@@ -46,46 +37,13 @@ void main() {
   var t = DateTime.utc(2026, 12, 22, 10).millisecondsSinceEpoch;
   late FakeAds fake;
 
-  Future<void> begin({
-    int done = 10,
-    int bought = 0,
-    bool allowed = true,
-  }) async {
+  Future<void> begin({bool allowed = true}) async {
     GameServer.instance.debugClock = () => t;
-    await GameServer.instance.debugUseLocal(
-      state: {
-        'crystalsBought': bought,
-        'story': {'done': done, 'loot': done},
-      },
-      clock: () => t,
-    );
+    await GameServer.instance.debugUseLocal(clock: () => t);
     ads.debugReset();
     fake = FakeAds()..allowed = allowed;
     await ads.start(backend: fake);
   }
-
-  test('bölüm arası: ilk 3 bölümde ve kristal alana yok, 10 dk ara', () async {
-    await begin(done: 3);
-    await ads.afterChapter();
-    expect(fake.shown, 0);
-    await begin(bought: 100);
-    await ads.afterChapter();
-    expect(fake.shown, 0);
-    await begin(done: 4);
-    await ads.afterChapter();
-    await ads.afterChapter();
-    expect(fake.shown, 1);
-    t += Ads.gap.inMilliseconds;
-    await ads.afterChapter();
-    expect(fake.shown, 2);
-  });
-
-  test('ödüllü reklamdan hemen sonra bölüm arası çıkmaz', () async {
-    await begin();
-    expect(await ads.rewarded(_NoContext()), AdResult.earned);
-    await ads.afterChapter();
-    expect(fake.shown, 0);
-  });
 
   test('yarıda bırakılan, bulunamayan ve izinsiz reklam', () async {
     await begin();
@@ -96,8 +54,6 @@ void main() {
     await begin(allowed: false);
     expect(ads.ready, isFalse);
     expect(await ads.rewarded(_NoContext()), AdResult.unavailable);
-    await ads.afterChapter();
-    expect(fake.shown, 0);
   });
 
   test('reklam sandığı günde bir, gece yarısı yenilenir', () async {
