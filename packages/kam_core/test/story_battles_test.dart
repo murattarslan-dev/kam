@@ -87,6 +87,17 @@ void main() {
     expect(_winRate(def, BotDifficulty.usta, const {}), 0);
   });
 
+  test('p2_sahmeran: tam 5 tur oynanır, sonra Şahmeran kazanır', () {
+    final battle = Battle.start(storyBattleDefs['p2_sahmeran']!.setup());
+    for (var tur = 1; tur <= 5; tur++) {
+      expect(battle.state.isOver, isFalse, reason: 'tur $tur');
+      expect(battle.state.round, tur);
+      battle.apply(const Pass(Side.a));
+      battle.apply(const Pass(Side.b));
+    }
+    expect(battle.state.outcome?.winner, Side.b);
+  });
+
   test('savaş → bölüm listesi bölüm dosyalarıyla aynı', () {
     final found = <String, String>{};
     for (final f in Directory('../../assets/story').listSync()) {
