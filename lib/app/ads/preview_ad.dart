@@ -1,4 +1,4 @@
-/// AdMob bağlanana kadar "reklam izle" düğmelerinin oynattığı 30 saniyelik
+/// AdMob'un olmadığı web'de "reklam izle" düğmelerinin oynattığı 30 saniyelik
 /// yer tutucu (Murat 22 Ara): rastgele bir kahramanın üç kademesini gösteren
 /// tanıtım. Görüntüler oyunun kendi görselleri; dışarıya veri gitmez.
 library;
