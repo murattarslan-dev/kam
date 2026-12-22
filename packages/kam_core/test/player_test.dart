@@ -421,11 +421,72 @@ void main() {
 
   test('hikaye: sıradaki bölüm ilerler ve ilk bitiriş ödülü bir kez', () {
     final d = PlayerData();
-    expect(d.finishChapter(0), isTrue);
-    expect(d.finishChapter(0), isFalse);
+    expect(d.finishChapter(0)!.loot.shards, {'dagHani': 5});
+    expect(d.finishChapter(0), isNull);
     expect(d.akce, EconomyRules.chapterAkce);
-    expect(d.finishChapter(5), isFalse);
+    expect(d.shardsOf('dagHani'), 5);
+    expect(d.finishChapter(5), isNull);
     expect(d.storyDone, 1);
+  });
+
+  group('bölüm ganimeti', () {
+    test('her bölümün akçesi ve ya parçası ya cevheri var', () {
+      expect(chapterLoot.keys.toList(), storyChapterIds);
+      final heroes = <String>[];
+      for (final l in chapterLoot.values) {
+        expect(l.akce, greaterThan(0));
+        expect(l.shards.isEmpty, isNot(l.ore.isEmpty));
+        heroes.addAll(l.shards.keys);
+      }
+      // Her kahraman tam bir kez; hiçbiri tek başına kahramanı açmaz.
+      expect(heroes..sort(), [for (final h in coreHeroes) h.id]..sort());
+      for (final l in chapterLoot.values) {
+        for (final n in l.shards.values) {
+          expect(n, lessThan(EconomyRules.unlockShards));
+        }
+      }
+    });
+
+    test('sunucu yanıtı ganimeti ve açılan kahramanı taşır', () {
+      final out = handleAction(
+        state: {
+          'shards': {'dagHani': 6},
+        },
+        action: 'chapter_done',
+        args: {'index': 0},
+        now: 0,
+        seed: 1,
+      );
+      final r = ChapterReward.fromJson(out.result)!;
+      expect(r.loot.akce, EconomyRules.chapterAkce);
+      expect(r.loot.shards, {'dagHani': 5});
+      expect(r.opened, {'dagHani'});
+      expect(out.data.owns('dagHani'), isTrue);
+
+      final again = handleAction(
+        state: out.data.toJson(),
+        action: 'chapter_done',
+        args: {'index': 0},
+        now: 0,
+        seed: 1,
+      );
+      expect(ChapterReward.fromJson(again.result), isNull);
+      expect(again.data.akce, out.data.akce);
+    });
+
+    test('önceden bitmiş bölümlerin ganimeti bir kez, akçesiz verilir', () {
+      final d = PlayerData.fromJson({
+        'akce': 1500,
+        'story': {'done': 3},
+      })..normalize();
+      expect(d.shardsOf('dagHani'), 5);
+      expect(d.shardsOf('sahmeran'), 5);
+      expect(d.oreOf(HeroElement.agac), 15);
+      expect(d.akce, 1500);
+      final again = PlayerData.fromJson(d.toJson())..normalize();
+      expect(again.shardsOf('dagHani'), 5);
+      expect(again.oreOf(HeroElement.agac), 15);
+    });
   });
 
   group('sandık', () {

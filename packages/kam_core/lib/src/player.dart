@@ -22,6 +22,7 @@ import 'progress_rules.dart';
 import 'research.dart';
 import 'stickers.dart';
 import 'story.dart';
+import 'story_loot.dart';
 import 'toz.dart';
 
 /// Bir eylemin kurala takıldığı durum; sunucu 400 ile döndürür.
@@ -85,6 +86,9 @@ class PlayerData {
 
   /// Geçilen ana bölüm sayısı ve yan hikaye başına geçilen bölüm.
   int storyDone = 0;
+
+  /// Parça/cevher ganimeti verilmiş bölüm sayısı (bkz. [_settleStoryLoot]).
+  int storyLooted = 0;
   final Map<String, int> side = {};
 
   /// Alınmış Hayat Ağacı araştırmaları.
@@ -150,6 +154,7 @@ class PlayerData {
     }
     final story = j['story'] as Map? ?? const {};
     d.storyDone = i(story['done']).clamp(0, storyChapterIds.length);
+    d.storyLooted = i(story['loot']).clamp(0, d.storyDone);
     d.side.addAll(ints(story['side']));
     d.research.addAll([
       for (final s in j['research'] as List? ?? [])
@@ -194,7 +199,7 @@ class PlayerData {
     'chests': {for (final e in chests.entries) e.key.name: e.value},
     'chestChoice': chestChoice,
     'toz': {'copies': tozCopies, 'equipped': tozEquipped},
-    'story': {'done': storyDone, 'side': side},
+    'story': {'done': storyDone, 'loot': storyLooted, 'side': side},
     'research': research.toList()..sort(),
     'shelf': {'day': shelfDay, 'bought': shelfBought},
     'teams': teams,
@@ -496,6 +501,7 @@ class PlayerData {
   /// Başka yoldan (ör. Oba pazarı, SQL) gelen parçalarla 10'u bulan sahipsiz
   /// kahramanları açar. Her eylemden önce sunucu çağırır.
   Set<String> normalize() {
+    _settleStoryLoot();
     final opened = <String>{};
     for (final h in coreHeroes) {
       final n = shardsOf(h.id);
@@ -506,6 +512,18 @@ class PlayerData {
       }
     }
     return opened;
+  }
+
+  /// Ganimet gelmeden (22 Ara öncesi) bitirilmiş bölümlerin parça ve
+  /// cevherini bir kez verir; akçeleri o gün verilmişti.
+  void _settleStoryLoot() {
+    while (storyLooted < storyDone) {
+      final loot = chapterLoot[storyChapterIds[storyLooted++]]!;
+      for (final e in loot.shards.entries) {
+        shards[e.key] = shardsOf(e.key) + e.value;
+      }
+      addOre(loot.ore);
+    }
   }
 
   StarBlock? starBlock(String id) {
@@ -704,13 +722,17 @@ class PlayerData {
     }
   }
 
-  /// Ana bölüm bitti: sıradaki bölümse ilerler ve ilk bitiriş ödülü verilir.
-  bool finishChapter(int index) {
+  /// Ana bölüm bitti: sıradaki bölümse ilerler ve ganimeti ([chapterLoot])
+  /// bir kez verilir; değilse null.
+  ChapterReward? finishChapter(int index) {
     _need(index >= 0 && index < storyChapterIds.length, 'bad_chapter');
-    if (index != storyDone) return false;
-    storyDone = index + 1;
-    akce += EconomyRules.chapterAkce;
-    return true;
+    if (index != storyDone) return null;
+    _settleStoryLoot();
+    storyDone = storyLooted = index + 1;
+    final loot = chapterLoot[storyChapterIds[index]]!;
+    akce += loot.akce;
+    addOre(loot.ore);
+    return ChapterReward(loot: loot, opened: addShards(loot.shards));
   }
 
   /// Yan hikaye bölümü bitti; son bölümle kahraman ve ödül gelir.

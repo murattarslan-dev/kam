@@ -1087,6 +1087,16 @@ class LEn extends L {
   String get chapterComplete => 'Chapter complete';
 
   @override
+  String get chapterLoot => 'Spoils';
+
+  @override
+  String get chapterLootFailed =>
+      'Could not collect the spoils. Check your connection.';
+
+  @override
+  String get chapterLootRetry => 'Try again';
+
+  @override
   String get chapterMissing => 'This chapter is not written yet.';
 
   @override

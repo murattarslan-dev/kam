@@ -140,7 +140,8 @@ Map<String, Object?> _apply(
       d.ensureBond(_ids(a, 'heroes'), now);
       return {};
     case 'chapter_done':
-      return {'first': d.finishChapter(_i(a, 'index'))};
+      final reward = d.finishChapter(_i(a, 'index'));
+      return {'first': reward != null, ...?reward?.toJson()};
     case 'side_done':
       return {'first': d.finishSideEpisode(_s(a, 'side'), _i(a, 'episode'))};
     case 'set_team':

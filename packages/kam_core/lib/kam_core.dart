@@ -17,5 +17,6 @@ export 'src/server.dart';
 export 'src/stickers.dart';
 export 'src/story.dart';
 export 'src/story_battles.dart';
+export 'src/story_loot.dart';
 export 'src/toz.dart';
 export 'src/tournament.dart';

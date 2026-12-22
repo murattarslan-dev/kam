@@ -21,7 +21,11 @@ void main() {
       state: {
         'akce': akce,
         'research': research,
-        'story': {'done': storyChapterIds.length},
+        // Bölüm ganimetleri alınmış: envanter boş başlar.
+        'story': {
+          'done': storyChapterIds.length,
+          'loot': storyChapterIds.length,
+        },
       },
       clock: () => t,
     );

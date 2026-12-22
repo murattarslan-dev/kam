@@ -2,17 +2,20 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show ChapterReward;
 
 import '../audio/ambience.dart';
 import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../audio/tap_sound.dart';
+import '../heroes/hero_catalog.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../server/battle_room.dart';
 import '../theme.dart';
 import '../widgets/kam_dialog.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import '../widgets/reward_tile.dart';
 import '../../sandbox/battle_screen.dart';
 import 'bond_ritual.dart';
 import 'chapter_script.dart';
@@ -30,21 +33,34 @@ enum StoryEnd {
   next,
 }
 
+/// Bölümün bitişini sunucuya yazar; ilk bitirişte ganimeti döndürür.
+typedef ChapterFinisher = Future<({bool ok, ChapterReward? reward})> Function();
+
 /// Hikaye oynatıcı: arka plan + konuşanın portresi + alttan diyalog kutusu,
 /// üstte Geç ve Otomatik. Bölüm sonunda [hasNext] ise "Sonraki bölüm"
 /// düğmesi çıkar.
 class StoryPlayer extends StatefulWidget {
-  const StoryPlayer({super.key, required this.script, this.hasNext = false});
+  const StoryPlayer({
+    super.key,
+    required this.script,
+    this.hasNext = false,
+    this.onFinished,
+  });
 
   final ChapterScript script;
 
   /// Sıradaki bölüm oynanabilir mi (bölüm sonu düğmesi için).
   final bool hasNext;
 
+  /// Bölüm bitince bir kez çağrılır; dönen ganimet bölüm sonunda görünür.
+  /// Yeniden oynanan bölümde null.
+  final ChapterFinisher? onFinished;
+
   static Future<StoryEnd> open(
     BuildContext context,
     ChapterScript script, {
     bool hasNext = false,
+    ChapterFinisher? onFinished,
   }) async {
     // Hikayede sahneler kendi müziğini seçer (YAML'da `music:`); ilk sahne
     // seçmediyse sessiz başlar. Hikaye kapanınca önceki parça geri gelir.
@@ -56,8 +72,11 @@ class StoryPlayer extends StatefulWidget {
       end = await Navigator.of(context).push<StoryEnd>(
         PageRouteBuilder<StoryEnd>(
           transitionDuration: const Duration(milliseconds: 500),
-          pageBuilder: (_, _, _) =>
-              StoryPlayer(script: script, hasNext: hasNext),
+          pageBuilder: (_, _, _) => StoryPlayer(
+            script: script,
+            hasNext: hasNext,
+            onFinished: onFinished,
+          ),
           transitionsBuilder: (_, a, _, child) =>
               FadeTransition(opacity: a, child: child),
         ),
@@ -79,6 +98,11 @@ class _StoryPlayerState extends State<StoryPlayer>
   int _line = 0;
   bool _auto = false;
   bool _finished = false;
+
+  /// Bölüm bitişi sunucuya yazılıyor / yazılamadı / gelen ganimet.
+  bool _saving = false;
+  bool _saveFailed = false;
+  ChapterReward? _reward;
 
   /// Daktilo: gösterilen karakter sayısı.
   int _shown = 0;
@@ -239,6 +263,7 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   void _onTap() {
     if (_finished) {
+      if (_saving || _saveFailed) return;
       Navigator.of(context).pop(StoryEnd.finished);
       return;
     }
@@ -297,6 +322,25 @@ class _StoryPlayerState extends State<StoryPlayer>
     _typer?.cancel();
     _autoTimer?.cancel();
     _finished = true;
+    unawaited(_save());
+  }
+
+  /// Bitişi yazar, ganimeti gösterir. Yazılamazsa "Tekrar dene" çıkar.
+  Future<void> _save() async {
+    final finish = widget.onFinished;
+    if (finish == null) return;
+    setState(() {
+      _saving = true;
+      _saveFailed = false;
+    });
+    final r = await finish();
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _saveFailed = !r.ok;
+      _reward = r.reward;
+    });
+    if (r.reward != null) Sfx.instance.play(SfxSound.akce);
   }
 
   @override
@@ -396,7 +440,35 @@ class _StoryPlayerState extends State<StoryPlayer>
                           ),
                         ),
                         const SizedBox(height: 12),
-                        if (widget.hasNext) ...[
+                        if (_saving)
+                          const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: SizedBox.square(
+                              dimension: 28,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3,
+                                color: KamColors.gold,
+                              ),
+                            ),
+                          ),
+                        if (_reward case final r?) ...[
+                          _ChapterLoot(reward: r),
+                          const SizedBox(height: 16),
+                        ],
+                        if (_saveFailed) ...[
+                          Text(
+                            l.chapterLootFailed,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: KamColors.bone),
+                          ),
+                          const SizedBox(height: 12),
+                          KamButton(
+                            label: l.chapterLootRetry,
+                            icon: Icons.refresh_rounded,
+                            onPressed: _save,
+                          ),
+                        ],
+                        if (widget.hasNext && !_saving && !_saveFailed) ...[
                           KamButton(
                             label: l.storyNextChapter,
                             icon: Icons.arrow_forward_rounded,
@@ -405,10 +477,11 @@ class _StoryPlayerState extends State<StoryPlayer>
                           ),
                           const SizedBox(height: 12),
                         ],
-                        Text(
-                          widget.hasNext ? l.storyBackToMap : l.storyTapHint,
-                          style: const TextStyle(color: KamColors.boneDim),
-                        ),
+                        if (!_saving && !_saveFailed)
+                          Text(
+                            widget.hasNext ? l.storyBackToMap : l.storyTapHint,
+                            style: const TextStyle(color: KamColors.boneDim),
+                          ),
                       ],
                     ),
                   ),
@@ -464,6 +537,63 @@ class _StoryPlayerState extends State<StoryPlayer>
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Bölüm sonunda ganimet: karolar ve varsa açılan kahraman.
+class _ChapterLoot extends StatelessWidget {
+  const _ChapterLoot({required this.reward});
+
+  final ChapterReward reward;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final opened = [
+      for (final h in heroCatalog)
+        if (reward.opened.contains(h.id)) h.name(l),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            kamUpper(context, l.chapterLoot),
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              letterSpacing: 1.5,
+              color: KamColors.bone,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (item, n) in lootItems(reward.loot))
+                RewardTile(item: item, amount: n),
+            ],
+          ),
+          if (opened.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              l.marketHeroOpened(opened.join(', ')),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: KamFonts.title,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: KamColors.gold,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
