@@ -1,11 +1,12 @@
 /// Hikaye bölümlerinin ganimeti (Murat 22 Ara): her bölüm ilk bitişte akçe
-/// ve bölüme göre ya kahraman parçası ya da cevher verir. İçerik sabittir
+/// ve bölüme göre kahraman parçası ve/veya cevher verir. İçerik sabittir
 /// (rastgele değil), bu yüzden bölüm kartında önceden gösterilir.
 ///
-/// - Parça: bölümde karşılaşılan kahramanın 5 parçası (Önder 3). On sekiz
-///   kahramanın her biri bir kez çıkar; tek başına kahramanı açmaz (10
-///   parça), onu yan hikaye ve savaş ganimeti tamamlar.
-/// - Cevher: bölümün geçtiği yerin elementinden; Önsöz 15, 1. sezon 20,
+/// - Ekibe katılan kahraman ([chapterJoins]): 10 parça, yani kahraman
+///   açılır; oyuncu ekibini hikayeden kurar.
+/// - Karşılaşılan ama katılmayan kahraman ([chapterMeets]): her karşılaşmada
+///   1 parça. Adı geçen rakibin yanındaki itbarak sürüsü ayrıca sayılmaz.
+/// - Kimsenin katılmadığı bölümde ayrıca cevher: Önsöz 15, 1. sezon 20,
 ///   2. sezon 25, 3. sezon 30. Sezonun büyük savaşı her cevherden verir.
 library;
 
@@ -13,57 +14,95 @@ import 'package:kam_engine/kam_engine.dart';
 
 import 'economy_rules.dart';
 import 'loot.dart';
+import 'story.dart';
 
-Loot _shards(String hero, [int n = 5]) =>
-    Loot(akce: EconomyRules.chapterAkce, shards: {hero: n});
+/// Bölüm → o bölümde ekibe katılan kahramanlar. Gökbörü 3. sezonda misafir
+/// savaşır, hikaye bitince oyuncunun olur.
+const Map<String, List<String>> chapterJoins = {
+  'p4': ['dagHani', 'tulpar'],
+  'b1_1': ['arcura'],
+  'b1_4': ['kambar'],
+  'b2_5': ['huma'],
+  'b3_2': ['abra'],
+  'b3_10': ['bozkurt'],
+};
 
-Loot _ore(HeroElement e, int n) =>
-    Loot(akce: EconomyRules.chapterAkce, ore: {e: n});
+/// Bölüm → karşılaşılan ama ekibe katılmayan kahramanlar.
+const Map<String, List<String>> chapterMeets = {
+  'p1': ['itbarak'],
+  'p2': ['sahmeran'],
+  'p4': ['itbarak'],
+  'b1_2': ['bayanay'],
+  'b1_4': ['tepegoz'],
+  'b1_5': ['yutpa', 'semruk'],
+  'b1_6': ['semruk'],
+  'b1_7': ['itbarak'],
+  'b1_8': ['alKarisi', 'semruk'],
+  'b1_9': ['merkut'],
+  'b1_10': ['semruk'],
+  'b2_1': ['itbarak'],
+  'b2_2': ['itbarak'],
+  'b2_3': ['yelbegen'],
+  'b2_4': ['bayanay'],
+  'b2_5': ['itbarak'],
+  'b2_6': ['yelbegen'],
+  'b2_7': ['sahmeran'],
+  'b2_8': ['yelbegen'],
+  'b2_9': ['alKarisi', 'sahmeran'],
+  'b3_3': ['yalcuk'],
+  'b3_4': ['itbarak'],
+  'b3_6': ['bayanay', 'itbarak', 'yelbegen', 'yalcuk'],
+  'b3_8': ['yelbegen'],
+};
 
-Loot _allOres(int each) => Loot(
-  akce: EconomyRules.chapterAkce,
-  ore: {for (final e in HeroElement.values) e: each},
-);
+Map<HeroElement, int> _all(int each) => {
+  for (final e in HeroElement.values) e: each,
+};
 
-/// Bölüm kimliği → ganimet ([storyChapterIds] ile aynı kimlikler).
+/// Bölümün geçtiği yerin cevheri.
+final Map<String, Map<HeroElement, int>> _chapterOre = {
+  'p1': {HeroElement.toprak: 15},
+  'p2': {HeroElement.sub: 15},
+  'p3': {HeroElement.agac: 15},
+  'b1_2': {HeroElement.agac: 20},
+  'b1_3': {HeroElement.temur: 20},
+  'b1_5': {HeroElement.od: 20},
+  'b1_6': {HeroElement.yel: 20},
+  'b1_7': {HeroElement.toprak: 20},
+  'b1_8': {HeroElement.sub: 20},
+  'b1_9': _all(4),
+  'b1_10': {HeroElement.yel: 20},
+  'b2_1': {HeroElement.temur: 25},
+  'b2_2': {HeroElement.od: 25},
+  'b2_3': {HeroElement.yel: 25},
+  'b2_4': {HeroElement.agac: 25},
+  'b2_6': {HeroElement.od: 25},
+  'b2_7': {HeroElement.sub: 25},
+  'b2_8': {HeroElement.toprak: 25},
+  'b2_9': _all(5),
+  'b2_10': {HeroElement.agac: 25},
+  'b3_1': {HeroElement.toprak: 30},
+  'b3_3': {HeroElement.sub: 30},
+  'b3_4': {HeroElement.temur: 30},
+  'b3_5': {HeroElement.od: 30},
+  'b3_6': {HeroElement.yel: 30},
+  'b3_7': {HeroElement.agac: 30},
+  'b3_8': {HeroElement.temur: 30},
+  'b3_9': _all(6),
+};
+
+/// Bölüm kimliği → ganimet.
 final Map<String, Loot> chapterLoot = {
-  'p1': _shards('dagHani'),
-  'p2': _shards('sahmeran'),
-  'p3': _ore(HeroElement.agac, 15),
-  'p4': _shards('tulpar'),
-
-  'b1_1': _shards('arcura'),
-  'b1_2': _shards('bayanay'),
-  'b1_3': _shards('kambar'),
-  'b1_4': _shards('tepegoz'),
-  'b1_5': _shards('yutpa'),
-  'b1_6': _shards('semruk'),
-  'b1_7': _ore(HeroElement.toprak, 20),
-  'b1_8': _shards('alKarisi'),
-  'b1_9': _allOres(4),
-  'b1_10': _ore(HeroElement.yel, 20),
-
-  'b2_1': _ore(HeroElement.temur, 25),
-  'b2_2': _shards('itbarak'),
-  'b2_3': _shards('yelbegen', 3),
-  'b2_4': _ore(HeroElement.agac, 25),
-  'b2_5': _shards('huma'),
-  'b2_6': _ore(HeroElement.od, 25),
-  'b2_7': _ore(HeroElement.sub, 25),
-  'b2_8': _ore(HeroElement.toprak, 25),
-  'b2_9': _allOres(5),
-  'b2_10': _shards('merkut', 3),
-
-  'b3_1': _ore(HeroElement.toprak, 30),
-  'b3_2': _shards('abra'),
-  'b3_3': _shards('yalcuk'),
-  'b3_4': _ore(HeroElement.temur, 30),
-  'b3_5': _ore(HeroElement.od, 30),
-  'b3_6': _ore(HeroElement.yel, 30),
-  'b3_7': _ore(HeroElement.agac, 30),
-  'b3_8': _shards('bozkurt', 3),
-  'b3_9': _allOres(6),
-  'b3_10': _shards('talayHan'),
+  for (final id in storyChapterIds)
+    id: Loot(
+      akce: EconomyRules.chapterAkce,
+      shards: {
+        for (final h in chapterJoins[id] ?? const <String>[])
+          h: EconomyRules.unlockShards,
+        for (final h in chapterMeets[id] ?? const <String>[]) h: 1,
+      },
+      ore: _chapterOre[id] ?? const {},
+    ),
 };
 
 /// Bitirilen bölümün verdiği ganimet.

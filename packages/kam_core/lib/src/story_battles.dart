@@ -1,8 +1,11 @@
 /// Hikaye savaşlarının kadroları (sunucu ve istemci aynı kurulumu kurar).
 ///
-/// Kadroyu sahne belirler (oyuncunun sahip olduğu kahramanlar değil);
-/// savaş gelişime (XP, uyum, can) dokunmaz. Öğretici ve koç sözleri
-/// istemcide (lib/app/story/story_battles.dart).
+/// Kimin savaşacağını sahne belirler; ama ekipteki kahramanlar oyuncunun
+/// KENDİ kahramanlarıdır ve onun geliştirdiği seviye, yıldız ve kademeyle
+/// girer (Murat 22 Ara). Yalnız misafirler ([StoryBattleDef.guests]) ve
+/// henüz ekibe katılmamış kahramanlar buradaki kurulumla savaşır. Rakipler
+/// [StoryBattleDef.target] gelişimine göre güçlenir. Öğretici ve koç
+/// sözleri istemcide (lib/app/story/story_battles.dart).
 library;
 
 import 'package:kam_engine/kam_engine.dart';
@@ -14,9 +17,82 @@ class StoryBattleDef {
     this.difficulty = BotDifficulty.acemi,
     this.scriptedLoss = false,
     this.bot = const BotPersonality(),
+    this.guests = const {},
+    this.target = const StoryTarget(1, 0),
   });
 
+  /// Sahnenin kurduğu savaş (ekip gelişimsiz).
   final BattleSetup Function() setup;
+
+  /// Ekipte misafir olan kahramanlar: oyuncu onlara sahip olsa bile
+  /// buradaki kurulumla savaşırlar.
+  final Set<String> guests;
+
+  /// Rakibin ayarlandığı ekip gelişimi (yenilince oyuncuya önerilir).
+  final StoryTarget target;
+
+  /// Ekipteki kahramanlar (misafirler hariç, sonradan inenler dahil).
+  Set<String> get teamIds {
+    final st = setup();
+    return {
+      for (final u in [...st.a.field, ...st.a.bench, ..._spawns(st)])
+        if (!guests.contains(u.def.id)) u.def.id,
+    };
+  }
+
+  static Iterable<UnitSetup> _spawns(BattleSetup st) => [
+    for (final e in st.scenario)
+      for (final o in e.then)
+        if (o is SpawnUnit && o.side == Side.a) o.unit,
+  ];
+
+  /// [own]: oyuncunun kahramanları (kimlik → gelişimiyle kurulumu).
+  /// Listede olmayan kahraman sahnenin kurulumuyla girer.
+  BattleSetup setupWith(Map<String, UnitSetup> own) {
+    final st = setup();
+    if (own.isEmpty) return st;
+    UnitSetup pick(UnitSetup u) {
+      final o = guests.contains(u.def.id) ? null : own[u.def.id];
+      if (o == null) return u;
+      return UnitSetup(
+        def: u.def,
+        id: u.id,
+        ownedTier: o.ownedTier,
+        bonusStars: o.bonusStars,
+        baseStats: o.baseStats,
+        disobeyChance: o.disobeyChance,
+        gear: o.gear,
+      );
+    }
+
+    return BattleSetup(
+      mode: st.mode,
+      seed: st.seed,
+      firstSide: st.firstSide,
+      gentleman: st.gentleman,
+      a: SideSetup(
+        field: [for (final u in st.a.field) pick(u)],
+        bench: [for (final u in st.a.bench) pick(u)],
+        miracles: st.a.miracles,
+      ),
+      b: st.b,
+      scenario: [
+        for (final e in st.scenario)
+          ScenarioEvent(
+            id: e.id,
+            when: e.when,
+            then: [
+              for (final o in e.then)
+                if (o is SpawnUnit && o.side == Side.a)
+                  SpawnUnit(o.side, pick(o.unit), slot: o.slot, force: o.force)
+                else
+                  o,
+            ],
+          ),
+      ],
+    );
+  }
+
   final String botName;
   final BotDifficulty difficulty;
 
@@ -26,6 +102,44 @@ class StoryBattleDef {
   /// Rakip botun kişiliği.
   final BotPersonality bot;
 }
+
+/// Rakibin ayarlandığı ekip gelişimi: seviye ve kahraman başına yıldız.
+class StoryTarget {
+  const StoryTarget(this.level, this.stars);
+
+  final int level;
+  final int stars;
+}
+
+/// Savaş → geçtiği bölüm. Gelişim (XP, uyum) yalnız bölüm ilk kez
+/// geçilirken kazanılır.
+const Map<String, String> storyBattleChapter = {
+  'p1_yilki': 'p1',
+  'p2_sahmeran': 'p2',
+  'p4_agil': 'p4',
+  'b1_arcura': 'b1_1',
+  'b1_bayanay': 'b1_2',
+  'b1_kambar': 'b1_3',
+  'b1_tepegoz': 'b1_4',
+  'b1_yutpa': 'b1_5',
+  'b1_esik': 'b1_7',
+  'b1_alkarisi': 'b1_8',
+  'b1_erlik': 'b1_9',
+  'b2_kapi': 'b2_1',
+  'b2_oba': 'b2_2',
+  'b2_yelbegen_kapi': 'b2_3',
+  'b2_huma': 'b2_5',
+  'b2_yelbegen_oba': 'b2_6',
+  'b2_sahmeran': 'b2_7',
+  'b2_yol': 'b2_8',
+  'b2_albasti': 'b2_9',
+  'b3_abra': 'b3_2',
+  'b3_gecit': 'b3_3',
+  'b3_yagmaci': 'b3_4',
+  'b3_vadi': 'b3_6',
+  'b3_demir': 'b3_8',
+  'b3_erlik': 'b3_9',
+};
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
 const double _p1ItbarakScale = 0.6;
@@ -39,6 +153,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // sonra kalanlar ölümcül vuruşu 1 canla atlatır; böylece yaralı hep
   // sağ kalır.
   'p1_yilki': StoryBattleDef(
+    guests: const {'bozkurt', 'dagHani'},
     botName: 'Itbarak sürüsü',
     // Sürü yaralısını kenara çekmez; senaryo yaralıyı sahada ister.
     bot: BotPersonality(endureVsRest: -1),
@@ -101,6 +216,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // 10. turdan sonra senaryo onu kazanmış sayar, ondan önce de çoğunlukla
   // kendisi bitirir. Hikaye yenilgiyle devam eder (baba araya girer).
   'p2_sahmeran': StoryBattleDef(
+    guests: const {'bozkurt', 'dagHani'},
     botName: 'Şahmeran',
     scriptedLoss: true,
     setup: () => BattleSetup(
@@ -176,6 +292,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B1: Şaşırtan ormanın iyesi Arçura; yenilince ekibe katılır.
   'b1_arcura': _boss(
     'Arçura',
+    target: const StoryTarget(1, 0),
     seed: 2101,
     boss: UnitSetup(
       def: Roster.arcura,
@@ -191,6 +308,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B2: göçebelerin avına el koyan Bayanay; payını alınca barışır.
   'b1_bayanay': _boss(
     'Bayanay',
+    target: const StoryTarget(1, 0),
     seed: 2102,
     boss: UnitSetup(
       def: Roster.bayanay,
@@ -201,12 +319,13 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     field: const [
       UnitSetup(def: Roster.dagHani),
       UnitSetup(def: Roster.tulpar),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.arcura),
     ],
   ),
   // B3: kara kamın zincirli Kambar'ı; savaştan sonra özgür kalır.
   'b1_kambar': _boss(
     'Kara kamın Kambar\'ı',
+    target: const StoryTarget(2, 0),
     seed: 2103,
     boss: UnitSetup(
       def: Roster.kambar,
@@ -215,9 +334,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       baseStats: Roster.kambar.baseStats.scaled(_b1KambarScale),
     ),
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
       UnitSetup(def: Roster.tulpar),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.arcura),
     ],
   ),
   // B4: Tepegöz. Yarı canına inince Kambar kendiliğinden döner, yedeğe
@@ -225,6 +344,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // %30'un altına inince dev yaralı düşer, savaşı biz kazanırız.
   'b1_tepegoz': _boss(
     'Tepegöz',
+    target: const StoryTarget(2, 0),
     seed: 2104,
     boss: UnitSetup(
       def: Roster.tepegoz,
@@ -233,9 +353,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       baseStats: Roster.tepegoz.baseStats.scaled(_b1TepegozScale),
     ),
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.tulpar, ownedTier: 2),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.arcura),
     ],
     scenario: const [
       ScenarioEvent(
@@ -259,6 +379,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B5: Semruk'un yuvasını saran Yutpa.
   'b1_yutpa': _boss(
     'Yutpa',
+    target: const StoryTarget(3, 0),
     seed: 2105,
     boss: UnitSetup(
       def: Roster.yutpa,
@@ -267,14 +388,15 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       baseStats: Roster.yutpa.baseStats.scaled(_b1YutpaScale),
     ),
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.tulpar, ownedTier: 2),
-      UnitSetup(def: Roster.kambar, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.kambar),
     ],
-    bench: const [UnitSetup(def: Roster.arcura, ownedTier: 2)],
+    bench: const [UnitSetup(def: Roster.arcura)],
   ),
   // B7: Tamag eşiğinin köpek başlı bekçileri (Ö4'tekilerden güçlü).
   'b1_esik': StoryBattleDef(
+    target: const StoryTarget(3, 0),
     botName: 'Eşik bekçileri',
     setup: () => BattleSetup(
       mode: BattleMode.practice,
@@ -282,11 +404,11 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       firstSide: Side.a,
       a: const SideSetup(
         field: [
-          UnitSetup(def: Roster.kambar, ownedTier: 2),
-          UnitSetup(def: Roster.dagHani, ownedTier: 2),
-          UnitSetup(def: Roster.arcura, ownedTier: 2),
+          UnitSetup(def: Roster.kambar),
+          UnitSetup(def: Roster.dagHani),
+          UnitSetup(def: Roster.arcura),
         ],
-        bench: [UnitSetup(def: Roster.tulpar, ownedTier: 2)],
+        bench: [UnitSetup(def: Roster.tulpar)],
         miracles: {},
       ),
       b: SideSetup(
@@ -307,6 +429,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B8: soluk ırmakta Al Karısı.
   'b1_alkarisi': _boss(
     'Al Karısı',
+    target: const StoryTarget(4, 1),
     seed: 2108,
     boss: UnitSetup(
       def: Roster.alKarisi,
@@ -315,11 +438,11 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       baseStats: Roster.alKarisi.baseStats.scaled(_b1AlKarisiScale),
     ),
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.kambar, ownedTier: 2),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.arcura),
     ],
-    bench: const [UnitSetup(def: Roster.tulpar, ownedTier: 2)],
+    bench: const [UnitSetup(def: Roster.tulpar)],
   ),
   // B9: Erlik (S1 finali, Murat 20 Ara). Erlik tek başına boss: rakip
   // tarafını kaplar, sırada tek hedefe tek vuruş, Kut'suz ritimli
@@ -330,6 +453,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // inince geri çekilir (kazanırız). Mergen gelmeden kazanmak neredeyse
   // imkânsız olmalı.
   'b1_erlik': StoryBattleDef(
+    target: const StoryTarget(4, 1),
+    guests: const {'merkut'},
     botName: 'Erlik',
     difficulty: BotDifficulty.usta,
     setup: () => BattleSetup(
@@ -338,15 +463,21 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       firstSide: Side.a,
       a: const SideSetup(
         field: [
-          UnitSetup(def: Roster.dagHani, ownedTier: 2),
-          UnitSetup(def: Roster.tulpar, ownedTier: 2),
-          UnitSetup(def: Roster.kambar, ownedTier: 2),
+          UnitSetup(def: Roster.dagHani),
+          UnitSetup(def: Roster.tulpar),
+          UnitSetup(def: Roster.kambar),
         ],
-        bench: [UnitSetup(def: Roster.arcura, ownedTier: 2)],
+        bench: [UnitSetup(def: Roster.arcura)],
         miracles: {},
       ),
       b: SideSetup(
-        field: [UnitSetup(def: Roster.erlik, id: 'b0')],
+        field: [
+          UnitSetup(
+            def: Roster.erlik,
+            id: 'b0',
+            baseStats: Roster.erlik.baseStats.scaled(_b1ErlikScale),
+          ),
+        ],
         bench: const [],
         miracles: const {},
       ),
@@ -398,18 +529,18 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   ),
   // --- İkinci Sezon (S2 senaryosu, Murat onayı 21 Ara) ---
   // Ekip Birinci Sezon sonundaki gibi: Dağ Hanı, Tulpar, Kambar, Arçura;
-  // Hüma 5. bölümde katılır. Sezon ortasından (6. bölüm) sonra ekip 3.
-  // kademeye evrimleşebilir.
+  // Hüma 5. bölümde katılır.
   // B1: aralık kalan Tamag kapısından sızan itbaraklar.
   'b2_kapi': _pack(
     'Itbarak sürüsü',
+    target: const StoryTarget(5, 1),
     seed: 2201,
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.tulpar, ownedTier: 2),
-      UnitSetup(def: Roster.kambar, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.kambar),
     ],
-    bench: const [UnitSetup(def: Roster.arcura, ownedTier: 2)],
+    bench: const [UnitSetup(def: Roster.arcura)],
     enemies: [
       for (var i = 0; i < 3; i++) _itbarak(_b2KapiScale, tier: i == 0 ? 2 : 1),
     ],
@@ -417,13 +548,14 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B2: obaya musallat olan sürü, bu kez daha kalabalık.
   'b2_oba': _pack(
     'Itbarak sürüsü',
+    target: const StoryTarget(5, 1),
     seed: 2202,
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
-      UnitSetup(def: Roster.kambar, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.kambar),
     ],
-    bench: const [UnitSetup(def: Roster.tulpar, ownedTier: 2)],
+    bench: const [UnitSetup(def: Roster.tulpar)],
     enemies: [
       for (var i = 0; i < 3; i++) _itbarak(_b2ObaScale, tier: i == 0 ? 2 : 1),
     ],
@@ -432,13 +564,14 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B3: kapının önünde Yelbeğen ve iki itbarak.
   'b2_yelbegen_kapi': _pack(
     'Yelbeğen',
+    target: const StoryTarget(6, 1),
     seed: 2203,
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.tulpar, ownedTier: 2),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.arcura),
     ],
-    bench: const [UnitSetup(def: Roster.kambar, ownedTier: 2)],
+    bench: const [UnitSetup(def: Roster.kambar)],
     enemies: [
       _yelbegen(_b2YelbegenKapiScale),
       _itbarak(_b2YelbegenKapiItbarakScale),
@@ -449,15 +582,17 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // girer; düşerse savaş kaybedilir (yedeğe çekip korumak serbest).
   'b2_huma': _pack(
     'Itbarak sürüsü',
+    target: const StoryTarget(7, 2),
+    guests: const {'huma'},
     seed: 2205,
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 2),
-      UnitSetup(def: Roster.tulpar, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
       UnitSetup(def: Roster.huma, ownedTier: 2, hpRatio: 0.6, id: 'a_huma'),
     ],
     bench: const [
-      UnitSetup(def: Roster.kambar, ownedTier: 2),
-      UnitSetup(def: Roster.arcura, ownedTier: 2),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.arcura),
     ],
     enemies: [
       for (var i = 0; i < 3; i++) _itbarak(_b2HumaScale, tier: i == 0 ? 2 : 1),
@@ -477,13 +612,14 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B6: obayı yakan ikinci Yelbeğen. Hüma ilk kez ekipte savaşır.
   'b2_yelbegen_oba': _pack(
     'Yelbeğen',
+    target: const StoryTarget(7, 2),
     seed: 2206,
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 3),
-      UnitSetup(def: Roster.arcura, ownedTier: 3),
-      UnitSetup(def: Roster.huma, ownedTier: 2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.huma),
     ],
-    bench: const [UnitSetup(def: Roster.tulpar, ownedTier: 3)],
+    bench: const [UnitSetup(def: Roster.tulpar)],
     enemies: [
       _yelbegen(_b2YelbegenObaScale, tier: 2),
       _itbarak(_b2YelbegenObaItbarakScale, tier: 2),
@@ -495,6 +631,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // yere yığılır, savaşı biz kazanırız.
   'b2_sahmeran': _boss(
     'Şahmeran',
+    target: const StoryTarget(8, 2),
     seed: 2207,
     boss: UnitSetup(
       def: Roster.sahmeran,
@@ -503,13 +640,13 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       baseStats: Roster.sahmeran.baseStats.scaled(_b2SahmeranScale),
     ),
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 3),
-      UnitSetup(def: Roster.tulpar, ownedTier: 3),
-      UnitSetup(def: Roster.kambar, ownedTier: 3),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.kambar),
     ],
     bench: const [
-      UnitSetup(def: Roster.arcura, ownedTier: 3),
-      UnitSetup(def: Roster.huma, ownedTier: 2),
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.huma),
     ],
     scenario: const [
       ScenarioEvent(
@@ -525,13 +662,14 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B8: Kutlu Dağ yolunu kesen Yelbeğen ve üç itbarak (Dağ Hanı yok).
   'b2_yol': _pack(
     'Yelbeğen',
+    target: const StoryTarget(9, 2),
     seed: 2208,
     field: const [
-      UnitSetup(def: Roster.tulpar, ownedTier: 3),
-      UnitSetup(def: Roster.kambar, ownedTier: 3),
-      UnitSetup(def: Roster.arcura, ownedTier: 3),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.arcura),
     ],
-    bench: const [UnitSetup(def: Roster.huma, ownedTier: 2)],
+    bench: const [UnitSetup(def: Roster.huma)],
     enemies: [
       _yelbegen(_b2YolScale, tier: 2),
       _itbarak(_b2YolItbarakScale, tier: 2),
@@ -546,6 +684,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Hanı bu savaşta yok (Murat 21 Ara: "taşların efendisi kayayı onarsa
   // ya" sorusu doğmasın).
   'b2_albasti': StoryBattleDef(
+    target: const StoryTarget(10, 3),
+    guests: const {'sahmeran'},
     botName: 'Al Karısı',
     difficulty: BotDifficulty.usta,
     setup: () => BattleSetup(
@@ -555,12 +695,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       a: const SideSetup(
         field: [
           UnitSetup(def: Roster.sahmeran, ownedTier: 3, startTier: 3),
-          UnitSetup(def: Roster.kambar, ownedTier: 3),
-          UnitSetup(def: Roster.arcura, ownedTier: 3),
+          UnitSetup(def: Roster.kambar),
+          UnitSetup(def: Roster.arcura),
         ],
         bench: [
-          UnitSetup(def: Roster.tulpar, ownedTier: 3),
-          UnitSetup(def: Roster.huma, ownedTier: 2),
+          UnitSetup(def: Roster.tulpar),
+          UnitSetup(def: Roster.huma),
         ],
         miracles: {},
       ),
@@ -597,10 +737,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   ),
   // --- Üçüncü Sezon (S3 senaryosu, Murat onayı 21 Ara) ---
   // Ekip S2 sonundaki gibi: Dağ Hanı, Tulpar, Kambar, Arçura, Hüma; Abra
-  // 2. bölümde, Gökbörü 8. bölümde katılır. Ekip 3. kademede.
+  // 2. bölümde katılır; Gökbörü 8. ve 9. bölümde misafir (babanın kurdu).
   // B2: kuruyan son pınarın suyunu dibe çeken Abra (tek başına, büyütülmüş).
+  // Ölmez: canı yarıya inince dibe çekilir.
   'b3_abra': _boss(
     'Abra',
+    target: const StoryTarget(11, 3),
     seed: 2302,
     boss: UnitSetup(
       def: Roster.abra,
@@ -609,27 +751,38 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       baseStats: Roster.abra.baseStats.scaled(_b3AbraScale),
     ),
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 3),
-      UnitSetup(def: Roster.tulpar, ownedTier: 3),
-      UnitSetup(def: Roster.kambar, ownedTier: 3),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+      UnitSetup(def: Roster.kambar),
     ],
     bench: const [
-      UnitSetup(def: Roster.arcura, ownedTier: 3),
-      UnitSetup(def: Roster.huma, ownedTier: 3),
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.huma),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'abraCekilir',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Abra pınarın dibine çekilir'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
     ],
   ),
   // B3: güneş girmeyen geçitte Yalçuk ve itbaraklar.
   'b3_gecit': _pack(
     'Yalçuk',
+    target: const StoryTarget(12, 3),
     seed: 2303,
     field: const [
-      UnitSetup(def: Roster.huma, ownedTier: 3),
-      UnitSetup(def: Roster.arcura, ownedTier: 3),
-      UnitSetup(def: Roster.abra, ownedTier: 3),
+      UnitSetup(def: Roster.huma),
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.abra),
     ],
     bench: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 3),
-      UnitSetup(def: Roster.kambar, ownedTier: 3),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
     ],
     enemies: [
       UnitSetup(
@@ -646,15 +799,16 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B4: hain beyin yağmacıları; zincirle zorla bağlanmış itbaraklar.
   'b3_yagmaci': _pack(
     'Yağmacılar',
+    target: const StoryTarget(12, 4),
     seed: 2304,
     field: const [
-      UnitSetup(def: Roster.dagHani, ownedTier: 3),
-      UnitSetup(def: Roster.kambar, ownedTier: 3),
-      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.tulpar),
     ],
     bench: const [
-      UnitSetup(def: Roster.abra, ownedTier: 3),
-      UnitSetup(def: Roster.huma, ownedTier: 3),
+      UnitSetup(def: Roster.abra),
+      UnitSetup(def: Roster.huma),
     ],
     enemies: [for (var i = 0; i < 3; i++) _itbarak(_b3YagmaciScale, tier: 3)],
     enemyBench: [_itbarak(_b3YagmaciScale, tier: 3)],
@@ -664,6 +818,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // (saldırabilir); kazanılamaz. 6 tur dayanınca ya da Tarkan'ın bir
   // kahramanı düşünce dağ çöker; ekip düşerse de hikaye devam eder.
   'b3_vadi': StoryBattleDef(
+    target: const StoryTarget(13, 4),
     botName: 'Tarkan',
     difficulty: BotDifficulty.usta,
     scriptedLoss: true,
@@ -673,13 +828,13 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       firstSide: Side.b,
       a: const SideSetup(
         field: [
-          UnitSetup(def: Roster.dagHani, ownedTier: 3),
-          UnitSetup(def: Roster.tulpar, ownedTier: 3),
-          UnitSetup(def: Roster.kambar, ownedTier: 3),
+          UnitSetup(def: Roster.dagHani),
+          UnitSetup(def: Roster.tulpar),
+          UnitSetup(def: Roster.kambar),
         ],
         bench: [
-          UnitSetup(def: Roster.arcura, ownedTier: 3),
-          UnitSetup(def: Roster.huma, ownedTier: 3),
+          UnitSetup(def: Roster.arcura),
+          UnitSetup(def: Roster.huma),
         ],
         miracles: {},
       ),
@@ -708,15 +863,17 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Gökbörü (babanın kurdu) ilk kez bizim yanımızda.
   'b3_demir': _pack(
     'Yelbeğen',
+    target: const StoryTarget(14, 4),
+    guests: const {'bozkurt'},
     seed: 2308,
     field: const [
       UnitSetup(def: Roster.bozkurt, ownedTier: 3),
-      UnitSetup(def: Roster.dagHani, ownedTier: 3),
-      UnitSetup(def: Roster.abra, ownedTier: 3),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.abra),
     ],
     bench: const [
-      UnitSetup(def: Roster.kambar, ownedTier: 3),
-      UnitSetup(def: Roster.tulpar, ownedTier: 3),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.tulpar),
     ],
     enemies: [
       _yelbegen(_b3DemirScale, tier: 3),
@@ -730,6 +887,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // düşenler yarı canla kalkar, dostlar 3 sıra +%50 saldırı (S1'deki
   // Mergen anının karşılığı, güç bu kez içeriden). Erlik ölünce sökülür.
   'b3_erlik': StoryBattleDef(
+    target: const StoryTarget(15, 4),
+    guests: const {'bozkurt'},
     botName: 'Erlik',
     difficulty: BotDifficulty.usta,
     setup: () => BattleSetup(
@@ -739,12 +898,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       a: const SideSetup(
         field: [
           UnitSetup(def: Roster.bozkurt, ownedTier: 3),
-          UnitSetup(def: Roster.dagHani, ownedTier: 3),
-          UnitSetup(def: Roster.tulpar, ownedTier: 3),
+          UnitSetup(def: Roster.dagHani),
+          UnitSetup(def: Roster.tulpar),
         ],
         bench: [
-          UnitSetup(def: Roster.kambar, ownedTier: 3),
-          UnitSetup(def: Roster.huma, ownedTier: 3),
+          UnitSetup(def: Roster.kambar),
+          UnitSetup(def: Roster.huma),
         ],
         miracles: {},
       ),
@@ -784,6 +943,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
 /// yalnız [boss].
 StoryBattleDef _boss(
   String botName, {
+  required StoryTarget target,
+  Set<String> guests = const {},
   required int seed,
   required UnitSetup boss,
   required List<UnitSetup> field,
@@ -792,6 +953,8 @@ StoryBattleDef _boss(
   BotDifficulty difficulty = BotDifficulty.acemi,
 }) => StoryBattleDef(
   botName: botName,
+  target: target,
+  guests: guests,
   difficulty: difficulty,
   setup: () => BattleSetup(
     mode: BattleMode.practice,
@@ -807,6 +970,8 @@ StoryBattleDef _boss(
 /// [enemyBench].
 StoryBattleDef _pack(
   String botName, {
+  required StoryTarget target,
+  Set<String> guests = const {},
   required int seed,
   required List<UnitSetup> field,
   List<UnitSetup> bench = const [],
@@ -815,6 +980,8 @@ StoryBattleDef _pack(
   List<ScenarioEvent> scenario = const [],
 }) => StoryBattleDef(
   botName: botName,
+  target: target,
+  guests: guests,
   setup: () => BattleSetup(
     mode: BattleMode.practice,
     seed: seed,
@@ -847,32 +1014,34 @@ UnitSetup _yelbegen(double scale, {int tier = 2}) => UnitSetup(
   baseStats: Roster.yelbegen.baseStats.scaled(scale),
 );
 
-/// Denge (bot-bot benzetimiyle ayarlandı, test/app/story_battles_test.dart).
+/// Denge (bot-bot benzetimiyle, ekip savaşın [StoryBattleDef.target]
+/// gelişimindeyken; test/story_battles_test.dart).
 const double _sahmeranScale = 2.9;
 const double _p4ItbarakScale = 0.82;
-const double _b1ArcuraScale = 1.05;
+const double _b1ArcuraScale = 1.06;
 const double _b1BayanayScale = 1.75;
-const double _b1KambarScale = 1.9;
-const double _b1TepegozScale = 1.95;
-const double _b1YutpaScale = 2.2;
-const double _b1EsikScale = 1.0;
-const double _b1AlKarisiScale = 2.35;
-const double _b2KapiScale = 1.1;
-const double _b2ObaScale = 0.9;
-const double _b2YelbegenKapiScale = 1.55;
-const double _b2YelbegenKapiItbarakScale = 1.05;
-const double _b2HumaScale = 1.15;
-const double _b2YelbegenObaScale = 1.45;
-const double _b2YelbegenObaItbarakScale = 0.95;
-const double _b2SahmeranScale = 0.75;
-const double _b2YolScale = 1.1;
-const double _b2YolItbarakScale = 0.75;
-const double _b2AlbastiScale = 1.4;
-const double _b3AbraScale = 2.95;
-const double _b3GecitScale = 1.05;
-const double _b3GecitItbarakScale = 0.8;
-const double _b3YagmaciScale = 0.95;
+const double _b1KambarScale = 2.1;
+const double _b1TepegozScale = 1.96;
+const double _b1YutpaScale = 2.41;
+const double _b1EsikScale = 1.02;
+const double _b1AlKarisiScale = 2.71;
+const double _b2KapiScale = 1.18;
+const double _b2ObaScale = 0.97;
+const double _b2YelbegenKapiScale = 1.68;
+const double _b2YelbegenKapiItbarakScale = 1.14;
+const double _b2HumaScale = 1.37;
+const double _b2YelbegenObaScale = 1.7;
+const double _b2YelbegenObaItbarakScale = 1.11;
+const double _b2SahmeranScale = 0.87;
+const double _b2YolScale = 1.33;
+const double _b2YolItbarakScale = 0.91;
+const double _b1ErlikScale = 1.21;
+const double _b2AlbastiScale = 1.99;
+const double _b3AbraScale = 4.1;
+const double _b3GecitScale = 1.47;
+const double _b3GecitItbarakScale = 1.12;
+const double _b3YagmaciScale = 1.25;
 const double _b3VadiScale = 1.6;
-const double _b3DemirScale = 1.5;
-const double _b3DemirItbarakScale = 1.0;
-const double _b3ErlikScale = 0.72;
+const double _b3DemirScale = 2.31;
+const double _b3DemirItbarakScale = 1.54;
+const double _b3ErlikScale = 1.32;

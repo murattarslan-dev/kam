@@ -125,7 +125,7 @@ class BattleScreen extends StatefulWidget {
   /// takımlar aynı kurulumla (tam canla) girer.
   final bool practice;
 
-  /// Hikaye savaşı: gelişime dokunmaz (practice ile birlikte verilir), rapor
+  /// Hikaye savaşı (practice ile birlikte verilir), rapor
   /// başlığında "Hazırlık maçı" yazmaz. Ekran kazanınca `true` ile kapanır.
   final bool story;
 
@@ -197,11 +197,16 @@ class _BattleScreenState extends State<BattleScreen>
   Side get _me => _pvp?.me ?? Side.a;
   Side get _foe => _me.other;
 
-  /// Hazırlık gibi gelişime dokunmayan maç: hazırlık ya da ganimetsiz PvP.
-  /// Sunucu savaşları (hikaye, hazırlık) şimdilik ganimetsiz; ganimetli
-  /// olunca ödülü sunucu savaş biterken kendisi hesaplar.
-  bool get _noRewards =>
-      widget.practice || _room != null || (_pvp != null && !_pvp!.rewards);
+  /// Gelişime dokunmayan maç: hazırlık ya da ganimetsiz PvP. Hikayede
+  /// oyuncunun kendi kahramanları ilk geçişte, kazanınca gelişir (Murat
+  /// 22 Ara); hesabı savaş biterken sunucu yapar.
+  bool get _noRewards {
+    final room = _room;
+    if (room != null) {
+      return !room.record.rewards || _s.outcome?.winner != _me;
+    }
+    return widget.practice || (_pvp != null && !_pvp!.rewards);
+  }
 
   /// Günlükteki hamle sayısı (PvP).
   int _moves = 0;
@@ -744,6 +749,7 @@ class _BattleScreenState extends State<BattleScreen>
     final o = _s.outcome;
     if (o == null || _endShown) return;
     _endShown = true;
+    _room?.finished = true;
     final pvp = _pvp;
     final san = pvp == null || _desync
         ? Future<int?>.value()
@@ -806,7 +812,8 @@ class _BattleScreenState extends State<BattleScreen>
   Future<({Map<String, XpResult> xp, LootResult? loot, KamResult? kam})?>
   _awardRewards() async {
     final pvp = _pvp;
-    final res = pvp is PvpMatch ? pvp.earned : null;
+    final res = pvp is PvpMatch ? pvp.earned : await _room?.earned();
+    if (!mounted) return null;
     if (res == null) {
       _snack(
         tx(
@@ -832,17 +839,20 @@ class _BattleScreenState extends State<BattleScreen>
             bondAfter: e.value.bondAfter,
           ),
       },
-      loot: LootResult(
-        shards: {
-          for (final e in res.loot.shards.entries)
-            names[e.key] ?? e.key: e.value,
-        },
-        akce: res.loot.akce,
-        ore: {
-          for (final e in res.loot.ore.entries) elementName(e.key): e.value,
-        },
-        opened: [for (final id in res.opened) names[id] ?? id],
-      ),
+      loot: res.loot.isEmpty
+          ? null
+          : LootResult(
+              shards: {
+                for (final e in res.loot.shards.entries)
+                  names[e.key] ?? e.key: e.value,
+              },
+              akce: res.loot.akce,
+              ore: {
+                for (final e in res.loot.ore.entries)
+                  elementName(e.key): e.value,
+              },
+              opened: [for (final id in res.opened) names[id] ?? id],
+            ),
       kam: KamResult(
         gain: res.kamGain,
         levelBefore: res.kamBefore,

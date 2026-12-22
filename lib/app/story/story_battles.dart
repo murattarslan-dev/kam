@@ -10,8 +10,8 @@ import '../l10n/tx.dart';
 
 /// Hikaye savaşları: bölüm dosyasındaki `battle:` satırı buradan kurulur.
 ///
-/// Kadroyu sahne belirler (oyuncunun sahip olduğu kahramanlar değil);
-/// savaş gelişime (XP, uyum, can) dokunmaz.
+/// Kimin savaşacağını sahne belirler; ekiptekiler oyuncunun geliştirdiği
+/// kahramanlardır (kurulumu sunucu yapar, bkz. kam_core story_battles.dart).
 class StoryBattle {
   const StoryBattle({
     this.id = '',
@@ -21,6 +21,7 @@ class StoryBattle {
     this.coach,
     this.scriptedLoss = false,
     this.music,
+    this.target = const StoryTarget(1, 0),
   });
 
   /// Sunucudaki kimlik (storyBattleDefs anahtarı).
@@ -32,6 +33,9 @@ class StoryBattle {
 
   /// Senaryo gereği yenilgi: sonuç ne olursa olsun hikaye devam eder.
   final bool scriptedLoss;
+
+  /// Rakibin ayarlandığı ekip gelişimi.
+  final StoryTarget target;
 
   /// Savaşta çalan müzik.
   final MusicTrack? music;
@@ -410,11 +414,10 @@ Map<String, StoryBattle> get storyBattles => {
       botName: _botName(e.value.botName),
       difficulty: e.value.difficulty,
       scriptedLoss: e.value.scriptedLoss,
+      target: e.value.target,
       coach: _coaches[e.key],
       music: switch (e.key) {
-        'b1_erlik' ||
-        'b3_vadi' ||
-        'b3_erlik' => MusicTrack.erlik,
+        'b1_erlik' || 'b3_vadi' || 'b3_erlik' => MusicTrack.erlik,
         'b2_sahmeran' => MusicTrack.tamag,
         'b2_albasti' => MusicTrack.albasti,
         _ => null,

@@ -421,36 +421,50 @@ void main() {
 
   test('hikaye: sıradaki bölüm ilerler ve ilk bitiriş ödülü bir kez', () {
     final d = PlayerData();
-    expect(d.finishChapter(0)!.loot.shards, {'dagHani': 5});
+    expect(d.finishChapter(0)!.loot.shards, {'itbarak': 1});
     expect(d.finishChapter(0), isNull);
     expect(d.akce, EconomyRules.chapterAkce);
-    expect(d.shardsOf('dagHani'), 5);
+    expect(d.shardsOf('itbarak'), 1);
     expect(d.finishChapter(5), isNull);
     expect(d.storyDone, 1);
   });
 
   group('bölüm ganimeti', () {
-    test('her bölümün akçesi ve ya parçası ya cevheri var', () {
+    test('her bölüm akçe ve parça/cevher verir; kimlikler geçerli', () {
       expect(chapterLoot.keys.toList(), storyChapterIds);
-      final heroes = <String>[];
       for (final l in chapterLoot.values) {
         expect(l.akce, greaterThan(0));
-        expect(l.shards.isEmpty, isNot(l.ore.isEmpty));
-        heroes.addAll(l.shards.keys);
-      }
-      // Her kahraman tam bir kez; hiçbiri tek başına kahramanı açmaz.
-      expect(heroes..sort(), [for (final h in coreHeroes) h.id]..sort());
-      for (final l in chapterLoot.values) {
-        for (final n in l.shards.values) {
-          expect(n, lessThan(EconomyRules.unlockShards));
+        expect(l.shards.isEmpty && l.ore.isEmpty, isFalse);
+        for (final h in l.shards.keys) {
+          expect(coreHeroById, contains(h));
         }
       }
+    });
+
+    test('katılan kahraman açılır, yalnız karşılaşılan açılmaz', () {
+      final d = PlayerData();
+      final opened = <String>{};
+      for (var i = 0; i < storyChapterIds.length; i++) {
+        opened.addAll(d.finishChapter(i)!.opened);
+      }
+      expect(opened, {for (final l in chapterJoins.values) ...l});
+      expect(d.shardsOf('bayanay'), 3);
+      for (final h in coreHeroes) {
+        expect(d.owns(h.id), opened.contains(h.id), reason: h.id);
+      }
+    });
+
+    test('Önsöz bitince Dağ Hanı ve Tulpar açılır', () {
+      final d = PlayerData()..storyDone = 3;
+      final r = d.finishChapter(3)!;
+      expect(r.opened, {'dagHani', 'tulpar'});
+      expect(r.loot.shards['dagHani'], 10);
     });
 
     test('sunucu yanıtı ganimeti ve açılan kahramanı taşır', () {
       final out = handleAction(
         state: {
-          'shards': {'dagHani': 6},
+          'shards': {'itbarak': 9},
         },
         action: 'chapter_done',
         args: {'index': 0},
@@ -459,9 +473,7 @@ void main() {
       );
       final r = ChapterReward.fromJson(out.result)!;
       expect(r.loot.akce, EconomyRules.chapterAkce);
-      expect(r.loot.shards, {'dagHani': 5});
-      expect(r.opened, {'dagHani'});
-      expect(out.data.owns('dagHani'), isTrue);
+      expect(r.opened, {'itbarak'});
 
       final again = handleAction(
         state: out.data.toJson(),
@@ -477,15 +489,24 @@ void main() {
     test('önceden bitmiş bölümlerin ganimeti bir kez, akçesiz verilir', () {
       final d = PlayerData.fromJson({
         'akce': 1500,
-        'story': {'done': 3},
-      })..normalize();
-      expect(d.shardsOf('dagHani'), 5);
-      expect(d.shardsOf('sahmeran'), 5);
+        'story': {'done': 4},
+      });
+      expect(d.normalize(), {'dagHani', 'tulpar'});
+      expect(d.shardsOf('itbarak'), 2);
       expect(d.oreOf(HeroElement.agac), 15);
       expect(d.akce, 1500);
-      final again = PlayerData.fromJson(d.toJson())..normalize();
-      expect(again.shardsOf('dagHani'), 5);
-      expect(again.oreOf(HeroElement.agac), 15);
+      final again = PlayerData.fromJson(d.toJson());
+      expect(again.normalize(), isEmpty);
+      expect(again.shardsOf('itbarak'), 2);
+    });
+
+    test('ganimeti eski tabloyla almış oyuncuya ekip yine açılır', () {
+      final d = PlayerData.fromJson({
+        'shards': {'dagHani': 5},
+        'story': {'done': 5, 'loot': 5},
+      });
+      expect(d.normalize(), {'dagHani', 'tulpar', 'arcura'});
+      expect(d.shardsOf('dagHani'), 5);
     });
   });
 

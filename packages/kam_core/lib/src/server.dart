@@ -192,7 +192,10 @@ Map<String, Object?> _apply(
         d.applyTourHp(out.battle.state, rec.humans.first, now);
         result['hp'] = true;
       }
-      if (o != null && rec.rewards) {
+      // Hikayede gelişim yalnız kazanınca (yenilgi tekrarla kasılmasın).
+      if (o != null &&
+          rec.rewards &&
+          (rec.story == null || o.winner == rec.humans.first)) {
         result['rewards'] = settleBattle(
           d,
           rec,

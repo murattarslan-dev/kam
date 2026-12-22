@@ -1987,6 +1987,18 @@ abstract class L {
   /// **'Tekrar dene'**
   String get chapterLootRetry;
 
+  /// No description provided for @storyBattleLost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekibin yetmedi. Önerilen kahraman seviyesi: {level}. Arena\'da savaşarak kahramanlarını güçlendir.'**
+  String storyBattleLost(int level);
+
+  /// No description provided for @storyBattleLostStars.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekibin yetmedi. Önerilen kahraman gelişimi: seviye {level}, {stars} yıldız. Arena\'da savaşarak kahramanlarını güçlendir.'**
+  String storyBattleLostStars(int level, int stars);
+
   /// No description provided for @chapterMissing.
   ///
   /// In tr, this message translates to:

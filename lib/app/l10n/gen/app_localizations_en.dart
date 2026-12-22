@@ -1097,6 +1097,16 @@ class LEn extends L {
   String get chapterLootRetry => 'Try again';
 
   @override
+  String storyBattleLost(int level) {
+    return 'Your team was not strong enough. Recommended hero level: $level. Fight in the Arena to strengthen your heroes.';
+  }
+
+  @override
+  String storyBattleLostStars(int level, int stars) {
+    return 'Your team was not strong enough. Recommended: level $level, $stars stars. Fight in the Arena to strengthen your heroes.';
+  }
+
+  @override
   String get chapterMissing => 'This chapter is not written yet.';
 
   @override

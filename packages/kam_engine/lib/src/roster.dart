@@ -640,7 +640,7 @@ abstract final class Roster {
 
   /// Erlik Han, hikaye boss'u (S1 9. bölüm; Murat 20 Ara). Sırada tek
   /// hedefe tek vuruş (Demir Asa). Statlar hikaye savaşının denge
-  /// benzetimiyle ayarlandı (test/app/story_battles_test.dart); etkinlikte
+  /// benzetimiyle ayarlandı (kam_core/test/story_battles_test.dart); etkinlikte
   /// zorluğa göre katlanır. Hikayede canı %35'e inince çekilir, bu
   /// yüzden Ölüm Çağrısı yalnız etkinlik sürümünde.
   static const erlik = HeroDef(
@@ -679,7 +679,7 @@ abstract final class Roster {
   /// Aybüke'nin bedeninde. Erlik gibi tarafın ortasında tek başına durur;
   /// sırada tek hedefe tek vuruş, Kut'suz ritimli yetenekler. Statlar
   /// hikaye savaşının denge benzetimiyle ayarlandı
-  /// (test/app/story_battles_test.dart).
+  /// (kam_core/test/story_battles_test.dart).
   static const alKarisiBoss = HeroDef(
     id: 'alKarisi',
     team: Team.yeralti,

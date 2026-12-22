@@ -110,7 +110,7 @@ void main() {
       }
     }
 
-  // En kalabalık ganimet (akçe + altı cevher + açılan kahraman) küçük
+  // En kalabalık ganimet (akçe + parça + altı cevher + açılan kahraman) küçük
   // ekrana sığmalı; yazılamayan bitiriş yeniden denenir.
   for (final size in const [Size(320, 568), Size(430, 932)])
     testWidgets('bölüm sonunda ganimet $size', (tester) async {
@@ -172,7 +172,7 @@ scenes:
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(calls, 2);
-      expect(find.byType(RewardTile), findsNWidgets(7));
+      expect(find.byType(RewardTile), findsNWidgets(8));
       expect(find.text('+500'), findsOneWidget);
       expect(find.textContaining('açıldı!'), findsOneWidget);
       await tester.tap(find.byType(KamButton));

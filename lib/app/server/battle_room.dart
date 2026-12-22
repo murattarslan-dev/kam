@@ -78,6 +78,14 @@ class BattleRoom {
   final Map<String, Object?> _args;
 
   RealtimeChannel? _channel;
+  Future<RoomReply>? _lastSend;
+
+  /// Savaş sonuna kadar oynandı mı (savaş ekranı yazar).
+  bool finished = false;
+
+  /// Biten savaşın kazandırdıkları; son hamlenin cevabı beklenir. Kazanç
+  /// yoksa (ör. hikayede yenilgi) null.
+  Future<BattleRewards?> earned() async => (await _lastSend)?.rewards;
 
   static List<RoomMove> _moves(Object? raw) => [
     for (final m in raw as List? ?? const []) ?RoomMove.tryParse(m),
@@ -115,7 +123,10 @@ class BattleRoom {
   Future<BattleRoom?> again() => start(_args);
 
   /// Oyuncunun [n]. hamlesini gönderir.
-  Future<RoomReply> send(BattleAction action, int n) async {
+  Future<RoomReply> send(BattleAction action, int n) =>
+      _lastSend = _send(action, n);
+
+  Future<RoomReply> _send(BattleAction action, int n) async {
     final r = await GameServer.instance.call('battle_move', {
       'id': id,
       'n': n,
