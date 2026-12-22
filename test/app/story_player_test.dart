@@ -15,7 +15,8 @@ import 'package:kam/sandbox/battle_tutorial.dart';
 import 'package:kam/sandbox/status_info.dart';
 import 'package:kam/app/widgets/kam_widgets.dart';
 import 'package:kam/app/widgets/reward_tile.dart';
-import 'package:kam_core/kam_core.dart' show ChapterReward, chapterLoot;
+import 'package:kam_core/kam_core.dart'
+    show ChapterReward, chapterLoot, xpForLevel;
 import 'package:kam_engine/kam_engine.dart';
 
 /// Bölüm dosyaları ayrıştırılır ve Önsöz bölümleri baştan sona
@@ -43,6 +44,45 @@ void main() {
           if (l.battle != null) {
             expect(storyBattles, contains(l.battle), reason: f.path);
           }
+        }
+      }
+    }
+  });
+
+  test('ekipteki kahraman oyuncunun kademesiyle, ötekiler sabit', () async {
+    CastMember member(String chapter, String id) => ChapterScript.parse(
+      File('assets/story/$chapter.yaml').readAsStringSync(),
+    ).cast[id]!;
+    final dag = member('b3_2', 'dagHani');
+    expect(dag.cutout, isTrue);
+    expect(dag.portrait, 'assets/ui/heroes/hero_dagHani_1.webp');
+
+    await GameServer.instance.debugUseLocal(
+      state: {
+        'unlocked': ['dagHani'],
+        'xp': {'dagHani': xpForLevel(20)},
+        'kamXp': 1 << 30,
+        'stars': {'dagHani': 5},
+        'tiers': {'dagHani': 2},
+      },
+    );
+    expect(GameServer.instance.data.ownedTier('dagHani'), 2);
+    expect(dag.portraitFor(1), 'assets/ui/heroes/hero_dagHani_2.webp');
+    // Savaşılan Abra ekipte değil: sabit.
+    expect(
+      member('b3_2', 'abra').portrait,
+      endsWith('ui/heroes/hero_abra_1.webp'),
+    );
+  });
+
+  test('sahnedeki kahraman görselleri var', () {
+    for (final f in Directory('assets/story').listSync().whereType<File>()) {
+      if (!f.path.endsWith('.yaml')) continue;
+      for (final m in ChapterScript.parse(f.readAsStringSync()).cast.values) {
+        if (m.hero == null) continue;
+        for (var t = 1; t <= 3; t++) {
+          final p = 'assets/ui/heroes/hero_${m.hero}_$t.webp';
+          expect(File(p).existsSync(), isTrue, reason: '${f.path} $p');
         }
       }
     }

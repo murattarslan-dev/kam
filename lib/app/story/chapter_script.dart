@@ -6,6 +6,7 @@ import 'package:yaml/yaml.dart';
 import '../audio/ambience.dart';
 import '../audio/music.dart';
 import '../audio/sfx.dart';
+import '../heroes/hero_progress.dart';
 
 /// Bölüm metni: `assets/story/<bölüm kimliği>.yaml`.
 ///
@@ -45,6 +46,7 @@ class ChapterScript {
         id: e.key as String,
         name: Tr.from(m),
         portrait: _path(m['portrait'] as String?),
+        hero: m['hero'] as String?,
         faces: (m['faces'] as int?) ?? 1,
         left: m['side'] != 'right',
         isCutout: m['cutout'] == true,
@@ -150,11 +152,12 @@ class CastMember {
   const CastMember({
     required this.id,
     required this.name,
-    this.portrait,
+    String? portrait,
+    this.hero,
     this.faces = 1,
     this.left = true,
     this.isCutout = false,
-  });
+  }) : _portrait = portrait;
 
   final String id;
   final Tr name;
@@ -164,7 +167,13 @@ class CastMember {
 
   /// Paket yolu; dosya yoksa yer tutucu çizilir. İçinde `{face}` varsa
   /// yeşil ekrandan kesilmiş ifadeli boy portresidir.
-  final String? portrait;
+  String? get portrait => hero == null
+      ? _portrait
+      : 'assets/ui/heroes/hero_${hero}_${HeroProgress.ownedTier(hero!)}.webp';
+  final String? _portrait;
+
+  /// Ekipteki kahraman: görseli oyuncunun çıkardığı kademedir (Murat 22 Ara).
+  final String? hero;
 
   /// İfade sayısı (kesik portrelerde).
   final int faces;
@@ -172,7 +181,8 @@ class CastMember {
   /// Sahnede solda mı (sağda değilse).
   final bool left;
 
-  bool get cutout => isCutout || (portrait?.contains('{face}') ?? false);
+  bool get cutout =>
+      isCutout || hero != null || (_portrait?.contains('{face}') ?? false);
 
   String? portraitFor(int face) =>
       portrait?.replaceAll('{face}', '${face.clamp(1, faces)}');

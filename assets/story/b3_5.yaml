@@ -30,8 +30,7 @@ cast:
   kambar:
     tr: "Kambar"
     en: "Kambar"
-    portrait: ../ui/heroes/hero_kambar_3.webp
-    cutout: true
+    hero: kambar  # oyuncunun kademesiyle
     side: left
 
 scenes:
