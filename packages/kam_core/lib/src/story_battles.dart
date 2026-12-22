@@ -290,15 +290,14 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     ),
   ),
   // --- Birinci Sezon (S1 senaryosu, Murat onayı 20 Ara) ---
-  // B1: Şaşırtan ormanın iyesi Arçura; yenilince ekibe katılır.
+  // B1: Şaşırtan ormanın iyesi Arçura; yenilince ekibe katılır,
+  // o yüzden savaşta da ilk kademesindedir (Murat 22 Ara).
   'b1_arcura': _boss(
     'Arçura',
     target: const StoryTarget(1, 0),
     seed: 2101,
     boss: UnitSetup(
       def: Roster.arcura,
-      ownedTier: 2,
-      startTier: 2,
       baseStats: Roster.arcura.baseStats.scaled(_b1ArcuraScale),
     ),
     field: const [
@@ -1019,7 +1018,7 @@ UnitSetup _yelbegen(double scale, {int tier = 2}) => UnitSetup(
 /// gelişimindeyken; test/story_battles_test.dart).
 const double _sahmeranScale = 2.9;
 const double _p4ItbarakScale = 0.82;
-const double _b1ArcuraScale = 1.06;
+const double _b1ArcuraScale = 1.37;
 const double _b1BayanayScale = 1.75;
 const double _b1KambarScale = 2.1;
 const double _b1TepegozScale = 1.96;

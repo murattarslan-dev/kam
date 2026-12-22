@@ -20,7 +20,7 @@ cast:
   arcura:
     tr: "Arçura"
     en: "Archura"
-    portrait: ../ui/heroes/hero_arcura_2.webp
+    portrait: ../ui/heroes/hero_arcura_1.webp
     cutout: true
     side: left
 
