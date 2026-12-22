@@ -20,7 +20,9 @@ import '../arena/arena_screen.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
 import 'market_panel.dart';
+import '../economy/crystal_store.dart';
 import '../economy/wallet.dart';
+import 'crystal_shop.dart';
 import 'profile_screen.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
@@ -54,6 +56,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   _Section _tab = _Section.story;
+  MarketTab _marketTab = MarketTab.shelves;
+  StreamSubscription<(CrystalNews, int)>? _crystalNews;
 
   @override
   void initState() {
@@ -62,7 +66,21 @@ class _HomeScreenState extends State<HomeScreen> {
     Music.instance.playMenu();
     // Savaş gücü bütün kahramanların gelişiminden hesaplanır.
     HeroProgress.loadAll();
+    _crystalNews = CrystalStore.instance.news.listen((n) {
+      if (mounted) showCrystalNews(context, n);
+    });
   }
+
+  @override
+  void dispose() {
+    _crystalNews?.cancel();
+    super.dispose();
+  }
+
+  void _openCrystals() => setState(() {
+    _marketTab = MarketTab.crystals;
+    _tab = _Section.market;
+  });
 
   @override
   void didChangeDependencies() {
@@ -87,6 +105,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // Sunucu envanteri (oba takası için) ve obalar (Murat 20 Ara).
       InventorySync.instance.start(account.client, account.playerId);
       ObaService.start(account.client, account.playerId);
+      // Kristal satışı: ürünler ve yarım kalmış satın almalar.
+      if (account.playerId case final id?) CrystalStore.instance.start(id);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
     }
@@ -100,7 +120,10 @@ class _HomeScreenState extends State<HomeScreen> {
       _Section.story => const _StoryHome(),
       _Section.heroes => const HeroesTab(),
       _Section.inventory => const InventoryPanel(),
-      _Section.market => const MarketPanel(),
+      _Section.market => MarketPanel(
+        key: ValueKey(_marketTab),
+        initial: _marketTab,
+      ),
       _Section.battle => ComingSoonPanel(
         key: const ValueKey('arena'),
         title: title,
@@ -148,14 +171,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 bottom: false,
                 child: Column(
                   children: [
-                    const _TopBar(),
+                    _TopBar(onCrystals: _openCrystals),
                     Expanded(child: content),
                     _BottomMenu(
                       selected: _tab,
                       onSelect: (s) {
                         if (s == _tab) return;
                         Sfx.instance.play(SfxSound.sayfaGecis);
-                        setState(() => _tab = s);
+                        setState(() {
+                          _tab = s;
+                          _marketTab = MarketTab.shelves;
+                        });
                         // Yarım kalan PvP savaşı varsa Arena doğrudan ona
                         // alır (Murat 19 Ara).
                         if (s == _Section.battle) {
@@ -345,7 +371,10 @@ void _openChapter(BuildContext context) {
 };
 
 class _TopBar extends StatelessWidget {
-  const _TopBar();
+  const _TopBar({required this.onCrystals});
+
+  /// Kristal sayacındaki +: Pazar'ın Kristal bölümü (satış açıksa).
+  final VoidCallback onCrystals;
 
   @override
   Widget build(BuildContext context) {
@@ -427,8 +456,12 @@ class _TopBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListenableBuilder(
-                  listenable: Wallet.instance,
+                  listenable: Listenable.merge([
+                    Wallet.instance,
+                    CrystalStore.instance,
+                  ]),
                   builder: (_, _) => _PlateBadge(
+                    onPlus: CrystalStore.instance.open ? onCrystals : null,
                     asset: UiAsset.iconCrystal,
                     icon: Icons.diamond,
                     value: Wallet.instance.crystals,
@@ -469,8 +502,11 @@ class _PlateBadge extends StatelessWidget {
     required this.label,
     required this.height,
     this.color = KamColors.bone,
+    this.onPlus,
   });
 
+  /// Verilirse plakanın sağında + düğmesi çıkar.
+  final VoidCallback? onPlus;
   final UiAsset asset;
   final IconData icon;
   final int value;
@@ -493,12 +529,14 @@ class _PlateBadge extends StatelessWidget {
       // Plaka 800×270: soldaki yuvarlak yuva yüksekliğin tamamı, sağda ok
       // ucu; orta yatayda uzar.
       final h = height;
-      return Tooltip(
+      final plus =
+          onPlus != null && UiAssets.instance.has(UiAsset.crystalCounter);
+      final plate = Tooltip(
         message: label,
         child: SizedBox(
           height: h,
           child: NineSlice(
-            UiAsset.powerBadge,
+            plus ? UiAsset.crystalCounter : UiAsset.powerBadge,
             child: Stack(
               children: [
                 Positioned(
@@ -508,7 +546,7 @@ class _PlateBadge extends StatelessWidget {
                 ),
                 Positioned(
                   left: h * 1.08,
-                  right: h * 0.42,
+                  right: h * (plus ? 0.74 : 0.42),
                   top: 0,
                   bottom: 0,
                   child: Center(
@@ -518,6 +556,16 @@ class _PlateBadge extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      );
+      if (onPlus == null) return plate;
+      return Semantics(
+        button: true,
+        label: context.tx('Kristal al', 'Buy crystals'),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPlus,
+          child: plate,
         ),
       );
     }

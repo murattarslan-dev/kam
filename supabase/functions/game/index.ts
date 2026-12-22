@@ -15,6 +15,7 @@
 // Hamleyi gönderen cihaz aynı hamleleri REST cevabında da alır.
 //
 // Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te.
+// Kristal satın alma iap.ts'te.
 // Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te.
 //
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
@@ -32,6 +33,7 @@ import {
   arenaStake,
 } from "./arena.ts";
 import { closePrize, lockPrize, tourTick } from "./prizes.ts";
+import { IAP_ACTIONS, iapAction } from "./iap.ts";
 import { clientReport } from "./reports.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
@@ -75,6 +77,7 @@ const INTERNAL_ACTIONS = new Set([
   "arena_quit",
   "battle_auto",
   "battle_settle",
+  "iap_grant",
   "pvp_side",
   "tour_prizes",
   "tour_side",
@@ -117,6 +120,16 @@ Deno.serve(async (req) => {
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code });
       console.error("client_report", e);
+      return reply(500, { error: "server" });
+    }
+  }
+
+  if (IAP_ACTIONS.has(action)) {
+    try {
+      return reply(200, { ...await iapAction(k, uid, action, args, now), now });
+    } catch (e) {
+      if (e instanceof RuleError) return reply(400, { error: e.code, now });
+      console.error("game", action, e);
       return reply(500, { error: "server" });
     }
   }

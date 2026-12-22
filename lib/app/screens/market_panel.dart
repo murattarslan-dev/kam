@@ -10,12 +10,14 @@ import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/chests.dart';
+import '../economy/crystal_store.dart';
 import '../economy/market.dart';
 import '../economy/shelves.dart';
 import '../economy/wallet.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
 import '../oba/oba_market.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -24,6 +26,7 @@ import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import '../../sandbox/battle_hud.dart';
 import 'chest_open.dart';
+import 'crystal_shop.dart';
 import 'inventory_panel.dart' show oreIconPath;
 
 /// Takas kaleminin adı.
@@ -152,7 +155,8 @@ class _TradePanelState extends State<TradePanel> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      builder: (_) => TradeItemPicker(give: give, exclude: give ? _take : _give),
+      builder: (_) =>
+          TradeItemPicker(give: give, exclude: give ? _take : _give),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -648,18 +652,21 @@ class _AmountBox extends StatelessWidget {
   }
 }
 
-enum MarketTab { shelves, oba, trade }
+/// Kristal bölümü yalnız satış açıkken görünür ([CrystalStore.open]).
+enum MarketTab { shelves, oba, trade, crystals }
 
 /// Pazar: üstte terazi ve üç sekme, altında seçili bölüm.
 class MarketPanel extends StatefulWidget {
-  const MarketPanel({super.key});
+  const MarketPanel({super.key, this.initial = MarketTab.shelves});
+
+  final MarketTab initial;
 
   @override
   State<MarketPanel> createState() => _MarketPanelState();
 }
 
 class _MarketPanelState extends State<MarketPanel> {
-  MarketTab _tab = MarketTab.shelves;
+  late MarketTab _tab = widget.initial;
 
   @override
   void initState() {
@@ -668,12 +675,20 @@ class _MarketPanelState extends State<MarketPanel> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: CrystalStore.instance,
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l = L.of(context);
+    final open = CrystalStore.instance.open;
+    final tab = _tab == MarketTab.crystals && !open ? MarketTab.shelves : _tab;
     String label(MarketTab t) => switch (t) {
       MarketTab.shelves => l.marketShelves,
       MarketTab.oba => l.marketOba,
       MarketTab.trade => l.marketTrade,
+      MarketTab.crystals => l.resCrystal,
     };
     return Column(
       children: [
@@ -692,37 +707,39 @@ class _MarketPanelState extends State<MarketPanel> {
                   ),
                 ),
               for (final t in MarketTab.values)
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: KamFrame(
-                      selected: t == _tab,
-                      semanticLabel: label(t),
-                      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-                      onTap: () => setState(() => _tab = t),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label(t),
-                          style: TextStyle(
-                            fontFamily: KamFonts.title,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                            color: t == _tab ? KamColors.gold : KamColors.bone,
+                if (t != MarketTab.crystals || open)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: KamFrame(
+                        selected: t == tab,
+                        semanticLabel: label(t),
+                        padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                        onTap: () => setState(() => _tab = t),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label(t),
+                            style: TextStyle(
+                              fontFamily: KamFonts.title,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: t == tab ? KamColors.gold : KamColors.bone,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
             ],
           ),
         ),
         Expanded(
-          child: switch (_tab) {
+          child: switch (tab) {
             MarketTab.shelves => const _ShelvesView(),
             MarketTab.oba => const ObaMarketView(),
             MarketTab.trade => const TradePanel(),
+            MarketTab.crystals => const CrystalShopView(),
           },
         ),
       ],
@@ -861,6 +878,26 @@ class _ShelfCard extends StatelessWidget {
                   color: left > 0 ? KamColors.boneDim : KamColors.kilimRed,
                 ),
               ),
+              if (o.item.chest case final chest?)
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => showChestOdds(context, chest),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(
+                        tx('İçerik ve olasılıklar', 'Contents and odds'),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: KamColors.gold,
+                          decoration: TextDecoration.underline,
+                          decorationColor: KamColors.gold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

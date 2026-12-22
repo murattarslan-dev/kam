@@ -11,6 +11,7 @@ import 'package:kam_engine/kam_engine.dart';
 import 'arena.dart';
 import 'battle_session.dart';
 import 'chests.dart';
+import 'crystals.dart';
 import 'market.dart';
 import 'player.dart';
 import 'tournament.dart';
@@ -164,6 +165,14 @@ Map<String, Object?> _apply(
     case 'sticker_buy':
       d.buyStickerSet(_s(a, 'set'));
       return {};
+    case 'iap_grant':
+      // Sunucu içi: imzası doğrulanmış satın alma (Edge iap.ts).
+      final pack = crystalPackById[_s(a, 'product')];
+      if (pack == null) throw const GameRuleError('bad_product');
+      final n = pack.crystals * _i(a, 'quantity').clamp(1, 100);
+      d.crystals += n;
+      d.crystalsBought += n;
+      return {'crystals': n};
     case 'settings':
       d.setSettings(Map<String, Object?>.from(a['values'] as Map? ?? {}));
       return {};
