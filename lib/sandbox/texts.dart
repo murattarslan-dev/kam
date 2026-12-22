@@ -169,6 +169,8 @@ String _tozNameEn(String id) {
     'kayaPrangasi' => 'Rock Shackle',
     'yerSarsintisi' => 'Earthquake',
     'aybukeDirenir' => 'Aybüke Resists',
+    // Hikayede kaynağı ayrıca adlandırılmamış etki (Önsöz'deki sürü).
+    'senaryo' => 'Last Stand',
     'mergenOku' => 'Mergen\'s Arrow',
     'kutUyanir' => 'Kut Awakened',
     'okYarasi' => 'Arrow Wound',
@@ -202,6 +204,8 @@ String tozNameTr(String id) => switch (id) {
   'kayaPrangasi' => 'Kaya Prangası',
   'yerSarsintisi' => 'Yer Sarsıntısı',
   'aybukeDirenir' => 'Aybüke Direniyor',
+  // Hikayede kaynağı ayrıca adlandırılmamış etki (Önsöz'deki sürü).
+  'senaryo' => 'Son Direniş',
   'mergenOku' => 'Mergen\'in Oku',
   'kutUyanir' => 'Kut Uyandı',
   'okYarasi' => 'Ok Yarası',
@@ -745,10 +749,11 @@ String outcomeText(BattleOutcome o) {
       '${Rules.maxRounds} rounds passed, health percentages',
     ),
     OutcomeReason.timeout => tx('süre', 'time'),
-    OutcomeReason.scenario => tx('senaryo', 'scenario'),
+    // Hikaye savaşı sözüyle biter; sebep yazılırsa hak edilmemiş görünür.
+    OutcomeReason.scenario => null,
     OutcomeReason.retreated => tx('savaştan çekilme', 'retreat'),
   };
-  return '$who ($why)';
+  return why == null ? who : '$who ($why)';
 }
 
 /// Boss yeteneği bir sonraki sırada geliyor (rakip ekranında uyarı).
