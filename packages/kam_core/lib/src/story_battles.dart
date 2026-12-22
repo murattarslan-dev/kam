@@ -213,8 +213,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // kadına karşı. Şahmeran Sub: su ateşi söndürür, kurt zorlanır; dağ
   // iyesi göğsünü siper eder. Murat 20 Ara: Şahmeran doğrudan 3.
   // kademeyle girer (bütün Töz'leri açık) ve savaşı ŞAHMERAN kazanır:
-  // 10. turdan sonra senaryo onu kazanmış sayar, ondan önce de çoğunlukla
-  // kendisi bitirir. Hikaye yenilgiyle devam eder (baba araya girer).
+  // 5 tur dolunca senaryo onu kazanmış sayar (Murat 22 Ara: verilen hasarı
+  // hep iyileştiriyor, savaş uzamasın). Hikaye yenilgiyle devam eder (baba
+  // araya girer).
   'p2_sahmeran': StoryBattleDef(
     guests: const {'bozkurt', 'dagHani'},
     botName: 'Şahmeran',
@@ -246,7 +247,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       scenario: const [
         ScenarioEvent(
           id: 'sahmeranCekilir',
-          when: RoundReached(11),
+          when: RoundReached(6),
           then: [
             ShowDialogue(
               'Şahmeran kuyruğunu savurdu; kimse onun karşısında ayakta '
