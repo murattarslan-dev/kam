@@ -237,7 +237,9 @@ Future<void> showAvatarPicker(BuildContext context, String name) {
     builder: (ctx) => ValueListenableBuilder<Map<String, String?>>(
       valueListenable: PlayerAvatars.known,
       builder: (ctx, _, _) {
-        final current = PlayerAvatars.mine;
+        // Listeden kalkmış bir portre varsayılan avatar olarak görünür.
+        final mine = PlayerAvatars.mine;
+        final current = PlayerAvatars.path(mine) == null ? null : mine;
         final choices = PlayerAvatars.choices();
         final stories = PlayerAvatars.storyChoices();
         final lang = Localizations.localeOf(ctx).languageCode;
