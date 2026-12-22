@@ -22,13 +22,16 @@ void main() {
         );
         expect(o.length, 5);
         expect(o.map((e) => e.$1).toSet().length, 5);
-        expect([for (final e in o) e.$2], [
-          OfferTier.strong,
-          OfferTier.above,
-          OfferTier.even,
-          OfferTier.even,
-          OfferTier.weak,
-        ]);
+        expect(
+          [for (final e in o) e.$2],
+          [
+            OfferTier.strong,
+            OfferTier.above,
+            OfferTier.even,
+            OfferTier.even,
+            OfferTier.weak,
+          ],
+        );
         int pts(String id) => others.firstWhere((c) => c.id == id).points;
         final strong = o.first.$1;
         final weak = o.last.$1;
@@ -76,9 +79,7 @@ void main() {
         me: 'me',
         myPoints: 0,
         myPower: 500,
-        others: [
-          for (var i = 0; i < 12; i++) TourCandidate('p$i', 0, i * 100),
-        ],
+        others: [for (var i = 0; i < 12; i++) TourCandidate('p$i', 0, i * 100)],
         rng: Random(3),
       );
       expect(o.length, 5);
@@ -99,14 +100,10 @@ void main() {
 
   test('yenileme bedeli katlanır, 1.000 akçede durur', () {
     const r = TourRules();
-    expect([for (var n = 0; n < 6; n++) r.refreshCost(n)], [
-      100,
-      200,
-      400,
-      800,
-      1000,
-      1000,
-    ]);
+    expect(
+      [for (var n = 0; n < 6; n++) r.refreshCost(n)],
+      [100, 200, 400, 800, 1000, 1000],
+    );
     final d = PlayerData()..akce = 250;
     final ok = handleAction(
       state: d.toJson(),
@@ -149,10 +146,7 @@ void main() {
       now: 0,
       seed: 1,
     );
-    expect(
-      bad.error,
-      bozkurt.team == tulpar.team ? isNull : 'team_rule',
-    );
+    expect(bad.error, bozkurt.team == tulpar.team ? isNull : 'team_rule');
 
     // Element kısıtı.
     final el = handleAction(

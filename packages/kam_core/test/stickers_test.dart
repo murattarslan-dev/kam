@@ -29,6 +29,12 @@ void main() {
     expect(d.ownsStickerSet('nevruz'), isTrue);
   });
 
+  test('turnuva ödüllerindeki set katalogda', () {
+    for (final p in const TourRules().prizes.values) {
+      expect(stickerSetById, contains(p.sticker));
+    }
+  });
+
   test('sticker_buy eylemi', () {
     final out = handleAction(
       state: (PlayerData()..crystals = 50).toJson(),

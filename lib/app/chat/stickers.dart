@@ -25,6 +25,7 @@ String chatPreview(String body) =>
 String stickerSetName(StickerSet s) => switch (s.id) {
   'insan' => tx('Yol Arkadaşları', 'Companions'),
   'nevruz' => tx('Nevruz', 'Nowruz'),
+  'nardugan' => tx('Nardugan', 'Nardugan'),
   'tepegoz' => tx('Tepegöz', 'Tepegöz'),
   'sahmeran' => tx('Şahmeran', 'Shahmaran'),
   'alkarisi' => tx('Al Karısı', 'Al Karısı'),
@@ -34,6 +35,10 @@ String stickerSetName(StickerSet s) => switch (s.id) {
 /// Kilitli setin nasıl açılacağı.
 String stickerSetHow(StickerSet s) => switch (s.unlock) {
   StickerUnlock.varsayilan => '',
+  StickerUnlock.etkinlik when s.id == 'nardugan' => tx(
+    'Yeni Yıl Turnuvası ödülüyle açılır.',
+    'Earned as a New Year Tournament reward.',
+  ),
   StickerUnlock.etkinlik => tx(
     '${stickerSetName(s)} etkinliğinde görevlerle kazanılır.',
     'Earned through quests in the ${stickerSetName(s)} event.',

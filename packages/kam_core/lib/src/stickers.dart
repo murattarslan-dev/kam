@@ -55,6 +55,13 @@ const stickerSets = <StickerSet>[
     count: 4,
     event: 'nevruz',
   ),
+  // Yeni Yıl Turnuvası'nın ödülü; postadan alınır.
+  StickerSet(
+    id: 'nardugan',
+    unlock: StickerUnlock.etkinlik,
+    count: 4,
+    event: 'yeni_yil_2027',
+  ),
   StickerSet(
     id: 'tepegoz',
     unlock: StickerUnlock.satin,
