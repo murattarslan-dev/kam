@@ -40,7 +40,7 @@ jobs:
           flutter build web --release -t lib/app/main.dart
           --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
-          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          --dart-define=GOOGLE_WEB_CLIENT_ID=430093785717-tp5atift0pkdqg3pk4870p53hovh2env.apps.googleusercontent.com
           --dart-define=KAM_VERSION=1.0.0-web.${GITHUB_SHA::7}
 
       - name: Build server rules (kam_core.js)
