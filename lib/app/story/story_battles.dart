@@ -282,12 +282,7 @@ List<TutStep> get _p1Tutorial => [
     anchor: TutAnchor.hint,
   ),
   TutStep(
-    tx(
-      'Bir kahramana uzun basarsan bütün bilgisini görürsün. Gerisi sende: '
-          'sürüyü dağıt.',
-      'Long-press a hero to see all its details. The rest is yours: '
-          'scatter the pack.',
-    ),
+    tx('Gerisi sende: sürüyü dağıt.', 'The rest is yours: scatter the pack.'),
   ),
 ];
 
