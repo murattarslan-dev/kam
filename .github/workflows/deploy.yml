@@ -1,6 +1,7 @@
 name: Flutter Web Deploy
 
-# GitHub Pages'e yayınlar: https://murattarslan-dev.github.io/kam/
+# GitHub Pages'e yayınlar: https://kam.murattarslan.com
+# (murattarslan-dev.github.io/kam/ oraya yönlenir)
 #   /        tanıtım, gizlilik/ ve hesap-silme/ (site/ klasörü, olduğu gibi)
 #   /oyna/   yeni uygulamanın (lib/app) web sürümü; tarayıcıdan test için,
 #            "Ana ekrana ekle" ile uygulama gibi açılır
@@ -69,3 +70,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build/site
           force_orphan: true
+          # Alan adı buradan gelir; dal her yayında baştan yazıldığı için
+          # Pages ayarlarından eklenen CNAME kalıcı olmaz.
+          cname: kam.murattarslan.com
