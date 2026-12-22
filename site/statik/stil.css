@@ -1,0 +1,43 @@
+@font-face { font-family: Cinzel; src: url(Cinzel.ttf); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Noto; src: url(NotoSans.ttf); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #150D08; color: #EFE3C8; font: 17px/1.65 Noto, system-ui, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+body > header, main, footer { max-width: 42rem; margin: 0 auto; padding: 1.25rem; }
+body > header a { font: 700 1.25rem Cinzel, serif; letter-spacing: .12em; color: #D9B26A; text-decoration: none; }
+h1, h2, h3 { font-family: Cinzel, serif; color: #E6C27C; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 2rem; margin: 1rem 0 1.5rem; }
+h2 { font-size: 1.3rem; margin: 2.25rem 0 .75rem; }
+a { color: #F0A066; text-underline-offset: .2em; }
+a:focus-visible { outline: 2px solid #F0A066; outline-offset: 3px; }
+li { margin: .5rem 0; }
+main > [lang=en] { margin-top: 3rem; border-top: 1px solid #6B4A22; }
+footer { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 2rem; font-size: .95rem; }
+footer a { color: #B9AC92; padding: .4rem 0; }
+
+/* Tanıtım sayfası */
+.ana main { max-width: none; padding: 0; }
+.kapak { position: relative; overflow: hidden; min-height: min(46rem, 100svh); padding: clamp(2rem, 7vh, 4.5rem) 1.25rem 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; background: linear-gradient(#150D08B0, #150D0820 45%, #150D0800 75%, #150D08), url(bozkir.webp) 50% 35% / cover; }
+.kapak h1 { margin: 0; font-weight: 800; text-shadow: 0 3px 14px #0A0502; }
+.kapak h1 b { display: block; font-size: clamp(5rem, 24vw, 9rem); line-height: 1; }
+.kapak h1 span { display: block; font-size: clamp(1.45rem, 7vw, 2.6rem); text-transform: uppercase; }
+.kapak p { max-width: 30rem; margin: 1rem auto 0; font-size: 1.1rem; text-shadow: 0 1px 8px #0A0502, 0 0 2px #0A0502; }
+.kapak img { width: min(92vw, 34rem); margin: 1.5rem 0 1rem; }
+.bolum { max-width: 60rem; margin: 0 auto; padding: 3.5rem 1.25rem 0; }
+.bolum h2 { font-size: clamp(1.6rem, 6vw, 2.2rem); margin: 0 0 1rem; }
+.bolum p { max-width: 36rem; margin: 0 0 1rem; }
+.yanyana { display: grid; gap: 2rem; align-items: center; }
+.yanyana img { width: min(100%, 19rem); margin: 0 auto; border: 2px solid #8A6330; border-radius: 14px; }
+.takimlar { display: grid; gap: 2.5rem; margin-top: 2rem; }
+.takimlar div { text-align: center; }
+.takimlar img { height: 17rem; width: auto; margin: 0 auto .75rem; }
+.takimlar h3 { margin: 0; font-size: 1.3rem; }
+.takimlar p { margin: .35rem auto 0; max-width: 18rem; }
+.beta { border-top: 1px solid #6B4A22; margin-top: 4rem; padding-top: 2.5rem; }
+@media (min-width: 46rem) {
+  .yanyana { grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .yanyana.ters img { order: -1; }
+  .takimlar { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .ana footer { max-width: 60rem; }
+}

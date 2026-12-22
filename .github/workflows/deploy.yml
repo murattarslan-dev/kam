@@ -1,8 +1,10 @@
 name: Flutter Web Deploy
 
-# Yeni uygulamanın (lib/app) web sürümünü GitHub Pages'e yayınlar:
-# https://murattarslan-dev.github.io/kam/
-# Telefonda tarayıcıdan test için; "Ana ekrana ekle" ile uygulama gibi açılır.
+# GitHub Pages'e yayınlar: https://murattarslan-dev.github.io/kam/
+#   /        tanıtım, gizlilik/ ve hesap-silme/ (site/ klasörü, olduğu gibi)
+#   /oyna/   yeni uygulamanın (lib/app) web sürümü; tarayıcıdan test için,
+#            "Ana ekrana ekle" ile uygulama gibi açılır
+#   /server/ oyun kuralları (Supabase `game` işlevi yükler; yeri değişmemeli)
 
 on:
   push:
@@ -33,9 +35,8 @@ jobs:
         run: flutter pub get
 
       - name: Build Web
-        # base-href /kam/: Pages adresi repo adının altında.
         run: >
-          flutter build web --release -t lib/app/main.dart --base-href "/kam/"
+          flutter build web --release -t lib/app/main.dart
           --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
           --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
           --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
@@ -48,16 +49,23 @@ jobs:
           cd packages/kam_core
           dart pub get
           dart test
-          dart compile js -O2 -o ../../build/web/server/kam_core.js bin/kam_core_js.dart
-          rm -f ../../build/web/server/kam_core.js.deps ../../build/web/server/kam_core.js.map
+          mkdir -p ../../build/site/server
+          dart compile js -O2 -o ../../build/site/server/kam_core.js bin/kam_core_js.dart
+          rm -f ../../build/site/server/kam_core.js.deps ../../build/site/server/kam_core.js.map
 
-      - name: Drop old app web assets
-        # web/heroes ve web/arenas eski (Firebase) uygulamaya ait, yeni uygulama kullanmıyor.
-        run: rm -rf build/web/heroes build/web/arenas
+      - name: Assemble site
+        # Göreli base: aynı çıktı hem /kam/ altında hem kendi alan adında çalışır.
+        # web/heroes ve web/arenas eski (Firebase) uygulamaya ait, yayınlanmaz.
+        run: |
+          cp -r site/. build/site/
+          cp -r build/web build/site/oyna
+          rm -rf build/site/oyna/heroes build/site/oyna/arenas
+          sed -i 's|<base href="/">|<base href="./">|' build/site/oyna/index.html
+          grep -q '<base href="./">' build/site/oyna/index.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build/web
+          publish_dir: ./build/site
           force_orphan: true
