@@ -14,6 +14,7 @@
 // hamleleri battle_moves'a yazar ve `battle:<id>` odasından yayınlar.
 // Hamleyi gönderen cihaz aynı hamleleri REST cevabında da alır.
 //
+// Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te.
 // Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te.
 //
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
@@ -23,13 +24,24 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { PVP_ACTIONS, pvpAction } from "./pvp.ts";
 import { TOUR_ACTIONS, tourAction, tourSettle, tourStart } from "./tour.ts";
 import { finalBotDone, finalVsBot } from "./final.ts";
+import {
+  ARENA_LIST,
+  arenaCandidates,
+  arenaRival,
+  arenaSettle,
+  arenaStake,
+} from "./arena.ts";
+import { closePrize, lockPrize, tourTick } from "./prizes.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
   Json,
   loadCore,
+  lockStates,
   Move,
   RuleError,
+  runCore,
+  saveState,
   seed,
   sql,
   writeMoves,
@@ -56,6 +68,17 @@ function reply(status: number, body: unknown): Response {
 
 const BATTLE_KINDS = ["hikaye", "hazirlik"];
 
+/// Yalnız bu işlevin kendi çağırdığı kural eylemleri: argümanlarını sunucu
+/// kurar, istemciden gelirse reddedilir (ör. uydurma savaştan ganimet).
+const INTERNAL_ACTIONS = new Set([
+  "arena_quit",
+  "battle_auto",
+  "battle_settle",
+  "pvp_side",
+  "tour_prizes",
+  "tour_side",
+]);
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "method" });
@@ -75,7 +98,7 @@ Deno.serve(async (req) => {
     return reply(400, { error: "bad_json" });
   }
   const action = typeof body.action === "string" ? body.action : "";
-  if (!action) return reply(400, { error: "bad_action" });
+  if (!action || INTERNAL_ACTIONS.has(action)) return reply(400, { error: "bad_action" });
 
   const k = await loadCore();
   const now = Date.now();
@@ -84,6 +107,8 @@ Deno.serve(async (req) => {
   delete args.record;
   delete args.log;
   delete args.rivalState;
+  delete args.candidates;
+  delete args.prize;
 
   if (action === "battle_quit") {
     // Savaştan çıkıldı: savaş kapanır, turnuva maçıysa yenilgi yazılır.
@@ -95,6 +120,20 @@ Deno.serve(async (req) => {
           where id = ${id} and player_a = ${uid} and status = 'suruyor'
             and kind in ${tx(BATTLE_KINDS)}
           returning setup`;
+        const arena = b?.setup?.meta?.arena;
+        if (arena) {
+          // Sıralama savaşı: Şan açılışta düştü; kaybedilen can kalır.
+          const st = (await lockStates(tx, [uid])).get(uid)!;
+          const log = await tx`select move from public.battle_moves
+                               where battle_id = ${id} order by move_no`;
+          const out = runCore(k, st.data, "arena_quit", {
+            record: b.setup,
+            log: log.map((r) => r.move),
+          }, now);
+          if (out.error) console.error("arena_quit", out.error);
+          else await saveState(tx, uid, out, st.rev);
+          return { arena: { delta: -Number(arena.taken ?? 0) } };
+        }
         const tour = b?.setup?.meta?.tour;
         if (tour?.match) await tourSettle(tx, tour.match, false);
         const fin = b?.setup?.meta?.final;
@@ -160,6 +199,19 @@ Deno.serve(async (req) => {
           : [];
         args.rivalState = t?.data ?? null;
       }
+      if (ARENA_LIST.has(action)) {
+        // Hazır liste dururken aday aramaya gerek yok.
+        const has = row.data?.arena?.offers?.length > 0;
+        args.candidates = action === "arena_offers" && has
+          ? []
+          : await arenaCandidates(tx, uid);
+      }
+      const arenaStart = action === "battle_start" && args.kind === "arena";
+      if (arenaStart) args.rivalState = await arenaRival(tx, row.data, args.offer);
+      const prizeMail = action === "mail_claim"
+        ? await lockPrize(tx, uid, args.id)
+        : null;
+      if (prizeMail) args.prize = prizeMail.data.prize;
       let tourInfo: Json = null;
       let finalLeg: Json = null;
       if (action === "battle_start" && args.kind === "tournament_final") {
@@ -188,7 +240,7 @@ Deno.serve(async (req) => {
       if (res.error && tourInfo) throw new RuleError(res.error);
       let rev = row.rev as number;
       const unchanged = res.error || action === "state" ||
-        action === "battle_start" ||
+        (action === "battle_start" && !arenaStart) ||
         (action === "battle_move" && !res.result?.rewards && !res.result?.hp);
       if (!unchanged) {
         rev += 1;
@@ -200,8 +252,11 @@ Deno.serve(async (req) => {
       await tx`update public.profiles set war_power = ${power}
                where id = ${uid} and war_power is distinct from ${power}`;
 
+      if (!res.error && prizeMail) await closePrize(tx, prizeMail, now);
+
       if (!res.error && action === "battle_start") {
         const rec = res.result.record;
+        if (arenaStart) await arenaStake(tx, uid, rec.meta.arena);
         // Yarım kalan eski bot/hikaye savaşları kapanır.
         await tx`update public.battles set status = 'iptal', ended_at = now()
                  where player_a = ${uid} and kind in ${tx(BATTLE_KINDS)}
@@ -245,6 +300,13 @@ Deno.serve(async (req) => {
               now,
             );
           }
+          const arena = (args.record as Json)?.meta?.arena;
+          if (arena) {
+            const w = (res.result.winner ?? null) as string | null;
+            const delta = await arenaSettle(tx, uid, arena, w);
+            res.result.arena = { delta };
+            end.arena = { delta };
+          }
           const tour = (args.record as Json)?.meta?.tour;
           if (tour?.match) {
             const delta = await tourSettle(tx, tour.match, res.result.winner === "a");
@@ -256,6 +318,7 @@ Deno.serve(async (req) => {
       }
       return { ...res, rev };
     });
+    if (action === "state") await tourTick(k, now);
     if (toBroadcast) {
       const t = toBroadcast as { id: string; moves: Move[]; end: Record<string, unknown> | null };
       await broadcast(t.id, t.moves, t.end);

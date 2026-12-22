@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:kam_core/kam_core.dart' show TourPlace, TourPrize;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../server/game_server.dart';
 
 /// Postanın türü (sunucudaki `mail.kind`).
 enum MailKind {
@@ -98,6 +101,22 @@ class MailItem {
 
   String? get title => data['title'] as String?;
   String? get body => data['body'] as String?;
+
+  // --------------------------------------------------------- turnuva ödülü
+
+  /// Postadaki ödül (yoksa null).
+  TourPrize? get prize => switch (data['prize']) {
+    final Map p => TourPrize.fromJson(p.cast<String, Object?>()),
+    _ => null,
+  };
+
+  bool get claimed => data['claimed'] != null;
+
+  /// Alınmamış ödül: posta silinemez.
+  bool get prizeWaiting => prize != null && !claimed;
+
+  TourPlace? get place => TourPlace.values.asNameMap()[data['place']];
+  int get rank => (data['rank'] as num?)?.toInt() ?? 0;
 }
 
 /// Posta kutusu (Murat 20 Ara): satın alımlar, PvP raporları, ileride oba
@@ -211,6 +230,31 @@ class MailService {
   /// Bütün postaları okundu sayar.
   static Future<void> markAllRead() =>
       markRead([for (final m in items.value) m.id]);
+
+  /// Postadaki ödülü alır; hesaba sunucu işler. Null: alındı, değilse hata
+  /// kodu ('claimed': daha önce alınmış).
+  static Future<String?> claim(int id) async {
+    final r = await GameServer.instance.call('mail_claim', {'id': id});
+    if (r.ok || r.error == 'claimed') {
+      _set([
+        for (final m in items.value)
+          m.id == id
+              ? MailItem(
+                  id: m.id,
+                  kind: m.kind,
+                  senderId: m.senderId,
+                  data: {
+                    ...m.data,
+                    'claimed': DateTime.now().toUtc().toIso8601String(),
+                  },
+                  at: m.at,
+                  readAt: m.readAt ?? DateTime.now(),
+                )
+              : m,
+      ]);
+    }
+    return r.ok ? null : r.error;
+  }
 
   /// Postayı siler. false: sunucuya ulaşılamadı (posta listede kalır).
   static Future<bool> delete(int id) async {

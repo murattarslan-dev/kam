@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../ui_assets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
@@ -18,8 +17,8 @@ import '../widgets/parchment.dart';
 import 'pvp_service.dart';
 import '../l10n/tx.dart';
 
-/// PvP akışları (Murat 19 Ara): Dostluk odası (davet kodu, ganimetsiz),
-/// profilden meydan okuma (ganimetli; rakip çevrimdışıysa ya da reddederse
+/// PvP akışları (Murat 19 Ara): arkadaşın profilinden dostluk maçı
+/// (ganimetsiz), profilden meydan okuma (ganimetli; rakip çevrimdışıysa ya da reddederse
 /// dijital kopyasıyla ganimetsiz savaş), gelen meydan okuma penceresi ve
 /// yarım kalan savaşa dönüş.
 class PvpLobby {
@@ -78,133 +77,6 @@ class PvpLobby {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(parchmentSnack(text, warn: warn));
-
-  // --------------------------------------------------------------- dostluk
-
-  static Future<void> openFriendly(BuildContext context) async {
-    final choice = await showParchmentDialog<String>(
-      context,
-      title: tx('Dostluk maçı', 'Friendly match'),
-      message: tx(
-        'Bir oda aç ve kodu arkadaşına söyle, ya da arkadaşının kodunu '
-            'gir. Ganimet yok, herkes tam canla girer, Şan değişmez.',
-        'Open a room and tell your friend the code, or enter your friend\'s '
-            'code. No spoils: everyone fights at full health and Glory does not change.',
-      ),
-      actions: [
-        ParchmentAction(tx('Koda katıl', 'Join by code'), 'join'),
-        ParchmentAction(tx('Oda aç', 'Open room'), 'host', primary: true),
-      ],
-    );
-    if (choice == null || !context.mounted) return;
-    String? code;
-    if (choice == 'join') {
-      code = await _askCode(context);
-      if (code == null || !context.mounted) return;
-    }
-    final ids = await _pickTeam(context, PvpPick.friendly);
-    if (ids == null || !context.mounted) return;
-    try {
-      if (code != null) {
-        final id = await PvpService.joinRoom(code, ids);
-        if (context.mounted) await ready(context, id);
-      } else {
-        final (id, c) = await PvpService.createRoom(ids);
-        if (!context.mounted) return;
-        final joined = await _waitRoom(context, id, c);
-        if (joined && context.mounted) await ready(context, id);
-      }
-    } on PvpError catch (e) {
-      if (!context.mounted) return;
-      _snack(context, switch (e.code) {
-        'notFound' => tx(
-          'Bu kodla açık oda yok.',
-          'No open room with this code.',
-        ),
-        'own' => tx(
-          'Kendi odana katılamazsın.',
-          'You cannot join your own room.',
-        ),
-        'version' => tx(
-          'Arkadaşının oyunu farklı sürümde. İkiniz de güncelleyin.',
-          'Your friend is on a different game version. Both of you should update.',
-        ),
-        _ => tx('Bağlantı kurulamadı.', 'Could not connect.'),
-      }, warn: true);
-    } catch (e) {
-      if (context.mounted)
-        _snack(
-          context,
-          tx('Bağlantı kurulamadı.', 'Could not connect.'),
-          warn: true,
-        );
-    }
-  }
-
-  static Future<String?> _askCode(BuildContext context) {
-    final ctrl = TextEditingController();
-    return showParchmentDialog<String>(
-      context,
-      title: tx('Oda kodu', 'Room code'),
-      content: TextField(
-        controller: ctrl,
-        autofocus: true,
-        keyboardType: TextInputType.number,
-        maxLength: 6,
-        textAlign: TextAlign.center,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: const TextStyle(fontSize: 26, letterSpacing: 8),
-        decoration: const InputDecoration(counterText: '', hintText: '000000'),
-        onSubmitted: (v) => Navigator.of(context).pop(v),
-      ),
-      actions: [
-        ParchmentAction(tx('Vazgeç', 'Cancel'), null),
-        ParchmentAction(tx('Katıl', 'Join'), '__ok', primary: true),
-      ],
-    ).then((v) {
-      final c = v == '__ok' ? ctrl.text : v;
-      return c != null && c.length == 6 ? c : null;
-    });
-  }
-
-  /// Oda açık, kod gösterilir; rakip katılınca true.
-  static Future<bool> _waitRoom(
-    BuildContext context,
-    String battleId,
-    String code,
-  ) async {
-    final r = await showParchmentDialog<bool>(
-      context,
-      barrierDismissible: false,
-      title: tx('Oda açıldı', 'Room opened'),
-      content: _RowWatcher(
-        battleId: battleId,
-        until: (row) => row['phase'] == 'hazirlik' || row['phase'] == 'savas',
-        builder: (_) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(tx('Kodu arkadaşına söyle:', 'Tell your friend the code:')),
-            const SizedBox(height: 10),
-            SelectableText(
-              code,
-              style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 8,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(tx('Rakip bekleniyor…', 'Waiting for rival…')),
-            const SizedBox(height: 8),
-            const LinearProgressIndicator(),
-          ],
-        ),
-      ),
-      actions: [ParchmentAction(tx('Odayı kapat', 'Close room'), false)],
-    );
-    if (r != true) unawaited(PvpService.cancel(battleId));
-    return r == true;
-  }
 
   // --------------------------------------------------------- savaş başı
 

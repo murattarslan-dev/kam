@@ -4,6 +4,7 @@
 /// kodu yalnız ekranda göstermek için okur.
 library;
 
+export 'src/arena.dart';
 export 'src/battle_session.dart';
 export 'src/battle_stats.dart';
 export 'src/chests.dart';

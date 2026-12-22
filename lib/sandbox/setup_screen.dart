@@ -31,9 +31,17 @@ enum Opponent { bot, hotseat }
 enum FirstMove { me, rival, random }
 
 /// PvP takım seçimi: dostluk ganimetsizdir (tam can), meydan okuma
-/// ganimetli (kalan canla).
-/// [world]/[worldTired]: Üç Dünya (tam canla / Bozkır'da kalan canla).
-enum PvpPick { none, friendly, challenge, tournament, world, worldTired }
+/// ve sıralama savaşı ganimetli (kalan canla). [world]/[worldTired]: Üç
+/// Dünya (tam canla / Bozkır'da kalan canla).
+enum PvpPick {
+  none,
+  friendly,
+  challenge,
+  tournament,
+  ranked,
+  world,
+  worldTired,
+}
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({
@@ -41,7 +49,11 @@ class SetupScreen extends StatefulWidget {
     this.practice = false,
     this.pvp = PvpPick.none,
     this.allow,
+    this.initial = const [],
   });
+
+  /// Önceden seçili takım (son kullanılan).
+  final List<String> initial;
 
   /// Turnuva kısıtı (takım/element): yalnız uyan kahramanlar listelenir.
   final bool Function(HeroDef def)? allow;
@@ -111,6 +123,10 @@ class _SetupScreenState extends State<SetupScreen> {
       if (mounted) setState(() {});
     });
     HeroProgress.listenable.addListener(_onProgress);
+    if (_pvpPick) {
+      final ids = {for (final h in _grid) h.def.id};
+      _picks[Side.a]!.addAll(widget.initial.where(ids.contains).take(5));
+    }
     if (_practice) {
       _opponent = Opponent.bot;
       BotChoice.load().then((c) {
@@ -430,10 +446,9 @@ class _SetupScreenState extends State<SetupScreen> {
                         'TURNUVA TAKIMI',
                         'TOURNAMENT TEAM',
                       ),
-                      PvpPick.world || PvpPick.worldTired => tx(
-                        'ÜÇ DÜNYA',
-                        'THREE WORLDS',
-                      ),
+                      PvpPick.world ||
+                      PvpPick.worldTired => tx('ÜÇ DÜNYA', 'THREE WORLDS'),
+                      PvpPick.ranked => tx('SIRALAMA SAVAŞI', 'RANKED BATTLE'),
                       PvpPick.none =>
                         widget.practice
                             ? tx('HAZIRLIK MAÇI', 'PRACTICE MATCH')
@@ -455,7 +470,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       'Takımını kur · ganimet yok, herkes tam canla',
                       'Build your team · no spoils, everyone at full health',
                     ),
-                    PvpPick.challenge => tx(
+                    PvpPick.challenge || PvpPick.ranked => tx(
                       'Takımını kur · kalan canla girersin, ganimet ×1,5',
                       'Build your team · you fight with remaining health, spoils ×1.5',
                     ),
@@ -734,7 +749,8 @@ class _SetupScreenState extends State<SetupScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.pvp == PvpPick.challenge ||
-                    widget.pvp == PvpPick.worldTired)
+                    widget.pvp == PvpPick.worldTired ||
+                    widget.pvp == PvpPick.ranked)
                   () {
                     final cost = _healCost();
                     return option(

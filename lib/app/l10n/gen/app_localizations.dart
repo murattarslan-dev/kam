@@ -592,7 +592,7 @@ abstract class L {
   /// No description provided for @arenaIntro.
   ///
   /// In tr, this message translates to:
-  /// **'Dostluk maçı, hazırlık maçı ve sıralama burada. Hazırlık maçında rakip botun kişiliğini ve takımını sen kurarsın; XP, uyum ve cana etki etmez.'**
+  /// **'Sıralama savaşında gücüne yakın rakiplere saldırır, ganimet ve Şan kazanırsın. Hazırlık maçında rakip botun kişiliğini ve takımını sen kurarsın; XP, uyum ve cana etki etmez.'**
   String get arenaIntro;
 
   /// No description provided for @arenaPractice.
@@ -601,23 +601,11 @@ abstract class L {
   /// **'Hazırlık maçı'**
   String get arenaPractice;
 
-  /// No description provided for @arenaFriendly.
-  ///
-  /// In tr, this message translates to:
-  /// **'Dostluk maçı'**
-  String get arenaFriendly;
-
   /// No description provided for @arenaRanked.
   ///
   /// In tr, this message translates to:
-  /// **'Sıralama'**
+  /// **'Sıralama savaşı'**
   String get arenaRanked;
-
-  /// No description provided for @arenaModeSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'{mode} yakında açılacak.'**
-  String arenaModeSoon(String mode);
 
   /// No description provided for @resYada.
   ///

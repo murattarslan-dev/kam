@@ -8,6 +8,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'arena.dart';
 import 'battle_session.dart';
 import 'chests.dart';
 import 'market.dart';
@@ -85,6 +86,18 @@ HeroDef _hero(Map<String, Object?> a, [String k = 'hero']) {
 
 List<String> _ids(Map<String, Object?> a, String k) => [
   for (final v in a[k] as List? ?? const []) '$v',
+];
+
+/// Rakip adayları (Edge işlevi getirir): kimlik, ad ve oyuncu verisi.
+List<ArenaCandidate> _candidates(Map<String, Object?> a) => [
+  for (final c in a['candidates'] as List? ?? const [])
+    if (c is Map && c['state'] is Map)
+      (
+        id: '${c['id']}',
+        name: '${c['name'] ?? '?'}',
+        data: PlayerData.fromJson(Map<String, Object?>.from(c['state'] as Map))
+          ..normalize(),
+      ),
 ];
 
 Map<String, Object?> _apply(
@@ -190,7 +203,7 @@ Map<String, Object?> _apply(
       final tour = rec.meta['tour'];
       if (o != null && tour is Map && tour['health'] == 'remaining') {
         // Kalan canla turnuva: yalnız can işlenir (ganimet yok).
-        d.applyTourHp(out.battle.state, rec.humans.first, now);
+        d.applyBattleHp(out.battle.state, rec.humans.first, now);
         result['hp'] = true;
       }
       // Hikayede gelişim yalnız kazanınca (yenilgi tekrarla kasılmasın).
@@ -203,14 +216,15 @@ Map<String, Object?> _apply(
           rec,
           [...log, for (final m in out.moves) m.action],
           me: rec.humans.first,
-          pvp: false,
+          // Sıralama savaşı PvP çarpanıyla ganimet verir.
+          pvp: rec.meta['arena'] != null,
           rng: rng,
           now: now,
         ).toJson();
       }
       if (o != null && rec.world?.world.remainingHp == true) {
         // Bozkır: kahramanlar savaştan kalan canlarıyla çıkar (yenilgide de).
-        d.applyTourHp(out.battle.state, rec.humans.first, now);
+        d.applyBattleHp(out.battle.state, rec.humans.first, now);
         result['hp'] = true;
       }
       return result;
@@ -218,6 +232,40 @@ Map<String, Object?> _apply(
       final w = World.values.asNameMap()[_s(a, 'world')];
       if (w == null) throw const GameRuleError('bad_args');
       return d.skipWorld(w, now, rng);
+    case 'arena_offers':
+      d.ensureArenaOffers(_candidates(a), now, rng);
+      return {};
+    case 'arena_refresh':
+      d.refreshArenaOffers(_candidates(a), now, rng);
+      return {};
+    case 'arena_buy':
+      d.buyArenaFight(now);
+      return {};
+    case 'arena_quit':
+      d.quitArena(
+        BattleRecord.fromJson(Map<String, Object?>.from(a['record'] as Map)),
+        [
+          for (final m in a['log'] as List? ?? const [])
+            decodeAction(Map<String, Object?>.from(m as Map)),
+        ],
+        now,
+      );
+      return {};
+    case 'tour_prizes':
+      // Bitiş ödülleri: basamak → ödül (Edge postaya yazar).
+      final rules = TourRules.fromJson(
+        (a['rules'] as Map?)?.cast<String, Object?>(),
+      );
+      return {
+        for (final e in rules.prizes.entries) e.key.name: e.value.toJson(),
+      };
+    case 'mail_claim':
+      // Ödül postanın satırından gelir (Edge koyar ve postayı kapatır).
+      final prize = TourPrize.fromJson(
+        Map<String, Object?>.from(a['prize'] as Map? ?? const {}),
+      );
+      d.grantPrize(prize);
+      return {'prize': prize.toJson()};
     case 'tour_side':
       // Turnuva katılımı: koşullar, kısıtlar; ilk katılımda giriş ücreti.
       final rules = TourRules.fromJson(

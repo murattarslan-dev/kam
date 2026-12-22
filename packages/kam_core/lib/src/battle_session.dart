@@ -9,6 +9,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'arena.dart';
 import 'battle_stats.dart';
 import 'market.dart';
 import 'player.dart';
@@ -288,6 +289,19 @@ BattleRecord startBattle(
       humans: {Side.a},
       botSide: Side.b,
       bot: BotPreset.bilge.personality,
+    );
+  }
+  if (kind == 'arena') {
+    // Sıralama savaşı; rakip oyuncunun verisini Edge rivalState'e koyar.
+    final rs = args['rivalState'];
+    return d.startArena(
+      (args['offer'] as num?)?.toInt() ?? -1,
+      args['team'],
+      rs is Map
+          ? (PlayerData.fromJson(Map<String, Object?>.from(rs))..normalize())
+          : null,
+      now,
+      rng,
     );
   }
   if (kind == 'tournament') {
