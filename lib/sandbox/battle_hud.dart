@@ -604,17 +604,20 @@ class _HudButtonState extends State<HudButton> {
           if (w.icon != null)
             Icon(w.icon, size: 16, color: text)
           else
-            Text(
-              w.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: KamFonts.title,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: text,
-                shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
+            // Uzun İngilizce sözler (Withdraw) kesilmesin, küçülsün.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                w.title,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: text,
+                  shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
+                ),
               ),
             ),
           if (w.subtitle != null || w.icon != null)

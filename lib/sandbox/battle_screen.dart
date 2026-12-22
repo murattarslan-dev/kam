@@ -1480,7 +1480,7 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '%${(ratio * 100).round()}',
+                    percentText((ratio * 100).round()),
                     style: const TextStyle(
                       fontFamily: KamFonts.title,
                       fontSize: 11,
@@ -1921,7 +1921,7 @@ class _BattleScreenState extends State<BattleScreen>
                       child: _statCell(
                         Icons.favorite,
                         KamColors.kilimRed,
-                        '%${(ratio * 100).round()}',
+                        percentText((ratio * 100).round()),
                       ),
                     ),
                     if (mult != null && mult != 1) ...[

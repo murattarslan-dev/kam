@@ -34,8 +34,6 @@ class AppSession extends ChangeNotifier {
   int yada = 0;
   int bitig = 0;
 
-  int heroCount = 0;
-
   Locale? locale;
 
   bool get isGuest => account?.isGuest ?? true;
@@ -101,7 +99,6 @@ class AppSession extends ChangeNotifier {
       displayName = await acc.fetchDisplayName().timeout(
         const Duration(seconds: 15),
       );
-      heroCount = await _fetchHeroCount(acc);
       await _loadGame(acc);
       _set(BootStep.ready);
     } on SocketException {
@@ -131,18 +128,6 @@ class AppSession extends ChangeNotifier {
     }
   }
 
-  Future<int> _fetchHeroCount(AccountService acc) async {
-    try {
-      final rows = await acc.client
-          .from('player_heroes')
-          .select('hero_code')
-          .eq('player_id', acc.playerId!);
-      return rows.length;
-    } catch (_) {
-      return 0;
-    }
-  }
-
   Future<void> rename(String input) async {
     final acc = account;
     if (acc == null) return;
@@ -162,7 +147,6 @@ class AppSession extends ChangeNotifier {
     if (result is AlreadyLinkedElsewhere && await confirmSwitch()) {
       await acc.switchTo(result.credential);
       displayName = await acc.fetchDisplayName();
-      heroCount = await _fetchHeroCount(acc);
       await _loadGame(acc);
     }
     notifyListeners();
@@ -175,7 +159,6 @@ class AppSession extends ChangeNotifier {
     await account!.deleteAccount();
     GameServer.instance.reset();
     displayName = '';
-    heroCount = 0;
   }
 
   void _set(BootStep s) {

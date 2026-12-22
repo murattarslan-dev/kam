@@ -14,6 +14,7 @@ import '../server/battle_room.dart';
 import '../theme.dart';
 import '../widgets/kam_dialog.dart';
 import '../widgets/kam_widgets.dart';
+import '../l10n/tx.dart';
 import '../widgets/parchment.dart';
 import '../widgets/reward_tile.dart';
 import '../../sandbox/battle_screen.dart';
@@ -166,7 +167,14 @@ class _StoryPlayerState extends State<StoryPlayer>
       _inBattle = false;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(parchmentSnack('Savaş sunucuda açılamadı'));
+        ..showSnackBar(
+          parchmentSnack(
+            tx(
+              'Savaş sunucuda açılamadı',
+              'Could not open the battle on the server',
+            ),
+          ),
+        );
       return;
     }
     Ambience.instance.suspend();
@@ -905,12 +913,8 @@ class _DialogBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrator = name == null;
-    // Koyu deri kutu (Murat 19 Ara); parşömen dalları ileride gerekirse diye
-    // duruyor.
-    const parchment = false;
-    final textColor = parchment
-        ? (narrator ? KamColors.inkDim : KamColors.ink)
-        : (narrator ? KamColors.boneDim : KamColors.bone);
+    // Koyu deri kutu (Murat 19 Ara).
+    final textColor = narrator ? KamColors.boneDim : KamColors.bone;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -934,7 +938,7 @@ class _DialogBox extends StatelessWidget {
         ),
         if (!narrator)
           Positioned(
-            left: parchment ? 40 : 16,
+            left: 16,
             top: -18,
             child: KamNamePlate(
               child: Text(
@@ -950,11 +954,9 @@ class _DialogBox extends StatelessWidget {
           ),
         if (waiting)
           Positioned(
-            right: parchment ? 40 : 30,
-            bottom: parchment ? 30 : 20,
-            child: _NextMarker(
-              color: parchment ? KamColors.emberDark : KamColors.gold,
-            ),
+            right: 30,
+            bottom: 20,
+            child: _NextMarker(color: KamColors.gold),
           ),
       ],
     );
