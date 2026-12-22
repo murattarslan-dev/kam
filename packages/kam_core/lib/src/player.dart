@@ -14,6 +14,7 @@ import 'dart:math';
 
 import 'package:kam_engine/kam_engine.dart';
 
+import 'arena.dart';
 import 'chests.dart';
 import 'economy_rules.dart';
 import 'loot.dart';
@@ -98,6 +99,9 @@ class PlayerData {
   int shelfDay = 0;
   final Map<String, int> shelfBought = {};
 
+  /// Arena sıralama savaşı: günlük haklar ve rakip listesi.
+  ArenaState arena = ArenaState();
+
   /// Kayıtlı takımlar (ör. `pvp`, `tournament`).
   final Map<String, List<String>> teams = {};
 
@@ -163,6 +167,9 @@ class PlayerData {
     final shelf = j['shelf'] as Map? ?? const {};
     d.shelfDay = i(shelf['day']);
     d.shelfBought.addAll(ints(shelf['bought']));
+    d.arena = ArenaState.fromJson(
+      (j['arena'] as Map?)?.cast<String, Object?>(),
+    );
     for (final e in (j['teams'] as Map? ?? const {}).entries) {
       d.teams['${e.key}'] = [for (final s in e.value as List) '$s'];
     }
@@ -202,6 +209,7 @@ class PlayerData {
     'story': {'done': storyDone, 'loot': storyLooted, 'side': side},
     'research': research.toList()..sort(),
     'shelf': {'day': shelfDay, 'bought': shelfBought},
+    'arena': arena.toJson(),
     'teams': teams,
     'settings': settings,
     'stickers': stickers.toList()..sort(),

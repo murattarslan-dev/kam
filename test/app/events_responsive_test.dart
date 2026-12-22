@@ -5,13 +5,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/arena/arena_screen.dart';
+import 'package:kam/app/audio/sfx.dart';
 import 'package:kam/app/events/event_service.dart';
 import 'package:kam/app/events/events_screen.dart';
 import 'package:kam/app/events/tournament_screen.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/l10n/tx.dart';
+import 'package:kam/app/mail/mail_screen.dart';
+import 'package:kam/app/mail/mail_service.dart';
+import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
-import 'package:kam_core/kam_core.dart' show OfferTier, TourRules;
+import 'package:kam_core/kam_core.dart'
+    show
+        ArenaOffer,
+        ArenaState,
+        OfferTier,
+        PlayerData,
+        ShelfRules,
+        TourPlace,
+        TourRules;
 
 /// Etkinlikler ve turnuva ekranları telefon, katlanabilir (kapalı/açık) ve
 /// tablet boyutlarında taşmadan çizilir. KAM_SHOTS=klasör verilirse her
@@ -147,7 +161,52 @@ void main() {
     refreshCost: 100,
   );
 
+  // Arena sıralama savaşı (Murat 22 Ara): liste oyuncu verisinden gelir.
+  Widget arena() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final data = PlayerData()
+      ..shards['bozkurt'] = 10
+      ..arena = (ArenaState()
+        ..day = ShelfRules.dayOf(now)
+        ..used = 3
+        ..offers = [
+          for (final (id, name, t, power) in const [
+            ('p1', 'Çok Uzun Adlı Kartal Kamı Ulu', OfferTier.strong, 14250),
+            (null, 'Kara Atlı', OfferTier.above, 11800),
+            ('p2', 'Kam1003', OfferTier.even, 10400),
+            (null, 'Demir Pençe', OfferTier.even, 9900),
+            ('p3', 'Kam1004', OfferTier.weak, 8100),
+          ])
+            ArenaOffer(id: id, name: name, tier: t, power: power, heroes: team),
+        ]);
+    GameServer.instance.debugSetData(data);
+    return const ArenaScreen(demoSan: 1240);
+  }
+
+  Widget prizeMail() {
+    MailService.debugSet([
+      for (final (i, place) in TourPlace.values.indexed)
+        MailItem(
+          id: 50 - i,
+          kind: MailKind.system,
+          data: {
+            'source': 'turnuva_odul',
+            'name': {'tr': 'Yeni Yıl Turnuvası', 'en': 'New Year Tournament'},
+            'place': place.name,
+            'rank': i + 1,
+            'prize': TourRules.defaultPrizes[place]!.toJson(),
+            if (i == 5) 'claimed': '2027-01-04T10:00:00Z',
+          },
+          at: DateTime(2027, 1, 4, 10),
+        ),
+    ]);
+    return const MailScreen();
+  }
+
   final screens = <String, Widget Function()>{
+    'arena': arena,
+    'arena_en': arena,
+    'posta_odul': prizeMail,
     'etkinlikler': () => EventsScreen(demo: [event()]),
     'turnuva_lig': () => TournamentScreen(
       event: event(),
@@ -201,6 +260,10 @@ void main() {
         tester.view.physicalSize = z.value;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
+        final lang = s.key.endsWith('_en') ? 'en' : 'tr';
+        setAppLanguage(lang);
+        addTearDown(() => setAppLanguage('tr'));
+        await Sfx.instance.setEnabled(false);
         final key = GlobalKey();
         await tester.pumpWidget(
           RepaintBoundary(
@@ -208,7 +271,7 @@ void main() {
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: buildKamTheme(),
-              locale: const Locale('tr'),
+              locale: Locale(lang),
               localizationsDelegates: L.localizationsDelegates,
               supportedLocales: L.supportedLocales,
               home: s.value(),
@@ -217,6 +280,12 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
+        if (s.key == 'posta_odul') {
+          await tester.tap(find.text('Turnuva ödülün geldi').first);
+          await tester.pump();
+          expect(find.text('ÖDÜLÜ AL'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
         if (shots == null) return;
         // Görseller gerçek zamanda çözülsün.
         for (var i = 0; i < 3; i++) {
