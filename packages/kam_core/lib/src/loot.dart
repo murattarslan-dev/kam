@@ -17,6 +17,25 @@ class Loot {
   final Map<HeroElement, int> ore;
 
   bool get isEmpty => shards.isEmpty && akce == 0 && ore.isEmpty;
+
+  Map<String, Object?> toJson() => {
+    'akce': akce,
+    'shards': shards,
+    'ore': {for (final e in ore.entries) e.key.name: e.value},
+  };
+
+  factory Loot.fromJson(Map<String, Object?> j) => Loot(
+    akce: (j['akce'] as num?)?.toInt() ?? 0,
+    shards: {
+      for (final e in (j['shards'] as Map? ?? const {}).entries)
+        '${e.key}': (e.value as num).toInt(),
+    },
+    ore: {
+      for (final e in (j['ore'] as Map? ?? const {}).entries)
+        if (HeroElement.values.asNameMap()['${e.key}'] case final el?)
+          el: (e.value as num).toInt(),
+    },
+  );
 }
 
 /// Ganimeti çeker. [pool]: parçası düşebilecek bütün kahramanlar (sahip

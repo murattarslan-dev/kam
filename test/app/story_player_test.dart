@@ -13,6 +13,9 @@ import 'package:kam/app/ui_assets.dart';
 import 'package:kam/sandbox/battle_screen.dart';
 import 'package:kam/sandbox/battle_tutorial.dart';
 import 'package:kam/sandbox/status_info.dart';
+import 'package:kam/app/widgets/kam_widgets.dart';
+import 'package:kam/app/widgets/reward_tile.dart';
+import 'package:kam_core/kam_core.dart' show ChapterReward, chapterLoot;
 import 'package:kam_engine/kam_engine.dart';
 
 /// Bölüm dosyaları ayrıştırılır ve Önsöz bölümleri baştan sona
@@ -106,6 +109,78 @@ void main() {
         });
       }
     }
+
+  // En kalabalık ganimet (akçe + altı cevher + açılan kahraman) küçük
+  // ekrana sığmalı; yazılamayan bitiriş yeniden denenir.
+  for (final size in const [Size(320, 568), Size(430, 932)])
+    testWidgets('bölüm sonunda ganimet $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final script = ChapterScript.parse('''
+id: b1_9
+cast: {}
+scenes:
+  - id: son
+    lines:
+      - tr: Bitti.
+        en: Done.
+''');
+      var calls = 0;
+      StoryEnd? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('tr'),
+          supportedLocales: L.supportedLocales,
+          localizationsDelegates: L.localizationsDelegates,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => result = await StoryPlayer.open(
+                context,
+                script,
+                hasNext: true,
+                onFinished: () async => ++calls == 1
+                    ? (ok: false, reward: null)
+                    : (
+                        ok: true,
+                        reward: ChapterReward(
+                          loot: chapterLoot['b1_9']!,
+                          opened: const {'dagHani'},
+                        ),
+                      ),
+              ),
+              child: const Text('aç'),
+            ),
+          ),
+        ),
+      );
+      final l = lookupL(const Locale('tr'));
+      await tester.tap(find.text('aç'));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(milliseconds: 700));
+      final top = Offset(size.width / 2, size.height * 0.2);
+      await tester.tapAt(top);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(top);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text(l.chapterLootFailed), findsOneWidget);
+      expect(find.byType(RewardTile), findsNothing);
+      // Yalnız "Tekrar dene"; "Sonraki bölüm" ganimet alınınca çıkar.
+      expect(find.byType(KamButton), findsOneWidget);
+      await tester.tap(find.byType(KamButton));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(calls, 2);
+      expect(find.byType(RewardTile), findsNWidgets(7));
+      expect(find.text('+500'), findsOneWidget);
+      expect(find.textContaining('açıldı!'), findsOneWidget);
+      await tester.tap(find.byType(KamButton));
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(result, StoryEnd.next);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 13));
+    });
 
   testWidgets('Ö1 tanıtım savaşı: adım adım öğretici baştan sona', (
     tester,

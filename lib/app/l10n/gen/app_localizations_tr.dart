@@ -1086,6 +1086,15 @@ class LTr extends L {
   String get chapterComplete => 'Bölüm tamamlandı';
 
   @override
+  String get chapterLoot => 'Ganimet';
+
+  @override
+  String get chapterLootFailed => 'Ganimet alınamadı. Bağlantını kontrol et.';
+
+  @override
+  String get chapterLootRetry => 'Tekrar dene';
+
+  @override
   String get chapterMissing => 'Bu bölüm henüz yazılmadı.';
 
   @override

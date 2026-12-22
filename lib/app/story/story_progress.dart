@@ -46,9 +46,16 @@ class StoryProgress extends ChangeNotifier {
   Future<void> load() async {}
 
   /// [index]. ana bölüm bitti (sıradaki bölümse ilerler, ilk bitiriş
-  /// ödülünü sunucu verir).
-  Future<bool> finishChapter(int index) async =>
-      (await _s.call('chapter_done', {'index': index})).ok;
+  /// ganimetini sunucu verir). Yazılamadıysa `ok` false.
+  Future<({bool ok, core.ChapterReward? reward})> finishChapter(
+    int index,
+  ) async {
+    final r = await _s.call('chapter_done', {'index': index});
+    return (
+      ok: r.ok,
+      reward: r.ok ? core.ChapterReward.fromJson(r.result) : null,
+    );
+  }
 
   /// Yan hikayenin [episode]. bölümü bitti.
   Future<bool> finishSideEpisode(SideStory s, int episode) async =>

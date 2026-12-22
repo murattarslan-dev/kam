@@ -1969,6 +1969,24 @@ abstract class L {
   /// **'Bölüm tamamlandı'**
   String get chapterComplete;
 
+  /// No description provided for @chapterLoot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ganimet'**
+  String get chapterLoot;
+
+  /// No description provided for @chapterLootFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ganimet alınamadı. Bağlantını kontrol et.'**
+  String get chapterLootFailed;
+
+  /// No description provided for @chapterLootRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get chapterLootRetry;
+
   /// No description provided for @chapterMissing.
   ///
   /// In tr, this message translates to:

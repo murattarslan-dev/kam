@@ -18,6 +18,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import '../widgets/reward_tile.dart';
 import 'market_panel.dart';
 
 /// Bir [kind] sandığı açar ve açılış ekranını gösterir. Sandık yoksa
@@ -252,7 +253,7 @@ class _ChestOpeningState extends State<_ChestOpening>
               // İçerik sırayla belirir.
               Opacity(
                 opacity: ((t - 0.6 - i * 0.03) / 0.1).clamp(0.0, 1.0),
-                child: _RewardTile(item: item, amount: n),
+                child: RewardTile(item: item, amount: n),
               ),
           ],
         ),
@@ -294,55 +295,5 @@ class _ChestOpeningState extends State<_ChestOpening>
             ),
           )
         : Padding(padding: const EdgeInsets.all(12), child: content);
-  }
-}
-
-class _RewardTile extends StatelessWidget {
-  const _RewardTile({required this.item, required this.amount});
-
-  final TradeItem item;
-  final int amount;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return SizedBox(
-      width: 82,
-      child: KamFrame(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        semanticLabel: '${tradeItemName(l, item)} $amount',
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TradeItemIcon(item, size: 38),
-            const SizedBox(height: 2),
-            Text(
-              '+${kamNum(amount)}',
-              style: const TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: KamColors.bone,
-              ),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                switch (item.kind) {
-                  TradeKind.shard => item.hero?.name(l) ?? '',
-                  TradeKind.ore => elementLabel(l, item.element!),
-                  _ => tradeItemName(l, item),
-                },
-                style: const TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontSize: 10,
-                  color: KamColors.boneDim,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

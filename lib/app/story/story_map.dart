@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show Loot, chapterLoot;
 
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -15,6 +16,8 @@ import 'story_progress.dart';
 import '../research/research_screen.dart';
 import '../l10n/tx.dart';
 import '../widgets/parchment.dart';
+import '../widgets/reward_tile.dart';
+import '../screens/market_panel.dart' show TradeItemIcon, tradeItemName;
 
 /// Ana sayfanın hikaye haritası.
 ///
@@ -892,6 +895,7 @@ Future<void> showChapterSheet(
     title: '${c.badge(l)} · ${c.title(l)}',
     subtitle: done ? '${c.bookTitle(l)} · ${l.chapterDone}' : c.bookTitle(l),
     button: done ? l.replayChapter : l.playChapter,
+    loot: done ? null : chapterLoot[c.id],
     onPlay: (navContext) => playChapter(navContext, c),
   );
 }
@@ -918,17 +922,17 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
         : null;
     final nextScript = next == null ? null : await ChapterScript.load(next.id);
     if (!context.mounted) return;
+    // İlk bitirişte ilerleme ve ganimet sunucuda yazılır, ganimet bölüm
+    // sonunda görünür (Murat 22 Ara).
+    final progress = StoryProgress.instance;
     final end = await StoryPlayer.open(
       context,
       script,
       hasNext: nextScript != null,
+      onFinished: index == progress.done
+          ? () => progress.finishChapter(index)
+          : null,
     );
-    if (end == StoryEnd.closed) return;
-    final progress = StoryProgress.instance;
-    if (index == progress.done) {
-      // İlerleme ve ilk bitiriş akçesi sunucuda (denge tablosu, Murat 19 Ara).
-      await progress.finishChapter(index);
-    }
     if (end != StoryEnd.next || next == null) return;
     chapter = next;
     script = nextScript;
@@ -951,6 +955,7 @@ Future<void> _sheet(
   required String title,
   required String subtitle,
   required String button,
+  Loot? loot,
   void Function(BuildContext context)? onPlay,
 }) {
   final messenger = ScaffoldMessenger.of(context);
@@ -985,6 +990,10 @@ Future<void> _sheet(
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: KamColors.inkDim),
               ),
+              if (loot != null) ...[
+                const SizedBox(height: 12),
+                _LootLine(loot),
+              ],
               const SizedBox(height: 14),
               KamButton(
                 label: button,
@@ -1007,4 +1016,44 @@ Future<void> _sheet(
       ),
     ),
   );
+}
+
+/// Bölüm kartında ilk bitirişte kazanılacaklar.
+class _LootLine extends StatelessWidget {
+  const _LootLine(this.loot);
+
+  final Loot loot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    const style = TextStyle(
+      fontFamily: KamFonts.title,
+      fontWeight: FontWeight.w700,
+      fontSize: 14,
+      color: KamColors.ink,
+    );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        Text('${l.chapterLoot}:', style: style),
+        for (final (item, n) in lootItems(loot))
+          Semantics(
+            label: '${tradeItemName(l, item)} $n',
+            excludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TradeItemIcon(item, size: 28),
+                const SizedBox(width: 4),
+                Text(kamNum(n), style: style),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }
