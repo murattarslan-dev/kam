@@ -11,13 +11,23 @@ import 'package:kam/app/economy/billing.dart';
 import 'package:kam/app/economy/crystal_store.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/l10n/tx.dart';
+import 'package:kam/app/screens/crystal_shop.dart';
 import 'package:kam/app/screens/home_screen.dart';
 import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/session.dart';
 import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam/app/widgets/nine_slice.dart';
 import 'package:kam_account/kam_account.dart';
 import 'package:kam_core/kam_core.dart';
+
+/// Mağazadaki fiyatlar (Murat onayı, 22 Ara).
+const _prices = {
+  'kristal_1': '₺49,99',
+  'kristal_2': '₺229,99',
+  'kristal_3': '₺449,99',
+  'kristal_4': '₺899,99',
+};
 
 class FakeBilling implements Billing {
   final events_ = StreamController<StoreEvent>.broadcast();
@@ -30,7 +40,9 @@ class FakeBilling implements Billing {
   @override
   Future<List<StoreProduct>> products(Set<String> ids) async => [
     if (sells)
-      for (final id in ids) StoreProduct(id: id, price: '₺$id'),
+      // Play ürünleri istenen sırayla vermeyebilir.
+      for (final id in ids.toList().reversed)
+        StoreProduct(id: id, price: _prices[id]!),
   ];
   @override
   Future<bool> buy(String id, String accountId) async => true;
@@ -105,6 +117,12 @@ void main() {
     await begin(saleOpen: false);
     await store.start('u', billing: billing);
     expect(store.open, isFalse);
+  });
+
+  test('her paket mağazadaki kendi fiyatını alır', () async {
+    await begin();
+    await store.start('u', billing: billing);
+    expect({for (final o in store.offers) o.pack.id: o.price}, _prices);
   });
 
   test('ödenen paket kristali verir ve kapatılır; tekrarı vermez', () async {
@@ -183,7 +201,7 @@ void main() {
         setAppLanguage(lang);
         addTearDown(() => setAppLanguage('tr'));
         store.debugSetOffers([
-          for (final p in crystalPacks) CrystalOffer(p, '₺1.749,99'),
+          for (final p in crystalPacks) CrystalOffer(p, _prices[p.id]!),
         ]);
         addTearDown(store.debugReset);
         tester.view.physicalSize = Size(w, 760);
@@ -238,7 +256,28 @@ void main() {
           find.bySemanticsLabel(RegExp('Kristal al|Buy crystals')).first,
         );
         await shot('kristal');
-        expect(find.text('₺1.749,99'), findsWidgets);
+        // Her fiyat kendi paketinin satırında.
+        final list = find
+            .ancestor(
+              of: find.text(crystalPackName(crystalPacks.first)),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        for (final p in crystalPacks) {
+          await tester.scrollUntilVisible(
+            find.text(crystalPackName(p)),
+            60,
+            scrollable: list,
+          );
+          final row = find.ancestor(
+            of: find.text(crystalPackName(p)),
+            matching: find.byType(NineSlice),
+          );
+          expect(
+            find.descendant(of: row.first, matching: find.text(_prices[p.id]!)),
+            findsOneWidget,
+          );
+        }
         await tester.tap(find.text(lang == 'tr' ? 'Raflar' : 'Shelves'));
         await shot('raflar');
         await tester.tap(
