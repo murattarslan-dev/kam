@@ -1425,7 +1425,6 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    const ink = KamColors.ink;
     return ParchmentDialog(
       title: l.rename,
       content: TextField(
@@ -1434,24 +1433,11 @@ class _RenameDialogState extends State<_RenameDialog> {
         maxLength: DisplayName.maxLength,
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _save(),
-        style: const TextStyle(color: ink, fontSize: 16),
-        cursorColor: KamColors.emberDark,
+        // Mürekkep renkleri ParchmentBox'tan gelir.
         decoration: InputDecoration(
           labelText: l.playerName,
           hintText: l.renameHint,
           errorText: _error,
-          filled: false,
-          labelStyle: const TextStyle(color: KamColors.inkDim),
-          floatingLabelStyle: const TextStyle(color: KamColors.inkDim),
-          hintStyle: const TextStyle(color: KamColors.inkDim),
-          counterStyle: const TextStyle(color: KamColors.inkDim),
-          errorStyle: const TextStyle(color: KamColors.kilimRed),
-          enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: KamColors.inkDim),
-          ),
-          focusedBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: ink, width: 2),
-          ),
         ),
       ),
       actions: [

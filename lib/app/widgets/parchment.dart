@@ -31,7 +31,10 @@ class ParchmentBox extends StatelessWidget {
       ),
       child: IconTheme.merge(
         data: const IconThemeData(color: KamColors.ink),
-        child: Padding(padding: padding, child: child),
+        child: Theme(
+          data: _inkFields(Theme.of(context)),
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
     if (!UiAssets.instance.has(UiAsset.dialogBox)) {
@@ -45,6 +48,41 @@ class ParchmentBox extends StatelessWidget {
       );
     }
     return NineSlice(UiAsset.dialogBox, child: content);
+  }
+
+  /// Uygulama teması koyu zemine göre açık yazılıdır; açık renkli parşömende
+  /// yazı alanının metni, imleci, ipucu ve sayacı mürekkep olur (geri
+  /// bildirim kutusu beyaz üstüne beyaz yazıyordu, 22 Ara).
+  static ThemeData _inkFields(ThemeData t) {
+    const dim = TextStyle(color: KamColors.inkDim);
+    OutlineInputBorder border(Color c, [double w = 1.2]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: c, width: w),
+    );
+    return t.copyWith(
+      textTheme: t.textTheme.copyWith(
+        bodyLarge: t.textTheme.bodyLarge?.copyWith(color: KamColors.ink),
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: KamColors.emberDark,
+        selectionColor: Color(0x559C4416),
+        selectionHandleColor: KamColors.emberDark,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0x55FFF6DC),
+        hintStyle: dim,
+        labelStyle: dim,
+        floatingLabelStyle: dim,
+        helperStyle: dim,
+        counterStyle: dim,
+        errorStyle: const TextStyle(color: KamColors.kilimRed),
+        enabledBorder: border(KamColors.inkDim),
+        focusedBorder: border(KamColors.ink, 2),
+        errorBorder: border(KamColors.kilimRed),
+        focusedErrorBorder: border(KamColors.kilimRed, 2),
+      ),
+    );
   }
 }
 
@@ -154,6 +192,8 @@ class ParchmentDialog extends StatelessWidget {
                   const SizedBox(height: 10),
                 if (message != null)
                   Text(message!, textAlign: TextAlign.center),
+                if (message != null && content != null)
+                  const SizedBox(height: 10),
                 ?content,
                 if (actions.isNotEmpty) ...[
                   const SizedBox(height: 18),
