@@ -98,10 +98,29 @@ void main() {
     expect(battle.state.outcome?.winner, Side.b);
   });
 
-  test('b1_arcura: Arçura katıldığı gibi 1. kademedir, evrimleşmez', () {
-    final boss = storyBattleDefs['b1_arcura']!.setup().b.field.single;
-    expect(boss.startTier, 1);
-    expect(boss.ownedTier, 1);
+  test('ekibe katılacaklar ve Bayanay hikayede de 1. kademedir', () {
+    UnitSetup foe(String id) => storyBattleDefs[id]!.setup().b.field.single;
+    final units = [
+      foe('b1_arcura'),
+      foe('b1_bayanay'),
+      foe('b1_kambar'),
+      foe('b3_abra'),
+      storyBattleDefs['b2_huma']!.setup().a.field.last,
+      for (final e in storyBattleDefs['b1_tepegoz']!.setup().scenario)
+        for (final o in e.then)
+          if (o is SpawnUnit) o.unit,
+    ];
+    expect(units.map((u) => u.def.id), [
+      'arcura',
+      'bayanay',
+      'kambar',
+      'abra',
+      'huma',
+      'kambar',
+    ]);
+    for (final u in units) {
+      expect((u.startTier, u.ownedTier), (1, 1), reason: u.def.id);
+    }
   });
 
   test('savaş → bölüm listesi bölüm dosyalarıyla aynı', () {

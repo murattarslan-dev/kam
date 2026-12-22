@@ -36,7 +36,7 @@ cast:
   abra:
     tr: "Abra"
     en: "Abra"
-    portrait: ../ui/heroes/hero_abra_3.webp
+    portrait: ../ui/heroes/hero_abra_1.webp
     cutout: true
     side: left
 

@@ -306,14 +306,13 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     ],
   ),
   // B2: göçebelerin avına el koyan Bayanay; payını alınca barışır.
+  // Sahnede yayıyla göründüğü gibi ilk kademesinde (Murat 22 Ara).
   'b1_bayanay': _boss(
     'Bayanay',
     target: const StoryTarget(1, 0),
     seed: 2102,
     boss: UnitSetup(
       def: Roster.bayanay,
-      ownedTier: 2,
-      startTier: 2,
       baseStats: Roster.bayanay.baseStats.scaled(_b1BayanayScale),
     ),
     field: const [
@@ -322,15 +321,14 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       UnitSetup(def: Roster.arcura),
     ],
   ),
-  // B3: kara kamın zincirli Kambar'ı; savaştan sonra özgür kalır.
+  // B3: kara kamın zincirli Kambar'ı; savaştan sonra özgür kalır. Ekibe
+  // katıldığı gibi ilk kademesindedir (Murat 22 Ara).
   'b1_kambar': _boss(
     'Kara kamın Kambar\'ı',
     target: const StoryTarget(2, 0),
     seed: 2103,
     boss: UnitSetup(
       def: Roster.kambar,
-      ownedTier: 2,
-      startTier: 2,
       baseStats: Roster.kambar.baseStats.scaled(_b1KambarScale),
     ),
     field: const [
@@ -363,7 +361,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
         when: UnitHpBelow('b0', 0.5),
         then: [
           ShowDialogue('Bozkırdan dörtnala bir yılkı iyesi gelir'),
-          SpawnUnit(Side.a, UnitSetup(def: Roster.kambar, ownedTier: 2)),
+          SpawnUnit(Side.a, UnitSetup(def: Roster.kambar)),
         ],
       ),
       ScenarioEvent(
@@ -588,7 +586,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     field: const [
       UnitSetup(def: Roster.dagHani),
       UnitSetup(def: Roster.tulpar),
-      UnitSetup(def: Roster.huma, ownedTier: 2, hpRatio: 0.6, id: 'a_huma'),
+      UnitSetup(def: Roster.huma, hpRatio: 0.6, id: 'a_huma'),
     ],
     bench: const [
       UnitSetup(def: Roster.kambar),
@@ -738,7 +736,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // --- Üçüncü Sezon (S3 senaryosu, Murat onayı 21 Ara) ---
   // Ekip S2 sonundaki gibi: Dağ Hanı, Tulpar, Kambar, Arçura, Hüma; Abra
   // 2. bölümde katılır; Gökbörü 8. ve 9. bölümde misafir (babanın kurdu).
-  // B2: kuruyan son pınarın suyunu dibe çeken Abra (tek başına, büyütülmüş).
+  // B2: kuruyan son pınarın suyunu dibe çeken Abra (tek başına, büyütülmüş;
+  // ekibe katıldığı gibi ilk kademesinde, Murat 22 Ara).
   // Ölmez: canı yarıya inince dibe çekilir.
   'b3_abra': _boss(
     'Abra',
@@ -746,8 +745,6 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     seed: 2302,
     boss: UnitSetup(
       def: Roster.abra,
-      ownedTier: 3,
-      startTier: 3,
       baseStats: Roster.abra.baseStats.scaled(_b3AbraScale),
     ),
     field: const [
@@ -1019,8 +1016,8 @@ UnitSetup _yelbegen(double scale, {int tier = 2}) => UnitSetup(
 const double _sahmeranScale = 2.9;
 const double _p4ItbarakScale = 0.82;
 const double _b1ArcuraScale = 1.37;
-const double _b1BayanayScale = 1.75;
-const double _b1KambarScale = 2.1;
+const double _b1BayanayScale = 2.22;
+const double _b1KambarScale = 2.55;
 const double _b1TepegozScale = 1.96;
 const double _b1YutpaScale = 2.41;
 const double _b1EsikScale = 1.02;
@@ -1029,7 +1026,7 @@ const double _b2KapiScale = 1.18;
 const double _b2ObaScale = 0.97;
 const double _b2YelbegenKapiScale = 1.68;
 const double _b2YelbegenKapiItbarakScale = 1.14;
-const double _b2HumaScale = 1.37;
+const double _b2HumaScale = 1.34;
 const double _b2YelbegenObaScale = 1.7;
 const double _b2YelbegenObaItbarakScale = 1.11;
 const double _b2SahmeranScale = 0.87;
@@ -1037,7 +1034,7 @@ const double _b2YolScale = 1.33;
 const double _b2YolItbarakScale = 0.91;
 const double _b1ErlikScale = 1.21;
 const double _b2AlbastiScale = 1.99;
-const double _b3AbraScale = 4.1;
+const double _b3AbraScale = 6.0;
 const double _b3GecitScale = 1.47;
 const double _b3GecitItbarakScale = 1.12;
 const double _b3YagmaciScale = 1.25;
