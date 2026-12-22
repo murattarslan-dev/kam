@@ -1,0 +1,129 @@
+name: Google Play sürümü
+
+# Elle çalıştırılır (master'dan). Kurulum: tool/play/README.md
+# PR'da yalnız AAB'nin derlendiği denetlenir (test imzasıyla, yükleme yok).
+on:
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: Nereye gitsin?
+        type: choice
+        default: internal
+        options:
+          - internal
+          - alpha
+          - yalniz-derle
+  pull_request:
+    paths:
+      - .github/workflows/play-store.yml
+      - android/**
+      - tool/play/**
+
+concurrency:
+  group: play-store-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # app-apk.yml ile aynı sürüm (Gradle 8.12 / AGP 8.9).
+          flutter-version: 3.35.7
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test
+        if: github.event_name == 'workflow_dispatch'
+        run: flutter test test/app test/sandbox
+
+      - name: Yükleme anahtarı
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE_B64: ${{ secrets.KAM_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Yükleme anahtarı yok. Önce tool/play/setup.sh çalıştırılmalı."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          echo "KAM_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+
+      - name: Build AAB
+        env:
+          KAM_UPLOAD_PASSWORD: ${{ secrets.KAM_UPLOAD_PASSWORD }}
+        run: >
+          flutter build appbundle --release -t lib/app/main.dart
+          --build-number=${{ github.run_number }}
+          --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
+          --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
+          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+
+      - name: Boyut
+        run: ls -l build/app/outputs/bundle/release/
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: kam-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+  # İlk sürüm Play Console'a elle yüklenir; dosya telefondan zipsiz insin.
+  ilk-surum:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.hedef == 'yalniz-derle'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kam-aab
+      - name: test-apk sürümüne koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv app-release.aab kam.aab
+          gh release upload test-apk kam.aab --clobber
+
+  play:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.hedef != 'yalniz-derle'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kam-aab
+          path: aab
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAY_SA }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Play'e yükle
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          HEDEF: ${{ inputs.hedef }}
+        run: python3 tool/play/upload.py com.murattarslan.kam aab/app-release.aab "$HEDEF"

@@ -35,14 +35,25 @@ android {
 
     // Ortak TEST imza anahtarı (repoda, şifreler açık). CI'daki ve
     // bilgisayarlardaki tüm test APK'ları bununla imzalanır; böylece yeni
-    // sürüm eskisinin üstüne kurulur. MAĞAZA sürümü için ayrı, gizli bir
-    // yükleme anahtarı oluşturulacak; o anahtar repoya konmaz.
+    // sürüm eskisinin üstüne kurulur. MAĞAZA sürümü ayrı, gizli bir yükleme
+    // anahtarıyla imzalanır: anahtarın yolu ve şifresi KAM_UPLOAD_KEYSTORE /
+    // KAM_UPLOAD_PASSWORD ortam değişkenleriyle gelir (bkz. tool/play),
+    // repoya konmaz.
+    val uploadKeystore = System.getenv("KAM_UPLOAD_KEYSTORE")?.takeIf { it.isNotEmpty() }
     signingConfigs {
         create("kamTest") {
             storeFile = file("kam-debug.keystore")
             storePassword = "android"
             keyAlias = "kamdebug"
             keyPassword = "android"
+        }
+        if (uploadKeystore != null) {
+            create("kamUpload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("KAM_UPLOAD_PASSWORD")
+                keyAlias = "kam-upload"
+                keyPassword = System.getenv("KAM_UPLOAD_PASSWORD")
+            }
         }
     }
 
@@ -51,7 +62,9 @@ android {
             signingConfig = signingConfigs.getByName("kamTest")
         }
         release {
-            signingConfig = signingConfigs.getByName("kamTest")
+            signingConfig = signingConfigs.getByName(
+                if (uploadKeystore != null) "kamUpload" else "kamTest"
+            )
         }
     }
 }

@@ -41,8 +41,9 @@ class AppSession extends ChangeNotifier {
   bool get isGuest => account?.isGuest ?? true;
   Set<LinkProvider> get linkedProviders => account?.linkedProviders ?? const {};
 
-  /// Google bağlama yalnız istemci kimliği verildiyse açık.
-  bool get canLinkGoogle => _config.googleWebClientId.isNotEmpty;
+  /// Google bağlama yalnız istemci kimliği verildiyse açık. Web'de
+  /// google_sign_in `authenticate()` desteklenmez; web yalnız test için.
+  bool get canLinkGoogle => !kIsWeb && _config.googleWebClientId.isNotEmpty;
 
   /// Apple bağlama yalnız iOS'ta (Android'de web akışı ayrı ayar ister).
   bool get canLinkApple =>
