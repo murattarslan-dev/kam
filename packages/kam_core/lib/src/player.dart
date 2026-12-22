@@ -111,6 +111,12 @@ class PlayerData {
   /// Kazanılmış/alınmış çıkartma setleri (varsayılan setler yazılmaz).
   final Set<String> stickers = {};
 
+  /// Üç Dünya (bkz. worlds.dart): ilerlemenin haftası, o hafta geçilen
+  /// bölüm ve bugüne dek ulaşılan en ileri bölüm (dünya adı → bölüm).
+  int worldWeek = 0;
+  final Map<String, int> worldFloors = {};
+  final Map<String, int> worldBest = {};
+
   // ---------------------------------------------------------------------
   // JSON
 
@@ -177,6 +183,10 @@ class PlayerData {
       for (final s in j['stickers'] as List? ?? [])
         if (stickerSetById.containsKey('$s')) '$s',
     ]);
+    final worlds = j['worlds'] as Map? ?? const {};
+    d.worldWeek = i(worlds['week']);
+    d.worldFloors.addAll(ints(worlds['floors']));
+    d.worldBest.addAll(ints(worlds['best']));
     d.settings.addAll({
       for (final e in (j['settings'] as Map? ?? const {}).entries)
         '${e.key}': e.value,
@@ -213,6 +223,7 @@ class PlayerData {
     'teams': teams,
     'settings': settings,
     'stickers': stickers.toList()..sort(),
+    'worlds': {'week': worldWeek, 'floors': worldFloors, 'best': worldBest},
   };
 
   static HeroElement? _element(String name) {
@@ -813,7 +824,8 @@ class PlayerData {
 
   /// Savaş sonu gelişim ve ganimet. [team]: oyuncunun takımı (yedek dahil).
   /// Yalnız oyuncunun kendi takımı işlenir. [growthOnly] (hikaye): XP ve
-  /// uyum işlenir, can ve ganimet işlenmez.
+  /// uyum işlenir, can ve ganimet işlenmez. [fixedLoot]: başka yerde
+  /// verilmiş ganimet (Üç Dünya bölümü), yalnız rapora yazılır.
   BattleRewards applyBattle({
     required List<BattleUnitResult> team,
     required bool won,
@@ -822,6 +834,7 @@ class PlayerData {
     required Random rng,
     required int now,
     bool growthOnly = false,
+    (Loot, Set<String>)? fixedLoot,
   }) {
     final ids = [
       for (final u in team)
@@ -911,8 +924,8 @@ class PlayerData {
       kamGain: kamGain,
       kamBefore: kamBefore,
       kamAfter: kamLevel,
-      loot: loot,
-      opened: opened,
+      loot: fixedLoot?.$1 ?? loot,
+      opened: fixedLoot?.$2 ?? opened,
     );
   }
 }

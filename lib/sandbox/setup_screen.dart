@@ -31,8 +31,17 @@ enum Opponent { bot, hotseat }
 enum FirstMove { me, rival, random }
 
 /// PvP takım seçimi: dostluk ganimetsizdir (tam can), meydan okuma
-/// ve sıralama savaşı ganimetli (kalan canla).
-enum PvpPick { none, friendly, challenge, tournament, ranked }
+/// ve sıralama savaşı ganimetli (kalan canla). [world]/[worldTired]: Üç
+/// Dünya (tam canla / Bozkır'da kalan canla).
+enum PvpPick {
+  none,
+  friendly,
+  challenge,
+  tournament,
+  ranked,
+  world,
+  worldTired,
+}
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({
@@ -437,6 +446,8 @@ class _SetupScreenState extends State<SetupScreen> {
                         'TURNUVA TAKIMI',
                         'TOURNAMENT TEAM',
                       ),
+                      PvpPick.world ||
+                      PvpPick.worldTired => tx('ÜÇ DÜNYA', 'THREE WORLDS'),
                       PvpPick.ranked => tx('SIRALAMA SAVAŞI', 'RANKED BATTLE'),
                       PvpPick.none =>
                         widget.practice
@@ -466,6 +477,14 @@ class _SetupScreenState extends State<SetupScreen> {
                     PvpPick.tournament => tx(
                       'Turnuva takımın · kopyan da bununla savaşır, herkes tam canla',
                       'Your tournament team · your copy fights with it too, everyone at full health',
+                    ),
+                    PvpPick.world => tx(
+                      'Takımını kur · herkes tam canla',
+                      'Build your team · everyone at full health',
+                    ),
+                    PvpPick.worldTired => tx(
+                      'Takımını kur · kalan canla girersin',
+                      'Build your team · you fight with remaining health',
                     ),
                     PvpPick.none =>
                       widget.practice
@@ -730,6 +749,7 @@ class _SetupScreenState extends State<SetupScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.pvp == PvpPick.challenge ||
+                    widget.pvp == PvpPick.worldTired ||
                     widget.pvp == PvpPick.ranked)
                   () {
                     final cost = _healCost();
