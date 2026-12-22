@@ -21,7 +21,7 @@ Sonraki sürümlerde iş akışını `internal` (dahili test) ya da `alpha` (kap
 Aynı Google Cloud projesinde, Google Auth Platform altında:
 
 1. İzin ekranını doldur ve yayına al (yalnız ad ve e-posta kullanılır).
-2. Web istemcisi aç. Kimliği GitHub'da `GOOGLE_WEB_CLIENT_ID` değişkenine ve Supabase'de Google sağlayıcısının "Client IDs" alanına yazılır.
+2. Web istemcisi aç. Kimliği (gizli değildir) `play-store.yml` ve `app-apk.yml` dosyalarında durur; aynısı Supabase'de Google sağlayıcısının "Client IDs" alanına da yazılır.
 3. `com.murattarslan.kam` için her imzaya bir Android istemcisi aç:
    - test APK'sı: `3A:CC:0D:F5:21:00:76:DB:43:E9:8F:7D:1B:DB:40:E3:55:15:D8:B2`
    - Play sürümü: Play Console'daki **uygulama imzalama anahtarının** SHA-1'i (yükleme anahtarınınki değil)
