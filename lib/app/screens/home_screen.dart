@@ -159,8 +159,12 @@ class _HomeScreenState extends State<HomeScreen> {
               if (_tab == _Section.story)
                 StoryMap(
                   indicatorArea: _StoryHome.mapArea,
-                  // Üst köşelerdeki kenar ikonlarının altında kalsın.
-                  indicatorPadding: const EdgeInsets.only(top: 130),
+                  // Koyu gölgede oklar üst köşelerdeki ikonların altında
+                  // kalır; kenar çubuğunda bölge zaten çubuğun dışıdır.
+                  indicatorPadding: homeSideStyle == HomeSideStyle.bar
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.only(top: 184),
+                  covers: [_StoryHome.leftIcons, _StoryHome.rightIcons],
                 )
               else ...[
                 const KamBackdrop(
@@ -210,47 +214,183 @@ class _StoryHome extends StatelessWidget {
   /// Kenar oklarının durabileceği bölge: üst çubukla "Devam et" arası.
   static final mapArea = GlobalKey(debugLabel: 'mapArea');
 
+  /// Gölgeli görünümde ikon sütunları: altlarında kalan pin için ok çıkar.
+  static final leftIcons = GlobalKey(debugLabel: 'leftIcons');
+  static final rightIcons = GlobalKey(debugLabel: 'rightIcons');
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    final go = Container(
+      constraints: const BoxConstraints(maxWidth: 420),
+      padding: const EdgeInsets.fromLTRB(40, 4, 40, 10),
+      child: ListenableBuilder(
+        listenable: StoryProgress.instance,
+        builder: (context, _) => KamButton(
+          label: StoryProgress.instance.current == null
+              ? tx('Üç Dünya', 'Three Worlds')
+              : l.continueStory,
+          icon: Icons.play_arrow_rounded,
+          asset: UiAsset.iconPlay,
+          onPressed: () => _openChapter(context),
+        ),
+      ),
+    );
+    if (homeSideStyle == HomeSideStyle.bar) {
+      return Column(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(child: SizedBox.expand(key: mapArea)),
+                      go,
+                    ],
+                  ),
+                ),
+                const _SideBar(),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          const _ChatStrip(),
+        ],
+      );
+    }
     return Column(
       children: [
         Expanded(
           child: Stack(
             key: mapArea,
-            children: const [
+            children: [
               Positioned(
-                left: 6,
-                top: 10,
-                child: _SideColumn([_Side.events, _Side.ranking]),
+                left: 0,
+                top: 0,
+                child: _SideShade(
+                  left: true,
+                  child: _SideColumn(key: leftIcons, const [
+                    _Side.events,
+                    _Side.ranking,
+                  ]),
+                ),
               ),
               Positioned(
-                right: 6,
-                top: 10,
-                child: _SideColumn([_Side.mail, _Side.friends, _Side.oba]),
+                right: 0,
+                top: 0,
+                child: _SideShade(
+                  left: false,
+                  child: _SideColumn(key: rightIcons, const [
+                    _Side.mail,
+                    _Side.friends,
+                    _Side.oba,
+                  ]),
+                ),
               ),
             ],
           ),
         ),
-        Container(
-          constraints: const BoxConstraints(maxWidth: 420),
-          padding: const EdgeInsets.fromLTRB(40, 4, 40, 10),
-          child: ListenableBuilder(
-            listenable: StoryProgress.instance,
-            builder: (context, _) => KamButton(
-              label: StoryProgress.instance.current == null
-                  ? tx('Üç Dünya', 'Three Worlds')
-                  : l.continueStory,
-              icon: Icons.play_arrow_rounded,
-              asset: UiAsset.iconPlay,
-              onPressed: () => _openChapter(context),
-            ),
-          ),
-        ),
+        go,
         const _ChatStrip(),
       ],
     );
   }
+}
+
+/// Ana sayfa ikonlarının iki deneme görünümü; seçilmeyeni kaldırılacak.
+enum HomeSideStyle { bar, shade }
+
+HomeSideStyle homeSideStyle = HomeSideStyle.bar;
+
+/// Kenar çubuğu: alt çubuğun deri ve kilim görseli dikey durur, beş ikon tek
+/// yerde. Harita çubuğun soluna kadar kaydığı için altında pin kalmaz.
+class _SideBar extends StatelessWidget {
+  const _SideBar();
+
+  @override
+  Widget build(BuildContext context) {
+    const items = _SideColumn([
+      _Side.events,
+      _Side.ranking,
+      _Side.mail,
+      _Side.friends,
+      _Side.oba,
+    ], bar: true);
+    final compact = MediaQuery.sizeOf(context).width < 380;
+    return SizedBox(
+      width: compact ? 62 : 72,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (UiAssets.instance.has(UiAsset.bottomBar))
+            const RotatedBox(
+              quarterTurns: 3,
+              child: NineSlice(UiAsset.bottomBar, scale: 6),
+            )
+          else
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                color: KamColors.leather,
+                border: Border(left: BorderSide(color: KamColors.bronze)),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+            // Kısa ekranda (yatay telefon) çubuk kendi içinde kayar.
+            child: Center(child: SingleChildScrollView(child: items)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// İkon sütununun arkasındaki koyu gölge; haritaya doğru yumuşakça erir.
+/// Gölge dokunuşu tutmaz: ikonların dışında kalan pine dokunulabilir.
+class _SideShade extends StatelessWidget {
+  const _SideShade({required this.left, required this.child});
+
+  final bool left;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.white, Colors.white, Colors.transparent],
+              stops: [0, 0.78, 1],
+            ).createShader(r),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: left ? Alignment.centerLeft : Alignment.centerRight,
+                  end: left ? Alignment.centerRight : Alignment.centerLeft,
+                  colors: const [
+                    Color(0xF0120D09),
+                    Color(0xD9120D09),
+                    Color(0x00120D09),
+                  ],
+                  stops: const [0, 0.55, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(left ? 6 : 34, 10, left ? 34 : 6, 34),
+        child: child,
+      ),
+    ],
+  );
 }
 
 enum _Section { story, heroes, battle, market, inventory }
@@ -736,9 +876,12 @@ String _formatNumber(int v) {
 }
 
 class _SideColumn extends StatelessWidget {
-  const _SideColumn(this.items);
+  const _SideColumn(this.items, {super.key, this.bar = false});
 
   final List<_Side> items;
+
+  /// Kenar çubuğunun içinde mi: yan boşluk yok, ikonlar biraz küçük.
+  final bool bar;
 
   @override
   Widget build(BuildContext context) {
@@ -757,7 +900,9 @@ class _SideColumn extends StatelessWidget {
                   title: title,
                   asset: asset,
                   icon: icon,
-                  size: compact ? 42 : 48,
+                  size: (compact ? 42 : 48) - (bar ? 2 : 0),
+                  sidePadding: bar ? 4 : 9,
+                  fontSize: bar ? 9 : 11,
                   badge: badge,
                   onTap: () => _openSide(context, s),
                 );
@@ -820,6 +965,8 @@ class _SideButton extends StatelessWidget {
     required this.icon,
     required this.size,
     required this.onTap,
+    this.sidePadding = 9,
+    this.fontSize = 11,
     this.badge = 0,
   });
 
@@ -828,6 +975,8 @@ class _SideButton extends StatelessWidget {
   final IconData icon;
   final double size;
   final VoidCallback onTap;
+  final double sidePadding;
+  final double fontSize;
 
   /// Okunmamış sayısı (0: rozet yok).
   final int badge;
@@ -841,7 +990,7 @@ class _SideButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: size + 18,
+          width: size + sidePadding * 2,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -910,12 +1059,12 @@ class _SideButton extends StatelessWidget {
                 child: Text(
                   title,
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: KamFonts.title,
-                    fontSize: 11,
+                    fontSize: fontSize,
                     fontWeight: FontWeight.w700,
                     color: KamColors.bone,
-                    shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                    shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
                   ),
                 ),
               ),
