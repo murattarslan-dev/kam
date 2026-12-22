@@ -4,6 +4,7 @@ import '../story/story_progress.dart';
 /// Hikaye portreleri profil resmi olarak (Murat 20 Ara): karakterin ilk
 /// göründüğü bölüm bitirilince seçilebilir. Yalnız normal portre (1. ifade)
 /// kullanılır, duygu ifadeleri hikaye sahnelerinde kalır (Murat 22 Ara).
+/// Delikanlı yok: varsayılan avatar zaten onun yüzü.
 /// Arka planlar hikaye sahnelerinden. Değer `hikaye<karakter>_1`:
 /// profiles.avatar denetimi son rakamdan önce alt çizgi kabul etmez.
 class StoryAvatar {
@@ -82,14 +83,5 @@ const storyAvatars = [
     crop: (0.5, 0.25, 0.62),
     nameTr: 'Emçi',
     nameEn: 'The Healer',
-  ),
-  StoryAvatar(
-    id: 'delikanli',
-    width: 712,
-    chapter: 'p4',
-    background: 'bg_p4_mezar.jpg',
-    crop: (0.5, 0.25, 0.6),
-    nameTr: 'Delikanlı',
-    nameEn: 'The Youth',
   ),
 ];

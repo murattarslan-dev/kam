@@ -13,8 +13,12 @@ void main() {
       'assets/story/portrait_baba_1.png',
       'assets/story/portrait_cocuk_1.png',
       'assets/story/portrait_emci_1.png',
-      'assets/story/portrait_delikanli_1.png',
     ]);
+  });
+
+  test('listeden kalkan Delikanlı varsayılan avatara döner', () {
+    expect(PlayerAvatars.path('hikayedelikanli_1'), isNull);
+    expect(PlayerAvatars.background('hikayedelikanli_1'), isNull);
   });
 
   test('değerler sunucudaki profiles.avatar denetimine uyar', () {
