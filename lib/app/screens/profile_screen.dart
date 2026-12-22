@@ -1484,7 +1484,7 @@ class _AccountPanelState extends State<_AccountPanel> {
   bool _deleting = false;
 
   static final _privacyUrl = Uri.parse(
-    'https://www.murattarslan.com/kam/gizlilik/',
+    'https://kam.murattarslan.com/gizlilik/',
   );
 
   Future<void> _link(LinkProvider provider) async {
