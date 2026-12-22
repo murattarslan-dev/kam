@@ -57,6 +57,12 @@ class StoryProgress extends ChangeNotifier {
     );
   }
 
+  /// Reklam izlendi: bölümün ganimeti bir kez daha verilir; olmazsa null.
+  Future<core.ChapterReward?> doubleChapter(int index) async {
+    final r = await _s.call('chapter_double', {'index': index});
+    return r.ok ? core.ChapterReward.fromJson(r.result) : null;
+  }
+
   /// Yan hikayenin [episode]. bölümü bitti.
   Future<bool> finishSideEpisode(SideStory s, int episode) async =>
       (await _s.call('side_done', {'side': s.id, 'episode': episode})).ok;

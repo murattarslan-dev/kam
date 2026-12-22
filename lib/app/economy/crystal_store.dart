@@ -12,18 +12,31 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:kam_core/kam_core.dart';
 
+import '../preview.dart';
 import '../server/game_server.dart';
 import 'billing.dart';
 import 'play_billing.dart';
 
 class CrystalOffer {
-  const CrystalOffer(this.pack, this.price);
+  const CrystalOffer(this.pack, this.price, {this.preview = false});
 
   final CrystalPack pack;
 
   /// Mağazanın verdiği, para birimi dahil fiyat.
   final String price;
+
+  /// Deneme sürümünde satış açılmadan gösterilen örnek; alınamaz.
+  final bool preview;
 }
+
+/// Onaylı fiyatlar (Murat 22 Ara), yalnız örnek gösterimde. Satışta fiyatı
+/// mağaza verir.
+const _previewPrices = {
+  'kristal_1': '₺49,99',
+  'kristal_2': '₺229,99',
+  'kristal_3': '₺449,99',
+  'kristal_4': '₺899,99',
+};
 
 enum CrystalNews { received, pending, failed }
 
@@ -50,11 +63,24 @@ class CrystalStore extends ChangeNotifier {
   Stream<(CrystalNews, int)> get news => _news.stream;
 
   /// Hesap açılınca (ve değişince) çağrılır.
-  Future<void> start(String account, {Billing? billing}) async {
+  Future<void> start(
+    String account, {
+    Billing? billing,
+    bool preview = kPreview,
+  }) async {
     if (_account == account) return;
     _account = account;
     _offers = const [];
     _buying = null;
+    if (preview) {
+      // Çağrı ekran çizilirken gelebilir; haber çizim bitince verilir.
+      await null;
+      _offers = [
+        for (final p in crystalPacks)
+          CrystalOffer(p, _previewPrices[p.id]!, preview: true),
+      ];
+      notifyListeners();
+    }
     try {
       _billing = billing ?? _billing ?? createBilling();
       final b = _billing;
@@ -78,7 +104,7 @@ class CrystalStore extends ChangeNotifier {
   }
 
   Future<void> buy(CrystalOffer o) async {
-    if (_buying != null) return;
+    if (_buying != null || o.preview) return;
     _setBuying(o.pack.id);
     try {
       if (await _billing!.buy(o.pack.id, _account)) return;

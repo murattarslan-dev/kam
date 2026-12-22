@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:kam_core/kam_core.dart' show TourPlace, stickerSetById;
+import 'package:kam_core/kam_core.dart'
+    show TourPlace, crystalPackById, stickerSetById;
 
+import '../screens/crystal_shop.dart';
 import '../events/event_service.dart' show tourPlaceLabel;
 import '../oba/oba_mail.dart';
 import '../audio/sfx.dart';
@@ -326,7 +328,10 @@ class _DeleteBackground extends StatelessWidget {
       };
       return (
         l.mailPurchaseTitle,
-        l.mailPurchaseBody(m.productId, store),
+        l.mailPurchaseBody(switch (crystalPackById[m.productId]) {
+          final p? => crystalPackName(p),
+          null => m.productId,
+        }, store),
         UiAsset.iconCrystal,
         Icons.diamond_outlined,
         KamColors.gold,

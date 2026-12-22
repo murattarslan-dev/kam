@@ -2,7 +2,7 @@
 //
 // Uygulama Google Play'in imzalı satın alma kaydını yollar; imza Play
 // Console'daki lisans anahtarıyla (herkese açık RSA anahtarı) burada
-// doğrulanır. Satın alma anahtarı purchases tablosunda tekildir: aynı
+// doğrulanır. Satın alma anahtarı purchases.receipt_id'de tekildir: aynı
 // kayıt ikinci kez kristal vermez. Uygulama, cevap gelince satın almayı
 // Play'de tüketir; cevap gelmezse sonraki açılışta yeniden yollar.
 //
@@ -50,12 +50,11 @@ export async function iapAction(
       quantity,
     }, now);
     if (out.error) throw new RuleError(out.error);
+    // Satır eklenince purchases_mail tetikleyicisi alındı postasını yazar.
     const added = await tx`insert into public.purchases
-        (token, player_id, product, quantity, crystals, order_id, purchased_at)
-      values (${p.purchaseToken}, ${uid}, ${p.productId}, ${quantity},
-        ${out.result.crystals}, ${p.orderId ?? ""},
-        ${new Date(Number(p.purchaseTime ?? now))})
-      on conflict (token) do nothing returning token`;
+        (player_id, store, product_id, receipt_id)
+      values (${uid}, 'google', ${p.productId}, ${p.purchaseToken})
+      on conflict (receipt_id) do nothing returning id`;
     if (!added.length) {
       // Daha önce verildi, cevap uygulamaya ulaşmamış: yalnız tüketilsin.
       return { state: st.data, rev: st.rev, result: { crystals: 0, already: true } };

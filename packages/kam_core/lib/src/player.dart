@@ -91,6 +91,9 @@ class PlayerData {
   /// Geçilen ana bölüm sayısı ve yan hikaye başına geçilen bölüm.
   int storyDone = 0;
 
+  /// Ganimeti reklamla ikiye katlanan son bölümün sırası (1'den); 0: yok.
+  int storyDoubled = 0;
+
   /// Parça/cevher ganimeti verilmiş bölüm sayısı (bkz. [_settleStoryLoot]).
   int storyLooted = 0;
   final Map<String, int> side = {};
@@ -169,6 +172,7 @@ class PlayerData {
     final story = j['story'] as Map? ?? const {};
     d.storyDone = i(story['done']).clamp(0, storyChapterIds.length);
     d.storyLooted = i(story['loot']).clamp(0, d.storyDone);
+    d.storyDoubled = i(story['doubled']).clamp(0, d.storyDone);
     d.side.addAll(ints(story['side']));
     d.research.addAll([
       for (final s in j['research'] as List? ?? [])
@@ -221,7 +225,12 @@ class PlayerData {
     'chests': {for (final e in chests.entries) e.key.name: e.value},
     'chestChoice': chestChoice,
     'toz': {'copies': tozCopies, 'equipped': tozEquipped},
-    'story': {'done': storyDone, 'loot': storyLooted, 'side': side},
+    'story': {
+      'done': storyDone,
+      'loot': storyLooted,
+      'doubled': storyDoubled,
+      'side': side,
+    },
     'research': research.toList()..sort(),
     'shelf': {'day': shelfDay, 'bought': shelfBought},
     'arena': arena.toJson(),
@@ -703,6 +712,22 @@ class PlayerData {
     return opened;
   }
 
+  static const _adChest = 'adChest';
+
+  /// Bugün reklamla alınabilecek günlük sandık.
+  int adChestLeft(int now) => ShelfRules.dayOf(now) == shelfDay
+      ? max(0, EconomyRules.adChestsPerDay - (shelfBought[_adChest] ?? 0))
+      : EconomyRules.adChestsPerDay;
+
+  /// Ödüllü reklamın sandığı. Reklamın izlendiğini telefon bildirir;
+  /// kötüye kullanımı günlük sınır tutar.
+  void takeAdChest(int now) {
+    _rollShelfDay(now);
+    _need(adChestLeft(now) > 0, 'sold_out');
+    shelfBought[_adChest] = (shelfBought[_adChest] ?? 0) + 1;
+    chests[ChestKind.daily] = chestsOf(ChestKind.daily) + 1;
+  }
+
   /// Bir sandık açar: akçe, rastgele parça ve cevher hemen verilir;
   /// seçmeli parçalar oyuncu seçince ([chooseChestShards]).
   ChestReward openChest(ChestKind k, Random rng) {
@@ -744,10 +769,6 @@ class PlayerData {
     return cost;
   }
 
-  /// Ödüllü reklamla bir kahramanın canı dolar (reklam doğrulaması gelince
-  /// sunucu ayrıca denetleyecek).
-  void healOne(String id) => health.remove(id);
-
   /// Hiç kaydı olmayan kahramanlar için uyum saati başlatılır.
   void ensureBond(Iterable<String> ids, int now) {
     for (final id in ids) {
@@ -763,6 +784,18 @@ class PlayerData {
     if (index != storyDone) return null;
     _settleStoryLoot();
     storyDone = storyLooted = index + 1;
+    final loot = chapterLoot[storyChapterIds[index]]!;
+    akce += loot.akce;
+    addOre(loot.ore);
+    return ChapterReward(loot: loot, opened: addShards(loot.shards));
+  }
+
+  /// Ödüllü reklam: en son bitirilen bölümün ganimetini bir kez daha verir.
+  /// Bölüm başına bir kez, sıradaki bölüm bitmeden (Murat 22 Ara).
+  ChapterReward doubleChapter(int index) {
+    _need(index >= 0 && index == storyDone - 1, 'bad_chapter');
+    _need(storyDoubled < storyDone, 'doubled');
+    storyDoubled = storyDone;
     final loot = chapterLoot[storyChapterIds[index]]!;
     akce += loot.akce;
     addOre(loot.ore);

@@ -6,10 +6,9 @@
 ///   canla dirilir, canı ne kadarsa onunla savaşa alınabilir.
 /// - Savaş içi evrimde can yüzdesi korunur; çıkışta 1. kademe canına aynı
 ///   oranla döner.
-/// - Hızlandırma: ödüllü reklamla bir kahraman, kristalle tüm kadro anında
-///   dolar. Kristal bedeli sabit değil, dolacak can kadar (Murat 19 Ara):
-///   kendiliğinden dolması 1 dakika sürecek can başına 1 kristal. Reklam
-///   henüz yok; test derlemesinde doldurma ücretsiz.
+/// - Hızlandırma: kristalle tüm kadro anında dolar. Bedel sabit değil,
+///   dolacak can kadar (Murat 19 Ara): kendiliğinden dolması 1 dakika
+///   sürecek can başına 1 kristal.
 ///
 /// Kurallar ortak pakette (packages/kam_core), can kaydı sunucuda; savaş
 /// sonunu ve doldurmayı sunucu yazar.
@@ -52,10 +51,6 @@ class HeroHealth extends ChangeNotifier {
   int healCost(Iterable<HeroDef> heroes) => _s.data.healCost(heroes, _s.now());
 
   Future<void> load() async {}
-
-  /// Ödüllü reklam: bir kahraman anında dolar.
-  Future<bool> fill(String heroId) async =>
-      (await _s.call('heal_ad', {'hero': heroId})).ok;
 
   /// Kristal: verilen kadro anında dolar; bedel sunucuda düşülür.
   Future<bool> fillWithCrystals(Iterable<String> heroIds) async =>

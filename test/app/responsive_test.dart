@@ -276,7 +276,7 @@ List<MailItem> sampleMail() => [
   MailItem(
     id: 1,
     kind: MailKind.purchase,
-    data: const {'product_id': 'kristal_paketi_buyuk_1200', 'store': 'google'},
+    data: const {'product_id': 'kristal_1', 'store': 'google'},
     at: DateTime(2026, 12, 18, 9, 5),
   ),
   for (var i = 0; i < 6; i++)

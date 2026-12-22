@@ -135,7 +135,7 @@ void main() {
       expect(d.hpOf('bozkurt', m, 0), 0);
       expect(d.hpOf('bozkurt', m, 1000), 2500);
       expect(d.hpOf('bozkurt', m, 2000), 5000);
-      d.healOne('bozkurt');
+      d.health.remove('bozkurt');
       expect(d.hpOf('bozkurt', m, 2000), m);
     });
   });
