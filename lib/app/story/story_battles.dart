@@ -366,8 +366,9 @@ Map<String, BattleCoach> get _coaches => {
   ]),
   'b3_erlik': _delikanliCoach([
     tx(
-      'Ona el kaldırmaya gelmedim. İçindekini söküp alacağım.',
-      'I did not come to strike him. I will tear out what is inside him.',
+      'Tarkan yerde, kımıldamıyor. Artık aramızda kimse yok, Erlik.',
+      'Tarkan lies on the ground, not moving. Nothing stands between us now, '
+          'Erlik.',
     ),
   ]),
   'b2_albasti': _delikanliCoach([
