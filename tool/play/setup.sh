@@ -13,7 +13,7 @@ REPO="murattarslan-dev/kam"
 REPO_ID="1224795341"
 SA_NAME="play-upload"
 POOL="github"
-PROVIDER="kam"
+PROVIDER="kam-repo" # en az 4 karakter olmalı
 KEYDIR="$HOME/kam-upload-key"
 
 step() { printf '\n== %s\n' "$1"; }
