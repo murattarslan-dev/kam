@@ -98,6 +98,12 @@ void main() {
     expect(battle.state.outcome?.winner, Side.b);
   });
 
+  test('b1_arcura: Arçura katıldığı gibi 1. kademedir, evrimleşmez', () {
+    final boss = storyBattleDefs['b1_arcura']!.setup().b.field.single;
+    expect(boss.startTier, 1);
+    expect(boss.ownedTier, 1);
+  });
+
   test('savaş → bölüm listesi bölüm dosyalarıyla aynı', () {
     final found = <String, String>{};
     for (final f in Directory('../../assets/story').listSync()) {
