@@ -448,18 +448,6 @@ class _StoryPlayerState extends State<StoryPlayer>
                     scene: _sceneData,
                   ),
                 ),
-                // Sahnedeki karakterler: kesik portreler diyalog kutusunun
-                // arkasından yükselir; konuşan öne çıkar, susan kararır.
-                if (!ritual && !battle && !_finished)
-                  for (final left in const [true, false])
-                    if (_stage[left] != null)
-                      _StageFigure(
-                        key: ValueKey('side-$left'),
-                        member: _script.cast[_stage[left]]!,
-                        face: _faces[_stage[left]] ?? 1,
-                        active: line.portraitOf == _stage[left],
-                        lang: _lang,
-                      ),
                 // Sahne başlığı: sahnenin ilk satırında görünür.
                 if (_line == 0 && _sceneData.title != null && !_finished)
                   Positioned(
@@ -485,10 +473,37 @@ class _StoryPlayerState extends State<StoryPlayer>
                     left: 12,
                     right: 12,
                     bottom: MediaQuery.paddingOf(context).bottom + 14,
-                    child: _DialogBox(
-                      name: speaker?.name.of(_lang),
-                      text: _text.substring(0, _shown),
-                      waiting: !_typing,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Sahnedeki karakterler kutunun üst kenarında durur;
+                        // konuşan öne çıkar, susan kararır.
+                        Transform.translate(
+                          offset: const Offset(0, _StageFigure.tuck),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              for (final left in const [true, false]) ...[
+                                if (!left) const Spacer(),
+                                if (_stage[left] != null)
+                                  _StageFigure(
+                                    key: ValueKey('side-$left'),
+                                    member: _script.cast[_stage[left]]!,
+                                    face: _faces[_stage[left]] ?? 1,
+                                    active: line.portraitOf == _stage[left],
+                                    lang: _lang,
+                                  ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        _DialogBox(
+                          name: speaker?.name.of(_lang),
+                          text: _text,
+                          shown: _shown,
+                          waiting: !_typing,
+                        ),
+                      ],
                     ),
                   ),
                 if (_finished)
@@ -795,6 +810,13 @@ class _StageFigure extends StatelessWidget {
     required this.lang,
   });
 
+  /// Portrenin diyalog kutusunun arkasında kalan alt payı.
+  static const double tuck = 16;
+
+  /// Diyalog kutusunun üçte biri (Murat 22 Ara): iki karakter yan yana sığar.
+  static double widthOf(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width - 24) / 3;
+
   final CastMember member;
   final int face;
   final bool active;
@@ -802,40 +824,24 @@ class _StageFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final bottomPad = MediaQuery.paddingOf(context).bottom;
-    final left = member.left;
+    final w = widthOf(context);
+    final maxH = MediaQuery.sizeOf(context).height * 0.4;
     const dur = Duration(milliseconds: 280);
 
     if (!member.cutout) {
-      return Positioned(
-        left: left ? 12 : null,
-        right: left ? null : 12,
-        bottom: bottomPad + 190,
-        child: AnimatedOpacity(
-          duration: dur,
-          opacity: active ? 1 : 0.55,
-          child: _Portrait(member: member, lang: lang),
-        ),
+      return AnimatedOpacity(
+        duration: dur,
+        opacity: active ? 1 : 0.55,
+        child: _Portrait(member: member, lang: lang),
       );
     }
 
-    // Boy portresi: ekran yüksekliğinin ~yarısı, alt kısmı diyalog
-    // kutusunun arkasında kalır.
-    final h = math.min(size.height * 0.5, size.width * 1.25);
     final path = member.portraitFor(face)!;
-    // Kahraman görselleri yatay olabilir (kurt): ekranın yarısını aşmasın,
-    // kendi kenarına yaslansın ki karşıdaki karakteri örtmesin.
-    final hero = !(member.portrait?.contains('{face}') ?? false);
-    return Positioned(
-      left: left ? -size.width * 0.06 : null,
-      right: left ? null : -size.width * 0.06,
-      bottom: bottomPad + 70,
-      height: h,
-      width: hero ? size.width * 0.72 : null,
+    return SizedBox(
+      width: w,
       child: AnimatedScale(
         duration: dur,
-        scale: active ? 1.04 : 0.97,
+        scale: active ? 1 : 0.93,
         alignment: Alignment.bottomCenter,
         child: TweenAnimationBuilder<double>(
           duration: dur,
@@ -853,18 +859,17 @@ class _StageFigure extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               children: [...previous, ?current],
             ),
-            child: Image.asset(
-              path,
+            child: ConstrainedBox(
               key: ValueKey(path),
-              height: h,
-              fit: BoxFit.contain,
-              alignment: hero
-                  ? (left ? Alignment.bottomLeft : Alignment.bottomRight)
-                  : Alignment.bottomCenter,
-              gaplessPlayback: true,
-              errorBuilder: (_, _, _) => Align(
+              constraints: BoxConstraints(maxHeight: maxH),
+              child: Image.asset(
+                path,
+                width: w,
+                fit: BoxFit.contain,
                 alignment: Alignment.bottomCenter,
-                child: _Portrait(member: member, lang: lang),
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) =>
+                    _Portrait(member: member, lang: lang),
               ),
             ),
           ),
@@ -882,7 +887,7 @@ class _Portrait extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = math.min(MediaQuery.sizeOf(context).width * 0.38, 180.0);
+    final w = math.min(_StageFigure.widthOf(context), 180.0);
     final placeholder = DecoratedBox(
       decoration: const BoxDecoration(
         gradient: RadialGradient(
@@ -972,11 +977,16 @@ class _DialogBox extends StatelessWidget {
   const _DialogBox({
     required this.name,
     required this.text,
+    required this.shown,
     required this.waiting,
   });
 
   final String? name;
   final String text;
+
+  /// Yazılmış harf sayısı; kalanı saydam durur ki kutu (ve üstündeki
+  /// karakterler) yazı ilerledikçe zıplamasın.
+  final int shown;
   final bool waiting;
 
   @override
@@ -992,8 +1002,16 @@ class _DialogBox extends StatelessWidget {
           child: KamDialogBox(
             child: SizedBox(
               width: double.infinity,
-              child: Text(
-                text,
+              child: Text.rich(
+                TextSpan(
+                  text: text.substring(0, shown),
+                  children: [
+                    TextSpan(
+                      text: text.substring(shown),
+                      style: const TextStyle(color: Colors.transparent),
+                    ),
+                  ],
+                ),
                 style: TextStyle(
                   fontFamily: KamFonts.body,
                   fontSize: 16.5,
