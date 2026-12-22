@@ -63,8 +63,16 @@ scenes:
         tr: "Delikanlının göğsünde bir ateş yanar; Semruk'un yamacında uyanan, Tamag'da büyüyen, Ülgen'in bahçesinde hafifleyen ateş. Bu kez sonuna kadar uyanır."
         en: "A fire burns in the young man's chest; the fire that woke on Semruk's slope, grew in Tamag and grew lighter in Ülgen's garden. This time it wakes completely."
       - show: erlik
-        tr: "Tarkan'ın gölgesi kalkar, dev bir kara karaltıya dönüşür. Erlik."
-        en: "Tarkan's shadow rises and becomes a giant black shape. Erlik."
+        tr: "Tarkan'ın gölgesi kalkar, dev bir kara karaltıya dönüşüp bedeninden sıyrılır. Erlik."
+        en: "Tarkan's shadow rises, becomes a giant black shape and slips out of his body. Erlik."
+      - who: erlik
+        face: 2
+        tr: "Bu sefer andaşını korumana müsaade etmem, Tarkan."
+        en: "This time I will not let you protect your sworn brother, Tarkan."
+      - sfx: deprem
+        fx: shake
+        tr: "Erlik'in eli Tarkan'ı bir yaprak gibi savurur. Tarkan kayalara çarpar, kımıldamaz."
+        en: "Erlik's hand flings Tarkan aside like a leaf. Tarkan strikes the rocks and does not move."
       - battle: b3_erlik
   - id: sokulen_golge
     title: { tr: "Sökülen gölge", en: "The Shadow Torn Out" }
@@ -73,20 +81,20 @@ scenes:
     bg: [bg_b3_eriyen_yol.jpg, bg_b1_sarp_yamac.jpg]
     tint: '#3A3A44'
     lines:
-      - tr: "Son darbede delikanlı karaltının içine yürür, Tarkan'ın elini tutar ve çeker."
-        en: "With the final blow the young man walks into the darkness, takes Tarkan's hand and pulls."
       - sfx: deprem
         fx: shake
-        tr: "Erlik Tarkan'ın bedeninden kopar. Delikanlının Kut'u onu yere bastırır, yerin içine, yerin dokuz kat altına iter."
-        en: "Erlik tears loose from Tarkan's body. The young man's Kut presses him down into the earth, nine layers beneath the ground."
+        tr: "Son darbede Erlik diz çöker. Delikanlının Kut'u onu yere bastırır, yerin içine, yerin dokuz kat altına iter."
+        en: "With the final blow Erlik falls to his knees. The young man's Kut presses him down into the earth, nine layers beneath the ground."
       - who: erlik
         face: 2
         tr: "Unutmam, kam. Hiçbir şeyi unutmam!"
         en: "I will not forget, shaman. I forget nothing!"
       - tr: "Ses yerin altında kaybolur."
         en: "The voice fades beneath the earth."
-      - tr: "Tarkan yere düşer. Ağlamaktadır."
-        en: "Tarkan falls to the ground. He is weeping."
+      - show: tarkan
+        face: 2
+        tr: "Delikanlı kayaların dibine koşar. Tarkan gözlerini açar. Ağlamaktadır."
+        en: "The young man runs to the foot of the rocks. Tarkan opens his eyes. He is weeping."
       - who: tarkan
         face: 2
         tr: "Kartal Ana... Ben... Ellerim..."
