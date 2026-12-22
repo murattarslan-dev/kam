@@ -1,8 +1,17 @@
 name: Google Play mağaza metinleri
 
-# tool/play/listing altındaki metinleri mağazaya yazar. Elle, master'dan.
+# Elle, master'dan. `denetle` yalnız erişimi sınar, hiçbir şey kaydetmez;
+# `yaz` tool/play/listing altındaki metin ve görselleri mağazaya yazar.
 on:
   workflow_dispatch:
+    inputs:
+      islem:
+        description: Ne yapılsın?
+        type: choice
+        default: denetle
+        options:
+          - denetle
+          - yaz
 
 permissions:
   contents: read
@@ -21,7 +30,13 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
+      - name: Erişimi sına
+        if: inputs.islem == 'denetle'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 tool/play/access.py com.murattarslan.kam
       - name: Metinleri yaz
+        if: inputs.islem == 'yaz'
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: python3 tool/play/listing.py com.murattarslan.kam
