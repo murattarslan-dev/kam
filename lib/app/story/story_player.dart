@@ -192,6 +192,20 @@ class _StoryPlayerState extends State<StoryPlayer>
     if (won == true || def.scriptedLoss) {
       _next();
     } else {
+      // Yarıda çıkmadıysa (savaş bittiyse) gelişim önerisi.
+      if (won == false && room.finished) {
+        final l = L.of(context);
+        final t = def.target;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            parchmentSnack(
+              t.stars == 0
+                  ? l.storyBattleLost(t.level)
+                  : l.storyBattleLostStars(t.level, t.stars),
+            ),
+          );
+      }
       Navigator.of(context).pop(StoryEnd.closed);
     }
   }

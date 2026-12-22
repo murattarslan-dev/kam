@@ -771,6 +771,8 @@ String scenarioLine(String tr) => appIsTurkish
           'One itbarak tucked its tail and fled into the dark; the wounded '
               'one lay down and bared its neck',
         'Hüma düştü' => 'Hüma has fallen',
+        'Abra pınarın dibine çekilir' =>
+          'Abra sinks to the bottom of the spring',
         'Şahmeran yere yığıldı' => 'Shahmaran collapsed',
         'Aybüke: Yanıyorum!' => 'Aybüke: I\'m burning!',
         'Aybüke: Bırak beni!' => 'Aybüke: Let me go!',

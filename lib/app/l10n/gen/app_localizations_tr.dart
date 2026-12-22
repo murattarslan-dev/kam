@@ -1095,6 +1095,16 @@ class LTr extends L {
   String get chapterLootRetry => 'Tekrar dene';
 
   @override
+  String storyBattleLost(int level) {
+    return 'Ekibin yetmedi. Önerilen kahraman seviyesi: $level. Arena\'da savaşarak kahramanlarını güçlendir.';
+  }
+
+  @override
+  String storyBattleLostStars(int level, int stars) {
+    return 'Ekibin yetmedi. Önerilen kahraman gelişimi: seviye $level, $stars yıldız. Arena\'da savaşarak kahramanlarını güçlendir.';
+  }
+
+  @override
   String get chapterMissing => 'Bu bölüm henüz yazılmadı.';
 
   @override

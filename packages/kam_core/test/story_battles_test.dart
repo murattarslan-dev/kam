@@ -1,0 +1,202 @@
+import 'dart:io';
+
+import 'package:kam_core/kam_core.dart';
+import 'package:kam_engine/kam_engine.dart';
+import 'package:test/test.dart';
+
+/// Sonradan katılanlar ekibin gerisinden gelir.
+const _late = {'huma', 'abra'};
+
+/// [level]. seviye, [stars] yıldızlı ekip (1. kademe).
+Map<String, UnitSetup> _team(StoryBattleDef def, int level, int stars) => {
+  for (final id in def.teamIds)
+    id: () {
+      final late = _late.contains(id);
+      final l = late ? (level > 5 ? level - 4 : 1) : level;
+      final s = late ? (stars > 2 ? stars - 2 : 0) : stars;
+      final h = coreHeroById[id]!;
+      return UnitSetup(
+        def: h,
+        bonusStars: s,
+        baseStats: h.baseStats.scaled(levelStatFactor(l)),
+      );
+    }(),
+};
+
+double _winRate(
+  StoryBattleDef def,
+  BotDifficulty player,
+  Map<String, UnitSetup> team, {
+  int games = 100,
+}) {
+  var wins = 0;
+  for (var g = 0; g < games; g++) {
+    final battle = Battle.start(def.setupWith(team));
+    final bots = {
+      Side.a: Bot(Side.a, difficulty: player, seed: g * 31 + 7),
+      Side.b: Bot(
+        Side.b,
+        personality: def.bot,
+        difficulty: def.difficulty,
+        tankFirst: true,
+        seed: g * 17 + 3,
+      ),
+    };
+    var steps = 0, sira = -1;
+    var tried = <String>{};
+    while (!battle.state.isOver) {
+      expect(steps++, lessThan(5000), reason: 'savaş takıldı');
+      if (battle.state.sira != sira) {
+        sira = battle.state.sira;
+        tried = <String>{};
+      }
+      battle.apply(bots[battle.state.current]!.next(battle, tried));
+    }
+    if (battle.state.outcome!.winner == Side.a) wins++;
+  }
+  return wins / games;
+}
+
+void main() {
+  // Rakipler ekibin gelişimiyle güçlenir (Murat 22 Ara): önerilen
+  // gelişimde savaş kazanılır; 3. sezonda gelişmemiş ekip kazanamaz.
+  for (final e in storyBattleDefs.entries) {
+    final def = e.value;
+    if (def.scriptedLoss) continue;
+    test('${e.key} dengesi', () {
+      final t = def.target;
+      final team = e.key.startsWith('p')
+          ? const <String, UnitSetup>{}
+          : _team(def, t.level, t.stars);
+      final novice = _winRate(def, BotDifficulty.acemi, team);
+      final skilled = _winRate(def, BotDifficulty.usta, team);
+      // ignore: avoid_print
+      print('${e.key} acemi $novice usta $skilled');
+      expect(novice, greaterThanOrEqualTo(0.45));
+      expect(skilled, greaterThanOrEqualTo(0.8));
+      if (e.key.startsWith('b3')) {
+        final raw = _winRate(def, BotDifficulty.usta, _team(def, 1, 0));
+        expect(raw, lessThanOrEqualTo(0.35));
+      }
+    });
+  }
+
+  test('p2_sahmeran: Şahmeran kazanır, savaş takılmaz', () {
+    final def = storyBattleDefs['p2_sahmeran']!;
+    expect(def.scriptedLoss, isTrue);
+    expect(_winRate(def, BotDifficulty.usta, const {}), 0);
+  });
+
+  test('savaş → bölüm listesi bölüm dosyalarıyla aynı', () {
+    final found = <String, String>{};
+    for (final f in Directory('../../assets/story').listSync()) {
+      if (f is! File || !f.path.endsWith('.yaml')) continue;
+      final id = f.uri.pathSegments.last.replaceAll('.yaml', '');
+      for (final m in RegExp(
+        r'^ +- battle: (\w+)',
+        multiLine: true,
+      ).allMatches(f.readAsStringSync())) {
+        found[m[1]!] = id;
+      }
+    }
+    expect(storyBattleChapter, found);
+    expect(storyBattleDefs.keys.toSet(), found.keys.toSet());
+  });
+
+  group('oyuncunun kendi kahramanları', () {
+    Map<String, Object?> state(int done) => {
+      'unlocked': ['dagHani', 'tulpar', 'arcura', 'kambar', 'merkut'],
+      'xp': {'dagHani': xpForLevel(10)},
+      'stars': {'dagHani': 3},
+      'health': {
+        'dagHani': [100, 0],
+      },
+      'story': {'done': done, 'loot': done},
+    };
+    final erlik = storyChapterIds.indexOf('b1_9');
+
+    ActionOutcome start(Map<String, Object?> s, String id) => handleAction(
+      state: s,
+      action: 'battle_start',
+      args: {'kind': 'story', 'story': id},
+      now: 0,
+      seed: 1,
+    );
+
+    BattleRecord record(ActionOutcome o) => BattleRecord.fromJson(
+      Map<String, Object?>.from(o.result['record'] as Map),
+    );
+
+    test('gelişimiyle ve tam canla girer; misafir sahnenin kurulumuyla', () {
+      final rec = record(start(state(erlik), 'b1_erlik'));
+      final st = rec.setup();
+      final dag = st.a.field.first;
+      expect(dag.def.id, 'dagHani');
+      expect(dag.bonusStars, 3);
+      expect(dag.baseStats!.hp, greaterThan(Roster.dagHani.baseStats.hp));
+      expect(dag.hpRatio, 1);
+      expect(rec.team.map((u) => u.def.id), isNot(contains('merkut')));
+      final merkut = [
+        for (final e in st.scenario)
+          for (final o in e.then)
+            if (o is SpawnUnit) o.unit,
+      ].single;
+      expect(merkut.ownedTier, 3);
+    });
+
+    test('kazanınca XP; can ve ganimet değişmez; geçilmiş bölümde yok', () {
+      expect(record(start(state(erlik + 1), 'b1_erlik')).rewards, isFalse);
+      final rec = record(start(state(erlik), 'b1_erlik'));
+      expect(rec.rewards, isTrue);
+
+      // Savaşı bot oynatır, günlükten sunucu gibi bitirilir.
+      final battle = Battle.start(rec.setup());
+      final log = <BattleAction>[];
+      final bots = {
+        for (final s in Side.values)
+          s: Bot(
+            s,
+            difficulty: BotDifficulty.usta,
+            tankFirst: s == Side.b,
+            seed: 5,
+          ),
+      };
+      var sira = -1;
+      var tried = <String>{};
+      while (!battle.state.isOver) {
+        if (battle.state.sira != sira) {
+          sira = battle.state.sira;
+          tried = <String>{};
+        }
+        final a = bots[battle.state.current]!.next(battle, tried);
+        if (battle.apply(a).accepted) log.add(a);
+      }
+      expect(battle.state.outcome!.winner, Side.a);
+      final last = log.removeLast();
+      final out = handleAction(
+        state: state(erlik),
+        action: 'battle_move',
+        args: {
+          'record': rec.toJson(),
+          'log': [for (final a in log) encodeAction(a)],
+          'action': encodeAction(last),
+          'n': log.length + 1,
+        },
+        now: 0,
+        seed: 1,
+      );
+      // Son hamle botunsa oyuncu gönderemez; tohum bizim tarafta bitirir.
+      expect(last.side, Side.a);
+      expect(out.error, isNull);
+      final r = BattleRewards.fromJson(
+        Map<String, Object?>.from(out.result['rewards'] as Map),
+      );
+      expect(r.heroes.keys.toSet(), {'dagHani', 'tulpar', 'kambar', 'arcura'});
+      expect(out.data.xpOf('tulpar'), greaterThan(0));
+      expect(out.data.xpOf('merkut'), 0);
+      expect(r.loot.isEmpty, isTrue);
+      expect(out.data.akce, 0);
+      expect(out.data.health['dagHani'], (100, 0));
+    });
+  });
+}

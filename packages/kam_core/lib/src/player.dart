@@ -511,6 +511,16 @@ class PlayerData {
         opened.add(h.id);
       }
     }
+    // Ekibe katılan kahraman her durumda oyuncunundur (ganimeti eski
+    // tabloyla almış ya da parçasını takas etmiş olsa bile).
+    for (final id in storyChapterIds.take(storyDone)) {
+      for (final h in chapterJoins[id] ?? const <String>[]) {
+        if (!owns(h)) {
+          unlocked.add(h);
+          opened.add(h);
+        }
+      }
+    }
     return opened;
   }
 
@@ -794,7 +804,8 @@ class PlayerData {
   // Savaş sonu
 
   /// Savaş sonu gelişim ve ganimet. [team]: oyuncunun takımı (yedek dahil).
-  /// Yalnız oyuncunun kendi takımı işlenir.
+  /// Yalnız oyuncunun kendi takımı işlenir. [growthOnly] (hikaye): XP ve
+  /// uyum işlenir, can ve ganimet işlenmez.
   BattleRewards applyBattle({
     required List<BattleUnitResult> team,
     required bool won,
@@ -802,6 +813,7 @@ class PlayerData {
     required bool pvp,
     required Random rng,
     required int now,
+    bool growthOnly = false,
   }) {
     final ids = [
       for (final u in team)
@@ -851,7 +863,7 @@ class PlayerData {
     }
 
     // Can: kalan oranla çıkılır; ölen 1 sn sonra 2500 canla döner.
-    for (final u in units) {
+    for (final u in growthOnly ? const <BattleUnitResult>[] : units) {
       final m = maxHp(coreHeroById[u.heroId]!, now);
       final hp = (m * ratios[u.heroId]!).round();
       health[u.heroId] = hp <= 0
@@ -860,15 +872,17 @@ class PlayerData {
     }
 
     // Ganimet
-    final loot = rollLoot(
-      rng: rng,
-      won: won,
-      pool: coreHeroes,
-      pvp: pvp,
-      defeated: defeated,
-      akceBonus: researchFx.akceBonus,
-      oreBonus: researchFx.oreBonus,
-    );
+    final loot = growthOnly
+        ? const Loot()
+        : rollLoot(
+            rng: rng,
+            won: won,
+            pool: coreHeroes,
+            pvp: pvp,
+            defeated: defeated,
+            akceBonus: researchFx.akceBonus,
+            oreBonus: researchFx.oreBonus,
+          );
     akce += loot.akce;
     addOre(loot.ore);
     final opened = addShards(loot.shards);

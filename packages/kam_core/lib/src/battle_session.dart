@@ -55,6 +55,7 @@ class BattleRecord {
     required this.kind,
     this.story,
     this.setupJson,
+    this.team = const [],
     required this.humans,
     this.botSide,
     this.bot = const BotPersonality(),
@@ -73,6 +74,9 @@ class BattleRecord {
   final String? story;
   final Map<String, Object?>? setupJson;
 
+  /// Hikayede oyuncunun kendi kahramanları (savaş açılırkenki gelişim).
+  final List<UnitSetup> team;
+
   /// Oyuncunun oynadığı taraflar.
   final Set<Side> humans;
   final Side? botSide;
@@ -80,14 +84,15 @@ class BattleRecord {
   final BotDifficulty difficulty;
   final bool tankFirst;
 
-  /// Ganimetli mi (şimdilik hikaye ve hazırlık ganimetsiz).
+  /// Oyuncuya bir şey kazandırıyor mu: hikayede ilk geçişte yalnız gelişim
+  /// (ganimeti bölüm verir), hazırlıkta hiçbir şey.
   final bool rewards;
 
   BattleSetup setup() {
     if (story != null) {
       final def = storyBattleDefs[story];
       if (def == null) throw const GameRuleError('bad_story');
-      return def.setup();
+      return def.setupWith({for (final u in team) u.def.id: u});
     }
     return decodeSetup(setupJson!, heroById: coreHeroOf, tozById: coreTozOf);
   }
@@ -96,6 +101,7 @@ class BattleRecord {
     'kind': kind,
     if (story != null) 'story': story,
     if (setupJson != null) 'setup': setupJson,
+    if (team.isNotEmpty) 'team': [for (final u in team) encodeUnit(u)],
     'humans': [for (final s in humans) s.name],
     if (botSide != null) 'botSide': botSide!.name,
     'bot': bot.toJson(),
@@ -111,6 +117,14 @@ class BattleRecord {
       kind: j['kind'] as String? ?? 'hazirlik',
       story: j['story'] as String?,
       setupJson: (j['setup'] as Map?)?.cast<String, Object?>(),
+      team: [
+        for (final u in j['team'] as List? ?? const [])
+          decodeUnit(
+            Map<String, Object?>.from(u as Map),
+            heroById: coreHeroOf,
+            tozById: coreTozOf,
+          ),
+      ],
       humans: {for (final s in (j['humans'] as List? ?? const [])) side(s)},
       botSide: j['botSide'] == null ? null : side(j['botSide']),
       bot: BotPersonality.fromJson(
@@ -126,7 +140,8 @@ class BattleRecord {
   }
 }
 
-/// Savaşı kurar. Hikaye: kadroyu bölüm belirler. Hazırlık: oyuncunun
+/// Savaşı kurar. Hikaye: kadroyu bölüm belirler, ekiptekiler oyuncunun
+/// kendi gelişimiyle ve tam canla girer. Hazırlık: oyuncunun
 /// kahramanları gelişimiyle ama tam canla, rakip seçtiği kahramanlar
 /// seçtiği kademe/seviyeyle; bot rakip.
 BattleRecord startBattle(
@@ -140,9 +155,17 @@ BattleRecord startBattle(
     final id = args['story'];
     final def = storyBattleDefs[id];
     if (id is! String || def == null) throw const GameRuleError('bad_story');
+    final team = [
+      for (final h in def.teamIds)
+        if (d.owns(h)) _fullHp(d.unitSetup(coreHeroById[h]!, now)),
+    ];
     return BattleRecord(
       kind: 'hikaye',
       story: id,
+      team: team,
+      rewards:
+          team.isNotEmpty &&
+          d.storyDone <= storyChapterIds.indexOf(storyBattleChapter[id]!),
       humans: {Side.a},
       botSide: Side.b,
       bot: def.bot,
@@ -249,18 +272,8 @@ BattleRecord startBattle(
   rivalTier = rivalTier.clamp(1, 3);
   final rivalLevel = ((args['rivalLevel'] as num?)?.toInt() ?? 1).clamp(1, 50);
 
-  UnitSetup own(HeroDef h) {
-    final u = d.unitSetup(h, now);
-    // Hazırlıkta can harcanmaz: herkes tam canla girer.
-    return UnitSetup(
-      def: h,
-      ownedTier: u.ownedTier,
-      bonusStars: u.bonusStars,
-      baseStats: u.baseStats,
-      disobeyChance: u.disobeyChance,
-      gear: u.gear,
-    );
-  }
+  // Hazırlıkta can harcanmaz: herkes tam canla girer.
+  UnitSetup own(HeroDef h) => _fullHp(d.unitSetup(h, now));
 
   UnitSetup foe(HeroDef h) => UnitSetup(
     def: h,
@@ -303,6 +316,16 @@ BattleRecord startBattle(
     difficulty: diff,
   );
 }
+
+/// Aynı kurulum, tam canla.
+UnitSetup _fullHp(UnitSetup u) => UnitSetup(
+  def: u.def,
+  ownedTier: u.ownedTier,
+  bonusStars: u.bonusStars,
+  baseStats: u.baseStats,
+  disobeyChance: u.disobeyChance,
+  gear: u.gear,
+);
 
 /// Günlükteki bir hamle: numara, hamle (wire), taraf, sonraki durum özeti.
 class LoggedMove {
@@ -433,17 +456,22 @@ BattleRewards settleBattle(
     if (r.accepted) stats.add(battle.state, r.events);
   }
   final s = battle.state;
+  // Hikayede yalnız oyuncunun kendi kahramanları gelişir (misafirler değil).
+  final story = record.story != null;
+  final own = {for (final u in record.team) u.def.id};
   return d.applyBattle(
+    growthOnly: story,
     team: [
       for (final u in s.sideOf(me).units)
-        BattleUnitResult(
-          heroId: u.def.id,
-          score: stats.of(u.id).score,
-          fought: u.location != UnitLocation.bench,
-          alive: u.isAlive,
-          hpRatio: u.hpRatio,
-          sacrificed: u.sacrificed,
-        ),
+        if (!story || own.contains(u.def.id))
+          BattleUnitResult(
+            heroId: u.def.id,
+            score: stats.of(u.id).score,
+            fought: u.location != UnitLocation.bench,
+            alive: u.isAlive,
+            hpRatio: u.hpRatio,
+            sacrificed: u.sacrificed,
+          ),
     ],
     won: s.outcome?.winner == me,
     defeated: [
@@ -478,15 +506,7 @@ SideSetup pvpSide(
   }
   UnitSetup unit(HeroDef h) {
     final u = d.unitSetup(h, now);
-    if (!fullHp) return u;
-    return UnitSetup(
-      def: h,
-      ownedTier: u.ownedTier,
-      bonusStars: u.bonusStars,
-      baseStats: u.baseStats,
-      disobeyChance: u.disobeyChance,
-      gear: u.gear,
-    );
+    return fullHp ? _fullHp(u) : u;
   }
 
   return SideSetup(
