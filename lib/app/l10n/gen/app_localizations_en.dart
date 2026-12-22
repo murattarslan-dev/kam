@@ -163,12 +163,6 @@ class LEn extends L {
   String get settingsTitle => 'Settings';
 
   @override
-  String get buyCrystals => 'Get crystals';
-
-  @override
-  String get shopComingSoon => 'The shop opens soon.';
-
-  @override
   String get back => 'Back';
 
   @override
@@ -523,12 +517,6 @@ class LEn extends L {
 
   @override
   String get heroAbout => 'About';
-
-  @override
-  String get heroTraining => 'Training';
-
-  @override
-  String get heroTrainingSoon => 'Training is coming soon.';
 
   @override
   String effDamage(String mult) {

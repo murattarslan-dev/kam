@@ -50,8 +50,6 @@
   "musicHeader": "Müzik",
   "sfxHeader": "Ses efektleri",
   "settingsTitle": "Ayarlar",
-  "buyCrystals": "Kristal al",
-  "shopComingSoon": "Dükkân yakında açılacak.",
   "back": "Geri",
   "close": "Kapat",
   "licenses": "Lisanslar",
@@ -216,8 +214,6 @@
   "heroDraft": "Bu kahramanın hikayesi ve Töz'leri henüz yazılmadı; değerler geçici.",
   "heroAbilities": "Yetenekler",
   "heroAbout": "Hakkında",
-  "heroTraining": "Antrenman",
-  "heroTrainingSoon": "Antrenman yakında açılacak.",
   "effDamage": "Seçilen düşmana saldırının ×{mult} katı hasar.",
   "@effDamage": {
     "placeholders": {

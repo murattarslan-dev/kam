@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
+import '../reports.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
@@ -73,46 +75,30 @@ class SettingsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SectionTitle(l.settingsAbout),
-              KamFrame(
-                semanticLabel: l.licenses,
-                padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+              _LinkRow(
+                asset: UiAsset.iconAnnounce,
+                icon: Icons.campaign_outlined,
+                label: tx('Geri bildirim gönder', 'Send feedback'),
+                onTap: () => _sendFeedback(context),
+              ),
+              const SizedBox(height: 10),
+              _LinkRow(
+                asset: UiAsset.iconAbout,
+                icon: Icons.history_edu,
+                label: l.licenses,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const LicensesScreen(),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    const SlotIcon(
-                      UiAsset.iconAbout,
-                      Icons.history_edu,
-                      size: 32,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l.licenses,
-                        style: const TextStyle(
-                          fontFamily: KamFonts.title,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: KamColors.bone,
-                        ),
-                      ),
-                    ),
-                    const Text(
-                      '›',
-                      style: TextStyle(
-                        fontFamily: KamFonts.title,
-                        fontSize: 26,
-                        height: 1,
-                        color: KamColors.gold,
-                      ),
-                    ),
-                  ],
-                ),
               ),
               const SizedBox(height: 12),
+              Text(
+                tx('Sürüm $kamVersion', 'Version $kamVersion'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: KamColors.boneDim),
+              ),
+              const SizedBox(height: 4),
               const Text(
                 iconCredit,
                 textAlign: TextAlign.center,
@@ -124,6 +110,93 @@ class SettingsScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Oyuncunun yazdığı not sürüm ve cihaz türüyle birlikte bize ulaşır.
+Future<void> _sendFeedback(BuildContext context) async {
+  final ctrl = TextEditingController();
+  final send = await showParchmentDialog<bool>(
+    context,
+    title: tx('Geri bildirim', 'Feedback'),
+    message: tx(
+      'Gördüğün hatayı ya da aklındaki öneriyi yaz.',
+      'Tell us about a bug you saw or an idea you have.',
+    ),
+    content: TextField(
+      controller: ctrl,
+      autofocus: true,
+      maxLength: 1000,
+      minLines: 4,
+      maxLines: 8,
+      textCapitalization: TextCapitalization.sentences,
+    ),
+    actions: [
+      ParchmentAction(tx('Vazgeç', 'Cancel'), false),
+      ParchmentAction(tx('Gönder', 'Send'), true, primary: true),
+    ],
+  );
+  final text = ctrl.text.trim();
+  if (send != true || text.isEmpty) return;
+  final ok = await Reports.feedback(text);
+  if (!context.mounted) return;
+  showParchmentNote(
+    context,
+    ok
+        ? tx('Teşekkürler, bize ulaştı.', 'Thank you, we got it.')
+        : tx(
+            'Gönderilemedi, birazdan yeniden dene.',
+            'Could not send it. Try again shortly.',
+          ),
+    warn: !ok,
+  );
+}
+
+/// Ayarlardaki satır düğmesi: simge, ad, ok.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.asset,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final UiAsset asset;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => KamFrame(
+    semanticLabel: label,
+    padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+    onTap: onTap,
+    child: Row(
+      children: [
+        SlotIcon(asset, icon, size: 32),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              color: KamColors.bone,
+            ),
+          ),
+        ),
+        const Text(
+          '›',
+          style: TextStyle(
+            fontFamily: KamFonts.title,
+            fontSize: 26,
+            height: 1,
+            color: KamColors.gold,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// game-icons.net ikonları CC BY 3.0: atıf görünür olmalı.

@@ -28,7 +28,6 @@ import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
 import '../worlds/worlds_screen.dart';
-import '../widgets/parchment.dart';
 import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
@@ -429,8 +428,11 @@ class _TopBar extends StatelessWidget {
               children: [
                 ListenableBuilder(
                   listenable: Wallet.instance,
-                  builder: (_, _) => _CrystalCounter(
+                  builder: (_, _) => _PlateBadge(
+                    asset: UiAsset.iconCrystal,
+                    icon: Icons.diamond,
                     value: Wallet.instance.crystals,
+                    label: l.resCrystal,
                     height: resH,
                   ),
                 ),
@@ -538,114 +540,6 @@ class _PlateBadge extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _CrystalCounter extends StatelessWidget {
-  const _CrystalCounter({required this.value, this.height = 34});
-
-  final int value;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    void buy() => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(parchmentSnack(l.shopComingSoon));
-    final amount = Text(
-      _formatNumber(value),
-      style: const TextStyle(
-        fontFamily: KamFonts.title,
-        fontWeight: FontWeight.w700,
-        fontSize: 14,
-      ),
-    );
-    if (UiAssets.instance.has(UiAsset.crystalCounter)) {
-      // Plaka 800×270: solda kristal yuvası, sağda + düğmesi; orta uzar.
-      final h = height;
-      return Semantics(
-        button: true,
-        label: l.buyCrystals,
-        child: GestureDetector(
-          onTap: buy,
-          child: SizedBox(
-            height: h,
-            child: NineSlice(
-              UiAsset.crystalCounter,
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: h * 0.16,
-                    top: h * 0.16,
-                    child: SlotIcon(
-                      UiAsset.iconCrystal,
-                      Icons.diamond,
-                      size: h * 0.68,
-                    ),
-                  ),
-                  Positioned(
-                    left: h * 1.04,
-                    right: h * 0.78,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: FittedBox(fit: BoxFit.scaleDown, child: amount),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.only(left: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xCC120D09),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: KamColors.bronze),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SlotIcon(
-            UiAsset.iconCrystal,
-            Icons.diamond,
-            size: 22,
-            color: Color(0xFFBFE3F2),
-          ),
-          const SizedBox(width: 6),
-          amount,
-          const SizedBox(width: 4),
-          Semantics(
-            button: true,
-            label: l.buyCrystals,
-            child: GestureDetector(
-              onTap: buy,
-              child: Container(
-                width: 28,
-                height: 28,
-                margin: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [KamColors.gold, KamColors.bronzeDark],
-                  ),
-                ),
-                child: const Icon(
-                  Icons.add,
-                  size: 18,
-                  color: KamColors.leatherDeep,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

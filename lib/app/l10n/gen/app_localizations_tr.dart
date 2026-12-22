@@ -163,12 +163,6 @@ class LTr extends L {
   String get settingsTitle => 'Ayarlar';
 
   @override
-  String get buyCrystals => 'Kristal al';
-
-  @override
-  String get shopComingSoon => 'Dükkân yakında açılacak.';
-
-  @override
   String get back => 'Geri';
 
   @override
@@ -523,12 +517,6 @@ class LTr extends L {
 
   @override
   String get heroAbout => 'Hakkında';
-
-  @override
-  String get heroTraining => 'Antrenman';
-
-  @override
-  String get heroTrainingSoon => 'Antrenman yakında açılacak.';
 
   @override
   String effDamage(String mult) {
