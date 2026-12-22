@@ -38,15 +38,11 @@ ActionOutcome _act(
   seed: seed,
 );
 
-ActionOutcome _start(
-  Map<String, Object?> s,
-  String world,
-  List<String> team,
-) => _act(s, 'battle_start', {'kind': 'world', 'world': world, 'team': team});
+ActionOutcome _start(Map<String, Object?> s, String world, List<String> team) =>
+    _act(s, 'battle_start', {'kind': 'world', 'world': world, 'team': team});
 
-BattleRecord _record(ActionOutcome o) => BattleRecord.fromJson(
-  Map<String, Object?>.from(o.result['record'] as Map),
-);
+BattleRecord _record(ActionOutcome o) =>
+    BattleRecord.fromJson(Map<String, Object?>.from(o.result['record'] as Map));
 
 /// Savaşı sunucu eylemleriyle sonuna dek oynar.
 ActionOutcome _play(Map<String, Object?> s, ActionOutcome start) {
@@ -137,6 +133,7 @@ void main() {
     expect(d.worldFloor(World.ucmag, _now), 2);
     expect(d.worldFloor(World.tamag, _now), 1);
     expect(d.akce, 50);
+    expect(d.shards.values.fold(0, (a, b) => a + b), 3);
     final rw = BattleRewards.fromJson(
       Map<String, Object?>.from(out.result['rewards'] as Map),
     );
@@ -163,10 +160,7 @@ void main() {
     expect(out.result['hp'], isTrue);
     expect(out.data.worldFloor(World.bozkir, _now), 61);
     expect(out.data.akce, 0);
-    expect(
-      out.data.hpRatio(coreHeroById['kambar']!, _now),
-      lessThan(1),
-    );
+    expect(out.data.hpRatio(coreHeroById['kambar']!, _now), lessThan(1));
   });
 
   test('haftada başa sarar; hızlı git atlananların ganimetini verir', () {
@@ -189,8 +183,9 @@ void main() {
     expect(out.data.chests[ChestKind.daily], 1);
     // İkinci kez alınamaz.
     expect(
-      _act(out.data.toJson(), 'world_skip', {'world': 'tamag'}, now: later)
-          .error,
+      _act(out.data.toJson(), 'world_skip', {
+        'world': 'tamag',
+      }, now: later).error,
       'no_skip',
     );
   });
@@ -201,6 +196,67 @@ void main() {
     d.finishFloor(World.tamag, 5, WorldRules.weekOf(_now), next, Random(1));
     expect(d.worldFloor(World.tamag, next), 1);
     expect(d.worldRecord(World.tamag), 5);
+  });
+
+  test("boss sandık ve takımın Önder'inden bir parça verir", () {
+    for (final (w, ids) in [
+      (World.tamag, {'yelbegen'}),
+      (World.ucmag, {'merkut'}),
+      (World.bozkir, {'yelbegen', 'merkut', 'bozkurt'}),
+    ]) {
+      final d = PlayerData.fromJson(_state());
+      final (loot, chests, _) = d.finishFloor(
+        w,
+        10,
+        WorldRules.weekOf(_now),
+        _now,
+        Random(4),
+      );
+      expect(chests, [ChestKind.daily]);
+      expect(loot.shards.values.single, 1);
+      expect(ids, contains(loot.shards.keys.single));
+    }
+  });
+
+  test("Tamag'ın ilk bölümleri yalnız Kambar'la geçilir (her hafta)", () {
+    final kambar = coreHeroById['kambar']!;
+    for (var f = 1; f <= WorldRules.soloFloors; f++) {
+      var wins = 0;
+      const games = 20;
+      for (var g = 0; g < games; g++) {
+        final b = Battle.start(
+          worldSetup(
+            world: World.tamag,
+            floor: f,
+            week: 20261221 + 7 * g,
+            seed: g,
+            team: [
+              UnitSetup(
+                def: kambar,
+                baseStats: kambar.baseStats.scaled(levelStatFactor(8)),
+              ),
+            ],
+            miracles: unlockedMiraclesFor(storyChapterIds.length),
+          ),
+        );
+        final bots = {
+          Side.a: Bot(Side.a, difficulty: BotDifficulty.orta, seed: g),
+          Side.b: Bot(Side.b, seed: g + 1),
+        };
+        var sira = -1, steps = 0;
+        var tried = <String>{};
+        while (!b.state.isOver) {
+          expect(steps++, lessThan(5000));
+          if (b.state.sira != sira) {
+            sira = b.state.sira;
+            tried = {};
+          }
+          b.apply(bots[b.state.current]!.next(b, tried));
+        }
+        if (b.state.outcome!.winner == Side.a) wins++;
+      }
+      expect(wins / games, greaterThanOrEqualTo(0.75), reason: '$f. bölüm');
+    }
   });
 
   test('rakipler sonsuz güçlenir', () {

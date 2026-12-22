@@ -48,7 +48,6 @@ abstract final class WorldRules {
   static const deepGrowth = 0.03;
 
   static const floorAkce = 50;
-  static const bossShards = 3;
 
   /// Derinlikle artan ganimet: bölüm başına +%2, en çok 2 kat.
   static double lootFactor(int floor) => min(2, 1 + 0.02 * (floor - 1));
@@ -72,9 +71,38 @@ abstract final class WorldRules {
   /// Haftanın bitmesine kalan süre.
   static Duration untilReset(int nowMs) {
     final t = ShelfRules.localOf(nowMs);
-    return DateTime.utc(t.year, t.month, t.day - (t.weekday - 1) + 7)
-        .difference(t);
+    return DateTime.utc(
+      t.year,
+      t.month,
+      t.day - (t.weekday - 1) + 7,
+    ).difference(t);
   }
+
+  /// Tek rakipli ilk bölümler.
+  static const soloFloors = 8;
+
+  /// Rakip sayısı: ilk bölümler tek kahramanla da geçilebilir (Murat 22
+  /// Ara: hikaye bitince Tamag'a yalnız Kambar girebiliyor).
+  static int foeCount(int floor) => floor <= soloFloors
+      ? 1
+      : floor <= 12
+      ? 2
+      : floor <= 16
+      ? 3
+      : floor <= 25
+      ? 4
+      : 5;
+
+  /// İlk bölümlerde rakip statı düşük başlar, 11. bölümde tam olur.
+  static double easeOf(int floor) => min(1, 0.6 + 0.04 * (floor - 1));
+
+  /// Bölümün verdiği kahraman parçası (boss'ta ayrıca Önder parçası).
+  /// İlk bölümlerde bol: yeni takım çabuk kurulsun.
+  static int shardsOf(int floor) => floor <= 5
+      ? 3
+      : floor <= soloFloors
+      ? 2
+      : 1;
 
   /// Bölümün rakip seviyesi (gösterim ve stat; 50'de durur).
   static int levelOf(int floor) => min(50, baseLevel + floor - 1);
@@ -103,8 +131,8 @@ abstract final class WorldRules {
 /// Rakip takım: dünyaya, haftaya ve bölüme göre sabit (herkes aynı rakibi
 /// görür; her hafta değişir).
 List<UnitSetup> worldFoes(World w, int floor, int week) {
-  final f = levelStatFactor(WorldRules.levelOf(floor)) *
-      WorldRules.deepFactor(floor);
+  final f =
+      levelStatFactor(WorldRules.levelOf(floor)) * WorldRules.deepFactor(floor);
   if (WorldRules.isBoss(floor)) {
     final (def, scale) = switch (w) {
       World.tamag => (Roster.erlikEtkinlik, 0.5),
@@ -112,7 +140,8 @@ List<UnitSetup> worldFoes(World w, int floor, int week) {
       World.bozkir => (Roster.tepegozBoss, 1.3),
     };
     // Boss evrimleşmez: ekibin kademe ve yıldız artışı stata işlenir.
-    final grown = f *
+    final grown =
+        f *
         Rules.tierStatFactor(
           WorldRules.tierOf(floor),
           bonusStars: WorldRules.starsOf(floor),
@@ -122,11 +151,16 @@ List<UnitSetup> worldFoes(World w, int floor, int week) {
     ];
   }
   final rng = Random(week * 31 + floor * 7919 + w.index * 104729);
+  // Tamag'ın ilk bölümleri yalnız Kambar'la geçilebilmeli: ona karşı
+  // üstün elementten rakip çıkmaz, yoksa oyuncu bütün hafta takılır.
+  final intro = w == World.tamag && floor <= WorldRules.soloFloors;
   final pool = [
     for (final h in coreHeroes)
-      if (w.allows(h)) h,
+      if (w.allows(h) &&
+          !(intro && elementBeats[h.element] == Roster.kambar.element))
+        h,
   ]..shuffle(rng);
-  final count = floor <= 10 ? 3 : (floor <= 25 ? 4 : 5);
+  final count = WorldRules.foeCount(floor);
   return [
     for (final h in pool.take(count))
       UnitSetup(
@@ -164,7 +198,7 @@ BattleSetup worldSetup({
   );
 }
 
-/// Bölümün ganimeti: akçe, dünyanın takımından parça, rakiplerin
+/// Bölümün ganimeti: akçe, dünyanın takımından rastgele parça, rakiplerin
 /// elementinden cevher.
 Loot worldLoot(World w, int floor, int week, Random rng, PlayerData d) {
   final k = WorldRules.lootFactor(floor);
@@ -180,16 +214,23 @@ Loot worldLoot(World w, int floor, int week, Random rng, PlayerData d) {
       if (w.allows(h)) h,
   ];
   final shards = <String, int>{};
-  final n = scaled(WorldRules.isBoss(floor) ? WorldRules.bossShards : 1);
-  for (var i = 0; i < n; i++) {
-    final h = pickShardHero(rng, pool);
-    if (h != null) shards[h.id] = (shards[h.id] ?? 0) + 1;
+  if (WorldRules.isBoss(floor)) {
+    // Boss: sandığın yanında takımın Önder'inden bir parça (Murat 22 Ara).
+    final leaders = [
+      for (final h in pool)
+        if (h.role == Role.onder) h.id,
+    ];
+    shards[leaders[rng.nextInt(leaders.length)]] = 1;
+  } else {
+    final n = scaled(WorldRules.shardsOf(floor));
+    for (var i = 0; i < n; i++) {
+      final h = pickShardHero(rng, pool);
+      if (h != null) shards[h.id] = (shards[h.id] ?? 0) + 1;
+    }
   }
   final ore = <HeroElement, int>{};
   for (final u in worldFoes(w, floor, week)) {
-    final n = scaled(
-      (WorldRules.isBoss(floor) ? 5 : 1) * (1 + fx.oreBonus),
-    );
+    final n = scaled((WorldRules.isBoss(floor) ? 5 : 1) * (1 + fx.oreBonus));
     ore[u.def.element] = (ore[u.def.element] ?? 0) + n;
   }
   return Loot(

@@ -26,6 +26,7 @@ import '../heroes/hero_progress.dart';
 import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
+import '../worlds/worlds_screen.dart';
 import '../widgets/parchment.dart';
 import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
@@ -204,11 +205,16 @@ class _StoryHome extends StatelessWidget {
         Container(
           constraints: const BoxConstraints(maxWidth: 420),
           padding: const EdgeInsets.fromLTRB(40, 4, 40, 10),
-          child: KamButton(
-            label: l.continueStory,
-            icon: Icons.play_arrow_rounded,
-            asset: UiAsset.iconPlay,
-            onPressed: () => _openChapter(context),
+          child: ListenableBuilder(
+            listenable: StoryProgress.instance,
+            builder: (context, _) => KamButton(
+              label: StoryProgress.instance.current == null
+                  ? tx('Üç Dünya', 'Three Worlds')
+                  : l.continueStory,
+              icon: Icons.play_arrow_rounded,
+              asset: UiAsset.iconPlay,
+              onPressed: () => _openChapter(context),
+            ),
           ),
         ),
         const _ChatStrip(),
@@ -307,19 +313,16 @@ Future<void> _openPractice(BuildContext context) async {
   }
 }
 
-/// "Devam et": sıradaki bölümün kartı (hikaye bittiyse yakında).
+/// "Devam et": sıradaki bölümün kartı; hikaye bittiyse Üç Dünya.
 void _openChapter(BuildContext context) {
   final cur = StoryProgress.instance.current;
   if (cur != null) {
     showChapterSheet(context, cur, done: false);
     return;
   }
-  final (title, asset, icon) = _sectionInfo(L.of(context), _Section.story);
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => ComingSoonScreen(title: title, asset: asset, icon: icon),
-    ),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const WorldsScreen()));
 }
 
 (String, UiAsset, IconData) _sectionInfo(L l, _Section s) => switch (s) {
