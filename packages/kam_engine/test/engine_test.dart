@@ -878,6 +878,22 @@ void main() {
       expect(b.state.copy().hash, b.state.hash);
     });
 
+    test('özet telefonda ve sunucuda (JS) aynı yazılır', () {
+      // Telefon 1.0, JS 1 yazar: tam sayı değerli etki özeti ayırmamalı.
+      Status st(double v, {double? low, double at = 0.5}) => Status(
+        kind: StatusKind.attackBuff,
+        value: v,
+        ticksLeft: 2,
+        tickOn: Side.a,
+        source: 'x',
+        sourceSide: Side.a,
+        lowHpValue: low,
+        lowHpThreshold: at,
+      );
+      expect(st(1, low: 2, at: 0).canonical(), isNot(contains('.0')));
+      expect(st(0.25).canonical(), contains(':0.25:'));
+    });
+
     test('rng bilinen diziyi üretir', () {
       final r1 = BattleRng(1);
       final r2 = BattleRng(1);
