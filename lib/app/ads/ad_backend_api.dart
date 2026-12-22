@@ -10,12 +10,6 @@ abstract class AdBackend {
   /// null: reklam bulunamadı.
   Future<bool?> showRewarded(BuildContext context);
 
-  void loadInterstitial();
-
-  /// Hazır bölüm arası reklamı gösterir, kapanınca döner; hazır değilse
-  /// beklemeden false.
-  Future<bool> showInterstitial();
-
   /// Ayarlar'da "Reklam izinleri" satırı gerekli mi (AB, Birleşik Krallık).
   Future<bool> needsPrivacyOptions();
 

@@ -32,7 +32,7 @@ cast:
   kambar:
     tr: "Kambar"
     en: "Kambar"
-    portrait: ../ui/heroes/hero_kambar_2.webp
+    portrait: ../ui/heroes/hero_kambar_1.webp
     cutout: true
     side: left
   karakam:

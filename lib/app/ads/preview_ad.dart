@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import '../heroes/hero_catalog.dart';
 import '../l10n/tx.dart';
 import '../theme.dart';
-import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import 'ad_backend_api.dart';
 
@@ -44,12 +43,6 @@ class PreviewAds implements AdBackend {
     );
     return earned ?? false;
   }
-
-  /// Bölüm arası yer tutucu yok: oyuncu istemeden 30 saniye bekletilmez.
-  @override
-  void loadInterstitial() {}
-  @override
-  Future<bool> showInterstitial() async => false;
 
   @override
   Future<bool> needsPrivacyOptions() async => false;

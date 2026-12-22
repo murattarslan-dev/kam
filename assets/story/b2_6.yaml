@@ -21,7 +21,7 @@ cast:
   yelbegen:
     tr: "Yelbeğen"
     en: "Yelbegen"
-    portrait: ../ui/heroes/hero_yelbegen_2.webp
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
     cutout: true
     side: left
 
