@@ -714,6 +714,64 @@ abstract final class Roster {
     ),
   );
 
+  /// Merküt, Uçmağ'ın boss'u (Üç Dünya, 22 Ara).
+  static final merkutBoss = HeroDef(
+    id: merkut.id,
+    team: merkut.team,
+    element: merkut.element,
+    role: merkut.role,
+    baseStats: const Stats(hp: 260000, attack: 10000, defense: 40),
+    passive: merkut.passive,
+    boss: const BossDef(
+      skills: [
+        BossSkill(
+          id: 'gokPencesi',
+          kind: BossSkillKind.chain,
+          every: 2,
+          ticks: 2,
+          values: [0.30],
+        ),
+        BossSkill(
+          id: 'gokGurlemesi',
+          kind: BossSkillKind.cauldron,
+          every: 3,
+          warn: true,
+          ticks: 2,
+          values: [0.7, 0.03],
+        ),
+      ],
+    ),
+  );
+
+  /// Tepegöz, Bozkır'ın boss'u (Üç Dünya, 22 Ara).
+  static final tepegozBoss = HeroDef(
+    id: tepegoz.id,
+    team: tepegoz.team,
+    element: tepegoz.element,
+    role: tepegoz.role,
+    baseStats: const Stats(hp: 260000, attack: 10000, defense: 40),
+    passive: tepegoz.passive,
+    boss: const BossDef(
+      skills: [
+        BossSkill(
+          id: 'kayaPrangasi',
+          kind: BossSkillKind.chain,
+          every: 2,
+          ticks: 2,
+          values: [0.30],
+        ),
+        BossSkill(
+          id: 'yerSarsintisi',
+          kind: BossSkillKind.cauldron,
+          every: 3,
+          warn: true,
+          ticks: 2,
+          values: [0.7, 0.03],
+        ),
+      ],
+    ),
+  );
+
   static const all = [
     bozkurt,
     tepegoz,

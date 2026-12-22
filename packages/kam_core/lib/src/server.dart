@@ -13,6 +13,7 @@ import 'chests.dart';
 import 'market.dart';
 import 'player.dart';
 import 'tournament.dart';
+import 'worlds.dart';
 
 class ActionOutcome {
   ActionOutcome(this.data, this.result, {this.error});
@@ -195,7 +196,8 @@ Map<String, Object?> _apply(
       // Hikayede gelişim yalnız kazanınca (yenilgi tekrarla kasılmasın).
       if (o != null &&
           rec.rewards &&
-          (rec.story == null || o.winner == rec.humans.first)) {
+          ((rec.story == null && rec.world == null) ||
+              o.winner == rec.humans.first)) {
         result['rewards'] = settleBattle(
           d,
           rec,
@@ -206,7 +208,16 @@ Map<String, Object?> _apply(
           now: now,
         ).toJson();
       }
+      if (o != null && rec.world?.world.remainingHp == true) {
+        // Bozkır: kahramanlar savaştan kalan canlarıyla çıkar (yenilgide de).
+        d.applyTourHp(out.battle.state, rec.humans.first, now);
+        result['hp'] = true;
+      }
       return result;
+    case 'world_skip':
+      final w = World.values.asNameMap()[_s(a, 'world')];
+      if (w == null) throw const GameRuleError('bad_args');
+      return d.skipWorld(w, now, rng);
     case 'tour_side':
       // Turnuva katılımı: koşullar, kısıtlar; ilk katılımda giriş ücreti.
       final rules = TourRules.fromJson(

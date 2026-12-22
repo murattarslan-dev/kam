@@ -17,6 +17,7 @@ import 'story.dart';
 import 'story_battles.dart';
 import 'toz.dart';
 import 'tournament.dart';
+import 'worlds.dart';
 
 /// Mucizeler hikayede kitap kitap açılır: kitabın son bölümü bitince o
 /// tengrinin üç mucizesi (istemci lib/app/story/miracle_unlocks.dart).
@@ -48,12 +49,49 @@ TozDef? coreTozOf(String id) {
   return null;
 }
 
+/// Savaşın hangi dünyanın hangi bölümü olduğu.
+class WorldRun {
+  const WorldRun({
+    required this.world,
+    required this.floor,
+    required this.week,
+    required this.seed,
+    this.miracles = const {},
+  });
+
+  final World world;
+  final int floor;
+  final int week;
+  final int seed;
+  final Set<MiracleId> miracles;
+
+  Map<String, Object?> toJson() => {
+    'id': world.name,
+    'floor': floor,
+    'week': week,
+    'seed': seed,
+    'miracles': [for (final m in miracles) m.name],
+  };
+
+  factory WorldRun.fromJson(Map<String, Object?> j) => WorldRun(
+    world: World.values.byName(j['id'] as String),
+    floor: (j['floor'] as num).toInt(),
+    week: (j['week'] as num).toInt(),
+    seed: (j['seed'] as num).toInt(),
+    miracles: {
+      for (final m in j['miracles'] as List? ?? const [])
+        MiracleId.values.byName(m as String),
+    },
+  );
+}
+
 /// Savaşın kaydı: kurulum (hikayede bölüm kimliği, çünkü senaryolu
 /// kurulum JSON'a çevrilmez), kim oynuyor, bot ayarları.
 class BattleRecord {
   BattleRecord({
     required this.kind,
     this.story,
+    this.world,
     this.setupJson,
     this.team = const [],
     required this.humans,
@@ -72,6 +110,9 @@ class BattleRecord {
   /// `battles.kind`: 'hikaye' ya da 'hazirlik'.
   final String kind;
   final String? story;
+
+  /// Üç Dünya bölümü: rakip (boss dahil) JSON'a yazılmaz, bölümden kurulur.
+  final WorldRun? world;
   final Map<String, Object?>? setupJson;
 
   /// Hikayede oyuncunun kendi kahramanları (savaş açılırkenki gelişim).
@@ -94,12 +135,23 @@ class BattleRecord {
       if (def == null) throw const GameRuleError('bad_story');
       return def.setupWith({for (final u in team) u.def.id: u});
     }
+    if (world case final w?) {
+      return worldSetup(
+        world: w.world,
+        floor: w.floor,
+        week: w.week,
+        seed: w.seed,
+        team: team,
+        miracles: w.miracles,
+      );
+    }
     return decodeSetup(setupJson!, heroById: coreHeroOf, tozById: coreTozOf);
   }
 
   Map<String, Object?> toJson() => {
     'kind': kind,
     if (story != null) 'story': story,
+    if (world != null) 'world': world!.toJson(),
     if (setupJson != null) 'setup': setupJson,
     if (team.isNotEmpty) 'team': [for (final u in team) encodeUnit(u)],
     'humans': [for (final s in humans) s.name],
@@ -116,6 +168,9 @@ class BattleRecord {
     return BattleRecord(
       kind: j['kind'] as String? ?? 'hazirlik',
       story: j['story'] as String?,
+      world: j['world'] is Map
+          ? WorldRun.fromJson(Map<String, Object?>.from(j['world'] as Map))
+          : null,
       setupJson: (j['setup'] as Map?)?.cast<String, Object?>(),
       team: [
         for (final u in j['team'] as List? ?? const [])
@@ -172,6 +227,36 @@ BattleRecord startBattle(
       difficulty: def.difficulty,
       // Hikaye savaşlarında bot hep önce Kalkana vurur (Murat 20 Ara).
       tankFirst: true,
+    );
+  }
+  if (kind == 'world') {
+    // Üç Dünya: sıradaki bölüm; bölümü istemci değil kayıt belirler.
+    d.checkWorldsOpen();
+    final w = World.values.asNameMap()[args['world']];
+    if (w == null) throw const GameRuleError('bad_args');
+    final side = pvpSide(d, args['team'], fullHp: !w.remainingHp, now: now);
+    final team = [...side.field, ...side.bench];
+    if (team.any((u) => !w.allows(u.def))) {
+      throw const GameRuleError('team_rule');
+    }
+    if (w.remainingHp && team.any((u) => u.hpRatio <= 0)) {
+      throw const GameRuleError('hero_down');
+    }
+    final floor = d.worldFloor(w, now);
+    return BattleRecord(
+      kind: 'hazirlik',
+      world: WorldRun(
+        world: w,
+        floor: floor,
+        week: WorldRules.weekOf(now),
+        seed: rng.nextInt(0x7fffffff),
+        miracles: side.miracles,
+      ),
+      team: team,
+      rewards: true,
+      humans: {Side.a},
+      botSide: Side.b,
+      bot: BotPreset.values[floor % BotPreset.values.length].personality,
     );
   }
   if (kind == 'copy') {
@@ -456,6 +541,9 @@ BattleRewards settleBattle(
     if (r.accepted) stats.add(battle.state, r.events);
   }
   final s = battle.state;
+  if (record.world case final w?) {
+    return _settleWorld(d, w, battle, stats, me, rng, now);
+  }
   // Hikayede yalnız oyuncunun kendi kahramanları gelişir (misafirler değil).
   final story = record.story != null;
   final own = {for (final u in record.team) u.def.id};
@@ -479,6 +567,40 @@ BattleRewards settleBattle(
         if (!u.isAlive) u.def.element,
     ],
     pvp: pvp,
+    rng: rng,
+    now: now,
+  );
+}
+
+/// Geçilen dünya bölümü: XP, uyum ve bölümün ganimeti (can ayrıca,
+/// yalnız Bozkır'da işlenir).
+BattleRewards _settleWorld(
+  PlayerData d,
+  WorldRun w,
+  Battle battle,
+  BattleStats stats,
+  Side me,
+  Random rng,
+  int now,
+) {
+  final (loot, _, opened) = d.finishFloor(w.world, w.floor, w.week, now, rng);
+  return d.applyBattle(
+    growthOnly: true,
+    fixedLoot: (loot, opened),
+    team: [
+      for (final u in battle.state.sideOf(me).units)
+        BattleUnitResult(
+          heroId: u.def.id,
+          score: stats.of(u.id).score,
+          fought: u.location != UnitLocation.bench,
+          alive: u.isAlive,
+          hpRatio: u.hpRatio,
+          sacrificed: u.sacrificed,
+        ),
+    ],
+    won: true,
+    defeated: const [],
+    pvp: false,
     rng: rng,
     now: now,
   );
