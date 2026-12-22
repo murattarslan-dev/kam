@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/l10n/tx.dart';
+import 'package:kam/app/widgets/parchment.dart';
 import 'package:kam/sandbox/battle_cue_layer.dart';
 import 'package:kam/sandbox/battle_cues.dart';
+import 'package:kam/sandbox/status_info.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 BattleCue _cue(String key, CueLevel level) => BattleCue(
@@ -71,5 +73,61 @@ void main() {
     q.offer(_cue('2', CueLevel.once));
     expect(q.current?.key, '2');
     q.dispose();
+  });
+
+  // Murat 22 Ara: rozetin parşömeni ekranı kaplayıp boş kalıyordu.
+  testWidgets('rozete dokununca parşömen içeriği kadar açılır', (t) async {
+    t.view.physicalSize = const Size(400, 860);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SideSetup side(HeroDef d) => SideSetup(
+      field: [UnitSetup(def: d, ownedTier: 1)],
+      bench: const [],
+      miracles: const {},
+    );
+    final b = Battle.start(
+      BattleSetup(
+        mode: BattleMode.practice,
+        seed: 3,
+        firstSide: Side.a,
+        a: side(Roster.tulpar),
+        b: side(Roster.arcura),
+      ),
+    );
+    final u = b.state.unitById('b0')!;
+    final chips = <Widget>[
+      StatusChip(
+        Status(
+          kind: StatusKind.attackBuff,
+          value: 0.2,
+          ticksLeft: 2,
+          tickOn: Side.a,
+          source: Roster.bozkurt.passive!.id,
+          sourceSide: Side.a,
+        ),
+      ),
+      PassiveChip(u),
+      RuleChip(b.state, u, b.activeRulesOf(u).first),
+    ];
+    for (final chip in chips) {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: Center(child: chip)),
+        ),
+      );
+      await t.tap(find.byWidget(chip));
+      await t.pumpAndSettle();
+      final box = find.byType(ParchmentBox);
+      final text = find.descendant(of: box, matching: find.byType(Text));
+      final last = t.getBottomLeft(text.last).dy;
+      expect(
+        t.getBottomLeft(box).dy - last,
+        lessThan(60),
+        reason: '${chip.runtimeType}: altta boşluk',
+      );
+      await t.tapAt(const Offset(200, 20));
+      await t.pumpAndSettle();
+      expect(box, findsNothing);
+    }
   });
 }

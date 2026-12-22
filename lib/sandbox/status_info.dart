@@ -265,10 +265,12 @@ Widget _infoRow(Widget leading, String title, String body, {String? note}) =>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 30, child: Center(child: leading)),
+          SizedBox(width: 30, child: Center(heightFactor: 1, child: leading)),
           const SizedBox(width: 10),
           Expanded(
+            // En az yer: yoksa parşömen boşlukla tam boya uzar.
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(

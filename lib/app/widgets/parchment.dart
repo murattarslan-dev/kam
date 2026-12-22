@@ -297,7 +297,8 @@ Future<T?> showParchmentSheet<T>(
                   child: Stack(
                     children: [
                       ParchmentBox(
-                        padding: const EdgeInsets.fromLTRB(36, 34, 36, 30),
+                        // Üst/alt pay kilim şeridini aşar; yazı şeride değmesin.
+                        padding: const EdgeInsets.fromLTRB(36, 40, 36, 42),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
