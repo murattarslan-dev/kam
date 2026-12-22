@@ -588,7 +588,6 @@ class _Records extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final session = AppScope.of(context);
     return KamPanel(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
       child: Column(
@@ -613,7 +612,8 @@ class _Records extends StatelessWidget {
                   asset: UiAsset.iconHeroCount,
                   icon: Icons.pets,
                   label: l.heroCount,
-                  value: '${session.heroCount}',
+                  value:
+                      '${heroCatalog.where((h) => HeroProgress.owns(h.id)).length}',
                 ),
                 _RecordTile(
                   asset: UiAsset.iconStoryProgress,

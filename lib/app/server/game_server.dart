@@ -51,6 +51,9 @@ class SupabaseGameBackend implements GameBackend {
     try {
       final res = await client.functions.invoke(
         'game',
+        // Veritabanının yanında çalışsın: uzaktaki bölgede her eylem
+        // 1-1,5 sn, burada 0,3 sn sürüyor.
+        queryParameters: const {'forceFunctionRegion': 'eu-central-1'},
         body: {'action': action, 'args': args},
       );
       return _map(res.data);

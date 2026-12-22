@@ -379,39 +379,56 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
                 Expanded(
-                  child: GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 128,
-                      childAspectRatio: 1 / HeroFrameCard.ratio,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 10,
-                    ),
-                    itemCount: _grid.length,
-                    itemBuilder: (context, i) {
-                      final h = _grid[i];
-                      final order = _current.indexOf(h.def.id);
-                      return _HeroPickCard(
-                        hero: h,
-                        def: currentDef(h.def.id),
-                        edited: heroDefOverrides.containsKey(h.def.id),
-                        order: order,
-                        mine: _editing == Side.a,
-                        flipped: _flipped.contains(h.def.id),
-                        // Tek dokunuş kartı çevirir, çift dokunuş takıma
-                        // alır/çıkarır (Murat 19 Ara).
-                        onTap: () {
-                          Sfx.instance.play(SfxSound.kartSec);
-                          setState(
-                            () => _flipped.contains(h.def.id)
-                                ? _flipped.remove(h.def.id)
-                                : _flipped.add(h.def.id),
-                          );
-                        },
-                        onDoubleTap: () => _toggle(h.def.id),
-                      );
-                    },
-                  ),
+                  child: _grid.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              tx(
+                                'Bu savaşa girebilecek kahramanın yok. Hikayede '
+                                    'ilerledikçe ekibine kahramanlar katılır.',
+                                'You have no hero for this battle yet. Heroes join '
+                                    'your team as you play the story.',
+                              ),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: KamColors.boneDim),
+                            ),
+                          ),
+                        )
+                      : GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+                          gridDelegate:
+                              SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 128,
+                                childAspectRatio: 1 / HeroFrameCard.ratio,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 10,
+                              ),
+                          itemCount: _grid.length,
+                          itemBuilder: (context, i) {
+                            final h = _grid[i];
+                            final order = _current.indexOf(h.def.id);
+                            return _HeroPickCard(
+                              hero: h,
+                              def: currentDef(h.def.id),
+                              edited: heroDefOverrides.containsKey(h.def.id),
+                              order: order,
+                              mine: _editing == Side.a,
+                              flipped: _flipped.contains(h.def.id),
+                              // Tek dokunuş kartı çevirir, çift dokunuş takıma
+                              // alır/çıkarır (Murat 19 Ara).
+                              onTap: () {
+                                Sfx.instance.play(SfxSound.kartSec);
+                                setState(
+                                  () => _flipped.contains(h.def.id)
+                                      ? _flipped.remove(h.def.id)
+                                      : _flipped.add(h.def.id),
+                                );
+                              },
+                              onDoubleTap: () => _toggle(h.def.id),
+                            );
+                          },
+                        ),
                 ),
                 _bottomPanel(canStart),
               ],
@@ -978,7 +995,7 @@ class _HeroPickCard extends StatelessWidget {
             right: 0,
             child: Center(
               child: _OrderSeal(
-                order < 3 ? '${order + 1}' : 'Y',
+                order < 3 ? '${order + 1}' : tx('Y', 'R'),
                 field: order < 3,
               ),
             ),

@@ -20,6 +20,9 @@ bool get appIsTurkish => _lang == 'tr';
 /// Bağlamsız yerler (servisler, enum etiketleri) için iki dilli metin.
 String tx(String tr, String en) => _lang == 'tr' ? tr : en;
 
+/// Yüzde: Türkçede %45, İngilizcede 45%.
+String percentText(num n) => tx('%$n', '$n%');
+
 extension TxContext on BuildContext {
   /// Widget içinde iki dilli metin; dil değişince widget yeniden çizilir.
   String tx(String tr, String en) =>

@@ -605,7 +605,9 @@ class _AxisSlider extends StatelessWidget {
     String leanOf(double x) {
       final n = (x.clamp(-1.0, 1.0) * 100).round();
       if (n == 0) return tx('dengeli', 'balanced');
-      return n < 0 ? '${axis.left} %${-n}' : '${axis.right} %$n';
+      return n < 0
+          ? '${axis.left} ${percentText(-n)}'
+          : '${axis.right} ${percentText(n)}';
     }
 
     final lean = leanOf(v);
