@@ -1,0 +1,147 @@
+/// Kristal satışı (Murat 22 Ara: gerçek parayla yalnız kristal).
+///
+/// Satış ancak mağazada ürünler açıksa ve sunucu satışı açtıysa görünür;
+/// ikisinden biri yoksa [offers] boştur ve arayüz Kristal sekmesini hiç
+/// göstermez. Kristali sunucu verir: Play'in imzalı kaydı `iap_claim` ile
+/// gider, sunucu doğrular ve ekler, sonra satın alma Play'de kapatılır.
+/// Arada bağlantı koparsa kayıt sonraki açılışta yeniden gönderilir.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:kam_core/kam_core.dart';
+
+import '../server/game_server.dart';
+import 'billing.dart';
+import 'play_billing.dart';
+
+class CrystalOffer {
+  const CrystalOffer(this.pack, this.price);
+
+  final CrystalPack pack;
+
+  /// Mağazanın verdiği, para birimi dahil fiyat.
+  final String price;
+}
+
+enum CrystalNews { received, pending, failed }
+
+class CrystalStore extends ChangeNotifier {
+  CrystalStore._();
+
+  static final CrystalStore instance = CrystalStore._();
+
+  Billing? _billing;
+  StreamSubscription<StoreEvent>? _sub;
+  String _account = '';
+  List<CrystalOffer> _offers = const [];
+  String? _buying;
+  final _news = StreamController<(CrystalNews, int)>.broadcast();
+
+  List<CrystalOffer> get offers => _offers;
+
+  bool get open => _offers.isNotEmpty;
+
+  /// Ödeme ekranı açık ya da kristali bekleyen paket.
+  String? get buying => _buying;
+
+  /// Ekranda gösterilecek haberler (gelen kristal sayısıyla).
+  Stream<(CrystalNews, int)> get news => _news.stream;
+
+  /// Hesap açılınca (ve değişince) çağrılır.
+  Future<void> start(String account, {Billing? billing}) async {
+    if (_account == account) return;
+    _account = account;
+    _offers = const [];
+    _buying = null;
+    try {
+      _billing = billing ?? _billing ?? createBilling();
+      final b = _billing;
+      if (b == null) return;
+      await _sub?.cancel();
+      _sub = b.events.listen(_onEvent, onError: (_) => _setBuying(null));
+      final list = await b.products(crystalPackById.keys.toSet());
+      if (list.isEmpty) return;
+      final status = await GameServer.instance.call('iap_status');
+      if (status.result['open'] != true || _account != account) return;
+      final price = {for (final p in list) p.id: p.price};
+      _offers = [
+        for (final p in crystalPacks)
+          if (price[p.id] case final v?) CrystalOffer(p, v),
+      ];
+      notifyListeners();
+      await b.recheck();
+    } catch (e) {
+      debugPrint('Mağaza açılamadı: $e');
+    }
+  }
+
+  Future<void> buy(CrystalOffer o) async {
+    if (_buying != null) return;
+    _setBuying(o.pack.id);
+    try {
+      if (await _billing!.buy(o.pack.id, _account)) return;
+      // Ör. önceki alım kapanmamış: yeniden okunup kapatılır.
+      await _billing!.recheck();
+    } catch (e) {
+      debugPrint('Satın alma başlamadı: $e');
+    }
+    _setBuying(null);
+    _news.add((CrystalNews.failed, 0));
+  }
+
+  void _setBuying(String? id) {
+    _buying = id;
+    notifyListeners();
+  }
+
+  Future<void> _onEvent(StoreEvent e) async {
+    switch (e.kind) {
+      case StoreEventKind.canceled:
+        _setBuying(null);
+      case StoreEventKind.pending:
+        _setBuying(null);
+        _news.add((CrystalNews.pending, 0));
+      case StoreEventKind.error:
+        _setBuying(null);
+        _news.add((CrystalNews.failed, 0));
+      case StoreEventKind.paid:
+        final r = await GameServer.instance.call('iap_claim', {
+          'data': e.data,
+          'signature': e.signature,
+        });
+        _setBuying(null);
+        if (!r.ok) {
+          debugPrint('Kristal verilemedi: ${r.error}');
+          // Bu telefonda başka oyun hesabıyla alınmış: o hesap açılınca gelir.
+          if (r.error != 'other_account') _news.add((CrystalNews.failed, 0));
+          return;
+        }
+        final n = (r.result['crystals'] as num?)?.toInt() ?? 0;
+        if (n > 0) _news.add((CrystalNews.received, n));
+        try {
+          await _billing!.consume(e);
+        } catch (err) {
+          // Sonraki açılışta yeniden denenir; sunucu ikinci kez vermez.
+          debugPrint('Satın alma kapatılamadı: $err');
+        }
+    }
+  }
+
+  @visibleForTesting
+  void debugReset() {
+    _sub?.cancel();
+    _sub = null;
+    _billing = null;
+    _account = '';
+    _offers = const [];
+    _buying = null;
+  }
+
+  @visibleForTesting
+  void debugSetOffers(List<CrystalOffer> v) {
+    _offers = v;
+    notifyListeners();
+  }
+}

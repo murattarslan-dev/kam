@@ -48,6 +48,9 @@ class PlayerData {
 
   int akce = 0;
   int crystals = 0;
+
+  /// Gerçek parayla alınmış toplam kristal.
+  int crystalsBought = 0;
   final Map<HeroElement, int> ore = {};
 
   /// Elde duran (harcanmamış) parça.
@@ -130,6 +133,7 @@ class PlayerData {
     };
     d.akce = i(j['akce']);
     d.crystals = i(j['crystals']);
+    d.crystalsBought = i(j['crystalsBought']);
     for (final e in ints(j['ore']).entries) {
       final el = _element(e.key);
       if (el != null) d.ore[el] = e.value;
@@ -198,6 +202,7 @@ class PlayerData {
     'v': version,
     'akce': akce,
     'crystals': crystals,
+    'crystalsBought': crystalsBought,
     'ore': {for (final e in ore.entries) e.key.name: e.value},
     'shards': shards,
     'stars': stars,

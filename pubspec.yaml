@@ -48,6 +48,8 @@ dependencies:
     path: packages/kam_core
   yaml: ^3.1.4
   url_launcher: ^6.3.2
+  in_app_purchase: ^3.3.0
+  in_app_purchase_android: ^0.5.0
 
 dev_dependencies:
   flutter_test:

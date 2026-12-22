@@ -8,6 +8,7 @@ export 'src/arena.dart';
 export 'src/battle_session.dart';
 export 'src/battle_stats.dart';
 export 'src/chests.dart';
+export 'src/crystals.dart';
 export 'src/economy_rules.dart';
 export 'src/loot.dart';
 export 'src/market.dart';

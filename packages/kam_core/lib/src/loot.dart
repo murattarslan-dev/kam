@@ -86,6 +86,23 @@ Loot rollLoot({
   );
 }
 
+/// [pickShardHero] ile bir parçanın hangi olasılıkla hangi kahramandan
+/// geldiği (toplam 1). Oyunda gösterilen oranlar buradan gelir.
+Map<HeroDef, double> shardOdds(List<HeroDef> pool) {
+  final count = <Role, int>{};
+  for (final h in pool) {
+    count[h.role] = (count[h.role] ?? 0) + 1;
+  }
+  final total = count.keys.fold<int>(
+    0,
+    (s, r) => s + EconomyRules.roleWeight(r),
+  );
+  return {
+    for (final h in pool)
+      h: EconomyRules.roleWeight(h.role) / total / count[h.role]!,
+  };
+}
+
 /// Önce rol ağırlığıyla bir rol, sonra o rolden eşit olasılıkla bir kahraman
 /// seçer (havuzda olmayan rol atlanır).
 HeroDef? pickShardHero(Random rng, List<HeroDef> pool) {
