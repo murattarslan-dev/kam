@@ -70,9 +70,9 @@ void main() {
       expect(_tab(t), findsOneWidget);
       expect(find.text(t), findsNothing);
     }
-    for (final t in ['Etkinlikler', 'Posta', 'Arkadaşlar']) {
-      expect(find.text(t), findsOneWidget);
-    }
+    // Kalan ekranlar açılır menüde (home_menu_test.dart).
+    expect(_tab('Menü'), findsOneWidget);
+    expect(find.text('Posta'), findsNothing);
   });
 
   testWidgets('İngilizce ana sayfa', (tester) async {

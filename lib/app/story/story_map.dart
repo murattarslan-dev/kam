@@ -114,21 +114,18 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
   Rect get _open => _visible ?? Offset.zero & _viewport;
 
   /// Harita, kenarları açık bölgenin kenarına gelene kadar kayabilir; böylece
-  /// en uçtaki pin de çubukların arkasından çıkar.
+  /// en üstteki ya da en alttaki pin de çubukların arkasından çıkar.
   EdgeInsets get _margin => EdgeInsets.fromLTRB(
-    _open.left,
+    0,
     _open.top,
-    math.max(0, _viewport.width - _open.right),
+    0,
     math.max(0, _viewport.height - _open.bottom),
   );
 
   Matrix4 _matrixCentering(Offset rel) {
     final open = _open;
     final p = Offset(rel.dx * _map.width, rel.dy * _map.height);
-    final double tx = (open.center.dx - p.dx).clamp(
-      math.min(open.right - _map.width, open.left),
-      open.left,
-    );
+    final tx = (open.center.dx - p.dx).clamp(_viewport.width - _map.width, 0.0);
     final double ty = (open.center.dy - p.dy).clamp(
       math.min(open.bottom - _map.height, open.top),
       open.top,
