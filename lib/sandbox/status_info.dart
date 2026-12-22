@@ -9,7 +9,9 @@ import 'package:kam_engine/kam_engine.dart';
 import '../app/server/game_server.dart';
 import '../app/theme.dart';
 import '../app/widgets/parchment.dart';
+import '../app/heroes/hero_catalog.dart';
 import 'badges.dart';
+import 'battle_cues.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
 
@@ -263,10 +265,12 @@ Widget _infoRow(Widget leading, String title, String body, {String? note}) =>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 30, child: Center(child: leading)),
+          SizedBox(width: 30, child: Center(heightFactor: 1, child: leading)),
           const SizedBox(width: 10),
           Expanded(
+            // En az yer: yoksa parşömen boşlukla tam boya uzar.
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -323,11 +327,29 @@ Future<void> showStatusInfo(
     statusDesc(st.kind),
     note:
         '${sourceName(st.source)}'
+        '${_statusAmount(st)}'
         '${st.ticksLeft > 0 ? tx(' · kalan ${st.ticksLeft} sıra', ' · ${st.ticksLeft} turns left') : ''}',
   ),
 );
 
-/// "İşaretler" sözlüğü: etkiler, elementler, roller.
+/// Oranlı etkinin miktarı (" · %20"); sayısı olmayanda boş.
+String _statusAmount(Status st) => switch (st.kind) {
+  StatusKind.attackBuff ||
+  StatusKind.damageReduction ||
+  StatusKind.defenseBuff ||
+  StatusKind.defenseDown ||
+  StatusKind.reflect ||
+  StatusKind.poison ||
+  StatusKind.marked ||
+  StatusKind.empowered ||
+  StatusKind.cursed ||
+  StatusKind.shadowed ||
+  StatusKind.blinded ||
+  StatusKind.regen => ' · ${cuePct(st.value)}',
+  _ => '',
+};
+
+/// "İşaretler" sözlüğü: etkiler, elementler, roller, savaş kuralları.
 class GlossaryView extends StatelessWidget {
   const GlossaryView({super.key});
 
@@ -382,10 +404,54 @@ class GlossaryView extends StatelessWidget {
         ),
         for (final r in Role.values)
           _infoRow(RoleBadge(r, size: 26), roleName(r), roleDesc(r)),
+        head(tx('TAKIM HUYLARI', 'TEAM TRAITS')),
+        for (final t in Team.values)
+          for (final (name, desc) in _traits(t))
+            _infoRow(
+              Icon(Icons.flag, size: 22, color: teamColor(t)),
+              '${teamName(t)} · $name',
+              desc,
+            ),
+        head('KUT'),
+        for (final (r, body) in _kutRules)
+          _infoRow(
+            Icon(ruleIcon(r), size: 24, color: KamColors.kilimRed),
+            ruleTitle(r),
+            body,
+          ),
       ],
     );
   }
 }
+
+List<(String, String)> _traits(Team t) {
+  final x = teamTraits(appL, t);
+  return [(x.virtue, x.virtueDesc), (x.flaw, x.flawDesc)];
+}
+
+List<(BattleRule, String)> get _kutRules => [
+  (
+    BattleRule.kutPower,
+    tx(
+      'Elde tutulan her Kut takımın verdiği hasarı ${cuePct(Rules.kutPowerPerKut)} artırır, aldığını ${cuePct(Rules.kutPowerPerKut)} azaltır.',
+      'Every Kut held raises the team\'s damage by ${cuePct(Rules.kutPowerPerKut)} and lowers the damage it takes by ${cuePct(Rules.kutPowerPerKut)}.',
+    ),
+  ),
+  (
+    BattleRule.kutInterest,
+    tx(
+      'Sıraya ${Rules.kutInterestThreshold} ya da fazla Kut ile başlayan +${Rules.kutInterest} Kut daha kazanır.',
+      'Starting a turn with ${Rules.kutInterestThreshold} or more Kut earns +${Rules.kutInterest} extra Kut.',
+    ),
+  ),
+  (
+    BattleRule.kutFull,
+    tx(
+      'En çok ${Rules.kutCap} Kut taşınır; fazlası boşa gider.',
+      'You can hold ${Rules.kutCap} Kut at most; the rest is wasted.',
+    ),
+  ),
+];
 
 /// Oyuncunun daha önce gördüğü etkiler; yeni olanı ilk kez çıkınca ipucu.
 class SeenStatuses {

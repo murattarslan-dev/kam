@@ -89,6 +89,12 @@ class Battle {
 
   List<BattleEvent> _events = [];
 
+  /// Oyuncuya duyurulmuş süren kurallar ve Kut eşikleri. Yalnız bildirim
+  /// içindir: savaşın durumuna (özetine) girmez, sonucu etkilemez.
+  final _announced = <String, ActiveRule>{};
+  final _kutAnnounced = {Side.a: 0, Side.b: 0};
+  final _kutFullSaid = <Side>{};
+
   // ---------------------------------------------------------------------
   // Kurulum
 
@@ -250,6 +256,7 @@ class Battle {
       if (allies.isNotEmpty) {
         actual = allies[state.rng.nextInt(allies.length)];
         redirected = true;
+        _tell(BattleRule.lostWay, u, target: actual);
       }
     }
     if (!redirected &&
@@ -259,25 +266,56 @@ class Battle {
       if (allies.isNotEmpty && state.rng.chance(Rules.yeraltiOfkeChance)) {
         actual = allies[state.rng.nextInt(allies.length)];
         redirected = true;
+        _tell(BattleRule.blindRage, u, target: actual);
       }
     }
     u.attackedThisSira = true;
-    var multiplier = 1.0;
-    final empowered = u.statusOf(StatusKind.empowered);
-    if (empowered != null && u.statusOf(StatusKind.untargetable) == null) {
-      u.statuses.remove(empowered);
-      multiplier += empowered.value;
-    }
+    final multiplier = attackMultiplierOf(u);
+    final empowered = _empowermentOf(u);
+    if (empowered != null) u.statuses.remove(empowered);
     if (u.bonusAttackPending) {
       u.bonusAttackPending = false;
       u.bonusAttacksThisSira += 1;
-      final p = u.def.passive;
-      if (p != null && p.kind == PassiveKind.extraAttackOnKill) {
-        multiplier += p.valuesFor(u.tier)[0];
-      }
     }
     _hit(u, actual, redirected: redirected, multiplier: multiplier);
     return null;
+  }
+
+  Status? _empowermentOf(Unit u) => u.statusOf(StatusKind.untargetable) != null
+      ? null
+      : u.statusOf(StatusKind.empowered);
+
+  /// [u]'nun sıradaki düz saldırısının çarpanı: güçlenme ve Dişine Kan
+  /// Değen'in ek saldırı artışı. Arayüz tahmini de bunu kullanır.
+  double attackMultiplierOf(Unit u, {List<DamageFactor>? trace}) {
+    var multiplier = 1.0;
+    final empowered = _empowermentOf(u);
+    if (empowered != null) {
+      multiplier += empowered.value;
+      trace?.add(
+        DamageFactor(
+          DamageFactorKind.status,
+          1 + empowered.value,
+          status: StatusKind.empowered,
+          source: empowered.source,
+        ),
+      );
+    }
+    final p = u.def.passive;
+    if (u.bonusAttackPending && p?.kind == PassiveKind.extraAttackOnKill) {
+      final v = p!.valuesFor(u.tier)[0];
+      multiplier += v;
+      if (v > 0) {
+        trace?.add(
+          DamageFactor(
+            DamageFactorKind.rule,
+            1 + v,
+            rule: BattleRule.bloodFang,
+          ),
+        );
+      }
+    }
+    return multiplier;
   }
 
   Rejection? _useToz(UseToz t) {
@@ -1342,18 +1380,23 @@ class Battle {
     bool grantsKut = true,
   }) {
     var miss = state.rng.chance(Rules.baseMissChance);
+    // Iskanın nedeni: sıradan ıskada null.
+    BattleRule? missRule;
     final blind = attacker.statusOf(StatusKind.blinded);
     if (!miss && blind != null && target.side != attacker.side) {
       miss = state.rng.chance(blind.value);
+      if (miss) missRule = BattleRule.blindMiss;
     }
     if (!miss && target.side != attacker.side) {
       final p = target.def.passive;
       if (p?.kind == PassiveKind.evade &&
           !state.sideOf(target.side).passivesSuppressed) {
         miss = state.rng.chance(p!.valuesFor(target.tier)[0]);
+        if (miss) missRule = BattleRule.evade;
       }
       if (!miss && target.gear.evade > 0) {
         miss = state.rng.chance(target.gear.evade);
+        if (miss) missRule = BattleRule.gearEvade;
       }
     }
     if (miss) {
@@ -1368,6 +1411,11 @@ class Battle {
           cause: cause,
         ),
       );
+      if (missRule == BattleRule.blindMiss) {
+        _tell(missRule!, attacker, target: target);
+      } else if (missRule != null) {
+        _tell(missRule, target, target: attacker);
+      }
       return;
     }
     final shadow = attacker.statusOf(StatusKind.shadowed)?.value ?? 0;
@@ -1391,19 +1439,22 @@ class Battle {
       ignoreDefense: ignoreDefense,
       crit: crit,
     );
+    final told = target.side == attacker.side
+        ? const <RuleTriggered>[]
+        : _hitRules(attacker, target, ignoreDefense, crit);
     if (target.side != attacker.side) {
       if (target.def.passive?.kind == PassiveKind.firstHitReduction) {
         target.firstHitUsedSira = state.sira;
       }
     }
-    final coverer = target.side == attacker.side ? null : _covererOf(target);
+    final coverer = target.side == attacker.side ? null : covererOf(target);
     var covered = 0;
     if (coverer != null) {
       covered = (amount * coverer.statusOf(StatusKind.cover)!.value).floor();
       amount -= covered;
     }
     target.hp = (target.hp - amount).clamp(0, target.maxHp);
-    _wardDeath(target);
+    final warded = _wardDeath(target);
     _events.add(
       DamageDealt(
         sourceId: attacker.id,
@@ -1415,6 +1466,8 @@ class Battle {
         cause: cause,
       ),
     );
+    _events.addAll(told);
+    if (warded) _tell(BattleRule.deathWard, target);
     if (target.side != attacker.side) {
       if (target.hitBySira != state.sira) {
         target
@@ -1486,7 +1539,7 @@ class Battle {
       if (st == null || !x.isAlive) continue;
       final amount = damageOf(x, attacker, multiplier: st.value);
       attacker.hp = (attacker.hp - amount).clamp(0, attacker.maxHp);
-      _wardDeath(attacker);
+      final warded = _wardDeath(attacker);
       _events.add(
         DamageDealt(
           sourceId: x.id,
@@ -1497,6 +1550,8 @@ class Battle {
           cause: st.source,
         ),
       );
+      _tell(BattleRule.counter, x, target: attacker);
+      if (warded) _tell(BattleRule.deathWard, attacker);
       if (attacker.hp == 0) {
         _kill(attacker);
         _gainKut(x.side, Rules.kutPerKill);
@@ -1530,6 +1585,12 @@ class Battle {
             );
             _events.add(StatusApplied(a.id, StatusKind.attackBuff, p.id));
           }
+          _tell(
+            BattleRule.headLost,
+            u,
+            value: p!.valuesFor(u.tier)[0],
+            count: u.headsLost,
+          );
         }
       }
     }
@@ -1562,16 +1623,17 @@ class Battle {
   }
 
   /// Binicisini Kurtarır: ölümcül vuruşu bir kez 1 canla atlatır.
-  void _wardDeath(Unit u) {
-    if (u.hp > 0) return;
+  bool _wardDeath(Unit u) {
+    if (u.hp > 0) return false;
     final ward = u.statusOf(StatusKind.deathWard);
-    if (ward == null) return;
+    if (ward == null) return false;
     u.statuses.remove(ward);
     u.hp = 1;
+    return true;
   }
 
   /// Mağara Ağzı: [target]'ın sahasında vuruşun bir kısmını üstlenen dost.
-  Unit? _covererOf(Unit target) {
+  Unit? covererOf(Unit target) {
     for (final x in _sortedField(target.side)) {
       if (x.id != target.id && x.statusOf(StatusKind.cover) != null) return x;
     }
@@ -1582,7 +1644,7 @@ class Battle {
   void _takeCover(Unit attacker, Unit coverer, Unit target, int amount) {
     final source = coverer.statusOf(StatusKind.cover)!.source;
     coverer.hp = (coverer.hp - amount).clamp(0, coverer.maxHp);
-    _wardDeath(coverer);
+    final warded = _wardDeath(coverer);
     _events.add(
       DamageDealt(
         sourceId: attacker.id,
@@ -1602,6 +1664,8 @@ class Battle {
         cause: source,
       ),
     );
+    _tell(BattleRule.cover, coverer, target: target);
+    if (warded) _tell(BattleRule.deathWard, coverer);
     if (coverer.hp == 0) {
       _kill(coverer);
       _gainKut(attacker.side, Rules.kutPerKill);
@@ -1747,6 +1811,7 @@ class Battle {
         cause: 'yansima',
       ),
     );
+    _tell(BattleRule.reflect, target, target: attacker, value: ratio);
     if (attacker.hp == 0) {
       _kill(attacker);
       _gainKut(target.side, Rules.kutPerKill);
@@ -1775,6 +1840,7 @@ class Battle {
         !state.sideOf(killer.side).passivesSuppressed) {
       final v = p.valuesFor(killer.tier);
       _gainKut(killer.side, v[0].round());
+      _tell(BattleRule.killReward, killer, count: v[0].round(), value: v[1]);
       if (v[1] > 0 && killer.isAlive) {
         _heal(
           killer,
@@ -1789,6 +1855,14 @@ class Battle {
         p.kind == PassiveKind.killStack &&
         killer.killStacks < Rules.killStackMax) {
       killer.killStacks += 1;
+      if (!state.sideOf(killer.side).passivesSuppressed) {
+        _tell(
+          BattleRule.killStack,
+          killer,
+          value: killer.killStacks * p.valuesFor(killer.tier)[0],
+          count: killer.killStacks,
+        );
+      }
       return;
     }
     if (p == null || p.kind != PassiveKind.extraAttackOnKill) return;
@@ -1798,6 +1872,7 @@ class Battle {
     if (!chain && killer.bonusAttacksThisSira > 0) return;
     killer.attackedThisSira = false;
     killer.bonusAttackPending = true;
+    _tell(BattleRule.bloodFang, killer, value: p.valuesFor(killer.tier)[0]);
   }
 
   /// Rastgelelik olmadan hasar hesabı (arayüz önizlemesi için de kullanılır).
@@ -1808,53 +1883,132 @@ class Battle {
     bool ignoreDefense = false,
     bool crit = false,
     bool applyReduction = true,
+    List<DamageFactor>? trace,
   }) {
-    var dmg = effectiveAttack(attacker) * multiplier;
+    // [trace] verilirse hesaba giren her çarpan sırayla yazılır (arayüzdeki
+    // hasar dökümü); hesabı değiştirmez.
+    void rule(BattleRule r, double factor) =>
+        trace?.add(DamageFactor(DamageFactorKind.rule, factor, rule: r));
+    void status(Status s, double factor) => trace?.add(
+      DamageFactor(
+        DamageFactorKind.status,
+        factor,
+        status: s.kind,
+        source: s.source,
+      ),
+    );
+    var dmg = effectiveAttack(attacker, trace: trace) * multiplier;
     if (!ignoreDefense) {
-      dmg *= 100 / (100 + effectiveDefense(target, attacker));
+      final def = effectiveDefense(target, attacker);
+      dmg *= 100 / (100 + def);
+      trace?.add(
+        DamageFactor(DamageFactorKind.defense, 100 / (100 + def), amount: def),
+      );
+      if (target.def.team == Team.gok && attacker.hp < target.hp) {
+        trace?.add(
+          const DamageFactor(
+            DamageFactorKind.defenseNote,
+            1 - Rules.gokKibirDefensePenalty,
+            rule: BattleRule.kibir,
+          ),
+        );
+      }
     }
-    dmg *= elementMultiplier(attacker.def.element, target.def.element);
+    final element = elementMultiplier(attacker.def.element, target.def.element);
+    dmg *= element;
+    if (element != 1) {
+      trace?.add(DamageFactor(DamageFactorKind.element, element));
+    }
     if (crit) {
       dmg *= 1 + (Rules.critMultiplier - 1) * (1 - critDampenOf(target));
     }
     for (final s in target.statuses) {
       if (s.kind == StatusKind.marked && s.sourceSide == attacker.side) {
         dmg *= 1 + s.value;
+        status(s, 1 + s.value);
         break;
       }
     }
+    final pack = packHuntOf(attacker, target);
+    if (pack > 0) {
+      dmg *= 1 + pack;
+      rule(BattleRule.packHunt, 1 + pack);
+    }
+    if (target.def.team == Team.yer) {
+      dmg *= 1 - Rules.yerTevazuReduction;
+      rule(BattleRule.tevazu, 1 - Rules.yerTevazuReduction);
+    }
+    if (attacker.side != target.side) {
+      final own = kutPowerOf(attacker.side);
+      final foe = kutPowerOf(target.side);
+      dmg *= 1 + own;
+      dmg *= 1 - foe;
+      if (own > 0) {
+        trace?.add(
+          DamageFactor(
+            DamageFactorKind.attackerKut,
+            1 + own,
+            amount: state.sideOf(attacker.side).kut.toDouble(),
+          ),
+        );
+      }
+      if (foe > 0) {
+        trace?.add(
+          DamageFactor(
+            DamageFactorKind.targetKut,
+            1 - foe,
+            amount: state.sideOf(target.side).kut.toDouble(),
+          ),
+        );
+      }
+    }
+    Status? reducer;
+    var reduction = 0.0;
+    for (final s in target.statuses) {
+      if (s.kind == StatusKind.damageReduction && s.value > reduction) {
+        reduction = s.value;
+        reducer = s;
+      }
+    }
+    if (applyReduction) {
+      dmg *= 1 - reduction;
+      if (reducer != null) status(reducer, 1 - reduction);
+      final moon = fullMoonGuardOf(target);
+      dmg *= 1 - moon;
+      if (moon > 0) rule(BattleRule.fullMoon, 1 - moon);
+      final first = firstHitReductionOf(attacker, target, crit: crit);
+      dmg *= 1 - first;
+      if (first > 0) rule(BattleRule.firstHit, 1 - first);
+      if (attacker.side != target.side) {
+        final g = target.gear.damageTaken;
+        dmg *= 1 - g;
+        if (g != 0) {
+          trace?.add(DamageFactor(DamageFactorKind.gear, 1 - g));
+        }
+      }
+      final tp = target.def.passive;
+      if (tp?.kind == PassiveKind.sizeShift &&
+          !state.sideOf(target.side).passivesSuppressed &&
+          target.hpRatio <= Rules.sizeShiftThreshold) {
+        final v = tp!.valuesFor(target.tier)[1];
+        dmg *= 1 - v;
+        rule(BattleRule.barkSkin, 1 - v);
+      }
+    }
+    return dmg.floor().clamp(1, 1 << 30);
+  }
+
+  /// Sürü: [target]'a bu sıra başka bir dost vurduysa hasar artışı, yoksa 0.
+  double packHuntOf(Unit attacker, Unit target) {
     final ap = attacker.def.passive;
     if (ap?.kind == PassiveKind.packHunt &&
         !state.sideOf(attacker.side).passivesSuppressed &&
         target.side != attacker.side &&
         target.hitBySira == state.sira &&
         target.hitBy.any((id) => id != attacker.id)) {
-      dmg *= 1 + ap!.valuesFor(attacker.tier)[0];
+      return ap!.valuesFor(attacker.tier)[0];
     }
-    if (target.def.team == Team.yer) dmg *= 1 - Rules.yerTevazuReduction;
-    if (attacker.side != target.side) {
-      dmg *= 1 + kutPowerOf(attacker.side);
-      dmg *= 1 - kutPowerOf(target.side);
-    }
-    var reduction = 0.0;
-    for (final s in target.statuses) {
-      if (s.kind == StatusKind.damageReduction && s.value > reduction) {
-        reduction = s.value;
-      }
-    }
-    if (applyReduction) {
-      dmg *= 1 - reduction;
-      dmg *= 1 - fullMoonGuardOf(target);
-      dmg *= 1 - firstHitReductionOf(attacker, target, crit: crit);
-      if (attacker.side != target.side) dmg *= 1 - target.gear.damageTaken;
-      final tp = target.def.passive;
-      if (tp?.kind == PassiveKind.sizeShift &&
-          !state.sideOf(target.side).passivesSuppressed &&
-          target.hpRatio <= Rules.sizeShiftThreshold) {
-        dmg *= 1 - tp!.valuesFor(target.tier)[1];
-      }
-    }
-    return dmg.floor().clamp(1, 1 << 30);
+    return 0;
   }
 
   /// Elde tutulan Kut'un gücü: düşmana hasar artışı ve düşmandan hasar
@@ -1902,15 +2056,39 @@ class Battle {
     return best;
   }
 
-  double effectiveAttack(Unit u) {
+  double effectiveAttack(Unit u, {List<DamageFactor>? trace}) {
     final base = u.stats.attack + u.flatAttackBonus;
+    trace?.add(
+      DamageFactor(DamageFactorKind.attack, 1, amount: base.toDouble()),
+    );
+    // Saldırı artışları toplanır; dökümde her biri kendi payıyla görünür.
+    void add(double v, {BattleRule? rule, Status? status}) {
+      if (v == 0) return;
+      trace?.add(
+        DamageFactor(
+          DamageFactorKind.attackBonus,
+          v,
+          rule: rule,
+          status: status?.kind,
+          source: status?.source,
+        ),
+      );
+    }
+
     var pct = 0.0;
     for (final s in u.statuses) {
-      if (s.kind == StatusKind.attackBuff) pct += s.valueFor(u.hpRatio);
-      if (s.kind == StatusKind.cursed) pct -= s.value;
+      if (s.kind == StatusKind.attackBuff) {
+        pct += s.valueFor(u.hpRatio);
+        add(s.valueFor(u.hpRatio), status: s);
+      }
+      if (s.kind == StatusKind.cursed) {
+        pct -= s.value;
+        add(-s.value, status: s);
+      }
     }
     if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
       pct += Rules.yeraltiGozuKaraBonus;
+      add(Rules.yeraltiGozuKaraBonus, rule: BattleRule.gozuKara);
     }
     final side = state.sideOf(u.side);
     final own = u.def.passive;
@@ -1918,9 +2096,11 @@ class Battle {
         !side.passivesSuppressed &&
         u.hpRatio > Rules.sizeShiftThreshold) {
       pct += own!.valuesFor(u.tier)[0];
+      add(own.valuesFor(u.tier)[0], rule: BattleRule.treeTall);
     }
     if (own?.kind == PassiveKind.killStack && !side.passivesSuppressed) {
       pct += u.killStacks * own!.valuesFor(u.tier)[0];
+      add(u.killStacks * own.valuesFor(u.tier)[0], rule: BattleRule.killStack);
     }
     final allies = _sortedField(u.side).where((x) => x.id != u.id);
     if (!side.passivesSuppressed) {
@@ -1931,6 +2111,10 @@ class Battle {
           case PassiveKind.allyAttackAura:
             final v = p.valuesFor(ally.tier);
             pct += u.hpRatio < p.threshold ? v[1] : v[0];
+            add(
+              u.hpRatio < p.threshold ? v[1] : v[0],
+              rule: BattleRule.attackAura,
+            );
           case PassiveKind.extraAttackOnKill:
           case PassiveKind.firstHitReduction:
           case PassiveKind.allyDefenseAura:
@@ -1955,6 +2139,7 @@ class Battle {
     }
     if (feedersOf(u).isNotEmpty) {
       pct += Rules.elementFeedBonus;
+      add(Rules.elementFeedBonus, rule: BattleRule.feed);
     }
     return base * (1 + pct);
   }
@@ -2006,7 +2191,17 @@ class Battle {
   List<BattleEvent> _startSira() {
     final side = state.active;
     if (kutBonuses && side.kut >= Rules.kutInterestThreshold) {
+      final before = side.kut;
       _gainKut(state.current, Rules.kutInterest);
+      if (side.kut > before) {
+        _events.add(
+          RuleTriggered(
+            BattleRule.kutInterest,
+            state.current,
+            count: Rules.kutInterest,
+          ),
+        );
+      }
     }
     _gainKut(state.current, Rules.kutPerSira);
     for (final u in side.units) {
@@ -2019,6 +2214,9 @@ class Battle {
       if (u.location == UnitLocation.withdrawn && !u.banished) {
         u.restedSira += 1;
         _heal(u, (u.maxHp * Rules.restHealPercent).round(), cause: 'rest');
+        if (u.restedSira == Rules.restSiraToReturn && u.deployable) {
+          _tell(BattleRule.rested, u);
+        }
       }
     }
     _rebirths();
@@ -2030,6 +2228,7 @@ class Battle {
     _castShadows();
     _regenLost();
     _bossSiraStart();
+    _tellRound();
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
     _afterAction();
@@ -2062,6 +2261,7 @@ class Battle {
         _deployUnit(u, slot);
       }
       _events.add(UnitHealed(u.id, u.hp, cause: p.id));
+      _tell(BattleRule.reborn, u, value: p.valuesFor(u.tier)[0]);
     }
   }
 
@@ -2089,7 +2289,7 @@ class Battle {
           1 << 30,
         );
         u.hp = (u.hp - amount).clamp(0, u.maxHp);
-        _wardDeath(u);
+        final warded = _wardDeath(u);
         _events.add(
           DamageDealt(
             sourceId: st.sourceUnitId ?? u.id,
@@ -2100,6 +2300,7 @@ class Battle {
             cause: st.source,
           ),
         );
+        if (warded) _tell(BattleRule.deathWard, u);
         if (u.hp == 0) {
           _kill(u);
           if (st.sourceSide != u.side) {
@@ -2140,6 +2341,12 @@ class Battle {
         by: healer.id,
         cause: p.id,
       );
+      _tell(
+        BattleRule.healLowest,
+        healer,
+        target: lowest,
+        value: p.valuesFor(healer.tier)[0],
+      );
     }
   }
 
@@ -2168,6 +2375,12 @@ class Battle {
         ),
       );
       _events.add(StatusApplied(lowest.id, StatusKind.damageReduction, p.id));
+      _tell(
+        BattleRule.guardLowest,
+        g,
+        target: lowest,
+        value: p.valuesFor(g.tier)[0],
+      );
     }
   }
 
@@ -2199,6 +2412,12 @@ class Battle {
         ),
       );
       _events.add(StatusApplied(best.id, StatusKind.shadowed, p.id));
+      _tell(
+        BattleRule.critAura,
+        caster,
+        target: best,
+        value: p.valuesFor(caster.tier)[0],
+      );
     }
   }
 
@@ -2219,6 +2438,7 @@ class Battle {
         by: u.id,
         cause: p.id,
       );
+      _tell(BattleRule.regenLost, u, value: p.valuesFor(u.tier)[0]);
     }
   }
 
@@ -2283,6 +2503,7 @@ class Battle {
     _checkHeadsLost();
     _runScenario();
     if (state.isOver) return;
+    _announce();
     final aEmpty = state.sideOf(Side.a).field.isEmpty;
     final bEmpty = state.sideOf(Side.b).field.isEmpty;
     if (aEmpty || bEmpty) {
@@ -2373,10 +2594,8 @@ class Battle {
       state.sideOf(d.side).units.where((u) => !u.isAlive).length >= d.count,
     AnyOf a => a.conditions.any(_conditionMet),
     AllOf a => a.conditions.every(_conditionMet),
-    SideUnitHpBelow h => state
-        .sideOf(h.side)
-        .units
-        .any((u) => u.isAlive && u.hpRatio < h.ratio),
+    SideUnitHpBelow h =>
+      state.sideOf(h.side).units.any((u) => u.isAlive && u.hpRatio < h.ratio),
   };
 
   void _spawn(SpawnUnit s) {
@@ -2589,12 +2808,243 @@ class Battle {
           sourceUnitId: b.id,
         ),
       );
+      _tell(BattleRule.soulHarvest, b, value: v[1]);
     }
   }
 
   void _finish(BattleOutcome outcome) {
     state.outcome = outcome;
     _events.add(BattleEnded(outcome));
+  }
+
+  // ---------------------------------------------------------------------
+  // Bildirimler (Murat 22 Ara: savaşta olan her şey oyuncuya söylenmeli).
+  // Hepsi yalnız olay yazar; durumu, zarları ve sonucu değiştirmez.
+
+  void _tell(
+    BattleRule rule,
+    Unit u, {
+    Unit? target,
+    double value = 0,
+    int count = 0,
+  }) => _events.add(
+    RuleTriggered(
+      rule,
+      u.side,
+      unitId: u.id,
+      targetId: target?.id,
+      value: value,
+      count: count,
+    ),
+  );
+
+  Unit? _fieldPassive(Side side, PassiveKind kind) {
+    for (final x in _sortedField(side)) {
+      if (x.def.passive?.kind == kind) return x;
+    }
+    return null;
+  }
+
+  /// Bu vuruşun hasarını değiştiren, hedefte görünmeyen kurallar. Vuruş
+  /// işlenmeden önce hesaplanır (ilk vuruş hakkı ve sürü izi harcanmadan).
+  List<RuleTriggered> _hitRules(
+    Unit attacker,
+    Unit target,
+    bool ignoreDefense,
+    bool crit,
+  ) {
+    RuleTriggered of(BattleRule r, Unit u, Unit other, double v) =>
+        RuleTriggered(r, u.side, unitId: u.id, targetId: other.id, value: v);
+    final pack = packHuntOf(attacker, target);
+    final first = firstHitReductionOf(attacker, target, crit: crit);
+    final dampen = crit ? critDampenOf(target) : 0.0;
+    return [
+      if (pack > 0) of(BattleRule.packHunt, attacker, target, pack),
+      if (first > 0) of(BattleRule.firstHit, target, attacker, first),
+      if (dampen > 0)
+        of(
+          BattleRule.critDampen,
+          _fieldPassive(target.side, PassiveKind.critDampen)!,
+          target,
+          dampen,
+        ),
+      if (!ignoreDefense &&
+          target.def.team == Team.gok &&
+          attacker.hp < target.hp)
+        of(BattleRule.kibir, target, attacker, Rules.gokKibirDefensePenalty),
+      if (target.def.team == Team.yer)
+        of(BattleRule.tevazu, target, attacker, Rules.yerTevazuReduction),
+    ];
+  }
+
+  /// Sıra başında turla gelenler: açılan mucizeler ve son turlar.
+  void _tellRound() {
+    final side = state.current;
+    if (miracleRoundLock &&
+        state.round > 1 &&
+        state.active.availableMiracles.any(
+          (m) => miracleOpensAtRound(m) == state.round,
+        )) {
+      _events.add(
+        RuleTriggered(BattleRule.miraclesOpen, side, count: state.round),
+      );
+    }
+    if (state.round == Rules.maxRounds - 2 && side == state.firstSide) {
+      _events.add(RuleTriggered(BattleRule.lastRounds, side, count: 3));
+    }
+  }
+
+  /// Sahadaki [u]'nun statını ya da aldığı hasarı şu an değiştiren süren
+  /// kurallar (Töz/mucize etkileri dışında; onlar [Unit.statuses]'ta).
+  List<ActiveRule> activeRulesOf(Unit u) {
+    if (!u.onField) return const [];
+    final out = <ActiveRule>[];
+    final side = state.sideOf(u.side);
+    final p = u.def.passive;
+    if (_justDeployedYer(u)) out.add(ActiveRule(BattleRule.agirkanli, 0, u.id));
+    if (!side.passivesSuppressed) {
+      if (p?.kind == PassiveKind.sizeShift) {
+        final v = p!.valuesFor(u.tier);
+        out.add(
+          u.hpRatio > Rules.sizeShiftThreshold
+              ? ActiveRule(BattleRule.treeTall, v[0], u.id)
+              : ActiveRule(BattleRule.barkSkin, v[1], u.id),
+        );
+      }
+      if (p?.kind == PassiveKind.killStack && u.killStacks > 0) {
+        out.add(
+          ActiveRule(
+            BattleRule.killStack,
+            u.killStacks * p!.valuesFor(u.tier)[0],
+            u.id,
+          ),
+        );
+      }
+      for (final x in _sortedField(u.side)) {
+        final xp = x.def.passive;
+        if (xp?.kind == PassiveKind.allyAttackAura && x.id != u.id) {
+          final v = xp!.valuesFor(x.tier);
+          out.add(
+            ActiveRule(
+              BattleRule.attackAura,
+              u.hpRatio < xp.threshold ? v[1] : v[0],
+              x.id,
+            ),
+          );
+        }
+        if (xp?.kind == PassiveKind.allyDefenseAura) {
+          out.add(
+            ActiveRule(BattleRule.defenseAura, xp!.valuesFor(x.tier)[0], x.id),
+          );
+        }
+      }
+      final moon = fullMoonGuardOf(u);
+      if (moon > 0) {
+        out.add(
+          ActiveRule(
+            BattleRule.fullMoon,
+            moon,
+            _fieldPassive(u.side, PassiveKind.fullMoonGuard)!.id,
+          ),
+        );
+      }
+    }
+    if (u.def.team == Team.yeralti && u.hpRatio < Rules.yeraltiLowHpThreshold) {
+      out.add(
+        ActiveRule(BattleRule.gozuKara, Rules.yeraltiGozuKaraBonus, u.id),
+      );
+    }
+    final feeders = feedersOf(u);
+    if (feeders.isNotEmpty) {
+      out.add(
+        ActiveRule(BattleRule.feed, Rules.elementFeedBonus, feeders.first.id),
+      );
+    }
+    if (u.def.team == Team.yer) {
+      out.add(ActiveRule(BattleRule.tevazu, Rules.yerTevazuReduction, u.id));
+    }
+    return out;
+  }
+
+  /// Süren kurallar başladıkça ve bittikçe, Kut gücü eşik geçtikçe duyurulur.
+  void _announce() {
+    final now = <String, (Side, String, String?, ActiveRule)>{};
+    for (final side in Side.values) {
+      for (final u in _sortedField(side)) {
+        for (final r in activeRulesOf(u)) {
+          switch (r.rule) {
+            // Her vuruşta/öldürmede ayrıca söylenir.
+            case BattleRule.tevazu || BattleRule.killStack:
+              break;
+            // Bütün takımı etkileyenler: veren kahraman başına bir kez.
+            case BattleRule.attackAura ||
+                BattleRule.defenseAura ||
+                BattleRule.fullMoon:
+              now['${r.rule.name}/${r.sourceId}'] = (side, r.sourceId, null, r);
+            case BattleRule.feed:
+              now['${r.rule.name}/${u.id}'] = (side, u.id, r.sourceId, r);
+            default:
+              now['${r.rule.name}/${u.id}'] = (side, u.id, null, r);
+          }
+        }
+      }
+    }
+    for (final e in now.entries) {
+      if (_announced.containsKey(e.key)) continue;
+      final (side, unitId, targetId, r) = e.value;
+      _events.add(
+        RuleTriggered(
+          r.rule,
+          side,
+          unitId: unitId,
+          targetId: targetId,
+          value: r.value,
+        ),
+      );
+    }
+    for (final e in _announced.entries) {
+      if (now.containsKey(e.key)) continue;
+      final rule = e.value.rule;
+      final u = state.unitById(e.key.split('/').last)!;
+      final side = state.sideOf(u.side);
+      final lost = switch (rule) {
+        // Veren düştü ya da çekildi; geride güçlenen dost kaldıysa.
+        BattleRule.attackAura || BattleRule.defenseAura =>
+          !u.onField && side.field.isNotEmpty && !side.passivesSuppressed,
+        BattleRule.feed || BattleRule.gozuKara => u.onField,
+        _ => false,
+      };
+      if (lost) {
+        _events.add(
+          RuleTriggered(
+            rule,
+            u.side,
+            unitId: u.id,
+            value: e.value.value,
+            ended: true,
+          ),
+        );
+      }
+    }
+    _announced
+      ..clear()
+      ..addAll({for (final e in now.entries) e.key: e.value.$4});
+
+    if (!kutBonuses) return;
+    for (final side in Side.values) {
+      final kut = state.sideOf(side).kut;
+      final level = Rules.kutPowerCues.where((k) => kut >= k).lastOrNull ?? 0;
+      if (level <= _kutAnnounced[side]!) continue;
+      _kutAnnounced[side] = level;
+      _events.add(
+        RuleTriggered(
+          BattleRule.kutPower,
+          side,
+          value: kutPowerOf(side),
+          count: kut,
+        ),
+      );
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -2695,6 +3145,13 @@ class Battle {
     // olarak kalır ve takımın can oranına 0 canla girer (Murat 20 Ara).
     u.statuses.clear();
     _events.add(UnitDied(u.id, sacrificed: sacrificed));
+    if (u.rebirthPending) {
+      _tell(
+        BattleRule.emberLeft,
+        u,
+        value: u.def.passive!.valuesFor(u.tier)[0],
+      );
+    }
     _soulHarvest(u);
   }
 
@@ -2707,6 +3164,10 @@ class Battle {
     u.hp = (u.hp + amount).clamp(0, u.maxHp);
     if (u.hp > before) {
       _events.add(UnitHealed(u.id, u.hp - before, sourceId: by, cause: cause));
+      if (cut > 0 && u.onField) {
+        final by = _fieldPassive(u.side.other, PassiveKind.healCut);
+        if (by != null) _tell(BattleRule.healCut, by, target: u, value: cut);
+      }
     }
   }
 
@@ -2728,6 +3189,9 @@ class Battle {
     final s = state.sideOf(side);
     final before = s.kut;
     s.kut = (s.kut + amount).clamp(0, Rules.kutCap);
+    if (before + amount > Rules.kutCap && _kutFullSaid.add(side)) {
+      _events.add(RuleTriggered(BattleRule.kutFull, side, count: Rules.kutCap));
+    }
     if (s.kut != before) _events.add(KutChanged(side, s.kut, s.kut - before));
   }
 

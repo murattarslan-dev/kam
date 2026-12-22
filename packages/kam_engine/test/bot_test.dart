@@ -12,6 +12,7 @@ import 'package:test/test.dart';
   int tier = 3,
   BotDifficulty da = BotDifficulty.usta,
   BotDifficulty db = BotDifficulty.usta,
+  void Function(Battle battle)? onTurn,
 }) {
   final rnd = Random(seed);
   final ids = Roster.all.toList()..shuffle(rnd);
@@ -42,6 +43,7 @@ import 'package:test/test.dart';
   while (!battle.state.isOver) {
     final side = battle.state.current;
     final sira = battle.state.sira;
+    onTurn?.call(battle);
     final tried = <String>{};
     var guard = 0;
     while (!battle.state.isOver &&
