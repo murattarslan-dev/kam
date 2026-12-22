@@ -222,8 +222,9 @@ Map<String, Object?> _apply(
           now: now,
         ).toJson();
       }
-      if (o != null && rec.world?.world.remainingHp == true) {
-        // Bozkır: kahramanlar savaştan kalan canlarıyla çıkar (yenilgide de).
+      if (rec.world?.world.remainingHp == true) {
+        // Bozkır: kalan can her hamlede yazılır; savaştan çıkmak ya da
+        // uygulamayı kapatmak canı geri getirmez.
         d.applyBattleHp(out.battle.state, rec.humans.first, now);
         result['hp'] = true;
       }
