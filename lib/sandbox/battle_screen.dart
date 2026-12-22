@@ -24,6 +24,8 @@ import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
 import '../app/widgets/parchment.dart';
+import 'battle_cue_layer.dart';
+import 'battle_cues.dart';
 import 'status_info.dart';
 import 'battle_tutorial.dart';
 import 'heroes.dart';
@@ -231,6 +233,9 @@ class _BattleScreenState extends State<BattleScreen>
     _fx.onIdle = () {
       if (mounted) setState(() {});
     };
+    _fx.onCue = (e) {
+      if (mounted) _offerCue(e);
+    };
     SpriteBank.onLoaded = () {
       if (mounted) setState(() {});
     };
@@ -255,6 +260,8 @@ class _BattleScreenState extends State<BattleScreen>
   @override
   void dispose() {
     _siraTimer?.cancel();
+    _fx.onCue = null;
+    _cues.dispose();
     _pvp?.close();
     _room?.close(quit: !_s.isOver);
     arenaMe = Side.a;
@@ -334,7 +341,19 @@ class _BattleScreenState extends State<BattleScreen>
     _endShown = false;
     _stats.reset();
     _speech.reset();
+    _cues.reset();
     _record(_battle.openingEvents, sound: false);
+    // Açılışta işleyen kurallar (besleme, haleler): yeniden bağlanılan
+    // savaşta geçmişte kaldı, söylenmez.
+    if ((_pvp?.history.isEmpty ?? true) && (_room?.opening.isEmpty ?? true)) {
+      final opening = _battle.openingEvents;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final e in opening.whereType<RuleTriggered>()) {
+          _offerCue(e, opening: true);
+        }
+      });
+    }
     final pvp = _pvp;
     if (pvp != null && _restarts == 1) {
       // Yeniden bağlanma: günlükteki hamleler sessizce yeniden oynanır.
@@ -429,6 +448,52 @@ class _BattleScreenState extends State<BattleScreen>
   void _nextTip() {
     _tip = _tips.isEmpty ? null : _tips.removeAt(0);
   }
+
+  // Kural bildirimleri (Murat 22 Ara): savaşta olan her şey söylenir.
+  late final _cues = CueQueue(
+    onLabel: (c) {
+      if (c.unitId case final id?) {
+        _fx.label(id, c.title, c.mine ? Hud.gold : const Color(0xFFFF8A6A));
+      }
+    },
+  );
+
+  void _offerCue(BattleEvent e, {bool opening = false}) {
+    final cue = cueFor(_s, e);
+    if (cue == null) return;
+    _cues.offer(cue, importantOnly: _tutStep != null, opening: opening);
+  }
+
+  /// Dokunmayı kesmez; ipucu kutusu açıkken arenanın altına iner.
+  Widget _cueLayer() => ListenableBuilder(
+    listenable: _cues,
+    builder: (context, _) {
+      final cue = _cues.current;
+      final low = _tip != null;
+      return Positioned(
+        top: low ? null : 50,
+        bottom: low ? 84 : null,
+        left: 8,
+        right: 8,
+        child: IgnorePointer(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: cue == null
+                ? const SizedBox.shrink()
+                : Center(
+                    key: ValueKey('${cue.key}/${cue.body}'),
+                    child: CueBanner(
+                      cue,
+                      unit: cue.unitId == null
+                          ? null
+                          : _s.unitById(cue.unitId!),
+                    ),
+                  ),
+          ),
+        ),
+      );
+    },
+  );
 
   Widget _tipLayer() {
     final tip = _tip;
@@ -1345,7 +1410,7 @@ class _BattleScreenState extends State<BattleScreen>
             child: Stack(
               key: _tutKeys[TutAnchor.arena],
               fit: StackFit.expand,
-              children: [_arena(), _noteLayer(), _tipLayer()],
+              children: [_arena(), _noteLayer(), _cueLayer(), _tipLayer()],
             ),
           ),
           _narrow(_actionPanel(sel)),
@@ -1538,7 +1603,11 @@ class _BattleScreenState extends State<BattleScreen>
         ),
         Flexible(child: _benchRow(side, size: 34)),
         const SizedBox(width: 6),
-        KutOrb(st.kut, size: 36),
+        KutOrb(
+          st.kut,
+          size: 36,
+          onTap: () => showKutNote(context, _battle, side),
+        ),
       ],
     );
     // Murat'ın savaş üst şeridi: deri, altta kilim ve perçinli bronz şerit.
@@ -1872,7 +1941,7 @@ class _BattleScreenState extends State<BattleScreen>
       case _Mode.attack when me != null:
         label = tx('SALDIR', 'ATTACK');
         mult = Battle.elementMultiplier(me.def.element, t.def.element);
-        dmg = kamNum(_battle.damageOf(me, t));
+        dmg = kamNum(attackPreview(_battle, me, t).damage);
         // Saldırı hakkı bitmişse buton pasif; uyarı göstermeye gerek yok.
         go = _battle.canAttackVisible(me.id)
             ? () =>
@@ -1934,8 +2003,8 @@ class _BattleScreenState extends State<BattleScreen>
                     ElementBadge(t.def.element, size: 16),
                     const SizedBox(width: 3),
                     RoleBadge(t.def.role, size: 16),
-                    for (final st in t.statuses.take(4))
-                      StatusChip(st, size: 18),
+                    const SizedBox(width: 3),
+                    Expanded(child: _chips(t, 18)),
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -1966,7 +2035,17 @@ class _BattleScreenState extends State<BattleScreen>
                       const SizedBox(width: 4),
                       Expanded(
                         flex: 3,
-                        child: _statCell(Icons.colorize, KamColors.ember, dmg),
+                        child: Semantics(
+                          button: true,
+                          label: tx('Hasar dökümü', 'Damage breakdown'),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                showDamageSheet(context, _battle, me!, t),
+                            // Bilgi simgesi: dokununca hasarın dökümü açılır.
+                            child: _statCell(Icons.info_outline, Hud.gold, dmg),
+                          ),
+                        ),
                       ),
                     ],
                     if (info != null) ...[
@@ -2249,7 +2328,13 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                _tutMark(TutAnchor.kut, KutOrb(side.kut)),
+                _tutMark(
+                  TutAnchor.kut,
+                  KutOrb(
+                    side.kut,
+                    onTap: () => showKutNote(context, _battle, _panelSide),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 // Hiç mucizesi açılmamış oyuncuya düğme hiç görünmez
                 // (Murat 20 Ara: spoiler olmasın).
@@ -2487,21 +2572,26 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                 ],
               ),
-              if (u.statuses.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final st in u.statuses) StatusChip(st, size: 16),
-                    ],
-                  ),
-                ),
+              _chips(u, 16),
             ],
           ),
         ),
       ],
     );
   }
+
+  /// Pasif, şu an işleyen kurallar ve etkiler; hepsine dokunulup okunur.
+  Widget _chips(Unit u, double size) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        PassiveChip(u, size: size),
+        for (final r in _battle.activeRulesOf(u))
+          RuleChip(_s, u, r, size: size),
+        for (final st in u.statuses) StatusChip(st, size: size),
+      ],
+    ),
+  );
 
   Widget _statCell(IconData icon, Color color, String value) => Row(
     children: [
