@@ -93,8 +93,8 @@ scenes:
     bg: bg_b1_kamp_atesi.jpg
     tint: '#2A2238'
     lines:
-      - tr: "Gece kamp ateşinin başında Kambar birden kulaklarını diker, hırlar."
-        en: "That night by the campfire, Kambar suddenly pricks up its ears and growls."
+      - tr: "Gece kamp ateşinin başında delikanlı birden başını kaldırır. Karanlıkta bekleyen Kambar'ın kalbi hızlanmıştır; bunu yalnız o duyar."
+        en: "That night by the campfire, the young man suddenly lifts his head. Out in the dark, where Kambar waits, its heart has begun to race; only he can hear it."
       - show: kambar
         tr: "Karanlıkta kırmızı gözler parlar. Biri, iki, beş."
         en: "Red eyes gleam in the dark. One, two, five."
