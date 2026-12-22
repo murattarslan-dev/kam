@@ -169,6 +169,15 @@ class AppSession extends ChangeNotifier {
     return result;
   }
 
+  /// Hesabı kalıcı olarak siler. Ardından açılış ekranı [start] ile yeni
+  /// bir hesap açar.
+  Future<void> deleteAccount() async {
+    await account!.deleteAccount();
+    GameServer.instance.reset();
+    displayName = '';
+    heroCount = 0;
+  }
+
   void _set(BootStep s) {
     step = s;
     notifyListeners();

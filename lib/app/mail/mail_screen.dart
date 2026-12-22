@@ -341,7 +341,7 @@ String _when(DateTime t) {
   if (t.year == now.year && t.month == now.month && t.day == now.day) {
     return hm;
   }
-  return '${two(t.day)}.${two(t.month)}.${t.year} $hm';
+  return '${two(t.day)}.${two(t.month)}.${t.year}\n$hm';
 }
 
 /// Bir posta: savaş ekranının deri paneli (sohbet balonuyla aynı), solda
@@ -412,6 +412,7 @@ class _MailCard extends StatelessWidget {
               children: [
                 Text(
                   _when(m.at),
+                  textAlign: TextAlign.end,
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
                     fontSize: 11,

@@ -210,6 +210,14 @@ class AccountService {
 
   Future<void> signOut() => _db.auth.signOut();
 
+  /// Hesabı ve bütün oyun verisini sunucudan kalıcı olarak siler
+  /// (`account-delete` Edge Function), sonra bu cihazdaki oturumu kapatır.
+  Future<void> deleteAccount() async {
+    await _db.functions.invoke('account-delete');
+    // Sunucudaki kullanıcı artık yok; yalnız cihazdaki oturum temizlenir.
+    await _db.auth.signOut(scope: SignOutScope.local);
+  }
+
   String _requirePlayerId() {
     final id = playerId;
     if (id == null) throw StateError('Oturum yok');
