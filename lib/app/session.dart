@@ -39,9 +39,8 @@ class AppSession extends ChangeNotifier {
   bool get isGuest => account?.isGuest ?? true;
   Set<LinkProvider> get linkedProviders => account?.linkedProviders ?? const {};
 
-  /// Google bağlama yalnız istemci kimliği verildiyse açık. Web'de
-  /// google_sign_in `authenticate()` desteklenmez; web yalnız test için.
-  bool get canLinkGoogle => !kIsWeb && _config.googleWebClientId.isNotEmpty;
+  /// Google bağlama yalnız istemci kimliği verildiyse açık.
+  bool get canLinkGoogle => _config.googleWebClientId.isNotEmpty;
 
   /// Apple bağlama yalnız iOS'ta (Android'de web akışı ayrı ayar ister).
   bool get canLinkApple =>
@@ -140,10 +139,11 @@ class AppSession extends ChangeNotifier {
   /// yeniden yüklenir.
   Future<LinkResult> link(
     LinkProvider provider,
-    Future<bool> Function() confirmSwitch,
-  ) async {
+    Future<bool> Function() confirmSwitch, {
+    GoogleButtonPrompt? googlePrompt,
+  }) async {
     final acc = account!;
-    final result = await acc.link(provider);
+    final result = await acc.link(provider, googlePrompt: googlePrompt);
     if (result is AlreadyLinkedElsewhere && await confirmSwitch()) {
       await acc.switchTo(result.credential);
       displayName = await acc.fetchDisplayName();
