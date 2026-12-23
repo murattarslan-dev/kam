@@ -1,0 +1,97 @@
+"""İşaretlenmiş kahramanları iskeletleyip hareketlendirir, tek GLB yazar.
+
+  python3 uret.py SADE_KLASORU CIKTI_KLASORU bozkurt_1 tepegoz_2 ...
+
+SADE_KLASORU/{ad}.blend: parcali.hazirla çıktısı. Hareketlerin süreleri ve vuruş anları {ad}.json olur.
+"""
+import json
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cekirdek as c  # noqa: E402
+import kahramanlar as kh  # noqa: E402
+
+DUSUS = {"sirt": "olum_sirt", "yuz": "olum_diz", "yan": "olum_yan", "yilan": "olum_yilan", "karin": "olum_karin"}
+
+
+def govde(m):
+    if m.get("tur") == "dortayak":
+        from dortayak import Dortayak as G
+    elif m.get("tur") == "kus":
+        from kus import Kus as G
+    else:
+        from insan import Insan as G
+    return G(m)
+
+
+def uret(ad, sade, cikti):
+    t0 = time.time()
+    m = kh.M[ad]
+    kahraman = ad.rsplit("_", 1)[0]
+    ince = os.path.abspath(f"{sade}/{ad}_ince.blend")
+    if os.path.exists(ince):
+        bpy.ops.wm.open_mainfile(filepath=ince)
+        model = bpy.data.objects["sade"]
+    else:
+        bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f"{sade}/{ad}.blend"))
+        model = bpy.data.objects["sade"]
+        c.gizli_yuzleri_sil(model)
+        bpy.ops.wm.save_as_mainfile(filepath=ince)
+    k = govde(m)
+    isk = k.isk
+    onbellek = f"{sade}/{ad}.npz"
+    imza = repr([m.get('surum', 0), m.get('kirinti')] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
+    bagli = f"{sade}/{ad}_bagli.blend"  # ağırlıklar işaretler değişmedikçe saklanır
+    if os.path.exists(onbellek) and os.path.exists(bagli) and str(np.load(onbellek)["imza"]) == imza:
+        z = np.load(onbellek)
+        adlar, W = [str(x) for x in z["adlar"]], z["W"]
+        bpy.ops.wm.open_mainfile(filepath=os.path.abspath(bagli))
+        model = bpy.data.objects["sade"]
+    else:
+        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006))
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
+        np.savez(onbellek, adlar=adlar, W=W, imza=imza)
+    P = c.noktalar(model)
+    bilgi = {"sure": {}}
+    olum = m.get("dusus", "yilan" if "yilan" in m else "yan" if m.get("tur") == "dortayak" else "sirt")
+    hareket = {
+        "bekleme": (k.bekleme, m.get("bekleme", {}).get("sure", 4.0), True),
+        "kosu": (k.kosu, m.get("kosu_sure", 0.64), True),
+        "darbe": (k.darbe(), 1.0, False),
+    }
+    s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
+    hareket["saldiri"] = (s, sure, False)
+    bilgi["vurus"], bilgi["atis"] = vurus, atis
+    s, sure, yer = getattr(k, DUSUS.get(olum, olum))()
+    hareket["olum"] = (s, sure, False)
+    kare = {}
+    for h, (kaynak, sure, dongu) in hareket.items():
+        if dongu:
+            f = lambda t, kaynak=kaynak, sure=sure: kaynak(t, sure)  # noqa: E731
+        else:
+            f = k.surekli(kaynak, sure)
+        kareler = isk.oynat(sure, dongu, f)
+        if h == "olum":
+            c.zemine_oturt(isk, P, adlar, W, kareler, round(yer * c.FPS))
+        kare[h] = kareler
+        bilgi["sure"][h] = sure
+    c.gerilenleri_sil(model, isk, P, adlar, W, kare.values())
+    arm = c.blender_iskeleti(isk)
+    c.bagla(model, arm, adlar, W)
+    bpy.context.scene.render.fps = c.FPS
+    for h, kareler in kare.items():
+        c.yaz(arm, isk, h, kareler)
+    c.disari(model, arm, f"{cikti}/{ad}.glb")
+    json.dump(bilgi, open(f"{cikti}/{ad}.json", "w"))
+    print("URETILDI", ad, f"{time.time() - t0:.0f} sn", flush=True)
+
+
+if __name__ == "__main__":
+    sade, cikti, *adlar = sys.argv[1:]
+    for ad in adlar:
+        uret(ad, sade, cikti)

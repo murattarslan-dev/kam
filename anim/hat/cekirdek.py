@@ -273,6 +273,38 @@ class Iskelet:
 
 # ---------------------------------------------------------------- ağırlık
 
+def gizli_yuzleri_sil(o, isin=48, esik=0.1):
+    """Kumaşın altında kalıp ancak aralıktan görünen yüzleri atar; hareket ederken üstteki katmanı deliyorlardı."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    agac = BVHTree.FromBMesh(bm)
+    alt = math.pi * (3 - math.sqrt(5))
+    yon = []
+    for i in range(isin):
+        z = 1 - 2 * (i + 0.5) / isin
+        r = math.sqrt(1 - z * z)
+        yon.append(Vector((r * math.cos(alt * i), r * math.sin(alt * i), z)))
+    sil = []
+    for f in bm.faces:
+        p, n = f.calc_center_median() + f.normal * 2e-3, f.normal
+        top = acik = 0.0
+        for y in yon:
+            k = y.dot(n)
+            if k > 0.1:
+                top += k
+                if agac.ray_cast(p, y)[0] is None:
+                    acik += k
+        if acik < esik * top:
+            sil.append(f)
+    print("gizli yüz:", len(sil), "/", len(bm.faces))
+    bmesh.ops.delete(bm, geom=sil, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+
+
 def noktalar(model):
     n = len(model.data.vertices)
     P = np.empty(n * 3)
@@ -280,12 +312,13 @@ def noktalar(model):
     return P.reshape(n, 3)
 
 
-def agirlik(model, isk, coz=120, us=5, yayilim=0.05):
+def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=()):
     """Gövdenin içinden geçen en kısa yolla ağırlık: gövdeye sarkan kol ya da kanat, dokunmadıkça ona karışmaz.
     Ağ kapalı olmadığından hesap, içi doldurulmuş küçük küplerde yapılır."""
     from scipy import ndimage
     from scipy.sparse import coo_matrix, diags
-    from scipy.sparse.csgraph import dijkstra
+    from scipy.sparse.csgraph import connected_components, dijkstra
+    from scipy.spatial import cKDTree
     P = noktalar(model)
     n = len(P)
     model.data.calc_loop_triangles()
@@ -324,9 +357,9 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05):
     kose = ku(P)
     kose = no[tuple(en_yakin[:, kose[:, 0], kose[:, 1], kose[:, 2]])]
     adlar = [a for a in isk.sira if isk.eklem[a][3] > 0]
-    W = np.zeros((n, len(adlar)))
+    yol, duz_ = np.zeros((n, len(adlar))), np.zeros((n, len(adlar)))
     for j, a in enumerate(adlar):
-        b, u, _, r = isk.eklem[a]
+        b, u, _, _ = isk.eklem[a]
         q = ku(b + (u - b) * np.linspace(0, 1, 2 + int(np.linalg.norm(u - b) / h * 1.5))[:, None])
         q = np.unique(no[tuple(en_yakin[:, q[:, 0], q[:, 1], q[:, 2]])])
         m = dijkstra(cizge, directed=False, indices=q, min_only=True)[kose]
@@ -334,28 +367,147 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05):
         t = np.clip((P - b) @ (u - b) / max((u - b) @ (u - b), 1e-9), 0, 1)
         duz = np.linalg.norm(P - b - t[:, None] * (u - b), axis=1)
         m = np.where(m < duz * 1.35 + 2 * h, duz, m)
-        W[:, j] = 1 / (np.where(np.isfinite(m), m, 9) / r + 0.08) ** us
+        yol[:, j], duz_[:, j] = np.where(np.isfinite(m), m, 9), duz
+    R = np.array([isk.eklem[a][3] for a in adlar])
+    W = 1 / (yol / R + 0.08) ** us
+    # kol, değdiği eteği ya da gövdeyi peşinden çekmesin: uzvun kendi kalınlığının dışına ağırlık vermez
+    en = W.argmax(1)
+    for j, a in enumerate(adlar):
+        if not a.startswith(("kol", "el_")) and a not in dar:
+            continue
+        benim = duz_[en == j, j]
+        r = max(np.median(benim) if len(benim) > 20 else 0, R[j] * 0.7)
+        u = np.clip((duz_[:, j] / r - 1.6) / 0.6, 0, 1)
+        W[:, j] *= np.maximum(1 - u * u * (3 - 2 * u), 1e-7)
     W /= W.sum(1, keepdims=True)
-    # ağ üzerinde yumuşatma: eklemler kırılmadan bükülür (aynı yerdeki dikiş köşeleri birlikte)
-    _, tek = np.unique((P / 1e-4).round().astype(np.int64), axis=0, return_inverse=True)
-    tek = tek.ravel()
-    k = tek.max() + 1
+
+    # Kola değen etek ya da göğse yapışan saç ağda birleşik gelir; araları kesilir, yoksa hareket ederken gerilir.
+    uyar = uyum(isk, adlar, dar)
+    en = W.argmax(1)
+    yuz = np.stack([W[F[:, i]] for i in range(3)]).sum(0).argmax(1)
+    yuz = kirintilari_kat(P, F, yuz, uyar, kirinti)
+    kes_ve_ayir(model, F, yuz, uyar)
+    P2 = noktalar(model)
+    _, eski = cKDTree(P).query(P2)
+    model.data.calc_loop_triangles()
+    F = np.empty(len(model.data.loop_triangles) * 3, np.int32)
+    model.data.loop_triangles.foreach_get("vertices", F)
+    F = F.reshape(-1, 3)
+    en = en[eski]
+    for i in range(3):  # köşe, bağlı olduğu yüzün parçasına aittir
+        ters = ~uyar[en[F[:, i]], yuz]
+        en[F[ters, i]] = yuz[ters]
+    W = W[eski] * np.where(uyar[en], 1, 1e-9)
+    W /= W.sum(1, keepdims=True)
+    P, n = P2, len(P2)
+
+    # aynı yerdeki dikiş köşeleri tek köşe sayılır
+    ci = cKDTree(P).query_pairs(1e-4, output_type="ndarray")
+    ci = ci[uyar[en[ci[:, 0]], en[ci[:, 1]]]]
+    k, tek = connected_components(coo_matrix((np.ones(len(ci)), (ci[:, 0], ci[:, 1])), shape=(n, n)), directed=False)
     say = np.bincount(tek, minlength=k)[:, None]
     T = np.stack([np.bincount(tek, W[:, j], k) for j in range(W.shape[1])], 1) / say
+    Q = np.stack([np.bincount(tek, P[:, e], k) for e in range(3)], 1) / say
+    et = np.zeros(k, int)
+    et[tek] = en
+    # ağ üzerinde yumuşatma: eklemler kırılmadan bükülür
     E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
     boy = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1).mean()
     E = tek[E]
     G = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(k, k)).tocsr()
     G.data[:] = 1
+    G = G + diags((np.asarray(G.sum(1)).ravel() == 0).astype(float))  # yüzü olmayan köşe kendinde kalsın
     G = diags(1 / np.maximum(np.asarray(G.sum(1)).ravel(), 1)) @ G
     for _ in range(int(np.clip((yayilim / boy) ** 2 * 4, 4, 200))):
         T = 0.5 * T + 0.5 * (G @ T)
+    # kumaşın içi ile dışı gibi üst üste duran katmanlar birlikte bükülsün, biri ötekini delmesin
+    ci = cKDTree(Q).query_pairs(katman, output_type="ndarray")
+    ci = ci[uyar[et[ci[:, 0]], et[ci[:, 1]]]]
+    g = np.exp(-(np.linalg.norm(Q[ci[:, 0]] - Q[ci[:, 1]], axis=1) / (katman * 0.6)) ** 2)
+    K = coo_matrix((np.r_[g, g], (np.r_[ci[:, 0], ci[:, 1]], np.r_[ci[:, 1], ci[:, 0]])), shape=(k, k)).tocsr() + diags(np.ones(k))
+    K = diags(1 / np.asarray(K.sum(1)).ravel()) @ K
+    for _ in range(4):
+        T = K @ T
     W = T[tek]
     kes = np.sort(W, axis=1)[:, -4][:, None]  # oyun köşe başına 4 kemik ister
     W[W < kes] = 0
     W[W < 0.01] = 0
     W /= W.sum(1, keepdims=True)
     return adlar, W
+
+
+def uyum(isk, adlar, dar):
+    """Hangi iki kemik aynı yüzü paylaşabilir. Ön kol, el, silah, kanat ve savrulan parçalar yalnız komşusuyla paylaşır."""
+    ust = {a: isk.eklem[a][2] for a in isk.sira}
+
+    def soy(a):
+        l = [a]
+        while ust[l[-1]]:
+            l.append(ust[l[-1]])
+        return l
+    n = len(adlar)
+    U = np.ones((n, n), bool)
+    ayrik = lambda a: a in dar or a in isk.sallan or a.startswith(("kol", "el_", "kanat", "kuyruk"))  # noqa: E731
+    for i, a in enumerate(adlar):
+        for j, b in enumerate(adlar[:i]):
+            if not (ayrik(a) or ayrik(b)):
+                continue
+            A, B = soy(a), soy(b)
+            ortak = next(x for x in A if x in B)
+            uzak = A.index(ortak) + B.index(ortak)
+            # omuz ve kanat kökü göğse, boyna ve bele yayılır; zincirin kendi halkaları hep uyumludur
+            kok = lambda x: x.startswith(("kol1", "kanat1")) or x in isk.sallan and x.endswith("1")  # noqa: E731
+            sinir = 3 if ortak in (a, b) and (a.rstrip("0123456789") == b.rstrip("0123456789") or a[-2:] == b[-2:] and "_" in a) \
+                else 2 if kok(a) and not ayrik(b) or kok(b) and not ayrik(a) else 1
+            U[i, j] = U[j, i] = uzak <= sinir
+    return U
+
+
+def kirintilari_kat(P, F, yuz, uyar, en_az=0.006):
+    """Yanlış parçaya düşmüş küçük adacıklar komşusuna katılır; yoksa hareket ederken havada kalırlar."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    _, tek = np.unique((P / 1e-4).round().astype(np.int64), axis=0, return_inverse=True)
+    T = tek.ravel()[F]
+    f = np.arange(len(F))
+    E = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
+    sahip = np.r_[f, f, f]
+    s = np.lexsort((E[:, 1], E[:, 0]))
+    E, sahip = E[s], sahip[s]
+    ayni = (E[1:] == E[:-1]).all(1)
+    A, B = sahip[:-1][ayni], sahip[1:][ayni]
+    alan = np.linalg.norm(np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]), axis=1)
+    orta = P[F].mean(1)
+    yuz = yuz.copy()
+    for _ in range(6):
+        bag = uyar[yuz[A], yuz[B]]
+        k, par = connected_components(coo_matrix((np.ones(bag.sum()), (A[bag], B[bag])), shape=(len(F),) * 2), directed=False)
+        buyuk = np.bincount(par, alan, k) > en_az * alan.sum()
+        kucuk = ~buyuk[par]
+        if not kucuk.any() or not buyuk.any():
+            break
+        _, yakin = cKDTree(orta[~kucuk]).query(orta[kucuk], k=5)
+        aday = yuz[~kucuk][yakin]
+        pk = par[kucuk]
+        for p in np.unique(pk):
+            yuz[(par == p)] = np.bincount(aday[pk == p].ravel()).argmax()
+    return yuz
+
+
+def kes_ve_ayir(model, F, yuz, uyar):
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(model.data)
+    bm.faces.ensure_lookup_table()
+    assert len(bm.faces) == len(F)
+    kes = [e for e in bm.edges if len(e.link_faces) == 2
+           and not uyar[yuz[e.link_faces[0].index], yuz[e.link_faces[1].index]]]
+    if kes:
+        bmesh.ops.split_edges(bm, edges=kes)
+    print("kesilen kenar:", len(kes))
+    bm.to_mesh(model.data)
+    bm.free()
 
 
 # ---------------------------------------------------------------- zemin
@@ -367,6 +519,30 @@ def kose_z(isk, P, adlar, W, D, H):
         w = W[:, j]
         z += w * ((P - isk.bas(a)) @ D[a][2] + H[a][2])
     return z
+
+
+def gerilenleri_sil(model, isk, P, adlar, W, hareketler, pay=0.14, kat=2.4):
+    """Değen iki parça arasında kalıp hareketlerde ip gibi uzayan yüzleri atar."""
+    import bmesh
+    F = np.array([p.vertices[:] for p in model.data.polygons])
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    ilk = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1)
+    kotu = np.zeros(len(E), bool)
+    for kareler in hareketler:
+        for D, H in kareler[::4]:
+            X = np.zeros_like(P)
+            for j, a in enumerate(adlar):
+                v = W[:, j] > 0
+                X[v] += W[v, j, None] * ((P[v] - isk.bas(a)) @ D[a].T + H[a])
+            kotu |= np.linalg.norm(X[E[:, 0]] - X[E[:, 1]], axis=1) > pay + kat * ilk
+    sil = kotu.reshape(3, -1).any(0)
+    print("gerilen yüz:", sil.sum(), "/", len(F))
+    bm = bmesh.new()
+    bm.from_mesh(model.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(sil)[0]], context="FACES_ONLY")
+    bm.to_mesh(model.data)
+    bm.free()
 
 
 def zemine_oturt(isk, P, adlar, W, kareler, bas_kare, pay=0.015):

@@ -81,6 +81,7 @@ flutter:
     - assets/ui/
     - assets/ui/heroes/
     - assets/battle/
+    - assets/models/
     - assets/audio/music/
     - assets/audio/sfx/
     - assets/audio/ambience/

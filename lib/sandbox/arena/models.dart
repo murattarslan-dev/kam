@@ -1,8 +1,7 @@
 /// Savaş alanının gerçek 3D kahramanları (deneme: yalnız Semruk, 2. kademe).
 ///
 /// Modeller `assets/models/{id}_{kademe}.glb` olarak durur (anim/hat/parcali.py
-/// üretir); derleme kancası (hook/build.dart) bunları oyunun okuduğu biçime
-/// çevirir. Her kahraman kendi küçük sahnesinde çizilip savaş alanının
+/// üretir). Her kahraman kendi küçük sahnesinde çizilip savaş alanının
 /// tuvaline kare sayfası gibi yerleşir; böylece parlama, yanıp sönme ve
 /// derinlik sırası iki türde de aynı işler. Cihaz 3D çizemiyorsa ya da model
 /// yoksa null döner ve kare sayfası kullanılır.
@@ -90,7 +89,7 @@ abstract final class ModelBank {
       await sc.Scene.initializeStaticResources();
       final path = 'assets/models/${u.heroId}_${u.tier}';
       final (node, material) = await (
-        sc.loadScene('$path.glb'),
+        sc.Node.fromGlbAsset('$path.glb'),
         sc.loadFmatMaterial('assets/models/boyali.fmat'),
       ).wait;
       final actor = ModelActor._(node, material, spec, u.side);
