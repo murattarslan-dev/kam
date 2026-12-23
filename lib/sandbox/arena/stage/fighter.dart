@@ -636,7 +636,7 @@ class Actor extends Fighter {
     if (flash > 0) return linear(view.glow!, 1.5 * flash);
     final a = aura ?? (now < view.burnUntil ? FxColors.fire : null);
     if (a == null) return vm.Vector4.zero();
-    return linear(a, 0.75 + 0.3 * math.sin(now * 4 + view.phase * 3));
+    return linear(a, 0.45 + 0.15 * math.sin(now * 4 + view.phase * 3));
   }
 
   /// Dik duran savaşçının tepesinin yüksekliği (arena birimi).

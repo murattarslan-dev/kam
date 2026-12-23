@@ -262,9 +262,10 @@ fragment {
     // Savaş işaretleri: darbe rengi gövdeyi boyar, etki neonu kenarı yakar.
     r = mix(r, material_params.renk.rgb, material_params.renk.a);
     if (material_params.neon.a > 0.0) {
-      float yan = 1.0 - abs(dot(n, GetViewDirection()));
-      r += material_params.neon.rgb * material_params.neon.a *
-           (0.12 + 1.6 * yan * yan);
+      // Tüylü gövdede de yalnız kenar yansın, kahraman seçilsin.
+      float yan = smoothstep(0.45, 1.0, 1.0 - abs(dot(n, GetViewDirection())));
+      r = mix(r, material_params.neon.rgb,
+              min(material_params.neon.a * (0.06 + 0.7 * yan), 0.9));
     }
     material.base_color = vec4(r, 1.0);
   }
