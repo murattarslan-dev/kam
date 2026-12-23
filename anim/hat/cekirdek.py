@@ -104,6 +104,7 @@ class Iskelet:
         self.kok = self.sira[0]
         self.uzuvlar = {u.ad: u for u in uzuvlar}
         self.sallan, self.yay = sallan, yay
+        self.taban = None
         self.uzuv_kemik = {}
         for u in uzuvlar:
             for k in (u.ust, u.alt, u.tarak, u.uc):
@@ -214,6 +215,14 @@ class Iskelet:
                 # en çok 65 derece savrulur
                 fizik[a] = (x, v)
                 D[a] = yay_donme(D[a] @ (u - b), x - H[a]) @ D[a]
+            if self.taban is not None and a in self.sallan:  # yere serilen kuyruk zeminin altına inmez
+                x, alt = H[a] + D[a] @ (u - b), min(u[2], self.taban)
+                if x[2] < alt:
+                    y, boy = x - H[a], np.linalg.norm(u - b)
+                    dik = min(max(alt - H[a][2], -boy), 0.9 * boy)
+                    yatay = np.linalg.norm(y[:2]) or 1.0
+                    y = np.r_[y[:2] * math.sqrt(boy * boy - dik * dik) / yatay, dik]
+                    D[a] = yay_donme(D[a] @ (u - b), y) @ D[a]
         return D, H
 
     def oynat(self, sure, dongu, kaynak):

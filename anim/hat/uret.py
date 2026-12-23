@@ -40,7 +40,7 @@ def uret(ad, sade, cikti):
     else:
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f"{sade}/{ad}.blend"))
         model = bpy.data.objects["sade"]
-        c.gizli_yuzleri_sil(model)
+        c.gizli_yuzleri_sil(model, esik=m.get("gizli", 0.1))
         bpy.ops.wm.save_as_mainfile(filepath=ince)
     k = govde(m)
     isk = k.isk
@@ -58,7 +58,7 @@ def uret(ad, sade, cikti):
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
     P = c.noktalar(model)
     bilgi = {"sure": {}}
-    olum = m.get("dusus", "yilan" if "yilan" in m else "yan" if m.get("tur") == "dortayak" else "sirt")
+    olum = m.get("dusus", "yilan" if "yilan" in m else "yan" if m.get("tur") in ("dortayak", "kus") else "sirt")
     hareket = {
         "bekleme": (k.bekleme, m.get("bekleme", {}).get("sure", 4.0), True),
         "kosu": (k.kosu, m.get("kosu_sure", 0.64), True),
@@ -66,7 +66,10 @@ def uret(ad, sade, cikti):
     }
     s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
     hareket["saldiri"] = (s, sure, False)
-    bilgi["vurus"], bilgi["atis"] = vurus, atis
+    # merminin çıktığı yer: kemiğin ucuna doğru kaç birim
+    boy = lambda a: float(np.linalg.norm(isk.uc(a) - isk.bas(a)))  # noqa: E731
+    bilgi["vurus"] = vurus
+    bilgi["atis"] = [(a, t, round(e[0] if e else boy(a) * (1.0 if a.startswith("kafa") else 0.6), 3)) for a, t, *e in atis]
     s, sure, yer = getattr(k, DUSUS.get(olum, olum))()
     hareket["olum"] = (s, sure, False)
     kare = {}
@@ -80,7 +83,7 @@ def uret(ad, sade, cikti):
             c.zemine_oturt(isk, P, adlar, W, kareler, round(yer * c.FPS))
         kare[h] = kareler
         bilgi["sure"][h] = sure
-    c.gerilenleri_sil(model, isk, P, adlar, W, kare.values())
+    c.gerilenleri_sil(model, isk, P, adlar, W, kare.values(), m.get("gerilme", 0.42 if m.get("tur") == "kus" else 0.14))
     arm = c.blender_iskeleti(isk)
     c.bagla(model, arm, adlar, W)
     bpy.context.scene.render.fps = c.FPS

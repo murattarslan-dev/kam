@@ -87,6 +87,8 @@ class Dortayak:
                               and len(a) == 6 + len(ad)] for ad in m["baslar"]}
         self.s = m.get("devril", 1)
         self.durus = m.get("durus", {})
+        if m.get("dusus") == "karin":
+            self.isk.taban = 0.05
 
     def P(self, govde=(0, 0, 0), egim=(0, 0, 0), gogus=(0, 0, 0), boyun=(0, 0, 0), kafa=(0, 0, 0), cene=0, kuyruk=(0, 0, 0),
           kanat=None, kanatL=None, kanatR=None, baslar=None, ayak=None, **ek):
@@ -234,6 +236,8 @@ class Dortayak:
             return r
         dev = lambda a, **e: {**dict(govde=(0, -s * 0.35 * h, z), egim=(0, a * s, 0)), **e}  # noqa: E731
         yb = s  # boyun yere doğru
+        by = self.m.get("boyun_yat", 0)
+        kd, kt = self.m.get("kanat_dus", (-40, 72))  # kanatlar gövdeye katlanır
         return [
             (0, P(), YUMUSAK),
             (0.09, P(govde=(-0.08 * h, 0, -0.03), egim=(5, 0, -3), gogus=(6, 3, -6), boyun=(16, 0, -10), kafa=(-18, 8, -6), cene=24, kanat=(24, -12, 0)), CIK),
@@ -243,13 +247,13 @@ class Dortayak:
                      kuyruk=(-10, 0, 0), kanat=(20, 5, 0), ayak=dict(o=(-0.22 * h, 0, 0.03 * h, 50, 10), a=(0, 0, 0))), DAL),
             (1.0, P(govde=(0.0, 0.03 * s, -0.2 * h), egim=(-9, -6 * s, 0), gogus=(-4, 0, 0), boyun=(28, 0, -8), kafa=(10, 0, -6), cene=30,
                     kuyruk=(0, 0, 10), kanat=(34, 0, 0), ayak=dict(o=(-0.12 * h, 0, 0.02 * h, 30, 5), a=(0, 0, 0))), YUMUSAK),
-            (1.45, P(**dev(80, govde=(0, -s * 0.3 * h, z + 0.07 * h)), boyun=(14, 0, 22 * yb), kafa=(4, 0, 12 * yb), cene=16,
-                     kuyruk=(0, 0, 10), kanat=(26, 20, 0), ayak=yat(0.95)), DAL),
-            (1.56, P(**dev(85, govde=(0, -s * 0.33 * h, z + 0.04 * h)), boyun=(6, 0, -4 * yb), kafa=(0, 0, -4 * yb), cene=10,
-                     kuyruk=(0, 0, -6), kanat=(4, 30, 0), ayak=yat(1, 0.3)), CIK),
-            (1.74, P(**dev(87), boyun=(-6, 0, -12 * yb), kafa=(-6, 0, -8 * yb), cene=14, kuyruk=(0, 0, -10), kanat=(-8, 34, 0), ayak=yat(1, 1)), DAL),
-            (1.88, P(**dev(86), boyun=(-6, 0, -8 * yb), kafa=(-6, 0, -5 * yb), cene=12, kuyruk=(0, 0, -10), kanat=(-6, 34, 0), ayak=yat(1, 0.8)), CIK),
-            (2.06, P(**dev(87), boyun=(-8, 0, -12 * yb), kafa=(-8, 0, -8 * yb), cene=9, kuyruk=(0, 0, -12), kanat=(-9, 36, 0), ayak=yat(1, 1)), DAL),
+            (1.45, P(**dev(80, govde=(0, -s * 0.3 * h, z + 0.07 * h)), boyun=(14 + by, 0, 22 * yb), kafa=(4, 0, 12 * yb), cene=16,
+                     kuyruk=(0, 0, 10), kanat=(0.4 * kd, 0.6 * kt, 0), ayak=yat(0.95)), DAL),
+            (1.56, P(**dev(85, govde=(0, -s * 0.33 * h, z + 0.04 * h)), boyun=(6 + by, 0, -4 * yb), kafa=(0, 0, -4 * yb), cene=10,
+                     kuyruk=(0, 0, -6), kanat=(0.8 * kd, 0.85 * kt, 0), ayak=yat(1, 0.3)), CIK),
+            (1.74, P(**dev(87), boyun=(-6 + by, 0, -12 * yb), kafa=(-6, 0, -8 * yb), cene=14, kuyruk=(0, 0, -10), kanat=(1 * kd, 1 * kt, 0), ayak=yat(1, 1)), DAL),
+            (1.88, P(**dev(86), boyun=(-6 + by, 0, -8 * yb), kafa=(-6, 0, -5 * yb), cene=12, kuyruk=(0, 0, -10), kanat=(0.92 * kd, 1 * kt, 0), ayak=yat(1, 0.8)), CIK),
+            (2.06, P(**dev(87), boyun=(-8 + by, 0, -12 * yb), kafa=(-8, 0, -8 * yb), cene=9, kuyruk=(0, 0, -12), kanat=(1 * kd, 1.02 * kt, 0), ayak=yat(1, 1)), DAL),
             (2.5, None, YUMUSAK),
         ], 2.5, 1.4
 
@@ -259,6 +263,7 @@ class Dortayak:
         cok = self.m.get("cokus", 0.62) * h
         ac = dict(o=(0.12 * h, 0.16 * h, 0, 0, 0, 0, 25), a=(-0.12 * h, 0.16 * h, 0, 0, 0, 0, 25))
         yb = self.m.get("boyun_dus", -46)
+        ka = min(-yb * 0.45, 22)
         return [
             (0, P(), YUMUSAK),
             (0.09, P(govde=(-0.06 * h, 0, -0.03), egim=(4, 0, -3), boyun=(14, 0, -10), kafa=(-14, 8, -6), cene=24, kanat=(24, -12, 0)), CIK),
@@ -266,8 +271,8 @@ class Dortayak:
             (0.95, P(govde=(-0.04 * h, -0.02, -0.12 * h), egim=(7, -4, 0), boyun=(26, 0, -6), kafa=(14, 0, -6), cene=32, kuyruk=(8, 0, -10), kanat=(34, 0, 0)), YUMUSAK),
             (1.3, P(govde=(0.02, 0, -cok), egim=(-5, 3, 0), boyun=(10, 0, 0), kafa=(4, 0, 0), cene=16, kanat=(22, 20, 0), ayak=ac), DAL),
             (1.42, P(govde=(0.02, 0, -cok * 0.93), egim=(-3, 1, 0), boyun=(-14, 4, 6), kafa=(-6, 0, 0), cene=12, kanat=(0, 26, 0), ayak=ac), CIK),
-            (1.64, P(govde=(0.03, 0, -cok), egim=(-4, 4, 0), boyun=(yb, 6, 14), kafa=(-yb * 0.45, 10, 8), cene=16, kanat=(-14, 30, 0), ayak=ac), DAL),
-            (1.76, P(govde=(0.03, 0, -cok), egim=(-4, 4, 0), boyun=(yb * 0.9, 6, 15), kafa=(-yb * 0.38, 12, 10), cene=12, kanat=(-11, 31, 0), ayak=ac), CIK),
-            (1.95, P(govde=(0.03, 0, -cok), egim=(-4, 5, 0), boyun=(yb, 8, 16), kafa=(-yb * 0.45, 16, 12), cene=9, kanat=(-15, 32, 0), ayak=ac), DAL),
+            (1.64, P(govde=(0.03, 0, -cok), egim=(-4, 4, 0), boyun=(yb, 6, 14), kafa=(ka, 10, 8), cene=16, kanat=(-14, 30, 0), ayak=ac), DAL),
+            (1.76, P(govde=(0.03, 0, -cok), egim=(-4, 4, 0), boyun=(yb * 0.9, 6, 15), kafa=(ka * 0.85, 12, 10), cene=12, kanat=(-11, 31, 0), ayak=ac), CIK),
+            (1.95, P(govde=(0.03, 0, -cok), egim=(-4, 5, 0), boyun=(yb, 8, 16), kafa=(ka, 16, 12), cene=9, kanat=(-15, 32, 0), ayak=ac), DAL),
             (2.5, None, YUMUSAK),
         ], 2.5, 1.32
