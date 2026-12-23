@@ -39,7 +39,6 @@ enum SfxSound {
   guc('guc'),
 
   // Hikaye satır sesleri (YAML'da `sfx:` dosya adıyla).
-  kalpAtisi('kalp_atisi'),
   yilanTislama('yilan_tislama'),
   kilicCekme('kilic_cekme'),
   baykus('baykus'),

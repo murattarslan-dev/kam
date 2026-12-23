@@ -66,7 +66,6 @@ scenes:
     lines:
       - show: cocuk
         face: 2
-        sfx: kalp_atisi
         tr: Geceleri tek başına ormana gider, yaratıkların kalplerini dinler. Bağı kendi kendine öğrenir.
         en: "At night he goes to the forest alone and listens to the hearts of the creatures. He learns the bond by himself."
       - show: dagiyesi

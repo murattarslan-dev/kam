@@ -39,16 +39,7 @@ def loop(i, a, length=30.0, xf=3.0, gain_db=0.0):
     y[:X] = s[:X] * np.sin(t) + s[L:L + X] * np.cos(t)
     return y * 10 ** (gain_db / 20)
 
-def heartbeat():
-    # Çocuğun kalbi (hızlı, hafif) ve yanında kurdun ağır, eski kalbi.
-    beat = seg(410378, 0, 0.36, fout=0.08)
-    heavy = seg(410378, 0, 0.36, fout=0.1, rate=0.7)
-    parts = [(0.0 + k * 0.62, beat * 0.45) for k in range(5)]
-    parts += [(0.35 + k * 1.15, heavy) for k in range(3)]
-    return mix(*parts)
-
 SFX = {  # ad: (hedef LUFS, sinyal)
-    "kalp_atisi":    (-16, heartbeat),
     "yilan_tislama": (-15, lambda: mix((0, seg(553374, 0.2, 2.8, fin=0.15, fout=0.6)),
                                        (0.3, seg(540162, 0.85, 2.4, fin=0.05, fout=0.5, gain_db=-3)))),
     "kilic_cekme":   (-15, lambda: seg(107589, 0.0, 1.0, fout=0.3)),

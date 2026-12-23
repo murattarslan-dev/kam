@@ -81,8 +81,7 @@ scenes:
         en: "Now reach out your hand, but don't touch her. A bond isn't made with the hand. First she has to know you."
       - tr: "Tarkan elini uzatır. Bir süre hiçbir şey olmaz. Sonra Bayanay eğilir, avucunu koklar gibi başını yaklaştırır."
         en: "Tarkan reaches out. For a while nothing happens. Then Bayanay bends down and brings her head close to his palm, as if catching its scent."
-      - sfx: kalp_atisi
-        tr: "Tarkan'ın gözleri dolar. Delikanlı başını çevirir; babasının ona ilk kez kurdun kalbini duyurduğu sabahı hatırlar."
+      - tr: "Tarkan'ın gözleri dolar. Delikanlı başını çevirir; babasının ona ilk kez kurdun kalbini duyurduğu sabahı hatırlar."
         en: "Tarkan's eyes fill with tears. The young man turns his head away; he remembers the morning his father first let him hear the wolf's heart."
       - who: tarkan
         face: 1
