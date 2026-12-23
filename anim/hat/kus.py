@@ -156,6 +156,9 @@ class Kus(Dortayak):
         return v
 
     def bekleme(self, t, sure=4.0):
+        ozel = self.m.get("bekleme", {}).get("hareket")
+        if ozel:
+            return ozel(self, t, sure)
         f = 2 * math.pi * t / sure
         n = math.sin(2 * f)
         silk = max(0, math.sin(math.pi * min(max((t - 2.45) / 0.75, 0), 1))) * math.sin(2 * math.pi * 6 * t)

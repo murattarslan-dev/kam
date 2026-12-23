@@ -56,6 +56,21 @@ YUZ = {
                       dikey=[(1.835, 306), (1.775, 390), (1.705, 442), (1.68, 471), (1.645, 512)], tum=(1.2, 1.27, 1.03), doygun=0.92, zit=0.97),
     "bayanay_3": dict(dosya="bayanay/ulubayanay_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.078, 840), (-0.04, 883), (0.0, 918), (0.036, 949), (0.08, 974)],
                       dikey=[(1.715, 413), (1.62, 488), (1.562, 533), (1.54, 563), (1.5, 602)], tum=(1.1, 1.06, 0.95), doygun=1.15, zit=1.2, derin=0.9),
+    "merkut_1": dict(delik=40, dosya="merkut/akmerkut_kaynak.jpg", cevir=(((0.45, 0, 1.25), (0.53, 0.02, 1.68)), ((0.54, 0.05, 1.8), (0.64, 0.5, 1.72)), 0.3, -80, [((0.3, 0.27, 1.45), (0.2, 0.62, 1.95), (0.12, 0.92, 1.6)), ((0.35, -0.27, 1.45), (0.52, -0.62, 1.95), (0.6, -0.92, 1.6))]), tum=(1.0, 1.03, 1.1), doygun=0.8, yama=[
+        dict(yon=(-60, 0), nokta=[((0.775, -0.133, 1.89), (790, 572)), ((0.743, -0.146, 1.793), (778, 640)), ((0.962, -0.013, 1.692), (950, 740))], orta=(792, 570), r=(62, 44)),
+        dict(yon=(60, 0), nokta=[((0.787, 0.084, 1.89), (790, 572)), ((0.733, 0.11, 1.793), (778, 640)), ((0.972, -0.016, 1.706), (950, 740))], orta=(792, 570), r=(62, 44)),
+        dict(yon=(0, 0), nokta=[((0.77, 0.03, 1.25), (658, 1113)), ((0.77, 0.13, 1.25), (735, 1113)), ((0.77, 0.03, 1.35), (658, 1036))], orta=(658, 1113), r=(105, 115), derin=0.2, anahtar=True, boy=220)]),
+    "merkut_2": dict(delik=40, dosya="merkut/merkut_kaynak.jpg", yama=[
+        dict(yon=(-60, 0), nokta=[((0.482, -0.093, 1.554), (971, 867)), ((0.495, -0.075, 1.467), (965, 910)), ((0.681, 0, 1.392), (1071, 973))], orta=(985, 890), r=(115, 95)),
+        dict(yon=(60, 0), nokta=[((0.482, 0.093, 1.554), (971, 867)), ((0.493, 0.07, 1.467), (965, 910)), ((0.682, 0.004, 1.392), (1071, 973))], orta=(985, 890), r=(115, 95)),
+        dict(yon=(0, 0), nokta=[((0.595, 0, 1.092), (1045, 1233)), ((0.595, 0.1, 1.092), (1122, 1233)), ((0.595, 0, 1.192), (1045, 1156))], orta=(1045, 1233), r=(170, 165), derin=0.2, anahtar=True, zemin=(0.74, 0.7, 0.67), boy=240)]),
+    "merkut_3": dict(delik=40, dosya="merkut/gokmerkut_kaynak.jpg", cevir=(((0.55, 0, 1.02), (0.64, 0.05, 1.32)), ((0.66, 0.06, 1.4), (0.6, 0.28, 1.38), (0.6, 0.1, 1.55), (0.6, 0.02, 1.7)), 0.23, -150,
+                                                                      [((0.45, 0.2, 1.2), (0.3, 0.28, 1.5), (0.12, 0.45, 1.8)), ((0.42, -0.16, 1.2), (0.5, -0.26, 1.5), (0.55, -0.45, 1.75)),
+                                                                       ((0.45, 0.2, 1.08), (0.15, 0.4, 1.2)), ((0.5, -0.18, 1.02), (0.58, -0.36, 1.05))]), tum=(1.0, 1.03, 1.1), doygun=0.8,
+                     arka=([((0.6, 0.02, 1.12), (0.66, 0.05, 1.3), 0.17)], ((9, 9, 9), (9, 9, 9)), (0.74, 0.67, 0.58)), yama=[
+        dict(yon=(-60, 0), nokta=[((0.646, -0.072, 1.421), (789, 856)), ((0.674, -0.072, 1.378), (783, 898)), ((0.786, -0.003, 1.369), (917, 943))], orta=(835, 870), r=(135, 100)),
+        dict(yon=(60, 0), nokta=[((0.669, 0.112, 1.421), (789, 856)), ((0.699, 0.115, 1.378), (783, 898)), ((0.78, 0.012, 1.369), (917, 943))], orta=(835, 870), r=(135, 100)),
+        dict(yon=(0, 0), nokta=[((0.733, 0.028, 0.956), (671, 1346)), ((0.733, 0.128, 0.956), (762, 1346)), ((0.733, 0.028, 1.056), (671, 1255))], orta=(671, 1346), r=(185, 185), derin=0.2, anahtar=True, boy=240)]),
 }
 
 
@@ -177,6 +192,165 @@ def kor_isle(me, P, N, UV, T, G, px, py, z0, z1):
         T[q[:, 1], q[:, 0], :3] = T[q[:, 1], q[:, 0], :3] * (1 - a) + r * a
 
 
+def cevir(P, boyun, bas, r, aci, kanat):
+    """Yana bakan başı öne çevirir. boyun: (alt, üst) noktalar, baş çizgisi: bas; r: bu çizgilere uzaklık sınırı.
+    kanat: kanat çizgileri; bunlara daha yakın olan yerler dönmez.
+    Dönüş boyun boyunca azalarak yayılır, böylece tüyler yırtılmadan burulur."""
+    l = [np.array(q, float) for q in (*boyun, *bas)]
+
+    def uzak(l):
+        d = np.full(len(P), 9.0)
+        for a, b in zip(l, l[1:]):
+            t = np.clip((P - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            d = np.minimum(d, np.linalg.norm(P - a - t[:, None] * (b - a), axis=1))
+        return d
+    d = uzak(l)
+    dk = np.minimum.reduce([uzak([np.array(q, float) for q in x]) for x in kanat])
+    k = np.clip((P[:, 2] - l[0][2]) / (l[1][2] - l[0][2]), 0, 1)
+    w = k * k * (3 - 2 * k) * (1 - adim(r, r * 1.2, d)) * (1 - adim(0.0, 0.05, d - dk))
+    t = np.radians(aci) * w
+    e = l[0][:2] + (l[1][:2] - l[0][:2]) * k[:, None]
+    q = P[:, :2] - e
+    R = P.copy()
+    R[:, 0] = e[:, 0] + np.cos(t) * q[:, 0] - np.sin(t) * q[:, 1]
+    R[:, 1] = e[:, 1] + np.sin(t) * q[:, 0] + np.cos(t) * q[:, 1]
+    return R
+
+
+def delik_kapat(me, kenar=8):
+    """Seyreltmeden kalan küçük delikleri çevresinin rengiyle kapatır."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    uv = bm.loops.layers.uv.active
+    yeni = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=kenar)["faces"]
+    for f in yeni:
+        for e in f.edges:
+            k = [g for g in e.link_faces if g not in yeni]
+            if k:
+                r = sum((l[uv].uv for l in k[0].loops), k[0].loops[0][uv].uv * 0) / 3
+                f.smooth, f.material_index = True, k[0].material_index
+                for l in f.loops:
+                    l[uv].uv = r
+                break
+    n = len(yeni)
+    bmesh.ops.triangulate(bm, faces=yeni)
+    bm.to_mesh(me)
+    bm.free()
+    return n
+
+
+def yamala(me, im, T, G, yamalar, parlat=1.0):
+    """Görselden seçilen parçaları (göz, gaga, göğüsteki tamga) modele işler; her biri dokunun altına eklenen kendi şeridinde.
+
+    yama: yon (bakılan yön, derece: sola, yukarı), nokta [((x, y, z), (görselde x, y))...] üç eşleşme, orta (görselde), r (görselde
+    yarıçap x, y), derin (metre: orta noktadan geriye), anahtar (yalnız kızıl parlayan pikseller), zemin (altındaki eski lekenin yerine geçecek renk), boy (şeridin pikseli)."""
+    w, h = im.size
+    uv = me.uv_layers.active.data
+    UV = np.array([d.uv for d in uv]) * (w, h)
+    seritler, alt = [T], h
+    dolu = set()
+    for y in yamalar:
+        S = y.get("boy", 200)
+        P = np.array([v.co for v in me.vertices])
+        N = np.array([v.normal for v in me.vertices])
+        a, b = np.radians(y["yon"])
+        c = np.array([np.cos(b) * np.cos(a), np.cos(b) * np.sin(a), np.sin(b)])
+        sag = np.array([-np.sin(a), np.cos(a), 0])
+        yuk = np.cross(c, sag)
+        iz = lambda p: np.c_[p @ sag, p @ yuk]  # noqa: E731
+        A = np.c_[iz(np.array([n[0] for n in y["nokta"]], float)), np.ones(len(y["nokta"]))]
+        K = np.linalg.lstsq(A, np.array([n[1] for n in y["nokta"]], float), rcond=None)[0]  # model -> görsel
+        gor = lambda p: np.c_[iz(p), np.ones(len(p))] @ K  # noqa: E731
+        o, r = np.array(y["orta"], float), np.array(y["r"], float) * np.ones(2)
+        on = np.array([n[0] for n in y["nokta"]], float) @ c
+        q = (gor(P) - o) / r
+        ic = (abs(q) < 1.12).all(1) & (P @ c > on.min() - y.get("derin", 0.08)) & (P @ c < on.max() + y.get("derin", 0.08))
+        sec = [f for f in me.polygons if all(ic[v] for v in f.vertices) and np.array(f.normal) @ c > 0.12 and f.index not in dolu]
+        sec.sort(key=lambda f: (P[list(f.vertices)] @ c).mean())
+        dolu |= {f.index for f in sec}
+        Y = np.zeros((S, w, 4), np.float32)
+        Y[..., 3] = 1
+        dol = lambda p: ((gor(p) - o) / r / 1.12 * (1, -1) * 0.5 + 0.5) * (S - 6) + 3  # noqa: E731
+        gir = np.zeros((S, w), bool)
+        ag = np.zeros((S, w), np.float32)
+        for f in sec:
+            v, l = list(f.vertices), list(f.loop_indices)
+            q3 = dol(P[v])
+            x0, y0 = np.maximum(np.floor(q3.min(0) - 1.5).astype(int), 0)
+            x1, y1 = np.minimum(np.ceil(q3.max(0) + 1.5).astype(int), (S - 1, S - 1))
+            X_, Y_ = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+            q = np.stack([X_.ravel(), Y_.ravel()], 1)
+            M = np.array([q3[1] - q3[0], q3[2] - q3[0]]).T
+            if abs(np.linalg.det(M)) < 1e-6 or not len(q):
+                continue
+            s = np.linalg.solve(M, (q + 0.5 - q3[0]).T).T
+            B = np.c_[1 - s.sum(1), s]
+            tam = (B >= -1e-6).all(1)
+            C = np.clip(B, 0, 1)
+            C /= C.sum(1, keepdims=True)
+            al = tam | ((np.linalg.norm(C @ q3 - q - 0.5, axis=1) < 2) & ~gir[q[:, 1], q[:, 0]])
+            C, qa = C[al], q[al]
+            t = np.floor(C @ UV[l]).astype(int)
+            Y[qa[:, 1], qa[:, 0]] = T[np.clip(t[:, 1], 0, h - 1), np.clip(t[:, 0], 0, w - 1)]
+            ag[qa[:, 1], qa[:, 0]] = adim(0.15, 0.4, (C @ N[v]) @ c)
+            gir[q[tam, 1], q[tam, 0]] = True
+        yy, xx = np.mgrid[0:S, 0:S]
+        e = np.stack([(xx + 0.5 - 3) / (S - 6) * 2 - 1, 1 - (yy + 0.5 - 3) / (S - 6) * 2], -1) * 1.12
+        g = np.clip(e * r + o, 0, (G.shape[1] - 1, G.shape[0] - 1)).astype(int)
+        renk = G[g[..., 1], g[..., 0]]
+        k = ag[:, :S] * (1 - adim(0.72, 1.0, np.linalg.norm(e, axis=-1)))
+        beyaz = renk.min(-1) > 0.97
+        k = k * ~beyaz
+        if y.get("anahtar"):
+            sil = Y[:, :S, :3]
+            gri = np.array(y.get("zemin", np.median(sil[(np.linalg.norm(e, axis=-1) > 0.9) & gir[:, :S]], 0)))  # eski bulanık lekenin yerine çevre rengi
+            sil += (gri * (0.75 + 0.5 * sil.mean(-1, keepdims=True)) - sil) * (ag[:, :S] * (1 - adim(0.8, 1.05, np.linalg.norm(e, axis=-1))))[..., None] * 0.85
+            k = k * adim(0.2, 0.42, renk[..., 0] - renk[..., 2])
+        Y[:, :S, :3] += (renk - Y[:, :S, :3]) * k[..., None]
+        for f in sec:
+            UV[list(f.loop_indices)] = dol(P[list(f.vertices)]) + (0, alt)
+        seritler.append(Y)
+        alt += S
+    for d, t in zip(uv, UV / (w, alt)):
+        d.uv = t
+    im.scale(w, alt)
+    im.pixels = np.concatenate(seritler).ravel().tolist()
+    im.pack()
+
+
+def genel_renk(T, k):
+    """Modelin genel rengi görsele göre soğuk ya da soluk kalmışsa düzeltir."""
+    r = np.clip(T[..., :3], 0, 1) ** k.get("zit", 1.0) * k["tum"]
+    gri = r.mean(2, keepdims=True)
+    T[..., :3] = np.clip(gri + (r - gri) * k.get("doygun", 1.0), 0, 1)
+
+
+def bitir(ad, yol, sade, *bilgi):
+    bpy.ops.wm.save_as_mainfile(filepath=yol)
+    for son in ("_ince.blend", "_bagli.blend", ".npz"):
+        if os.path.exists(f"{sade}/{ad}{son}"):
+            os.remove(f"{sade}/{ad}{son}")
+    print("YÜZ", ad, *bilgi)
+
+
+def yamali(ad, k, me, kaynak, yol, sade):
+    im = next(n.image for n in me.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+    w, h = im.size
+    T = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
+    if "tum" in k:
+        genel_renk(T, k)
+    if "arka" in k:
+        arka_ac(me, np.array([v.co for v in me.vertices]), UV_(me, w, h), T, *k["arka"])
+    kay = bpy.data.images.load(f"{kaynak}/{k['dosya']}")
+    gw, gh = kay.size
+    G = np.array(kay.pixels[:], np.float32).reshape(gh, gw, 4)[::-1, :, :3]
+    yamala(me, im, T, G, k["yama"])
+    bpy.data.images.remove(kay)
+    bitir(ad, yol, sade, len(k["yama"]), "yama")
+
+
 def isle(ad, sade, kaynak):
     k = YUZ[ad]
     yedek, yol = os.path.abspath(f"{sade}/{ad}_yuzsuz.blend"), os.path.abspath(f"{sade}/{ad}.blend")
@@ -187,6 +361,16 @@ def isle(ad, sade, kaynak):
     o = bpy.data.objects["sade"]
     me = o.data
     P = np.array([v.co for v in me.vertices])
+    if "delik" in k:
+        print("kapanan delik:", delik_kapat(me, k["delik"]))
+        P = np.array([v.co for v in me.vertices])
+    if "cevir" in k:
+        me.vertices.foreach_set("co", cevir(P, *k["cevir"]).ravel())
+        me.update()
+        P = np.array([v.co for v in me.vertices])
+    if "yama" in k:
+        yamali(ad, k, me, kaynak, yol, sade)
+        return
     ort = k["ort"] if "ort" in k else (P[:, 1].min() + P[:, 1].max()) / 2
     yy_, xx_ = map(np.array, zip(*k["yatay"]))
     zz_, dd_ = map(np.array, zip(*k["dikey"][::-1]))
@@ -223,10 +407,8 @@ def isle(ad, sade, kaynak):
     kay = bpy.data.images.load(f"{kaynak}/{k['dosya']}")
     gw, gh = kay.size
     G = np.array(kay.pixels[:]).reshape(gh, gw, 4)[::-1, :, :3]
-    if "tum" in k:  # modelin genel rengi görsele göre soğuk ya da soluk kalmışsa
-        r = np.clip(T[..., :3], 0, 1) ** k.get("zit", 1.0) * k["tum"]
-        gri = r.mean(2, keepdims=True)
-        T[..., :3] = np.clip(gri + (r - gri) * k.get("doygun", 1.0), 0, 1)
+    if "tum" in k:
+        genel_renk(T, k)
     if "kor" in k:
         kor_isle(me, P, N, UV_(me, w, h), T, G, px, py, *k["kor"])
     # yüz, dokunun üstüne eklenen şeride önden izdüşümüyle taşınır; kenarlarda eski renge karışır
@@ -297,11 +479,7 @@ def isle(ad, sade, kaynak):
     im.pixels = np.concatenate([T, Y]).ravel().tolist()
     im.pack()
     bpy.data.images.remove(kay)
-    bpy.ops.wm.save_as_mainfile(filepath=yol)
-    for son in ("_ince.blend", "_bagli.blend", ".npz"):
-        if os.path.exists(f"{sade}/{ad}{son}"):
-            os.remove(f"{sade}/{ad}{son}")
-    print("YÜZ", ad, len(sec), "yüz, kazanç", np.round(kazanc, 2))
+    bitir(ad, yol, sade, len(sec), "yüz, kazanç", np.round(kazanc, 2))
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import arcura
 import bayanay
 import bozkurt
 import daghani
+import merkut
 import sahmeran
 import tepegoz
 from cekirdek import CIK, DAL, YUMUSAK
@@ -514,11 +515,11 @@ def kanatli_ates(k):
 SALDIRI["yutpa_1"], SALDIRI["yutpa_2"], SALDIRI["yutpa_3"] = ates_pusku, pence_ates, kanatli_ates
 
 
-# ---------------------------------------------------------------- Merküt: gök kartalı, pençe ve gaga
+# ---------------------------------------------------------------- Merküt: gök kartalı; hareketleri merkut.py'de
 
 M["merkut_1"] = dict(
     tur="kus", omurga=[(0.18, 0.75), (0.32, 1.1), (0.45, 1.45)],
-    baslar={"": dict(boyun=[(0.46, 1.42), (0.5, 1.62), (0.54, 1.8)], kafa=((0.54, 1.8), (0.62, 0.45, 1.78)), kalin=0.2, kafa_kalin=0.2)},
+    baslar={"": dict(boyun=[(0.46, 1.42), (0.5, 1.62), (0.54, 1.8)], kafa=((0.54, 1.8), (0.95, 1.76)), kalin=0.2, kafa_kalin=0.2)},
     bacak={"L": [(0.2, 0.25, 0.65), (0.27, 0.27, 0.38), (0.25, 0.28, 0.14), (0.55, 0.36, 0.05)], "R": [(0.2, -0.25, 0.65), (0.3, -0.27, 0.38), (0.32, -0.28, 0.14), (0.62, -0.33, 0.05)]},
     kanat={"L": [(0.3, 0.27, 1.45), (0.2, 0.62, 1.95), (0.12, 0.92, 1.6), (0.12, 1.02, 0.5)], "R": [(0.35, -0.27, 1.45), (0.52, -0.62, 1.95), (0.6, -0.92, 1.6), (0.62, -1.0, 0.45)]},
     zincir={"kuyruk": ("kalca", [(0.05, 0.75), (-0.25, 0.5), (-0.5, 0.28), (-0.78, 0.08)], 0.16, (2.4, 0.5))}, yan_en=0.3)
@@ -531,11 +532,15 @@ M["merkut_2"] = dict(
             "tuy": ("kuyruk1", [(-0.1, 0.3, 0.42), (0.15, 0.58, 0.32), (0.5, 0.55, 0.18), (0.7, 0.2, 0.08)], 0.1, (1.8, 0.5))}, yan_en=0.24)
 M["merkut_3"] = dict(
     tur="kus", yer=0.17, omurga=[(0.2, 0.05, 0.7), (0.38, 0, 0.9), (0.55, 0, 1.12)],
-    baslar={"": dict(boyun=[(0.55, 0, 1.1), (0.62, 0.03, 1.25), (0.66, 0.06, 1.38)], kafa=((0.66, 0.06, 1.38), (0.7, 0.24, 1.38)), kalin=0.12, kafa_kalin=0.13)},
+    baslar={"": dict(boyun=[(0.55, 0, 1.1), (0.61, 0.02, 1.25), (0.63, 0.02, 1.38)], kafa=((0.63, 0.02, 1.38), (0.8, 0, 1.38)), kalin=0.12, kafa_kalin=0.13)},
     bacak={"L": [(0.08, 0.26, 0.62), (0.0, 0.33, 0.45), (0.0, 0.36, 0.33), (0.2, 0.5, 0.28)], "R": [(0.36, 0.0, 0.62), (0.38, 0.1, 0.42), (0.43, 0.12, 0.25), (0.6, 0.18, 0.18)]},
     kanat={"L": [(0.45, 0.2, 1.2), (0.3, 0.28, 1.5), (0.12, 0.45, 1.8), (0.0, 0.62, 2.15)], "R": [(0.42, -0.16, 1.2), (0.5, -0.26, 1.5), (0.55, -0.45, 1.75), (0.62, -0.65, 2.1)]},
     kanatb={"L": [(0.45, 0.2, 1.08), (0.15, 0.4, 1.2), (-0.1, 0.58, 1.1), (-0.42, 0.7, 0.78)], "R": [(0.5, -0.18, 1.02), (0.58, -0.36, 1.05), (0.62, -0.5, 0.9), (0.66, -0.62, 0.48)]},
     zincir={"kuyruk": ("kalca", [(0.05, 0.7), (-0.2, 0.55), (-0.45, 0.38), (-0.75, 0.22)], 0.16, (1.8, 0.5))}, kalin=0.85, kanat_kalin=0.1, yan_en=0.2, kapali_burk=(-48, 40))
+
+for _t in (1, 2, 3):
+    M[f"merkut_{_t}"].update(merkut.EK[_t])
+    SALDIRI[f"merkut_{_t}"] = merkut.SALDIRI[_t]
 
 # ---------------------------------------------------------------- Hüma: ak devlet kuşu, ateş
 
@@ -561,75 +566,6 @@ M["huma_3"] = dict(
             "tuyL": ("kuyruk1", [(0.05, 0.2, 0.5), (-0.2, 0.33, 0.32), (-0.5, 0.36, 0.2)], 0.09, (2.0, 0.5)),
             "tuyR": ("kuyruk1", [(0.05, -0.2, 0.5), (-0.2, -0.33, 0.32), (-0.5, -0.36, 0.2)], 0.09, (2.0, 0.5)),
             "tuyU": ("tuyL2", [(-0.45, 0.4, 0.2), (-0.1, 0.52, 0.14), (0.25, 0.56, 0.12), (0.62, 0.52, 0.06)], 0.1, (1.8, 0.5))}, yan_en=0.24)
-
-
-def sicra_pence(k):
-    """Yerden fırlar, iki pençesini öne uzatıp vurur, kanat çırparak iner."""
-    P, h = k.P, k.boy
-    from kus import ASAGI, YUKARI
-    a = lambda x, z, e: (x * h, 0, z * h, e, 0, 1)  # noqa: E731
-    return [
-        (0, P(), YUMUSAK),
-        (0.3, P(govde=(-0.1 * h, 0, -0.26 * h), egim=(-8, 0, 0), gogus=(-6, 0, 0), boyun=(16, 0, 0), kafa=(4, 0, 0), kuyruk=(8, 0, 0), kanat=(34, 24, 10)), CIK),
-        (0.38, P(govde=(-0.12 * h, 0, -0.3 * h), egim=(-10, 0, 0), gogus=(-6, 0, 0), boyun=(20, 0, 0), kafa=(4, 0, 0), kuyruk=(10, 0, 0), kanat=(46, 34, 20)), YUMUSAK),
-        (0.56, P(govde=(0.1 * h, 0, 0.45 * h), egim=(10, 0, 0), gogus=(4, 0, 0), boyun=(-6, 0, 0), kafa=(-8, 0, 0), kuyruk=(-8, 0, 0), kanat=ASAGI,
-                 ayak=dict(L=a(0.1, 0.25, 30), R=a(0.02, 0.2, 36))), DAL),
-        (0.72, P(govde=(0.12 * h, 0, 0.6 * h), egim=(26, 0, 0), gogus=(8, 0, 0), boyun=(-20, 0, 0), kafa=(-14, 0, 0), kuyruk=(-24, 0, 0), kanat=YUKARI,
-                 ayak=dict(L=a(0.35, 0.4, -20), R=a(0.25, 0.35, -14))), YUMUSAK),
-        (0.84, P(govde=(0.4 * h, 0, 0.38 * h), egim=(20, 0, 0), gogus=(4, 0, 0), boyun=(-8, 0, 0), kafa=(-14, 0, 0), kuyruk=(-14, 0, 0), kanat=(10, 4, -6), geri=(-14, 0, 0),
-                 ayak=dict(L=a(0.7, 0.35, -40), R=a(0.62, 0.22, -34))), DAL),
-        (0.98, P(govde=(0.36 * h, 0, 0.28 * h), egim=(8, 0, 0), boyun=(-14, 0, 0), kafa=(-6, 0, 0), kanat=(44, 40, 30), kuyruk=(-10, 0, 0),
-                 ayak=dict(L=a(0.4, 0.1, 20), R=a(0.3, 0.12, 24))), CIK),
-        (1.18, P(govde=(0.12 * h, 0, 0.16 * h), egim=(4, 0, 0), kanat=ASAGI, kuyruk=(-6, 0, 0), ayak=dict(L=(0.06, 0, 0.16 * h, 12), R=(0.02, 0, 0.12 * h, 12))), YUMUSAK),
-        (1.32, P(govde=(0.02, 0, -0.2 * h), egim=(-5, 0, 0), boyun=(-8, 0, 0), kafa=(8, 0, 0), kanat=(22, 14, 4), kuyruk=(8, 0, 0)), DAL),
-        (1.7, P(), YUMUSAK),
-    ], 1.7, 0.84, []
-
-
-def dalis_gaga(k):
-    """Kanat çırpıp yükselir, havada asılır, gagasıyla dalar; boynunu burup koparır."""
-    P, h = k.P, k.boy
-    from kus import ASAGI, YUKARI
-    t = dict(L=(-0.12 * h, 0, 0.1 * h, 50, 0, 1), R=(-0.18 * h, 0, 0.1 * h, 55, 0, 1))
-    return [
-        (0, P(), YUMUSAK),
-        (0.28, P(govde=(-0.06 * h, 0, -0.26 * h), egim=(-6, 0, 0), boyun=(10, 0, 0), kanat=YUKARI, kuyruk=(8, 0, 0)), YUMUSAK),
-        (0.46, P(govde=(0, 0, 0.45 * h), egim=(8, 0, 0), kanat=ASAGI, kuyruk=(-10, 0, 0), ayak=t), DAL),
-        (0.64, P(govde=(-0.05 * h, 0, 0.7 * h), egim=(16, 0, 0), gogus=(6, 0, 0), boyun=(20, 0, 0), kafa=(-30, 0, 0), kanat=(66, 60, 56), kuyruk=(-16, 0, 0), ayak=t), CIK),
-        (0.74, P(govde=(-0.06 * h, 0, 0.7 * h), egim=(8, 0, 0), gogus=(6, 0, 0), boyun=(28, 0, 0), kafa=(-26, 0, 0), kanat=(60, 40, 20), geri=(20, 10, 10), kuyruk=(-10, 0, 0), ayak=t), YUMUSAK),
-        (0.9, P(govde=(0.45 * h, 0, 0.12 * h), egim=(-34, 0, 0), gogus=(-8, 0, 0), boyun=(-16, 0, 0), kafa=(12, 0, 0), kanat=(24, -4, -30), geri=(34, 14, 14), kuyruk=(8, 0, 0), ayak=t), DAL),
-        (1.02, P(govde=(0.42 * h, 0, 0.12 * h), egim=(-28, 6, 6), gogus=(-4, 0, 6), boyun=(-6, 0, 16), kafa=(8, 22, 14), kanat=(40, 30, 16), kuyruk=(4, 0, 0), ayak=t), CIK),
-        (1.2, P(govde=(0.16 * h, 0, 0.22 * h), egim=(6, 0, 0), boyun=(12, 0, -8), kafa=(-6, 0, 0), kanat=ASAGI, kuyruk=(-8, 0, 0), ayak=dict(L=(0.05, 0, 0.14 * h, 10), R=(0, 0, 0.12 * h, 14))), YUMUSAK),
-        (1.36, P(govde=(0.02, 0, -0.2 * h), egim=(-4, 0, 0), boyun=(-6, 0, 0), kafa=(6, 0, 0), kanat=(34, 26, 16), kuyruk=(8, 0, 0)), DAL),
-        (1.75, P(), YUMUSAK),
-    ], 1.75, 0.9, []
-
-
-def firtina_pence(k):
-    """Dört kanadıyla havada asılı kalır, önce sağ sonra sol pençesiyle biçer."""
-    P, h = k.P, k.boy
-    from kus import ASAGI, YUKARI
-    a = lambda x, z, e, y=0: (x * h, y * h, z * h, e, 0, 1)  # noqa: E731
-    return [
-        (0, P(), YUMUSAK),
-        (0.28, P(govde=(-0.08 * h, 0, -0.24 * h), egim=(-8, 0, 0), boyun=(12, 0, 0), kanat=(70, 66, 66), kanatb=(40, 30, 10), kuyruk=(8, 0, 0)), YUMUSAK),
-        (0.46, P(govde=(0.06 * h, 0, 0.55 * h), egim=(8, 0, 0), kanat=(6, -4, -16), kanatb=ASAGI, kuyruk=(-10, 0, 0), ayak=dict(L=a(0, 0.2, 30), R=a(0, 0.2, 30))), DAL),
-        (0.62, P(govde=(0.05 * h, 0, 0.66 * h), egim=(16, 0, -18), gogus=(4, 0, -8), boyun=(-10, 0, 16), kafa=(-6, 0, 8), kanat=YUKARI, kanatb=(30, 24, 20), kuyruk=(-14, 0, 14),
-                 ayak=dict(L=a(0.05, 0.3, 10), R=a(-0.05, 0.4, -10, -0.2))), CIK),
-        (0.74, P(govde=(0.36 * h, 0, 0.5 * h), egim=(18, 0, 22), gogus=(4, 0, 8), boyun=(-12, 0, -14), kafa=(-8, 0, -8), kanat=(14, 6, -4), kanatb=(-10, -16, -24), kuyruk=(-12, 0, -16),
-                 ayak=dict(L=a(0.1, 0.35, 0), R=a(0.75, 0.3, -36, 0.15))), DAL),
-        (0.88, P(govde=(0.24 * h, 0, 0.6 * h), egim=(18, 0, 14), boyun=(-12, 0, -10), kafa=(-6, 0, -6), kanat=(64, 60, 56), kanatb=(36, 30, 24), kuyruk=(-14, 0, -10),
-                 ayak=dict(L=a(0.05, 0.45, -10, 0.2), R=a(0.3, 0.3, 0))), YUMUSAK),
-        (1.02, P(govde=(0.42 * h, 0, 0.46 * h), egim=(20, 0, -22), gogus=(4, 0, -8), boyun=(-12, 0, 14), kafa=(-8, 0, 8), kanat=(10, 0, -10), kanatb=(-14, -20, -28), kuyruk=(-12, 0, 16),
-                 ayak=dict(L=a(0.8, 0.3, -36, -0.15), R=a(0.1, 0.3, 0))), DAL),
-        (1.22, P(govde=(0.2 * h, 0, 0.4 * h), egim=(10, 0, 0), kanat=(60, 54, 46), kanatb=(34, 26, 16), kuyruk=(-8, 0, 0), ayak=dict(L=a(0.1, 0.12, 20), R=a(0.05, 0.12, 20))), CIK),
-        (1.4, P(govde=(0.08 * h, 0, 0.12 * h), kanat=(0, -10, -20), kanatb=ASAGI, ayak=dict(L=(0.03, 0, 0.1 * h, 10), R=(0.0, 0, 0.08 * h, 10))), YUMUSAK),
-        (1.52, P(govde=(0.02, 0, -0.2 * h), egim=(-5, 0, 0), boyun=(-6, 0, 0), kafa=(6, 0, 0), kanat=(50, 46, 40), kuyruk=(8, 0, 0)), DAL),
-        (1.9, P(), YUMUSAK),
-    ], 1.9, 0.74, []
-
-
-SALDIRI["merkut_1"], SALDIRI["merkut_2"], SALDIRI["merkut_3"] = sicra_pence, dalis_gaga, firtina_pence
 
 
 def gaga_ates(k):
