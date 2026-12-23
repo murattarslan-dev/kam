@@ -84,6 +84,10 @@ def uret(ad, sade, cikti):
         bilgi["ok"] = {"kemik": "kiris", "at": m["yay"]["an"]["birak"], "boy": m["yay"]["ok"]}
     if "kor" in m:  # gövdedeki korun parlaklığı: hareket -> [(an, güç)]; oyun çizer
         bilgi["kor"] = m["kor"]
+    if "isik" in m:  # rakibin başına inen altın ışık; oyun çizer, vuruş anında tepeye varır
+        bilgi["isik"] = m["isik"]
+    if "tuy" in m:  # dökülen tüyler: hareket -> anlar; oyun çizer
+        bilgi["tuy"] = m["tuy"]
     if "simsek" in m:  # yelesinde çakan şimşek: hareket -> [(baş, son)]; oyun çizer
         bilgi["simsek"] = m["simsek"]
     if "siper" in m:  # darbe hareketi vuruştan bu kadar önce başlar
