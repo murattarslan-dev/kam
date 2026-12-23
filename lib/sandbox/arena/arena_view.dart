@@ -16,6 +16,7 @@ import '../status_info.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
 import '../battle_cues.dart';
+import 'models.dart';
 import 'speech.dart';
 import 'sprites.dart';
 
@@ -427,6 +428,43 @@ class _Geo {
   }
 }
 
+/// Savaş alanına çizilen gövde: kare sayfasından bir kare ya da 3D modelin o
+/// anki pozu. Parlama ve renk katmanları ikisine de aynı boyayla uygulanır.
+abstract interface class _Art {
+  /// [grow]: gövdenin her yandan bu kadar taşması (dış ışık).
+  void paint(Canvas canvas, Paint paint, {double grow = 0});
+}
+
+class _ImageArt implements _Art {
+  const _ImageArt(this.image, this.src, this.dst);
+
+  final ui.Image image;
+  final Rect src;
+  final Rect dst;
+
+  @override
+  void paint(Canvas canvas, Paint paint, {double grow = 0}) =>
+      canvas.drawImageRect(image, src, dst.inflate(grow), paint);
+}
+
+class _PictureArt implements _Art {
+  const _PictureArt(this.picture, this.bounds, this.at);
+
+  final ui.Picture picture;
+  final Rect bounds;
+  final Offset at;
+
+  @override
+  void paint(Canvas canvas, Paint paint, {double grow = 0}) {
+    // Resmin sınırı saydam boşlukla geniştir; bulanık dış ışık [grow]
+    // olmadan da gövdenin dışına taşar.
+    canvas.saveLayer(bounds.shift(at).inflate(grow), paint);
+    canvas.translate(at.dx, at.dy);
+    canvas.drawPicture(picture);
+    canvas.restore();
+  }
+}
+
 class _ArenaPainter extends CustomPainter {
   _ArenaPainter({
     required this.fx,
@@ -489,10 +527,23 @@ class _ArenaPainter extends CustomPainter {
       width: w * 0.15 * rk,
       height: w * 0.055 * rk,
     );
-    canvas.drawOval(
-      rect,
-      Paint()..color = Colors.black.withValues(alpha: 0.35 * o),
-    );
+    final model = ModelBank.get(u);
+    if (model != null) {
+      final (at, k) = model.shadow;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: a + at * (modelUnitPx * geo.scale),
+          width: w * 0.17 * k,
+          height: w * 0.072 * k,
+        ),
+        Paint()..color = Colors.black.withValues(alpha: 0.4 * k * o),
+      );
+    } else {
+      canvas.drawOval(
+        rect,
+        Paint()..color = Colors.black.withValues(alpha: 0.35 * o),
+      );
+    }
     // Düşmüşün halkası yok: hedef olamaz, seçilemez.
     if (u.fallen) return;
     final ringImg = u.id == targetId
@@ -569,6 +620,20 @@ class _ArenaPainter extends CustomPainter {
     final glowK = u.glow == null || u.glowDur <= 0
         ? 0.0
         : (1 - (now - u.glowT0) / u.glowDur).clamp(0.0, 1.0);
+    final model = ModelBank.get(u);
+    if (model != null) {
+      final unit = modelUnitPx * geo.scale;
+      final picture = model.draw(u, now, unit);
+      _draw(
+        canvas,
+        _PictureArt(picture, ModelActor.bounds(unit), a),
+        o,
+        u,
+        glowK,
+      );
+      picture.dispose();
+      return;
+    }
     if (sheet != null) {
       final src = sheet.frameRect(u.frame(sheet, now));
       final k = geo.sheetScale(sheet);
@@ -578,7 +643,7 @@ class _ArenaPainter extends CustomPainter {
         sheet.fw * k,
         sheet.fh * k,
       );
-      _draw(canvas, sheet.image, src, dst, o, u, glowK);
+      _draw(canvas, _ImageArt(sheet.image, src, dst), o, u, glowK);
       return;
     }
     // Karesi yok: kademe görseli, o da yoksa takım renginde daire.
@@ -599,7 +664,7 @@ class _ArenaPainter extends CustomPainter {
         canvas.translate(dst.center.dx * 2, 0);
         canvas.scale(-1, 1);
       }
-      _draw(canvas, img, src, dst, o, u, glowK);
+      _draw(canvas, _ImageArt(img, src, dst), o, u, glowK);
       canvas.restore();
       return;
     }
@@ -625,9 +690,7 @@ class _ArenaPainter extends CustomPainter {
 
   void _draw(
     Canvas canvas,
-    ui.Image img,
-    Rect src,
-    Rect dst,
+    _Art art,
     double opacity,
     ViewUnit u,
     double glowK,
@@ -641,10 +704,9 @@ class _ArenaPainter extends CustomPainter {
     if (aura != null && !u.fallen) {
       final pulse = 0.45 + 0.2 * math.sin(now * 4 + u.phase * 3);
       final sigma = w * 0.012;
-      canvas.drawImageRect(
-        img,
-        src,
-        dst.inflate(w * 0.006),
+      art.paint(
+        canvas,
+        grow: w * 0.006,
         Paint()
           ..filterQuality = FilterQuality.low
           ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
@@ -657,7 +719,7 @@ class _ArenaPainter extends CustomPainter {
     final paint = Paint()
       ..filterQuality = FilterQuality.medium
       ..color = Colors.white.withValues(alpha: opacity);
-    canvas.drawImageRect(img, src, dst, paint);
+    art.paint(canvas, paint);
     // Darbe: önce bembeyaz parlama, ardından darbe renginde iki kez yanıp
     // sönme.
     double tint = 0;
@@ -675,10 +737,8 @@ class _ArenaPainter extends CustomPainter {
       tintColor = const Color(0xFFFF2A1A);
     }
     if (tint > 0) {
-      canvas.drawImageRect(
-        img,
-        src,
-        dst,
+      art.paint(
+        canvas,
         Paint()
           ..filterQuality = FilterQuality.medium
           ..colorFilter = ColorFilter.mode(
@@ -690,10 +750,9 @@ class _ArenaPainter extends CustomPainter {
     if (glow != null && glowK > 0) {
       // Neon dış ışık + gövdeye hafif renk.
       final sigma = w * 0.014;
-      canvas.drawImageRect(
-        img,
-        src,
-        dst.inflate(w * 0.008),
+      art.paint(
+        canvas,
+        grow: w * 0.008,
         Paint()
           ..filterQuality = FilterQuality.low
           ..blendMode = BlendMode.plus
@@ -703,10 +762,8 @@ class _ArenaPainter extends CustomPainter {
             BlendMode.srcIn,
           ),
       );
-      canvas.drawImageRect(
-        img,
-        src,
-        dst,
+      art.paint(
+        canvas,
         Paint()
           ..filterQuality = FilterQuality.medium
           ..colorFilter = ColorFilter.mode(

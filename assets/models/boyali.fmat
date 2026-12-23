@@ -1,0 +1,32 @@
+// Boyalı görünüm: ışık yumuşak basamaklarla iner, arkadan sıcak bir kenar
+// ışığı vurur. Kamera sabit olduğu için ışık yönleri de sabittir.
+material {
+  name: "Boyali",
+  shading_model: unlit,
+  culling: none,
+  parameters: [
+    { name: "doku", type: sampler2D, hint: default_white },
+  ],
+}
+
+fragment {
+  vec3 Dogrusal(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(0.04045, c));
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 n = GetWorldNormal();
+    float ana = dot(n, normalize(vec3(-0.45, 0.75, 0.5))) * 0.5 + 0.5;
+    float kenar = dot(n, normalize(vec3(0.6, 0.35, -0.75))) * 0.5 + 0.5;
+    vec3 isik = mix(vec3(0.30, 0.24, 0.32), vec3(0.64, 0.56, 0.56),
+                    clamp((ana - 0.1) / 0.35, 0.0, 1.0));
+    isik = mix(isik, vec3(1.12, 1.03, 0.95),
+               clamp((ana - 0.45) / 0.27, 0.0, 1.0));
+    isik = mix(isik, vec3(1.45, 1.32, 1.15),
+               clamp((ana - 0.72) / 0.28, 0.0, 1.0));
+    isik += vec3(0.5, 0.24, 0.08) * clamp((kenar - 0.72) / 0.26, 0.0, 1.0);
+    material.base_color =
+        vec4(Dogrusal(texture(doku, GetUV0()).rgb) * isik, 1.0);
+  }
+}

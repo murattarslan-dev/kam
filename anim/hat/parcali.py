@@ -419,18 +419,19 @@ def yaz(arm, ad):
 
 # ---------------------------------------------------------------- görünüm
 
-def doku_isle(img):
-    """Koyu dokuyu açar, kontrastı artırır; kor çatlaklarını ve turuncu tüyleri parlatır."""
+def doku_isle(img, kor_var=True):
+    """Kontrastı artırır; [kor_var] ise koyu dokuyu ısıtır, kor çatlaklarını ve turuncu tüyleri parlatır."""
     w, h = img.size
     a = np.empty(w * h * 4, np.float32)
     img.pixels.foreach_get(a)
     a = a.reshape(-1, 4)
     c = a[:, :3]
-    c = np.clip(c, 0, 1) * np.array([1.06, 0.93, 0.95], np.float32)
+    c = np.clip(c, 0, 1) * np.array([1.06, 0.93, 0.95] if kor_var else [1, 1, 1], np.float32)
     isik = c @ np.array([0.3, 0.59, 0.11], np.float32)
     c = isik[:, None] + (c - isik[:, None]) * 1.18
     kor = np.clip((a[:, 0] - a[:, 2] - 0.42) / 0.25, 0, 1) * np.clip((a[:, 1] - 0.22) / 0.2, 0, 1)
-    c = c * (1 + 0.55 * kor[:, None]) + kor[:, None] * np.array([0.12, 0.07, 0.0], np.float32)
+    if kor_var:
+        c = c * (1 + 0.55 * kor[:, None]) + kor[:, None] * np.array([0.12, 0.07, 0.0], np.float32)
     a[:, :3] = np.clip(c, 0, 1)
     img.pixels.foreach_set(a.ravel())
     img.update()
@@ -515,12 +516,13 @@ def sadelestir(yuksek, ucgen, boyut):
     return o
 
 
-def hazirla(glb, ucgen, doku):
+def hazirla(glb, ucgen, doku, tur="kanatli", bas="90", kor=True):
+    """tur/bas: hat.py'deki gövde türü ve başın yönü. kor: kor çatlaklı koyu dokuyu ısıtıp parlatır."""
     hat.sahneyi_temizle()
-    model = hat.glb_yukle(glb, "90")
-    hat.normallestir(model, "kanatli")
+    model = hat.glb_yukle(glb, bas)
+    hat.normallestir(model, tur)
     bsdf = next(n for n in model.material_slots[0].material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    doku_isle(bsdf.inputs["Base Color"].links[0].from_node.image)
+    doku_isle(bsdf.inputs["Base Color"].links[0].from_node.image, kor)
     return sadelestir(model, ucgen, doku)
 
 

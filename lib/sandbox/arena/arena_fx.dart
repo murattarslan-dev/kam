@@ -20,6 +20,7 @@ import '../../app/audio/sfx.dart';
 import '../../app/theme.dart';
 import '../status_info.dart';
 import '../texts.dart';
+import 'models.dart';
 import 'sprites.dart';
 import '../../app/l10n/tx.dart';
 
@@ -656,26 +657,42 @@ class ArenaFx {
       await _wait(run);
     }
     a.setMotion('saldiri', now);
+    final model = ModelBank.get(a);
     final fps = sheet?.fps ?? 12;
-    final hitT = sheet == null
-        ? 0.25
-        : (sheet.motion('saldiri').hit ?? 6) / fps;
-    final total = sheet == null ? 0.5 : sheet.duration('saldiri');
+    final hitT = model != null
+        ? model.spec.shotTime(0)
+        : (sheet == null ? 0.25 : (sheet.motion('saldiri').hit ?? 6) / fps);
+    final total =
+        model?.spec.duration('saldiri') ??
+        (sheet == null ? 0.5 : sheet.duration('saldiri'));
     await _wait(hitT);
     var spent = hitT;
     if (style != AttackStyle.melee) {
       final mouth = sheet?.motion('saldiri').mouth;
       const fly = 0.3;
-      projectiles.add(
+      void shoot(Offset? from) => projectiles.add(
         Projectile(
           fromId: a.id,
-          fromPx: mouth == null ? null : mouth - sheet!.ground,
+          fromPx: from,
           toId: t.id,
           t0: now,
           dur: fly,
           style: style,
         ),
       );
+      shoot(
+        model != null
+            ? model.shot(0)
+            : (mouth == null ? null : mouth - sheet!.ground),
+      );
+      // Çok başlı kahramanda öbür başlar da sırayla atar (yalnız görüntü).
+      for (var i = 1; i < (model?.spec.shots.length ?? 0); i++) {
+        unawaited(
+          _wait(
+            model!.spec.shotTime(i) - hitT,
+          ).then((_) => shoot(model.shot(i))),
+        );
+      }
       // Çıkışta ağızda/elde kısa bir parlama.
       burst(
         a,
@@ -1025,7 +1042,10 @@ class ArenaFx {
     );
     floats.add(FloatText(u.id, tozName(t.tozId), FxColors.gold, now));
     final s = _sheet(u);
-    await _wait(s == null ? 0.5 : (s.motion('saldiri').hit ?? 8) / s.fps);
+    await _wait(
+      ModelBank.get(u)?.spec.shotTime(0) ??
+          (s == null ? 0.5 : (s.motion('saldiri').hit ?? 8) / s.fps),
+    );
   }
 
   /// Uyumu düşük kahraman emri dinlemedi: başını çevirir, yazı çıkar.
@@ -1086,7 +1106,8 @@ class ArenaFx {
       final s = _sheet(u);
       longest = math.max(
         longest,
-        s?.has('olum') ?? false ? s!.duration('olum') : 0.6,
+        ModelBank.get(u)?.spec.duration('olum') ??
+            (s?.has('olum') ?? false ? s!.duration('olum') : 0.6),
       );
     }
     if (ids.any(units.containsKey)) {
