@@ -607,9 +607,10 @@ def silahi_ayir(model, adlar, W, kemikler):
     return W
 
 
-def birak(isk, kareler, kemikler, t0, yanas=0.0, dus=0.34, kalin=0.1):
+def birak(isk, kareler, kemikler, t0, yanas=0.0, dus=0.34, kalin=0.1, uzak=0.0):
     """t0 anında kemikleri (ilki silahın gövdesi) elden bırakır: birlikte döne döne yere iner, bir kez seker, yatık kalır.
-    yanas: sapın avuç içinde kalan, modelde olmayan boşluğunu kapatmak için öbür parçaların gövdeye yaklaşması."""
+    yanas: sapın avuç içinde kalan, modelde olmayan boşluğunu kapatmak için öbür parçaların gövdeye yaklaşması.
+    uzak: gövdenin ne kadar yanına düşeceği; verilirse silah öne doğru yatar."""
     isk.serbest = tuple(kemikler)
     a0, i0 = kemikler[0], round(t0 * FPS)
     D0, H0 = kareler[i0]
@@ -618,9 +619,9 @@ def birak(isk, kareler, kemikler, t0, yanas=0.0, dus=0.34, kalin=0.1):
     m0 = H0[a0] + eks / 2
     duz = np.array([eks[0], eks[1], 0.0])
     if np.linalg.norm(duz) < 0.3 * np.linalg.norm(eks):
-        duz = duz + np.array([0.0, 0.5 * np.sign(m0[1] or 1), 0.0])
+        duz = duz + (np.array([0.5, 0.0, 0.0]) if uzak else np.array([0.0, 0.5 * np.sign(m0[1] or 1), 0.0]))
     Y = yay_donme(eks, duz)
-    kay = birim(np.array([0.0, m0[1], 0.0])) * 0.12  # ayağın dışına düşer
+    kay = birim(np.array([0.0, m0[1], 0.0])) * (uzak or 0.12)  # ayağın dışına düşer
     for i in range(i0, len(kareler)):
         u = (i - i0) / FPS / dus
         z = m0[2] + (kalin - m0[2]) * min(u * u, 1)

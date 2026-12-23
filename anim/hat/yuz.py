@@ -12,6 +12,7 @@ import numpy as np
 from mathutils import Vector
 
 # yatay: (modelde y, görselde x) ; dikey: (modelde z, görselde y), önden görünüşte. ort: y değerlerinin sayıldığı orta (yoksa modelin ortası)
+# cevre: görselde yüzün sınırı (çokgen). ten, sac: modelde rengi düzeltilecek yerler.
 # tekgoz: görselde gözün yeri. kazanc: verilmezse görselin rengi modelinkine yaklaştırılır.
 YUZ = {
     "tepegoz_1": dict(dosya="tepegoz/perioglu_kaynak.jpg", tekgoz=(950, 406), yatay=[(-0.147, 778), (0.147, 1065)],
@@ -26,6 +27,16 @@ YUZ = {
                       dikey=[(1.79, 307), (1.75, 346), (1.705, 402), (1.655, 449)], ten=[(-0.05, -0.42, 0.86, 0.16), (-0.02, 0.48, 0.86, 0.17)]),
     "dagHani_3": dict(dosya="daghani/uludaghan_kaynak.jpg", kazanc=1.0, yatay=[(-0.085, 818), (0.012, 919), (0.113, 995)],
                       dikey=[(1.815, 268), (1.772, 322), (1.71, 380), (1.66, 423)], ten=[(0.17, 0.58, 0.9, 0.2), (0.04, -0.37, 0.85, 0.14)]),
+    "sahmeran_1": dict(dosya="sahmeran/yilankiz_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.12, 765), (-0.085, 800), (-0.035, 842), (0.02, 896), (0.058, 940)],
+                       dikey=[(1.905, 250), (1.805, 348), (1.748, 425), (1.71, 453), (1.655, 497)],
+                       ten=[(0.15, -0.2, 1.2, 0.45), (0.0, 0.0, 1.55, 0.3)], ten_renk=((0.8, 0.6, 0.46), 0.74, 0.55)),
+    "sahmeran_2": dict(dosya="sahmeran/sahmeran_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(0.02, 820), (0.048, 874), (0.102, 925), (0.15, 958), (0.19, 980)],
+                       dikey=[(1.785, 345), (1.737, 415), (1.685, 488), (1.655, 523), (1.605, 577)],
+                       ten=[(0.1, -0.35, 1.3, 0.3), (0.15, 0.45, 1.3, 0.35), (0.05, 0.1, 1.5, 0.25)], ten_renk=((0.8, 0.6, 0.44), 0.74, 0.74),
+                       cevre=[(815, 330), (990, 330), (982, 480), (950, 512), (932, 556), (900, 574), (830, 520)],
+                       sac=[(-0.6, -0.06, 0.95, 1.9), (-0.6, 0.02, 1.3, 1.74)]),
+    "sahmeran_3": dict(dosya="sahmeran/ulusahmeran_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.09, 777), (-0.045, 815), (0.0, 857), (0.045, 896), (0.09, 938)],
+                       dikey=[(1.69, 392), (1.645, 433), (1.59, 503), (1.56, 541)], sac=[(-0.8, 0.0, 0.95, 1.8)]),
 }
 
 
@@ -67,7 +78,22 @@ def UV_(me, w, h):
     return np.array([d.uv for d in me.uv_layers.active.data]) * (w, h)
 
 
-def ten_rengi(me, P, UV, T, kureler, renk=(0.72, 0.47, 0.34)):
+def sac_rengi(me, P, UV, T, kutular):
+    """Modelde ağarmış saçı görseldeki koyuluğa çeker: (x0, x1, z0, z1) kutularındaki soluk benekler; ak teller kalır."""
+    from PIL import Image, ImageDraw
+    m = Image.new("L", (T.shape[1], T.shape[0]))
+    ciz = ImageDraw.Draw(m)
+    for f in me.polygons:
+        x, _, z = P[list(f.vertices)].mean(0)
+        if any(a < x < b and c < z < d for a, b, c, d in kutular):
+            ciz.polygon([tuple(q) for q in UV[list(f.loop_indices)]], fill=255, outline=255)
+    ust, alt = T[..., :3].max(2), T[..., :3].min(2)
+    soluk = (np.array(m) > 0) * np.clip((0.55 - (ust - alt) / np.maximum(ust, 1e-3)) / 0.15, 0, 1)
+    koyu = (np.clip(ust, 0, 1) ** 2.2 * 0.75 + 0.05)[..., None] * (1.0, 0.96, 0.95)
+    T[..., :3] += (koyu - T[..., :3]) * soluk[..., None]
+
+
+def ten_rengi(me, P, UV, T, kureler, renk=(0.72, 0.47, 0.34), sinir=0.62, isik_en_az=0.0):
     """Modelde kızarmış elleri ten rengine çeker: kürelerin içindeki kızıl benekler, kendi açık koyusuyla yeniden boyanır."""
     from PIL import Image, ImageDraw
     m = Image.new("L", (T.shape[1], T.shape[0]))
@@ -78,7 +104,7 @@ def ten_rengi(me, P, UV, T, kureler, renk=(0.72, 0.47, 0.34)):
             ciz.polygon([tuple(q) for q in UV[list(f.loop_indices)]], fill=255, outline=255)
     R, G, B = (T[..., i] for i in range(3))
     ust = np.maximum(R, 1e-3)
-    kizil = np.clip(((R - B) / ust - 0.35) / 0.2, 0, 1) * np.clip((0.62 - G / ust) / 0.1, 0, 1) * (np.array(m) > 0)
+    kizil = np.clip(((R - B) / ust - 0.3) / 0.2, 0, 1) * np.clip((sinir - G / ust) / 0.1, 0, 1) * (np.array(m) > 0) * (R >= isik_en_az)
     isik = (R / max(np.percentile(R[kizil > 0.5], 60), 1e-3)) ** 0.5
     yeni = np.clip(isik[..., None] * renk, 0, 1)
     T[..., :3] += (yeni - T[..., :3]) * kizil[..., None]
@@ -97,7 +123,8 @@ def isle(ad, sade, kaynak):
     ort = k["ort"] if "ort" in k else (P[:, 1].min() + P[:, 1].max()) / 2
     yy_, xx_ = map(np.array, zip(*k["yatay"]))
     zz_, dd_ = map(np.array, zip(*k["dikey"][::-1]))
-    agiz, burun, tepe = zz_[0], zz_[1], zz_[-1]
+    c = max(0, len(zz_) - 4)  # beşinci nokta çenedir
+    agiz, burun, tepe = zz_[c], zz_[c + 1], zz_[-1]
     genis = yy_[-1] - yy_[0]
 
     def uzat(v, a, b):
@@ -121,7 +148,9 @@ def isle(ad, sade, kaynak):
     w, h = im.size
     T = np.array(im.pixels[:]).reshape(h, w, 4)
     if "ten" in k:
-        ten_rengi(me, P, UV_(me, w, h), T, k["ten"])
+        ten_rengi(me, P, UV_(me, w, h), T, k["ten"], *k.get("ten_renk", ()))
+    if "sac" in k:
+        sac_rengi(me, P, UV_(me, w, h), T, k["sac"])
     kay = bpy.data.images.load(f"{kaynak}/{k['dosya']}")
     gw, gh = kay.size
     G = np.array(kay.pixels[:]).reshape(gh, gw, 4)[::-1, :, :3]
@@ -170,6 +199,12 @@ def isle(ad, sade, kaynak):
         maske[q[ic, 1], q[ic, 0]] = True
     yy, xx = np.mgrid[0:SERIT, 0:w]
     renk = G[np.clip(py((yy + 0.5 - 4) / olc + alt), 0, gh - 1).astype(int), np.clip(px((xx + 0.5 - 4) / olc + orta - genis * 0.65), 0, gw - 1).astype(int)]
+    if "cevre" in k:  # görselde yüzün dışında kalan küpe, saç modele basılmaz
+        from PIL import Image, ImageDraw, ImageFilter
+        c = Image.new("L", (gw, gh))
+        ImageDraw.Draw(c).polygon(k["cevre"], fill=255)
+        c = np.array(c.filter(ImageFilter.GaussianBlur(8)), np.float32) / 255
+        agir *= c[np.clip(py((yy + 0.5 - 4) / olc + alt), 0, gh - 1).astype(int), np.clip(px((xx + 0.5 - 4) / olc + orta - genis * 0.65), 0, gw - 1).astype(int)]
     k_ = agir > 0.6
     kazanc = k["kazanc"] if "kazanc" in k else np.clip(np.median(Y[k_][:, :3], 0) / np.median(renk[k_], 0), 0.8, 1.35)
     parlak = (renk[..., 0] - renk[..., 2] > 0.45)[..., None]  # gözün koru olduğu gibi kalır

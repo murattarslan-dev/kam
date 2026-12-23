@@ -72,6 +72,8 @@ def uret(ad, sade, cikti):
         bilgi["yol"] = m["yol"]
     if "kaya" in m:  # yerden kaldırıp fırlattığı kaya; oyun çizer
         bilgi["kaya"] = m["kaya"]
+    if "su" in m:  # fırlattığı su; oyun çizer. Uçları kemiğin başından ucuna kaç birim olduğuyla birlikte verilir
+        bilgi["su"] = {**m["su"], "kemik": [(a, round(float(np.linalg.norm(isk.uc(a) - isk.bas(a))), 3)) for a in m["su"]["kemik"]]}
     if "siper" in m:  # darbe hareketi vuruştan bu kadar önce başlar
         bilgi["siper"] = m["siper"]
     s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
