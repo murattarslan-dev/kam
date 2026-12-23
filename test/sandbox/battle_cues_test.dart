@@ -76,27 +76,28 @@ void main() {
   });
 
   // Murat 22 Ara: rozetin parşömeni ekranı kaplayıp boş kalıyordu.
-  testWidgets('rozete dokununca parşömen içeriği kadar açılır', (t) async {
-    t.view.physicalSize = const Size(400, 860);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    SideSetup side(HeroDef d) => SideSetup(
-      field: [UnitSetup(def: d, ownedTier: 1)],
-      bench: const [],
-      miracles: const {},
-    );
-    final b = Battle.start(
-      BattleSetup(
-        mode: BattleMode.practice,
-        seed: 3,
-        firstSide: Side.a,
-        a: side(Roster.tulpar),
-        b: side(Roster.arcura),
-      ),
-    );
-    final u = b.state.unitById('b0')!;
-    final chips = <Widget>[
-      StatusChip(
+  testWidgets(
+    'herhangi bir rozet hepsini listeler, parşömen içeriği kadar açılır',
+    (t) async {
+      t.view.physicalSize = const Size(400, 860);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      SideSetup side(HeroDef d) => SideSetup(
+        field: [UnitSetup(def: d, ownedTier: 1)],
+        bench: const [],
+        miracles: const {},
+      );
+      final b = Battle.start(
+        BattleSetup(
+          mode: BattleMode.practice,
+          seed: 3,
+          firstSide: Side.a,
+          a: side(Roster.tulpar),
+          b: side(Roster.arcura),
+        ),
+      );
+      final u = b.state.unitById('b0')!;
+      u.statuses.add(
         Status(
           kind: StatusKind.attackBuff,
           value: 0.2,
@@ -105,29 +106,44 @@ void main() {
           source: Roster.bozkurt.passive!.id,
           sourceSide: Side.a,
         ),
-      ),
-      PassiveChip(u),
-      RuleChip(b.state, u, b.activeRulesOf(u).first),
-    ];
-    for (final chip in chips) {
+      );
       await t.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: Center(child: chip)),
+          home: Scaffold(body: Center(child: HeroBadges(b, u))),
         ),
       );
-      await t.tap(find.byWidget(chip));
-      await t.pumpAndSettle();
-      final box = find.byType(ParchmentBox);
-      final text = find.descendant(of: box, matching: find.byType(Text));
-      final last = t.getBottomLeft(text.last).dy;
-      expect(
-        t.getBottomLeft(box).dy - last,
-        lessThan(60),
-        reason: '${chip.runtimeType}: altta boşluk',
+      final icons = find.descendant(
+        of: find.byType(HeroBadges),
+        matching: find.byType(Icon),
       );
-      await t.tapAt(const Offset(200, 20));
-      await t.pumpAndSettle();
-      expect(box, findsNothing);
-    }
-  });
+      // Ağaç Boyu pasif satırında; ayrıca yazılmaz.
+      final rules = b
+          .activeRulesOf(u)
+          .where((r) => r.rule != BattleRule.treeTall);
+      expect(rules, isNotEmpty);
+      expect(icons, findsNWidgets(2 + rules.length));
+      // İlk ve son rozet aynı listeyi açar.
+      for (final icon in [icons.first, icons.last]) {
+        await t.tap(icon);
+        await t.pumpAndSettle();
+        final box = find.byType(ParchmentBox);
+        Finder inBox(String s) =>
+            find.descendant(of: box, matching: find.text(s));
+        expect(inBox('Pasif · şu an saldırısı fazla.'), findsOneWidget);
+        for (final r in rules) {
+          expect(inBox(activeRuleText(b.state, u, r)), findsOneWidget);
+        }
+        expect(inBox(statusName(StatusKind.attackBuff)), findsOneWidget);
+        final text = find.descendant(of: box, matching: find.byType(Text));
+        expect(
+          t.getBottomLeft(box).dy - t.getBottomLeft(text.last).dy,
+          lessThan(60),
+          reason: 'altta boşluk',
+        );
+        await t.tapAt(const Offset(200, 20));
+        await t.pumpAndSettle();
+        expect(box, findsNothing);
+      }
+    },
+  );
 }
