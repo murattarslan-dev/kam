@@ -16,9 +16,9 @@ import '../status_info.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
 import '../battle_cues.dart';
-import 'models.dart';
 import 'speech.dart';
 import 'sprites.dart';
+import 'stage/stage.dart';
 
 const arenaBackground = 'assets/battle/arena.webp';
 
@@ -422,46 +422,11 @@ class _Geo {
   double sheetScale(SpriteSheet s) => scale * SpriteSheet.renderSize / s.render;
 
   double headHeight(ViewUnit v) {
+    if (fx.stage.actor(v) case final a?) return a.headTop * unit;
+    if (ArenaStage.handles(v)) return unit * 0.22;
     final s = SpriteBank.get(v.heroId, v.tier, v.side);
     if (s == null) return unit * (v.boss ? 0.6 : 0.22);
     return s.ground.dy * sheetScale(s) * 0.95;
-  }
-}
-
-/// Savaş alanına çizilen gövde: kare sayfasından bir kare ya da 3D modelin o
-/// anki pozu. Parlama ve renk katmanları ikisine de aynı boyayla uygulanır.
-abstract interface class _Art {
-  /// [grow]: gövdenin her yandan bu kadar taşması (dış ışık).
-  void paint(Canvas canvas, Paint paint, {double grow = 0});
-}
-
-class _ImageArt implements _Art {
-  const _ImageArt(this.image, this.src, this.dst);
-
-  final ui.Image image;
-  final Rect src;
-  final Rect dst;
-
-  @override
-  void paint(Canvas canvas, Paint paint, {double grow = 0}) =>
-      canvas.drawImageRect(image, src, dst.inflate(grow), paint);
-}
-
-class _PictureArt implements _Art {
-  const _PictureArt(this.picture, this.bounds, this.at);
-
-  final ui.Picture picture;
-  final Rect bounds;
-  final Offset at;
-
-  @override
-  void paint(Canvas canvas, Paint paint, {double grow = 0}) {
-    // Resmin sınırı saydam boşlukla geniştir; bulanık dış ışık [grow]
-    // olmadan da gövdenin dışına taşar.
-    canvas.saveLayer(bounds.shift(at).inflate(grow), paint);
-    canvas.translate(at.dx, at.dy);
-    canvas.drawPicture(picture);
-    canvas.restore();
   }
 }
 
@@ -495,12 +460,14 @@ class _ArenaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = geo.unit;
+    final stage = fx.stage..advance(units, now, auras: auras);
     for (final u in units) {
       _ring(canvas, u, w);
     }
     for (final u in units) {
       _unit(canvas, u, w);
     }
+    stage.render(canvas, size, geo.center, w);
     for (final u in units) {
       _ambient(canvas, u, w);
     }
@@ -527,12 +494,12 @@ class _ArenaPainter extends CustomPainter {
       width: w * 0.15 * rk,
       height: w * 0.055 * rk,
     );
-    final model = ModelBank.get(u);
+    final model = fx.stage.actor(u);
     if (model != null) {
       final (at, k) = model.shadow;
       canvas.drawOval(
         Rect.fromCenter(
-          center: a + at * (modelUnitPx * geo.scale),
+          center: geo.center + ArenaStage.project(at) * (w / worldPerArena),
           width: w * 0.17 * k,
           height: w * 0.072 * k,
         ),
@@ -615,25 +582,13 @@ class _ArenaPainter extends CustomPainter {
     final a = geo.anchor(u);
     final o = u.opacity(now);
     if (o <= 0.01) return;
-    final sheet = SpriteBank.get(u.heroId, u.tier, u.side);
     final sinceHit = now - u.hitT0;
     final glowK = u.glow == null || u.glowDur <= 0
         ? 0.0
         : (1 - (now - u.glowT0) / u.glowDur).clamp(0.0, 1.0);
-    final model = ModelBank.get(u);
-    if (model != null) {
-      final unit = modelUnitPx * geo.scale;
-      final picture = model.draw(u, now, unit);
-      _draw(
-        canvas,
-        _PictureArt(picture, ModelActor.bounds(unit), a),
-        o,
-        u,
-        glowK,
-      );
-      picture.dispose();
-      return;
-    }
+    // 3D savaşçı sahnede çizilir; modeli yüklenirken yalnız gölgesi görünür.
+    if (ArenaStage.handles(u)) return;
+    final sheet = SpriteBank.get(u.heroId, u.tier, u.side);
     if (sheet != null) {
       final src = sheet.frameRect(u.frame(sheet, now));
       final k = geo.sheetScale(sheet);
@@ -643,7 +598,7 @@ class _ArenaPainter extends CustomPainter {
         sheet.fw * k,
         sheet.fh * k,
       );
-      _draw(canvas, _ImageArt(sheet.image, src, dst), o, u, glowK);
+      _draw(canvas, (sheet.image, src, dst), o, u, glowK);
       return;
     }
     // Karesi yok: kademe görseli, o da yoksa takım renginde daire.
@@ -664,7 +619,7 @@ class _ArenaPainter extends CustomPainter {
         canvas.translate(dst.center.dx * 2, 0);
         canvas.scale(-1, 1);
       }
-      _draw(canvas, _ImageArt(img, src, dst), o, u, glowK);
+      _draw(canvas, (img, src, dst), o, u, glowK);
       canvas.restore();
       return;
     }
@@ -690,11 +645,13 @@ class _ArenaPainter extends CustomPainter {
 
   void _draw(
     Canvas canvas,
-    _Art art,
+    (ui.Image, Rect, Rect) art,
     double opacity,
     ViewUnit u,
     double glowK,
   ) {
+    void paintArt(Paint paint, {double grow = 0}) =>
+        canvas.drawImageRect(art.$1, art.$2, art.$3.inflate(grow), paint);
     final sinceHit = now - u.hitT0;
     final glow = u.glow;
     // Yanan kahraman alev sönene dek turuncu neonla parlar.
@@ -704,8 +661,7 @@ class _ArenaPainter extends CustomPainter {
     if (aura != null && !u.fallen) {
       final pulse = 0.45 + 0.2 * math.sin(now * 4 + u.phase * 3);
       final sigma = w * 0.012;
-      art.paint(
-        canvas,
+      paintArt(
         grow: w * 0.006,
         Paint()
           ..filterQuality = FilterQuality.low
@@ -719,7 +675,7 @@ class _ArenaPainter extends CustomPainter {
     final paint = Paint()
       ..filterQuality = FilterQuality.medium
       ..color = Colors.white.withValues(alpha: opacity);
-    art.paint(canvas, paint);
+    paintArt(paint);
     // Darbe: önce bembeyaz parlama, ardından darbe renginde iki kez yanıp
     // sönme.
     double tint = 0;
@@ -737,8 +693,7 @@ class _ArenaPainter extends CustomPainter {
       tintColor = const Color(0xFFFF2A1A);
     }
     if (tint > 0) {
-      art.paint(
-        canvas,
+      paintArt(
         Paint()
           ..filterQuality = FilterQuality.medium
           ..colorFilter = ColorFilter.mode(
@@ -750,8 +705,7 @@ class _ArenaPainter extends CustomPainter {
     if (glow != null && glowK > 0) {
       // Neon dış ışık + gövdeye hafif renk.
       final sigma = w * 0.014;
-      art.paint(
-        canvas,
+      paintArt(
         grow: w * 0.008,
         Paint()
           ..filterQuality = FilterQuality.low
@@ -762,8 +716,7 @@ class _ArenaPainter extends CustomPainter {
             BlendMode.srcIn,
           ),
       );
-      art.paint(
-        canvas,
+      paintArt(
         Paint()
           ..filterQuality = FilterQuality.medium
           ..colorFilter = ColorFilter.mode(

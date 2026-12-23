@@ -14,7 +14,7 @@ import '../app/pvp/pvp_service.dart' show PvpMatch;
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
 import 'arena/speech.dart';
-import 'arena/models.dart';
+import 'arena/stage/stage.dart';
 import 'arena/sprites.dart';
 import 'badges.dart';
 import 'battle_hud.dart';
@@ -241,7 +241,6 @@ class _BattleScreenState extends State<BattleScreen>
     SpriteBank.onLoaded = () {
       if (mounted) setState(() {});
     };
-    ModelBank.onLoaded = SpriteBank.onLoaded;
     _room = widget.room;
     _restart();
     _pvp?.onRejected = _resyncPvp;
@@ -256,7 +255,8 @@ class _BattleScreenState extends State<BattleScreen>
       setState(() {});
       SpriteBank.preload([
         for (final side in Side.values)
-          for (final u in _s.sideOf(side).units) (u.def.id, u.tier, u.side),
+          for (final u in _s.sideOf(side).units)
+            if (!ModelBank.has(u.def.id, u.tier)) (u.def.id, u.tier, u.side),
       ]);
     });
   }
@@ -272,6 +272,7 @@ class _BattleScreenState extends State<BattleScreen>
     _ticker.dispose();
     _clock.dispose();
     SpriteBank.onLoaded = null;
+    _fx.dispose();
     ModelBank.clear();
     // Takım seçimine dönülür: hazırlık müziği.
     Music.instance.play(MusicTrack.prep);
