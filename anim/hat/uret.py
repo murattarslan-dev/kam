@@ -128,6 +128,10 @@ def uret(ad, sade, cikti):
         bilgi["ay"] = m["ay"]
     if "duman" in m:  # dumana karışan beden, çektiği nefes, üflediği ateş, yerden çıkan eller; oyun çizer
         bilgi["duman"] = {**m["duman"], "nefes": {**m["duman"]["nefes"], "kap": [(a, round(boy(a) * 0.7, 3)) for a in m["duman"]["nefes"]["kap"]]}}
+    if "kap" in m:  # dişleri rakibe geçmişken rakip de silkelenir; oyun oynatır
+        bilgi["kap"] = m["kap"]
+    if "golge" in m:  # uluyunca fırlayan gölge itler; oyun çizer
+        bilgi["golge"] = m["golge"]
     if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
         bilgi["tuyok"] = m["tuyok"]
     for ad_ in ("alev", "kivilcim"):  # ağzından çıkan alev ve duman [{kafa, at, sure, duman}]; düşünce göğsünde kalan kıvılcım [yanar, tek kalır]; oyun çizer

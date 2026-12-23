@@ -6,6 +6,7 @@
   bacL/bacR: [kalça, diz, bilek, parmak ucu]    (yılanlarda yok)
   zincir: ad -> (ebeveyn, [noktalar], kalınlık, (frekans, sönüm)); saç, sakal, etek, kuyruk gibi savrulan parçalar
   parmak: {"L"/"R": [[kök, boğum, uç], ...]}; bükülme parmağın modeldeki kıvrımı yönündedir
+  cift_el: iki el bir sapı tutar
   sabit:  ad -> (ebeveyn, baş, uç, kalınlık); silahın sapı, kalkan gibi eli izleyen parçalar
 
 Eller omuza göre yazılır: (ileri, dışa, yukarı) kol boyu birimiyle, ardından elin/silahın yönü (ileri, dışa, yukarı).
@@ -102,6 +103,8 @@ class Insan:
             self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].yon0 = v / np.linalg.norm(v)
         if "dayak" in m:  # asanın yere basan ucu
             self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].dayak = np.array(m["dayak"], float)
+        if m.get("cift_el"):  # iki eli bir sapta: boş el silah tutan eli izler (bos_el=None iken)
+            self.isk.uzuvlar["tut_R" if self.s > 0 else "tut_L"].es = "tut_L" if self.s > 0 else "tut_R"
         if "taban" in m:  # etek ve pelerin bu yüksekliğin altına inmez, yere serilir
             self.isk.taban = m["taban"]
         self.bos = self.isk.bos()

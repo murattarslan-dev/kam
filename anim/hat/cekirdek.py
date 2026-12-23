@@ -92,6 +92,7 @@ class Uzuv:
 
     def __init__(self, ad, ust, alt, uc, uzay, ip, tarak=None, el=False):
         self.dayak = None  # elde tutulan asanın yere basan ucu
+        self.es = None  # öbür el: ikisi bir sapı tutuyorsa bu el onun peşinden gider
         self.ad, self.ust, self.alt, self.uc, self.uzay, self.tarak, self.el = ad, ust, alt, uc, uzay, tarak, el
         self.ip = np.array(ip, float)
 
@@ -139,12 +140,15 @@ class Iskelet:
                 p[u.ad] = np.r_[(self.bas(u.uc) - self.bas(u.ust)) / u.boy, u.yon0, 0.0]
                 if u.dayak is not None:
                     p[u.ad] = np.r_[p[u.ad], 1.0, u.dayak[:2]]
+                elif u.es is not None:
+                    p[u.ad] = np.r_[p[u.ad], 1.0]
             else:
                 p[u.ad] = np.zeros(8)
         return p
 
     # Uzuv değerleri:
     #   el:   omuza göre yer (kol boyu birimi: ileri, sola, yukarı), elin/silahın yönü, eksen etrafında burulma
+    #         eş'li elde ayrıca: bağ (1: öbür elin tuttuğu sapta, modeldeki yerinde durur)
     #         dayak'lı elde (asa) ayrıca: bağ (1: asanın ucu yere basar, yön dünyaya göredir) ve ucun yerdeki yeri (x, y)
     #   ayak: (ileri, sola, yukarı) kayma, topuk kalkışı, parmak eğimi, bağ (1: ayak gövdeyle döner), dışa dönme, yatma
     def _uzuv(self, u, v, D, H):
@@ -159,6 +163,14 @@ class Iskelet:
                 Dy = yay_donme(u.yon0, birim(v[3:6]))
                 hedef = hedef + (np.r_[v[8:10], u.dayak[2]] - Dy @ (u.dayak - self.bas(u.uc)) - hedef) * min(v[7], 1)
                 Duc = ara_donme(Duc, Dy, min(v[7], 1))
+            if u.es is not None and v[7] > 1e-3:
+                es = self.uzuvlar[u.es]
+                if es.uc not in D:  # sapı tutan el önce yerini bulur
+                    H[es.ust] = H[g] + D[g] @ (self.bas(es.ust) - self.bas(g))
+                    self._uzuv(es, self.poz_[es.ad], D, H)
+                w = min(v[7], 1)
+                hedef = hedef + (H[es.uc] + D[es.uc] @ (self.bas(u.uc) - self.bas(es.uc)) - hedef) * w
+                Duc = ara_donme(Duc, D[es.uc], w)
             uzak = np.linalg.norm(v[:3] - (self.bas(u.uc) - self.bas(u.ust)) / u.boy)
             k = YUMUSAK(min(uzak / 0.7, 1))
             ip = D[g] @ (u.ip0 * (1 - k) + birim(u.ip) * k)
@@ -200,6 +212,7 @@ class Iskelet:
     def coz(self, poz, fizik=None, dt=0.0):
         """Poz -> her kemiğin dünya dönüşü D ve başı H. fizik: savrulan uçların (yer, hız) durumu.
         D["boy"]: gövdenin bastığı yere göre büyüyüp küçülmesi; D ve H tam boydadır, ölçek yazarken uygulanır."""
+        self.poz_ = poz
         D, H = {"boy": float(poz["boy"][0]) if "boy" in poz else 1.0}, {}
         for a in self.sira:
             b, u, e, _ = self.eklem[a]
