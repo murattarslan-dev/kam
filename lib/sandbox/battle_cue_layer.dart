@@ -14,6 +14,7 @@ import '../app/ui_assets.dart';
 import '../app/widgets/parchment.dart';
 import 'battle_cues.dart';
 import 'battle_hud.dart';
+import 'status_info.dart';
 import 'texts.dart';
 
 /// Bildirimleri tek tek gösterir; savaşı bekletmez, üst üste bindirmez.
@@ -214,82 +215,95 @@ class CueBanner extends StatelessWidget {
 // -----------------------------------------------------------------------
 // Rozetler
 
-Widget _chip({
-  required String label,
-  required IconData icon,
-  required Color color,
-  required double size,
-  required VoidCallback onTap,
-}) => Semantics(
-  button: true,
-  label: label,
-  child: GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.all(2),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: Colors.black45,
-          shape: BoxShape.circle,
-          border: Border.all(color: color, width: 1.2),
-        ),
-        child: Icon(icon, size: size * 0.62, color: color),
-      ),
-    ),
-  ),
-);
+typedef _Badge = ({Widget Function(double size) glyph, Widget row});
 
-/// Kahramanın pasifi: dokununca ne yaptığı (rakibinki de okunur).
-class PassiveChip extends StatelessWidget {
-  const PassiveChip(this.unit, {super.key, this.size = 20});
+const _treeRules = {BattleRule.treeTall, BattleRule.barkSkin};
 
-  final Unit unit;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = unit.def.passive;
-    if (p == null) return const SizedBox.shrink();
-    return _chip(
-      label: sourceName(p.id),
-      icon: Icons.auto_awesome,
-      color: Hud.gold,
-      size: size,
-      onTap: () => _showNote(
-        context,
-        icon: Icons.auto_awesome,
-        title: sourceName(p.id),
-        body: passiveDescription(appL, p, unit.tier),
-        note: tx('Pasif: savaş boyu açıktır.', 'Passive: always on.'),
-      ),
-    );
+/// Kahramanın üstündeki bütün işaretler: pasifi, şu an işleyen kurallar
+/// (Ağaç Boyu, öz beslemesi, dolunay...) ve etkiler.
+List<_Badge> _badgesOf(Battle battle, Unit unit) {
+  _Badge badge(
+    IconData icon,
+    Color color,
+    String title,
+    String body, {
+    String? note,
+  }) {
+    Widget glyph(double size) => badgeGlyph(icon, color, color, size: size);
+    return (glyph: glyph, row: infoRow(glyph(26), title, body, note: note));
   }
+
+  final rules = battle.activeRulesOf(unit);
+  // Ağaç Boyu'nun iki hali pasifin kendisi: ayrı satır olmaz, pasif satırı
+  // arenadaki simgeyi taşır ve hangi halde olduğunu yazar.
+  final tree = rules.where((r) => _treeRules.contains(r.rule)).firstOrNull;
+  return [
+    if (unit.def.passive case final p?)
+      badge(
+        tree == null ? Icons.auto_awesome : ruleIcon(tree.rule),
+        tree == null ? Hud.gold : ruleColor(tree.rule),
+        sourceName(p.id),
+        passiveDescription(appL, p, unit.tier),
+        note: switch (tree?.rule) {
+          BattleRule.treeTall => tx(
+            'Pasif · şu an saldırısı fazla.',
+            'Passive · right now its attack is up.',
+          ),
+          BattleRule.barkSkin => tx(
+            'Pasif · şu an daha az hasar alıyor.',
+            'Passive · right now it takes less damage.',
+          ),
+          _ => tx('Pasif: savaş boyu açıktır.', 'Passive: always on.'),
+        },
+      ),
+    for (final r in rules.where((r) => !_treeRules.contains(r.rule)))
+      badge(
+        ruleIcon(r.rule),
+        ruleColor(r.rule),
+        ruleTitle(r.rule),
+        activeRuleText(battle.state, unit, r),
+      ),
+    for (final st in unit.statuses)
+      (glyph: (size) => statusGlyph(st.kind, size: size), row: statusRow(st)),
+  ];
 }
 
-/// Şu an işleyen süren kural (Ağaç Boyu, öz beslemesi, dolunay...).
-class RuleChip extends StatelessWidget {
-  const RuleChip(this.state, this.unit, this.rule, {super.key, this.size = 20});
+/// Kahramanın rozet sırası. Hangisine dokunulursa dokunulsun hepsi tek
+/// parşömende listelenir (Murat 23 Ara); rakibinki de okunur.
+class HeroBadges extends StatelessWidget {
+  const HeroBadges(this.battle, this.unit, {super.key, this.size = 20});
 
-  final BattleState state;
+  final Battle battle;
   final Unit unit;
-  final ActiveRule rule;
   final double size;
 
   @override
-  Widget build(BuildContext context) => _chip(
-    label: ruleTitle(rule.rule),
-    icon: ruleIcon(rule.rule),
-    color: ruleColor(rule.rule),
-    size: size,
-    onTap: () => _showNote(
-      context,
-      icon: ruleIcon(rule.rule),
-      title: ruleTitle(rule.rule),
-      body: activeRuleText(state, unit, rule),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Semantics(
+      button: true,
+      label: tx('Kahramanın işaretleri', 'Hero\'s signs'),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showHeroBadges(context, battle, unit),
+        child: Row(
+          children: [
+            for (final b in _badgesOf(battle, unit))
+              Padding(padding: const EdgeInsets.all(2), child: b.glyph(size)),
+          ],
+        ),
+      ),
     ),
+  );
+}
+
+Future<void> showHeroBadges(BuildContext context, Battle battle, Unit unit) {
+  final rows = [for (final b in _badgesOf(battle, unit)) b.row];
+  return showParchmentSheet<void>(
+    context,
+    title: heroDisplayName(unit.def.id),
+    builder: (_) =>
+        ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: rows),
   );
 }
 

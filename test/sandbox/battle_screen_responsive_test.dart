@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/app/widgets/parchment.dart';
+import 'package:kam/sandbox/battle_cue_layer.dart';
 import 'package:kam/sandbox/battle_screen.dart';
 import 'package:kam/sandbox/setup_screen.dart';
 import 'package:kam/sandbox/status_info.dart';
@@ -123,7 +124,14 @@ void main() {
     expect(find.textContaining('YENİ ETKİ · '), findsOneWidget);
     // Aynı etki ikinci kez ipucu vermez.
     expect(SeenStatuses.markSeen(StatusKind.attackBuff), isFalse);
-    await tester.tap(find.byType(StatusChip).first);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(HeroBadges),
+            matching: find.byIcon(statusIcon(StatusKind.attackBuff)),
+          )
+          .first,
+    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('kalan'), findsOneWidget);

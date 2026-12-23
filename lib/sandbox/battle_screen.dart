@@ -2004,7 +2004,7 @@ class _BattleScreenState extends State<BattleScreen>
                     const SizedBox(width: 3),
                     RoleBadge(t.def.role, size: 16),
                     const SizedBox(width: 3),
-                    Expanded(child: _chips(t, 18)),
+                    Expanded(child: HeroBadges(_battle, t, size: 18)),
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -2572,26 +2572,13 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                 ],
               ),
-              _chips(u, 16),
+              HeroBadges(_battle, u, size: 16),
             ],
           ),
         ),
       ],
     );
   }
-
-  /// Pasif, şu an işleyen kurallar ve etkiler; hepsine dokunulup okunur.
-  Widget _chips(Unit u, double size) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        PassiveChip(u, size: size),
-        for (final r in _battle.activeRulesOf(u))
-          RuleChip(_s, u, r, size: size),
-        for (final st in u.statuses) StatusChip(st, size: size),
-      ],
-    ),
-  );
 
   Widget _statCell(IconData icon, Color color, String value) => Row(
     children: [
