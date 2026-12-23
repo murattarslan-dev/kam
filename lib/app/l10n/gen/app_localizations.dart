@@ -442,7 +442,7 @@ abstract class L {
   /// No description provided for @rankingTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Güç Sıralaması'**
+  /// **'Sıralama'**
   String get rankingTitle;
 
   /// No description provided for @rankingRefresh.

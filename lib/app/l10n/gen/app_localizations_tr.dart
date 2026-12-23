@@ -185,7 +185,7 @@ class LTr extends L {
   String get navLeaderboard => 'Sıralama';
 
   @override
-  String get rankingTitle => 'Güç Sıralaması';
+  String get rankingTitle => 'Sıralama';
 
   @override
   String get rankingRefresh => 'Yenile';
