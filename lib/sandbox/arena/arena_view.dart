@@ -571,14 +571,22 @@ class _ArenaPainter extends CustomPainter {
     final model = fx.stage.actor(u);
     if (model != null) {
       final (at, k) = model.shadow;
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: geo.center + ArenaStage.project(at) * (w / worldPerArena),
-          width: w * 0.17 * k,
-          height: w * 0.072 * k,
-        ),
-        Paint()..color = Colors.black.withValues(alpha: 0.4 * k * o),
-      );
+      // Bedenin asıl gölgesi sahnede; bu, ayak altındaki yumuşak koyuluk.
+      final c = geo.center + ArenaStage.project(at) * (w / worldPerArena);
+      canvas
+        ..save()
+        ..translate(c.dx, c.dy)
+        ..scale(w * 0.1 * k, w * 0.042 * k)
+        ..drawCircle(
+          Offset.zero,
+          1,
+          Paint()
+            ..shader = ui.Gradient.radial(Offset.zero, 1, [
+              Colors.black.withValues(alpha: 0.5 * k.clamp(0.0, 1.0) * o),
+              Colors.transparent,
+            ]),
+        )
+        ..restore();
     } else {
       canvas.drawOval(
         rect,

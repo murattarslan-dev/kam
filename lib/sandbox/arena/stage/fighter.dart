@@ -65,6 +65,31 @@ void dress(sc.Node n, sc.FmatMaterial material) {
   }
 }
 
+/// Yalnız gölge görünümünde çizilen katman.
+const shadowLayer = 1 << 1;
+
+/// Bedenin her parçasının yanına, aynı iskelete bağlı gölge eşini koyar.
+void castShadow(sc.Node n, sc.FmatMaterial material) {
+  for (final c in n.children.toList()) {
+    castShadow(c, material);
+  }
+  final mesh = n.mesh;
+  if (mesh == null) return;
+  n.add(
+    sc.Node(
+        mesh: sc.Mesh.primitives(
+          primitives: [
+            for (final p in mesh.primitives)
+              sc.MeshPrimitive(p.geometry, material),
+          ],
+        ),
+      )
+      ..skin = n.skin
+      ..layers = shadowLayer
+      ..frustumCulled = false,
+  );
+}
+
 /// Bedendeki hareketler.
 List<sc.Animation> animationsOf(sc.Node n) {
   if (n.parsedAnimations.isNotEmpty) return n.parsedAnimations;
@@ -245,12 +270,13 @@ class SmokeBody {
 }
 
 class Actor extends Fighter {
-  Actor(super.view, this.spec, sc.Node body, this.material)
+  Actor(super.view, this.spec, sc.Node body, this.material, this.shade)
     : _body = body,
       _base = body.localTransform.clone() {
     dress(body, material);
     root.add(body);
     _collect(body);
+    castShadow(body, shade);
     yaw = homeYaw;
     home = groundPoint(view.home);
     ground = home.clone();
@@ -264,6 +290,9 @@ class Actor extends Fighter {
 
   final ModelSpec spec;
   final sc.FmatMaterial material;
+
+  /// Yere düşen gölgesinin malzemesi.
+  final sc.FmatMaterial shade;
 
   /// Sahneye eklenen düğüm; yerini ve yönünü taşır.
   final root = sc.Node();
@@ -574,6 +603,7 @@ class Actor extends Fighter {
   void paint(double now, double eclipse) {
     final m = material.parameters;
     final o = view.opacity(now);
+    shade.parameters.setFloat('belirme', o * (1 - smoke.scatter));
     m
       ..setFloat('belirme', view.fallen ? math.min(1, o / 0.7) : o)
       ..setVec4('renk', _tint(now))

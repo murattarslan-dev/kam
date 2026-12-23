@@ -13,6 +13,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart' as sc;
+import 'package:flutter_scene/gpu.dart' as gpu;
 import 'package:vector_math/vector_math.dart' as vm;
 
 import '../arena_fx.dart';
@@ -203,9 +204,10 @@ class ArenaStage {
     final job = '${u.id}/$key';
     if (!_loading.add(job)) return;
     try {
-      final (model, material) = await (
+      final (model, material, shade) = await (
         ModelBank.load(key),
         ModelBank.material('boyali'),
+        ModelBank.material('yer_golge'),
       ).wait;
       if (_disposed) return;
       final scene = _scene ??= _open();
@@ -213,7 +215,7 @@ class ArenaStage {
       _opened = true;
       await _equip(model.spec);
       if (_disposed) return;
-      final actor = Actor(u, model.spec, model.body(), material);
+      final actor = Actor(u, model.spec, model.body(), material, shade);
       final old = fighters[u.id];
       if (old == null || old.view != u) return;
       if (old is Actor) {
@@ -368,18 +370,23 @@ class ArenaStage {
     final target =
         _up * ((center.dy - size.height / 2) / px) +
         vm.Vector3((size.width / 2 - center.dx) / px, 0, 0);
-    scene.render(
-      sc.OrthographicCamera(
-        projection: sc.OrthographicProjection(
-          size: sc.OrthographicSize.stretch(size.width / px, size.height / px),
-          near: 0.1,
-          far: 80,
-        ),
-        target: target,
-        position: target + _toCamera * 40,
+    final camera = sc.OrthographicCamera(
+      projection: sc.OrthographicProjection(
+        size: sc.OrthographicSize.stretch(size.width / px, size.height / px),
+        near: 0.1,
+        far: 80,
       ),
-      canvas,
-      viewport: ui.Offset.zero & size,
+      target: target,
+      position: target + _toCamera * 40,
+    );
+    scene.presentViews(
+      [
+        // Gölge düşük çözünürlükte çizilir; büyütülürken kenarı yumuşar.
+        sc.RenderView(camera: camera, layerMask: shadowLayer, renderScale: 0.3),
+        sc.RenderView(camera: camera, layerMask: ~shadowLayer, order: 1),
+      ],
+      _Presenter(sc.CanvasViewPresenter(scene, canvas), canvas),
+      region: sc.Rect2D.fromLTWH(0, 0, size.width, size.height),
     );
   }
 
@@ -398,5 +405,37 @@ class ArenaStage {
     _disposed = true;
     _scene?.dispose();
     _scene = null;
+  }
+}
+
+/// Görünümleri tuvale koyar; ilki gölgedir, saydam ve toprağın renginde iner.
+class _Presenter implements sc.ViewPresenter {
+  _Presenter(this._views, this._canvas);
+
+  final sc.CanvasViewPresenter _views;
+  final ui.Canvas _canvas;
+
+  static final _shade = ui.Paint()
+    ..colorFilter = const ui.ColorFilter.matrix([
+      0, 0, 0, 0, 18, //
+      0, 0, 0, 0, 9, //
+      0, 0, 0, 0, 6, //
+      0, 0, 0, 0.52, 0, //
+    ]);
+
+  @override
+  sc.Rect2D get bounds => _views.bounds;
+
+  @override
+  void present(
+    gpu.Texture texture,
+    int viewIndex,
+    sc.Rect2D source,
+    sc.Rect2D destination,
+    sc.SamplingQuality quality,
+  ) {
+    if (viewIndex == 0) _canvas.saveLayer(null, _shade);
+    _views.present(texture, viewIndex, source, destination, quality);
+    if (viewIndex == 0) _canvas.restore();
   }
 }
