@@ -299,24 +299,13 @@ class PvpService {
     final id = myId!;
     final me = row['player_a'] == id ? Side.a : Side.b;
     final rival = (me == Side.a ? row['player_b'] : row['player_a']) as String;
-    final moves = await _db
-        .from('battle_moves')
-        .select('move_no, move, result')
-        .eq('battle_id', row['id'] as String)
-        .order('move_no');
     return PvpMatch._(
       battleId: row['id'] as String,
       me: me,
       rivalId: rival,
       rivalName: await nameOf(rival),
       rewards: row['kind'] == 'pvp',
-      history: [
-        for (final m in moves)
-          (
-            decodeAction(Map<String, Object?>.from(m['move'] as Map)),
-            ((m['result'] as Map?)?['h'] as num?)?.toInt() ?? 0,
-          ),
-      ],
+      history: await readBattleLog(row['id'] as String),
     );
   }
 }
@@ -357,6 +346,23 @@ class PvpError implements Exception {
     'bad_team' => 'badTeam',
     _ => 'unknown',
   });
+}
+
+/// Savaşın sunucudaki günlüğü, ilk hamleden sona (hamle, sonrasındaki özet).
+Future<List<(BattleAction, int)>> readBattleLog(String battleId) async {
+  final rows = await Supabase.instance.client
+      .from('battle_moves')
+      .select('move_no, move, result')
+      .eq('battle_id', battleId)
+      .order('move_no', ascending: true)
+      .timeout(const Duration(seconds: 10));
+  return [
+    for (final r in rows)
+      (
+        decodeAction(Map<String, Object?>.from(r['move'] as Map)),
+        ((r['result'] as Map?)?['h'] as num?)?.toInt() ?? 0,
+      ),
+  ];
 }
 
 /// Supabase üzerinden çalışan [PvpLink]: hamle günlüğe yazılır (hamle no
@@ -451,7 +457,7 @@ class PvpMatch implements PvpLink {
           .select('move_no, move, result')
           .eq('battle_id', battleId)
           .gt('move_no', _count)
-          .order('move_no');
+          .order('move_no', ascending: true);
       for (final r in rows) {
         _offer(
           (r['move_no'] as num).toInt(),
@@ -464,22 +470,44 @@ class PvpMatch implements PvpLink {
     }
   }
 
+  @override
+  Future<List<(BattleAction, int)>?> fetchLog() async {
+    try {
+      final log = await readBattleLog(battleId);
+      _count = log.length;
+      _pending.removeWhere((n, _) => n <= _count);
+      return log;
+    } catch (e) {
+      debugPrint('PvP: günlük okunamadı: $e');
+      return null;
+    }
+  }
+
+  void Function()? _onRejected;
+
+  @override
+  set onRejected(void Function() callback) => _onRejected = callback;
+
+  bool _closed = false;
+
   /// Hamle REST ile game işlevine gider; sunucu doğrular, günlüğe yazar
   /// ve `battle:<id>` odasından herkese yayınlar (Murat 20 Ara). Sunucu
-  /// reddederse günlük yeniden çekilir, ekran özeti karşılaştırır.
+  /// reddederse ekran günlükten yeniden kurulur. Bağlantı koptuysa hamle
+  /// ulaşana dek yeniden gönderilir.
   @override
   void send(BattleAction action, int moveNo, int hash) {
     _count = moveNo;
     _queue = _queue.then((_) async {
-      final r = await GameServer.instance.call('pvp_move', {
+      if (_closed) return;
+      final r = await GameServer.instance.callUntilDelivered('pvp_move', {
         'id': battleId,
         'n': moveNo,
         'action': encodeAction(action),
-      });
+      }, alive: () => !_closed);
+      if (_closed) return;
       if (!r.ok) {
         debugPrint('PvP: hamle reddedildi ($moveNo): ${r.error}');
-        _count = moveNo - 1;
-        await _fetchMissing();
+        _onRejected?.call();
         return;
       }
       _readEnd(r.result);
@@ -533,6 +561,7 @@ class PvpMatch implements PvpLink {
 
   @override
   void close() {
+    _closed = true;
     _poll?.cancel();
     final ch = _channel;
     if (ch != null) unawaited(_db.removeChannel(ch));
