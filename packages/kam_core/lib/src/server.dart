@@ -336,7 +336,9 @@ Map<String, Object?> _apply(
         if (o != null) 'reason': o.reason.name,
       };
     case 'pvp_side':
-      final side = pvpSide(d, a['team'], fullHp: a['full'] == true, now: now);
+      final side = a['maxed'] == true
+          ? maxedSide(a['team'])
+          : pvpSide(d, a['team'], fullHp: a['full'] == true, now: now);
       return {'side': encodeSide(side), 'v': wireVersion};
     case 'pvp_move':
       // setup ve log Edge işlevinden (battles/battle_moves); side oyuncunun

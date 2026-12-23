@@ -91,8 +91,18 @@ class PvpService {
           as String;
 
   /// Arkadaşa doğrudan dostluk maçı daveti (kod yok); 30 sn içinde cevap.
-  static Future<String> inviteFriend(String target, List<String> team) async =>
-      (await _call('pvp_invite', {'target': target, 'team': team}))['id']
+  /// [maxed]: tam gelişmiş kahramanlarla (Murat 23 Ara); rakip takımını
+  /// kurarken süre 2 dakikadır.
+  static Future<String> inviteFriend(
+    String target,
+    List<String> team, {
+    bool maxed = false,
+  }) async =>
+      (await _call('pvp_invite', {
+            'target': target,
+            'team': team,
+            'maxed': maxed,
+          }))['id']
           as String;
 
   /// Meydan okumaya cevap; kabul edildiyse true.

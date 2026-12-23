@@ -30,9 +30,10 @@ async function sideFor(
   team: unknown,
   full: boolean,
   now: number,
+  maxed = false,
 ): Promise<{ side: Json; v: number }> {
   const st = (await lockStates(tx, [uid])).get(uid)!;
-  const out = runCore(k, st.data, "pvp_side", { team, full }, now);
+  const out = runCore(k, st.data, "pvp_side", { team, full, maxed }, now);
   if (out.error) throw new RuleError(out.error);
   return out.result;
 }
@@ -66,12 +67,15 @@ async function invite(
   side: { side: Json; v: number },
   code: string | null,
   ttlSeconds: number,
+  maxed = false,
 ): Promise<string> {
   await closeInvites(tx, uid);
   const setup = {
     v: side.v,
     mode: kind === "pvp" ? "pvp" : "friendly",
     a: side.side,
+    // Tam gelişmiş dostluk (Murat 23 Ara): kabul edenin tarafı da böyle.
+    ...(maxed ? { maxed: true } : {}),
   };
   const [b] = await tx`insert into public.battles
       (kind, player_a, player_b, seed, setup, status, phase, invite_code, expires_at)
@@ -151,7 +155,9 @@ export async function pvpAction(
           throw new RuleError("not_friend");
         }
         // Ganimetli savaş kalan canla, ganimetsiz tam canla.
-        const side = await sideFor(k, tx, uid, args.team, !pvp, now);
+        // Tam gelişmiş kadro yalnız dostlukta.
+        const maxed = !pvp && args.maxed === true;
+        const side = await sideFor(k, tx, uid, args.team, !pvp, now, maxed);
         const id = await invite(
           tx,
           pvp ? "pvp" : "dostluk",
@@ -159,7 +165,9 @@ export async function pvpAction(
           target,
           side,
           null,
-          30,
+          // Tam gelişmişte rakip takımını o an kurar: süre uzun.
+          maxed ? 120 : 30,
+          maxed,
         );
         return { id };
       }
@@ -187,7 +195,8 @@ export async function pvpAction(
                    where id = ${id}`;
           return { ok: false };
         }
-        const side = await sideFor(k, tx, uid, args.team, b.kind !== "pvp", now);
+        const side = await sideFor(k, tx, uid, args.team, b.kind !== "pvp", now,
+          b.kind === "dostluk" && b.setup?.maxed === true);
         await closeInvites(tx, uid);
         await ready(tx, b, uid, side.side);
         return { ok: true };

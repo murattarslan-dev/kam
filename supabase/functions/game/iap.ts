@@ -13,8 +13,9 @@ import { verifyPlaySignature } from "./iap_verify.ts";
 import { Core, Json, lockStates, RuleError, runCore, saveState, sql } from "./shared.ts";
 
 /// Play Console > Para kazanma kurulumu > Lisanslama anahtarı (gizli
-/// değildir). Boşken satış kapalıdır: uygulama Kristal sekmesini göstermez.
-const PLAY_KEY = "";
+/// değildir). Boşken satış kapalıdır. Satış, Play'de ürünler de açılınca görünür.
+const PLAY_KEY =
+  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm9d6goFd7rjgMItfJlLVDx+2bB4nJoOAPONL37F/5jAoWGPSfv5braDfyAxmnFH3JPTfZSGWk5gHXlEyvOPSh0PUE05DlUx8amSb0iaLB8ZZ2xwzp+vBIleMjkgsCWBBkl94zx5sKyL2ybkuVyYH17mGvOoiZNvhBxV3VEbe/IOgdKwfc5DQ6RzZ5MuuFMPekmeNILDZ5x1vQ/2cqZFgOkEwcOdNqCb+bGL8Ifb3U/ue0vAMwVzZpsLu1+7EvGsaAdjY9MMnG3Q86/1MU4khEyS49lFknlrakJsn6xA7mVOz8b8HiHFJLUK2qfVyDFcaHKDxXeXVI/omzgjJqCO/VQIDAQAB";
 
 const PACKAGE = "com.murattarslan.kam";
 
