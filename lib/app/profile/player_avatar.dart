@@ -17,7 +17,7 @@ import 'story_avatars.dart';
 /// Profil resimleri (Murat 19 Ara): şimdilik sahip olunan kahramanların
 /// kademe portreleri; ileride başka özelleştirmeler eklenecek. Değer
 /// "kahramanId_kademe" (ör. `bozkurt_2`), `profiles.avatar` sütununda;
-/// boşsa varsayılan avatar (delikanlı kam). Bitirilen bölümlerdeki hikaye
+/// boşsa varsayılan avatar (delikanlı kam). Hikayede görünen karakterlerin
 /// portreleri de seçilebilir (`hikayebaba_1`, story_avatars.dart).
 /// Şema: 20261219150500_profile_avatar.sql.
 class PlayerAvatars {
@@ -162,7 +162,7 @@ class PlayerAvatars {
     }
   }
 
-  /// Seçilebilen hikaye portreleri: bitirilen bölümlerdeki karakterler.
+  /// Seçilebilen hikaye portreleri: hikayede görünmüş karakterler.
   static List<StoryAvatar> storyChoices() => [
     for (final a in storyAvatars)
       if (a.unlocked) a,

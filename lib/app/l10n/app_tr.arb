@@ -75,7 +75,7 @@
   "chatNoMessages": "Henüz mesaj yok. İlk sözü sen söyle.",
   "chatChannelGeneral": "Genel",
   "avatarPick": "Profil resmi",
-  "avatarHint": "Sahip olduğun kahramanların açtığın kademe portrelerinden birini seç. Diğer kamlar da bunu görür.",
+  "avatarHint": "Sahip olduğun kahramanların açtığın kademe portrelerinden ya da hikayede tanıştığın karakterlerden birini seç. Diğer kamlar da bunu görür.",
   "avatarDefault": "Varsayılan",
   "avatarFailed": "Profil resmi kaydedilemedi. Bağlantını kontrol et.",
   "avatarChange": "Profil resmini değiştir",
