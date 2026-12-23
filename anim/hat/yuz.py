@@ -16,6 +16,14 @@ from mathutils import Vector
 # cevre: görselde yüzün sınırı (çokgen). ten, sac: modelde rengi düzeltilecek yerler.
 # derin: ağız içi gibi yüzün gerisinde kalan yerler için izdüşüm derinliği. tum: bütün dokunun renk çarpanı; doygun, zit: renk doygunluğu ve koyuluk. kor: gövdenin önünde parlak yarıkların işleneceği yükseklik aralığı.
 # tekgoz: görselde gözün yeri. kazanc: verilmezse görselin rengi modelinkine yaklaştırılır.
+def orten(yon, merkez, orta, olcek, r, ayna=-1, **ek):
+    """Görselin bir parçasını modelin bir noktasına düz oturtan yama. olcek: görselin kaç pikseli bir metre, ayna=1: soldan sağa çevrilir."""
+    a, b = np.radians(yon)
+    sag, yuk = np.array([-np.sin(a), np.cos(a), 0]), np.array([-np.sin(b) * np.cos(a), -np.sin(b) * np.sin(a), np.cos(b)])
+    d, m = 0.05, np.array(merkez, float)
+    return dict(yon=yon, nokta=[(m, orta), (m + d * sag, (orta[0] - ayna * d * olcek, orta[1])), (m + d * yuk, (orta[0], orta[1] - d * olcek))], orta=orta, r=r, **ek)
+
+
 YUZ = {
     "tepegoz_1": dict(dosya="tepegoz/perioglu_kaynak.jpg", tekgoz=(950, 406), yatay=[(-0.147, 778), (0.147, 1065)],
                       dikey=[(2.0, 211), (1.717, 481), (1.637, 545)]),
@@ -76,6 +84,11 @@ YUZ = {
         dict(yon=(-60, 0), nokta=[((0.482, -0.093, 1.554), (971, 867)), ((0.495, -0.075, 1.467), (965, 910)), ((0.681, 0, 1.392), (1071, 973))], orta=(985, 890), r=(115, 95)),
         dict(yon=(60, 0), nokta=[((0.482, 0.093, 1.554), (971, 867)), ((0.493, 0.07, 1.467), (965, 910)), ((0.682, 0.004, 1.392), (1071, 973))], orta=(985, 890), r=(115, 95)),
         dict(yon=(0, 0), nokta=[((0.595, 0, 1.092), (1045, 1233)), ((0.595, 0.1, 1.092), (1122, 1233)), ((0.595, 0, 1.192), (1045, 1156))], orta=(1045, 1233), r=(170, 165), derin=0.2, anahtar=True, zemin=(0.74, 0.7, 0.67), boy=240)]),
+    "abra_1": dict(delik=40, dosya="abra/golabrasi_kaynak.jpg", cevir=(((0.5, -0.36, 1.35), (0.56, -0.38, 1.75)), ((0.6, -0.27, 1.98), (0.78, 0.3, 1.76)), 0.32, -70, [((0.3, 0.1, 0.9), (0.2, 0.1, 0.6)), ((0.25, -0.6, 0.9), (0.15, -0.6, 0.65))]), tum=(0.95, 1.05, 1.08), doygun=1.1, yama=[]),
+    "abra_2": dict(delik=40, dosya="abra/abra_kaynak.jpg", tum=(0.82, 1.06, 1.12), doygun=1.2, yama=[]),
+    "abra_3": dict(delik=40, dosya="abra/uluabra_kaynak.jpg", tum=(0.92, 1.08, 1.14), doygun=1.2, yama=[
+        *(orten((y * 50, 5), m, (1120, 705), 650, (36, 27), y) for y, m in ((-1, (0.899, -0.22, 1.658)), (1, (0.868, -0.057, 1.654)))),
+        orten((0, 30), (0.88, -0.12, 1.745), (1202, 656), 800, (62, 68), derin=0.2, anahtar=(0.07, 0.25))]),
     "merkut_3": dict(delik=40, dosya="merkut/gokmerkut_kaynak.jpg", cevir=(((0.6, 0, 1.12), (0.67, 0.02, 1.36)), ((0.66, 0.04, 1.5), (0.75, 0.26, 1.34), (0.62, 0, 1.64)), 0.25, -62,
                                                                       [((0.47, 0.2, 1.14), (0.5, 0.33, 1.56), (0.5, 0.5, 1.84)), ((0.47, -0.2, 1.14), (0.5, -0.33, 1.56), (0.5, -0.5, 1.84))]), tum=(1.1, 1.06, 1.0), doygun=1.15, yama=[
         dict(yon=(0, 0), nokta=[((0.83, 0, 0.93), (671, 1346)), ((0.83, 0.1, 0.93), (771, 1346)), ((0.83, 0, 1.03), (671, 1246))], orta=(671, 1346), r=(185, 185), derin=0.2, anahtar=True, boy=240)]),
@@ -253,7 +266,7 @@ def yamala(me, im, T, G, yamalar, parlat=1.0):
     """Görselden seçilen parçaları (göz, gaga, göğüsteki tamga) modele işler; her biri dokunun altına eklenen kendi şeridinde.
 
     yama: yon (bakılan yön, derece: sola, yukarı), nokta [((x, y, z), (görselde x, y))...] üç eşleşme, orta (görselde), r (görselde
-    yarıçap x, y), derin (metre: orta noktadan geriye), anahtar (yalnız kızıl parlayan pikseller), zemin (altındaki eski lekenin yerine geçecek renk), boy (şeridin pikseli)."""
+    yarıçap x, y), derin (metre: orta noktadan geriye), anahtar (yalnız kızıl parlayan pikseller; ikili verilirse eşikleri), zemin (altındaki eski lekenin yerine geçecek renk), boy (şeridin pikseli)."""
     w, h = im.size
     uv = me.uv_layers.active.data
     UV = np.array([d.uv for d in uv]) * (w, h)
@@ -315,7 +328,7 @@ def yamala(me, im, T, G, yamalar, parlat=1.0):
             sil = Y[:, :S, :3]
             gri = np.array(y.get("zemin", np.median(sil[(np.linalg.norm(e, axis=-1) > 0.9) & gir[:, :S]], 0)))  # eski bulanık lekenin yerine çevre rengi
             sil += (gri * (0.75 + 0.5 * sil.mean(-1, keepdims=True)) - sil) * (ag[:, :S] * (1 - adim(0.8, 1.05, np.linalg.norm(e, axis=-1))))[..., None] * 0.85
-            k = k * adim(0.2, 0.42, renk[..., 0] - renk[..., 2])
+            k = k * adim(*(y["anahtar"] if isinstance(y["anahtar"], tuple) else (0.2, 0.42)), renk[..., 0] - renk[..., 2])
         Y[:, :S, :3] += (renk - Y[:, :S, :3]) * k[..., None]
         for f in sec:
             UV[list(f.loop_indices)] = dol(P[list(f.vertices)]) + (0, alt)

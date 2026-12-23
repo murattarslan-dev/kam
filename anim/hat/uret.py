@@ -16,6 +16,7 @@ from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cekirdek as c  # noqa: E402
 import kahramanlar as kh  # noqa: E402
+import kapak  # noqa: E402
 import yay  # noqa: E402
 
 DUSUS = {"sirt": "olum_sirt", "yuz": "olum_diz", "yan": "olum_yan", "yilan": "olum_yilan", "karin": "olum_karin"}
@@ -44,6 +45,8 @@ def uret(ad, sade, cikti):
         model = bpy.data.objects["sade"]
         if "dondur" in m:
             model.data.transform(Matrix.Rotation(np.radians(m["dondur"]), 4, "Z"))
+        if "kaydir" in m:
+            model.data.transform(Matrix.Translation(m["kaydir"]))
         c.gizli_yuzleri_sil(model, esik=m.get("gizli", 0.1))
         bpy.ops.wm.save_as_mainfile(filepath=ince)
     k = govde(m)
@@ -62,6 +65,8 @@ def uret(ad, sade, cikti):
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
     if "yay" in m:
         adlar, W = yay.ekle(model, isk, adlar, W, m["yay"])
+    if "goz" in m:
+        adlar, W = kapak.ekle(model, isk, adlar, W, m["goz"])
     if "birak" in m:
         W = c.silahi_ayir(model, adlar, W, m["birak"][0])
     P = c.noktalar(model)
@@ -84,6 +89,12 @@ def uret(ad, sade, cikti):
         bilgi["ok"] = {"kemik": "kiris", "at": m["yay"]["an"]["birak"], "boy": m["yay"]["ok"]}
     if "kor" in m:  # gövdedeki korun parlaklığı: hareket -> [(an, güç)]; oyun çizer
         bilgi["kor"] = m["kor"]
+    if "girdap" in m:  # rakibin ayağının altında açılan girdap; oyun çizer
+        bilgi["girdap"] = m["girdap"]
+    if "batak" in m:  # düşerken altında açılıp onu yarısına kadar içine alan karanlık su; oyun çizer
+        bilgi["batak"] = m["batak"]
+    if "buz" in m:  # sırtındaki buzun parlaklığı: hareket -> [(an, güç)]; oyun çizer
+        bilgi["buz"] = m["buz"]
     if "isik" in m:  # rakibin başına inen altın ışık; oyun çizer, vuruş anında tepeye varır
         bilgi["isik"] = m["isik"]
     if "tuy" in m:  # dökülen tüyler: hareket -> anlar; oyun çizer
@@ -106,13 +117,18 @@ def uret(ad, sade, cikti):
             f = lambda t, kaynak=kaynak, sure=sure: kaynak(t, sure)  # noqa: E731
         else:
             f = k.surekli(kaynak, sure)
+        if h == "olum" and "batak" in m:  # kuyruğu da suya batar
+            isk.taban = None
         kareler = isk.oynat(sure, dongu, f)
         if h == "saldiri" and "yay" in m:
             yay.cek(isk, kareler, m["yay"])
+        if "goz" in m and h in m["kapak"]:
+            kapak.oynat(isk, kareler, m["kapak"][h])
         if h == "olum":
             if "birak" in m:  # silah elden kayıp yere düşer
                 c.birak(isk, kareler, *m["birak"])
-            c.zemine_oturt(isk, P, adlar, W, kareler, round(yer * c.FPS))
+            if "batak" not in m:  # suya gömülen kahraman zeminin altına iner
+                c.zemine_oturt(isk, P, adlar, W, kareler, round(yer * c.FPS))
             if "birak" in m:
                 c.birak(isk, kareler, *m["birak"])
         kare[h] = kareler

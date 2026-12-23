@@ -228,7 +228,7 @@ class Iskelet:
                 fizik[a] = (x, v)
                 D[a] = yay_donme(D[a] @ (u - b), x - H[a]) @ D[a]
             if self.taban is not None and a in self.sallan:  # yere serilen kuyruk zeminin altına inmez
-                x, alt = H[a] + D[a] @ (u - b), min(u[2], self.taban)
+                x, alt = H[a] + D[a] @ (u - b), min(u[2], self.taban) if u[2] > 0 else self.taban
                 if x[2] < alt:
                     y, boy = x - H[a], np.linalg.norm(u - b)
                     dik = min(max(alt - H[a][2], -boy), 0.9 * boy)

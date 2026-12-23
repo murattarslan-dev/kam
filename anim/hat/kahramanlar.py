@@ -4,6 +4,7 @@
 """
 import math
 
+import abra
 import arcura
 import bayanay
 import bozkurt
@@ -258,22 +259,35 @@ for _t in (1, 2, 3):
     M[f"bozkurt_{_t}"].update(bozkurt.EK[_t])
     SALDIRI[f"bozkurt_{_t}"] = bozkurt.SALDIRI[_t]
 
+def isaretler(m, n):
+    """Bütün eklem işaretlerini n fonksiyonundan geçirir."""
+    def d(p):
+        return n(p if len(p) == 3 else (p[0], 0, p[1]))
+    m["omurga"] = [d(p) for p in m["omurga"]]
+    for b in m["baslar"].values():
+        b.update({a: type(b[a])(d(p) for p in b[a]) for a in ("boyun", "kafa", "cene") if a in b})
+    for a in ("on", "arka", "bacak", "kanat", "kanatb"):
+        if a in m:
+            m[a] = {t: [d(p) for p in l] for t, l in iki(m[a]).items()}
+    m["zincir"] = {a: (e, [d(p) for p in l], *g) for a, (e, l, *g) in m.get("zincir", {}).items()}
+    if "goz" in m:
+        m["goz"] = [(d(p), *g) for p, *g in m["goz"]]
+    m["sabit"] = {a: (e, d(b), d(u), *g) for a, (e, b, u, *g) in m.get("sabit", {}).items()}
+
+
 def dondur(m, derece):
     """Görselde yana dönük duran modeli gövdesiyle birlikte +x'e çevirir: işaretler burada, ağ uret.py'de döner."""
     c, s = math.cos(math.radians(derece)), math.sin(math.radians(derece))
-
-    def n(p):
-        x, y, *z = p if len(p) == 3 else (p[0], 0, p[1])
-        return (round(x * c - y * s, 4), round(x * s + y * c, 4), *z)
-    m["omurga"] = [n(p) for p in m["omurga"]]
-    for b in m["baslar"].values():
-        b.update({a: type(b[a])(n(p) for p in b[a]) for a in ("boyun", "kafa", "cene") if a in b})
-    for a in ("on", "arka", "bacak", "kanat", "kanatb"):
-        if a in m:
-            m[a] = {t: [n(p) for p in l] for t, l in iki(m[a]).items()}
-    m["zincir"] = {a: (e, [n(p) for p in l], *g) for a, (e, l, *g) in m.get("zincir", {}).items()}
-    m["sabit"] = {a: (e, n(b), n(u), *g) for a, (e, b, u, *g) in m.get("sabit", {}).items()}
+    isaretler(m, lambda p: (round(p[0] * c - p[1] * s, 4), round(p[0] * s + p[1] * c, 4), p[2]))
+    if "goz" in m:
+        m["goz"] = [(p, yon + derece, r) for p, yon, r in m["goz"]]
     m["dondur"] = derece
+
+
+def kaydir(m, *yol):
+    """Kuyruğu ayağından aşağı sarkan ya da ortada durmayan modeli yerine oturtur (dondur'dan sonra çağrılır)."""
+    isaretler(m, lambda p: tuple(round(a + b, 4) for a, b in zip(p, yol)))
+    m["kaydir"] = yol
 
 
 # ================================================================ Gök: Tulpar
@@ -339,83 +353,46 @@ for _t in (1, 2, 3):
 
 M["abra_1"] = dict(
     tur="dortayak", yuruyus="yuru", kosu_sure=0.8, omurga=[(-0.6, -0.1, 0.85), (-0.1, -0.22, 0.95), (0.4, -0.32, 0.95)],
-    baslar={"": dict(boyun=[(0.42, -0.33, 1.1), (0.52, -0.38, 1.4), (0.54, -0.4, 1.72), (0.6, -0.27, 1.98)], kafa=((0.6, -0.27, 1.98), (0.78, 0.3, 1.76)),
-                     cene=((0.66, -0.04, 1.8), (0.75, 0.27, 1.62)), kalin=0.18)},
+    baslar={"": dict(boyun=[(0.42, -0.33, 1.1), (0.52, -0.38, 1.4), (0.54, -0.4, 1.72), (0.6, -0.36, 1.98)], kafa=((0.6, -0.36, 1.98), (1.2, -0.42, 1.76)),
+                     cene=((0.88, -0.38, 1.8), (1.15, -0.4, 1.62)), kalin=0.18)},
     on={"L": [(0.3, 0.0, 0.9), (0.2, 0.02, 0.65), (0.38, 0.05, 0.42), (0.42, 0.05, 0.25), (0.6, 0.1, 0.2)],
         "R": [(0.25, -0.6, 0.9), (0.15, -0.6, 0.65), (0.3, -0.64, 0.4), (0.4, -0.68, 0.2), (0.6, -0.73, 0.13)]},
     arka={"L": [(-0.6, 0.15, 0.8), (-0.42, 0.2, 0.6), (-0.7, 0.2, 0.35), (-0.65, 0.26, 0.1), (-0.42, 0.28, 0.04)],
           "R": [(-0.6, -0.4, 0.8), (-0.42, -0.42, 0.6), (-0.72, -0.38, 0.35), (-0.65, -0.46, 0.1), (-0.42, -0.48, 0.04)]},
-    zincir={"kuyruk": ("kalca", [(-0.85, 0.0, 0.75), (-0.93, 0.3, 0.42), (-0.75, 0.68, 0.27), (-0.3, 0.77, 0.17), (0.3, 0.72, 0.12), (0.85, 0.65, 0.07)], 0.12, (1.5, 0.5))},
-    dalga={"kuyruk": 2.5}, kalin=1.15, dusus="karin", cokus=0.42, boyun_dus=-100, bekleme=dict(sure=4.6), cevik=0.9)
+    zincir={"kuyruk": ("kalca", [(-0.85, 0.0, 0.75), (-0.93, 0.3, 0.42), (-0.75, 0.68, 0.27), (-0.3, 0.77, 0.17), (0.3, 0.72, 0.12), (0.85, 0.65, 0.07)], 0.12, (5.0, 0.6))},
+    goz=[((1.125, -0.233, 1.926), 60, (0.05, 0.032)), ((1.106, -0.473, 1.922), -60, (0.05, 0.032))],
+    kalin=1.15, cevik=0.9)
 M["abra_2"] = dict(
-    tur="dortayak", yuruyus="yuru", kosu_sure=0.9, omurga=[(-0.4, -0.05, 0.85), (0.05, 0.0, 0.9), (0.5, 0.1, 0.85)],
-    baslar={"": dict(boyun=[(0.5, 0.12, 0.9), (0.63, 0.1, 0.95), (0.75, 0.08, 0.95)], kafa=((0.75, 0.08, 0.95), (0.98, 0.15, 0.8)),
-                     cene=((0.74, 0.0, 0.76), (0.9, -0.04, 0.6)), kalin=0.18)},
-    on={"L": [(0.35, 0.4, 0.75), (0.32, 0.4, 0.55), (0.42, 0.33, 0.3), (0.38, 0.32, 0.12), (0.55, 0.34, 0.08)],
-        "R": [(0.52, -0.15, 0.7), (0.5, -0.19, 0.5), (0.57, -0.17, 0.3), (0.6, -0.12, 0.15), (0.85, -0.1, 0.1)]},
-    arka={"L": [(-0.45, 0.4, 0.7), (-0.38, 0.42, 0.5), (-0.53, 0.41, 0.3), (-0.52, 0.4, 0.1), (-0.3, 0.42, 0.03)],
-          "R": [(-0.35, -0.4, 0.75), (-0.25, -0.42, 0.5), (-0.45, -0.4, 0.33), (-0.42, -0.52, 0.15), (-0.2, -0.6, 0.1)]},
-    kalin=1.7, bacak_kalin=0.65, dusus="karin", cokus=0.33, boyun_dus=-24, sarsil=0.6, adim=0.2, bekleme=dict(sure=5.0, agir=1.2, canli=0.8), cevik=0.85)
+    tur="dortayak", yuruyus="yuru", kosu_sure=0.9, omurga=[(-0.5, -0.23, 0.8), (0.0, -0.23, 0.9), (0.45, -0.23, 0.92)],
+    baslar={"": dict(boyun=[(0.45, -0.23, 0.95), (0.62, -0.22, 0.92), (0.75, -0.18, 0.88)], kafa=((0.75, -0.18, 0.88), (1.02, -0.11, 0.8)),
+                     cene=((0.8, -0.17, 0.73), (0.95, -0.13, 0.66)), kalin=0.18)},
+    on={"L": [(0.25, 0.13, 0.92), (0.27, 0.16, 0.62), (0.36, 0.18, 0.4), (0.38, 0.2, 0.26), (0.53, 0.22, 0.2)],
+        "R": [(0.25, -0.58, 0.92), (0.27, -0.61, 0.62), (0.36, -0.63, 0.4), (0.38, -0.65, 0.26), (0.53, -0.67, 0.2)]},
+    arka={"L": [(-0.62, 0.08, 0.72), (-0.45, 0.16, 0.55), (-0.62, 0.2, 0.36), (-0.57, 0.22, 0.24), (-0.42, 0.26, 0.2)],
+          "R": [(-0.62, -0.54, 0.72), (-0.45, -0.62, 0.55), (-0.62, -0.62, 0.36), (-0.57, -0.64, 0.24), (-0.42, -0.68, 0.2)]},
+    zincir={"kuyruk": ("kalca", [(-0.72, -0.12, 0.74), (-0.9, 0.12, 0.66), (-0.78, 0.45, 0.52), (-0.45, 0.68, 0.42), (-0.1, 0.8, 0.32), (0.2, 0.78, 0.17), (0.4, 0.66, 0.08)], 0.13, (1.5, 0.5)),
+            "biyikL": ("kafa", [(0.94, 0.02, 0.78), (0.9, 0.04, 0.68), (0.87, 0.05, 0.54)], 0.025, (1.6, 0.35)),
+            "biyikR": ("kafa", [(0.94, -0.24, 0.78), (0.9, -0.27, 0.68), (0.87, -0.26, 0.54)], 0.025, (1.6, 0.35))},
+    goz=[((0.845, -0.029, 0.914), 50, (0.037, 0.034)), ((0.908, -0.219, 0.911), -50, (0.037, 0.034))],
+    kalin=1.7, bacak_kalin=0.75, adim=0.2, cevik=0.85)
 M["abra_3"] = dict(
-    tur="dortayak", yuruyus="yuru", kosu_sure=0.84, omurga=[(-0.4, -0.2, 0.75), (0.0, -0.17, 0.85), (0.42, -0.12, 0.92)],
-    baslar={"": dict(boyun=[(0.45, -0.12, 0.95), (0.62, -0.12, 1.2), (0.6, -0.13, 1.5)], kafa=((0.58, -0.13, 1.52), (0.97, -0.17, 1.52)),
-                     cene=((0.72, -0.15, 1.45), (0.92, -0.17, 1.36)), kalin=0.17, kafa_kalin=0.17)},
-    on={"L": [(0.3, 0.2, 0.75), (0.2, 0.25, 0.55), (0.3, 0.28, 0.3), (0.42, 0.3, 0.12), (0.6, 0.33, 0.06)],
-        "R": [(0.3, -0.5, 0.75), (0.2, -0.55, 0.55), (0.32, -0.56, 0.3), (0.45, -0.5, 0.12), (0.62, -0.55, 0.06)]},
-    arka={"L": [(-0.35, 0.08, 0.6), (-0.13, 0.1, 0.45), (-0.27, 0.07, 0.3), (-0.3, 0.1, 0.12), (-0.12, 0.1, 0.06)],
-          "R": [(-0.25, -0.5, 0.6), (-0.07, -0.5, 0.45), (-0.28, -0.53, 0.28), (-0.3, -0.56, 0.12), (-0.12, -0.6, 0.06)]},
-    zincir={"kuyruk": ("kalca", [(-0.6, -0.28, 0.55), (-0.85, -0.35, 0.3), (-0.94, -0.05, 0.15), (-0.75, 0.45, 0.28), (-0.25, 0.67, 0.35), (0.35, 0.47, 0.37), (0.75, 0.15, 0.25), (0.9, -0.15, 0.1)], 0.1, (1.5, 0.5))},
-    dalga={"kuyruk": 2.5}, kalin=1.35, bacak_kalin=0.8, dusus="karin", cokus=0.45, boyun_dus=-88, sarsil=0.7, bekleme=dict(sure=5.0, canli=0.8), cevik=0.85)
-
-
-def boyun_atis(sallama):
-    def f(k):
-        """Boynu S gibi geriye toplanır, yay gibi boşalıp kapar."""
-        P, h = k.P, k.boy
-        bas = dict(oL=(0.3 * h, 0, 0), oR=(0.12 * h, 0, 0), a=(0.06 * h, 0, 0))
-        l = [
-            (0, P(), YUMUSAK),
-            (0.4, P(govde=(-0.14 * h, 0, -0.08 * h), egim=(4, 0, 0), gogus=(4, 0, 0), boyun=(48, 0, 0), kafa=(-40, 0, 0), cene=12, kuyruk=(10, 0, 14)), YUMUSAK),
-            (0.54, P(govde=(-0.17 * h, 0, -0.1 * h), egim=(5, 0, 0), gogus=(5, 0, 0), boyun=(56, 0, 0), kafa=(-44, 0, 0), cene=22, kuyruk=(12, 0, 18),
-                     ayak=dict(oL=(0.1 * h, 0, 0.12 * h, 25), oR=(0, 0, 0), a=(0, 0, 0))), YUMUSAK),
-            (0.72, P(govde=(0.24 * h, 0, -0.06 * h), egim=(-6, 0, 0), gogus=(-6, 0, 0), boyun=(-46, 0, 0), kafa=(34, 0, 0), cene=34, kuyruk=(-8, 0, -14), ayak=bas), DAL),
-            (0.79, P(govde=(0.27 * h, 0, -0.09 * h), egim=(-7, 0, 0), gogus=(-7, 0, 0), boyun=(-54, 0, 0), kafa=(30, 0, 0), cene=0, kuyruk=(-10, 0, -18), ayak=bas), DAL),
-        ]
-        t = 0.79
-        for i in range(sallama):
-            y = 1 if i % 2 == 0 else -1
-            t += 0.17
-            l.append((t, P(govde=(0.24 * h, 0, -0.08 * h), egim=(-5, 2 * y, 2 * y), gogus=(-5, 0, 8 * y), boyun=(-40, 0, 32 * y), kafa=(24, 18 * y, 20 * y), cene=2,
-                          kuyruk=(-6, 0, -20 * y), ayak=bas), CIK))
-        l += [
-            (t + 0.34, P(govde=(0.12 * h, 0, -0.04 * h), egim=(1, 0, 0), boyun=(8, 0, 0), kafa=(0, 0, 0), cene=14, ayak=bas), YUMUSAK),
-            (t + 0.6, P(govde=(0.03 * h, 0, -0.02 * h), ayak=dict(oL=(0.14 * h, 0, 0.09 * h, 25), oR=(0.05 * h, 0, 0), a=(0.02 * h, 0, 0))), YUMUSAK),
-            (t + 0.85, P(), YUMUSAK),
-        ]
-        return l, round(t + 0.85, 2), 0.74, []
-    return f
-
-
-def govde_cokus(k):
-    """Abra: ön ayaklarının üstünde yükselir, bütün kabuğuyla rakibin üstüne çöker, sonra çenesini kapatır."""
-    P, h = k.P, k.boy
-    bas = dict(oL=(0.4 * h, 0, 0), oR=(0.3 * h, 0, 0), a=(0.12 * h, 0, 0))
-    return [
-        (0, P(), YUMUSAK),
-        (0.36, P(govde=(-0.1 * h, 0, -0.16 * h), egim=(-4, 0, 0), boyun=(-10, 0, 0), kafa=(6, 0, 0), cene=4), YUMUSAK),
-        (0.72, P(govde=(0.04 * h, 0, 0.16 * h), egim=(27, 0, 4), gogus=(4, 0, 0), boyun=(14, 0, 0), kafa=(-6, 0, 0), cene=26,
-                 ayak=dict(oL=(0.25 * h, 0, 0.62 * h, 40, -10), oR=(0.2 * h, 0, 0.5 * h, 45, -10), a=(0, 0, 0))), CIK),
-        (0.8, P(govde=(0.07 * h, 0, 0.18 * h), egim=(29, 0, 4), gogus=(4, 0, 0), boyun=(16, 0, 0), kafa=(-6, 0, 0), cene=30,
-                ayak=dict(oL=(0.3 * h, 0, 0.66 * h, 36, -10), oR=(0.25 * h, 0, 0.54 * h, 40, -10), a=(0, 0, 0))), YUMUSAK),
-        (1.0, P(govde=(0.34 * h, 0, -0.18 * h), egim=(-7, 0, 0), gogus=(-4, 0, 0), boyun=(-4, 0, 0), kafa=(4, 0, 0), cene=30, ayak=bas), DAL),
-        (1.12, P(govde=(0.36 * h, 0, -0.26 * h), egim=(-8, 0, 0), gogus=(-4, 0, 0), boyun=(-16, 0, 0), kafa=(-8, 0, 0), cene=0, ayak=bas), CIK),
-        (1.36, P(govde=(0.33 * h, 0, -0.14 * h), egim=(-4, 0, 0), boyun=(4, 0, 8), kafa=(4, 6, 6), cene=8, ayak=bas), YUMUSAK),
-        (1.7, P(govde=(0.14 * h, 0, -0.06 * h), boyun=(4, 0, 0), ayak=dict(oL=(0.2 * h, 0, 0.1 * h, 25), oR=(0.2 * h, 0, 0), a=(0.06 * h, 0, 0))), YUMUSAK),
-        (2.05, P(), YUMUSAK),
-    ], 2.05, 1.0, []
-
-
-SALDIRI["abra_1"], SALDIRI["abra_2"], SALDIRI["abra_3"] = boyun_atis(0), govde_cokus, boyun_atis(2)
+    tur="dortayak", yuruyus="yuru", kosu_sure=0.84, omurga=[(-0.45, -0.12, 0.75), (-0.05, -0.12, 0.9), (0.35, -0.12, 0.95)],
+    baslar={"": dict(boyun=[(0.36, -0.12, 1.0), (0.52, -0.12, 1.22), (0.58, -0.12, 1.42), (0.6, -0.12, 1.62)], kafa=((0.6, -0.12, 1.62), (0.95, -0.12, 1.58)),
+                     cene=((0.72, -0.12, 1.55), (0.9, -0.12, 1.45)), kalin=0.17, kafa_kalin=0.2)},
+    on={"L": [(0.38, 0.16, 0.86), (0.33, 0.2, 0.63), (0.44, 0.22, 0.4), (0.47, 0.24, 0.26), (0.6, 0.26, 0.21)],
+        "R": [(0.38, -0.4, 0.86), (0.33, -0.44, 0.63), (0.44, -0.46, 0.4), (0.47, -0.48, 0.26), (0.62, -0.5, 0.21)]},
+    arka={"L": [(-0.35, 0.12, 0.72), (-0.16, 0.16, 0.52), (-0.3, 0.18, 0.36), (-0.25, 0.2, 0.25), (-0.1, 0.22, 0.2)],
+          "R": [(-0.35, -0.36, 0.72), (-0.16, -0.4, 0.52), (-0.3, -0.42, 0.36), (-0.25, -0.44, 0.25), (-0.1, -0.46, 0.2)]},
+    zincir={"kuyruk": ("kalca", [(-0.6, -0.12, 0.7), (-0.88, -0.05, 0.42), (-0.93, 0.2, 0.3), (-0.75, 0.46, 0.38), (-0.35, 0.6, 0.48), (0.05, 0.62, 0.5), (0.4, 0.5, 0.44), (0.62, 0.25, 0.3), (0.58, 0.0, 0.12)], 0.1, (1.5, 0.5))},
+    goz=[((0.899, -0.22, 1.658), -50, (0.036, 0.028)), ((0.868, -0.057, 1.654), 50, (0.036, 0.028))],
+    kalin=1.35, bacak_kalin=0.8, cevik=0.85)
+dondur(M["abra_1"], 12)
+kaydir(M["abra_1"], 0, 0.2, -0.04)
+kaydir(M["abra_2"], 0, 0.23, -0.18)
+kaydir(M["abra_3"], 0, 0.12, -0.19)
+for _t in (1, 2, 3):
+    M[f"abra_{_t}"].update(abra.EK[_t])
+    SALDIRI[f"abra_{_t}"] = abra.SALDIRI[_t]
 
 # ================================================================ Gök: Yutpa
 # Çevik dişi ejder, ateş püskürtür: Genç Yutpa çömelip üfler, Yutpa pençesini savurup püskürtür, Gün Yutan kanatlarını açıp iki kez kusar.

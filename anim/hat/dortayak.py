@@ -12,6 +12,7 @@ import math
 
 import numpy as np
 
+import kapak
 from cekirdek import CIK, DAL, YUMUSAK, Iskelet, Uzuv, aci3
 from insan import R3
 
@@ -78,6 +79,8 @@ def kur(m):
             sallan[f"{ad}{i + 1}"] = (f[0] * 0.9 ** i, f[1])
     for ad, (e, b, u, kal) in m.get("sabit", {}).items():
         E[ad] = (R3(b), R3(u), e, kal)
+    if "goz" in m:
+        E.update(kapak.kemikler(m["goz"]))
     c = m.get("cevik", 1.0)
     yay = {"gogus": (9 * c, 0.8), "kanat1": (7, 0.75), "kanat2": (5, 0.7)}
     for ad, b in m["baslar"].items():
