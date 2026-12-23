@@ -297,8 +297,9 @@ class Iskelet:
 
 # ---------------------------------------------------------------- ağırlık
 
-def gizli_yuzleri_sil(o, isin=48, esik=0.1):
-    """Kumaşın altında kalıp ancak aralıktan görünen yüzleri atar; hareket ederken üstteki katmanı deliyorlardı."""
+def gizli_yuzleri_sil(o, isin=48, esik=0.1, iki_yan=False):
+    """Kumaşın altında kalıp ancak aralıktan görünen yüzleri atar; hareket ederken üstteki katmanı deliyorlardı.
+    iki_yan: yüzü ters dönmüş üçgenler de vardır, arkası görünen kalır."""
     import bmesh
     from mathutils.bvhtree import BVHTree
     bm = bmesh.new()
@@ -312,15 +313,18 @@ def gizli_yuzleri_sil(o, isin=48, esik=0.1):
         yon.append(Vector((r * math.cos(alt * i), r * math.sin(alt * i), z)))
     sil = []
     for f in bm.faces:
-        p, n = f.calc_center_median() + f.normal * 2e-3, f.normal
-        top = acik = 0.0
-        for y in yon:
-            k = y.dot(n)
-            if k > 0.1:
-                top += k
-                if agac.ray_cast(p, y)[0] is None:
-                    acik += k
-        if acik < esik * top:
+        for n in (f.normal, -f.normal)[:1 + iki_yan]:
+            p = f.calc_center_median() + n * 2e-3
+            top = acik = 0.0
+            for y in yon:
+                k = y.dot(n)
+                if k > 0.1:
+                    top += k
+                    if agac.ray_cast(p, y)[0] is None:
+                        acik += k
+            if acik >= esik * top:
+                break
+        else:
             sil.append(f)
     print("gizli yüz:", len(sil), "/", len(bm.faces))
     bmesh.ops.delete(bm, geom=sil, context="FACES")

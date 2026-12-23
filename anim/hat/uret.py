@@ -48,7 +48,7 @@ def uret(ad, sade, cikti):
             model.data.transform(Matrix.Rotation(np.radians(m["dondur"]), 4, "Z"))
         if "kaydir" in m:
             model.data.transform(Matrix.Translation(m["kaydir"]))
-        c.gizli_yuzleri_sil(model, esik=m.get("gizli", 0.1))
+        c.gizli_yuzleri_sil(model, esik=m.get("gizli", 0.1), iki_yan=m.get("gizli_iki", False))
         bpy.ops.wm.save_as_mainfile(filepath=ince)
     k = govde(m)
     isk = k.isk
@@ -126,6 +126,8 @@ def uret(ad, sade, cikti):
         bilgi["tutulma"] = m["tutulma"]
     if "ay" in m:  # kalkanın ay ışığı, fırlatılan ışık hilali, gökten inen ışık sütunu; oyun çizer
         bilgi["ay"] = m["ay"]
+    if "duman" in m:  # dumana karışan beden, çektiği nefes, üflediği ateş, yerden çıkan eller; oyun çizer
+        bilgi["duman"] = {**m["duman"], "nefes": {**m["duman"]["nefes"], "kap": [(a, round(boy(a) * 0.7, 3)) for a in m["duman"]["nefes"]["kap"]]}}
     if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
         bilgi["tuyok"] = m["tuyok"]
     for ad_ in ("alev", "kivilcim"):  # ağzından çıkan alev ve duman [{kafa, at, sure, duman}]; düşünce göğsünde kalan kıvılcım [yanar, tek kalır]; oyun çizer
@@ -165,6 +167,9 @@ def uret(ad, sade, cikti):
     for h, kareler in kare.items():
         c.yaz(arm, isk, h, kareler)
     c.disari(model, arm, f"{cikti}/{ad}.glb")
+    if "goz_yer" in m:  # gözlerin yeri, kafa kemiğinin kendi ekseninde
+        ters = arm.data.bones["kafa"].matrix_local.inverted()
+        bilgi["duman"]["goz_yer"] = [[round(x, 4) for x in ters @ c.Vector(p)] for p in m["goz_yer"]]
     json.dump(bilgi, open(f"{cikti}/{ad}.json", "w"))
     print("URETILDI", ad, f"{time.time() - t0:.0f} sn", flush=True)
 
