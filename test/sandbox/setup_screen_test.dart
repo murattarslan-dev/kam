@@ -145,4 +145,17 @@ void main() {
       await close(tester);
     });
   }
+
+  testWidgets('tam gelişmiş kadroda Tözler açık görünür', (tester) async {
+    await open(tester, const SetupScreen(pvp: PvpPick.friendly, maxed: true));
+    // Sahip olunmayan kahraman da listede ve 3. kademede.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Tepegöz: pasif')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining('· 3. kademe'), findsOneWidget);
+    expect(find.textContaining('HARAÇ'), findsOneWidget);
+    expect(find.textContaining('açılır'), findsNothing);
+    await shoot(tester, 'bilgi_maxed');
+    await close(tester);
+  });
 }
