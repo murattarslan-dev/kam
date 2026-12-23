@@ -205,6 +205,9 @@ class Iskelet:
             b, u, e, _ = self.eklem[a]
             if a in H and a in D:
                 continue
+            if e is None and a != self.kok:  # yere serilen kumaşın kemiği yerinde durur
+                H[a], D[a] = b, np.eye(3)
+                continue
             if e is None:
                 H[a] = b + poz["govde"]
                 D[a] = aci3(poz[a])
@@ -333,13 +336,15 @@ def noktalar(model):
     return P.reshape(n, 3)
 
 
-def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None, levha=None, kutu=()):
+def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None, levha=None, kutu=(), ada=None, kumas=()):
     """Gövdenin içinden geçen en kısa yolla ağırlık: gövdeye sarkan kol ya da kanat, dokunmadıkça ona karışmaz.
     kanat_dis=(iç, dış, z): z üstünde, gövdenin ortasından bu kadar yandaki her şey (kanadın sarkan tüyleri) kanada aittir;
     dördüncü değer, iki çift kanadı ayıran çizgidir [(yan, z)...].
     levha: ad -> (orta, dış yön, yarı en, yarı boy, iç sınır[, (yan, sınır)]): kalkan gibi yassı parça; bu dilimin içi ona, dışı başkasına aittir.
-    Son değer, dilimin bu yandan ötesi için (kalkana değen etek) ayrı iç sınırdır.
+    İç sınır (orta, kenar) ikilisi de olabilir: çukur kalkan. Son değer, dilimin bu yandan ötesi için (kalkana değen etek) ayrı iç sınırdır.
     kutu: [(kemik adının başı, en az köşe, en çok köşe)]: kutunun içi yalnız o kemiklere aittir (kanada yakın baş gibi).
+    ada: ad -> nokta: gövdeye bağlı olmayan, bu noktaya ortası en yakın büyük parça (kalkan; nokta listesi verilirse her biri) bütünüyle ona aittir;
+    ad demet olabilir (omuz, ön kol, el): parça bunların arasında paylaşılır.
     Ağ kapalı olmadığından hesap, içi doldurulmuş küçük küplerde yapılır."""
     from scipy import ndimage
     from scipy.sparse import coo_matrix, diags
@@ -405,14 +410,19 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
         r = max(np.median(benim) if len(benim) > 20 else 0, R[j] * 0.7)
         u = np.clip((duz_[:, j] / r - 1.6) / 0.6, 0, 1)
         W[:, j] *= np.maximum(1 - u * u * (3 - 2 * u), 1e-7)
+    levhada = np.zeros(n, bool)
     for a, (orta, yon, en_, boy, sinir, *oteki) in (levha or {}).items():
         d, yon = P - np.array(orta), birim(np.array(yon, float))
         yan = birim(np.cross(yon, (0, 0, 1)))
+        if isinstance(sinir, tuple):  # çukur kalkan: iç sınır ortadan kenara doğru geriler
+            u = (d @ yan / en_) ** 2 + (d @ np.cross(yan, yon) / boy) ** 2
+            sinir = sinir[0] + (sinir[1] - sinir[0]) * np.clip(u, 0, 1)
         if oteki:
             sinir = np.where(d @ yan > oteki[0][0], oteki[0][1], sinir)
         ic = (d @ yon > sinir) & ((d @ yan / en_) ** 2 + (d @ np.cross(yan, yon) / boy) ** 2 < 1)
         W[ic] *= 1e-7
         W[:, adlar.index(a)] = np.where(ic, 1.0, 1e-12)
+        levhada |= ic
     ilk = W.copy()
     if kanat_dis:
         ic, dis, alt, *cift = kanat_dis
@@ -426,15 +436,30 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
                     f = (P[:, 2] - np.interp(np.abs(P[:, 1]), *zip(*cift[0]))) * (-1 if a.startswith("kanatb") else 1)
                     W[:, j] *= np.where(np.abs(P[:, 1]) > ic, np.clip(0.5 + f / 0.04, 1e-7, 1), 1)
     for a, az, cok in kutu:
-        ic = ((P > az) & (P < cok)).all(1)
+        ic = ((P > az) & (P < cok)).all(1) & ~levhada
         W[ic] = np.where([q.startswith(a) for q in adlar], ilk[ic], 1e-12)
+    grup = np.zeros(n, int)  # ağda kendi başına duran parçalar (ada): ağırlığı komşusuna bulaşmaz
+    if ada:
+        cift_ = np.r_[F[:, :2], F[:, 1:], cKDTree(P).query_pairs(1e-4, output_type="ndarray")]
+        _, parca = connected_components(coo_matrix((np.ones(len(cift_)), (cift_[:, 0], cift_[:, 1])), shape=(n, n)), directed=False)
+        buyuk = [i for i in range(parca.max() + 1) if (parca == i).sum() > 40]
+        for no_, (a, yer) in enumerate(ada.items(), 1):
+            ic = np.zeros(n, bool)
+            for y in yer if isinstance(yer, list) else [yer]:
+                b = min(buyuk, key=lambda i: np.linalg.norm(P[parca == i].mean(0) - y))
+                buyuk.remove(b)
+                ic |= parca == b
+            grup[ic] = no_
+            benim = np.isin(adlar, a)
+            W[ic] = np.where(benim, ilk[ic] + (1e-12 if isinstance(a, tuple) else 1.0), 1e-12)
+            W[np.ix_(~ic, np.isin(adlar, a[1:] if isinstance(a, tuple) else a))] = 1e-12
     W /= W.sum(1, keepdims=True)
 
     # Kola değen etek ya da göğse yapışan saç ağda birleşik gelir; araları kesilir, yoksa hareket ederken gerilir.
-    uyar = uyum(isk, adlar, dar)
+    uyar = uyum(isk, adlar, dar, kumas)
     en = W.argmax(1)
     yuz = np.stack([W[F[:, i]] for i in range(3)]).sum(0).argmax(1)
-    yuz = kirintilari_kat(P, F, yuz, uyar, kirinti)
+    yuz = np.where(grup[F[:, 0]] > 0, yuz, kirintilari_kat(P, F, yuz, uyar, kirinti))
     kes_ve_ayir(model, F, yuz, uyar)
     P2 = noktalar(model)
     _, eski = cKDTree(P).query(P2)
@@ -442,7 +467,7 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
     F = np.empty(len(model.data.loop_triangles) * 3, np.int32)
     model.data.loop_triangles.foreach_get("vertices", F)
     F = F.reshape(-1, 3)
-    en = en[eski]
+    en, grup = en[eski], grup[eski]
     for i in range(3):  # köşe, bağlı olduğu yüzün parçasına aittir
         ters = ~uyar[en[F[:, i]], yuz]
         en[F[ters, i]] = yuz[ters]
@@ -459,6 +484,8 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
     Q = np.stack([np.bincount(tek, P[:, e], k) for e in range(3)], 1) / say
     et = np.zeros(k, int)
     et[tek] = en
+    gt = np.zeros(k, int)
+    gt[tek] = grup
     # ağ üzerinde yumuşatma: eklemler kırılmadan bükülür
     E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
     boy = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1).mean()
@@ -471,7 +498,7 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
         T = 0.5 * T + 0.5 * (G @ T)
     # kumaşın içi ile dışı gibi üst üste duran katmanlar birlikte bükülsün, biri ötekini delmesin
     ci = cKDTree(Q).query_pairs(katman, output_type="ndarray")
-    ci = ci[uyar[et[ci[:, 0]], et[ci[:, 1]]]]
+    ci = ci[uyar[et[ci[:, 0]], et[ci[:, 1]]] & (gt[ci[:, 0]] == gt[ci[:, 1]])]
     g = np.exp(-(np.linalg.norm(Q[ci[:, 0]] - Q[ci[:, 1]], axis=1) / (katman * 0.6)) ** 2)
     K = coo_matrix((np.r_[g, g], (np.r_[ci[:, 0], ci[:, 1]], np.r_[ci[:, 1], ci[:, 0]])), shape=(k, k)).tocsr() + diags(np.ones(k))
     K = diags(1 / np.asarray(K.sum(1)).ravel()) @ K
@@ -485,8 +512,19 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
     return adlar, W
 
 
-def uyum(isk, adlar, dar):
-    """Hangi iki kemik aynı yüzü paylaşabilir. Ön kol, el, silah, kanat ve savrulan parçalar yalnız komşusuyla paylaşır."""
+def yere_ser(model, adlar, W, alt, ust, kumas):
+    """Yere değen eteğin ucu gövdeyle inip kalkmaz: alt yüksekliğinden aşağısı "yer" kemiğine aittir, ust yüksekliğine doğru gövdeye geçer.
+    Gövde çökünce kumaş arada toplanır."""
+    u = np.clip((ust - noktalar(model)[:, 2]) / (ust - alt), 0, 1)
+    pay = 0.96 * u * u * (3 - 2 * u) * W[:, [a.startswith(kumas) for a in adlar]].sum(1)
+    W = np.c_[W * (1 - pay[:, None]), pay]
+    W[W < np.sort(W, axis=1)[:, -4][:, None]] = 0
+    return [*adlar, "yer"], W / W.sum(1, keepdims=True)
+
+
+def uyum(isk, adlar, dar, kumas=()):
+    """Hangi iki kemik aynı yüzü paylaşabilir. Ön kol, el, silah, kanat ve savrulan parçalar yalnız komşusuyla paylaşır.
+    kumas: adı bunlarla başlayan kemikler tek parça kumaşı taşır, araları kesilmez (yerlere değen elbise)."""
     ust = {a: isk.eklem[a][2] for a in isk.sira}
 
     def soy(a):
@@ -508,7 +546,7 @@ def uyum(isk, adlar, dar):
             kok = lambda x: x.startswith(("kol1", "kanat1")) or x in isk.sallan and x.endswith("1")  # noqa: E731
             sinir = 3 if ortak in (a, b) and (a.rstrip("0123456789") == b.rstrip("0123456789") or a[-2:] == b[-2:] and "_" in a) \
                 else 2 if kok(a) and not ayrik(b) or kok(b) and not ayrik(a) else 1
-            U[i, j] = U[j, i] = uzak <= sinir
+            U[i, j] = U[j, i] = uzak <= sinir or a.startswith(tuple(kumas)) and b.startswith(tuple(kumas))
     return U
 
 

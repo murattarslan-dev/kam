@@ -53,7 +53,7 @@ def uret(ad, sade, cikti):
     k = govde(m)
     isk = k.isk
     onbellek = f"{sade}/{ad}.npz"
-    imza = repr([m.get('surum', 0), m.get('kirinti')] + [m[x] for x in ('kanat_dis', 'levha', 'kutu') if x in m] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
+    imza = repr([m.get('surum', 0), m.get('kirinti')] + [m[x] for x in ('kanat_dis', 'levha', 'kutu', 'ada', 'kumas') if x in m] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
     bagli = f"{sade}/{ad}_bagli.blend"  # ağırlıklar işaretler değişmedikçe saklanır
     if os.path.exists(onbellek) and os.path.exists(bagli) and str(np.load(onbellek)["imza"]) == imza:
         z = np.load(onbellek)
@@ -61,9 +61,11 @@ def uret(ad, sade, cikti):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(bagli))
         model = bpy.data.objects["sade"]
     else:
-        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"), levha=m.get("levha"), kutu=m.get("kutu", ()))
+        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"), levha=m.get("levha"), kutu=m.get("kutu", ()), ada=m.get("ada"), kumas=m.get("kumas", ()))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
+    if "serilen" in m:
+        adlar, W = c.yere_ser(model, adlar, W, *m["serilen"], m["kumas"])
     if "dolgu" in m:
         W = dolgu.ekle(model, adlar, W, m["dolgu"])
     if "yay" in m:
@@ -122,6 +124,8 @@ def uret(ad, sade, cikti):
         bilgi["lokma"] = {**m["lokma"], "kemik": [("kafa", uz("kafa") * 0.5), *((a, uz(a)) for a in bn[::-1]), (bn[0], 0), ("gogus", uz("gogus") * 0.7)]}
     if "tutulma" in m:  # saldırırken ortalık kararır: hareket -> [(an, karanlık)]; oyun çizer
         bilgi["tutulma"] = m["tutulma"]
+    if "ay" in m:  # kalkanın ay ışığı, fırlatılan ışık hilali, gökten inen ışık sütunu; oyun çizer
+        bilgi["ay"] = m["ay"]
     if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
         bilgi["tuyok"] = m["tuyok"]
     for ad_ in ("alev", "kivilcim"):  # ağzından çıkan alev ve duman [{kafa, at, sure, duman}]; düşünce göğsünde kalan kıvılcım [yanar, tek kalır]; oyun çizer

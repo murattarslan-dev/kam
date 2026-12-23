@@ -80,6 +80,8 @@ def kur(m):
             sallan[f"{ad}{i + 1}"] = (f[0] * 0.8 ** i, f[1])
     for ad, (e, b, u, kal) in m.get("sabit", {}).items():
         E[ad] = (R3(b), R3(u), e, kal)
+    if "serilen" in m:  # yerdeki kumaşı tutan, yürümeyen kemik
+        E["yer"] = (E["kalca"][0] * np.array([1, 1, 0]), E["kalca"][0] * np.array([1, 1, 0]) + [0, 0, 0.2], None, 0)
     if "yay" in m:
         E.update(yayi.kemikler(m["yay"]))
     hizli = m.get("cevik", 1.0)
@@ -100,6 +102,8 @@ class Insan:
             self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].yon0 = v / np.linalg.norm(v)
         if "dayak" in m:  # asanın yere basan ucu
             self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].dayak = np.array(m["dayak"], float)
+        if "taban" in m:  # etek ve pelerin bu yüksekliğin altına inmez, yere serilir
+            self.isk.taban = m["taban"]
         self.bos = self.isk.bos()
         self.halka = [a for a in self.isk.sira if a.startswith("halka")]
         self.zincirler = {}
