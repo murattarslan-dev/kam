@@ -41,8 +41,10 @@ def ucus(k, faz=0.0, guc=1.0, yuk=0.0, kay=(0, 0), egim=(0, 0, 0), yon=0.0, kapa
     w["burk"] = tuple(np.broadcast_to(b, 2))
     top = u.get("ayak", (-0.12, 0.26, 58))
     ay = {t: tuple(np.array((top[0] * h * (1 + 0.25 * i), 0, top[1] * h, top[2] + 6 * i, 0, 1)) * ayak) for i, t in enumerate("LR")}
-    p = k.P(govde=(kay[0] * h, kay[1] * h, (u["yer"] + yuk - 0.05 * guc * math.sin(faz - 0.3)) * h), egim=(0, 0, 0), gogus=gogus, boyun=boyun, kafa=kafa,
+    p = k.P(govde=(kay[0] * h, kay[1] * h, (u["yer"] + yuk - 0.05 * guc * math.sin(faz - 0.3)) * h), egim=(0, 0, 0), gogus=gogus, boyun=np.array(boyun) + u.get("boyun", (0, 0, 0)), kafa=np.array(kafa) + u.get("kafa", (0, 0, 0)),
             kuyruk=np.array(kuyruk) + u.get("kuyruk", (0, 0, 0)), ayak=ay, **w)
+    for b, v in u.get("ek", {}).items():
+        p[b] = p[b] + np.array(v, float)
     p["kalca"] = p["kalca"] + np.array(u.get("egim", (0, 0, 0))) + egim + np.array((0, 0, yon))
     return p
 
@@ -156,10 +158,10 @@ EK = {
             ucus=dict(yer=0.3, cirp=6, orta=(10, 10, 8), gen=(26, 30, 34), geri=(-55, -10, 0), bak=26), yuva=dict(yuk=0.4, kuyruk=60, boyun=(98, 96, -97), kafa=(65, 0, -31)),
             isik=dict(kalin=0.7), tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.6])),
     2: dict(**_ORTAK, bekleme=dict(sure=6.4, hareket=bekleme), kapali_kanat=_T2, darbe=darbe(1.0, 1.55), darbe_sure=1.55, olum=olum(1), yol=dict(yaklas=1.0),
-            ucus=dict(yer=0.42, cirp=4, orta=(16, 10, 0), gen=(24, 29, 34), bak=16), yuva=dict(yuk=0.36, kuyruk=90, boyun=(96, -96, -9), kafa=(95, 25, 95)),
+            ucus=dict(yer=0.22, kuyruk=(-9, 0, 0), cirp=4, orta=(16, 10, 0), gen=(24, 29, 34), bak=16, egim=(-38, 0, 0), boyun=(20, 0, 0), kafa=(18, 0, 0), ayak=(-0.3, 0.42, 95)), yuva=dict(yuk=0.36, kuyruk=90, boyun=(96, -96, -9), kafa=(95, 25, 95)),
             isik=dict(kalin=0.9), tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.7])),
     3: dict(**_ORTAK, bekleme=dict(sure=8.0, hareket=bekleme), kapali_kanat=_T3, darbe=darbe(0.65, 1.6), darbe_sure=1.6, olum=olum(1, 1.12), yol=dict(yaklas=1.0),
-            ucus=dict(yer=0.5, cirp=1, suzul=True, orta=(18, 14, 8), gen=(24, 28, 32), bak=10), yuva=dict(yuk=0.42, kuyruk=60, boyun=(-51, -97, 95), kafa=(49, 0, 60)),
+            ucus=dict(yer=0.32, kuyruk=(-10, 0, 0), ek=dict(tuyU1=(0, 0, 100), tuyU2=(0, 0, 65)), cirp=1, suzul=True, orta=(18, 14, 8), gen=(24, 28, 32), bak=10, egim=(-38, 0, 0), boyun=(20, 0, 0), kafa=(18, 0, 0), ayak=(-0.3, 0.42, 95)), yuva=dict(yuk=0.42, kuyruk=60, boyun=(-51, -97, 95), kafa=(49, 0, 60)),
             isik=dict(kalin=1.25), tuy=dict(darbe=[0.1], olum=[0.15, 0.9, 1.7]),
             kor=dict(saldiri=[[0, 1], [1.6, 1.05], [2.6, 1.3], [2.95, 2.1], [3.3, 1.9], [4.0, 1.0]], darbe=[[0, 1], [0.1, 1.4], [0.6, 1]], olum=[[0, 1], [0.6, 0.9], [2.8, 0.6], [4.6, 0.12]])),
 }
