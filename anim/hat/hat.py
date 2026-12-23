@@ -98,7 +98,7 @@ def yer_tutucu_kurt():
     return o
 
 
-def glb_yukle(yol, bas):
+def glb_yukle(yol, bas, ada=None):
     bpy.ops.import_scene.gltf(filepath=yol)
     agler = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     for o in bpy.context.scene.objects:
@@ -115,7 +115,7 @@ def glb_yukle(yol, bas):
         if x != o and x.type != "MESH":
             bpy.data.objects.remove(x)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    kopuk_parcalari_sil(o)
+    kopuk_parcalari_sil(o, ada)
     o.rotation_mode = "XYZ"  # glTF içe aktarımı quaternion kullanır
     if bas == "oto":
         donus = otomatik_yon(o)
@@ -129,9 +129,10 @@ def glb_yukle(yol, bas):
     return o
 
 
-def kopuk_parcalari_sil(o):
+def kopuk_parcalari_sil(o, ada_payi=None):
     """UV dikişlerindeki çift köşeleri birleştir, sonra yalnız en büyük parçayı (gövde) bırak.
-    TRELLIS bazen arka plan/aura kalıntısını ayrı parça olarak üretir."""
+    TRELLIS bazen arka plan/aura kalıntısını ayrı parça olarak üretir. ada_payi: gövdenin köşe sayısına oranla
+    bundan büyük parçalar da kalır (elden kopuk duran kalkan gibi)."""
     import bmesh
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -154,7 +155,7 @@ def kopuk_parcalari_sil(o):
                     yigin.append(y)
         adalar.append(ada)
     adalar.sort(key=len, reverse=True)
-    sil = [v for a in adalar[1:] for v in a]
+    sil = [v for a in adalar[1:] if ada_payi is None or len(a) < ada_payi * len(adalar[0]) for v in a]
     bmesh.ops.delete(bm, geom=sil, context="VERTS")
     bm.to_mesh(o.data)
     bm.free()

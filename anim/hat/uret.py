@@ -56,12 +56,14 @@ def uret(ad, sade, cikti):
         adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
+    if "birak" in m:
+        W = c.silahi_ayir(model, adlar, W, m["birak"][0])
     P = c.noktalar(model)
     bilgi = {"sure": {}}
     olum = m.get("dusus", "yilan" if "yilan" in m else "yan" if m.get("tur") in ("dortayak", "kus") else "sirt")
     hareket = {
         "bekleme": (k.bekleme, m.get("bekleme", {}).get("sure", 4.0), True),
-        "kosu": (k.kosu, m.get("kosu_sure", 0.64), True),
+        "kosu": ((lambda t, sure: m["kosu"](k, t, sure)) if "kosu" in m else k.kosu, m.get("kosu_sure", 0.64), True),
         "darbe": (m["darbe"](k) if "darbe" in m else k.darbe(), 1.0, False),
     }
     for h, (f, sure) in m.get("ek", {}).items():  # kahramana özel ek döngüler
@@ -84,7 +86,11 @@ def uret(ad, sade, cikti):
             f = k.surekli(kaynak, sure)
         kareler = isk.oynat(sure, dongu, f)
         if h == "olum":
+            if "birak" in m:  # silah elden kayıp yere düşer
+                c.birak(isk, kareler, *m["birak"])
             c.zemine_oturt(isk, P, adlar, W, kareler, round(yer * c.FPS))
+            if "birak" in m:
+                c.birak(isk, kareler, *m["birak"])
         kare[h] = kareler
         bilgi["sure"][h] = sure
     c.gerilenleri_sil(model, isk, P, adlar, W, kare.values(), m.get("gerilme", 0.42 if m.get("tur") == "kus" else 0.14))

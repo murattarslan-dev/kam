@@ -79,8 +79,11 @@ class Insan:
     def __init__(self, m):
         self.m, self.isk = m, kur(m)
         self.yilan = "yilan" in m
-        self.bos = self.isk.bos()
         self.s = 1 if m.get("silah", "R") == "L" else -1
+        if "silah_yon" in m:  # el kemiği elin kendisidir; pozlardaki yön ise tuttuğu silahın yönü
+            v = np.array(m["silah_yon"], float)
+            self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].yon0 = v / np.linalg.norm(v)
+        self.bos = self.isk.bos()
         self.halka = [a for a in self.isk.sira if a.startswith("halka")]
         self.zincirler = {}
         for ad in m.get("zincir", {}):

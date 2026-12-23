@@ -105,6 +105,7 @@ class Iskelet:
         self.uzuvlar = {u.ad: u for u in uzuvlar}
         self.sallan, self.yay = sallan, yay
         self.taban = None
+        self.serbest = ()  # ebeveyninden kopabilen kemikler (elden düşen silah)
         self.uzuv_kemik = {}
         for u in uzuvlar:
             for k in (u.ust, u.alt, u.tarak, u.uc):
@@ -568,6 +569,63 @@ def zemine_oturt(isk, P, adlar, W, kareler, bas_kare, pay=0.015):
             kareler[i][1][a] = kareler[i][1][a] + np.array([0, 0, kaldir[i] * u])
 
 
+def silahi_ayir(model, adlar, W, kemikler):
+    """Düşecek silahın yüzlerini elden ayırır: ek yerindeki köşeler ikilenir, eldeyken fark edilmez. Yeni ağırlıkları verir."""
+    import bmesh
+    s = [adlar.index(a) for a in kemikler]
+    pay = W[:, s].sum(1)
+    bm = bmesh.new()
+    bm.from_mesh(model.data)
+    iz = bm.verts.layers.int.new("eski")
+    for i, v in enumerate(bm.verts):
+        v[iz] = i
+    silah = {f for f in bm.faces if sum(pay[v[iz]] for v in f.verts) > 1.5}
+    bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len({f in silah for f in e.link_faces}) == 2])
+    silah_yuz = [f in silah for f in bm.faces]
+    bm.verts.index_update()
+    eski = np.array([v[iz] for v in bm.verts])
+    benim = np.array([any(silah_yuz[f.index] for f in v.link_faces) for v in bm.verts])
+    bm.verts.layers.int.remove(iz)
+    bm.to_mesh(model.data)
+    bm.free()
+    W = W[eski].copy()
+    diger = [j for j in range(len(adlar)) if j not in s]
+    el = adlar.index(next(a for a in adlar if a.startswith("el_") and W[benim][:, adlar.index(a)].sum() > 0))
+    for m, cikan, yedek in ((benim, diger, s[0]), (~benim, s, el)):
+        A = W[m]
+        A[:, cikan] = 0
+        A[A.sum(1) < 1e-6, yedek] = 1
+        W[m] = A / A.sum(1, keepdims=True)
+    return W
+
+
+def birak(isk, kareler, kemikler, t0, yanas=0.0, dus=0.34, kalin=0.1):
+    """t0 anında kemikleri (ilki silahın gövdesi) elden bırakır: birlikte döne döne yere iner, bir kez seker, yatık kalır.
+    yanas: sapın avuç içinde kalan, modelde olmayan boşluğunu kapatmak için öbür parçaların gövdeye yaklaşması."""
+    isk.serbest = tuple(kemikler)
+    a0, i0 = kemikler[0], round(t0 * FPS)
+    D0, H0 = kareler[i0]
+    D0, H0 = {a: D0[a].copy() for a in kemikler}, {a: H0[a].copy() for a in kemikler}
+    eks = D0[a0] @ (isk.uc(a0) - isk.bas(a0))
+    m0 = H0[a0] + eks / 2
+    duz = np.array([eks[0], eks[1], 0.0])
+    if np.linalg.norm(duz) < 0.3 * np.linalg.norm(eks):
+        duz = duz + np.array([0.0, 0.5 * np.sign(m0[1] or 1), 0.0])
+    Y = yay_donme(eks, duz)
+    kay = birim(np.array([0.0, m0[1], 0.0])) * 0.12  # ayağın dışına düşer
+    for i in range(i0, len(kareler)):
+        u = (i - i0) / FPS / dus
+        z = m0[2] + (kalin - m0[2]) * min(u * u, 1)
+        if 1 < u < 1.7:
+            z += 0.28 * (m0[2] - kalin) * (u - 1) * (1.7 - u)
+        R = ara_donme(np.eye(3), Y, YUMUSAK(min(u / 1.1, 1)))
+        m = np.array([*(m0 + kay * min(u, 1))[:2], z])
+        D, H = kareler[i]
+        for a in kemikler:
+            D[a] = R @ D0[a]
+            H[a] = m + R @ (H0[a] - m0 + (birim(eks) * yanas * min(u * 4, 1) if a != a0 else 0))
+
+
 # ---------------------------------------------------------------- Blender'a yazma
 
 def blender_iskeleti(isk):
@@ -619,6 +677,9 @@ def yaz(arm, isk, ad, kareler):
             pb.keyframe_insert("rotation_quaternion", frame=i)
             if e is None:
                 pb.location = ters @ Vector(H[a] - isk.bas(a))
+                pb.keyframe_insert("location", frame=i)
+            elif a in isk.serbest:
+                pb.location = ters @ Vector(D[e].T @ (H[a] - H[e]) - (isk.bas(a) - isk.bas(e)))
                 pb.keyframe_insert("location", frame=i)
     iz = arm.animation_data.nla_tracks.new()
     iz.name = ad

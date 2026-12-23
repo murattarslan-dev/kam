@@ -516,10 +516,10 @@ def sadelestir(yuksek, ucgen, boyut):
     return o
 
 
-def hazirla(glb, ucgen, doku, tur="kanatli", bas="90", kor=True):
+def hazirla(glb, ucgen, doku, tur="kanatli", bas="90", kor=True, ada=None):
     """tur/bas: hat.py'deki gövde türü ve başın yönü. kor: kor çatlaklı koyu dokuyu ısıtıp parlatır."""
     hat.sahneyi_temizle()
-    model = hat.glb_yukle(glb, bas)
+    model = hat.glb_yukle(glb, bas, ada)
     hat.normallestir(model, tur)
     bsdf = next(n for n in model.material_slots[0].material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     doku_isle(bsdf.inputs["Base Color"].links[0].from_node.image, kor)
