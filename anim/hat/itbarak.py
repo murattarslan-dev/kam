@@ -85,7 +85,7 @@ def cekil(k, t, sure=0.8, boy=0.2, **poz):
     return agiz(k, kuyruk(k, p, 6, 14 * math.sin(f)), hirla(t))
 
 
-def silkele(t, a, b, tur=2.5):
+def silkele(t, a, b, tur=3):
     """Dişleri rakipteyken başın savruluşu: -1..1, giderek sönmez, sonunda çekip bırakır."""
     if not a < t < b:
         return 0.0
@@ -93,6 +93,7 @@ def silkele(t, a, b, tur=2.5):
     return math.sin(TAU * tur * u) * min(1, u * 8, (1 - u) * 6)
 
 
+YANDAN = (0.64, 0.31, -40)  # rakibin yanından ısırır: başı ve dişleri iki taraftan da görünür
 ISIR = dict(ayakB=(0.42, 0, 0), ayakS=(0.02, 0, 0.03, 26))
 
 
@@ -100,11 +101,11 @@ def isirik(P, at, son):
     """Boynunu uzatıp omza atılır; boş eliyle tutunur. Anahtarlar: açılış, kapanış, tutuş, çekip bırakma."""
     tut = dict(bos_el=(0.85, 0.05, 0.12, 0.8, -0.2, -0.4), silah=(-0.35, 0.65, -0.35, -0.2, 0.6, -0.6), **ISIR)
     return [
-        (at - 0.17, P(govde=(0.02, 0, -0.14), kalca=(2, 0, 0), bel=(0, 0, 0), gogus=(4, 0, 0), kafa=(20, 0, 0), bos_el=(0.5, 0.45, 0.2, 0.7, 0.2, 0.5), silah=(-0.3, 0.7, -0.3, -0.2, 0.7, -0.5),
+        (at - 0.15, P(govde=(-0.04, 0, -0.1), kalca=(4, 0, 0), bel=(5, 0, 0), gogus=(10, 0, 0), kafa=(26, 0, 0), bos_el=(0.5, 0.45, 0.2, 0.7, 0.2, 0.5), silah=(-0.3, 0.7, -0.3, -0.2, 0.7, -0.5),
                       ayakB=(0.3, 0, 0.08, 10), ayakS=(0.02, 0, 0, 10)), YUMUSAK),
-        (at, P(govde=(0.3, 0, -0.08), kalca=(-16, 0, 0), bel=(-10, 0, 0), gogus=(-14, 0, 0), kafa=(12, 10, 0), **tut), DAL),
-        (at + 0.08, P(govde=(0.31, 0, -0.12), kalca=(-17, 0, 0), bel=(-11, 0, 0), gogus=(-15, 0, 0), kafa=(2, 14, 0), **tut), CIK),
-        (son - 0.08, P(govde=(0.24, 0, -0.16), kalca=(-12, 0, 0), bel=(-8, 0, 0), gogus=(-12, 0, 0), kafa=(6, 10, 0), **tut), YUMUSAK),
+        (at, P(govde=(0.32, 0, 0.0), kalca=(-9, 0, 0), bel=(-6, 0, 0), gogus=(-8, 0, 0), kafa=(4, 10, 0), **tut), DAL),
+        (at + 0.08, P(govde=(0.33, 0, -0.03), kalca=(-10, 0, 0), bel=(-7, 0, 0), gogus=(-9, 0, 0), kafa=(-4, 14, 0), **tut), CIK),
+        (son - 0.08, P(govde=(0.26, 0, -0.07), kalca=(-7, 0, 0), bel=(-5, 0, 0), gogus=(-7, 0, 0), kafa=(0, 10, 0), **tut), YUMUSAK),
         (son + 0.08, P(govde=(0.0, 0, -0.13), kalca=(2, 0, 0), bel=(2, 0, 0), gogus=(4, 0, 8), kafa=(14, 0, -16), bos_el=(0.45, 0.4, -0.2, 0.7, 0.1, 0.1), silah=(-0.3, 0.6, -0.4, 0.1, 0.6, -0.6),
                        ayakB=(0.24, 0, 0), ayakS=(0.02, 0, 0)), CIK),
     ]
@@ -127,9 +128,12 @@ def kapis(k, duz, kos0, kos1, at, son, cek1, sure, acik):
         if w > 0:
             q = kar(q, kos(k, t - kos0), w)
         x = silkele(t, at + 0.12, son)
-        q["kafa"] = q["kafa"] + [0, 9 * x, 24 * x]
-        q["boyun"] = q["boyun"] + [0, 0, 15 * x]
-        q["gogus"] = q["gogus"] + [0, 3 * x, 9 * x]
+        # ısırığı belli eden kendi başıdır: boynundan savrulur, göğsü ve beli ardından gelir
+        y = silkele(t - 0.04, at + 0.12, son)
+        q["kafa"] = q["kafa"] + [0, 26 * x, 40 * x]
+        q["boyun"] = q["boyun"] + [0, 6 * x, 26 * x]
+        q["gogus"] = q["gogus"] + [0, 5 * y, 15 * y]
+        q["bel"] = q["bel"] + [0, 0, 7 * y]
         kuyruk(k, q, 0, -34 * x)
         w = g(t, son + 0.05, son + 0.3) * (1 - g(t, cek1 - 0.15, cek1 + 0.1))
         if w > 0:
@@ -150,7 +154,7 @@ def dinlen(k):
 def bicme(k):
     """Itbarak: alçaktan koşar, palasıyla yandan bir kez biçer, omza atılıp silkeler, geri çekilir."""
     P = k.P
-    bic, at, son, cek1, sure = 1.16, 1.62, 2.4, 3.65, 3.95
+    bic, at, son, cek1, sure = 1.16, 1.66, 2.7, 3.95, 4.25
     don = dict(ayakS=(-0.05, 0.05, 0), ayakB=(0.28, 0.04, 0))
     duz = [
         (0, dinlen(k), YUMUSAK),
@@ -161,15 +165,15 @@ def bicme(k):
         (bic + 0.1, P(govde=(0.16, 0, -0.21), kalca=(-9, 0, -22), bel=(-6, 0, -14), gogus=(-9, 0, -22), kafa=(12, 0, 40), silah=(0.45, -0.5, -0.1, 0.3, -0.95, 0.1), bos_el=(-0.4, 0.6, -0.25, -0.2, 0.7, -0.3), **don), CIK),
         (bic + 0.22, P(govde=(0.12, 0, -0.18), kalca=(-7, 0, -20), bel=(-5, 0, -12), gogus=(-7, 0, -18), kafa=(14, 0, 36), silah=(0.4, -0.4, -0.2, 0.3, -0.9, -0.1), bos_el=(-0.2, 0.6, -0.25, 0, 0.7, -0.2), **don), YUMUSAK),
         *isirik(P, at, son), (sure, dinlen(k), YUMUSAK)]
-    k.m["yol"] = dict(yaklas=1.0, iz=iz((0, 0, 0, 0), (0.35, 0, 0, 0), (1.05, 0.47, 0, 0), (at - 0.2, 0.5, 0, 0), (at, 0.6, 0, 0), (son, 0.6, 0, 0), (son + 0.2, 0.55, 0, 0), (cek1, 0, 0, 0), (sure, 0, 0, 0)))
-    a = [(0, 0.3), (0.2, 0.8), (0.9, 0.6), (bic, 0.95), (at - 0.2, 0.6), (at - 0.06, 1.15), (at + 0.05, 0.42), (son, 0.42), (son + 0.1, 0.9)]
+    k.m["yol"] = dict(yaklas=1.0, iz=iz((0, 0, 0, 0), (0.35, 0, 0, 0), (1.05, 0.47, 0.1, -12), (bic + 0.12, 0.49, 0.12, -15), (at, *YANDAN), (son, *YANDAN), (son + 0.2, 0.57, 0.26, -38), (cek1, 0, 0, 0), (sure, 0, 0, 0)))
+    a = [(0, 0.3), (0.2, 0.8), (0.9, 0.6), (bic, 0.95), (at - 0.24, 0.6), (at - 0.13, 1.5), (at - 0.03, 1.5), (at + 0.05, 0.42), (son, 0.42), (son + 0.1, 0.9)]
     return *kapis(k, duz, 0.32, 1.02, at, son, cek1, sure, a), bic + 0.03, []
 
 
 def kapma(k):
     """İt Oğlan: aceleyle koşar, bıçağı boşa savurup dengesini yitirir, son anda dişiyle yakalar."""
     P = k.P
-    bos, at, son, cek1, sure = 0.88, 1.5, 2.0, 2.95, 3.25
+    bos, at, son, cek1, sure = 0.88, 1.5, 2.35, 3.3, 3.6
     duz = [
         (0, dinlen(k), YUMUSAK),
         (0.18, P(govde=(-0.1, 0, -0.16), kalca=(-4, 0, 6), gogus=(-8, 0, 6), kafa=(16, 0, -10), silah=SAKLA, bos_el=(0.45, 0.4, -0.4, 0.7, 0.1, -0.3)), YUMUSAK),
@@ -181,8 +185,8 @@ def kapma(k):
         (bos + 0.34, P(govde=(0.2, 0.05, -0.14), kalca=(-6, 8, -10), bel=(-4, 4, -4), gogus=(-4, 4, -4), kafa=(8, -4, 14), silah=(0.0, 0.6, -0.4, 0.1, 0.8, -0.4), bos_el=(0.2, 0.85, 0.25, 0.3, 0.8, 0.3),
                        ayakB=(0.36, 0, 0), ayakS=(0.3, 0.06, 0)), YUMUSAK),
         *isirik(P, at, son), (sure, dinlen(k), YUMUSAK)]
-    k.m["yol"] = dict(yaklas=1.0, iz=iz((0, 0, 0, 0), (0.2, 0, 0, 0), (0.78, 0.42, 0, 0), (bos + 0.3, 0.5, 0, 0), (at - 0.15, 0.5, 0, 0), (at, 0.6, 0, 0), (son, 0.59, 0, 0), (son + 0.2, 0.52, 0, 0), (cek1, 0, 0, 0), (sure, 0, 0, 0)))
-    a = [(0, 0.3), (0.15, 0.8), (0.7, 0.6), (bos, 1.0), (bos + 0.3, 0.3), (at - 0.2, 0.6), (at - 0.05, 1.15), (at + 0.05, 0.42), (son, 0.42), (son + 0.1, 0.9)]
+    k.m["yol"] = dict(yaklas=1.0, iz=iz((0, 0, 0, 0), (0.2, 0, 0, 0), (0.78, 0.42, 0.06, -8), (bos + 0.3, 0.5, 0.16, -22), (at - 0.15, 0.53, 0.19, -30), (at, *YANDAN), (son, *YANDAN), (son + 0.2, 0.57, 0.26, -38), (cek1, 0, 0, 0), (sure, 0, 0, 0)))
+    a = [(0, 0.3), (0.15, 0.8), (0.7, 0.6), (bos, 1.0), (bos + 0.3, 0.3), (at - 0.24, 0.6), (at - 0.13, 1.5), (at - 0.03, 1.5), (at + 0.05, 0.42), (son, 0.42), (son + 0.1, 0.9)]
     return *kapis(k, duz, 0.18, 0.74, at, son, cek1, sure, a), at, []
 
 
