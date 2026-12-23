@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show maxedUnit;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/sfx.dart';
@@ -122,9 +123,10 @@ class _SetupScreenState extends State<SetupScreen> {
     widget.onMaxed?.call(v);
   }
 
-  /// Izgaradaki kahramanlar: kendi kadronda yalnız sahip olunanlar.
-  List<SandboxHero> get _grid =>
-      !_maxed && (_pvpPick || (_practice && _editing == Side.a))
+  /// Izgaradaki kahramanlar: oyuncunun kendi kadrosunda yalnız sahip
+  /// olunanlar (turnuvada kısıta uyanlar), tam gelişmiş kadroda ve rakipte
+  /// hepsi. Rastgele de buradan seçer.
+  List<SandboxHero> _gridOf(Side side) => side == Side.a && !_maxed
       ? [
           for (final h in sandboxHeroes)
             if (HeroProgress.owns(h.def.id) &&
@@ -132,6 +134,8 @@ class _SetupScreenState extends State<SetupScreen> {
               h,
         ]
       : sandboxHeroes;
+
+  List<SandboxHero> get _grid => _gridOf(_editing);
 
   /// PvP: seçilen kahraman kimliklerini döndürür (ilk 3 saha, sonraki 2
   /// yedek); kurulumu PvP tarafı kurar.
@@ -191,6 +195,7 @@ class _SetupScreenState extends State<SetupScreen> {
   UnitSetup _unit(Side side, String id) {
     final def = currentDef(id);
     if (side == Side.a) {
+      if (_maxed) return maxedUnit(def);
       final u = HeroProgress.unitSetup(def);
       if (!_practice) return u;
       // Hazırlıkta can harcanmaz: herkes tam canla girer.
@@ -273,7 +278,7 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   void _randomize(Side side) {
-    final ids = sandboxHeroes.map((h) => h.def.id).toList()..shuffle(_rnd);
+    final ids = [for (final h in _gridOf(side)) h.def.id]..shuffle(_rnd);
     setState(() => _picks[side] = ids.take(5).toList());
   }
 
@@ -391,8 +396,20 @@ class _SetupScreenState extends State<SetupScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       children: [
-                        if (!_pvpPick) _sideTabs(),
-                        if (_canChooseRoster) _rosterTabs(),
+                        // Yatay telefonda yer dar: iki seçim tek satırda.
+                        if (_practice &&
+                            _canChooseRoster &&
+                            MediaQuery.sizeOf(context).height < 480)
+                          Row(
+                            children: [
+                              Expanded(child: _sideTabs()),
+                              Expanded(child: _rosterTabs()),
+                            ],
+                          )
+                        else ...[
+                          if (!_pvpPick) _sideTabs(),
+                          if (_canChooseRoster) _rosterTabs(),
+                        ],
                         _lineup(),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
@@ -622,8 +639,11 @@ class _SetupScreenState extends State<SetupScreen> {
             child: UiAssets.instance.has(asset)
                 ? NineSlice(
                     asset,
-                    child: Center(
-                      child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(
+                        child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                      ),
                     ),
                   )
                 : DecoratedBox(
@@ -667,7 +687,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   /// Kadro seçimi: kendi gelişimiyle ya da tam gelişmiş kahramanlar.
   Widget _rosterTabs() => _tabRow([
-    (tx('KENDİ KAHRAMANLARIM', 'MY HEROES'), !_maxed, () => _setMaxed(false)),
+    (tx('KENDİ KADROM', 'MY HEROES'), !_maxed, () => _setMaxed(false)),
     (tx('TAM GELİŞMİŞ', 'FULLY GROWN'), _maxed, () => _setMaxed(true)),
   ]);
 
