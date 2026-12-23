@@ -484,7 +484,7 @@ class ObaService {
             .select('id, player_id, kind')
             .eq('oba_id', obaId)
             .eq('status', 'bekliyor')
-            .order('created_at');
+            .order('created_at', ascending: true);
       }
       final names = await _profiles(db, [
         for (final r in memberRows) r['player_id'] as String,
@@ -691,7 +691,7 @@ class ObaService {
       }
       final rows = await f
           .order('member_count', ascending: false)
-          .order('created_at')
+          .order('created_at', ascending: true)
           .limit(30);
       return [for (final r in rows) Oba.fromRow(r)];
     } catch (e) {

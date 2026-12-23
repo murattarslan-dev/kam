@@ -131,16 +131,27 @@ class BattleRoom {
   /// Aynı ayarlarla yeni savaş ("tekrar").
   Future<BattleRoom?> again() => start(_args);
 
-  /// Oyuncunun [n]. hamlesini gönderir.
-  Future<RoomReply> send(BattleAction action, int n) =>
-      _lastSend = _send(action, n);
+  /// Oyuncunun [n]. hamlesini gönderir; bağlantı koptuysa ulaşana dek
+  /// yeniden dener ([onRetry] her denemeden önce).
+  Future<RoomReply> send(
+    BattleAction action,
+    int n, {
+    void Function()? onRetry,
+  }) => _lastSend = _send(action, n, onRetry);
 
-  Future<RoomReply> _send(BattleAction action, int n) async {
-    final r = await GameServer.instance.call('battle_move', {
-      'id': id,
-      'n': n,
-      'action': encodeAction(action),
-    });
+  bool _closed = false;
+
+  Future<RoomReply> _send(
+    BattleAction action,
+    int n,
+    void Function()? onRetry,
+  ) async {
+    final r = await GameServer.instance.callUntilDelivered(
+      'battle_move',
+      {'id': id, 'n': n, 'action': encodeAction(action)},
+      alive: () => !_closed,
+      onRetry: onRetry,
+    );
     if (!r.ok) return RoomReply(error: r.error);
     final rw = r.result['rewards'];
     return RoomReply(
@@ -172,7 +183,8 @@ class BattleRoom {
     }
   }
 
-  /// Sunucudaki günlüğün tamamı (bozulma sonrası yeniden kurmak için).
+  /// Sunucudaki günlüğün tamamı, ilk hamleden sona (bozulma sonrası
+  /// yeniden kurmak için); okunamazsa null.
   Future<List<RoomMove>?> fetchLog() async {
     final local = GameServer.instance.localBattle(id);
     if (local != null) {
@@ -186,7 +198,8 @@ class BattleRoom {
           .from('battle_moves')
           .select('move_no, move, result')
           .eq('battle_id', id)
-          .order('move_no');
+          .order('move_no', ascending: true)
+          .timeout(const Duration(seconds: 10));
       return [
         for (final r in rows)
           ?RoomMove.tryParse({
@@ -204,6 +217,7 @@ class BattleRoom {
   /// Odayı kapatır. [quit]: savaş bitmeden çıkıldı (sunucu savaşı kapatır;
   /// turnuva maçıysa yenilgi yazar).
   void close({bool quit = false}) {
+    _closed = true;
     if (quit) {
       GameServer.instance.call('battle_quit', {'id': id});
     }

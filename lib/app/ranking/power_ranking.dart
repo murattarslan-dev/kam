@@ -111,7 +111,7 @@ class PowerRanking {
           .from('profiles')
           .select('id, display_name, war_power, san')
           .order(column, ascending: false)
-          .order('created_at')
+          .order('created_at', ascending: true)
           .limit(pageSize);
       RankEntry entry(int rank, Map<String, dynamic> r) => RankEntry(
         rank: rank,
