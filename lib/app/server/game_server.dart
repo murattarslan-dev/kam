@@ -180,6 +180,12 @@ class GameServer extends ChangeNotifier {
     _ => null,
   };
 
+  /// Bellekteki savaşlar (yalnız testlerdeki [LocalGameBackend]'de).
+  Map<String, LocalBattle>? get localBattles => switch (_backend) {
+    LocalGameBackend(:final battles) => battles,
+    _ => null,
+  };
+
   /// Testler için saat.
   @visibleForTesting
   int Function()? debugClock;
