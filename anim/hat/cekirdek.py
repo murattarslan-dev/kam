@@ -333,8 +333,9 @@ def noktalar(model):
     return P.reshape(n, 3)
 
 
-def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=()):
+def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None):
     """Gövdenin içinden geçen en kısa yolla ağırlık: gövdeye sarkan kol ya da kanat, dokunmadıkça ona karışmaz.
+    kanat_dis=(iç, dış, z): z üstünde, gövdenin ortasından bu kadar yandaki her şey (kanadın sarkan tüyleri) kanada aittir.
     Ağ kapalı olmadığından hesap, içi doldurulmuş küçük küplerde yapılır."""
     from scipy import ndimage
     from scipy.sparse import coo_matrix, diags
@@ -400,6 +401,14 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
         r = max(np.median(benim) if len(benim) > 20 else 0, R[j] * 0.7)
         u = np.clip((duz_[:, j] / r - 1.6) / 0.6, 0, 1)
         W[:, j] *= np.maximum(1 - u * u * (3 - 2 * u), 1e-7)
+    if kanat_dis:
+        ic, dis, alt = kanat_dis
+        u = np.clip((np.abs(P[:, 1]) - ic) / (dis - ic), 0, 1) * np.clip((P[:, 2] - alt) / 0.06, 0, 1)
+        for j, a in enumerate(adlar):
+            if not a.startswith("kanat"):
+                W[:, j] *= np.maximum(1 - u, 1e-7) ** 3
+            else:  # karşı yanın kanadı karışmasın
+                W[:, j] *= np.where(P[:, 1] * (1 if a.endswith("L") else -1) < -0.05, 1e-7, 1)
     W /= W.sum(1, keepdims=True)
 
     # Kola değen etek ya da göğse yapışan saç ağda birleşik gelir; araları kesilir, yoksa hareket ederken gerilir.

@@ -13,6 +13,7 @@ import numpy as np
 from cekirdek import CIK, DAL, YUMUSAK
 
 YUKARI, ASAGI, ACIK = (60, 52, 44), (-26, -36, -48), (16, 10, 2)
+YARI = np.array((14, -8, -28))  # kanadın gövdeden ayrılmış, gevşek hâli; beklerken kapalıdır (durus, bkz. kapat.py)
 DALIS = dict(kanat=(24, -22, -46), geri=(46, 26, 20))
 
 
@@ -33,10 +34,11 @@ def bekleme(k, t, sure):
     yat = 14 * (g(0.32, h) - g(0.42, h)) - 10 * (g(0.86, h) - g(0.94, h))
     kabar = g(0.58, 0.07) - g(0.72, 0.08)
     silk = kabar * math.sin(2 * math.pi * 7 * t)
-    w = {c: tuple(k.dinlen(c) + np.array((3, 4, 5)) * math.sin(2 * f - 0.6 * (c == "kanatb")) + kabar * np.array((12, 16, 20)) + silk * np.array((3, 6, 8))) for c in k.ciftler}
+    w = {c: tuple(k.dinlen(c) + np.array((3, 4, 5)) * math.sin(2 * f - 0.6 * c.startswith("kanatb")) + kabar * np.array((12, 16, 20)) + silk * np.array((3, 6, 8)))
+         for c in (*k.ciftler, *(c + "R" for c in k.ciftler if c + "R" in k.durus))}
     p = k.P(govde=(0.01 * math.sin(f), 0.018 * m.get("agir", 1) * math.sin(f), -0.015 + 0.01 * n), egim=(1.5 * n + 2 * kabar, 1.2 * math.sin(f), 0),
             gogus=(2 * n + 3 * kabar, 2.5 * silk, 0), boyun=(3 * n - 5 * kabar, 3 * silk, 0.3 * bak), kafa=(-2 * n + 2 * kabar, yat + 9 * silk, 0.8 * bak),
-            kuyruk=(3 * n + 6 * kabar, 0, 6 * math.sin(f - 0.8) + 10 * silk), **w)
+            kuyruk=(3 * n + 6 * kabar, 0, 6 * math.sin(f - 0.8) + 10 * silk), geri=k.geri, geriR=k.geriR, burk=k.burk, **w)
     k.dalga(p, t, sure)
     return p
 
@@ -98,7 +100,7 @@ def dalis(yuk=1.75, asili=0.38, hiz=1.0, sende=0.0, agir=0.0):
 def darbe(g=1.0):
     """Bir kanadını önüne siper eder, geri sekip pençeleriyle yere tutunur; tüyleri kabarır."""
     def f(k):
-        h, d = k.boy, k.dinlen()
+        h, d = k.boy, YARI
         P = lambda **a: k.P(**_iki(a))  # noqa: E731
         w = lambda *a: tuple(d + np.array(a))  # noqa: E731
         siper = dict(kanat=(2, -20, -34), geri=k.m.get("siper_geri", (-58, -40, -26)))
@@ -112,9 +114,9 @@ def darbe(g=1.0):
             (0.4, P(govde=(-0.28 * h * g, 0.02, -0.2 * h), egim=(-4, 0, -14), gogus=(-4, 0, -10), boyun=(-4, 0, 14), kafa=(4, 0, 10), kuyruk=(-6, 0, 0), **siper, **sag(12, 10, 4), ayak=geri), DAL),
             (0.62, P(govde=(-0.27 * h * g, 0.02, -0.16 * h), egim=(-2, 0, -12), gogus=(-2, 0, -8), boyun=(4, 0, 12), kafa=(2, 0, 8), kuyruk=(-2, 0, 0), kanat=(8, -14, -28), geri=(-46, -22, -12), **sag(10, 10, 8), ayak=geri), YUMUSAK),
             # tüylerini kabartıp doğrulur
-            (0.76, P(govde=(-0.2 * h * g, 0, -0.08 * h), egim=(3, 5, 0), gogus=(4, 4, 0), boyun=(4, 0, 0), kafa=(2, -10, 0), kuyruk=(4, 0, 8), kanat=w(18, 24, 28), ayak=geri), YUMUSAK),
-            (0.86, P(govde=(-0.16 * h * g, 0, -0.07 * h), egim=(3, -5, 0), gogus=(4, -4, 0), boyun=(4, 0, 0), kafa=(2, 10, 0), kuyruk=(4, 0, -8), kanat=w(14, 16, 18), ayak=geri), YUMUSAK),
-            (1.02, P(govde=(-0.06 * h * g, 0, -0.03 * h), kanat=w(8, 8, 8), ayak=dict(L=(-0.05 * h * g, 0, 0.06 * h, 10), R=(-0.12 * h * g, 0, 0.0))), YUMUSAK),
+            (0.76, P(govde=(-0.2 * h * g, 0, -0.08 * h), egim=(3, 5, 0), gogus=(4, 4, 0), boyun=(4, 0, 0), kafa=(2, -10, 0), kuyruk=(4, 0, 8), kanat=w(18, 24, 28), geri=(14, 6, 0), ayak=geri), YUMUSAK),
+            (0.86, P(govde=(-0.16 * h * g, 0, -0.07 * h), egim=(3, -5, 0), gogus=(4, -4, 0), boyun=(4, 0, 0), kafa=(2, 10, 0), kuyruk=(4, 0, -8), kanat=w(8, 8, 8), geri=(24, 8, 0), ayak=geri), YUMUSAK),
+            (1.02, P(govde=(-0.06 * h * g, 0, -0.03 * h), kanat=w(-24, -34, -30), geri=(48, 12, 0), ayak=dict(L=(-0.05 * h * g, 0, 0.06 * h, 10), R=(-0.12 * h * g, 0, 0.0))), YUMUSAK),
             (1.25, P(), YUMUSAK),
         ]
     return f
@@ -123,25 +125,30 @@ def darbe(g=1.0):
 def olum(agir=1.0):
     def f(k):
         h, s = k.boy, k.s
-        d = k.dinlen()
+        d = YARI
         z = -h + k.m.get("yan_en", 0.24)
         w = lambda *a: tuple(d + np.array(a))  # noqa: E731
-        kirik, kg = (-34, -72, -86), (14, 0, 0)  # sarkan kanat; devrildiği yanda kalır
+        kirik, kg = k.m.get("kirik", ((-34, -72, -86), (14, 0, 0)))  # sarkan kanat; devrildiği yanda kalır
         ters = (-1) ** (s < 0)
 
         def P(sag=None, kir=None, gs=(0, 0, 0), gk=kg, **a):
             """sag: sağlam kanat, kir: kırık kanat"""
             L, R, gL, gR = (sag, kir, gs, gk) if ters > 0 else (kir, sag, gk, gs)
             return k.P(kanat=L, kanatR=R, kanatb=L and tuple(0.8 * q - 8 for q in L), kanatbR=R and tuple(0.8 * q - 8 for q in R), geri=gL, geriR=gR, **a)
-        ort = tuple(k.m.get("kapali", (-58, -76, -88)))
-        og = k.m.get("ort_geri", (14, 4, 0))
+        ort = ort2 = tuple(k.m.get("kapali", (-58, -76, -88)))
+        og = og2 = k.m.get("ort_geri", (14, 4, 0))
+        ob = k.m.get("kapali_burk", (30, 30))
+        if k.m.get("kapan_yat"):  # yerde de bekleyişteki kapalı duruş
+            du, r = k.durus, "R" if ters < 0 else ""
+            q = "" if r else "R"
+            ort, og, ort2, og2, ob = du["kanat" + r], du["geri" + r], du["kanat" + q], du["geri" + q], du["burk"]
         ay = dict(L=(-0.12 * h, 0.03, 0), R=(-0.02 * h, 0, 0))
 
         def yan(a, zz, bb, by=-12, kf=0, **e):
             u = (0.04 * h, -0.3 * s * h, 0.14 * h, 45, 0, 1)
             al = (-0.08 * h, 0.05 * s * h, 0.1 * h, 45, 0, 1)
-            return P(sag=ort, kir=ort, gs=og, gk=og, govde=(0, -s * 0.1 * h, zz), egim=(-4, a * s, 5 * s), gogus=(-6, 0, 3 * s), boyun=(by, 0, -bb * s), kafa=(kf, 0, -0.35 * bb * s), kuyruk=(-4, 0, -12 * s),
-                     burk=k.m.get("kapali_burk", (30, 30)), ayak=dict(L=u, R=al) if s > 0 else dict(R=u, L=al), **e)
+            return P(sag=ort, kir=ort2, gs=og, gk=og2, govde=(0, -s * 0.1 * h, zz), egim=(-4, a * s, 5 * s), gogus=(-6, 0, 3 * s), boyun=(by, 0, -bb * s), kafa=(kf, 0, -0.35 * bb * s), kuyruk=(-4, 0, -12 * s),
+                     burk=ob, ayak=dict(L=u, R=al) if s > 0 else dict(R=u, L=al), **e)
         b = k.m.get("yan_boyun", 40)
         l = [
             (0, k.P(), YUMUSAK),
@@ -169,8 +176,8 @@ def olum(agir=1.0):
 
 
 EK = {
-    1: dict(bekleme=dict(sure=6.0, hareket=bekleme), darbe=darbe(1.15), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(0.95), yol=dict(yaklas=0.5), siper_geri=(-74, -62, -50)),
-    2: dict(bekleme=dict(sure=6.8, hareket=bekleme), darbe=darbe(), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(), yol=dict(yaklas=0.5), durus=dict(kanat=(38, 10, -24))),
+    1: dict(bekleme=dict(sure=6.0, hareket=bekleme), darbe=darbe(1.15), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(0.95), yol=dict(yaklas=0.5), siper_geri=(-74, -62, -50), kapan_yat=True, kirik=((-40, -84, -56), (62, 36, -10)), durus=dict(kanat=(-46, -100, -68), geri=(56, -20, 22), kanatR=(-40, -100, -76), geriR=(88, 49, -25), burk=(-5, 25))),
+    2: dict(bekleme=dict(sure=6.8, hareket=bekleme), darbe=darbe(), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(), yol=dict(yaklas=0.5), durus=dict(kanat=(-32, -60, -68), geri=(76, 8, 4), burk=18)),
     3: dict(bekleme=dict(sure=7.6, hareket=bekleme, agir=0.6), darbe=darbe(0.7), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(1.1), yol=dict(yaklas=0.5), durus=dict(kanat=(46, 30, 8), kanatb=(8, -18, -44))),
 }
 SALDIRI = {1: dalis(1.25, 0.14, 0.85, sende=1.0), 2: dalis(1.75, 0.4), 3: dalis(2.2, 0.5, 1.12, agir=0.14)}

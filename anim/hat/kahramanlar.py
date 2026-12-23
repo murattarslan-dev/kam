@@ -2,6 +2,8 @@
 
 İşaretler seyreltilmiş modelin ön, yan ve üst görünüşünden okunur (x ileri, y sol, z yukarı).
 """
+import math
+
 import arcura
 import bayanay
 import bozkurt
@@ -9,7 +11,9 @@ import daghani
 import merkut
 import sahmeran
 import tepegoz
+import tulpar
 from cekirdek import CIK, DAL, YUMUSAK
+from dortayak import iki
 
 M = {}      # "kahraman_kademe" -> işaretler
 SALDIRI = {}  # kahraman -> (Insan/Dortayak/Kus) -> (anahtarlar, süre, vuruş anı, atışlar)
@@ -253,12 +257,31 @@ for _t in (1, 2, 3):
     M[f"bozkurt_{_t}"].update(bozkurt.EK[_t])
     SALDIRI[f"bozkurt_{_t}"] = bozkurt.SALDIRI[_t]
 
+def dondur(m, derece):
+    """Görselde yana dönük duran modeli gövdesiyle birlikte +x'e çevirir: işaretler burada, ağ uret.py'de döner."""
+    c, s = math.cos(math.radians(derece)), math.sin(math.radians(derece))
+
+    def n(p):
+        x, y, *z = p if len(p) == 3 else (p[0], 0, p[1])
+        return (round(x * c - y * s, 4), round(x * s + y * c, 4), *z)
+    m["omurga"] = [n(p) for p in m["omurga"]]
+    for b in m["baslar"].values():
+        b.update({a: type(b[a])(n(p) for p in b[a]) for a in ("boyun", "kafa", "cene") if a in b})
+    for a in ("on", "arka", "bacak", "kanat", "kanatb"):
+        if a in m:
+            m[a] = {t: [n(p) for p in l] for t, l in iki(m[a]).items()}
+    m["zincir"] = {a: (e, [n(p) for p in l], *g) for a, (e, l, *g) in m.get("zincir", {}).items()}
+    m["sabit"] = {a: (e, n(b), n(u), *g) for a, (e, b, u, *g) in m.get("sabit", {}).items()}
+    m["dondur"] = derece
+
+
 # ================================================================ Gök: Tulpar
-# Tay iki ön ayağıyla sırayla döver, Tulpar şaha kalkıp iner, Gök Tulpar kanat çırpıp havadan iner.
+# Hareketleri tulpar.py'de
 
 M["tulpar_1"] = dict(
     tur="dortayak", omurga=[(-0.35, 1.18), (0.05, 1.15), (0.5, 1.15)],
-    baslar={"": dict(boyun=[(0.5, 1.25), (0.6, 1.45), (0.7, 1.7)], kafa=((0.7, 1.7), (0.97, 1.42)))},
+    baslar={"": dict(boyun=[(0.5, 1.25), (0.6, 1.45), (0.7, 1.7)], kafa=((0.7, 1.7), (0.97, 1.42)), kafa_kalin=0.2)},
+    sabit={"kulakL": ("kafa", (0.806, 0.14, 1.862), (0.795, 0.155, 1.99), 0.05), "kulakR": ("kafa", (0.786, -0.072, 1.862), (0.837, -0.077, 1.99), 0.05)},
     on={"L": [(0.45, 0.14, 1.05), (0.4, 0.13, 0.8), (0.4, 0.13, 0.5), (0.38, 0.15, 0.17), (0.48, 0.17, 0.04)],
         "R": [(0.45, -0.14, 1.05), (0.41, -0.15, 0.8), (0.42, -0.15, 0.5), (0.41, -0.17, 0.17), (0.5, -0.18, 0.04)]},
     arka={"L": [(-0.35, 0.13, 1.1), (-0.28, 0.14, 0.85), (-0.52, 0.15, 0.6), (-0.53, 0.18, 0.17), (-0.43, 0.18, 0.04)],
@@ -269,7 +292,7 @@ M["tulpar_1"] = dict(
 M["tulpar_2"] = dict(
     kanat_dus=(-100, 45), gizli=0.02, gerilme=0.6,
     tur="dortayak", omurga=[(-0.3, -0.13, 0.85), (0.1, 0.0, 0.82), (0.6, 0.14, 0.85)],
-    baslar={"": dict(boyun=[(0.6, 0.15, 1.0), (0.67, 0.17, 1.22), (0.74, 0.2, 1.45)], kafa=((0.74, 0.2, 1.45), (0.97, 0.27, 1.2)))},
+    baslar={"": dict(boyun=[(0.6, 0.15, 1.0), (0.67, 0.17, 1.22), (0.74, 0.2, 1.45)], kafa=((0.74, 0.2, 1.45), (0.97, 0.27, 1.2)), kafa_kalin=0.17)},
     on={"L": [(0.55, 0.25, 0.8), (0.5, 0.28, 0.62), (0.54, 0.3, 0.4), (0.55, 0.31, 0.15), (0.68, 0.31, 0.03)],
         "R": [(0.6, 0.03, 0.8), (0.68, 0.01, 0.66), (0.87, 0.0, 0.5), (0.78, 0.0, 0.3), (0.67, 0.0, 0.2)]},
     arka={"L": [(-0.35, -0.03, 0.75), (-0.33, -0.05, 0.57), (-0.6, -0.07, 0.42), (-0.64, -0.07, 0.15), (-0.5, -0.07, 0.03)],
@@ -278,12 +301,12 @@ M["tulpar_2"] = dict(
            "R": [(0.38, -0.1, 1.05), (0.5, -0.35, 1.4), (0.55, -0.55, 1.6), (0.6, -0.92, 1.87)]}, kanat_kalin=0.14,
     zincir={"kuyruk": ("kalca", [(-0.4, -0.15, 0.95), (-0.65, -0.2, 0.85), (-0.78, -0.25, 0.55), (-0.93, -0.3, 0.25)], 0.1, (1.7, 0.4)),
             "yele": ("boyun2", [(0.6, 0.17, 1.5), (0.45, 0.14, 1.38)], 0.12, (2.4, 0.5))},
-    sabit={"ense": ("gogus", (0.25, 0.07, 1.1), (0.45, 0.12, 1.12), 0.12)},
+    sabit={"ense": ("gogus", (0.25, 0.07, 1.1), (0.45, 0.12, 1.12), 0.12), "kulakL": ("kafa", (0.743, 0.289, 1.591), (0.772, 0.308, 1.69), 0.05), "kulakR": ("kafa", (0.797, 0.121, 1.591), (0.834, 0.121, 1.69), 0.05)},
     kalin=0.9, bacak_kalin=0.8, adim=0.5, devril=1, bekleme=dict(kanat=7), boyun_yat=0)
 M["tulpar_3"] = dict(
     kanat_dus=(-100, 45), gizli=0.02, gerilme=0.6,
     tur="dortayak", omurga=[(-0.3, -0.2, 0.92), (0.0, 0.0, 1.08), (0.38, 0.17, 1.32)],
-    baslar={"": dict(boyun=[(0.32, 0.14, 1.45), (0.35, 0.16, 1.68), (0.4, 0.18, 1.9)], kafa=((0.4, 0.18, 1.9), (0.72, 0.28, 1.75)),
+    baslar={"": dict(boyun=[(0.32, 0.14, 1.45), (0.35, 0.16, 1.68), (0.4, 0.18, 1.9)], kafa=((0.4, 0.18, 1.9), (0.72, 0.28, 1.75)), kafa_kalin=0.17,
                      cene=((0.52, 0.22, 1.72), (0.68, 0.28, 1.6)))},
     on={"L": [(0.42, 0.28, 1.3), (0.5, 0.32, 1.18), (0.75, 0.35, 1.25), (0.83, 0.4, 1.02), (0.8, 0.43, 0.9)],
         "R": [(0.45, 0.06, 1.22), (0.52, 0.05, 1.08), (0.85, 0.1, 1.15), (0.95, 0.13, 0.9), (0.9, 0.14, 0.77)]},
@@ -293,56 +316,22 @@ M["tulpar_3"] = dict(
            "R": [(0.2, -0.12, 1.45), (0.3, -0.35, 1.75), (0.35, -0.52, 2.0), (0.5, -0.98, 2.3)]}, kanat_kalin=0.16,
     zincir={"kuyruk": ("kalca", [(-0.38, -0.33, 1.0), (-0.6, -0.45, 0.85), (-0.75, -0.55, 0.55), (-0.9, -0.65, 0.35)], 0.12, (1.6, 0.4)),
             "yele": ("boyun2", [(0.24, 0.12, 1.92), (0.08, 0.05, 1.74), (-0.05, 0.0, 1.48)], 0.15, (2.4, 0.5))},
-    sabit={"ense": ("boyun1", (0.2, 0.11, 1.5), (0.24, 0.13, 1.8), 0.14)},
-    durus=dict(egim=(-27, 0, 0), govde=(0.03, 0, -0.15), oL=(-0.28, 0.02, -0.82), oR=(-0.36, -0.08, -0.7), aL=(0, 0.04, -0.07), boyun=(6, 0, 0), kafa=(-4, 0, 0)),
+    sabit={"ense": ("boyun1", (0.2, 0.11, 1.5), (0.24, 0.13, 1.8), 0.14), "kulakL": ("kafa", (0.378, 0.224, 1.939), (0.363, 0.248, 2.03), 0.05), "kulakR": ("kafa", (0.46, 0.012, 1.936), (0.467, -0.011, 2.03), 0.05)},
+    durus=dict(egim=(-27, 0, 0), govde=(0.03, 0, -0.15), oL=(-0.28, 0.02, -0.82), oR=(-0.36, -0.08, -0.7), aL=(0, 0.04, -0.07), boyun=(16, 0, 0), kafa=(-2, 0, 0)),
     kalin=0.9, bacak_kalin=0.8, adim=0.5, devril=1, bekleme=dict(kanat=9), boyun_yat=-22)
 
 
-def saha_kalk(vurus, ucar=0.0):
-    def f(k):
-        """Geri çekilip şaha kalkar, kanatlarını açar, iki ön ayağıyla ezerek iner."""
-        P, h = k.P, k.boy
-        i, u = 0.35 * h, ucar * h
-        art = dict(aL=(0.1 * h, 0, u * 0.8, 25 if ucar else 0), aR=(0.04 * h, 0, u * 0.9, 25 if ucar else 0))
-        t = vurus
-        return [
-            (0, P(), YUMUSAK),
-            (0.3, P(govde=(-0.12 * h, 0, -0.14 * h), egim=(-4, 0, 0), boyun=(-16, 0, 0), kafa=(-6, 0, 0), kuyruk=(-10, 0, 0), kanat=(-22, 18, 0)), YUMUSAK),
-            (t - 0.26, P(govde=(0.02 * h, 0, 0.16 * h + u), egim=(38, 0, 0), gogus=(8, 0, 0), boyun=(8, 0, 0), kafa=(-22, 0, 0), cene=24, kuyruk=(-30, 0, 0), kanat=(34, -10, 0),
-                         ayak=dict(oL=(0.05 * h, 0, 0.75 * h + u, 95, 0), oR=(0.2 * h, 0, 0.95 * h + u, 80, 0), **art)), CIK),
-            (t - 0.17, P(govde=(0.06 * h, 0, 0.2 * h + u), egim=(42, 0, 0), gogus=(9, 0, 0), boyun=(2, 0, 0), kafa=(-26, 0, 0), cene=28, kuyruk=(-34, 0, 0), kanat=(40, -14, 0),
-                         ayak=dict(oL=(0.2 * h, 0, 0.95 * h + u, 60, 0), oR=(0.1 * h, 0, 0.78 * h + u, 90, 0), **art)), YUMUSAK),
-            (t, P(govde=(i, 0, -0.1 * h), egim=(-9, 0, 0), gogus=(-6, 0, 0), boyun=(-12, 0, 0), kafa=(-8, 0, 0), cene=10, kuyruk=(18, 0, 0), kanat=(-34, 6, 0),
-                  ayak=dict(o=(i * 1.2, 0, 0), a=(0.08 * h, 0, 0))), DAL),
-            (t + 0.11, P(govde=(i, 0, -0.17 * h), egim=(-11, 0, 0), gogus=(-8, 0, 0), boyun=(-18, 0, 0), kafa=(-10, 0, 0), cene=6, kuyruk=(24, 0, 0), kanat=(-40, 10, 0),
-                         ayak=dict(o=(i * 1.2, 0, 0), a=(0.08 * h, 0, 0))), CIK),
-            (t + 0.42, P(govde=(i * 0.6, 0, -0.02 * h), egim=(3, 0, 0), boyun=(12, 0, 0), kafa=(4, 0, 0), kanat=(12, 0, 0),
-                         ayak=dict(oL=(i * 0.8, 0, 0.16 * h, 45), oR=(i * 1.2, 0, 0), a=(0.06 * h, 0, 0))), YUMUSAK),
-            (t + 0.72, P(govde=(i * 0.15, 0, -0.02 * h), ayak=dict(oL=(0, 0, 0), oR=(i * 0.5, 0, 0.12 * h, 40), a=(0.02 * h, 0, 0))), YUMUSAK),
-            (t + 0.95, P(), YUMUSAK),
-        ], round(t + 0.95, 2), t, []
-    return f
-
-
-def toynak_dov(k):
-    """Tay hafifçe şahlanıp ön ayaklarını art arda vurur."""
-    P, h = k.P, k.boy
-    kal = dict(govde=(0.12 * h, 0, 0.1 * h), egim=(27, 0, 0), gogus=(7, 0, 0), kuyruk=(-26, 0, 0))
-    yuk, vur = (0.12 * h, 0, 0.72 * h, 95, 0), (0.55 * h, 0, 0.55 * h, 10, 0)
-    return [
-        (0, P(), YUMUSAK),
-        (0.24, P(govde=(-0.08 * h, 0, -0.1 * h), egim=(-3, 0, 0), boyun=(-12, 0, 0), kanat=(-10, 10, 0)), YUMUSAK),
-        (0.5, P(**kal, boyun=(6, 0, 0), kafa=(-16, 0, 0), kanat=(50, -20, 0), ayak=dict(oL=yuk, oR=yuk, a=(0.05 * h, 0, 0))), CIK),
-        (0.62, P(**kal, boyun=(-4, 0, 4), kafa=(-20, 0, 0), kanat=(10, 0, 0), ayak=dict(oL=yuk, oR=vur, a=(0.05 * h, 0, 0))), DAL),
-        (0.78, P(**kal, boyun=(-4, 0, -4), kafa=(-20, 0, 0), kanat=(48, -20, 0), ayak=dict(oL=vur, oR=yuk, a=(0.05 * h, 0, 0))), DAL),
-        (0.94, P(**kal, boyun=(-4, 0, 4), kafa=(-20, 0, 0), kanat=(10, 0, 0), ayak=dict(oL=yuk, oR=vur, a=(0.05 * h, 0, 0))), DAL),
-        (1.18, P(govde=(0.12 * h, 0, -0.1 * h), egim=(-6, 0, 0), boyun=(-10, 0, 0), kanat=(-10, 8, 0), ayak=dict(o=(0.16 * h, 0, 0), a=(0.05 * h, 0, 0))), DAL),
-        (1.4, P(govde=(0.04 * h, 0, 0), boyun=(6, 0, 0), ayak=dict(oL=(0.05 * h, 0, 0.1 * h, 40), oR=(0.1 * h, 0, 0), a=(0.03 * h, 0, 0))), YUMUSAK),
-        (1.62, P(), YUMUSAK),
-    ], 1.62, 0.62, []
-
-
-SALDIRI["tulpar_1"], SALDIRI["tulpar_2"], SALDIRI["tulpar_3"] = toynak_dov, saha_kalk(0.86), saha_kalk(0.98, 0.42)
+dondur(M["tulpar_2"], -16)
+dondur(M["tulpar_3"], -28)
+_kapali = {
+    1: {'L': [(60, -13, -10), (1, 13, 4), (7, 0, 6)], 'R': [(58, 12, 13), (1, -14, -3), (7, 0, -6)]},
+    2: {'L': [(63, -34, 27), (18, -1, 1), (-14, 9, 8)], 'R': [(54, 61, -31), (17, -8, -14), (-7, -3, -8)]},
+    3: {'L': [(90, -59, 13), (15, -12, 5), (-18, 19, 14)], 'R': [(67, 65, -19), (24, 15, 5), (-15, -15, -19)]},
+}  # kapat.py buldu
+for _t in (1, 2, 3):
+    M[f"tulpar_{_t}"].update(tulpar.EK[_t])
+    M[f"tulpar_{_t}"]["durus"] = {**M[f"tulpar_{_t}"].get("durus", {}), **({"oR": (-0.16, 0, -0.17, -24, -80)} if _t == 2 else {}), "kapali": _kapali[_t]}
+    SALDIRI[f"tulpar_{_t}"] = tulpar.SALDIRI[_t]
 
 # ================================================================ Gök: Abra
 # Göl ejderi: Göl Abrası boynunu yay gibi gerip atılır, kaplumbağa gövdeli Abra bütün ağırlığıyla çöker, Ulu Abra kapıp savurur.
@@ -522,14 +511,14 @@ M["merkut_1"] = dict(
     baslar={"": dict(boyun=[(0.46, 1.42), (0.5, 1.62), (0.54, 1.8)], kafa=((0.54, 1.8), (0.95, 1.76)), kalin=0.2, kafa_kalin=0.2)},
     bacak={"L": [(0.2, 0.25, 0.65), (0.27, 0.27, 0.38), (0.25, 0.28, 0.14), (0.55, 0.36, 0.05)], "R": [(0.2, -0.25, 0.65), (0.3, -0.27, 0.38), (0.32, -0.28, 0.14), (0.62, -0.33, 0.05)]},
     kanat={"L": [(0.3, 0.27, 1.45), (0.2, 0.62, 1.95), (0.12, 0.92, 1.6), (0.12, 1.02, 0.5)], "R": [(0.35, -0.27, 1.45), (0.52, -0.62, 1.95), (0.6, -0.92, 1.6), (0.62, -1.0, 0.45)]},
-    zincir={"kuyruk": ("kalca", [(0.05, 0.75), (-0.25, 0.5), (-0.5, 0.28), (-0.78, 0.08)], 0.16, (2.4, 0.5))}, yan_en=0.3)
+    zincir={"kuyruk": ("kalca", [(0.05, 0.75), (-0.25, 0.5), (-0.5, 0.28), (-0.78, 0.08)], 0.16, (2.4, 0.5))}, yan_en=0.3, kanat_dis=(0.3, 0.4, 0.7), kapan=dict(ilk=(-45, -80, -88, 55, 0, 0, 0), ilkR=(-45, -80, -88, 60, 60, 0, 0), ic=0.3, dis=0.5, uc=(-0.6, 0.25, 0.5)))
 M["merkut_2"] = dict(
     tur="kus", yer=0.1, omurga=[(0.18, 0.72), (0.28, 0.98), (0.32, 1.22)],
     baslar={"": dict(boyun=[(0.3, 1.2), (0.33, 1.38), (0.34, 1.52)], kafa=((0.34, 1.52), (0.7, 1.45)), kalin=0.15, kafa_kalin=0.14)},
     bacak={"L": [(0.15, 0.17, 0.66), (0.17, 0.2, 0.4), (0.16, 0.22, 0.2), (0.42, 0.27, 0.13)]},
     kanat={"L": [(0.12, 0.2, 1.22), (0.12, 0.5, 1.66), (0.08, 0.85, 1.9), (0.1, 1.27, 2.0)]},
     zincir={"kuyruk": ("kalca", [(0.05, 0.72), (-0.15, 0.52), (-0.38, 0.28), (-0.7, 0.1)], 0.2, (2.0, 0.5)),
-            "tuy": ("kuyruk1", [(-0.1, 0.3, 0.42), (0.15, 0.58, 0.32), (0.5, 0.55, 0.18), (0.7, 0.2, 0.08)], 0.1, (1.8, 0.5))}, yan_en=0.24)
+            "tuy": ("kuyruk1", [(-0.1, 0.3, 0.42), (0.15, 0.58, 0.32), (0.5, 0.55, 0.18), (0.7, 0.2, 0.08)], 0.1, (1.8, 0.5))}, yan_en=0.24, kanat_dis=(0.24, 0.34, 0.72))
 M["merkut_3"] = dict(
     tur="kus", yer=0.17, omurga=[(0.2, 0.05, 0.7), (0.38, 0, 0.9), (0.55, 0, 1.12)],
     baslar={"": dict(boyun=[(0.55, 0, 1.1), (0.61, 0.02, 1.25), (0.63, 0.02, 1.38)], kafa=((0.63, 0.02, 1.38), (0.8, 0, 1.38)), kalin=0.12, kafa_kalin=0.13)},

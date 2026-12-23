@@ -27,12 +27,16 @@ def iki(d):
     return {"L": d.get("L") or ayna(d["R"]), "R": d.get("R") or ayna(d["L"])}
 
 
+def acilar(R):
+    """Dönüşün (eğ, yatır, çevir) açıları: aci3'ün tersi."""
+    return np.degrees([math.atan2(R[2, 0], R[2, 2]), math.asin(np.clip(R[2, 1], -1, 1)), math.atan2(-R[0, 1], R[1, 1])])
+
+
 def duzelt(v, y):
     """Önce y derece sola döndürülmüş kemiğe v açısını uygulayan tek açı: eğme hep gövdenin yönünde kalır."""
     if not y:
         return v
-    R = aci3(v) @ aci3((0, 0, y))
-    return np.degrees([math.atan2(R[2, 0], R[2, 2]), math.asin(np.clip(R[2, 1], -1, 1)), math.atan2(-R[0, 1], R[1, 1])])
+    return acilar(aci3(v) @ aci3((0, 0, y)))
 
 
 def kur(m):
@@ -105,9 +109,9 @@ class Dortayak:
             self.isk.taban = m["taban"]
 
     def P(self, govde=(0, 0, 0), egim=(0, 0, 0), gogus=(0, 0, 0), boyun=(0, 0, 0), kafa=(0, 0, 0), cene=0, kuyruk=(0, 0, 0),
-          kanat=None, kanatL=None, kanatR=None, baslar=None, ayak=None, **ek):
+          kanat=None, kanatL=None, kanatR=None, kapa=None, baslar=None, ayak=None, **ek):
         """govde: kayma; egim: gövdenin ortasından (eğ, yatır, çevir). boyun açısı omurlara eşit dağılır.
-        kanat: (kaldır, geri topla, burk[, dirsek, bilek]) ; baslar: ad -> (boyun, kafa, çene) farkı.
+        kanat: (kaldır, geri topla, burk[, dirsek, bilek]) ; kapa: 1 gövdeye kapalı (durus["kapali"]), 0 açık, ikili verilirse (sol, sağ) ; baslar: ad -> (boyun, kafa, çene) farkı.
         ayak: oL/oR/aL/aR -> (ileri, sola, yukarı, topuk, parmak, bağ, dışa dönme, yatma); "o" ve "a" ikisini birden verir."""
         d = dict(self.bos)
         du = self.durus
@@ -141,6 +145,12 @@ class Dortayak:
                 d[f"kanat1_{t}"] = np.array([burk, kal * yan, topla * yan], float)
                 d[f"kanat2_{t}"] = np.array([0, kal * 0.25 * yan, dirsek * yan], float)
                 d[f"kanat3_{t}"] = np.array([0, kal * 0.3 * yan, bilek * yan], float)
+                if "kapali" in du:
+                    q = kapa if kapa is not None else 1.0
+                    q = q if np.isscalar(q) else q["LR".index(t)]
+                    for i, v in enumerate(du["kapali"][t]):
+                        ad = f"kanat{i + 1}_{t}"
+                        d[ad] = d[ad] * (1 if kapa is None else 1 - q) + np.array(v, float) * q
         for ad, v in {"kuyruk": kuyruk, **ek}.items():
             l = self.zincirler.get(ad, [ad] if ad in d else [])
             for a in l:

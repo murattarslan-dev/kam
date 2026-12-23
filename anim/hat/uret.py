@@ -11,6 +11,7 @@ import time
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cekirdek as c  # noqa: E402
@@ -41,12 +42,14 @@ def uret(ad, sade, cikti):
     else:
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f"{sade}/{ad}.blend"))
         model = bpy.data.objects["sade"]
+        if "dondur" in m:
+            model.data.transform(Matrix.Rotation(np.radians(m["dondur"]), 4, "Z"))
         c.gizli_yuzleri_sil(model, esik=m.get("gizli", 0.1))
         bpy.ops.wm.save_as_mainfile(filepath=ince)
     k = govde(m)
     isk = k.isk
     onbellek = f"{sade}/{ad}.npz"
-    imza = repr([m.get('surum', 0), m.get('kirinti')] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
+    imza = repr([m.get('surum', 0), m.get('kirinti')] + ([m['kanat_dis']] if 'kanat_dis' in m else []) + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
     bagli = f"{sade}/{ad}_bagli.blend"  # ağırlıklar işaretler değişmedikçe saklanır
     if os.path.exists(onbellek) and os.path.exists(bagli) and str(np.load(onbellek)["imza"]) == imza:
         z = np.load(onbellek)
@@ -54,7 +57,7 @@ def uret(ad, sade, cikti):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(bagli))
         model = bpy.data.objects["sade"]
     else:
-        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006))
+        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
     if "yay" in m:
@@ -81,6 +84,8 @@ def uret(ad, sade, cikti):
         bilgi["ok"] = {"kemik": "kiris", "at": m["yay"]["an"]["birak"], "boy": m["yay"]["ok"]}
     if "kor" in m:  # gövdedeki korun parlaklığı: hareket -> [(an, güç)]; oyun çizer
         bilgi["kor"] = m["kor"]
+    if "simsek" in m:  # yelesinde çakan şimşek: hareket -> [(baş, son)]; oyun çizer
+        bilgi["simsek"] = m["simsek"]
     if "siper" in m:  # darbe hareketi vuruştan bu kadar önce başlar
         bilgi["siper"] = m["siper"]
     s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
