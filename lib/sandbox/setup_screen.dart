@@ -87,8 +87,9 @@ class _SetupScreenState extends State<SetupScreen> {
   bool get _practice => widget.practice;
   bool get _pvpPick => widget.pvp != PvpPick.none;
 
-  /// Izgaradaki kahramanlar: PvP'de yalnız sahip olunanlar.
-  List<SandboxHero> get _grid => _pvpPick
+  /// Izgaradaki kahramanlar: oyuncunun tarafında yalnız sahip olunanlar
+  /// (turnuvada kısıta uyanlar), rakipte hepsi. Rastgele de buradan seçer.
+  List<SandboxHero> _gridOf(Side side) => side == Side.a
       ? [
           for (final h in sandboxHeroes)
             if (HeroProgress.owns(h.def.id) &&
@@ -96,6 +97,8 @@ class _SetupScreenState extends State<SetupScreen> {
               h,
         ]
       : sandboxHeroes;
+
+  List<SandboxHero> get _grid => _gridOf(_editing);
 
   /// PvP: seçilen kahraman kimliklerini döndürür (ilk 3 saha, sonraki 2
   /// yedek); kurulumu PvP tarafı kurar.
@@ -237,7 +240,7 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   void _randomize(Side side) {
-    final ids = sandboxHeroes.map((h) => h.def.id).toList()..shuffle(_rnd);
+    final ids = [for (final h in _gridOf(side)) h.def.id]..shuffle(_rnd);
     setState(() => _picks[side] = ids.take(5).toList());
   }
 

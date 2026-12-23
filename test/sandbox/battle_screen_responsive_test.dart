@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/app/widgets/parchment.dart';
 import 'package:kam/sandbox/battle_cue_layer.dart';
@@ -7,6 +8,7 @@ import 'package:kam/sandbox/battle_screen.dart';
 import 'package:kam/sandbox/setup_screen.dart';
 import 'package:kam/sandbox/status_info.dart';
 import 'package:kam/sandbox/heroes.dart';
+import 'package:kam_core/kam_core.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 /// Savaş ekranı telefonlarda, katlanabilirlerde (kapalı/açık) ve
@@ -206,6 +208,12 @@ void main() {
       tester.view.physicalSize = e.value;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      GameServer.instance.debugSetData(
+        PlayerData.fromJson({
+          'unlocked': [for (final h in sandboxHeroes) h.def.id],
+        }),
+      );
+      addTearDown(() => GameServer.instance.debugSetData(PlayerData()));
       await tester.pumpWidget(
         const MaterialApp(home: SetupScreen(practice: true)),
       );
