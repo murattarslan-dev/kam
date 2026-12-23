@@ -27,6 +27,14 @@ def iki(d):
     return {"L": d.get("L") or ayna(d["R"]), "R": d.get("R") or ayna(d["L"])}
 
 
+def duzelt(v, y):
+    """Önce y derece sola döndürülmüş kemiğe v açısını uygulayan tek açı: eğme hep gövdenin yönünde kalır."""
+    if not y:
+        return v
+    R = aci3(v) @ aci3((0, 0, y))
+    return np.degrees([math.atan2(R[2, 0], R[2, 2]), math.asin(np.clip(R[2, 1], -1, 1)), math.atan2(-R[0, 1], R[1, 1])])
+
+
 def kur(m):
     o = [R3(p) for p in m["omurga"]]
     r = m.get("kalin", 1.0)
@@ -86,9 +94,15 @@ class Dortayak:
         self.boyunlar = {ad: [a for a in self.isk.sira if a.startswith(f"boyun{ad}") and a[5 + len(ad):].isdigit()
                               and len(a) == 6 + len(ad)] for ad in m["baslar"]}
         self.s = m.get("devril", 1)
-        self.durus = m.get("durus", {})
+        self.durus = dict(m.get("durus", {}))
+        self.duz = 0.0
+        if m.get("duz_bak"):  # görselde yana dönük duran baş, gövdenin baktığı yöne çevrilir
+            v = self.isk.uc("kafa") - self.isk.bas("kafa")
+            self.duz = -math.degrees(math.atan2(v[1], v[0]))
         if m.get("dusus") == "karin":
             self.isk.taban = 0.05
+        if "taban" in m:
+            self.isk.taban = m["taban"]
 
     def P(self, govde=(0, 0, 0), egim=(0, 0, 0), gogus=(0, 0, 0), boyun=(0, 0, 0), kafa=(0, 0, 0), cene=0, kuyruk=(0, 0, 0),
           kanat=None, kanatL=None, kanatR=None, baslar=None, ayak=None, **ek):
@@ -106,8 +120,8 @@ class Dortayak:
             fb, fk, fc = (baslar or {}).get(ad, ((0, 0, 0), (0, 0, 0), 0))
             b = np.array(boyun, float) + fb + du.get("boyun", (0, 0, 0))
             for a in l:
-                d[a] = b / len(l)
-            d[f"kafa{ad}"] = np.array(kafa, float) + fk + du.get("kafa", (0, 0, 0))
+                d[a] = duzelt(b / len(l), 0.5 * self.duz / len(l))
+            d[f"kafa{ad}"] = duzelt(np.array(kafa, float) + fk + du.get("kafa", (0, 0, 0)), 0.5 * self.duz)
             if f"cene{ad}" in d:
                 d[f"cene{ad}"] = np.array([-(cene + fc) + du.get("cene", 0), 0, 0], float)
         ayak = ayak or {}
@@ -188,6 +202,8 @@ class Dortayak:
             c, s = math.cos(f), math.sin(f)
             p = self.P(govde=(0.02, 0.02 * s, -0.04 * self.boy + 0.018 * math.sin(2 * f)), egim=(1.5 * math.sin(2 * f), 2.5 * s, 3 * c), gogus=(0, -2 * s, -6 * c),
                        boyun=(-6 + 3 * math.sin(2 * f), 0, 5 * c), kafa=(5, 0, 0), cene=6, kuyruk=(5, 0, 14 * s), kanat=(10 * s, 10, 0, 0, 0), ayak=ay)
+        if "kosu_poz" in self.m:
+            self.m["kosu_poz"](self, p)
         self.dalga(p, t, sure, 1.2)
         return p
 

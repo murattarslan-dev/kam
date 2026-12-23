@@ -2,6 +2,7 @@
 
 İşaretler seyreltilmiş modelin ön, yan ve üst görünüşünden okunur (x ileri, y sol, z yukarı).
 """
+import bozkurt
 from cekirdek import CIK, DAL, YUMUSAK
 
 M = {}      # "kahraman_kademe" -> işaretler
@@ -416,7 +417,7 @@ SALDIRI["bayanay_1"] = SALDIRI["bayanay_3"] = yay_cek
 SALDIRI["bayanay_2"] = mizrak
 
 # ================================================================ Yer: Bozkurt
-# Sırtını kabartıp siner, fırlayıp kapar. Börü hızlıca dişler, Bozkurt kapıp silkeler, Kök Börü pençesiyle indirip dişler.
+# Hareketleri bozkurt.py'de.
 
 M["bozkurt_1"] = dict(
     tur="dortayak", omurga=[(-0.55, 0.02, 0.98), (-0.05, 0.07, 1.0), (0.45, 0.1, 0.98)],
@@ -448,59 +449,9 @@ M["bozkurt_3"] = dict(
     bacak_kalin=0.9, devril=-1, yan_en=0.3, bekleme=dict(canli=0.9, sure=4.4))
 
 
-def isirik(sallama, guc=1.0):
-    def f(k):
-        """Siner, fırlar, kapar; sallama kadar silkeleyip geri çekilir."""
-        P, h = k.P, k.boy
-        ileri = 0.42 * h * guc
-        kap = dict(o=(ileri * 0.95, 0, 0), a=(0.1 * h, 0, 0))
-        l = [
-            (0, P(), YUMUSAK),
-            (0.3, P(govde=(-0.16 * h, 0, -0.2 * h), egim=(-4, 0, 0), gogus=(-6, 0, 0), boyun=(-16, 0, 0), kafa=(10, 0, 0), cene=8, kuyruk=(16, 0, 0)), YUMUSAK),
-            (0.42, P(govde=(-0.2 * h, 0, -0.24 * h), egim=(-5, 0, 0), gogus=(-8, 0, 0), boyun=(-20, 0, 0), kafa=(14, 0, 0), cene=14, kuyruk=(22, 0, 0)), YUMUSAK),
-            (0.54, P(govde=(0.2 * h, 0, 0.12 * h), egim=(13, 0, 0), gogus=(8, 0, 0), boyun=(16, 0, 6), kafa=(10, 4, 4), cene=40, kuyruk=(-10, 0, 0),
-                     ayak=dict(oL=(0.4 * h, 0, 0.32 * h, 30, -10), oR=(0.55 * h, 0, 0.42 * h, 40, -10), a=(0, 0, 0, 20))), DAL),
-            (0.66, P(govde=(ileri, 0, -0.06 * h), egim=(-6, 0, 0), gogus=(-5, 0, 0), boyun=(-6, 0, 0), kafa=(-10, 10, 0), cene=0, kuyruk=(-16, 0, 0),
-                     ayak=dict(o=(ileri * 0.95, 0, 0), a=(0.06 * h, 0, 0.02 * h, 34))), DAL),
-        ]
-        t = 0.66
-        for i in range(sallama):
-            y = 1 if i % 2 == 0 else -1
-            t += 0.115
-            l.append((t, P(govde=(ileri * 0.93, 0.03 * y, -0.12 * h), egim=(-5, 3 * y, 3 * y), gogus=(-4, 0, 6 * y), boyun=(-6, 0, 24 * y), kafa=(-8, 24 * y, 14 * y),
-                          cene=2, kuyruk=(-6, 0, -20 * y), ayak=kap), CIK))
-        l += [
-            (t + 0.14, P(govde=(ileri * 0.8, 0, -0.06 * h), egim=(4, 0, 0), boyun=(18, 0, 0), kafa=(6, 0, 0), cene=14, ayak=kap), CIK),
-            (t + 0.36, P(govde=(ileri * 0.3, 0, -0.05 * h), egim=(1, 0, 0), boyun=(4, 0, 0), cene=4,
-                         ayak=dict(oL=(ileri * 0.4, 0, 0.1 * h, 25), oR=(ileri * 0.2, 0, 0), aL=(0.02 * h, 0, 0.05 * h, 15), aR=(0.1 * h, 0, 0))), YUMUSAK),
-            (t + 0.62, P(), YUMUSAK),
-        ]
-        return l, round(t + 0.62, 2), 0.66, []
-    return f
-
-
-def pence_isirik(k):
-    """Kök Börü: şaha kalkıp iki pençesiyle bastırır, ardından dişini geçirir."""
-    P, h = k.P, k.boy
-    bas = dict(o=(0.45 * h, 0, 0), a=(0.08 * h, 0, 0))
-    return [
-        (0, P(), YUMUSAK),
-        (0.3, P(govde=(-0.12 * h, 0, -0.2 * h), egim=(-3, 0, 0), gogus=(-5, 0, 0), boyun=(-14, 0, 0), kafa=(8, 0, 0), cene=6, kuyruk=(16, 0, 0)), YUMUSAK),
-        (0.6, P(govde=(0.02 * h, 0, 0.2 * h), egim=(40, 0, 4), gogus=(10, 0, 5), boyun=(-6, 0, -4), kafa=(-24, 0, 0), cene=20, kuyruk=(-34, 0, 0),
-                ayak=dict(oL=(0.12 * h, 0, 0.75 * h, 55, -20), oR=(0.35 * h, 0, 1.0 * h, 40, -30), a=(0, 0, 0))), CIK),
-        (0.68, P(govde=(0.05 * h, 0, 0.22 * h), egim=(43, 0, 5), gogus=(11, 0, 6), boyun=(-4, 0, -4), kafa=(-24, 0, 0), cene=24, kuyruk=(-36, 0, 0),
-                 ayak=dict(oL=(0.15 * h, 0, 0.8 * h, 50, -20), oR=(0.4 * h, 0, 1.05 * h, 34, -30), a=(0, 0, 0))), YUMUSAK),
-        (0.84, P(govde=(0.38 * h, 0, -0.14 * h), egim=(-10, 0, 0), gogus=(-8, 0, 0), boyun=(-2, 0, 0), kafa=(-2, 0, 0), cene=34, kuyruk=(10, 0, 0), ayak=bas), DAL),
-        (0.93, P(govde=(0.42 * h, 0, -0.2 * h), egim=(-12, 0, 0), gogus=(-9, 0, 0), boyun=(-14, 0, 0), kafa=(-14, 12, 0), cene=0, kuyruk=(14, 0, 0), ayak=bas), DAL),
-        (1.06, P(govde=(0.38 * h, 0, -0.17 * h), egim=(-9, 4, 3), gogus=(-6, 0, 6), boyun=(-8, 0, 22), kafa=(-8, 24, 12), cene=2, kuyruk=(6, 0, -20), ayak=bas), CIK),
-        (1.18, P(govde=(0.36 * h, 0, -0.15 * h), egim=(-8, -4, -3), gogus=(-6, 0, -6), boyun=(-6, 0, -22), kafa=(-8, -22, -12), cene=2, kuyruk=(6, 0, 20), ayak=bas), CIK),
-        (1.36, P(govde=(0.24 * h, 0, -0.06 * h), egim=(3, 0, 0), boyun=(16, 0, 0), kafa=(6, 0, 0), cene=14, ayak=bas), CIK),
-        (1.6, P(govde=(0.1 * h, 0, -0.05 * h), boyun=(4, 0, 0), ayak=dict(oL=(0.18 * h, 0, 0.1 * h, 25), oR=(0.1 * h, 0, 0), a=(0.04 * h, 0, 0.0))), YUMUSAK),
-        (1.85, P(), YUMUSAK),
-    ], 1.85, 0.84, []
-
-
-SALDIRI["bozkurt_1"], SALDIRI["bozkurt_2"], SALDIRI["bozkurt_3"] = isirik(1, 1.05), isirik(3), pence_isirik
+for _t in (1, 2, 3):
+    M[f"bozkurt_{_t}"].update(bozkurt.EK[_t])
+    SALDIRI[f"bozkurt_{_t}"] = bozkurt.SALDIRI[_t]
 
 # ================================================================ Gök: Tulpar
 # Tay iki ön ayağıyla sırayla döver, Tulpar şaha kalkıp iner, Gök Tulpar kanat çırpıp havadan iner.

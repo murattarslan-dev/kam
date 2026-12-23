@@ -62,15 +62,19 @@ def uret(ad, sade, cikti):
     hareket = {
         "bekleme": (k.bekleme, m.get("bekleme", {}).get("sure", 4.0), True),
         "kosu": (k.kosu, m.get("kosu_sure", 0.64), True),
-        "darbe": (k.darbe(), 1.0, False),
+        "darbe": (m["darbe"](k) if "darbe" in m else k.darbe(), 1.0, False),
     }
+    for h, (f, sure) in m.get("ek", {}).items():  # kahramana özel ek döngüler
+        hareket[h] = (lambda t, sure, f=f: f(k, t, sure), sure, True)
+    if "yol" in m:  # rakibe gidiş ve dönüş biçimi: git/don süre, yaklas yolun payı, donus "geri" ya da "kac"
+        bilgi["yol"] = m["yol"]
     s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
     hareket["saldiri"] = (s, sure, False)
     # merminin çıktığı yer: kemiğin ucuna doğru kaç birim
     boy = lambda a: float(np.linalg.norm(isk.uc(a) - isk.bas(a)))  # noqa: E731
     bilgi["vurus"] = vurus
     bilgi["atis"] = [(a, t, round(e[0] if e else boy(a) * (1.0 if a.startswith("kafa") else 0.6), 3)) for a, t, *e in atis]
-    s, sure, yer = getattr(k, DUSUS.get(olum, olum))()
+    s, sure, yer = m["olum"](k) if "olum" in m else getattr(k, DUSUS.get(olum, olum))()
     hareket["olum"] = (s, sure, False)
     kare = {}
     for h, (kaynak, sure, dongu) in hareket.items():
