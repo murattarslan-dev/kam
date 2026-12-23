@@ -127,8 +127,7 @@ scenes:
       - sfx: zincir_kirilma
         tr: "Zincir düşer. Karanlıkta bir ayak sesi uzaklaşır; kara kam kaçmıştır."
         en: "The chain falls. In the dark, footsteps hurry away; the black shaman has fled."
-      - sfx: kalp_atisi
-        tr: "Delikanlı elini uzatır, dokunmaz. Ağır, yorgun, uzak bozkırları özleyen bir kalp duyar."
+      - tr: "Delikanlı elini uzatır, dokunmaz. Ağır, yorgun, uzak bozkırları özleyen bir kalp duyar."
         en: "The young man holds out his hand, but does not touch. He hears a heavy, weary heart that longs for the distant steppe."
       - tr: "Yılkı iyesi doğrulur, bir an ona bakar, sonra bozkıra doğru dörtnala uzaklaşır. Boynunda artık kimsenin zinciri yoktur; özgürdür. Delikanlı onu bağlamaz, ardından da çağırmaz."
         en: "The herd spirit rises, looks at him for a moment, then gallops off toward the steppe. No one's chain hangs from its neck now; it is free. The young man does not bind it, and does not call after it."

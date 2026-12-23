@@ -77,11 +77,9 @@ scenes:
     lines:
       - show: delikanli
         face: 2
-        sfx: kalp_atisi
         tr: "Delikanlı gözlerini kapar. Kendi kalbini dinler; sonra ormanın kıyısında, karanlıkta bekleyen yaratıklarının kalplerini."
         en: "The young man closes his eyes. He listens to his own heart; then to the hearts of his creatures waiting in the dark at the edge of the forest."
-      - sfx: kalp_atisi
-        tr: "Sonra bir kalp daha duyar. Ne kendi kalbidir bu, ne yaratıklarının."
+      - tr: "Sonra bir kalp daha duyar. Ne kendi kalbidir bu, ne yaratıklarının."
         en: "Then he hears one more heart. It is neither his own nor his creatures'."
       - fx: flash
         tr: "Göğsünde bir ateş yanar. Sıcak, ağır, eski. Doğduğundan beri içinde uyuyan bir şey."

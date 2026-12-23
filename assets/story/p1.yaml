@@ -25,7 +25,7 @@
 #          face: 2                ifade (karakter sahne boyunca bu ifadede
 #                                 kalır, yeni sahnede 1'e döner)
 #          fx: shake | flash      satırla birlikte ekran etkisi
-#          sfx: kalp_atisi        satır başlarken bir kez çalan ses
+#          sfx: kilic_cekme       satır başlarken bir kez çalan ses
 #                                 (assets/audio/sfx/ dosya adı)
 #   music: sahnenin müziği (sakin, mutlu, gergin, kederli, destansi, gizemli
 #          ya da sessiz); yazılmazsa önceki sahnenin müziği sürer
@@ -91,7 +91,6 @@ scenes:
         en: "For a while the wolf does not move. Then he brings his nose close to the boy's palm and sniffs."
       - show: cocuk
         face: 2
-        sfx: kalp_atisi
         tr: O an çocuk, kendi kalbinin yanında başka bir kalbin attığını duyar. Ağır, sabırlı, eski bir kalp.
         en: "In that moment the boy hears another heart beating beside his own. Heavy, patient, old."
       - show: cocuk

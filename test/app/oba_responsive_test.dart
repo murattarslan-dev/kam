@@ -14,6 +14,8 @@ import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/oba/oba_market.dart';
 import 'package:kam/app/oba/oba_screen.dart';
 import 'package:kam/app/oba/oba_service.dart';
+import 'package:kam/app/ranking/power_ranking.dart';
+import 'package:kam/app/ranking/ranking_screen.dart';
 import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/app/widgets/kam_widgets.dart';
@@ -89,6 +91,7 @@ void main() {
         playerId: 'p$i',
         name: i == 4 ? 'Çok Uzun Adlı Bozkır Kamı $i' : 'Kam $i',
         power: 40000 - i * 3100,
+        san: 940 + i * 37,
         role: i == 1
             ? ObaRole.lider
             : i <= 3
@@ -220,9 +223,56 @@ void main() {
     ),
   );
 
+  ClanRankingData clanRanks(RankBy by) => ClanRankingData(
+    by: by,
+    available: true,
+    mine: ClanRankEntry(rank: 128, oba: oba, power: 838200, san: 416),
+    top: [
+      for (var i = 0; i < 6; i++)
+        ClanRankEntry(
+          rank: i + 1,
+          oba: hits[i % 3],
+          power: 987654321 ~/ (i + 1),
+          san: 4200 ~/ (i + 1),
+        ),
+    ],
+  );
+  Widget ranks(Widget body) => Scaffold(
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        const KamBackdrop(asset: UiAsset.profileBackground),
+        SafeArea(
+          child: ListView(padding: const EdgeInsets.all(12), children: [body]),
+        ),
+      ],
+    ),
+  );
+
   final screens = <String, (ObaState, Widget Function())>{
     'obasiz': (noOba, () => ObaScreen(demoHits: hits)),
     'oba_lider': (leaderState, () => const ObaScreen(demoHits: [])),
+    'siralama_boylar': (
+      leaderState,
+      () => ranks(ClanRankingBody(data: clanRanks(RankBy.power))),
+    ),
+    'siralama_boylar_san': (
+      leaderState,
+      () => ranks(ClanRankingBody(data: clanRanks(RankBy.san))),
+    ),
+    'siralama_boyum': (
+      leaderState,
+      () => ranks(
+        RankingBody(
+          header: oba.name,
+          data: PowerRanking.rankMembers(members, myId: 'p1', by: RankBy.san),
+        ),
+      ),
+    ),
+    'siralama_boysuz': (
+      const ObaState(loaded: true),
+      () => const RankingScreen(scope: RankScope.myClan),
+    ),
     'oba_pazari': (leaderState, market),
     'oba_pazari_obasiz': (const ObaState(loaded: true), market),
     'oba_sohbet': (leaderState, () => const ChatScreen(oba: true)),
