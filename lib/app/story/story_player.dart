@@ -12,6 +12,7 @@ import '../audio/sfx.dart';
 import '../audio/tap_sound.dart';
 import '../heroes/hero_catalog.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../profile/story_avatars.dart';
 import '../server/battle_room.dart';
 import '../theme.dart';
 import '../widgets/kam_dialog.dart';
@@ -155,6 +156,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     if (id == null) return;
     final member = _script.cast[id]!;
     _stage[member.left] = id;
+    StoryAvatar.markSeen(member.portraitFor(1));
     if (_lineData.face != null) _faces[id] = _lineData.face!;
   }
 

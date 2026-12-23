@@ -550,7 +550,7 @@ abstract class L {
   /// No description provided for @avatarHint.
   ///
   /// In tr, this message translates to:
-  /// **'Sahip olduğun kahramanların açtığın kademe portrelerinden birini seç. Diğer kamlar da bunu görür.'**
+  /// **'Sahip olduğun kahramanların açtığın kademe portrelerinden ya da hikayede tanıştığın karakterlerden birini seç. Diğer kamlar da bunu görür.'**
   String get avatarHint;
 
   /// No description provided for @avatarDefault.
