@@ -20,6 +20,7 @@ class TraitRow extends StatelessWidget {
     required this.body,
     this.name,
     this.image,
+    this.note,
     this.parchment = false,
   });
 
@@ -31,6 +32,9 @@ class TraitRow extends StatelessWidget {
 
   /// Simge yerine görsel (kilim element ikonu, takım amblemi).
   final String? image;
+
+  /// Açıklamanın altındaki küçük vurgu (bedel, bekleme, kilit).
+  final String? note;
 
   /// Parşömen üstünde (takım kuralları penceresi).
   final bool parchment;
@@ -97,6 +101,18 @@ class TraitRow extends StatelessWidget {
                 body,
                 style: TextStyle(fontSize: 12.5, height: 1.3, color: ink),
               ),
+              if (note != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  note!,
+                  style: TextStyle(
+                    fontFamily: KamFonts.title,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11.5,
+                    color: parchment ? KamColors.kilimRed : KamColors.gold,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

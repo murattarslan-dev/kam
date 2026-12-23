@@ -113,4 +113,36 @@ void main() {
       await close(tester);
     });
   }
+
+  for (final (name, size) in const [
+    ('kucuk', Size(320, 568)),
+    ('telefon', Size(390, 844)),
+    ('tablet', Size(1280, 800)),
+  ]) {
+    testWidgets('bilgi simgesi pasif ve Tözleri açar ($name)', (tester) async {
+      await open(tester, const SetupScreen(practice: true), size: size);
+      final info = find.bySemanticsLabel(RegExp('^Bozkurt: pasif'));
+      await shoot(tester, 'bilgi_${name}_kart');
+      await tester.tap(find.text('TULPAR'));
+      await tester.pump(const Duration(seconds: 1));
+      // Kart dönmez: arkadaki özellikler görünmeden pencere açılır.
+      await tester.tap(info);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Saldırı'), findsOneWidget); // yalnız Tulpar'ın arkası
+      expect(find.textContaining('DİŞİNE KAN DEĞEN'), findsOneWidget);
+      expect(find.textContaining('ULUMA'), findsOneWidget);
+      expect(find.textContaining('BÖRÜ YÜREĞİ'), findsOneWidget);
+      expect(
+        find.textContaining('2.\u00a0kademede\u00a0açılır'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('3.\u00a0kademede\u00a0açılır'),
+        findsOneWidget,
+      );
+      await shoot(tester, 'bilgi_${name}_pencere');
+      await close(tester);
+    });
+  }
 }
