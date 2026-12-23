@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:kam_core/kam_core.dart' show Loot, chapterLoot;
+import 'package:kam_engine/kam_engine.dart' show Battle;
 
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
+import '../server/battle_room.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
@@ -936,6 +938,17 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
       ..showSnackBar(parchmentSnack(l.chapterMissing));
     return;
   }
+  // Yarım kalmış savaşı varsa kaldığı yerden sürdürebilir (Murat 23 Ara).
+  var paused = await BattleRoom.unfinishedStory({
+    for (final s in script.scenes)
+      for (final line in s.lines) ?line.battle,
+  });
+  if (!context.mounted) return;
+  if (paused != null) {
+    final resume = await _askResume(context, paused);
+    if (resume == null || !context.mounted) return;
+    if (!resume) paused = null;
+  }
   while (script != null && context.mounted) {
     final index = storyChapters.indexOf(chapter);
     final next = index + 1 < storyChapters.length
@@ -954,11 +967,35 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
           ? () => progress.finishChapter(index)
           : null,
       onDouble: () => progress.doubleChapter(index),
+      resume: paused,
     );
+    paused = null;
     if (end != StoryEnd.next || next == null) return;
     chapter = next;
     script = nextScript;
   }
+}
+
+/// Yarım kalan savaş sürsün mü: true devam, false baştan, null vazgeçti.
+Future<bool?> _askResume(BuildContext context, BattleRoom room) {
+  final battle = Battle.replay(room.setup, [
+    for (final m in room.history) m.action,
+  ]);
+  final round = battle.state.round;
+  return showParchmentDialog<bool>(
+    context,
+    title: tx('Yarım kalan savaş', 'Unfinished battle'),
+    message: tx(
+      'Bu bölümdeki savaşın $round. turda yarım kaldı. Baştan başlarsan '
+          'o savaş silinir.',
+      'Your battle in this chapter stopped at round $round. Starting over '
+          'discards it.',
+    ),
+    actions: [
+      ParchmentAction(tx('Baştan başla', 'Start over'), false),
+      ParchmentAction(tx('Devam et', 'Continue'), true, primary: true),
+    ],
+  );
 }
 
 Future<void> showSideStorySheet(BuildContext context, SideStory s) {

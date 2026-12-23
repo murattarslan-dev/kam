@@ -281,9 +281,13 @@ Deno.serve(async (req) => {
       if (!res.error && action === "battle_start") {
         const rec = res.result.record;
         if (arenaStart) await arenaStake(tx, uid, rec.meta.arena);
-        // Yarım kalan eski bot/hikaye savaşları kapanır.
+        // Yarım kalan eski savaşlar kapanır. Yarım hikaye savaşını yalnız
+        // yeni bir hikaye savaşı kapatır: oyuncu bölüme dönünce sürdürebilir
+        // (Murat 23 Ara).
+        const story = rec.kind === "hikaye";
         await tx`update public.battles set status = 'iptal', ended_at = now()
                  where player_a = ${uid} and kind in ${tx(BATTLE_KINDS)}
+                   and (${story} or kind <> 'hikaye')
                    and status = 'suruyor'`;
         const [b] = await tx`insert into public.battles
             (kind, player_a, seed, setup, status, phase, starts_at)

@@ -348,7 +348,9 @@ class _BattleScreenState extends State<BattleScreen>
     _record(_battle.openingEvents, sound: false);
     // Açılışta işleyen kurallar (besleme, haleler): yeniden bağlanılan
     // savaşta geçmişte kaldı, söylenmez.
-    if ((_pvp?.history.isEmpty ?? true) && (_room?.opening.isEmpty ?? true)) {
+    if ((_pvp?.history.isEmpty ?? true) &&
+        (_room?.opening.isEmpty ?? true) &&
+        (_room?.history.isEmpty ?? true)) {
       final opening = _battle.openingEvents;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -373,6 +375,24 @@ class _BattleScreenState extends State<BattleScreen>
       _fx.reset();
       pvp.waitingForRival = !_s.isOver && _s.current != _me;
     }
+    final resumed = room != null && room.history.isNotEmpty;
+    if (resumed) {
+      // Yarım kalan savaş: oynanmış hamleler sessizce geçilir.
+      for (final m in room.history) {
+        final res = _battle.apply(m.action);
+        if (!res.accepted) break;
+        _moves++;
+        _hashAt[_moves] = _s.hash;
+        _stats.add(_s, res.events);
+        for (final e in res.events) {
+          if (eventText(_s, e) case final t?) _log.add(t);
+        }
+      }
+      _fx.reset();
+      // Öğretici ilk turları anlatır; ortasından başlayamaz.
+      _tut = widget.coach?.tutorial.length ?? 0;
+      _round2Said = true;
+    }
     if (room != null) {
       room.listen(_offerRoom);
       for (final m in room.opening) {
@@ -380,7 +400,7 @@ class _BattleScreenState extends State<BattleScreen>
       }
     }
     final coach = widget.coach;
-    if (coach != null && _restarts == 1) {
+    if (coach != null && _restarts == 1 && !resumed) {
       _tips.addAll([for (final l in coach.opening) _Tip(null, l)]);
       if (_tip == null && _tips.isNotEmpty) _nextTip();
     }

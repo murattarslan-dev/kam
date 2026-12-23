@@ -66,6 +66,7 @@ class BattleRoom {
     this.opening,
     this._args, {
     this.info = const {},
+    this.history = const [],
   });
 
   /// Sunucunun açılışta eklediği bilgiler (ör. turnuva rakibinin adı).
@@ -75,6 +76,10 @@ class BattleRoom {
   final String id;
   final BattleRecord record;
   final BattleSetup setup;
+
+  /// Yarım kalmış savaş sürdürülüyorsa şimdiye kadarki hamleler; ekran
+  /// bunları sessizce oynayıp kaldığı yerden açılır.
+  final List<RoomMove> history;
 
   /// İlk sıra bottaysa botun açılış hamleleri.
   final List<RoomMove> opening;
@@ -125,6 +130,73 @@ class BattleRoom {
       _moves(r.result['moves']),
       args,
       info: Map<String, Object?>.from(r.result['info'] as Map? ?? const {}),
+    );
+  }
+
+  /// Oyuncunun yarım kalmış hikaye savaşı (uygulama kapandı ya da çöktü):
+  /// [stories] içindeki savaşlardan sunucuda hâlâ süreni. Yoksa, okunamazsa
+  /// ya da kurallar o günden beri değiştiyse (günlük aynı sonucu vermiyor)
+  /// null.
+  static Future<BattleRoom?> unfinishedStory(Set<String> stories) async {
+    if (stories.isEmpty) return null;
+    try {
+      final found = await _findStory(stories);
+      if (found == null) return null;
+      final (id, raw) = found;
+      final record = BattleRecord.fromJson(raw);
+      final setup = record.setup();
+      final args = {'kind': 'story', 'story': record.story};
+      final log = await BattleRoom._(
+        id,
+        record,
+        setup,
+        const [],
+        args,
+      ).fetchLog();
+      if (log == null) return null;
+      final battle = Battle.start(setup);
+      for (final m in log) {
+        if (!battle.apply(m.action).accepted) return null;
+        if (m.hash != 0 && m.hash != battle.state.hash) return null;
+      }
+      if (battle.state.isOver) return null;
+      return BattleRoom._(id, record, setup, const [], args, history: log);
+    } catch (e) {
+      debugPrint('Yarım hikaye savaşı okunamadı: $e');
+      return null;
+    }
+  }
+
+  static Future<(String, Map<String, Object?>)?> _findStory(
+    Set<String> stories,
+  ) async {
+    final local = GameServer.instance.localBattles;
+    if (local != null) {
+      for (final e in local.entries.toList().reversed) {
+        if (!e.value.over && stories.contains(e.value.record['story'])) {
+          return (e.key, e.value.record);
+        }
+      }
+      return null;
+    }
+    final db = Supabase.instance.client;
+    final me = db.auth.currentUser?.id;
+    if (me == null) return null;
+    final row = await db
+        .from('battles')
+        .select('id, setup')
+        .eq('player_a', me)
+        .eq('kind', 'hikaye')
+        .eq('status', 'suruyor')
+        .inFilter('setup->>story', stories.toList())
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 10));
+    if (row == null) return null;
+    return (
+      row['id'] as String,
+      Map<String, Object?>.from(row['setup'] as Map),
     );
   }
 
