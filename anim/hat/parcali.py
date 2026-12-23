@@ -1,13 +1,17 @@
-"""Parçalı hat: eklemleri elle işaretlenmiş iskelet (her baş, kanat bölümü ve kuyruk dalı ayrı kemik),
-yumuşatılmış ağırlıklar, 24 fps hareketler. İki çıktı verir:
+"""Gerçek 3D hat: TRELLIS modeli -> iç kabuğu atılmış, seyreltilmiş, yeniden dokulanmış, iskeletli ve
+hareketli tek GLB. Oyun modeli doğrudan çizer; kare üretilmez.
 
-  kareler: python3 parcali.py kare  --glb MODEL --out KLASOR [--yon 45|225] [--boyut 512] [--adim 2]
-  model:   python3 parcali.py model --glb MODEL --out DOSYA.glb [--ucgen 12000] [--doku 1024]
+  python3 parcali.py --glb MODEL.glb --out DOSYA.glb [--ucgen 14000] [--doku 1024] [--ara sade.blend]
 
+--ara: seyreltilmiş modeli saklar; varsa oradan başlar (hareket üstünde çalışırken 40 sn kazandırır).
+
+Hareket üç katmandan oluşur:
+  1. anahtar pozlar (POZ), her birinin kendi hız eğrisi var: hazırlık yavaş, vuruş hızlı, iniş sert
+  2. ayaklar yere basar: gövde oynarken bacakları ters kinematik çözer
+  3. boyun, kanat ucu ve kuyruk yaylıdır (YAY): gövdeyi geriden izler, savrulur, sonra oturur
 Deneme: Semruk 2. kademe. Eklem yerleri EKLEM'de, model +X'e bakarken, hat.normallestir birimiyle.
 """
 import argparse
-import json
 import math
 import os
 import sys
@@ -19,9 +23,8 @@ from mathutils import Quaternion, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hat  # noqa: E402
 
-FPS = 24
-HAREKET = {"bekleme": (72, True), "saldiri": (40, False), "darbe": (20, False), "olum": (48, False)}
-VURUS = 20  # saldırıda ateşin çıktığı kare
+FPS = 30
+ALT = 8  # yay hesabında kare başına alt adım
 
 # ad: (baş, uç, ebeveyn). _L ekli olanlar +Y tarafı; _R aynadan üretilir (boyun/kafa hariç).
 EKLEM = {
@@ -60,7 +63,8 @@ def bolgeler(P):
     """Her köşenin hangi kemiklerden etkilenebileceği: kanat tüyü bacağa, kuyruk gövdeye bulaşmasın."""
     x, y, z = P.T
     ay = np.abs(y)
-    kanat = (ay > 0.33) & (x > 0.4) & ((z > 0.62) | (ay > 0.72))
+    gaga = z > 1.42 + 1.5 * (ay - 0.33)  # yana bakan gagalar kanadın hizasına uzanır
+    kanat = (ay > 0.33) & (x > 0.4) & ((z > 0.62) | (ay > 0.72)) & ~(gaga & (ay < 0.62))
     bas = (z > 1.42) & ~kanat
     kuyruk = (x < 0.36) & (z < 0.95) & ~kanat
     bacak = (z < 0.55) & (ay > 0.04) & ~kanat & ~kuyruk
@@ -133,179 +137,283 @@ def iskelet():
     for a, (_, _, e) in EKLEM.items():
         if e:
             eb[a].parent = eb[e]
+    for t in "LR":  # ayağın basacağı yer; bacak buna uzanır
+        k = eb.new(f"hedef_{t}")
+        k.head, k.tail = Vector(EKLEM[f"ayak_{t}"][0]), Vector(EKLEM[f"ayak_{t}"][1])
+        k.roll = eb[f"ayak_{t}"].roll
+        k.use_deform = False
     bpy.ops.object.mode_set(mode="OBJECT")
+    for t in "LR":
+        ik = arm.pose.bones[f"bacak2_{t}"].constraints.new("IK")
+        ik.target, ik.subtarget, ik.chain_count = arm, f"hedef_{t}", 2
+        d = arm.pose.bones[f"ayak_{t}"].constraints.new("COPY_ROTATION")
+        d.target, d.subtarget = arm, f"hedef_{t}"
     return arm
 
 
 # ---------------------------------------------------------------- hareketler
-# Açılar derece: (eğ: + burun yukarı, kaldır: + kanadı/yanı yukarı, çevir: + sola/+Y'ye bakış)
+# Kemik açıları derece: (eğ: + burun yukarı / kuyruk aşağı, kaldır: + kanat yukarı, çevir: + sola)
+# "govde": gövdenin (ileri, sola, yukarı) kayması; "hedef_*": ayağın kayması ve ayak ucu eğimi.
 
-def ikili(d, ad, eg=0, kaldir=0, cevir=0):
-    d[ad + "_L"] = (eg, kaldir, cevir)
-    d[ad + "_R"] = (eg, -kaldir, -cevir)
-
-
-def kanat(d, kalk, ac, tuy, one=0):
-    """kalk: omuzdan kaldırma, ac: bilekten açılma, tuy: uç tüylerin savrulması, one: öne çekme."""
-    ikili(d, "kanat1", kaldir=kalk * 0.6, cevir=one * 0.6)
-    ikili(d, "kanat2", kaldir=kalk * 0.4, cevir=one * 0.4)
-    ikili(d, "kanat3", kaldir=ac)
-    ikili(d, "kanat4", kaldir=tuy)
+# (frekans Hz, sönüm): düşük frekans geride kalır, düşük sönüm sallanır
+YAY = {"govde": (0, 0), "hedef": (0, 0), "kalca": (0, 0), "gogus": (9, 0.8), "boyun1": (6, 0.7), "boyun2": (5, 0.6),
+       "boyun3": (4.4, 0.55), "kafa": (6, 0.65), "kanat1": (8, 0.8), "kanat2": (6, 0.65), "kanat3": (4.2, 0.5),
+       "kanat4": (3.0, 0.38), "kuyruk1": (3.4, 0.5), "kuyruk2": (2.6, 0.42), "kuyruk3": (2.1, 0.38), "kuyruk4": (1.8, 0.34),
+       "tuy1": (2.4, 0.38), "tuy2": (1.9, 0.32)}
+# gövde yukarı hızlanınca uçlar aşağıda kalır: (hangi açı, birim/sn² başına derece)
+ATALET = {"kanat3": (1, -0.35), "kanat4": (1, -0.7), "kuyruk2": (0, 0.08), "kuyruk3": (0, 0.14), "kuyruk4": (0, 0.2)}
 
 
-def boyun(d, t, eg=0, cevir=0, yat=0, kafa=(0, 0, 0)):
-    for i in (1, 2, 3):
-        d[f"boyun{i}_{t}"] = (eg / 3, yat / 3, cevir / 3)
-    d[f"kafa_{t}"] = kafa
-
-
-def kuyruk(d, faz, yan, dik=0, ac=0):
-    """Dalga kökten uca gecikerek ilerler; ac: yan tüyleri yelpaze gibi açar."""
-    for i in range(1, 5):
-        d[f"kuyruk{i}"] = (dik * (0.5 if i == 1 else 0.2), 0, yan * (0.35 + 0.25 * i) * math.sin(faz - 0.75 * i))
-    for t, s in (("L", 1), ("R", -1)):
+def P(govde=(0, 0, -0.05), kalca=(0, 0, 0), gogus=(0, 0, 0), kanat=(-12, 8, 0, 26), kanatR=None,
+      boyunL=(0, -10, 0), kafaL=(0, 0, -14), boyunR=(0, 8, 0), kafaR=(0, 0, 8), kuyruk=(0, 0, 0),
+      ayakL=(0.05, 0, 0, 0), ayakR=(-0.06, 0, 0, 0)):
+    """Varsayılanlar duruş pozudur: ağırlık biraz çökük, kanatlar geriye yarı toplu, bir ayak önde.
+    kanat: (kaldırma, bilekten açılma, uç tüy, geriye çekme); boyun: (eğ, çevir, yatır); kuyruk: (eğ, çevir, yelpaze)."""
+    d = {"govde": govde, "kalca": kalca, "gogus": gogus}
+    for t, s, k, b, f, a in (("L", 1, kanat, boyunL, kafaL, ayakL), ("R", -1, kanatR or kanat, boyunR, kafaR, ayakR)):
+        d[f"kanat1_{t}"] = (0, s * k[0] * 0.6, s * k[3] * 0.6)
+        d[f"kanat2_{t}"] = (0, s * k[0] * 0.4, s * k[3] * 0.4)
+        d[f"kanat3_{t}"] = (0, s * k[1], 0)
+        d[f"kanat4_{t}"] = (0, s * k[2], 0)
+        for i in (1, 2, 3):
+            d[f"boyun{i}_{t}"] = (b[0] / 3, b[2] / 3, b[1] / 3)
+        d[f"kafa_{t}"] = f
+        d[f"hedef_{t}"] = a
         for i in (1, 2):
-            d[f"tuy{i}_{t}"] = (dik * 0.2, 0, 0.8 * yan * math.sin(faz - 1.5 - 0.7 * i) - s * ac)
-
-
-def karisim(anahtar, k):
-    """Anahtar pozlar arasında yumuşak geçiş; eksik kemik 0'dır."""
-    for (k0, a, ka), (k1, b, kb) in zip(anahtar, anahtar[1:]):
-        if k <= k1:
-            break
-    u = min(max((k - k0) / (k1 - k0), 0), 1)
-    u = u * u * (3 - 2 * u)
-    sifir = (0, 0, 0)
-    d = {ad: tuple((1 - u) * p + u * q for p, q in zip(a.get(ad, sifir), b.get(ad, sifir))) for ad in {*a, *b}}
-    return d, tuple((1 - u) * p + u * q for p, q in zip(ka, kb))
-
-
-def _poz(fn):
-    d = {}
-    fn(d)
+            d[f"tuy{i}_{t}"] = (0, 0, -s * kuyruk[2])
+    for i, p in enumerate((0.4, 0.25, 0.2, 0.15), 1):
+        d[f"kuyruk{i}"] = (kuyruk[0] * p, 0, kuyruk[1] * p)
     return d
 
 
-def _p_geril(d):
-    d["govde"], d["gogus"] = (8, 0, 0), (10, 0, 0)
-    kanat(d, 38, 48, 14, one=-18)
-    boyun(d, "L", eg=14, cevir=-10, kafa=(-14, 0, -40))
-    boyun(d, "R", eg=10, cevir=10, kafa=(-14, 0, 28))
-    kuyruk(d, 0, 0, dik=-16, ac=-6)
-    ikili(d, "bacak1", eg=-10)
-    ikili(d, "bacak2", eg=14)
+DUR = P()
+
+# Geçiş eğrileri, bir önceki pozdan buna
+YUMUSAK = lambda u: u * u * (3 - 2 * u)            # noqa: E731
+CIK = lambda u: 1 - (1 - u) ** 3                    # hızlı başlar, yavaşlayarak durur  # noqa: E731
+DAL = lambda u: u ** 2.4                            # yavaş başlar, hızlanarak çarpar   # noqa: E731
+
+# Sıçrayıp püskürme: çök, kanatla yüksel, havada nefes çek, iki kafa art arda püskür, sert in, otur.
+VURUS = 0.96  # sn, ilk ateş
+VURUS2 = 1.10
+SALDIRI = [
+    (0, DUR, YUMUSAK),
+    (0.34, P(govde=(-0.09, 0, -0.2), kalca=(-7, 0, 0), gogus=(-6, 0, 0), kanat=(34, 26, 8, 20), kuyruk=(-12, 0, -4),
+             boyunL=(-10, -14, 0), kafaL=(16, 0, -30), boyunR=(-8, 10, 0), kafaR=(14, 0, 20)), CIK),
+    (0.46, P(govde=(-0.11, 0, -0.23), kalca=(-9, 0, 0), gogus=(-6, 0, 0), kanat=(46, 36, 8, 18), kuyruk=(-16, 0, -6),
+             boyunL=(-14, -16, 0), kafaL=(20, 0, -36), boyunR=(-12, 12, 0), kafaR=(18, 0, 24)), YUMUSAK),
+    (0.64, P(govde=(0.02, 0, 0.36), kalca=(4, 0, 0), gogus=(4, 0, 0), kanat=(-34, 26, -8, 0), kuyruk=(10, 0, -8),
+             boyunL=(4, -14, 0), kafaL=(0, 0, -36), boyunR=(4, 12, 0), kafaR=(0, 0, 24),
+             ayakL=(-0.02, 0, 0.3, -38), ayakR=(-0.1, 0, 0.26, -42)), DAL),
+    (0.84, P(govde=(0.0, 0, 0.5), kalca=(12, 0, 0), gogus=(10, 0, 0), kanat=(44, 52, 14, 10), kuyruk=(20, 0, 10),
+             boyunL=(20, -14, 0), kafaL=(6, 0, -44), boyunR=(16, 12, 0), kafaR=(6, 0, 28),
+             ayakL=(0.04, 0, 0.46, -20), ayakR=(-0.02, 0, 0.42, -24)), CIK),
+    (0.95, P(govde=(0.17, 0, 0.44), kalca=(-9, 0, -5), gogus=(-8, 0, -6), kanat=(4, 46, -4, -4), kuyruk=(-4, 0, 12),
+             boyunL=(-30, -22, 0), kafaL=(40, 0, -48), boyunR=(12, 10, 0), kafaR=(4, 0, 28),
+             ayakL=(-0.02, 0, 0.42, -30), ayakR=(-0.08, 0, 0.38, -34)), DAL),
+    (1.09, P(govde=(0.12, 0, 0.42), kalca=(-7, 0, 6), gogus=(-8, 0, 7), kanat=(-16, 38, -8, -2), kuyruk=(-2, 0, 12),
+             boyunL=(10, -14, 0), kafaL=(12, 0, -40), boyunR=(-28, 20, 0), kafaR=(38, 0, 32),
+             ayakL=(0, 0, 0.4, -26), ayakR=(-0.06, 0, 0.36, -30)), CIK),
+    (1.24, P(govde=(0.02, 0, 0.4), kalca=(6, 0, 0), gogus=(6, 0, 0), kanat=(30, 50, 10, 4), kuyruk=(12, 0, 6),
+             boyunL=(8, -12, 0), kafaL=(8, 0, -34), boyunR=(12, 12, 0), kafaR=(8, 0, 24),
+             ayakL=(0.08, 0, 0.3, 10), ayakR=(0, 0, 0.27, 8)), YUMUSAK),
+    (1.46, P(govde=(0, 0, 0.0), kalca=(4, 0, 0), gogus=(4, 0, 0), kanat=(42, 54, 12, 6), kuyruk=(-6, 0, 4),
+             boyunL=(2, -12, 0), kafaL=(4, 0, -26), boyunR=(4, 10, 0), kafaR=(4, 0, 18)), DAL),
+    (1.56, P(govde=(0.03, 0, -0.2), kalca=(-9, 0, 0), gogus=(-7, 0, 0), kanat=(-6, 34, 4, 6), kuyruk=(-14, 0, 8),
+             boyunL=(-16, -12, 0), kafaL=(14, 0, -26), boyunR=(-14, 10, 0), kafaR=(12, 0, 18)), CIK),
+    (1.84, P(govde=(0, 0, -0.02), kalca=(2, 0, 0), gogus=(3, 0, 0), kanat=(-4, 14, 0, 20),
+             boyunL=(5, -10, 0), kafaL=(0, 0, -20), boyunR=(4, 8, 0), kafaR=(0, 0, 12)), YUMUSAK),
+    (2.2, DUR, YUMUSAK),
+]
+
+# Çarpma iki karede olur; gövde geri savrulur, sağ ayak adım atıp tutar, sonra başlar öne, tehditkâr döner.
+DARBE = [
+    (0, DUR, YUMUSAK),
+    (0.07, P(govde=(-0.13, 0.03, -0.03), kalca=(9, 0, 9), gogus=(12, 5, 10), kanat=(30, 34, -10, 0), kanatR=(14, 20, -8, 16),
+             boyunL=(-24, -4, 8), kafaL=(-18, 0, -10), boyunR=(-20, 10, 8), kafaR=(-16, 0, 6), kuyruk=(-6, -8, 4)), CIK),
+    (0.2, P(govde=(-0.24, 0.04, -0.06), kalca=(14, 0, 12), gogus=(13, 6, 12), kanat=(44, 46, 6, 0), kanatR=(26, 34, 4, 14),
+            boyunL=(28, 4, 10), kafaL=(20, 0, 4), boyunR=(24, 4, 12), kafaR=(18, 0, -4), kuyruk=(-14, -14, 8),
+            ayakR=(-0.2, 0, 0.09, -20)), CIK),
+    (0.32, P(govde=(-0.24, 0, -0.17), kalca=(2, 0, 8), gogus=(4, 2, 6), kanat=(20, 40, 4, 4), kanatR=(14, 32, 4, 10),
+             boyunL=(10, 0, 4), kafaL=(4, 0, -10), boyunR=(8, 6, 4), kafaR=(4, 0, 6), kuyruk=(-14, 6, 6),
+             ayakR=(-0.34, 0, 0, 0)), DAL),
+    (0.56, P(govde=(-0.08, 0, -0.13), kalca=(-8, 0, 0), gogus=(-6, 0, 0), kanat=(24, 36, 8, 8), kuyruk=(-10, 0, 4),
+             boyunL=(-16, -16, 0), kafaL=(24, 0, -36), boyunR=(-14, 12, 0), kafaR=(22, 0, 24),
+             ayakR=(-0.34, 0, 0, 0)), YUMUSAK),
+    (0.74, P(govde=(-0.02, 0, -0.07), kalca=(-3, 0, 0), kanat=(4, 16, 2, 20), kafaL=(6, 0, -26), kafaR=(6, 0, 16),
+             ayakR=(-0.18, 0, 0.08, -14)), YUMUSAK),
+    (1.0, DUR, YUMUSAK),
+]
+
+# Sendeler, son kez doğrulup bağırır, dizleri boşalırken kanatlarını toplar, sağ yanına devrilir (Murat 23 Ara):
+# önce gövde, sonra sağ kafa, en son sol kafa yere değer; ikisi de hafifçe sekip kalır.
+def yan(donme, z, kafa_l, kafa_r, **ek):
+    """Sağ yanına devrilmiş gövde. donme: devrilme açısı, z: gövde yüksekliği, kafa_*: boynun yere eğilmesi."""
+    v = dict(govde=(0, 0.12, z), kalca=(-4, donme, 6), gogus=(-4, 0, 4), kanat=(-70, 26, -8, 78), kanatR=(-55, 6, -10, 92),
+             boyunL=(-22, -10, kafa_l), kafaL=(-6, 0, -74), boyunR=(-8, 10, kafa_r), kafaR=(-6, 0, 44), kuyruk=(-6, -14, -24),
+             ayakL=(0.14, -0.2, 0.2, -30), ayakR=(-0.04, 0.16, 0.06, -40))
+    return P(**{**v, **ek})
 
 
-def _p_vur(d):
-    d["govde"], d["gogus"] = (-6, 0, 0), (-7, 0, 0)
-    kanat(d, 14, 46, 10, one=-12)
-    boyun(d, "L", eg=-22, cevir=-14, kafa=(42, 0, -52))
-    boyun(d, "R", eg=-12, cevir=12, kafa=(32, 0, 30))
-    kuyruk(d, 0, 0, dik=6, ac=12)
-    ikili(d, "bacak1", eg=9)
-    ikili(d, "bacak2", eg=-10)
+OLUM = [
+    (0, DUR, YUMUSAK),
+    (0.1, P(govde=(-0.12, 0, -0.04), kalca=(8, 0, 8), gogus=(12, 4, 8), kanat=(28, 34, -6, 0), kuyruk=(-10, 0, 0),
+            boyunL=(-20, -4, 6), kafaL=(-14, 0, -8), boyunR=(-16, 8, 6), kafaR=(-12, 0, 6)), CIK),
+    (0.42, P(govde=(-0.18, 0.09, -0.12), kalca=(4, -10, 10), gogus=(4, -8, 8), kanat=(-4, 18, 0, 20), kanatR=(30, 38, 10, 6),
+             boyunL=(-8, 6, -18), kafaL=(-10, -8, 6), boyunR=(12, 2, -16), kafaR=(4, -8, 0), kuyruk=(-10, -10, 4),
+             ayakL=(-0.2, 0.05, 0, 0)), YUMUSAK),
+    (0.84, P(govde=(-0.1, 0.02, -0.04), kalca=(9, 0, 0), gogus=(12, 0, 0), kanat=(34, 42, 10, 12), kuyruk=(-16, 0, 8),
+             boyunL=(16, -12, 0), kafaL=(30, 0, -44), boyunR=(12, 12, 0), kafaR=(28, 0, 28),
+             ayakL=(-0.2, 0.05, 0, 0)), CIK),
+    (1.0, P(govde=(-0.09, 0.02, -0.04), kalca=(10, 0, 0), gogus=(13, 0, 0), kanat=(37, 44, 10, 14), kuyruk=(-16, 0, 8),
+            boyunL=(18, -12, 0), kafaL=(34, 0, -44), boyunR=(14, 12, 0), kafaR=(30, 0, 28),
+            ayakL=(-0.2, 0.05, 0, 0)), YUMUSAK),
+    (1.34, P(govde=(-0.03, 0.06, -0.27), kalca=(-2, 16, 2), gogus=(-2, 6, 0), kanat=(-34, 20, 0, 52), kuyruk=(-10, 0, -8),
+             boyunL=(6, -10, -14), kafaL=(10, 0, -50), boyunR=(6, 10, -12), kafaR=(8, 0, 32),
+             ayakL=(-0.2, 0.05, 0, 0)), YUMUSAK),
+    (1.62, yan(80, -0.28, -14, -20), DAL),                       # gövde çarpar, boyunlar geride
+    (1.73, yan(73, -0.25, 24, 36), CIK),                         # gövde seker, sağ kafa vurur
+    (1.86, yan(81, -0.29, 76, 26, ayakL=(0.14, -0.2, 0.1, -36)), DAL),   # sol kafa vurur
+    (1.96, yan(79, -0.28, 60, 32, ayakL=(0.14, -0.2, 0.12, -36)), CIK),
+    (2.12, yan(81, -0.29, 80, 36, ayakL=(0.14, -0.2, 0.08, -40)), DAL),
+    (2.7, None, YUMUSAK),
+]
 
 
-def _p_vur2(d):
-    _p_vur(d)
-    kanat(d, 2, 34, -10, one=-6)
-    boyun(d, "L", eg=-12, cevir=-12, kafa=(32, 0, -50))
-    boyun(d, "R", eg=-24, cevir=14, kafa=(44, 0, 30))
+def bakis(t, sure, *duraklar):
+    """Kuş bakışı: baş bir yere kilitlenir, sonra çok hızlı başka yere döner. duraklar: (sn, açı)."""
+    v = duraklar[-1][1]
+    for sn, aci in duraklar:
+        u = min(max((t - sn) / 0.16, 0), 1)
+        v += (aci - v) * YUMUSAK(u)
+    return v
 
 
-def _p_darbe(d):
-    d["govde"], d["gogus"] = (9, 4, 6), (10, 4, 8)
-    kanat(d, 26, 34, -12, one=-14)
-    boyun(d, "L", eg=26, yat=12, cevir=14, kafa=(18, 10, 12))
-    boyun(d, "R", eg=14, yat=-10, cevir=-10, kafa=(26, -8, -16))
-    kuyruk(d, 0, 0, dik=16, ac=10)
+def bekleme(t):
+    """4 sn döngü: ağırlık bir ayaktan ötekine geçer, nefes, ayrı ayrı bakınan başlar, bir kez silkinen kanatlar."""
+    f = 2 * math.pi * t / 4
+    nefes = math.sin(2 * f)
+    silk = max(0, math.sin(math.pi * min(max((t - 2.45) / 0.75, 0), 1))) * math.sin(2 * math.pi * 6 * t)
+    kabar = max(0, math.sin(math.pi * min(max((t - 2.3) / 1.1, 0), 1)))
+    L = bakis(t, 4, (0.75, 14), (1.9, -40), (3.35, -14))
+    R = bakis(t, 4, (0.35, 26), (1.45, -12), (2.95, 34), (3.6, 8))
+    return P(govde=(0.012 * math.sin(f), 0.035 * math.sin(f), -0.05 + 0.014 * nefes),
+             kalca=(1.2 * nefes, 2.2 * math.sin(f), 2 * math.sin(f)), gogus=(2.4 * nefes, -2 * math.sin(f), 0),
+             kanat=(-12 + 4 * nefes + 22 * kabar + 3 * silk, 8 + 5 * nefes + 12 * kabar + 13 * silk, 0, 26 - 16 * kabar),
+             boyunL=(3 * nefes + 5 * math.sin(f), -10 + 0.45 * (L + 14), 3 * math.sin(f)), kafaL=(4 * math.sin(f + 1), 0, L),
+             boyunR=(3 * nefes - 6 * math.sin(f + 0.6), 8 + 0.4 * (R - 8), -3 * math.sin(f)), kafaR=(5 * math.sin(f + 2.4), 0, R),
+             kuyruk=(3 * nefes, 16 * math.sin(f - 0.8), 3 * math.sin(2 * f - 1)))
 
 
-def _p_sendele(d):
-    d["govde"], d["gogus"] = (6, 0, 0), (8, 0, 0)
-    kanat(d, 34, 44, 10)
-    boyun(d, "L", eg=24, yat=-14, kafa=(20, 0, 10))
-    boyun(d, "R", eg=10, yat=12, kafa=(10, 0, -10))
+def ucus(t):
+    """0,8 sn kanat çırpışı: inişte açık ve güçlü, kalkışta bilekten kırık; gövde çırpışla yükselir, başlar sabit kalır."""
+    f = 2 * math.pi * t / 0.8
+    f += 0.45 * math.sin(f)  # iniş kısa, kalkış uzun
+    s, c = math.sin(f), math.cos(f)
+    return P(govde=(0.02 * s, 0, 0.5 - 0.075 * c), kalca=(-26 + 4 * s, 0, 0), gogus=(-4 + 3 * s, 0, 0),
+             kanat=(10 + 44 * c, 34 + 26 * s, 6 - 10 * c, 4 - 10 * s), kuyruk=(6 + 5 * s, 4 * math.sin(f / 1), -6),
+             boyunL=(12 - 3 * s, -18, 0), kafaL=(18 - 4 * s, 0, -46), boyunR=(10 - 3 * s, 14, 0), kafaR=(16 - 4 * s, 0, 28),
+             ayakL=(-0.2, 0, 0.62 - 0.05 * c, -62), ayakR=(-0.26, 0, 0.58 - 0.05 * c, -66))
 
 
-def _p_cok(d):
-    d["kalca"], d["govde"], d["gogus"] = (-10, 0, 0), (-12, 0, 0), (-12, 0, 0)
-    kanat(d, -8, 30, 20, one=10)
-    boyun(d, "L", eg=-20, yat=-10, kafa=(-14, 0, 0))
-    boyun(d, "R", eg=10, yat=10, kafa=(6, 0, 0))
-    ikili(d, "bacak1", eg=62)
-    ikili(d, "bacak2", eg=-100)
-    ikili(d, "ayak", eg=40)
-    kuyruk(d, 0, 0, dik=10, ac=-4)
+# ad: (süre sn, döngü mü, anahtarlar ya da t -> poz)
+HAREKET = {"bekleme": (4.0, True, bekleme), "ucus": (0.8, True, ucus), "saldiri": (2.2, False, SALDIRI),
+           "darbe": (1.0, False, DARBE), "olum": (2.7, False, OLUM)}
 
 
-def _p_yat(d):
-    d["kalca"], d["govde"], d["gogus"] = (-26, 0, 0), (-16, 0, 0), (-12, 0, 0)
-    kanat(d, -18, 62, 24, one=6)
-    boyun(d, "L", eg=-52, yat=-16, cevir=16, kafa=(-6, 0, 16))
-    boyun(d, "R", eg=-50, yat=16, cevir=-20, kafa=(-4, 0, -18))
-    ikili(d, "bacak1", eg=84)
-    ikili(d, "bacak2", eg=-120)
-    ikili(d, "ayak", eg=40)
-    kuyruk(d, 0, 0, dik=24, ac=8)
+def ara_poz(anahtar, t):
+    """Anahtarlar arasında geçiş. Son pozu None olan hareket bir önceki pozda kalır."""
+    for (t0, a, _), (t1, b, egri) in zip(anahtar, anahtar[1:]):
+        if t <= t1:
+            break
+    if b is None:
+        return a
+    u = egri(min(max((t - t0) / (t1 - t0), 0), 1))
+    return {k: tuple(p + (q - p) * u for p, q in zip(a[k], b[k])) for k in a}
 
 
-SALDIRI = [(1, {}, (0, 0)), (13, _poz(_p_geril), (-0.1, 0.05)), (17, _poz(_p_geril), (-0.11, 0.05)),
-           (21, _poz(_p_vur), (0.14, -0.02)), (28, _poz(_p_vur2), (0.12, -0.02)), (40, {}, (0, 0))]
-DARBE = [(1, {}, (0, 0)), (5, _poz(_p_darbe), (-0.17, 0.02)), (10, _poz(_p_darbe), (-0.12, 0)), (20, {}, (0, 0))]
-OLUM = [(1, {}, (0, 0)), (10, _poz(_p_sendele), (-0.08, 0)), (24, _poz(_p_cok), (-0.02, -0.4)),
-        (38, _poz(_p_yat), (0.02, -0.56)), (48, _poz(_p_yat), (0.02, -0.56))]
-
-
-def hareket(ad, k, n):
-    """Kare k'daki (kemik açıları, kök kayması)."""
-    f = 2 * math.pi * (k - 1) / n
-    s = math.sin
-    if ad == "bekleme":  # üç kanat çırpışı değil: ağır nefes, başlar ayrı ayrı etrafı kollar, kuyruk dalgalanır
-        d = {"govde": (1.5 * s(2 * f), 0, 1.5 * s(f)), "gogus": (2 * s(2 * f), 0, 2 * s(f))}
-        kanat(d, 6 + 9 * s(2 * f), 10 + 12 * s(2 * f - 0.7), 9 * s(2 * f - 1.5), one=3 * s(f))
-        boyun(d, "L", eg=5 * s(f + 0.5), cevir=-14 + 16 * s(f), yat=5 * s(f + 1),
-              kafa=(5 * s(2 * f), 0, -10 + 16 * s(f - 0.5)))
-        boyun(d, "R", eg=6 * s(f + 2.6), cevir=10 + 14 * s(f + 2.2), yat=5 * s(f + 3),
-              kafa=(6 * s(2 * f + 1.4), 0, 8 + 18 * s(f + 1.7)))
-        kuyruk(d, f, 11, dik=-4 + 3 * s(f - 1), ac=4 * s(2 * f - 1))
-        return d, (0, 0.012 * (s(2 * f) - 1))
-    d, kok = karisim({"saldiri": SALDIRI, "darbe": DARBE, "olum": OLUM}[ad], k)
-    if ad != "olum" or k < 40:  # kuyruk ve uç tüyler hareketin ardından sallanır
-        g = math.sin(math.pi * (k - 1) / (n - 1)) if ad != "olum" else max(0, 1 - k / 40)
-        ek = {}
-        kuyruk(ek, 2 * f, 14 * g, ac=0)
-        for b, v in ek.items():
-            d[b] = tuple(p + q for p, q in zip(d.get(b, (0, 0, 0)), v))
-    return d, kok
+def hesapla(ad):
+    """Her kare için {kemik: değerler}: hedef pozlar yaylardan geçirilir."""
+    sure, dongu, kaynak = HAREKET[ad]
+    n = round(sure * FPS)
+    poz = kaynak if callable(kaynak) else (lambda t: ara_poz(kaynak, t))
+    tur = 3 if dongu else 1  # döngü oturana dek çevrilir, son tur alınır
+    dt = 1 / FPS / ALT
+    hedef = [poz(i * dt) for i in range(n * ALT + 1)]
+    adet = n * ALT
+    z = np.array([h["govde"][2] for h in hedef])
+    if dongu:
+        z = z[:-1]
+        ivme = (np.roll(z, -1) - 2 * z + np.roll(z, 1)) / dt ** 2
+        ivme = np.convolve(np.r_[ivme, ivme, ivme], np.ones(16) / 16, "same")[adet:2 * adet]
+        ivme = np.r_[ivme, ivme[0]]
+    else:
+        ivme = np.convolve(np.r_[0, z[2:] - 2 * z[1:-1] + z[:-2], 0] / dt ** 2, np.ones(16) / 16, "same")
+    ivme = np.clip(ivme, -40, 40)
+    cikti = [{} for _ in range(n + 1)]
+    for k in hedef[0]:
+        kok = k.split("_")[0]
+        frek, sonum = YAY[kok]
+        H = np.array([h[k] for h in hedef], float)
+        if kok in ATALET:
+            eksen, kat = ATALET[kok]
+            H[:, eksen] += ivme * kat * (-1 if k.endswith("_R") else 1)
+        if not frek:
+            for i in range(n + 1):
+                cikti[i][k] = tuple(H[i * ALT])
+            continue
+        w = 2 * math.pi * frek
+        x, v = H[0].copy(), np.zeros(H.shape[1])
+        for tr in range(tur):
+            for i in range(adet + 1):
+                if tr == tur - 1 and i % ALT == 0:
+                    cikti[i // ALT][k] = tuple(x)
+                if i < adet:
+                    v += (w * w * (H[i] - x) - 2 * sonum * w * v) * dt
+                    x += v * dt
+    if not dongu:  # son yarım saniyede yaylar tam hedefe oturur, beklemeye geçiş zıplamaz
+        s = min(12, n // 3)
+        for i in range(n - s, n + 1):
+            u = YUMUSAK((i - n + s) / s)
+            for k in cikti[i]:
+                cikti[i][k] = tuple(p + (q - p) * u for p, q in zip(cikti[i][k], hedef[i * ALT][k]))
+    return cikti
 
 
 def yaz(arm, ad):
-    n, _ = HAREKET[ad]
     arm.animation_data_create()
     act = bpy.data.actions.new(ad)
     act.use_fake_user = True
     arm.animation_data.action = act
-    dongu = HAREKET[ad][1]
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
     onceki = {}
-    for k in range(1, n + 1 + dongu):
-        d, kok = hareket(ad, k, n)
-        for pb in arm.pose.bones:
-            pb.rotation_mode = "QUATERNION"
-            eg, kal, cev = d.get(pb.name, (0, 0, 0))
+    for i, d in enumerate(hesapla(ad)):
+        for a, v in d.items():
+            if a == "govde":
+                pb = arm.pose.bones["kalca"]
+                pb.location = pb.bone.matrix_local.to_3x3().inverted() @ Vector(v)
+                pb.keyframe_insert("location", frame=i)
+                continue
+            pb = arm.pose.bones[a]
             ters = pb.bone.matrix_local.to_3x3().inverted()
-            qc, qk, qe = (Quaternion(ters @ Vector(e), math.radians(v))
-                          for e, v in (((0, 0, 1), cev), ((1, 0, 0), kal), ((0, -1, 0), eg)))
+            if a.startswith("hedef"):
+                pb.location = ters @ Vector(v[:3])
+                pb.keyframe_insert("location", frame=i)
+                eg, kal, cev = v[3], 0, 0
+            else:
+                eg, kal, cev = v
+            qc, qk, qe = (Quaternion(ters @ Vector(e), math.radians(x))
+                          for e, x in (((0, 0, 1), cev), ((1, 0, 0), kal), ((0, -1, 0), eg)))
             # gagalar yana baktığı için kafa önce öne çevrilir, sonra eğilir
-            q = qe @ qk @ qc if pb.name.startswith("kafa") else qc @ qk @ qe
-            if pb.name in onceki:
-                q.make_compatible(onceki[pb.name])
-            onceki[pb.name] = q
+            q = qe @ qk @ qc if a.startswith("kafa") else qc @ qk @ qe
+            if a in onceki:
+                q.make_compatible(onceki[a])
+            onceki[a] = q
             pb.rotation_quaternion = q
-            pb.keyframe_insert("rotation_quaternion", frame=k)
-        kp = arm.pose.bones["kok"]
-        kp.location = kp.bone.matrix_local.to_3x3().inverted() @ Vector((kok[0], 0, kok[1]))
-        kp.keyframe_insert("location", frame=k)
+            pb.keyframe_insert("rotation_quaternion", frame=i)
     return act
 
 
@@ -327,60 +435,6 @@ def doku_isle(img):
     img.pixels.foreach_set(a.ravel())
     img.update()
     img.pack()
-
-
-def malzeme(model):
-    """Yumuşak geçişli boyalı ışık + arkadan sıcak kenar ışığı (eski sert üç basamaklı gölgenin yerine)."""
-    for slot in model.material_slots:
-        nt = slot.material.node_tree
-        N, L = nt.nodes, nt.links
-        bsdf = next(x for x in N if x.type == "BSDF_PRINCIPLED")
-        doku = bsdf.inputs["Base Color"].links[0].from_socket
-        out = next(x for x in N if x.type == "OUTPUT_MATERIAL")
-        geo = N.new("ShaderNodeNewGeometry")
-
-        def nokta(yon):
-            v = N.new("ShaderNodeVectorMath")
-            v.operation = "DOT_PRODUCT"
-            v.inputs[1].default_value = Vector(yon).normalized()
-            L.new(geo.outputs["Normal"], v.inputs[0])
-            return v.outputs["Value"]
-
-        def rampa(kaynak, *renkler):
-            m = N.new("ShaderNodeMapRange")
-            m.inputs["From Min"].default_value = -1
-            L.new(kaynak, m.inputs["Value"])
-            r = N.new("ShaderNodeValToRGB")
-            e = r.color_ramp.elements
-            while len(e) < len(renkler):
-                e.new(0.5)
-            for el, (p, c) in zip(e, renkler):
-                el.position, el.color = p, (*c, 1)
-            L.new(m.outputs["Result"], r.inputs["Fac"])
-            return r.outputs["Color"]
-
-        def karis(tur, a, b, f=1.0):
-            m = N.new("ShaderNodeMix")
-            m.data_type, m.blend_type = "RGBA", tur
-            m.inputs["Factor"].default_value = f
-            L.new(a, m.inputs[6])
-            L.new(b, m.inputs[7])
-            return m.outputs[2]
-
-        ana = rampa(nokta((-0.45, -0.5, 0.75)), (0.1, (0.34, 0.27, 0.36)), (0.45, (0.7, 0.62, 0.62)),
-                    (0.72, (1.12, 1.03, 0.95)), (1.0, (1.45, 1.32, 1.15)))
-        kenar = rampa(nokta((0.6, 0.75, 0.35)), (0.72, (0, 0, 0)), (0.98, (0.5, 0.24, 0.08)))
-        renk = karis("ADD", karis("MULTIPLY", doku, ana), karis("MULTIPLY", kenar, doku))
-        ao = N.new("ShaderNodeAmbientOcclusion")
-        ao.inputs["Distance"].default_value = 0.25
-        ao.samples = 4
-        us = N.new("ShaderNodeMapRange")
-        us.inputs["To Min"].default_value = 0.45
-        L.new(ao.outputs["AO"], us.inputs["Value"])
-        em = N.new("ShaderNodeEmission")
-        L.new(renk, em.inputs["Color"])
-        L.new(us.outputs["Result"], em.inputs["Strength"])
-        L.new(em.outputs["Emission"], out.inputs["Surface"])
 
 
 def ic_yuzleri_sil(o, isin=40):
@@ -458,97 +512,52 @@ def sadelestir(yuksek, ucgen, boyut):
     nt.links.new(t.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
     yeni.pack()
     bpy.data.objects.remove(yuksek)
-    return o, yeni
+    return o
 
 
-def hazirla(glb, ucgen=None, doku=1024):
+def hazirla(glb, ucgen, doku):
     hat.sahneyi_temizle()
     model = hat.glb_yukle(glb, "90")
     hat.normallestir(model, "kanatli")
-    for p in model.data.polygons:
-        p.use_smooth = True
-    img = next(x for s in model.material_slots for n in s.material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"
-               for x in [n.inputs["Base Color"].links[0].from_node.image])
-    doku_isle(img)
-    if ucgen:
-        model, img = sadelestir(model, ucgen, doku)
+    bsdf = next(n for n in model.material_slots[0].material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    doku_isle(bsdf.inputs["Base Color"].links[0].from_node.image)
+    return sadelestir(model, ucgen, doku)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--glb", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--ucgen", type=int, default=14000)
+    p.add_argument("--doku", type=int, default=1024)
+    p.add_argument("--ara", help="seyreltilmiş modelin saklanacağı .blend")
+    a = p.parse_args()
+    if a.ara and os.path.exists(a.ara):
+        bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.ara))
+        model = bpy.data.objects["sade"]
+    else:
+        model = hazirla(a.glb, a.ucgen, a.doku)
+        if a.ara:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.ara))
+    b = next(x for x in model.material_slots[0].material.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+    b.inputs["Metallic"].default_value = 0
+    b.inputs["Roughness"].default_value = 1
     arm = iskelet()
     agirlik(model, arm)
-    return model, arm, img
-
-
-def kareler(a):
-    from bpy_extras.object_utils import world_to_camera_view as kgor
-    model, arm, _ = hazirla(a.glb)
-    malzeme(model)
-    arm.rotation_euler[2] = math.radians(a.yon)
-    hat.kamera_ve_render(a.boyut, "capraz")
-    sc = bpy.context.scene
-    sc.camera.data.ortho_scale = a.olcek
-    sc.cycles.samples = 24
-    bpy.context.view_layer.update()
-
-    def piksel(v):
-        z = kgor(sc, sc.camera, v)
-        return [round(z.x * a.boyut, 1), round((1 - z.y) * a.boyut, 1)]
-
-    meta = {"boyut": a.boyut, "fps": FPS // a.adim, "olcek": a.olcek, "zemin_noktasi": piksel(Vector((0, 0, 0))), "hareketler": {}}
-    for ad, (n, dongu) in HAREKET.items():
-        if a.yalniz and ad not in a.yalniz.split(","):
-            continue
-        yaz(arm, ad)
-        os.makedirs(f"{a.out}/{ad}", exist_ok=True)
-        ks = list(range(1, n + 1, a.adim))
-        for i, k in enumerate(ks, 1):
-            if a.secim and i not in a.secim:
-                continue
-            sc.frame_set(k)
-            sc.render.filepath = os.path.abspath(f"{a.out}/{ad}/{i:03d}.png")
-            bpy.ops.render.render(write_still=True)
-        h = meta["hareketler"][ad] = {"kare": len(ks), "dongu": dongu}
-        if ad == "saldiri":
-            sc.frame_set(VURUS)
-            bpy.context.view_layer.update()
-            h["vurus_karesi"] = (VURUS - 1) // a.adim + 1
-            h["agiz_noktasi"] = piksel(arm.matrix_world @ arm.pose.bones["kafa_L"].tail)
-    json.dump(meta, open(f"{a.out}/meta.json", "w"), indent=1)
-
-
-def model_yaz(a):
-    model, arm, img = hazirla(a.glb, a.ucgen, a.doku)
-    for s in model.material_slots:
-        nt = s.material.node_tree
-        b = next(x for x in nt.nodes if x.type == "BSDF_PRINCIPLED")
-        for ad in ("Metallic", "Roughness"):
-            for l in list(b.inputs[ad].links):
-                nt.links.remove(l)
-        b.inputs["Metallic"].default_value = 0
-        b.inputs["Roughness"].default_value = 1
+    bpy.context.scene.render.fps = FPS
     for ad in HAREKET:
         act = yaz(arm, ad)
         iz = arm.animation_data.nla_tracks.new()
         iz.name = ad
-        iz.strips.new(ad, 1, act)
+        iz.strips.new(ad, 0, act)
+        iz.mute = True
         arm.animation_data.action = None
-    sc = bpy.context.scene
-    sc.render.fps = FPS
+    for iz in arm.animation_data.nla_tracks:
+        iz.mute = False
     bpy.ops.export_scene.gltf(filepath=a.out, export_animation_mode="NLA_TRACKS", export_image_format="WEBP",
                               export_image_quality=82, export_optimize_animation_size=True, export_tangents=False)
     print("model:", len(model.data.polygons), "üçgen", os.path.getsize(a.out) // 1024, "KB")
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("is_", choices=["kare", "model"])
-    p.add_argument("--glb", required=True)
-    p.add_argument("--out", required=True)
-    p.add_argument("--yon", type=float, default=45)
-    p.add_argument("--boyut", type=int, default=700)
-    p.add_argument("--olcek", type=float, default=5.2, help="kameranın gördüğü en (birim); bugünkü kareler 3.8, kanat açılınca sığmıyor")
-    p.add_argument("--adim", type=int, default=2, help="1: 24 fps, 2: 12 fps")
-    p.add_argument("--yalniz")
-    p.add_argument("--secim", type=lambda s: [int(x) for x in s.split(",")], help="yalnız bu sıradaki kareler (deneme)")
-    p.add_argument("--ucgen", type=int, default=12000)
-    p.add_argument("--doku", type=int, default=1024)
-    a = p.parse_args()
-    (kareler if a.is_ == "kare" else model_yaz)(a)
+    main()
