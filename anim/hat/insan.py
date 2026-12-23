@@ -83,6 +83,8 @@ class Insan:
         if "silah_yon" in m:  # el kemiği elin kendisidir; pozlardaki yön ise tuttuğu silahın yönü
             v = np.array(m["silah_yon"], float)
             self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].yon0 = v / np.linalg.norm(v)
+        if "dayak" in m:  # asanın yere basan ucu
+            self.isk.uzuvlar["tut_L" if self.s > 0 else "tut_R"].dayak = np.array(m["dayak"], float)
         self.bos = self.isk.bos()
         self.halka = [a for a in self.isk.sira if a.startswith("halka")]
         self.zincirler = {}
@@ -91,11 +93,19 @@ class Insan:
         self.hz = self.isk.bas("kalca")[2]
 
     def el(self, yan, v):
-        """v: None (duruş) | (ileri, dışa, yukarı[, yön ileri, dışa, yukarı[, burulma]]) | ('+', kayma, yön sapması)"""
+        """v: None (duruş) | (ileri, dışa, yukarı[, yön ileri, dışa, yukarı[, burulma]]) | ('+', kayma, yön sapması)
+        | ('dik', ileri, yana, yön ileri, dışa, yukarı): asanın ucu yerde bu noktada"""
         t = "L" if yan > 0 else "R"
         d = self.bos[f"tut_{t}"].copy()
         if v is None:
             return d
+        if v[0] == "dik":
+            y = np.array(v[3:6], float) * (1, yan, 1)
+            d[3:6] = y / np.linalg.norm(y)
+            d[8:10] = v[1], v[2] * yan
+            return d
+        if len(d) > 7:
+            d[7] = 0
         if v[0] == "+":
             k = np.array(v[1], float)
             d[:3] += k * (1, yan, 1)

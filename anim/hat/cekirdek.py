@@ -91,6 +91,7 @@ class Uzuv:
     ip: dirsek/diz ipucu, dinlenme pozunda eklem düz duruyorsa kullanılır."""
 
     def __init__(self, ad, ust, alt, uc, uzay, ip, tarak=None, el=False):
+        self.dayak = None  # elde tutulan asanın yere basan ucu
         self.ad, self.ust, self.alt, self.uc, self.uzay, self.tarak, self.el = ad, ust, alt, uc, uzay, tarak, el
         self.ip = np.array(ip, float)
 
@@ -134,12 +135,15 @@ class Iskelet:
         for u in self.uzuvlar.values():
             if u.el:
                 p[u.ad] = np.r_[(self.bas(u.uc) - self.bas(u.ust)) / u.boy, u.yon0, 0.0]
+                if u.dayak is not None:
+                    p[u.ad] = np.r_[p[u.ad], 1.0, u.dayak[:2]]
             else:
                 p[u.ad] = np.zeros(8)
         return p
 
     # Uzuv değerleri:
     #   el:   omuza göre yer (kol boyu birimi: ileri, sola, yukarı), elin/silahın yönü, eksen etrafında burulma
+    #         dayak'lı elde (asa) ayrıca: bağ (1: asanın ucu yere basar, yön dünyaya göredir) ve ucun yerdeki yeri (x, y)
     #   ayak: (ileri, sola, yukarı) kayma, topuk kalkışı, parmak eğimi, bağ (1: ayak gövdeyle döner), dışa dönme, yatma
     def _uzuv(self, u, v, D, H):
         g = u.uzay
@@ -149,6 +153,10 @@ class Iskelet:
             Duc = yay_donme(D[g] @ u.yon0, yon) @ D[g]
             if v[6]:
                 Duc = donme(yon, v[6]) @ Duc
+            if u.dayak is not None and v[7] > 1e-3:
+                Dy = yay_donme(u.yon0, birim(v[3:6]))
+                hedef = hedef + (np.r_[v[8:10], u.dayak[2]] - Dy @ (u.dayak - self.bas(u.uc)) - hedef) * min(v[7], 1)
+                Duc = ara_donme(Duc, Dy, min(v[7], 1))
             uzak = np.linalg.norm(v[:3] - (self.bas(u.uc) - self.bas(u.ust)) / u.boy)
             k = YUMUSAK(min(uzak / 0.7, 1))
             ip = D[g] @ (u.ip0 * (1 - k) + birim(u.ip) * k)

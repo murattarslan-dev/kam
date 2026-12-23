@@ -2,7 +2,7 @@
 
   python3 yuz.py SADE_KLASORU KAYNAK_KLASORU tepegoz_1 ...
 
-Yüz bölgesine önden görselin kendisi izdüşürülür; istenmeyen göz çukurları düzlenir, gözün yeri hafifçe kabartılır.
+Yüz bölgesine önden görselin kendisi izdüşürülür. Tek gözlüde göz çukurları düzlenir, gözün yeri hafifçe kabartılır.
 """
 import os
 import sys
@@ -11,14 +11,21 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-# gorsel: görseldeki yer (piksel), model: önden görünüşte (y, z). tepe, burun ucu, ağız, iki yan kenar ve göz
+# yatay: (modelde y, görselde x) ; dikey: (modelde z, görselde y), önden görünüşte. ort: y değerlerinin sayıldığı orta (yoksa modelin ortası)
+# tekgoz: görselde gözün yeri. kazanc: verilmezse görselin rengi modelinkine yaklaştırılır.
 YUZ = {
-    "tepegoz_1": dict(dosya="tepegoz/perioglu_kaynak.jpg", g=dict(tepe=211, burun=481, agiz=545, sol=778, sag=1065, goz=(950, 406)),
-                      m=dict(tepe=2.0, burun=1.717, agiz=1.637, sol=-0.147, sag=0.147)),
-    "tepegoz_2": dict(dosya="tepegoz/tepegoz_kaynak.jpg", g=dict(tepe=313, burun=509, agiz=570, sol=792, sag=1011, goz=(928, 456)),
-                      m=dict(tepe=1.788, burun=1.603, agiz=1.53, sol=-0.108, sag=0.111)),
-    "tepegoz_3": dict(ort=0.0, dosya="tepegoz/demirdev_kaynak.jpg", g=dict(tepe=154, burun=339, agiz=401, sol=758, sag=962, goz=(860, 295)),
-                      m=dict(tepe=2.0, burun=1.83, agiz=1.762, sol=-0.008, sag=0.188)),
+    "tepegoz_1": dict(dosya="tepegoz/perioglu_kaynak.jpg", tekgoz=(950, 406), yatay=[(-0.147, 778), (0.147, 1065)],
+                      dikey=[(2.0, 211), (1.717, 481), (1.637, 545)]),
+    "tepegoz_2": dict(dosya="tepegoz/tepegoz_kaynak.jpg", tekgoz=(928, 456), yatay=[(-0.108, 792), (0.111, 1011)],
+                      dikey=[(1.788, 313), (1.603, 509), (1.53, 570)]),
+    "tepegoz_3": dict(dosya="tepegoz/demirdev_kaynak.jpg", tekgoz=(860, 295), yatay=[(-0.008, 758), (0.188, 962)], ort=0.0,
+                      dikey=[(2.0, 154), (1.83, 339), (1.762, 401)]),
+    "dagHani_1": dict(dosya="daghani/dagiyesi_kaynak.jpg", kazanc=1.0, yatay=[(-0.11, 693), (0.01, 777), (0.1, 902)],
+                      dikey=[(1.885, 258), (1.77, 392), (1.705, 474), (1.66, 508)]),
+    "dagHani_2": dict(dosya="daghani/daghani_kaynak.jpg", kazanc=1.0, yatay=[(-0.08, 836), (0.047, 932), (0.16, 1012)],
+                      dikey=[(1.79, 307), (1.75, 346), (1.705, 402), (1.655, 449)], ten=[(-0.05, -0.42, 0.86, 0.16), (-0.02, 0.48, 0.86, 0.17)]),
+    "dagHani_3": dict(dosya="daghani/uludaghan_kaynak.jpg", kazanc=1.0, yatay=[(-0.085, 818), (0.012, 919), (0.113, 995)],
+                      dikey=[(1.815, 268), (1.772, 322), (1.71, 380), (1.66, 423)], ten=[(0.17, 0.58, 0.9, 0.2), (0.04, -0.37, 0.85, 0.14)]),
 }
 
 
@@ -27,31 +34,10 @@ def adim(a, b, x):
     return u * u * (3 - 2 * u)
 
 
-def isle(ad, sade, kaynak):
-    k = YUZ[ad]
-    g, m = k["g"], k["m"]
-    yedek, yol = os.path.abspath(f"{sade}/{ad}_yuzsuz.blend"), os.path.abspath(f"{sade}/{ad}.blend")
-    if not os.path.exists(yedek):
-        bpy.ops.wm.open_mainfile(filepath=yol)
-        bpy.ops.wm.save_as_mainfile(filepath=yedek)
-    bpy.ops.wm.open_mainfile(filepath=yedek)
-    o = bpy.data.objects["sade"]
-    me = o.data
-    P = np.array([v.co for v in me.vertices])
-    ort = k["ort"] if "ort" in k else (P[:, 1].min() + P[:, 1].max()) / 2
-    zs = [m["agiz"] - 0.12, m["agiz"], m["burun"], m["tepe"]]
-    dz = (g["agiz"] - g["burun"]) / (m["burun"] - m["agiz"])
-    gs = [g["agiz"] + 0.12 * dz, g["agiz"], g["burun"], g["tepe"]]
-    px = lambda y: g["sol"] + (y - ort - m["sol"]) / (m["sag"] - m["sol"]) * (g["sag"] - g["sol"])  # noqa: E731
-    py = lambda z: np.interp(z, zs, gs)  # noqa: E731
-    genis = m["sag"] - m["sol"]
-    gy = ort + m["sol"] + (g["goz"][0] - g["sol"]) / (g["sag"] - g["sol"]) * genis
-    gz = np.interp(-g["goz"][1], [-v for v in gs], zs)
-
+def tekgoz(me, P, N, gy, gz, genis, burun):
     # göz çukurları: burun ile kaş arasındaki şerit yumuşatılır
-    N = np.array([v.normal for v in me.vertices])
     on = P[:, 0] > np.percentile(P[(abs(P[:, 1] - gy) < genis * 0.2) & (abs(P[:, 2] - gz) < 0.05), 0], 90) - genis * 0.75
-    serit = on & (N[:, 0] > -0.2) & (abs(P[:, 1] - gy) < genis * 0.47) & (P[:, 2] > m["burun"] + 0.015) & (P[:, 2] < gz + genis * 0.27)
+    serit = on & (N[:, 0] > -0.2) & (abs(P[:, 1] - gy) < genis * 0.47) & (P[:, 2] > burun + 0.015) & (P[:, 2] < gz + genis * 0.27)
     kom = [set() for _ in P]
     for e in me.edges:
         a, b = e.vertices
@@ -74,24 +60,81 @@ def isle(ad, sade, kaynak):
     for v in i:
         me.vertices[v].co = Vector(X[v])
     me.update()
-    P = X
+    return X
+
+
+def UV_(me, w, h):
+    return np.array([d.uv for d in me.uv_layers.active.data]) * (w, h)
+
+
+def ten_rengi(me, P, UV, T, kureler, renk=(0.72, 0.47, 0.34)):
+    """Modelde kızarmış elleri ten rengine çeker: kürelerin içindeki kızıl benekler, kendi açık koyusuyla yeniden boyanır."""
+    from PIL import Image, ImageDraw
+    m = Image.new("L", (T.shape[1], T.shape[0]))
+    ciz = ImageDraw.Draw(m)
+    for f in me.polygons:
+        o = P[list(f.vertices)].mean(0)
+        if any(np.linalg.norm(o - c[:3]) < c[3] for c in kureler):
+            ciz.polygon([tuple(q) for q in UV[list(f.loop_indices)]], fill=255, outline=255)
+    R, G, B = (T[..., i] for i in range(3))
+    ust = np.maximum(R, 1e-3)
+    kizil = np.clip(((R - B) / ust - 0.35) / 0.2, 0, 1) * np.clip((0.62 - G / ust) / 0.1, 0, 1) * (np.array(m) > 0)
+    isik = (R / max(np.percentile(R[kizil > 0.5], 60), 1e-3)) ** 0.5
+    yeni = np.clip(isik[..., None] * renk, 0, 1)
+    T[..., :3] += (yeni - T[..., :3]) * kizil[..., None]
+
+
+def isle(ad, sade, kaynak):
+    k = YUZ[ad]
+    yedek, yol = os.path.abspath(f"{sade}/{ad}_yuzsuz.blend"), os.path.abspath(f"{sade}/{ad}.blend")
+    if not os.path.exists(yedek):
+        bpy.ops.wm.open_mainfile(filepath=yol)
+        bpy.ops.wm.save_as_mainfile(filepath=yedek)
+    bpy.ops.wm.open_mainfile(filepath=yedek)
+    o = bpy.data.objects["sade"]
+    me = o.data
+    P = np.array([v.co for v in me.vertices])
+    ort = k["ort"] if "ort" in k else (P[:, 1].min() + P[:, 1].max()) / 2
+    yy_, xx_ = map(np.array, zip(*k["yatay"]))
+    zz_, dd_ = map(np.array, zip(*k["dikey"][::-1]))
+    agiz, burun, tepe = zz_[0], zz_[1], zz_[-1]
+    genis = yy_[-1] - yy_[0]
+
+    def uzat(v, a, b):
+        """Aralıklı eşleme; uçların dışında aynı eğimle sürer."""
+        v = np.asarray(v, float)
+        o = np.interp(v, a, b)
+        o = np.where(v < a[0], b[0] + (v - a[0]) * (b[1] - b[0]) / (a[1] - a[0]), o)
+        return np.where(v > a[-1], b[-1] + (v - a[-1]) * (b[-1] - b[-2]) / (a[-1] - a[-2]), o)
+    px = lambda y: uzat(y - ort, yy_, xx_)  # noqa: E731
+    py = lambda z: uzat(z, zz_, dd_)  # noqa: E731
+    if "tekgoz" in k:
+        gy, gz = ort + uzat(k["tekgoz"][0], xx_, yy_), uzat(-k["tekgoz"][1], -dd_, zz_)
+    else:
+        gy, gz = ort + (yy_[0] + yy_[-1]) / 2, zz_[-2]
     N = np.array([v.normal for v in me.vertices])
+    if "tekgoz" in k:
+        P = tekgoz(me, P, N, gy, gz, genis, burun)
+        N = np.array([v.normal for v in me.vertices])
 
     im = next(n.image for n in me.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
     w, h = im.size
     T = np.array(im.pixels[:]).reshape(h, w, 4)
+    if "ten" in k:
+        ten_rengi(me, P, UV_(me, w, h), T, k["ten"])
     kay = bpy.data.images.load(f"{kaynak}/{k['dosya']}")
     gw, gh = kay.size
     G = np.array(kay.pixels[:]).reshape(gh, gw, 4)[::-1, :, :3]
     # yüz, dokunun üstüne eklenen şeride önden izdüşümüyle taşınır; kenarlarda eski renge karışır
     SERIT = 256
     UV = np.array([d.uv for d in me.uv_layers.active.data]) * (w, h)
-    alt, ust = m["agiz"] - genis * 0.45, m["tepe"]
+    alt, ust = agiz - genis * 0.45, tepe + (0 if "tekgoz" in k else genis * 0.25)
     olc = (SERIT - 8) / (ust - alt)
-    orta = ort + (m["sol"] + m["sag"]) / 2
-    dol = lambda p: np.c_[(p[:, 1] - orta + genis * 0.6) * olc + 4, (p[:, 2] - alt) * olc + 4]  # noqa: E731
-    xon = P[serit, 0].min()
-    sec = [f for f in me.polygons if P[f.vertices[:], 2].min() > alt and abs(P[f.vertices[:], 1] - orta).max() < genis * 0.58
+    orta = ort + (yy_[0] + yy_[-1]) / 2
+    dol = lambda p: np.c_[(p[:, 1] - orta + genis * 0.65) * olc + 4, (p[:, 2] - alt) * olc + 4]  # noqa: E731
+    yakin = (abs(P[:, 1] - gy) < genis * 0.35) & (P[:, 2] > burun) & (P[:, 2] < gz + 0.03) & (N[:, 0] > 0.2)
+    xon = np.percentile(P[yakin, 0], 20)
+    sec = [f for f in me.polygons if P[f.vertices[:], 2].min() > alt and P[f.vertices[:], 2].max() <= ust + 1e-6 and abs(P[f.vertices[:], 1] - orta).max() < genis * 0.62
            and P[f.vertices[:], 0].min() > xon - genis * 0.35 and f.normal.x > 0.2]
     sec.sort(key=lambda f: P[f.vertices[:], 0].mean())
     Y = np.zeros((SERIT, w, 4), np.float32)
@@ -116,15 +159,19 @@ def isle(ad, sade, kaynak):
         al = ic | dis
         B, qa = B[al], q[al]
         p, n = B @ P[v], B @ N[v]
-        t = np.clip((B @ UV[l]).astype(int), 0, (w - 1, h - 1))
-        e = np.sqrt(((p[:, 1] - gy) / (genis * 0.5)) ** 2 + (np.where(p[:, 2] > gz, (p[:, 2] - gz) / (ust - gz), (gz - p[:, 2]) / (gz - alt))) ** 2)
-        Y[qa[:, 1], qa[:, 0]] = T[t[:, 1], t[:, 0]]
-        agir[qa[:, 1], qa[:, 0]] = adim(0.2, 0.5, n[:, 0]) * (1 - adim(0.7, 0.95, e))
+        t = B @ UV[l] - 0.5
+        t0 = np.floor(t).astype(int)
+        t = t - t0
+        ornek = sum(((ax * t[:, 0] + (1 - ax) * (1 - t[:, 0])) * (ay * t[:, 1] + (1 - ay) * (1 - t[:, 1])))[:, None]
+                    * T[np.clip(t0[:, 1] + ay, 0, h - 1), np.clip(t0[:, 0] + ax, 0, w - 1)] for ax in (0, 1) for ay in (0, 1))
+        e = np.sqrt(((p[:, 1] - gy) / (genis * (0.5 if "tekgoz" in k else 0.6))) ** 2 + (np.where(p[:, 2] > gz, (p[:, 2] - gz) / (ust - gz), (gz - p[:, 2]) / (gz - alt))) ** 2)
+        Y[qa[:, 1], qa[:, 0]] = ornek
+        agir[qa[:, 1], qa[:, 0]] = adim(*((0.2, 0.5) if "tekgoz" in k else (0.05, 0.3)), n[:, 0]) * (1 - adim(0.75, 0.98, e))
         maske[q[ic, 1], q[ic, 0]] = True
     yy, xx = np.mgrid[0:SERIT, 0:w]
-    renk = G[np.clip(py((yy + 0.5 - 4) / olc + alt), 0, gh - 1).astype(int), np.clip(px((xx + 0.5 - 4) / olc + orta - genis * 0.6), 0, gw - 1).astype(int)]
+    renk = G[np.clip(py((yy + 0.5 - 4) / olc + alt), 0, gh - 1).astype(int), np.clip(px((xx + 0.5 - 4) / olc + orta - genis * 0.65), 0, gw - 1).astype(int)]
     k_ = agir > 0.6
-    kazanc = np.clip(np.median(Y[k_][:, :3], 0) / np.median(renk[k_], 0), 0.8, 1.35)
+    kazanc = k["kazanc"] if "kazanc" in k else np.clip(np.median(Y[k_][:, :3], 0) / np.median(renk[k_], 0), 0.8, 1.35)
     parlak = (renk[..., 0] - renk[..., 2] > 0.45)[..., None]  # gözün koru olduğu gibi kalır
     renk = np.where(parlak, renk, np.clip(renk * kazanc, 0, 1))
     Y[..., :3] = Y[..., :3] * (1 - agir[..., None]) + renk * agir[..., None]
@@ -144,7 +191,7 @@ def isle(ad, sade, kaynak):
     for son in ("_ince.blend", "_bagli.blend", ".npz"):
         if os.path.exists(f"{sade}/{ad}{son}"):
             os.remove(f"{sade}/{ad}{son}")
-    print("YÜZ", ad, len(sec), "yüz, kazanç", kazanc.round(2))
+    print("YÜZ", ad, len(sec), "yüz, kazanç", np.round(kazanc, 2))
 
 
 if __name__ == "__main__":

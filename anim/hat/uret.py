@@ -64,12 +64,16 @@ def uret(ad, sade, cikti):
     hareket = {
         "bekleme": (k.bekleme, m.get("bekleme", {}).get("sure", 4.0), True),
         "kosu": ((lambda t, sure: m["kosu"](k, t, sure)) if "kosu" in m else k.kosu, m.get("kosu_sure", 0.64), True),
-        "darbe": (m["darbe"](k) if "darbe" in m else k.darbe(), 1.0, False),
+        "darbe": (m["darbe"](k) if "darbe" in m else k.darbe(), m.get("darbe_sure", 1.0), False),
     }
     for h, (f, sure) in m.get("ek", {}).items():  # kahramana özel ek döngüler
         hareket[h] = (lambda t, sure, f=f: f(k, t, sure), sure, True)
     if "yol" in m:  # rakibe gidiş ve dönüş biçimi: git/don süre, yaklas yolun payı, donus "geri" ya da "kac"
         bilgi["yol"] = m["yol"]
+    if "kaya" in m:  # yerden kaldırıp fırlattığı kaya; oyun çizer
+        bilgi["kaya"] = m["kaya"]
+    if "siper" in m:  # darbe hareketi vuruştan bu kadar önce başlar
+        bilgi["siper"] = m["siper"]
     s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
     hareket["saldiri"] = (s, sure, False)
     # merminin çıktığı yer: kemiğin ucuna doğru kaç birim
