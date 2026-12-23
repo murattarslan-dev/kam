@@ -23,6 +23,7 @@ import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_screen.dart';
 import 'bot_profiles.dart';
+import 'hero_info_sheet.dart';
 import 'heroes.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
@@ -272,6 +273,16 @@ class _SetupScreenState extends State<SetupScreen> {
       );
   }
 
+  /// Kahramanın pasifi ve Töz'leri; değerler savaşa gireceği kademeye göre.
+  void _showInfo(String id) {
+    Sfx.instance.play(SfxSound.kartSec);
+    showHeroInfoSheet(
+      context,
+      currentDef(id),
+      tier: _unit(_editing, id).ownedTier,
+    );
+  }
+
   void _remove(String id) {
     Sfx.instance.play(SfxSound.kartSec);
     setState(() => _current.remove(id));
@@ -482,6 +493,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                 );
                               },
                               onDoubleTap: () => _toggle(h.def.id),
+                              onInfo: () => _showInfo(h.def.id),
                             );
                           },
                         ),
@@ -961,6 +973,7 @@ class _HeroPickCard extends StatelessWidget {
     required this.order,
     required this.onTap,
     required this.onDoubleTap,
+    required this.onInfo,
     this.mine = false,
     this.maxed = false,
     this.flipped = false,
@@ -979,6 +992,9 @@ class _HeroPickCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDoubleTap;
 
+  /// Köşedeki bilgi simgesi: pasif ve Töz'ler.
+  final VoidCallback onInfo;
+
   /// Arkası dönük: kahramanın özellikleri görünür.
   final bool flipped;
 
@@ -986,7 +1002,7 @@ class _HeroPickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = def;
     final selected = order >= 0;
-    return GestureDetector(
+    final card = GestureDetector(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: TweenAnimationBuilder<double>(
@@ -1015,6 +1031,24 @@ class _HeroPickCard extends StatelessWidget {
                 : _front(context, d, selected),
           );
         },
+      ),
+    );
+    // Simge kartın hareket alanının dışında: dokununca kart dönmez, çift
+    // dokunuşu da beklemez.
+    return LayoutBuilder(
+      builder: (context, c) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(child: card),
+          Positioned(
+            // Önde portrenin alt köşesi; arkada statların üstüne binmesin
+            // diye üst köşe.
+            right: flipped ? -4 : c.maxWidth * 0.08,
+            top: flipped ? -6 : null,
+            bottom: flipped ? null : c.maxHeight * 0.19,
+            child: HeroInfoButton(name: heroDisplayName(d.id), onTap: onInfo),
+          ),
+        ],
       ),
     );
   }
