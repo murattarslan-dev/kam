@@ -461,8 +461,12 @@ class _ArenaPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = geo.unit;
     final stage = fx.stage..advance(units, now, auras: auras);
+    if (stage.eclipse > 0.01) _eclipse(canvas, size, w);
     for (final u in units) {
       _ring(canvas, u, w);
+    }
+    for (final m in stage.marks) {
+      _mark(canvas, m, w);
     }
     for (final u in units) {
       _unit(canvas, u, w);
@@ -483,6 +487,76 @@ class _ArenaPainter extends CustomPainter {
     for (final b in fx.banners) {
       _banner(canvas, b, size);
     }
+  }
+
+  /// Güneş tutulmuş gibi kararan alan; avın çevresinde tutulan güneşin ince
+  /// altın halkası kalır. Dolunay'da alan geceye döner, halka çıkmaz.
+  void _eclipse(Canvas canvas, Size size, double w) {
+    final stage = fx.stage, k = stage.eclipse, by = stage.eclipsedBy;
+    final moonlit = by?.spec.has('ay') ?? false;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = moonlit
+            ? Color.fromRGBO(8, 14, 44, 0.72 * k)
+            : Color.fromRGBO(9, 6, 24, 0.8 * k),
+    );
+    final prey = by?.strike?.foe;
+    if (moonlit || prey == null) return;
+    final r = w * (0.15 + 0.12 * (1 - k)) * 1.5;
+    final at = geo.center + ArenaStage.project(prey.home) * (w / worldPerArena);
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(1, math.sin(pitch))
+      ..drawCircle(
+        Offset.zero,
+        r,
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            r,
+            [
+              for (final c in const [
+                Color(0x00FFB347),
+                Color(0xFFFFE9A8),
+                Color(0x99FF9A3C),
+                Color(0x33E0601F),
+                Color(0x00C04010),
+              ])
+                c.withValues(alpha: c.a * k),
+            ],
+            const [0.533, 0.627, 0.673, 0.79, 1],
+          ),
+      )
+      ..restore();
+  }
+
+  /// Kalkan kayanın yerde bıraktığı çukur ve altındaki gölge.
+  void _mark(Canvas canvas, GroundMark m, double w) {
+    final px = w / worldPerArena;
+    final at = geo.center + ArenaStage.project(m.at) * px;
+    void oval(double r, Color c, double blur) => canvas.drawOval(
+      Rect.fromCenter(
+        center: at,
+        width: 2 * r * px,
+        height: 2 * r * px * math.sin(pitch),
+      ),
+      Paint()
+        ..color = c
+        ..maskFilter = ui.MaskFilter.blur(BlurStyle.normal, blur * px),
+    );
+    oval(
+      m.size * 1.15 * m.power,
+      const Color(0xFF2A1D12).withValues(alpha: 0.55 * m.power),
+      0.08,
+    );
+    oval(
+      m.size / (1 + 0.3 * m.height),
+      Colors.black.withValues(alpha: 0.4 * m.power / (1 + m.height)),
+      0.05 + 0.05 * m.height,
+    );
   }
 
   void _ring(Canvas canvas, ViewUnit u, double w) {

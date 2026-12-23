@@ -69,13 +69,16 @@ class ModelSpec {
       json[field] as Map<String, dynamic>?;
 
   /// [field] efektinin [motion] hareketindeki çizelgesi.
-  Track? track(String field, String motion) =>
-      _tracks.putIfAbsent('$field/$motion', () {
-        final f = json[field];
-        return f is Map<String, dynamic> && f[motion] is List
-            ? Track.from(f[motion])
-            : null;
-      });
+  Track? track(String field, String motion) => curve('$field/$motion');
+
+  /// Alan adları `/` ile ayrılmış yoldaki çizelge.
+  Track? curve(String path) => _tracks.putIfAbsent(path, () {
+    Object? v = json;
+    for (final k in path.split('/')) {
+      v = v is Map<String, dynamic> ? v[k] : null;
+    }
+    return v is List ? Track.from(v) : null;
+  });
   final _tracks = <String, Track?>{};
 
   /// Vuruşun saldırı içindeki anı.
@@ -115,19 +118,24 @@ class ModelSpec {
       ? 'geri'
       : 'kosu';
 
-  /// Saldırısı uzaktan giden, yani vuruşu efektiyle varan savaşçı.
+  int get tier => int.parse(key.substring(key.lastIndexOf('_') + 1));
+
+  /// Vuruşun değdiği anı saldırı hareketi değil, fırlattığı parça belirler.
+  late final bool launches = const [
+    'kaya',
+    'su',
+    'ok',
+    'tuyok',
+    'alev',
+    'ay',
+    'duman',
+  ].any(has);
+
+  /// Rakibine sokulmadan, yerinden saldırır.
   late final bool ranged =
-      const [
-        'kaya',
-        'su',
-        'ok',
-        'tuyok',
-        'girdap',
-        'alev',
-        'ay',
-        'duman',
-        'yilki',
-      ].any(has) ||
+      launches ||
+      has('girdap') ||
+      has('yilki') ||
       effect('deniz')?['at'] != null;
 
   late final Approach approach = path == null

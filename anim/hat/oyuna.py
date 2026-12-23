@@ -170,10 +170,13 @@ def yilki(glb, cikti):
             i, w = (dizi(j, veri, p['attributes'][k]) for k in ('JOINTS_0', 'WEIGHTS_0'))
             pay = (w * np.isin(i, kanat)).sum(1)
             u = dizi(j, veri, p['indices']).reshape(-1, 3)
-            yeni.append((p, u[pay[u].sum(1) < 1.2].astype(np.uint32).reshape(-1, 1)))
+            q = dizi(j, veri, p['attributes']['POSITION']) * 0.5 + 0.5
+            r = np.concatenate([q, np.zeros((len(q), 1))], 1)
+            yeni.append((p, r, u[pay[u].sum(1) < 1.2].astype(np.uint32).reshape(-1, 1)))
     j['animations'] = [a for a in j['animations'] if a['name'] == 'kosu']
     y.gorusler()
-    for p, u in yeni:
+    for p, r, u in yeni:
+        p['attributes']['COLOR_0'] = y.dizi_ekle(np.round(r * 65535).astype(np.uint16), 'VEC4', 34962, normalized=True)
         p['indices'] = y.dizi_ekle(u, 'SCALAR', 34963)
     y.kaydet(f'{cikti}/yilki.glb')
 
@@ -181,8 +184,8 @@ def yilki(glb, cikti):
 if __name__ == '__main__':
     glb, js, cikti, *adlar = sys.argv[1:]
     os.makedirs(cikti, exist_ok=True)
-    for ad in adlar or sorted(f[:-4] for f in os.listdir(glb) if f.endswith('.glb')):
+    for ad in [a for a in adlar if a != 'yilki'] if adlar else sorted(f[:-4] for f in os.listdir(glb) if f.endswith('.glb')):
         isle(ad, glb, js, cikti)
         print(ad, round(os.path.getsize(f'{cikti}/{ad}.glb') / 1e6, 2))
-    if not adlar:
+    if not adlar or 'yilki' in adlar:
         yilki(glb, cikti)

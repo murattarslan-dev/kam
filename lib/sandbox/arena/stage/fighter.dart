@@ -46,6 +46,41 @@ vm.Vector4 linear(Color c, double alpha) {
   return vm.Vector4(f(c.r), f(c.g), f(c.b), alpha);
 }
 
+/// Bedenin bütün parçalarını [material] ile boyar; dokusu modelden gelir.
+void dress(sc.Node n, sc.FmatMaterial material) {
+  for (final p in n.mesh?.primitives ?? const <sc.MeshPrimitive>[]) {
+    final old = p.material;
+    final sc.TextureSource? map = switch (old) {
+      sc.PhysicallyBasedMaterial m => m.baseColorTexture,
+      sc.UnlitMaterial m => m.baseColorTexture,
+      _ => null,
+    };
+    if (map != null) material.parameters.setTextureSource('doku', map);
+    p.material = material;
+  }
+  // Kanat açılınca bağlama pozunun kutusundan taşar.
+  n.frustumCulled = false;
+  for (final c in n.children) {
+    dress(c, material);
+  }
+}
+
+/// Bedendeki hareketler.
+List<sc.Animation> animationsOf(sc.Node n) {
+  if (n.parsedAnimations.isNotEmpty) return n.parsedAnimations;
+  for (final c in n.children) {
+    final l = animationsOf(c);
+    if (l.isNotEmpty) return l;
+  }
+  return const [];
+}
+
+/// Bedenin hareketleri oynatılmaya hazır; ağırlıkları 0, zamanı biz veririz.
+Map<String, sc.AnimationClip> clipsOf(sc.Node body) => {
+  for (final a in animationsOf(body))
+    a.name: body.createAnimationClip(a)..weight = 0,
+};
+
 abstract class Fighter {
   Fighter(this.view);
 
@@ -71,6 +106,15 @@ abstract class Fighter {
   vm.Vector3 bone(String name, [double up = 0]);
 
   bool hasBone(String name) => false;
+
+  /// Kemiğin tam duruşu (saplanan parçalar bununla taşınır).
+  vm.Matrix4 frame(String name) => vm.Matrix4.translation(bone(name));
+
+  /// Baktığı yön.
+  vm.Vector3 get facing => vm.Vector3(math.cos(yaw), 0, -math.sin(yaw));
+
+  /// Hasar almadan sarsılır: aynı saldırının sonraki değişi.
+  void flinch() {}
 
   vm.Vector3 get chest => bone('gogus', 0.15);
   vm.Vector3 get head => bone('kafa', 0.1);
@@ -157,6 +201,12 @@ class Strike {
     _onHit();
   }
 
+  /// Rakibin önündeki vuruş yeri (yerinden saldıranın kendi yeri).
+  vm.Vector3 get stand => self.home + forward * advance;
+
+  /// Saldırının rakibe her değişi: ilki vurur, sonrakiler sarsar.
+  void touch() => landed ? foe.flinch() : land();
+
   void finish() {
     land();
     if (!_done.isCompleted) _done.complete();
@@ -198,17 +248,9 @@ class Actor extends Fighter {
   Actor(super.view, this.spec, sc.Node body, this.material)
     : _body = body,
       _base = body.localTransform.clone() {
-    _paint(body);
+    dress(body, material);
     root.add(body);
     _collect(body);
-    for (final a in body.parsedAnimations) {
-      _clips[a.name] = body.createAnimationClip(a)..weight = 0;
-    }
-    if (_clips.isEmpty) {
-      for (final a in _firstAnimated(body)?.parsedAnimations ?? const []) {
-        _clips[a.name] = body.createAnimationClip(a)..weight = 0;
-      }
-    }
     yaw = homeYaw;
     home = groundPoint(view.home);
     ground = home.clone();
@@ -227,36 +269,12 @@ class Actor extends Fighter {
   final root = sc.Node();
   final sc.Node _body;
   final vm.Matrix4 _base;
-  final _clips = <String, sc.AnimationClip>{};
+  late final Map<String, sc.AnimationClip> _clips = clipsOf(_body);
   final _bones = <String, sc.Node>{};
-
-  static sc.Node? _firstAnimated(sc.Node n) {
-    if (n.parsedAnimations.isNotEmpty) return n;
-    for (final c in n.children) {
-      if (_firstAnimated(c) case final f?) return f;
-    }
-    return null;
-  }
 
   void _collect(sc.Node n) {
     if (n.name.isNotEmpty) _bones.putIfAbsent(n.name, () => n);
     n.children.forEach(_collect);
-  }
-
-  void _paint(sc.Node n) {
-    for (final p in n.mesh?.primitives ?? const <sc.MeshPrimitive>[]) {
-      final old = p.material;
-      final sc.TextureSource? map = switch (old) {
-        sc.PhysicallyBasedMaterial m => m.baseColorTexture,
-        sc.UnlitMaterial m => m.baseColorTexture,
-        _ => null,
-      };
-      if (map != null) material.parameters.setTextureSource('doku', map);
-      p.material = material;
-    }
-    // Kanat açılınca bağlama pozunun kutusundan taşar.
-    n.frustumCulled = false;
-    n.children.forEach(_paint);
   }
 
   // ------------------------------------------------------------------
@@ -276,6 +294,9 @@ class Actor extends Fighter {
   /// Rakibin sarsmasıyla gövdenin dönüşü ve sürüklenmesi; her karede sıfırlanır.
   double shake = 0;
   final drag = vm.Vector3.zero();
+
+  /// Girdabın gövdeyi yatırması (x ve z ekseninde).
+  double leanX = 0, leanZ = 0;
 
   /// Darbe hareketinin geçemeyeceği an (tutulurken doğrulamaz).
   double? holdHit;
@@ -312,7 +333,25 @@ class Actor extends Fighter {
   @override
   bool hasBone(String name) => _bones.containsKey(name);
 
-  sc.Node? boneNode(String name) => _bones[name];
+  @override
+  vm.Matrix4 frame(String name) =>
+      _bones[name]?.globalTransform.clone() ?? super.frame(name);
+
+  /// Süren saldırı hareketi (koşarken ve dönerken null).
+  Strike? get hitting => motion == 'saldiri' ? strike : null;
+
+  final _fired = <Object>{};
+
+  /// Bu hareket içinde yalnız ilk soruşta true döner.
+  bool once(Object key) => _fired.add(key);
+
+  /// Bedene bağlı noktanın dünyadaki yeri.
+  vm.Vector3 local(vm.Vector3 p) => root.globalTransform.transform3(p);
+
+  @override
+  void flinch() {
+    if (!striking && motion != 'olum') play('darbe', blend: 0.06);
+  }
 
   @override
   vm.Vector3 bone(String name, [double up = 0]) {
@@ -330,6 +369,7 @@ class Actor extends Fighter {
     motion = m;
     t = at;
     _rate = rate;
+    _fired.clear();
   }
 
   /// [foe]'ya saldırır; vuruş değince [onHit] bir kez çağrılır.
@@ -467,9 +507,12 @@ class Actor extends Fighter {
     _pose();
     root.localTransform =
         vm.Matrix4.translation(ground) *
+        vm.Matrix4.rotationX(leanX) *
+        vm.Matrix4.rotationZ(leanZ) *
         vm.Matrix4.rotationY(yaw + _turn + shake) *
         vm.Matrix4.diagonal3Values(scale, scale, scale);
-    shake = 0;
+    shake = leanX = leanZ = 0;
+    water = -99;
     view.stageShift = arenaOffset(ground - home);
   }
 
@@ -541,7 +584,7 @@ class Actor extends Fighter {
     if (rune >= 0) m.setFloat('yesil', rune);
     if (spec.has('kuru')) m.setFloat('kuru', wither);
     if (spec.has('buz')) m.setFloat('buz', ice);
-    if (spec.has('batak')) m.setFloat('su', water);
+    m.setFloat('su', water);
     if (spec.has('lokma')) {
       m
         ..setVec4('lokma', _xyzw(glow.at, glow.radius))

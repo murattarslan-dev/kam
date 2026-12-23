@@ -17,10 +17,15 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import '../arena_fx.dart';
 import '../sprites.dart';
+import 'effects_ground.dart';
+import 'effects_kambar.dart';
+import 'effects_sky.dart';
+import 'effects_under.dart';
 import 'fighter.dart';
+import 'layers.dart';
 import 'spec.dart';
 
-export 'fighter.dart' show Strike, worldPerArena;
+export 'fighter.dart' show Strike, pitch, worldPerArena;
 
 /// Yüklü bir model: hareket bilgisi ve kopyalanacak bedeni.
 class ModelAsset {
@@ -35,6 +40,7 @@ class ModelAsset {
 /// `assets/models` altındaki modelleri yükler ve savaş boyunca saklar.
 abstract final class ModelBank {
   static final _models = <String, Future<ModelAsset>>{};
+  static final _bodies = <String, Future<sc.Node>>{};
 
   /// Cihaz 3D çizemedi; kare sayfaları kullanılır.
   static bool failed = false;
@@ -47,9 +53,8 @@ abstract final class ModelBank {
   static Future<ModelAsset> load(String key) => _models[key] ??= _load(key);
 
   static Future<ModelAsset> _load(String key) async {
-    await sc.Scene.initializeStaticResources();
     final (node, info) = await (
-      sc.Node.fromGlbAsset('${_path(key)}.glb'),
+      body(key),
       rootBundle.loadString('${_path(key)}.json'),
     ).wait;
     return ModelAsset(
@@ -58,19 +63,45 @@ abstract final class ModelBank {
     );
   }
 
+  /// Yalnız beden; sahneye koymadan önce kopyalanır.
+  static Future<sc.Node> body(String name) => _bodies[name] ??= () async {
+    await sc.Scene.initializeStaticResources();
+    return sc.Node.fromGlbAsset('${_path(name)}.glb');
+  }();
+
   static Future<sc.FmatMaterial> material(String name) =>
       sc.loadFmatMaterial('assets/models/$name.fmat');
 
-  static void clear() => _models.clear();
+  static void clear() {
+    _models.clear();
+    _bodies.clear();
+  }
 }
 
 /// Sahnedeki savaşçılara bakıp kendi parçalarını oynatan efekt.
 abstract class StageEffect {
+  /// Bu savaşçının efekti mi? Alanda isteyeni yoksa hiç açılmaz.
+  bool wants(ModelSpec spec);
+
+  /// Kendi malzemelerini ve bedenlerini yükler.
+  Future<void> open(ArenaStage stage) async {}
+
   void step(ArenaStage stage, double dt);
 
+  /// Alandan ayrılan savaşçının parçalarını kaldırır.
+  void forget(Actor a) {}
+
   /// Süren her şeyi kaldırır.
-  void clear();
+  void clear() {}
 }
+
+/// Yerdeki iz: ortası, büyüklüğü, gücü ve üstündeki taşın yüksekliği.
+typedef GroundMark = ({
+  vm.Vector3 at,
+  double size,
+  double power,
+  double height,
+});
 
 class ArenaStage {
   ArenaStage();
@@ -81,7 +112,29 @@ class ArenaStage {
   final fighters = <String, Fighter>{};
   final _loading = <String>{};
   final effects = <StageEffect>[];
+  final _waiting = <StageEffect>[
+    Rocks(),
+    Arrows(),
+    Venom(),
+    Bolts(),
+    Feathers(),
+    Whirlpools(),
+    Seas(),
+    Flames(),
+    Moons(),
+    Smokes(),
+    Bites(),
+    Hounds(),
+    Lassos(),
+    Herds(),
+  ];
+  Future<Layers>? _opening;
+  late Layers layers;
+
+  /// Yerdeki izler: kalkan kayanın çatlağı ve gölgesi.
+  final marks = <GroundMark>[];
   bool _disposed = false;
+  bool _opened = false;
 
   Iterable<Actor> get actors => fighters.values.whereType<Actor>();
 
@@ -136,7 +189,12 @@ class ArenaStage {
   }
 
   void _remove(Fighter f) {
-    if (f is Actor) _scene?.remove(f.root);
+    if (f is Actor) {
+      _scene?.remove(f.root);
+      for (final e in effects) {
+        e.forget(f);
+      }
+    }
     f.dispose();
   }
 
@@ -151,6 +209,10 @@ class ArenaStage {
       ).wait;
       if (_disposed) return;
       final scene = _scene ??= _open();
+      layers = await (_opening ??= Layers.load(scene, ModelBank.material));
+      _opened = true;
+      await _equip(model.spec);
+      if (_disposed) return;
       final actor = Actor(u, model.spec, model.body(), material);
       final old = fighters[u.id];
       if (old == null || old.view != u) return;
@@ -171,6 +233,15 @@ class ArenaStage {
       debugPrint('3D kahraman açılamadı ($key): $e\n$s');
     } finally {
       _loading.remove(job);
+    }
+  }
+
+  /// Savaşçının efektlerini açar.
+  Future<void> _equip(ModelSpec spec) async {
+    for (final e in _waiting.where((e) => e.wants(spec)).toList()) {
+      _waiting.remove(e);
+      await e.open(this);
+      effects.add(e);
     }
   }
 
@@ -205,8 +276,15 @@ class ArenaStage {
       _swallow(a, dt);
       _land(a);
     }
-    for (final e in effects) {
-      e.step(this, dt);
+    _darken(dt);
+    marks.clear();
+    if (_opened) {
+      layers.begin();
+      for (final e in effects) {
+        e.step(this, dt);
+      }
+      layers.particles.step(dt, layers.grains, layers.light);
+      layers.commit();
     }
     for (final a in actors) {
       a.paint(at, eclipse);
@@ -216,8 +294,21 @@ class ArenaStage {
   /// Yakın dövüşçünün vuruşu; uzaktan saldıranınkini efekti bildirir.
   void _land(Actor a) {
     final s = a.strike;
-    if (s == null || s.landed || a.motion != 'saldiri' || a.spec.ranged) return;
+    if (s == null || s.landed || a.motion != 'saldiri') return;
+    if (a.spec.launches) return;
     if (a.t >= a.spec.hitAt - s.foe.guard) s.land();
+  }
+
+  void _darken(double dt) {
+    var want = 0.0;
+    for (final a in actors) {
+      final k = a.spec.track('tutulma', a.motion);
+      if (k == null) continue;
+      eclipsedBy = a;
+      want = k.at(a.t);
+    }
+    eclipse += (want - eclipse) * math.min(1, dt * 12);
+    if (eclipse < 0.01) eclipsedBy = null;
   }
 
   /// Kahramana özel ışık çizelgeleri: kor, buz, rün, kuruma, tutulma.
@@ -296,6 +387,7 @@ class ArenaStage {
     for (final e in effects) {
       e.clear();
     }
+    if (_opened) layers.particles.clear();
     fighters.values.forEach(_remove);
     fighters.clear();
   }
