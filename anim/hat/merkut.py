@@ -141,7 +141,8 @@ def olum(agir=1.0):
         if k.m.get("kapan_yat"):  # yerde de bekleyişteki kapalı duruş
             du, r = k.durus, "R" if ters < 0 else ""
             q = "" if r else "R"
-            ort, og, ort2, og2, ob = du["kanat" + r], du["geri" + r], du["kanat" + q], du["geri" + q], du["burk"]
+            al = lambda a, c: du.get(a + c, du[a])  # noqa: E731
+            ort, og, ort2, og2, ob = al("kanat", r), al("geri", r), al("kanat", q), al("geri", q), du["burk"]
         ay = dict(L=(-0.12 * h, 0.03, 0), R=(-0.02 * h, 0, 0))
 
         def yan(a, zz, bb, by=-12, kf=0, **e):
@@ -178,6 +179,6 @@ def olum(agir=1.0):
 EK = {
     1: dict(bekleme=dict(sure=6.0, hareket=bekleme), darbe=darbe(1.15), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(0.95), yol=dict(yaklas=0.5), siper_geri=(-74, -62, -50), kapan_yat=True, kirik=((-40, -84, -56), (62, 36, -10)), durus=dict(kanat=(-46, -100, -68), geri=(56, -20, 22), kanatR=(-40, -100, -76), geriR=(88, 49, -25), burk=(-5, 25))),
     2: dict(bekleme=dict(sure=6.8, hareket=bekleme), darbe=darbe(), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(), yol=dict(yaklas=0.5), durus=dict(kanat=(-32, -60, -68), geri=(76, 8, 4), burk=18)),
-    3: dict(bekleme=dict(sure=7.6, hareket=bekleme, agir=0.6), darbe=darbe(0.7), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(1.1), yol=dict(yaklas=0.5), durus=dict(kanat=(46, 30, 8), kanatb=(8, -18, -44))),
+    3: dict(bekleme=dict(sure=7.6, hareket=bekleme, agir=0.6), darbe=darbe(0.7), darbe_sure=1.25, gerilme=0.9, gizli=0.02, olum=olum(1.1), yol=dict(yaklas=0.5), kapan_yat=True, durus=dict(kanat=(-20, -37, -43), kanatb=(-42, -57, -59), geri=(72, 5, 8), burk=10)),
 }
 SALDIRI = {1: dalis(1.25, 0.14, 0.85, sende=1.0), 2: dalis(1.75, 0.4), 3: dalis(2.2, 0.5, 1.12, agir=0.14)}
