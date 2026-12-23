@@ -647,7 +647,7 @@ class Actor extends Fighter {
       final p = e.value.globalTransform.getTranslation() - ground;
       top = math.max(top, p.y * math.cos(pitch) - p.z * math.sin(pitch));
     }
-    return (math.max(top, 0.9) + 0.35 * scale) / worldPerArena;
+    return (math.max(top, 0.9) + 0.5 * scale) / worldPerArena;
   }();
 
   /// Gölgenin yerdeki noktası ve büyüklüğü: gövdenin altında kalır, gövde

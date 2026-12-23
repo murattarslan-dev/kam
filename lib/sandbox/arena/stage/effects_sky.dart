@@ -317,18 +317,20 @@ class Feathers extends StageEffect {
     // Saplandıktan sonra iz arkasından yetişir.
     final tail = (u - 0.75).clamp(0.0, 1.0);
     if (tail < 1) {
+      // Tüyün önünden geçer, ucuna varınca söner.
+      final front = lookDir * -0.04;
       final hue = raw(x.fiery ? 0xff6a1c : 0xffb43a, 1);
       layers.light.ribbon(
         [
           for (var i = 0; i <= _slices; i++)
-            x.at(tail + (tip - tail) * i / _slices),
+            x.at(tail + (tip - tail) * i / _slices) + front,
         ],
         (i) => x.size * 0.27 * (0.15 + 0.85 * i / _slices),
         (i) {
           final a = i / _slices;
           return (hue * (1 - a * a * 0.7) +
                 vm.Vector4(1, 0.93, 0.66, 1) * (a * a * 0.7))
-            ..w = math.min(a * 1.6, 1);
+            ..w = math.min(a * 1.6, 1) * (1 - 0.8 * ease(0.65, 1, a));
         },
       );
     }
