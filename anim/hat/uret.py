@@ -15,6 +15,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cekirdek as c  # noqa: E402
+import dolgu  # noqa: E402
 import kahramanlar as kh  # noqa: E402
 import kapak  # noqa: E402
 import yay  # noqa: E402
@@ -63,6 +64,8 @@ def uret(ad, sade, cikti):
         adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"), levha=m.get("levha"))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
+    if "dolgu" in m:
+        W = dolgu.ekle(model, adlar, W, m["dolgu"])
     if "yay" in m:
         adlar, W = yay.ekle(model, isk, adlar, W, m["yay"])
     if "goz" in m:
