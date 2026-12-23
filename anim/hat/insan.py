@@ -5,6 +5,7 @@
   kolL/kolR: [omuz, dirsek, bilek, elin ya da silahın ucu]
   bacL/bacR: [kalça, diz, bilek, parmak ucu]    (yılanlarda yok)
   zincir: ad -> (ebeveyn, [noktalar], kalınlık, (frekans, sönüm)); saç, sakal, etek, kuyruk gibi savrulan parçalar
+  parmak: {"L"/"R": [[kök, boğum, uç], ...]}; bükülme parmağın modeldeki kıvrımı yönündedir
   sabit:  ad -> (ebeveyn, baş, uç, kalınlık); silahın sapı, kalkan gibi eli izleyen parçalar
 
 Eller omuza göre yazılır: (ileri, dışa, yukarı) kol boyu birimiyle, ardından elin/silahın yönü (ileri, dışa, yukarı).
@@ -13,13 +14,20 @@ import math
 
 import numpy as np
 
-from cekirdek import CIK, DAL, YUMUSAK, Iskelet, Uzuv
+from cekirdek import CIK, DAL, YUMUSAK, Iskelet, Matrix, Uzuv, birim, donme
 
 R3 = lambda p: (p[0], 0.0, p[1]) if len(p) == 2 else tuple(p)  # noqa: E731
 
 
 def ayna(l):
     return [(x, -y, z) for x, y, z in l]
+
+
+def kivrim(a, b, c, derece):
+    """Parmağı kök-boğum-uç düzleminde büken kemik açısı."""
+    a, b, c = (np.array(x, float) for x in (a, b, c))
+    e = Matrix(donme(birim(np.cross(b - a, c - b)), derece).tolist()).to_euler("YXZ")
+    return np.degrees([-e.y, e.x, e.z])
 
 
 def kur(m):
@@ -59,6 +67,10 @@ def kur(m):
             E[f"bacak2_{t}"] = (k[1], k[2], f"bacak1_{t}", 0.09 * r)
             E[f"ayak_{t}"] = (k[2], k[3], f"bacak2_{t}", 0.08)
             uz.append(Uzuv(f"bas_{t}", f"bacak1_{t}", f"bacak2_{t}", f"ayak_{t}", "kalca", (1, 0, 0)))
+    for t, l in m.get("parmak", {}).items():
+        for i, (a, b, c) in enumerate(l):
+            E[f"parmak{t}{i}1"] = (a, b, f"el_{t}", 0.035 * r)
+            E[f"parmak{t}{i}2"] = (b, c, f"parmak{t}{i}1", 0.03 * r)
     sallan = {}
     for ad, (e, l, kal, f) in m.get("zincir", {}).items():
         l = [R3(p) for p in l]
@@ -123,10 +135,11 @@ class Insan:
         return d
 
     def P(self, govde=(0, 0, 0), kalca=(0, 0, 0), bel=(0, 0, 0), gogus=(0, 0, 0), kafa=(0, 0, 0), silah=None, bos_el=None,
-          ayakS=(0, 0, 0, 0, 0, 0), ayakB=(0, 0, 0, 0, 0, 0), **ek):
+          ayakS=(0, 0, 0, 0, 0, 0), ayakB=(0, 0, 0, 0, 0, 0), parmakS=0, parmakB=0, boy=1.0, **ek):
         """Yan değerleri (sola kayma, yatma, dönme) silah tarafına göredir: + silah eline doğru.
         silah / bos_el: silah tutan el ve öbürü; ayakS / ayakB: aynı yanlardaki ayaklar
-        (ileri, dışa, yukarı, topuk, parmak, bağ[, dışa dönme])."""
+        (ileri, dışa, yukarı, topuk, parmak, bağ[, dışa dönme]).
+        parmakS / parmakB: parmakların kapanma açısı, tek sayı ya da parmak parmak (eksi açar). boy: bütün gövdenin ölçeği."""
         s = self.s
         d = {k: v for k, v in self.bos.items()}
         aci = lambda v: np.array([v[0], v[1] * -s, v[2] * s], float)  # noqa: E731
@@ -150,6 +163,12 @@ class Insan:
             for t, yan, a in ((sn, s, ayakS), (bn, -s, ayakB)):
                 a = tuple(a) + (0,) * (8 - len(a))
                 d[f"bas_{t}"] = np.array([a[0], a[1] * yan, a[2], a[3], a[4], a[5], a[6] * yan, a[7] * yan], float)
+        d["boy"] = np.array([boy], float)
+        for t, v in ((sn, parmakS), (bn, parmakB)):
+            for i, (a, b, c) in enumerate(self.m.get("parmak", {}).get(t, ())):
+                x = v if np.isscalar(v) else v[i % len(v)]
+                for j, kat in ((1, 0.7), (2, 1.0)):
+                    d[f"parmak{t}{i}{j}"] = kivrim(a, b, c, x * kat)
         for k, v in ek.items():  # zincirlere doğrudan açı: her halkaya eşit dağılır
             for a in self.zincirler.get(k, [k] if k in d else []):
                 d[a] = d[a] + aci(v)

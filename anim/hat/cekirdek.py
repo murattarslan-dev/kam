@@ -106,6 +106,7 @@ class Iskelet:
         self.uzuvlar = {u.ad: u for u in uzuvlar}
         self.sallan, self.yay = sallan, yay
         self.taban = None
+        self.boylu = False  # hareketlerinden birinde gövde büyüyüp küçülüyor; ölçek hepsine yazılır
         self.serbest = ()  # ebeveyninden kopabilen kemikler (elden düşen silah)
         self.uzuv_kemik = {}
         for u in uzuvlar:
@@ -128,7 +129,7 @@ class Iskelet:
 
     def bos(self):
         """Dinlenme pozu: modelin kendi duruşu."""
-        p = {"govde": np.zeros(3)}
+        p = {"govde": np.zeros(3), "boy": np.ones(1)}
         for a in self.sira:
             if a not in self.uzuv_kemik:
                 p[a] = np.zeros(3)
@@ -196,8 +197,9 @@ class Iskelet:
         D[u.uc] = Duc
 
     def coz(self, poz, fizik=None, dt=0.0):
-        """Poz -> her kemiğin dünya dönüşü D ve başı H. fizik: savrulan uçların (yer, hız) durumu."""
-        D, H = {}, {}
+        """Poz -> her kemiğin dünya dönüşü D ve başı H. fizik: savrulan uçların (yer, hız) durumu.
+        D["boy"]: gövdenin bastığı yere göre büyüyüp küçülmesi; D ve H tam boydadır, ölçek yazarken uygulanır."""
+        D, H = {"boy": float(poz["boy"][0]) if "boy" in poz else 1.0}, {}
         for a in self.sira:
             b, u, e, _ = self.eklem[a]
             if a in H and a in D:
@@ -465,7 +467,7 @@ def uyum(isk, adlar, dar):
         return l
     n = len(adlar)
     U = np.ones((n, n), bool)
-    ayrik = lambda a: a in dar or a in isk.sallan or a.startswith(("kol", "el_", "kanat", "kuyruk"))  # noqa: E731
+    ayrik = lambda a: a in dar or a in isk.sallan or a.startswith(("kol", "el_", "kanat", "kuyruk", "parmak"))  # noqa: E731
     for i, a in enumerate(adlar):
         for j, b in enumerate(adlar[:i]):
             if not (ayrik(a) or ayrik(b)):
@@ -685,7 +687,10 @@ def yaz(arm, isk, ad, kareler):
             pb.rotation_quaternion = q
             pb.keyframe_insert("rotation_quaternion", frame=i)
             if e is None:
-                pb.location = ters @ Vector(H[a] - isk.bas(a))
+                pb.location = ters @ Vector(H[a] * D["boy"] - isk.bas(a))
+                if isk.boylu:
+                    pb.scale = (D["boy"],) * 3
+                    pb.keyframe_insert("scale", frame=i)
                 pb.keyframe_insert("location", frame=i)
             elif a in isk.serbest:
                 pb.location = ters @ Vector(D[e].T @ (H[a] - H[e]) - (isk.bas(a) - isk.bas(e)))
@@ -696,7 +701,7 @@ def yaz(arm, isk, ad, kareler):
     iz.mute = True
     arm.animation_data.action = None
     for pb in arm.pose.bones:
-        pb.rotation_quaternion, pb.location = Quaternion(), (0, 0, 0)
+        pb.rotation_quaternion, pb.location, pb.scale = Quaternion(), (0, 0, 0), (1, 1, 1)
 
 
 def disari(model, arm, yol):

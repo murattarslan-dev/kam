@@ -74,6 +74,8 @@ def uret(ad, sade, cikti):
         bilgi["kaya"] = m["kaya"]
     if "su" in m:  # fırlattığı su; oyun çizer. Uçları kemiğin başından ucuna kaç birim olduğuyla birlikte verilir
         bilgi["su"] = {**m["su"], "kemik": [(a, round(float(np.linalg.norm(isk.uc(a) - isk.bas(a))), 3)) for a in m["su"]["kemik"]]}
+    if "kor" in m:  # gövdedeki korun parlaklığı: hareket -> [(an, güç)]; oyun çizer
+        bilgi["kor"] = m["kor"]
     if "siper" in m:  # darbe hareketi vuruştan bu kadar önce başlar
         bilgi["siper"] = m["siper"]
     s, sure, vurus, atis = kh.SALDIRI.get(ad, kh.SALDIRI.get(kahraman))(k)
@@ -99,6 +101,7 @@ def uret(ad, sade, cikti):
                 c.birak(isk, kareler, *m["birak"])
         kare[h] = kareler
         bilgi["sure"][h] = sure
+    isk.boylu = any(abs(D["boy"] - 1) > 1e-4 for l in kare.values() for D, _ in l)
     c.gerilenleri_sil(model, isk, P, adlar, W, kare.values(), m.get("gerilme", 0.42 if m.get("tur") == "kus" else 0.14))
     arm = c.blender_iskeleti(isk)
     c.bagla(model, arm, adlar, W)

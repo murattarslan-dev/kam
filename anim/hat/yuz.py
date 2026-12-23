@@ -13,6 +13,7 @@ from mathutils import Vector
 
 # yatay: (modelde y, görselde x) ; dikey: (modelde z, görselde y), önden görünüşte. ort: y değerlerinin sayıldığı orta (yoksa modelin ortası)
 # cevre: görselde yüzün sınırı (çokgen). ten, sac: modelde rengi düzeltilecek yerler.
+# derin: ağız içi gibi yüzün gerisinde kalan yerler için izdüşüm derinliği. tum: bütün dokunun renk çarpanı. kor: gövdenin önünde parlak yarıkların işleneceği yükseklik aralığı.
 # tekgoz: görselde gözün yeri. kazanc: verilmezse görselin rengi modelinkine yaklaştırılır.
 YUZ = {
     "tepegoz_1": dict(dosya="tepegoz/perioglu_kaynak.jpg", tekgoz=(950, 406), yatay=[(-0.147, 778), (0.147, 1065)],
@@ -37,6 +38,13 @@ YUZ = {
                        sac=[(-0.6, -0.06, 0.95, 1.9), (-0.6, 0.02, 1.3, 1.74)]),
     "sahmeran_3": dict(dosya="sahmeran/ulusahmeran_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.09, 777), (-0.045, 815), (0.0, 857), (0.045, 896), (0.09, 938)],
                        dikey=[(1.69, 392), (1.645, 433), (1.59, 503), (1.56, 541)], sac=[(-0.8, 0.0, 0.95, 1.8)]),
+    "arcura_1": dict(dosya="arcura/gencarcura_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.155, 665), (-0.12, 700), (-0.07, 747), (-0.02, 795), (0.01, 835)],
+                     dikey=[(1.905, 250), (1.79, 357), (1.735, 431), (1.703, 458), (1.64, 515)], tum=(1.04, 1.0, 0.92),
+                     cevre=[(686, 240), (860, 240), (860, 420), (800, 500), (772, 525), (750, 505), (722, 452), (694, 400), (684, 350)]),
+    "arcura_2": dict(dosya="arcura/arcura_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.13, 652), (-0.08, 701), (-0.028, 752), (0.025, 804), (0.075, 853)],
+                     dikey=[(1.543, 571), (1.437, 675), (1.37, 738), (1.327, 783), (1.225, 885)], tum=(1.28, 1.08, 0.88), kor=(0.75, 1.32)),
+    "arcura_3": dict(dosya="arcura/uluarcura_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.105, 760), (-0.055, 809), (-0.002, 861), (0.052, 914), (0.1, 961)],
+                     dikey=[(1.597, 508), (1.523, 583), (1.475, 628), (1.43, 680), (1.34, 782)], tum=(1.12, 1.04, 0.92), derin=0.9),
 }
 
 
@@ -110,6 +118,30 @@ def ten_rengi(me, P, UV, T, kureler, renk=(0.72, 0.47, 0.34), sinir=0.62, isik_e
     T[..., :3] += (yeni - T[..., :3]) * kizil[..., None]
 
 
+def kor_isle(me, P, N, UV, T, G, px, py, z0, z1):
+    """Görselde kabuğun yarıklarından sızan koru gövdenin önüne işler; yalnız parlak kısımlar taşınır."""
+    h, w = T.shape[:2]
+    for f in me.polygons:
+        v = list(f.vertices)
+        if f.normal.x < 0.1 or not z0 < P[v, 2].mean() < z1 or abs(P[v, 1].mean()) > 0.3:
+            continue
+        q3 = UV[list(f.loop_indices)]
+        x0, y0 = np.maximum(np.floor(q3.min(0) - 1).astype(int), 0)
+        x1, y1 = np.minimum(np.ceil(q3.max(0) + 1).astype(int), (w - 1, h - 1))
+        X_, Y_ = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        q = np.c_[X_.ravel(), Y_.ravel()]
+        M = np.array([q3[1] - q3[0], q3[2] - q3[0]]).T
+        if abs(np.linalg.det(M)) < 1e-6:
+            continue
+        s = np.linalg.solve(M, (q + 0.5 - q3[0]).T).T
+        B = np.c_[1 - s.sum(1), s]
+        ic = (B >= -0.1).all(1)
+        q, p = q[ic], np.clip(B[ic], 0, 1) @ P[v]
+        r = G[np.clip(py(p[:, 2]), 0, len(G) - 1).astype(int), np.clip(px(p[:, 1]), 0, G.shape[1] - 1).astype(int)]
+        a = adim(0.22, 0.42, r[:, 0] - r[:, 2])[:, None] * adim(0.5, 0.7, r[:, 0])[:, None]
+        T[q[:, 1], q[:, 0], :3] = T[q[:, 1], q[:, 0], :3] * (1 - a) + r * a
+
+
 def isle(ad, sade, kaynak):
     k = YUZ[ad]
     yedek, yol = os.path.abspath(f"{sade}/{ad}_yuzsuz.blend"), os.path.abspath(f"{sade}/{ad}.blend")
@@ -154,6 +186,10 @@ def isle(ad, sade, kaynak):
     kay = bpy.data.images.load(f"{kaynak}/{k['dosya']}")
     gw, gh = kay.size
     G = np.array(kay.pixels[:]).reshape(gh, gw, 4)[::-1, :, :3]
+    if "tum" in k:  # modelin genel rengi görsele göre soğuk ya da soluk kalmışsa
+        T[..., :3] = np.clip(T[..., :3] * k["tum"], 0, 1)
+    if "kor" in k:
+        kor_isle(me, P, N, UV_(me, w, h), T, G, px, py, *k["kor"])
     # yüz, dokunun üstüne eklenen şeride önden izdüşümüyle taşınır; kenarlarda eski renge karışır
     SERIT = 256
     UV = np.array([d.uv for d in me.uv_layers.active.data]) * (w, h)
@@ -164,7 +200,7 @@ def isle(ad, sade, kaynak):
     yakin = (abs(P[:, 1] - gy) < genis * 0.35) & (P[:, 2] > burun) & (P[:, 2] < gz + 0.03) & (N[:, 0] > 0.2)
     xon = np.percentile(P[yakin, 0], 20)
     sec = [f for f in me.polygons if P[f.vertices[:], 2].min() > alt and P[f.vertices[:], 2].max() <= ust + 1e-6 and abs(P[f.vertices[:], 1] - orta).max() < genis * 0.62
-           and P[f.vertices[:], 0].min() > xon - genis * 0.35 and f.normal.x > 0.2]
+           and P[f.vertices[:], 0].min() > xon - genis * k.get("derin", 0.35) and f.normal.x > 0.2]
     sec.sort(key=lambda f: P[f.vertices[:], 0].mean())
     Y = np.zeros((SERIT, w, 4), np.float32)
     maske = np.zeros((SERIT, w), bool)
