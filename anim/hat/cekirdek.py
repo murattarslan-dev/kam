@@ -108,6 +108,7 @@ class Iskelet:
         self.taban = None
         self.boylu = False  # hareketlerinden birinde gövde büyüyüp küçülüyor; ölçek hepsine yazılır
         self.serbest = ()  # ebeveyninden kopabilen kemikler (elden düşen silah)
+        self.olcekli = ()  # görünüp kaybolan kemikler; D["#ad"]: ölçeği, yoksa görünmez
         self.uzuv_kemik = {}
         for u in uzuvlar:
             for k in (u.ust, u.alt, u.tarak, u.uc):
@@ -613,7 +614,7 @@ def birak(isk, kareler, kemikler, t0, yanas=0.0, dus=0.34, kalin=0.1, uzak=0.0):
     """t0 anında kemikleri (ilki silahın gövdesi) elden bırakır: birlikte döne döne yere iner, bir kez seker, yatık kalır.
     yanas: sapın avuç içinde kalan, modelde olmayan boşluğunu kapatmak için öbür parçaların gövdeye yaklaşması.
     uzak: gövdenin ne kadar yanına düşeceği; verilirse silah öne doğru yatar."""
-    isk.serbest = tuple(kemikler)
+    isk.serbest = tuple(dict.fromkeys((*isk.serbest, *kemikler)))
     a0, i0 = kemikler[0], round(t0 * FPS)
     D0, H0 = kareler[i0]
     D0, H0 = {a: D0[a].copy() for a in kemikler}, {a: H0[a].copy() for a in kemikler}
@@ -695,6 +696,9 @@ def yaz(arm, isk, ad, kareler):
             elif a in isk.serbest:
                 pb.location = ters @ Vector(D[e].T @ (H[a] - H[e]) - (isk.bas(a) - isk.bas(e)))
                 pb.keyframe_insert("location", frame=i)
+            if a in isk.olcekli:
+                pb.scale = (max(D.get(f"#{a}", 0.0), 1e-4),) * 3
+                pb.keyframe_insert("scale", frame=i)
     iz = arm.animation_data.nla_tracks.new()
     iz.name = ad
     iz.strips.new(ad, 0, act)

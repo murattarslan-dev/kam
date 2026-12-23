@@ -12,8 +12,9 @@ import numpy as np
 from mathutils import Vector
 
 # yatay: (modelde y, görselde x) ; dikey: (modelde z, görselde y), önden görünüşte. ort: y değerlerinin sayıldığı orta (yoksa modelin ortası)
+# arka: ((uç, uç, yarıçap)..., dokunulmayacak kutu, renk): modelin arkasındaki boyalı gölge açılır.
 # cevre: görselde yüzün sınırı (çokgen). ten, sac: modelde rengi düzeltilecek yerler.
-# derin: ağız içi gibi yüzün gerisinde kalan yerler için izdüşüm derinliği. tum: bütün dokunun renk çarpanı. kor: gövdenin önünde parlak yarıkların işleneceği yükseklik aralığı.
+# derin: ağız içi gibi yüzün gerisinde kalan yerler için izdüşüm derinliği. tum: bütün dokunun renk çarpanı; doygun, zit: renk doygunluğu ve koyuluk. kor: gövdenin önünde parlak yarıkların işleneceği yükseklik aralığı.
 # tekgoz: görselde gözün yeri. kazanc: verilmezse görselin rengi modelinkine yaklaştırılır.
 YUZ = {
     "tepegoz_1": dict(dosya="tepegoz/perioglu_kaynak.jpg", tekgoz=(950, 406), yatay=[(-0.147, 778), (0.147, 1065)],
@@ -45,6 +46,16 @@ YUZ = {
                      dikey=[(1.543, 571), (1.437, 675), (1.37, 738), (1.327, 783), (1.225, 885)], tum=(1.28, 1.08, 0.88), kor=(0.75, 1.32)),
     "arcura_3": dict(dosya="arcura/uluarcura_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.105, 760), (-0.055, 809), (-0.002, 861), (0.052, 914), (0.1, 961)],
                      dikey=[(1.597, 508), (1.523, 583), (1.475, 628), (1.43, 680), (1.34, 782)], tum=(1.12, 1.04, 0.92), derin=0.9),
+    "bayanay_1": dict(dosya="bayanay/gencbayanay_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.135, 825), (-0.095, 877), (-0.06, 925), (-0.02, 958), (0.013, 978)],
+                      dikey=[(1.87, 287), (1.773, 371), (1.72, 423), (1.68, 455), (1.643, 499)], tum=(1.02, 1.0, 0.92), doygun=1.0, zit=1.1,
+                      arka=([((-0.02, -0.22, 1.5), (0.0, -0.32, 1.18), 0.12), ((0.0, -0.32, 1.18), (0.14, -0.33, 0.75), 0.11), ((-0.02, 0.1, 1.5), (-0.02, 0.2, 1.2), 0.12),
+                             ((-0.02, 0.2, 1.2), (0.2, 0.33, 1.09), 0.09), ((-0.05, -0.05, 1.55), (-0.02, -0.05, 1.08), 0.2),
+                             ((0.0, 0.06, 0.75), (-0.08, 0.1, 0.05), 0.13), ((0.0, -0.17, 0.75), (-0.08, -0.3, 0.05), 0.13)],
+                            ((-0.4, -0.31, 0.6), (0.4, 0.24, 1.03)), (0.8, 0.7, 0.61))),
+    "bayanay_2": dict(dosya="bayanay/bayanayhatun_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.09, 786), (-0.06, 811), (-0.02, 844), (0.025, 890), (0.06, 935)],
+                      dikey=[(1.835, 306), (1.775, 390), (1.705, 442), (1.68, 471), (1.645, 512)], tum=(1.2, 1.27, 1.03), doygun=0.92, zit=0.97),
+    "bayanay_3": dict(dosya="bayanay/ulubayanay_kaynak.jpg", kazanc=1.0, ort=0.0, yatay=[(-0.078, 840), (-0.04, 883), (0.0, 918), (0.036, 949), (0.08, 974)],
+                      dikey=[(1.715, 413), (1.62, 488), (1.562, 533), (1.54, 563), (1.5, 602)], tum=(1.1, 1.06, 0.95), doygun=1.15, zit=1.2, derin=0.9),
 }
 
 
@@ -118,6 +129,30 @@ def ten_rengi(me, P, UV, T, kureler, renk=(0.72, 0.47, 0.34), sinir=0.62, isik_e
     T[..., :3] += (yeni - T[..., :3]) * kizil[..., None]
 
 
+def arka_ac(me, P, UV, T, kapsuller, giysi, renk):
+    """Modelin arkasına boyanmış gölgeyi açar: kapsüllerin (uç, uç, yarıçap) içinde arkaya bakan koyu ten, ön yüzün rengine çekilir.
+    giysi: dokunulmayacak kutu (en az köşe, en çok köşe)."""
+    from PIL import Image, ImageDraw, ImageFilter
+    m = Image.new("L", (T.shape[1], T.shape[0]))
+    ciz = ImageDraw.Draw(m)
+    for f in me.polygons:
+        o = P[list(f.vertices)].mean(0)
+        if (o > giysi[0]).all() and (o < giysi[1]).all():
+            continue
+        for a, b, r in kapsuller:
+            a, b = np.array(a), np.array(b)
+            if np.linalg.norm(o - a - np.clip((o - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1) * (b - a)) < r:
+                k = int(255 * np.clip((0.75 - f.normal.x) / 0.5, 0, 1))
+                ciz.polygon([tuple(q) for q in UV[list(f.loop_indices)]], fill=k, outline=k)
+                break
+    m = np.array(m.filter(ImageFilter.GaussianBlur(1.2))) / 255
+    R, G = T[..., 0], T[..., 1]
+    isik = T[..., :3].mean(-1)
+    koyu = m * np.clip((0.55 - isik) / 0.15, 0, 1) * np.clip((0.93 - G / np.maximum(R, 1e-3)) / 0.08, 0, 1)
+    ton = 0.78 + 0.35 * np.clip((isik - 0.1) / 0.35, 0, 1)
+    T[..., :3] += (np.clip(ton[..., None] * renk, 0, 1) - T[..., :3]) * koyu[..., None]
+
+
 def kor_isle(me, P, N, UV, T, G, px, py, z0, z1):
     """Görselde kabuğun yarıklarından sızan koru gövdenin önüne işler; yalnız parlak kısımlar taşınır."""
     h, w = T.shape[:2]
@@ -179,6 +214,8 @@ def isle(ad, sade, kaynak):
     im = next(n.image for n in me.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
     w, h = im.size
     T = np.array(im.pixels[:]).reshape(h, w, 4)
+    if "arka" in k:
+        arka_ac(me, P, UV_(me, w, h), T, *k["arka"])
     if "ten" in k:
         ten_rengi(me, P, UV_(me, w, h), T, k["ten"], *k.get("ten_renk", ()))
     if "sac" in k:
@@ -187,7 +224,9 @@ def isle(ad, sade, kaynak):
     gw, gh = kay.size
     G = np.array(kay.pixels[:]).reshape(gh, gw, 4)[::-1, :, :3]
     if "tum" in k:  # modelin genel rengi görsele göre soğuk ya da soluk kalmışsa
-        T[..., :3] = np.clip(T[..., :3] * k["tum"], 0, 1)
+        r = np.clip(T[..., :3], 0, 1) ** k.get("zit", 1.0) * k["tum"]
+        gri = r.mean(2, keepdims=True)
+        T[..., :3] = np.clip(gri + (r - gri) * k.get("doygun", 1.0), 0, 1)
     if "kor" in k:
         kor_isle(me, P, N, UV_(me, w, h), T, G, px, py, *k["kor"])
     # yüz, dokunun üstüne eklenen şeride önden izdüşümüyle taşınır; kenarlarda eski renge karışır

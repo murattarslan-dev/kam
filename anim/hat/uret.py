@@ -15,6 +15,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cekirdek as c  # noqa: E402
 import kahramanlar as kh  # noqa: E402
+import yay  # noqa: E402
 
 DUSUS = {"sirt": "olum_sirt", "yuz": "olum_diz", "yan": "olum_yan", "yilan": "olum_yilan", "karin": "olum_karin"}
 
@@ -56,6 +57,8 @@ def uret(ad, sade, cikti):
         adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
+    if "yay" in m:
+        adlar, W = yay.ekle(model, isk, adlar, W, m["yay"])
     if "birak" in m:
         W = c.silahi_ayir(model, adlar, W, m["birak"][0])
     P = c.noktalar(model)
@@ -74,6 +77,8 @@ def uret(ad, sade, cikti):
         bilgi["kaya"] = m["kaya"]
     if "su" in m:  # fırlattığı su; oyun çizer. Uçları kemiğin başından ucuna kaç birim olduğuyla birlikte verilir
         bilgi["su"] = {**m["su"], "kemik": [(a, round(float(np.linalg.norm(isk.uc(a) - isk.bas(a))), 3)) for a in m["su"]["kemik"]]}
+    if "yay" in m:  # bırakılan ok; oyun çizer
+        bilgi["ok"] = {"kemik": "kiris", "at": m["yay"]["an"]["birak"], "boy": m["yay"]["ok"]}
     if "kor" in m:  # gövdedeki korun parlaklığı: hareket -> [(an, güç)]; oyun çizer
         bilgi["kor"] = m["kor"]
     if "siper" in m:  # darbe hareketi vuruştan bu kadar önce başlar
@@ -93,6 +98,8 @@ def uret(ad, sade, cikti):
         else:
             f = k.surekli(kaynak, sure)
         kareler = isk.oynat(sure, dongu, f)
+        if h == "saldiri" and "yay" in m:
+            yay.cek(isk, kareler, m["yay"])
         if h == "olum":
             if "birak" in m:  # silah elden kayıp yere düşer
                 c.birak(isk, kareler, *m["birak"])

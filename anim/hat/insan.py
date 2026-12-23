@@ -14,6 +14,7 @@ import math
 
 import numpy as np
 
+import yay as yayi
 from cekirdek import CIK, DAL, YUMUSAK, Iskelet, Matrix, Uzuv, birim, donme
 
 R3 = lambda p: (p[0], 0.0, p[1]) if len(p) == 2 else tuple(p)  # noqa: E731
@@ -79,6 +80,8 @@ def kur(m):
             sallan[f"{ad}{i + 1}"] = (f[0] * 0.8 ** i, f[1])
     for ad, (e, b, u, kal) in m.get("sabit", {}).items():
         E[ad] = (R3(b), R3(u), e, kal)
+    if "yay" in m:
+        E.update(yayi.kemikler(m["yay"]))
     hizli = m.get("cevik", 1.0)
     yay = {"gogus": (9 * hizli, 0.75), "boyun": (8, 0.7), "kafa": (6.5, 0.62), "tut": (11 * hizli, 0.8),
            "bel": (10 * hizli, 0.8), "karin2": (7, 0.7), "karin1": (6, 0.7)}
