@@ -333,12 +333,13 @@ def noktalar(model):
     return P.reshape(n, 3)
 
 
-def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None, levha=None):
+def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None, levha=None, kutu=()):
     """Gövdenin içinden geçen en kısa yolla ağırlık: gövdeye sarkan kol ya da kanat, dokunmadıkça ona karışmaz.
     kanat_dis=(iç, dış, z): z üstünde, gövdenin ortasından bu kadar yandaki her şey (kanadın sarkan tüyleri) kanada aittir;
     dördüncü değer, iki çift kanadı ayıran çizgidir [(yan, z)...].
     levha: ad -> (orta, dış yön, yarı en, yarı boy, iç sınır[, (yan, sınır)]): kalkan gibi yassı parça; bu dilimin içi ona, dışı başkasına aittir.
     Son değer, dilimin bu yandan ötesi için (kalkana değen etek) ayrı iç sınırdır.
+    kutu: [(kemik adının başı, en az köşe, en çok köşe)]: kutunun içi yalnız o kemiklere aittir (kanada yakın baş gibi).
     Ağ kapalı olmadığından hesap, içi doldurulmuş küçük küplerde yapılır."""
     from scipy import ndimage
     from scipy.sparse import coo_matrix, diags
@@ -412,6 +413,7 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
         ic = (d @ yon > sinir) & ((d @ yan / en_) ** 2 + (d @ np.cross(yan, yon) / boy) ** 2 < 1)
         W[ic] *= 1e-7
         W[:, adlar.index(a)] = np.where(ic, 1.0, 1e-12)
+    ilk = W.copy()
     if kanat_dis:
         ic, dis, alt, *cift = kanat_dis
         u = np.clip((np.abs(P[:, 1]) - ic) / (dis - ic), 0, 1) * np.clip((P[:, 2] - alt) / 0.06, 0, 1)
@@ -423,6 +425,9 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
                 if cift:  # iki çift kanadın arasındaki çizgi: üstü üst çiftin, altı alt çiftin tüyleridir
                     f = (P[:, 2] - np.interp(np.abs(P[:, 1]), *zip(*cift[0]))) * (-1 if a.startswith("kanatb") else 1)
                     W[:, j] *= np.where(np.abs(P[:, 1]) > ic, np.clip(0.5 + f / 0.04, 1e-7, 1), 1)
+    for a, az, cok in kutu:
+        ic = ((P > az) & (P < cok)).all(1)
+        W[ic] = np.where([q.startswith(a) for q in adlar], ilk[ic], 1e-12)
     W /= W.sum(1, keepdims=True)
 
     # Kola değen etek ya da göğse yapışan saç ağda birleşik gelir; araları kesilir, yoksa hareket ederken gerilir.

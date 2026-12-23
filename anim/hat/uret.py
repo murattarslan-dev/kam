@@ -53,7 +53,7 @@ def uret(ad, sade, cikti):
     k = govde(m)
     isk = k.isk
     onbellek = f"{sade}/{ad}.npz"
-    imza = repr([m.get('surum', 0), m.get('kirinti')] + [m[x] for x in ('kanat_dis', 'levha') if x in m] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
+    imza = repr([m.get('surum', 0), m.get('kirinti')] + [m[x] for x in ('kanat_dis', 'levha', 'kutu') if x in m] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
     bagli = f"{sade}/{ad}_bagli.blend"  # ağırlıklar işaretler değişmedikçe saklanır
     if os.path.exists(onbellek) and os.path.exists(bagli) and str(np.load(onbellek)["imza"]) == imza:
         z = np.load(onbellek)
@@ -61,7 +61,7 @@ def uret(ad, sade, cikti):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(bagli))
         model = bpy.data.objects["sade"]
     else:
-        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"), levha=m.get("levha"))
+        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"), levha=m.get("levha"), kutu=m.get("kutu", ()))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
     if "dolgu" in m:
@@ -124,6 +124,11 @@ def uret(ad, sade, cikti):
         bilgi["tutulma"] = m["tutulma"]
     if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
         bilgi["tuyok"] = m["tuyok"]
+    for ad_ in ("alev", "kivilcim"):  # ağzından çıkan alev ve duman [{kafa, at, sure, duman}]; düşünce göğsünde kalan kıvılcım [yanar, tek kalır]; oyun çizer
+        if ad_ in m:
+            bilgi[ad_] = m[ad_]
+    if "alev" in m:  # gaganın ucu, kemiğin başından kaç birim
+        bilgi["alev"] = [{**x, "uc": round(boy(x["kafa"]), 3)} for x in m["alev"]]
     if "yol" in m:  # iz, saldırı kurulurken yazılmış olabilir
         bilgi["yol"] = m["yol"]
     kare = {}
