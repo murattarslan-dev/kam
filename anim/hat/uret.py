@@ -93,6 +93,8 @@ def uret(ad, sade, cikti):
         bilgi["girdap"] = m["girdap"]
     if "deniz" in m:  # kaldırdığı ya da üstünde kaydığı dalga; oyun çizer
         bilgi["deniz"] = m["deniz"]
+    if "olcek" in m:  # oyunda bu kadar iri çizilir
+        bilgi["olcek"] = m["olcek"]
     if "batak" in m:  # düşerken altında açılıp onu yarısına kadar içine alan karanlık su; oyun çizer
         bilgi["batak"] = m["batak"]
     if "buz" in m:  # sırtındaki buzun parlaklığı: hareket -> [(an, güç)]; oyun çizer
@@ -113,6 +115,14 @@ def uret(ad, sade, cikti):
     bilgi["atis"] = [(a, t, round(e[0] if e else boy(a) * (1.0 if a.startswith("kafa") else 0.6), 3)) for a, t, *e in atis]
     s, sure, yer = m["olum"](k) if "olum" in m else getattr(k, DUSUS.get(olum, olum))()
     hareket["olum"] = (s, sure, False)
+    if "lokma" in m:  # yuttuğu ışık boğazından iner: kemikler ağızdan göğse (başından kaç birim), hareket -> [(an, yer, güç)]; oyun çizer
+        bn = [a for a in isk.sira if a.startswith("boyun")]
+        uz = lambda a: round(float(np.linalg.norm(isk.uc(a) - isk.bas(a))), 3)  # noqa: E731
+        bilgi["lokma"] = {**m["lokma"], "kemik": [("kafa", uz("kafa") * 0.5), *((a, uz(a)) for a in bn[::-1]), (bn[0], 0), ("gogus", uz("gogus") * 0.7)]}
+    if "tutulma" in m:  # saldırırken ortalık kararır: hareket -> [(an, karanlık)]; oyun çizer
+        bilgi["tutulma"] = m["tutulma"]
+    if "yol" in m:  # iz, saldırı kurulurken yazılmış olabilir
+        bilgi["yol"] = m["yol"]
     kare = {}
     for h, (kaynak, sure, dongu) in hareket.items():
         if dongu:

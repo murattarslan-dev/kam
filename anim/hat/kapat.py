@@ -63,7 +63,7 @@ def coz(sade, ad, cift="kanat"):
 def coz_at(sade, ad):
     """Kanatlı atın kanadı: yukarı duran kanat arkaya devrilip böğrüne yatar. Sonuç durus["kapali"]: her kemiğin üç açısı."""
     k = Dortayak(kh.M[ad])
-    a = dict(ic=0.2, dis=0.36, tavan=0.16, taban=0.5, on=0.4, yon=((-0.75, 0.3, 0.1), (-0.95, 0.05, -0.12), (-0.95, -0.02, -0.25)), **k.m.get("kapan", {}))
+    a = {**dict(ic=0.2, dis=0.36, tavan=0.16, taban=0.5, on=0.4, pay=30, yon=((-0.75, 0.3, 0.1), (-0.95, 0.05, -0.12), (-0.95, -0.02, -0.25))), **k.m.get("kapan", {})}
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f"{sade}/{ad}_bagli.blend"))
     P = c.noktalar(bpy.data.objects["sade"])
     z = np.load(f"{sade}/{ad}.npz")
@@ -97,7 +97,7 @@ def coz_at(sade, ad):
                           + 12 * np.mean(np.clip(a["taban"] - p[:, 2], 0, 9) ** 2) + 20 * np.mean(np.clip(p[:, 2] - sirt - a["tavan"], 0, 9) ** 2))
             return s + 4e-5 * np.sum((x - ilk) ** 2)
         ilk = np.array(ilk)
-        r = minimize(bedel, ilk, method="Powell", bounds=[(q - 30, q + 30) for q in ilk], options=dict(maxiter=80, xtol=0.5, ftol=1e-4))
+        r = minimize(bedel, ilk, method="Powell", bounds=[(q - a["pay"], q + a["pay"]) for q in ilk], options=dict(maxiter=80, xtol=0.5, ftol=1e-4))
         print(ad, t, f"bedel {bedel(ilk):.2f} -> {r.fun:.2f}", file=sys.stderr)
         sonuc[t] = [tuple(int(round(q)) for q in l) for l in np.reshape(r.x, (3, 3))]
     print(ad, "kapali =", sonuc)

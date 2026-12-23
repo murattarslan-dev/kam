@@ -14,7 +14,7 @@ from mathutils import Vector
 # yatay: (modelde y, görselde x) ; dikey: (modelde z, görselde y), önden görünüşte. ort: y değerlerinin sayıldığı orta (yoksa modelin ortası)
 # arka: ((uç, uç, yarıçap)..., dokunulmayacak kutu, renk): modelin arkasındaki boyalı gölge açılır.
 # cevre: görselde yüzün sınırı (çokgen). ten, sac: modelde rengi düzeltilecek yerler.
-# derin: ağız içi gibi yüzün gerisinde kalan yerler için izdüşüm derinliği. tum: bütün dokunun renk çarpanı; doygun, zit: renk doygunluğu ve koyuluk. kor: gövdenin önünde parlak yarıkların işleneceği yükseklik aralığı.
+# derin: ağız içi gibi yüzün gerisinde kalan yerler için izdüşüm derinliği. tum: bütün dokunun renk çarpanı ya da 3x3 renk karışımı; doygun, zit: renk doygunluğu ve koyuluk. kor: gövdenin önünde parlak yarıkların işleneceği yükseklik aralığı.
 # tekgoz: görselde gözün yeri. kazanc: verilmezse görselin rengi modelinkine yaklaştırılır.
 def orten(yon, merkez, orta, olcek, r, ayna=-1, **ek):
     """Görselin bir parçasını modelin bir noktasına düz oturtan yama. olcek: görselin kaç pikseli bir metre, ayna=1: soldan sağa çevrilir."""
@@ -22,6 +22,23 @@ def orten(yon, merkez, orta, olcek, r, ayna=-1, **ek):
     sag, yuk = np.array([-np.sin(a), np.cos(a), 0]), np.array([-np.sin(b) * np.cos(a), -np.sin(b) * np.sin(a), np.cos(b)])
     d, m = 0.05, np.array(merkez, float)
     return dict(yon=yon, nokta=[(m, orta), (m + d * sag, (orta[0] - ayna * d * olcek, orta[1])), (m + d * yuk, (orta[0], orta[1] - d * olcek))], orta=orta, r=r, **ek)
+
+
+def cift(taraf, eksen, noktalar, **ek):
+    """Başın görselde görünen yanını kendisine, aynadaki eşini öbür yanına işleyen iki yama.
+    taraf: (sola derece, yukarı) bakış; eksen: başın ortasından geçen (nokta, yön), yerde."""
+    o, d = (np.array(q, float) for q in eksen)
+    d /= np.linalg.norm(d)
+    n = np.array([-d[1], d[0]])
+    yan = 1 if np.array([np.cos(np.radians(taraf[0])), np.sin(np.radians(taraf[0]))]) @ n > 0 else -1
+
+    def ay(p):
+        p = np.array(p, float)
+        p[:2] -= 2 * ((p[:2] - o) @ n) * n
+        return tuple(p)
+    y2 = 2 * np.degrees(np.arctan2(d[1], d[0])) - taraf[0]
+    return [dict(yon=(a, taraf[1]), nokta=[(f(p), q) for p, q in noktalar], yari=((*o, 0), (*(s * yan * n), 0)), **ek)
+            for a, f, s in ((taraf[0], tuple, 1), (y2, ay, -1))]
 
 
 YUZ = {
@@ -84,6 +101,20 @@ YUZ = {
         dict(yon=(-60, 0), nokta=[((0.482, -0.093, 1.554), (971, 867)), ((0.495, -0.075, 1.467), (965, 910)), ((0.681, 0, 1.392), (1071, 973))], orta=(985, 890), r=(115, 95)),
         dict(yon=(60, 0), nokta=[((0.482, 0.093, 1.554), (971, 867)), ((0.493, 0.07, 1.467), (965, 910)), ((0.682, 0.004, 1.392), (1071, 973))], orta=(985, 890), r=(115, 95)),
         dict(yon=(0, 0), nokta=[((0.595, 0, 1.092), (1045, 1233)), ((0.595, 0.1, 1.092), (1122, 1233)), ((0.595, 0, 1.192), (1045, 1156))], orta=(1045, 1233), r=(170, 165), derin=0.2, anahtar=True, zemin=(0.74, 0.7, 0.67), boy=240)]),
+    "yutpa_1": dict(delik=40, dosya="yutpa/gencyutpa_kaynak.jpg", tum=((1.5, 0.12, 0), (0.15, 1.12, 0), (0.03, 0, 0.95)),
+                    boya=[((-0.98, -0.05, 0.3), (-0.75, 0.0, 0.5), 0.2, (1.1, 0.8, 0.55)), ((-0.75, 0.0, 0.5), (-1.0, 0.09, 0.68), 0.25, (1.1, 0.8, 0.5))],
+                    yama=cift((-55, 5), ((0.866, -0.205), (0.24, -0.1)), [((0.866, -0.248, 0.532), (2230, 757)), ((0.926, -0.168, 0.524), (2372, 762)), ((0.81, -0.196, 0.454), (2190, 830)), ((0.789, -0.217, 0.67), (2180, 600))],
+                              orta=(2240, 800), r=(250, 270), derin=0.2, boy=512)),
+    "yutpa_2": dict(delik=40, dosya="yutpa/yutpa_kaynak.jpg", tum=((1.4, 0, 0), (0.03, 1.25, 0), (0, 0.05, 1.15)),
+                    boya=[((-0.9, 0.0, 0.35), (-0.7, 0.06, 0.6), 0.2, (1.1, 0.8, 0.6)), ((-0.7, 0.06, 0.6), (-1.0, 0.15, 0.62), 0.22, (1.15, 0.75, 0.55))],
+                    yama=cift((-55, 5), ((0.85, 0.015), (1, 0)), [((0.852, -0.051, 0.742), (2213, 503)), ((0.996, 0.041, 0.687), (2410, 572)), ((0.991, 0.01, 0.627), (2386, 660)), ((0.841, -0.055, 0.705), (2175, 575)), ((0.859, 0.007, 0.514), (2250, 815)), ((0.82, -0.081, 0.832), (2110, 395))],
+                              orta=(2220, 580), r=(260, 260), derin=0.2, boy=512)),
+    "yutpa_3": dict(delik=40, dosya="yutpa/gunyutanyutpa_kaynak.jpg", tum=(1.1, 1.05, 1.0), doygun=1.0,
+                    yama=[*cift((38, 8), ((0.93, 0.0), (1, 0)), [((0.932, 0.043, 0.487), (520, 795)), ((0.963, -0.03, 0.486), (412, 797)), ((0.956, 0.003, 0.344), (440, 1000)), ((0.963, 0.0, 0.524), (468, 741)), ((0.936, 0.067, 0.566), (572, 685))],
+                                orta=(490, 790), r=(190, 230), derin=0.2, boy=512),
+                          *(orten((a + 180 * t, b * (1 - 2 * t)), p, (1891, 511), 1360, (118, 118), derin=0.05, anahtar=(0.24, 0.4), boy=128)
+                            for t in (0, 1) for p, a, b in (((0.016, 0.623, 0.953), -105, 59), ((0.016, -0.623, 0.952), 105, 58), ((-0.172, 0.688, 0.926), -126, 51), ((-0.172, -0.688, 0.926), 125, 50),
+                                                            ((-0.134, 0.475, 0.746), -109, 34), ((-0.134, -0.475, 0.746), 109, 34), ((-0.031, 0.325, 0.638), -121, 38), ((-0.031, -0.325, 0.637), 121, 38)))]),
     "talayHan_1": dict(delik=40, dosya="talayhan/talayoglu_kaynak.jpg", cevir=(((-0.02, 0.07, 1.52), (0.0, 0.08, 1.66)), ((0.0, 0.08, 1.72), (0.12, 0.12, 1.75), (0.0, 0.08, 1.85)), 0.24, -30, [((-0.05, -0.14, 1.44), (-0.17, -0.26, 1.18)), ((0.02, 0.27, 1.44), (0.06, 0.38, 1.22))]), tum=(1.2, 1.22, 1.15), doygun=1.05, yama=[dict(yon=(0, 0), nokta=[((0.105, 0.034, 1.702), (862, 428)), ((0.09, 0.14, 1.702), (952, 428)), ((0.141, 0.087, 1.674), (914, 469)), ((0.133, 0.087, 1.618), (910, 511)), ((0.12, 0.09, 1.787), (913, 358))],
         orta=(908, 440), r=(80, 92), derin=0.1, boy=320)]),
     "talayHan_2": dict(delik=40, dosya="talayhan/talayhan_kaynak.jpg", tum=(1.25, 1.22, 1.22), doygun=1.05, yama=[dict(yon=(0, 0), nokta=[((0.173, -0.187, 1.722), (867, 390)), ((0.143, -0.096, 1.722), (965, 390)), ((0.207, -0.142, 1.681), (920, 433)), ((0.196, -0.14, 1.653), (920, 486))],
@@ -196,6 +227,23 @@ def arka_ac(me, P, UV, T, kapsuller, giysi, renk):
     T[..., :3] += (np.clip(ton[..., None] * renk, 0, 1) - T[..., :3]) * koyu[..., None]
 
 
+def boya(me, P, UV, T, kapsuller):
+    """Kapsüllerin (uç, uç, yarıçap, renk çarpanı) çevresindeki rengi değiştirir: görselde silikleşen kuyruk ucu gibi."""
+    from PIL import Image, ImageDraw, ImageFilter
+    for a, b, r, carpan in kapsuller:
+        a, b = np.array(a, float), np.array(b, float)
+        m = Image.new("L", (T.shape[1], T.shape[0]))
+        ciz = ImageDraw.Draw(m)
+        for f in me.polygons:
+            o = P[list(f.vertices)].mean(0)
+            d = np.linalg.norm(o - a - np.clip((o - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1) * (b - a))
+            k = int(255 * (1 - adim(0.6 * r, r, d)))
+            if k:
+                ciz.polygon([tuple(q) for q in UV[list(f.loop_indices)]], fill=k, outline=k)
+        k = np.array(m.filter(ImageFilter.GaussianBlur(1.5)))[..., None] / 255
+        T[..., :3] = np.clip(T[..., :3] * (1 + (np.array(carpan) - 1) * k), 0, 1)
+
+
 def kor_isle(me, P, N, UV, T, G, px, py, z0, z1):
     """Görselde kabuğun yarıklarından sızan koru gövdenin önüne işler; yalnız parlak kısımlar taşınır."""
     h, w = T.shape[:2]
@@ -273,11 +321,13 @@ def yamala(me, im, T, G, yamalar, parlat=1.0):
     """Görselden seçilen parçaları (göz, gaga, göğüsteki tamga) modele işler; her biri dokunun altına eklenen kendi şeridinde.
 
     yama: yon (bakılan yön, derece: sola, yukarı), nokta [((x, y, z), (görselde x, y))...] üç eşleşme, orta (görselde), r (görselde
-    yarıçap x, y), derin (metre: orta noktadan geriye), anahtar (yalnız kızıl parlayan pikseller; ikili verilirse eşikleri), zemin (altındaki eski lekenin yerine geçecek renk), boy (şeridin pikseli)."""
+    yarıçap x, y), derin (metre: orta noktadan geriye), yari (nokta, yön: yalnız düzlemin bu yanı), anahtar (yalnız kızıl parlayan pikseller; ikili verilirse eşikleri), zemin (altındaki eski lekenin yerine geçecek renk), boy (şeridin pikseli)."""
+    from scipy.ndimage import maximum_filter, minimum_filter
     w, h = im.size
     uv = me.uv_layers.active.data
     UV = np.array([d.uv for d in uv]) * (w, h)
-    seritler, alt = [T], h
+    zemin = maximum_filter(minimum_filter((G.min(-1) > 0.93).astype(np.uint8), 7), 23) > 0  # beyaz arka plan ve kenarının solgun çizgisi
+    seritler, alt, yer = [T], h, 0
     dolu = set()
     for y in yamalar:
         S = y.get("boy", 200)
@@ -296,13 +346,21 @@ def yamala(me, im, T, G, yamalar, parlat=1.0):
         q = (gor(P) - o) / r
         ic = (abs(q) < 1.12).all(1) & (P @ c > on.min() - y.get("derin", 0.08)) & (P @ c < on.max() + y.get("derin", 0.08))
         sec = [f for f in me.polygons if all(ic[v] for v in f.vertices) and np.array(f.normal) @ c > 0.12 and f.index not in dolu]
+        if "yari" in y:
+            a0, n0 = (np.array(q, float) for q in y["yari"])
+            sec = [f for f in sec if (P[list(f.vertices)].mean(0) - a0) @ n0 > 0]
         sec.sort(key=lambda f: (P[list(f.vertices)] @ c).mean())
         dolu |= {f.index for f in sec}
         Y = np.zeros((S, w, 4), np.float32)
         Y[..., 3] = 1
+        if yer and len(seritler[-1]) == S and yer + S <= w:  # aynı boydaki yamalar yan yana dizilir
+            Y, alt = seritler.pop(), alt - S
+        else:
+            yer = 0
+        kay = yer
         dol = lambda p: ((gor(p) - o) / r / 1.12 * (1, -1) * 0.5 + 0.5) * (S - 6) + 3  # noqa: E731
-        gir = np.zeros((S, w), bool)
-        ag = np.zeros((S, w), np.float32)
+        gir = np.zeros((S, S), bool)
+        ag = np.zeros((S, S), np.float32)
         for f in sec:
             v, l = list(f.vertices), list(f.loop_indices)
             q3 = dol(P[v])
@@ -321,26 +379,25 @@ def yamala(me, im, T, G, yamalar, parlat=1.0):
             al = tam | ((np.linalg.norm(C @ q3 - q - 0.5, axis=1) < 2) & ~gir[q[:, 1], q[:, 0]])
             C, qa = C[al], q[al]
             t = np.floor(C @ UV[l]).astype(int)
-            Y[qa[:, 1], qa[:, 0]] = T[np.clip(t[:, 1], 0, h - 1), np.clip(t[:, 0], 0, w - 1)]
+            Y[qa[:, 1], qa[:, 0] + kay] = T[np.clip(t[:, 1], 0, h - 1), np.clip(t[:, 0], 0, w - 1)]
             ag[qa[:, 1], qa[:, 0]] = adim(0.15, 0.4, (C @ N[v]) @ c)
             gir[q[tam, 1], q[tam, 0]] = True
         yy, xx = np.mgrid[0:S, 0:S]
         e = np.stack([(xx + 0.5 - 3) / (S - 6) * 2 - 1, 1 - (yy + 0.5 - 3) / (S - 6) * 2], -1) * 1.12
         g = np.clip(e * r + o, 0, (G.shape[1] - 1, G.shape[0] - 1)).astype(int)
         renk = G[g[..., 1], g[..., 0]]
-        k = ag[:, :S] * (1 - adim(0.72, 1.0, np.linalg.norm(e, axis=-1)))
-        beyaz = renk.min(-1) > 0.97
-        k = k * ~beyaz
+        k = ag * (1 - adim(0.72, 1.0, np.linalg.norm(e, axis=-1)))
+        k = k * (~zemin[g[..., 1], g[..., 0]] if "yari" in y else renk.min(-1) <= 0.97)
         if y.get("anahtar"):
-            sil = Y[:, :S, :3]
-            gri = np.array(y.get("zemin", np.median(sil[(np.linalg.norm(e, axis=-1) > 0.9) & gir[:, :S]], 0)))  # eski bulanık lekenin yerine çevre rengi
-            sil += (gri * (0.75 + 0.5 * sil.mean(-1, keepdims=True)) - sil) * (ag[:, :S] * (1 - adim(0.8, 1.05, np.linalg.norm(e, axis=-1))))[..., None] * 0.85
+            sil = Y[:, kay:kay + S, :3]
+            gri = np.array(y.get("zemin", np.median(sil[(np.linalg.norm(e, axis=-1) > 0.9) & gir], 0)))  # eski bulanık lekenin yerine çevre rengi
+            sil += (gri * (0.75 + 0.5 * sil.mean(-1, keepdims=True)) - sil) * (ag * (1 - adim(0.8, 1.05, np.linalg.norm(e, axis=-1))))[..., None] * 0.85
             k = k * adim(*(y["anahtar"] if isinstance(y["anahtar"], tuple) else (0.2, 0.42)), renk[..., 0] - renk[..., 2])
-        Y[:, :S, :3] += (renk - Y[:, :S, :3]) * k[..., None]
+        Y[:, kay:kay + S, :3] += (renk - Y[:, kay:kay + S, :3]) * k[..., None]
         for f in sec:
-            UV[list(f.loop_indices)] = dol(P[list(f.vertices)]) + (0, alt)
+            UV[list(f.loop_indices)] = dol(P[list(f.vertices)]) + (kay, alt)
         seritler.append(Y)
-        alt += S
+        alt, yer = alt + S, yer + S
     for d, t in zip(uv, UV / (w, alt)):
         d.uv = t
     im.scale(w, alt)
@@ -350,7 +407,8 @@ def yamala(me, im, T, G, yamalar, parlat=1.0):
 
 def genel_renk(T, k):
     """Modelin genel rengi görsele göre soğuk ya da soluk kalmışsa düzeltir."""
-    r = np.clip(T[..., :3], 0, 1) ** k.get("zit", 1.0) * k["tum"]
+    c = np.array(k["tum"], float)
+    r = np.clip(T[..., :3], 0, 1) ** k.get("zit", 1.0) @ (np.diag(c) if c.ndim == 1 else c.T)
     gri = r.mean(2, keepdims=True)
     T[..., :3] = np.clip(gri + (r - gri) * k.get("doygun", 1.0), 0, 1)
 
@@ -369,6 +427,8 @@ def yamali(ad, k, me, kaynak, yol, sade):
     T = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
     if "tum" in k:
         genel_renk(T, k)
+    if "boya" in k:
+        boya(me, np.array([v.co for v in me.vertices]), UV_(me, w, h), T, k["boya"])
     if "arka" in k:
         arka_ac(me, np.array([v.co for v in me.vertices]), UV_(me, w, h), T, *k["arka"])
     kay = bpy.data.images.load(f"{kaynak}/{k['dosya']}")
@@ -426,6 +486,8 @@ def isle(ad, sade, kaynak):
     im = next(n.image for n in me.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
     w, h = im.size
     T = np.array(im.pixels[:]).reshape(h, w, 4)
+    if "boya" in k:
+        boya(me, np.array([v.co for v in me.vertices]), UV_(me, w, h), T, k["boya"])
     if "arka" in k:
         arka_ac(me, P, UV_(me, w, h), T, *k["arka"])
     if "ten" in k:

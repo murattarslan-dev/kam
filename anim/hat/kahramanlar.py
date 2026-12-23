@@ -15,6 +15,7 @@ import sahmeran
 import talayhan
 import tepegoz
 import tulpar
+import yutpa
 from cekirdek import CIK, DAL, YUMUSAK
 from dortayak import iki
 
@@ -428,59 +429,14 @@ M["yutpa_3"] = dict(
     kalin=0.6, adim=0.6, kosu_sure=0.56, devril=1, yan_en=0.24, bekleme=dict(kanat=8, cene=6))
 
 
-def ates_pusku(k):
-    """Çömelip göğsünü şişirir, boynunu geri toplar, uzanıp üfler."""
-    P, h = k.P, k.boy
-    return [
-        (0, P(), YUMUSAK),
-        (0.42, P(govde=(-0.16 * h, 0, -0.16 * h), egim=(6, 0, 0), gogus=(6, 0, 0), boyun=(44, 0, 0), kafa=(-30, 0, 0), cene=0, kuyruk=(20, 0, 14)), YUMUSAK),
-        (0.62, P(govde=(-0.2 * h, 0, -0.18 * h), egim=(8, 0, 0), gogus=(8, 0, 0), boyun=(54, 0, 0), kafa=(-36, 0, 0), cene=4, kuyruk=(26, 0, 18)), YUMUSAK),
-        (0.8, P(govde=(0.2 * h, 0, -0.06 * h), egim=(-3, 0, 0), gogus=(-4, 0, 0), boyun=(-20, 0, 0), kafa=(30, 0, 0), cene=34, kuyruk=(-14, 0, -10),
-                ayak=dict(oL=(0.1 * h, 0, 0), oR=(0.3 * h, 0, 0), a=(0, 0, 0))), DAL),
-        (1.1, P(govde=(0.24 * h, 0, -0.08 * h), egim=(-4, 0, 0), gogus=(-5, 0, 0), boyun=(-26, 0, 0), kafa=(32, 0, 0), cene=36, kuyruk=(-18, 0, 8),
-                ayak=dict(oL=(0.1 * h, 0, 0), oR=(0.3 * h, 0, 0), a=(0, 0, 0))), CIK),
-        (1.4, P(govde=(0.08 * h, 0, -0.04 * h), boyun=(6, 0, 0), kafa=(4, 0, 0), cene=10, ayak=dict(oL=(0.05 * h, 0, 0), oR=(0.15 * h, 0, 0.1 * h, 25), a=(0, 0, 0))), YUMUSAK),
-        (1.7, P(), YUMUSAK),
-    ], 1.7, 0.82, [("kafa", 0.82)]
-
-
-def pence_ates(k):
-    """Havadaki pençesini savurur, dönüşün hızıyla başını çevirip püskürtür."""
-    P, h = k.P, k.boy
-    return [
-        (0, P(), YUMUSAK),
-        (0.36, P(govde=(-0.12 * h, 0, -0.1 * h), egim=(8, 0, 10), gogus=(6, 0, 12), boyun=(26, 0, 30), kafa=(-20, 0, 14), cene=6, kuyruk=(16, 0, -24),
-                 ayak=dict(oL=(-0.25 * h, 0.2 * h, 0.35 * h, 10, -30))), YUMUSAK),
-        (0.54, P(govde=(0.0, 0, -0.06 * h), egim=(4, 0, -8), gogus=(2, 0, -14), boyun=(34, 0, -20), kafa=(-26, 0, -10), cene=4, kuyruk=(10, 0, 26),
-                 ayak=dict(oL=(0.2 * h, -0.4 * h, 0.1 * h, 0, 10))), DAL),
-        (0.68, P(govde=(-0.06 * h, 0, -0.12 * h), egim=(6, 0, -4), gogus=(4, 0, -10), boyun=(48, 0, -14), kafa=(-34, 0, -4), cene=8, kuyruk=(18, 0, 22),
-                 ayak=dict(oL=(-0.1 * h, -0.15 * h, -0.2 * h))), YUMUSAK),
-        (0.88, P(govde=(0.22 * h, 0, -0.04 * h), egim=(-3, 0, 2), gogus=(-4, 0, 4), boyun=(-18, 0, 8), kafa=(28, 0, 4), cene=36, kuyruk=(-14, 0, -12),
-                 ayak=dict(oL=(-0.05 * h, -0.05 * h, -0.28 * h))), DAL),
-        (1.18, P(govde=(0.25 * h, 0, -0.06 * h), egim=(-4, 0, -2), gogus=(-5, 0, -3), boyun=(-22, 0, -8), kafa=(30, 0, -4), cene=36, kuyruk=(-18, 0, 10),
-                 ayak=dict(oL=(-0.05 * h, -0.05 * h, -0.28 * h))), CIK),
-        (1.5, P(govde=(0.08 * h, 0, -0.03 * h), boyun=(6, 0, 0), cene=10, ayak=dict(oL=(-0.02 * h, 0, 0.1 * h))), YUMUSAK),
-        (1.8, P(), YUMUSAK),
-    ], 1.8, 0.9, [("kafa", 0.9)]
-
-
-def kanatli_ates(k):
-    """Kanatlarını açıp şahlanır, göğsünün derininden iki kez püskürtür."""
-    P, h = k.P, k.boy
-    kal = dict(oL=(0.05 * h, 0.05 * h, 0.7 * h, 30, 20), oR=(0.12 * h, -0.05 * h, 0.6 * h, 30, 20), a=(0, 0, 0))
-    return [
-        (0, P(), YUMUSAK),
-        (0.36, P(govde=(-0.12 * h, 0, -0.14 * h), egim=(-3, 0, 0), boyun=(14, 0, 0), kafa=(-14, 0, 0), kuyruk=(16, 0, 14), kanat=(-30, 20, 0)), YUMUSAK),
-        (0.7, P(govde=(-0.05 * h, 0, 0.22 * h), egim=(26, 0, 0), gogus=(12, 0, 0), boyun=(56, 0, 0), kafa=(-50, 0, 0), cene=6, kuyruk=(-16, 0, 20), kanat=(34, -14, 0), ayak=kal), CIK),
-        (0.9, P(govde=(0.2 * h, 0, 0.14 * h), egim=(18, 0, 0), gogus=(2, 0, 0), boyun=(-22, 0, 0), kafa=(6, 0, 0), cene=36, kuyruk=(-20, 0, -8), kanat=(-16, 4, 0), ayak=kal), DAL),
-        (1.04, P(govde=(0.1 * h, 0, 0.18 * h), egim=(22, 0, 0), gogus=(8, 0, 0), boyun=(26, 0, 8), kafa=(-24, 0, 0), cene=12, kuyruk=(-18, 0, 6), kanat=(20, -6, 0), ayak=kal), YUMUSAK),
-        (1.2, P(govde=(0.24 * h, 0, 0.1 * h), egim=(14, 0, 0), gogus=(0, 0, 0), boyun=(-26, 0, -4), kafa=(10, 0, 0), cene=38, kuyruk=(-22, 0, -14), kanat=(-24, 6, 0), ayak=kal), DAL),
-        (1.5, P(govde=(0.12 * h, 0, -0.12 * h), egim=(-5, 0, 0), boyun=(-6, 0, 0), kafa=(10, 0, 0), cene=14, kuyruk=(6, 0, 0), kanat=(6, 0, 0), ayak=dict(o=(0.12 * h, 0, 0), a=(0, 0, 0))), DAL),
-        (1.95, P(), YUMUSAK),
-    ], 1.95, 0.92, [("kafa", 0.92), ("kafa", 1.22)]
-
-
-SALDIRI["yutpa_1"], SALDIRI["yutpa_2"], SALDIRI["yutpa_3"] = ates_pusku, pence_ates, kanatli_ates
+M["yutpa_1"]["duz_bak"] = True
+M["yutpa_2"]["durus"] = dict(oL=(-0.13, -0.1, -0.15, 0, 0))  # görselde havada duran ön ayağı yere iner
+M["yutpa_3"]["kapan"] = dict(pay=75, ic=0.12, dis=0.27, tavan=0.08, taban=0.12, on=0.3, yon=((-0.8, 0.25, 0.2), (-0.97, 0.05, 0.05), (-0.97, 0, -0.25)))
+M["yutpa_3"]["durus"] = dict(kapali={"L": [(63, -14, 33), (30, 0, 6), (-65, -2, -34)], "R": [(61, 15, -32), (31, 0, -7), (-64, 1, 35)]})
+for _t in (1, 2, 3):
+    kaydir(M[f"yutpa_{_t}"], -0.2, 0, 0)
+    M[f"yutpa_{_t}"].update(yutpa.EK[_t])
+    SALDIRI[f"yutpa_{_t}"] = yutpa.SALDIRI[_t]
 
 
 # ---------------------------------------------------------------- Merküt: gök kartalı; hareketleri merkut.py'de
