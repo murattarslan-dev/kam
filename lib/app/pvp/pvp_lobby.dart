@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../ui_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show maxedTeamKey;
 import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
@@ -51,18 +52,35 @@ class PvpLobby {
   }
 
   /// Takım seçimi; seçilen takım saklanır (kopya takımı ve hızlı kabul).
-  static Future<List<String>?> _pickTeam(
+  /// Dostluk davetinde kadroyu ([choose]) davet eden seçer; kabul eden
+  /// davetin kadrosuyla ([maxed]) girer (Murat 23 Ara).
+  static Future<({List<String> ids, bool maxed})?> _pickTeam(
     BuildContext context,
-    PvpPick mode,
-  ) async {
+    PvpPick mode, {
+    bool maxed = false,
+    bool choose = false,
+  }) async {
+    var full = maxed;
     final ids = await Navigator.of(context).push<List<String>>(
-      MaterialPageRoute(builder: (_) => SetupScreen(pvp: mode)),
+      MaterialPageRoute(
+        builder: (_) => SetupScreen(
+          pvp: mode,
+          maxed: maxed,
+          initial: maxed
+              ? GameServer.instance.data.teams[maxedTeamKey] ?? const []
+              : const [],
+          onMaxed: choose ? (v) => full = v : null,
+        ),
+      ),
     );
     if (ids == null || ids.isEmpty) return null;
     unawaited(
-      GameServer.instance.call('set_team', {'kind': _teamKey, 'heroes': ids}),
+      GameServer.instance.call('set_team', {
+        'kind': full ? maxedTeamKey : _teamKey,
+        'heroes': ids,
+      }),
     );
-    return ids;
+    return (ids: ids, maxed: full);
   }
 
   static Future<List<String>?> _savedTeam() async {
@@ -158,19 +176,28 @@ class PvpLobby {
     String targetName, {
     required bool friendly,
   }) async {
-    final ids = await _pickTeam(
+    final pick = await _pickTeam(
       context,
       friendly ? PvpPick.friendly : PvpPick.challenge,
+      choose: friendly,
     );
-    if (ids == null || !context.mounted) return;
+    if (pick == null || !context.mounted) return;
+    final (:ids, :maxed) = pick;
     if (!PvpService.isOnline(targetId)) {
-      await _offerCopy(context, targetId, targetName, ids, offline: true);
+      await _offerCopy(
+        context,
+        targetId,
+        targetName,
+        ids,
+        offline: true,
+        maxed: maxed,
+      );
       return;
     }
     String battleId;
     try {
       battleId = friendly
-          ? await PvpService.inviteFriend(targetId, ids)
+          ? await PvpService.inviteFriend(targetId, ids, maxed: maxed)
           : await PvpService.challenge(targetId, ids);
     } on PvpError catch (e) {
       if (context.mounted) {
@@ -214,17 +241,23 @@ class PvpLobby {
           : tx('Meydan okudun', 'You challenged them'),
       content: _RowWatcher(
         battleId: battleId,
-        timeout: const Duration(seconds: 32),
+        // Tam gelişmişte rakip takımını o an kurar.
+        timeout: Duration(seconds: maxed ? 122 : 32),
         until: (row) => row['phase'] == 'hazirlik' || row['status'] == 'iptal',
         result: (row) => row['phase'] == 'hazirlik',
         builder: (left) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              tx(
-                '$targetName cevap veriyor… $left',
-                '$targetName is answering… $left',
-              ),
+              maxed
+                  ? tx(
+                      '$targetName cevap veriyor ve takımını kuruyor… $left',
+                      '$targetName is answering and building a team… $left',
+                    )
+                  : tx(
+                      '$targetName cevap veriyor… $left',
+                      '$targetName is answering… $left',
+                    ),
             ),
             const SizedBox(height: 8),
             const LinearProgressIndicator(),
@@ -239,7 +272,14 @@ class PvpLobby {
     }
     unawaited(PvpService.cancel(battleId));
     if (context.mounted) {
-      await _offerCopy(context, targetId, targetName, ids, offline: false);
+      await _offerCopy(
+        context,
+        targetId,
+        targetName,
+        ids,
+        offline: false,
+        maxed: maxed,
+      );
     }
   }
 
@@ -249,20 +289,30 @@ class PvpLobby {
     String targetName,
     List<String> ids, {
     required bool offline,
+    required bool maxed,
   }) async {
     final go = await showParchmentDialog<bool>(
       context,
       title: offline
           ? tx('$targetName burada değil', '$targetName is not here')
           : tx('$targetName kabul etmedi', '$targetName declined'),
-      message: tx(
-        '$targetName yerine dijital kopyası onun takımıyla savaşabilir. '
-            'Kopyayla savaş hazırlık maçı gibidir: ganimet yok, herkes tam '
-            'canla girer, Şan değişmez.',
-        'Instead of $targetName, their digital copy can fight with their team. '
-            'A copy battle is like a practice match: no spoils, everyone fights '
-            'at full health, Glory does not change.',
-      ),
+      message: maxed
+          ? tx(
+              '$targetName yerine dijital kopyası savaşabilir. İki taraf da '
+                  'tam gelişmiş kahramanlarla girer: ganimet yok, Şan '
+                  'değişmez.',
+              'Instead of $targetName, their digital copy can fight. Both '
+                  'sides use fully grown heroes: no spoils, Glory does not '
+                  'change.',
+            )
+          : tx(
+              '$targetName yerine dijital kopyası onun takımıyla savaşabilir. '
+                  'Kopyayla savaş hazırlık maçı gibidir: ganimet yok, herkes '
+                  'tam canla girer, Şan değişmez.',
+              'Instead of $targetName, their digital copy can fight with their '
+                  'team. A copy battle is like a practice match: no spoils, '
+                  'everyone fights at full health, Glory does not change.',
+            ),
       actions: [
         ParchmentAction(tx('Vazgeç', 'Cancel'), false),
         ParchmentAction(
@@ -279,6 +329,7 @@ class PvpLobby {
       'kind': 'copy',
       'target': targetId,
       'team': ids,
+      'maxed': maxed,
     });
     if (!context.mounted) return;
     if (room == null) {
@@ -322,6 +373,20 @@ class PvpLobby {
 
   static bool _busy = false;
 
+  /// Davet tam gelişmiş kahramanlarla mı. Yayında kurulum eksik gelebilir
+  /// (büyük alanlar atlanır); o zaman satır okunur.
+  static Future<bool> _isMaxed(Map<String, dynamic> row) async {
+    var setup = row['setup'];
+    if (setup is! Map) {
+      try {
+        setup = (await PvpService.fetchBattle(row['id'] as String))?['setup'];
+      } catch (_) {
+        return false;
+      }
+    }
+    return setup is Map && setup['maxed'] == true;
+  }
+
   static Future<void> _onChallenge(Map<String, dynamic> row) async {
     final host = _host;
     if (host == null || !host.mounted || _busy) return;
@@ -330,6 +395,7 @@ class PvpLobby {
     try {
       final id = row['id'] as String;
       final friendly = row['kind'] == 'dostluk';
+      final maxed = friendly && await _isMaxed(row);
       final name = await PvpService.nameOf(row['player_a'] as String);
       if (!context.mounted) return;
       final accept = await showParchmentDialog<bool>(
@@ -341,7 +407,18 @@ class PvpLobby {
         content: _Countdown(
           seconds: 28,
           builder: (left) => Text(
-            friendly
+            maxed
+                ? tx(
+                    '$name seni tam gelişmiş kahramanlarla dostluk maçına '
+                        'çağırıyor. İkiniz de bütün kahramanlardan seçersiniz; '
+                        'hepsi en üst kademe ve seviyede. Ganimet yok, Şan '
+                        'değişmez.\n\n$left sn',
+                    '$name invites you to a friendly match with fully grown '
+                        'heroes. You both pick from every hero, all at the top '
+                        'tier and level. No spoils, Glory does not change.'
+                        '\n\n$left s',
+                  )
+                : friendly
                 ? tx(
                     '$name seni dostluk maçına çağırıyor. Ganimet yok, herkes '
                         'tam canla girer, Şan değişmez.\n\n$left sn',
@@ -366,15 +443,17 @@ class PvpLobby {
         unawaited(PvpService.answer(id, false, null));
         return;
       }
-      // Hızlı kabul: son PvP takımıyla (yoksa seçim).
-      final ids =
-          await _savedTeam() ??
-          (context.mounted
-              ? await _pickTeam(
-                  context,
-                  friendly ? PvpPick.friendly : PvpPick.challenge,
-                )
-              : null);
+      // Hızlı kabul: son PvP takımıyla (yoksa seçim). Tam gelişmişte
+      // takım her zaman o an kurulur; son takım seçili gelir.
+      var ids = maxed ? null : await _savedTeam();
+      if (ids == null && context.mounted) {
+        final pick = await _pickTeam(
+          context,
+          friendly ? PvpPick.friendly : PvpPick.challenge,
+          maxed: maxed,
+        );
+        ids = pick?.ids;
+      }
       if (ids == null) {
         unawaited(PvpService.answer(id, false, null));
         return;
