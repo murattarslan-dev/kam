@@ -159,8 +159,9 @@ class _HomeScreenState extends State<HomeScreen> {
               if (_tab == _Section.story)
                 StoryMap(
                   indicatorArea: _StoryHome.mapArea,
-                  // Üst köşelerdeki kenar ikonlarının altında kalsın.
-                  indicatorPadding: const EdgeInsets.only(top: 130),
+                  // Sağ üstteki menü düğmesinin altında kalsın.
+                  indicatorPadding: const EdgeInsets.only(top: 60),
+                  covers: [_StoryHome.menuButton],
                 )
               else ...[
                 const KamBackdrop(
@@ -203,12 +204,15 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 /// Hikaye sekmesi = ana sayfa: arkada hikaye haritası (kabukta çizilir),
-/// kenar ikonları, "Devam et", sohbet şeridi.
+/// sağ üstte açılır menü, "Devam et", sohbet şeridi.
 class _StoryHome extends StatelessWidget {
   const _StoryHome();
 
   /// Kenar oklarının durabileceği bölge: üst çubukla "Devam et" arası.
   static final mapArea = GlobalKey(debugLabel: 'mapArea');
+
+  /// Açılır menünün düğmesi: altında kalan pin için kenar oku çıkar.
+  static final menuButton = GlobalKey(debugLabel: 'menuButton');
 
   @override
   Widget build(BuildContext context) {
@@ -218,16 +222,11 @@ class _StoryHome extends StatelessWidget {
         Expanded(
           child: Stack(
             key: mapArea,
-            children: const [
+            children: [
               Positioned(
-                left: 6,
-                top: 10,
-                child: _SideColumn([_Side.events, _Side.ranking]),
-              ),
-              Positioned(
-                right: 6,
-                top: 10,
-                child: _SideColumn([_Side.mail, _Side.friends, _Side.oba]),
+                right: 8,
+                top: 8,
+                child: _SideMenuButton(key: menuButton),
               ),
             ],
           ),
@@ -255,11 +254,9 @@ class _StoryHome extends StatelessWidget {
 
 enum _Section { story, heroes, battle, market, inventory }
 
-/// Ana sayfanın kenarlarındaki ikonlar: solda Etkinlikler ve altında
-/// Sıralama (genel güç sıralaması, Murat 19 Ara), sağda Posta ve Arkadaşlar.
-/// Sohbet alt menünün üstündeki şeritten açılır. Posta (Murat 20 Ara)
-/// okunmamış sayısını, Arkadaşlar gelen istek + okunmamış özel mesaj
-/// sayısını rozetle gösterir. Etkinlikler şimdilik "yakında".
+/// Ana sayfanın açılır menüsü (Murat 22 Ara: kenar ikonları harita pinlerine
+/// karışıyordu): Etkinlikler, Sıralama, Posta, Arkadaşlar, Boy. Sohbet alt
+/// menünün üstündeki şeritten açılır.
 enum _Side { events, ranking, mail, friends, oba, chat }
 
 (String, UiAsset, IconData) _sideInfo(L l, _Side s) => switch (s) {
@@ -735,190 +732,296 @@ String _formatNumber(int v) {
   return b.toString();
 }
 
-class _SideColumn extends StatelessWidget {
-  const _SideColumn(this.items);
+/// Menüdeki sıra.
+const _menuSides = [
+  _Side.events,
+  _Side.ranking,
+  _Side.mail,
+  _Side.friends,
+  _Side.oba,
+];
 
-  final List<_Side> items;
+/// Bildirim sayıları değişince menü ve düğmesi yenilenir.
+final _badgeSources = Listenable.merge([
+  MailService.unread,
+  FriendService.state,
+  DmService.unread,
+  ObaService.state,
+]);
+
+/// Bekleyen bildirim sayısı (0: rozet yok).
+int _badgeOf(_Side s) {
+  switch (s) {
+    case _Side.mail:
+      return MailService.unread.value;
+    case _Side.friends:
+      // Gelen istekler + okunmamış özel mesajlar.
+      return FriendService.state.value.incoming.length +
+          DmService.unread.value.values.fold<int>(0, (a, b) => a + b);
+    case _Side.oba:
+      // Gelen davetler ya da (yöneticiye) başvurular.
+      final st = ObaService.state.value;
+      if (st.oba == null) return st.invites.length;
+      return st.isStaff ? st.applications.length : 0;
+    case _Side.events || _Side.ranking || _Side.chat:
+      return 0;
+  }
+}
+
+/// Kilim kırmızısı bildirim sayısı.
+class _CountBadge extends StatelessWidget {
+  const _CountBadge(this.count);
+
+  final int count;
 
   @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    final compact = MediaQuery.sizeOf(context).width < 380;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 18),
+    height: 18,
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: KamColors.kilimRed,
+      borderRadius: BorderRadius.circular(9),
+      border: Border.all(color: KamColors.gold),
+    ),
+    child: Text(
+      count > 99 ? '99+' : '$count',
+      textScaler: TextScaler.noScaling,
+      style: const TextStyle(
+        fontSize: 10,
+        height: 1,
+        fontWeight: FontWeight.w700,
+        color: KamColors.bone,
+      ),
+    ),
+  );
+}
+
+/// Bronz halka içinde simge.
+class _RingIcon extends StatelessWidget {
+  const _RingIcon({required this.asset, required this.icon, this.size = 48});
+
+  final UiAsset asset;
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: Stack(
+      fit: StackFit.expand,
       children: [
-        for (final s in items)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Builder(
-              builder: (context) {
-                final (title, asset, icon) = _sideInfo(l, s);
-                Widget button(int badge) => _SideButton(
-                  title: title,
-                  asset: asset,
-                  icon: icon,
-                  size: compact ? 42 : 48,
-                  badge: badge,
-                  onTap: () => _openSide(context, s),
-                );
-                if (s == _Side.friends) {
-                  // Arkadaşlar: gelen istek + okunmamış özel mesaj rozeti.
-                  return _FriendsBadge(builder: button);
-                }
-                if (s == _Side.oba) {
-                  // Oba: gelen davetler ya da (yöneticiye) başvurular.
-                  return ValueListenableBuilder<ObaState>(
-                    valueListenable: ObaService.state,
-                    builder: (context, st, _) => button(
-                      st.oba == null
-                          ? st.invites.length
-                          : st.isStaff
-                          ? st.applications.length
-                          : 0,
-                    ),
-                  );
-                }
-                if (s != _Side.mail) return button(0);
-                return ValueListenableBuilder<int>(
-                  valueListenable: MailService.unread,
-                  builder: (context, n, _) => button(n),
-                );
-              },
+        AssetOr(
+          UiAsset.sideButton,
+          fit: BoxFit.contain,
+          fallback: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: KamColors.leatherDeep,
+              border: Border.all(color: KamColors.bronze, width: 2),
             ),
           ),
+        ),
+        Center(
+          child: SlotIcon(
+            asset,
+            icon,
+            size: size * 0.56,
+            color: KamColors.gold,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Haritanın sağ üstündeki tek düğme. Menü kapalıyken bütün bildirimlerin
+/// toplamı üstünde durur.
+class _SideMenuButton extends StatefulWidget {
+  const _SideMenuButton({super.key});
+
+  @override
+  State<_SideMenuButton> createState() => _SideMenuButtonState();
+}
+
+class _SideMenuButtonState extends State<_SideMenuButton> {
+  bool _open = false;
+
+  Future<void> _show() async {
+    final navigator = Navigator.of(context);
+    final box = context.findRenderObject()! as RenderBox;
+    final anchor =
+        box.localToGlobal(
+          Offset.zero,
+          ancestor: navigator.context.findRenderObject(),
+        ) &
+        box.size;
+    Sfx.instance.play(SfxSound.tiklama);
+    setState(() => _open = true);
+    final side = await navigator.push(_SideMenuRoute(anchor));
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (side != null) _openSide(context, side);
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    expanded: _open,
+    label: tx('Menü', 'Menu'),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _show,
+      child: ListenableBuilder(
+        listenable: _badgeSources,
+        builder: (context, _) {
+          final count = _menuSides.fold<int>(0, (n, s) => n + _badgeOf(s));
+          return Stack(
+            children: [
+              _RingIcon(
+                asset: _open ? UiAsset.iconClose : UiAsset.iconMore,
+                icon: _open ? Icons.close : Icons.more_horiz,
+              ),
+              if (count > 0 && !_open)
+                Positioned(top: 0, right: 0, child: _CountBadge(count)),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
+
+/// Düğmenin altına açılan menü. Dışarı dokununca ve geri tuşuyla kapanır.
+class _SideMenuRoute extends PopupRoute<_Side> {
+  _SideMenuRoute(this.anchor);
+
+  final Rect anchor;
+
+  @override
+  Color? get barrierColor => const Color(0x33000000);
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String? get barrierLabel => tx('Menüyü kapat', 'Close menu');
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 180);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final screen = MediaQuery.sizeOf(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final top = anchor.bottom + 4;
+    final curve = CurvedAnimation(parent: animation, curve: Curves.easeOut);
+    return Stack(
+      children: [
+        Positioned(
+          top: top,
+          right: screen.width - anchor.right,
+          child: FadeTransition(
+            opacity: curve,
+            child: SizeTransition(
+              sizeFactor: curve,
+              axisAlignment: -1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 230,
+                  // Kısa ekranda (yatay telefon) menü kendi içinde kayar.
+                  maxHeight: screen.height - top - bottom - 8,
+                ),
+                child: const _SideMenuPanel(),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-/// Arkadaşlar ikonunun rozeti: gelen istekler + okunmamış özel mesajlar.
-class _FriendsBadge extends StatelessWidget {
-  const _FriendsBadge({required this.builder});
-
-  final Widget Function(int badge) builder;
+class _SideMenuPanel extends StatelessWidget {
+  const _SideMenuPanel();
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<FriendState>(
-      valueListenable: FriendService.state,
-      builder: (context, st, _) => ValueListenableBuilder<Map<String, int>>(
-        valueListenable: DmService.unread,
-        builder: (context, unread, _) {
-          final n =
-              st.incoming.length + unread.values.fold<int>(0, (a, b) => a + b);
-          return builder(n);
-        },
+    final image = UiAssets.instance.has(UiAsset.battlePanel);
+    final list = SingleChildScrollView(
+      child: ListenableBuilder(
+        listenable: _badgeSources,
+        builder: (context, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final s in _menuSides) _SideMenuRow(s, badge: _badgeOf(s)),
+          ],
+        ),
       ),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: image
+          ? NineSlice(
+              UiAsset.battlePanel,
+              // Üstte kilim şeridi, kenarlarda perçinli bronz.
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 28, 16, 14),
+                child: list,
+              ),
+            )
+          : Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: KamColors.leatherDeep,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: KamColors.bronze, width: 2),
+              ),
+              child: list,
+            ),
     );
   }
 }
 
-class _SideButton extends StatelessWidget {
-  const _SideButton({
-    required this.title,
-    required this.asset,
-    required this.icon,
-    required this.size,
-    required this.onTap,
-    this.badge = 0,
-  });
+/// Menü satırı: halkalı simge, ad, varsa bildirim sayısı.
+class _SideMenuRow extends StatelessWidget {
+  const _SideMenuRow(this.side, {required this.badge});
 
-  final String title;
-  final UiAsset asset;
-  final IconData icon;
-  final double size;
-  final VoidCallback onTap;
-
-  /// Okunmamış sayısı (0: rozet yok).
+  final _Side side;
   final int badge;
 
   @override
   Widget build(BuildContext context) {
+    final (title, asset, icon) = _sideInfo(L.of(context), side);
     return Semantics(
       button: true,
-      label: title,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: size + 18,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pop(side),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          child: Row(
             children: [
-              SizedBox.square(
-                dimension: size,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AssetOr(
-                      UiAsset.sideButton,
-                      fit: BoxFit.contain,
-                      fallback: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const RadialGradient(
-                            colors: [
-                              KamColors.leatherLight,
-                              KamColors.leatherDeep,
-                            ],
-                          ),
-                          border: Border.all(color: KamColors.bronze, width: 2),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x99000000), blurRadius: 6),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Center(
-                      child: SlotIcon(
-                        asset,
-                        icon,
-                        size: size * 0.58,
-                        color: KamColors.gold,
-                      ),
-                    ),
-                    if (badge > 0)
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 18),
-                          height: 18,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: KamColors.kilimRed,
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(color: KamColors.gold),
-                          ),
-                          child: Text(
-                            badge > 99 ? '99+' : '$badge',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: KamColors.bone,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              _RingIcon(asset: asset, icon: icon, size: 42),
+              const SizedBox(width: 10),
+              Expanded(
                 child: Text(
                   title,
                   maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: KamFonts.title,
-                    fontSize: 11,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: KamColors.bone,
-                    shadows: [Shadow(color: Colors.black, blurRadius: 4)],
                   ),
                 ),
               ),
+              if (badge > 0) _CountBadge(badge),
             ],
           ),
         ),

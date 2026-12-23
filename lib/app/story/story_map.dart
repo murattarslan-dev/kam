@@ -31,6 +31,7 @@ class StoryMap extends StatefulWidget {
     super.key,
     this.indicatorArea,
     this.indicatorPadding = EdgeInsets.zero,
+    this.covers = const [],
   });
 
   /// Kenar oklarının durabileceği bölgeyi gösteren widget'ın anahtarı (ana
@@ -39,6 +40,10 @@ class StoryMap extends StatefulWidget {
 
   /// Bölgenin içinde ayrıca boş bırakılacak pay (ör. kenar ikonları).
   final EdgeInsets indicatorPadding;
+
+  /// Haritanın üstünde duran düğmeler: altlarında kalan oynanabilir pin
+  /// görünmez sayılır ve kenar oku çıkar.
+  final List<GlobalKey> covers;
 
   @override
   State<StoryMap> createState() => _StoryMapState();
@@ -66,6 +71,8 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
 
   /// Kenar oklarının durduğu bölge (açık bölge eksi kenar ikonları payı).
   Rect? _area;
+
+  List<Rect> _covers = const [];
 
   @override
   void initState() {
@@ -140,23 +147,27 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
     _pan.forward(from: 0);
   }
 
-  void _measureArea() {
-    final key = widget.indicatorArea;
+  Rect? _rectOf(GlobalKey? key) {
     final me = context.findRenderObject() as RenderBox?;
     final other = key?.currentContext?.findRenderObject() as RenderBox?;
-    Rect? r;
-    if (me != null && other != null && me.attached && other.attached) {
-      final o = me.globalToLocal(other.localToGlobal(Offset.zero));
-      r = o & other.size;
+    if (me == null || other == null || !me.attached || !other.attached) {
+      return null;
     }
+    return me.globalToLocal(other.localToGlobal(Offset.zero)) & other.size;
+  }
+
+  void _measureArea() {
+    final r = _rectOf(widget.indicatorArea);
+    final covers = [for (final k in widget.covers) ?_rectOf(k)];
     final visible = r;
     var area = r == null ? null : widget.indicatorPadding.deflateRect(r);
     if (area != null && (area.width < 80 || area.height < 80)) area = visible;
-    if (visible != _visible || area != _area) {
+    if (visible != _visible || area != _area || !_same(covers, _covers)) {
       final first = _visible == null && visible != null;
       setState(() {
         _visible = visible;
         _area = area;
+        _covers = covers;
       });
       // İlk ölçümde sıradaki bölüm açık bölgenin ortasına gelsin.
       if (first) _centerOn(_focusTarget);
@@ -204,6 +215,7 @@ class _StoryMapState extends State<StoryMap> with TickerProviderStateMixin {
                   matrix: _controller.value,
                   map: _map,
                   visible: _open,
+                  covers: _covers,
                   area: _area ?? _open,
                   progress: _progress,
                   onTap: (rel) => _centerOn(rel, animate: true),
@@ -665,6 +677,7 @@ class _EdgeIndicators extends StatelessWidget {
     required this.matrix,
     required this.map,
     required this.visible,
+    required this.covers,
     required this.area,
     required this.progress,
     required this.onTap,
@@ -675,6 +688,9 @@ class _EdgeIndicators extends StatelessWidget {
 
   /// Pinin görünür sayıldığı bölge (çubukların arası).
   final Rect visible;
+
+  /// Üstte duran düğmelerin yeri; altındaki pin görünür sayılmaz.
+  final List<Rect> covers;
 
   /// Okların durduğu bölge.
   final Rect area;
@@ -714,7 +730,10 @@ class _EdgeIndicators extends StatelessWidget {
         Offset(rel.dx * map.width, rel.dy * map.height),
       );
       // Pin çubukların arkasındaysa da ekranda sayılmaz, ok çıkar.
-      if (visible.deflate(18).contains(p)) continue;
+      if (visible.deflate(18).contains(p) &&
+          !covers.any((r) => r.contains(p))) {
+        continue;
+      }
       final c = box.center;
       final d = p - c;
       final kx = d.dx == 0 ? double.infinity : (box.width / 2) / d.dx.abs();
