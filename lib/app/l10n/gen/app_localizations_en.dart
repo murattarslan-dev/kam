@@ -185,7 +185,7 @@ class LEn extends L {
   String get navLeaderboard => 'Leaderboard';
 
   @override
-  String get rankingTitle => 'Power Ranking';
+  String get rankingTitle => 'Ranking';
 
   @override
   String get rankingRefresh => 'Refresh';
