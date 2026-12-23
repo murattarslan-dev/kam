@@ -99,8 +99,6 @@ def uret(ad, sade, cikti):
         bilgi["batak"] = m["batak"]
     if "buz" in m:  # sırtındaki buzun parlaklığı: hareket -> [(an, güç)]; oyun çizer
         bilgi["buz"] = m["buz"]
-    if "isik" in m:  # rakibin başına inen altın ışık; oyun çizer, vuruş anında tepeye varır
-        bilgi["isik"] = m["isik"]
     if "tuy" in m:  # dökülen tüyler: hareket -> anlar; oyun çizer
         bilgi["tuy"] = m["tuy"]
     if "simsek" in m:  # yelesinde çakan şimşek: hareket -> [(baş, son)]; oyun çizer
@@ -121,6 +119,8 @@ def uret(ad, sade, cikti):
         bilgi["lokma"] = {**m["lokma"], "kemik": [("kafa", uz("kafa") * 0.5), *((a, uz(a)) for a in bn[::-1]), (bn[0], 0), ("gogus", uz("gogus") * 0.7)]}
     if "tutulma" in m:  # saldırırken ortalık kararır: hareket -> [(an, karanlık)]; oyun çizer
         bilgi["tutulma"] = m["tutulma"]
+    if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
+        bilgi["tuyok"] = m["tuyok"]
     if "yol" in m:  # iz, saldırı kurulurken yazılmış olabilir
         bilgi["yol"] = m["yol"]
     kare = {}

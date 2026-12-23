@@ -1,10 +1,11 @@
 """Hüma'nın hareketleri. Tarif (Murat onayı, 23 Ara 2026): devlet kuşu; hiç yere konmaz, gölgesi kime düşerse ona baht gelir.
 
-Yerin biraz üstünde süzülür; ayakları topludur, uzun kuyruğu dalgalanır, kanatlarını yavaşça çırpar. Saldırıda sessizce
-yükselip rakibin üstüne süzülür, gölgesini düşürür, kanatlarını bir kez kapatıp açar ve altın bir ışık rakibin başına
-iner; süzülerek yerine döner. Darbede havada savrulur, tüyü dökülür, kanadını gerip dengesini bulur. Düşerken döne döne
+Yerin biraz üstünde süzülür; ayakları topludur, uzun kuyruğu dalgalanır, kanatlarını yavaşça çırpar. Saldırıda (tarif onayı aynı
+gün 19:44) bir çırpışla yükselip kanatlarını arkaya gerer, öne savurur; devlet tüyleri altın izlerle rakibe saplanır,
+kendisi savuruşun hızıyla geri kayıp yerine süzülür. Darbede havada savrulur, tüyü dökülür, kanadını gerip dengesini bulur. Düşerken döne döne
 alçalır, ilk kez toprağa değer, başını kanadının altına koyup kapanır.
-Ak Hüma ürkektir, alçaktan uçar ve sık çırpar. Ulu Hüma neredeyse hiç çırpmaz; vururken başının ardındaki güneş parlar.
+Ak Hüma ürkektir, alçaktan uçar, sık çırpar, tek kanadıyla birkaç tüy atar. Ulu Hüma neredeyse hiç çırpmaz; iki kez savurur, ikincisinde
+başının ardındaki güneş parlar ve tüyler alev alır.
 """
 import math
 
@@ -25,17 +26,18 @@ def ara(t, *l):
 
 
 def ucus(k, faz=0.0, guc=1.0, yuk=0.0, kay=(0, 0), egim=(0, 0, 0), yon=0.0, kapa=0.0, ac=0.0, geri=0.0, ayak=1.0, boyun=(0, 0, 0), kafa=(0, 0, 0),
-         gogus=(0, 0, 0), kuyruk=(0, 0, 0), fark=0.0):
+         gogus=(0, 0, 0), kuyruk=(0, 0, 0), fark=0.0, kol=((0, 0), (0, 0))):
     """Havadaki poz. faz: çırpışın anı, guc: genliği, yuk: süzülme yüksekliğinin üstüne eklenen (kalça boyu),
-    kapa: kanadın gövdeye kapanması, ac: yukarı açılması, ayak: 1 gövdeye toplu, 0 yerde, fark: sol ve sağ kanadın ayrılması."""
+    kapa: kanadın gövdeye kapanması, ac: yukarı açılması, ayak: 1 gövdeye toplu, 0 yerde, fark: sol ve sağ kanadın ayrılması,
+    kol: (sol, sağ) kanada eklenen (kaldırma, geri çekme)."""
     u, h = k.m["ucus"], k.boy
     d = du = k.m["kapali_kanat"]
     c = np.array([math.cos(faz), math.cos(faz - 0.55), math.cos(faz - 1.15)])
     acik = np.array(u["orta"]) + guc * np.array(u["gen"]) * c + ac * np.array((1, 0.95, 0.85))
     w = {}
-    for t, s in (("", 1), ("R", -1)):
-        kp = np.array(d.get("kanat" + t, d["kanat"])) * kapa + (acik + s * fark) * (1 - kapa)
-        ge = np.array(d.get("geri" + t, d["geri"])) * kapa + (np.array(u.get("geri" + t, u.get("geri", (0, 0, 0)))) + (geri, geri * 0.4, 0)) * (1 - kapa)
+    for (t, s), (kal, cek) in zip((("", 1), ("R", -1)), kol):
+        kp = np.array(d.get("kanat" + t, d["kanat"])) * kapa + (acik + s * fark + kal) * (1 - kapa)
+        ge = np.array(d.get("geri" + t, d["geri"])) * kapa + (np.array(u.get("geri" + t, u.get("geri", (0, 0, 0)))) + (geri, geri * 0.4, 0) + np.array(cek)) * (1 - kapa)
         w["kanat" + t], w["geri" + t] = tuple(kp), tuple(ge)
     b = np.array(du.get("burk", 0), float) * kapa - 7 * guc * math.sin(faz) * (1 - kapa)
     w["burk"] = tuple(np.broadcast_to(b, 2))
@@ -66,30 +68,40 @@ def bekleme(k, t, sure):
     return p
 
 
-def golge(yuk=1.5, hiz=1.0, cirp=2):
-    """Yükselir, rakibin üstüne süzülür, kanadını kapatıp açar; ışık iner, süzülerek döner."""
+def savur(dalga, yuk=0.55, tek=None):
+    """Devlet tüyleri: bir çırpışla yükselir, kanatlarını arkaya gerer, öne savurup tüylerini fırlatır; hızıyla geri kayar, yerine süzülür.
+    dalga: [(savuruş anı, tüy sayısı, alev)]; tek: yalnız o yandaki kanadıyla ("L" ya da "R") savurur."""
     def f(k):
-        kalk, var, kapan, vur, birak, son = np.array((0.95, 1.95, 2.3, 2.62, 3.05, 4.7)) * hiz
+        ilk, sona = dalga[0][0], dalga[-1][0]
+        kalk, don = ilk - 0.5, sona + 0.55
+        son = don + 1.25
+        pay = {"L": (1.0, 0.2), "R": (0.2, 1.0), None: (1.0, 1.0)}[tek]
 
         def p(t):
-            y = ara(t, (0, 0), (0.22 * hiz, -0.12), (kalk, 0.75 * yuk), (var, yuk), (kapan, yuk * 0.97), (vur, yuk * 1.04), (birak, yuk * 1.06), (son - 0.25, 0.04), (son, 0))
-            faz = 2 * math.pi * cirp * (g(t, 0.05, kalk) * 0.999)  # her çırpış kanat yukarıda başlar ve biter
-            guc = 1.15 * (1 - g(t, kalk - 0.15, kalk + 0.25)) + 0.12
-            don_faz = 2 * math.pi * g(t, son - 0.95, son)
-            guc = guc + 0.8 * (g(t, son - 1.0, son - 0.7)) if t > birak else guc
-            kapa = 0.94 * (g(t, var - 0.02, kapan) - g(t, kapan + 0.1, vur))
-            ac = 26 * (g(t, kapan + 0.12, vur + 0.04) - g(t, vur + 0.1, birak + 0.2)) - 10 * (g(t, kalk, kalk + 0.4) - g(t, var - 0.1, kapan))
-            e = ara(t, (0, 0), (0.3 * hiz, 8), (kalk, 2), (0.5 * (kalk + var), -16), (var, 6), (kapan, -8), (vur, 14), (birak, 8), (birak + 0.5, 12), (son - 0.4, 6), (son, 0))
-            asag = ara(t, (0, 0), (kalk, -6), (var - 0.2, -26), (kapan, -34), (vur, -22), (birak, -18), (birak + 0.5, -4), (son, 0))  # gözü altındaki rakipte
-            c = ucus(k, don_faz if t > birak else faz, guc, y, egim=(e, 0, 0), kapa=kapa, ac=ac, geri=-10 * g(t, vur - 0.15, vur) * (1 - g(t, birak, birak + 0.4)),
-                     boyun=(0.5 * asag, 0, 0), kafa=(0.7 * asag - 0.4 * e, 0, 0), gogus=(6 * (g(t, kapan, vur) - g(t, vur, birak)), 0, 0),
-                     kuyruk=(ara(t, (0, 0), (kalk, -14), (var, 8), (kapan, 12), (vur, -16), (birak, -8), (son, 0)), 0, 0))
+            ger = sav = 0.0
+            for i, (v, _, _) in enumerate(dalga):  # gerilir, bir anda savurur, ağır ağır toplar
+                b = v - 0.62 if i == 0 else dalga[i - 1][0] + 0.2
+                ger = max(ger, g(t, b, v - 0.18) * (1 - g(t, v - 0.1, v + 0.02)))
+                sav = max(sav, g(t, v - 0.1, v + 0.05) * (1 - g(t, v + 0.18, v + (0.4 if v < sona else 0.75))))
+            titre = 1.5 * ger * math.sin(t * 38)
+            y = ara(t, (0, 0), (0.2, -0.14), (kalk, yuk), (ilk - 0.1, yuk * 1.12), (ilk + 0.15, yuk * 0.95), (sona + 0.2, yuk * 0.9), (don, yuk * 0.75), (son - 0.2, -0.02), (son, 0))
+            guc = 1.2 * (g(t, 0, 0.1) * (1 - g(t, kalk - 0.12, kalk + 0.1))) + g(t, don - 0.1, don + 0.25) * 0.9 + (1 - g(t, 0, 0.1)) * (1 if t < 0.1 else 0)
+            guc = guc * (1 if t < son - 0.3 else 1) + (g(t, son - 0.3, son) * 0.1)
+            faz = 2 * math.pi * (g(t, 0.0, kalk) if t < ilk else g(t, don - 0.1, son))
+            kal = np.array([30 * ger - 26 * sav + titre] * 3) * (1, 0.8, 0.6)
+            kt = np.array((44 * ger - 62 * sav, 14 * ger - 30 * sav, 0))
+            e = 34 * ger - 14 * sav
+            c = ucus(k, faz, guc, y, egim=(e, 0, 0), yon={"L": -1, "R": 1, None: 0}[tek] * (14 * sav - 16 * ger),
+                     boyun=(-0.35 * e, 0, 0), kafa=(-0.5 * e, 0, 0), gogus=(9 * ger - 12 * sav, 0, 0),
+                     kuyruk=(-10 * ger + 16 * sav, 0, 0), kol=[(kal * q, kt * q) for q in pay])
+            if tek:  # başı yine rakibinde
+                c["kafa"] = c["kafa"] - np.array((0, 0, {"L": -1, "R": 1}[tek] * (14 * sav - 16 * ger)))
             k.dalga(c, t, son)
             return c
-        ust = k.m["ucus"].get("ust", 0.86)
-        k.m["isik"]["golge"] = [round(float(var) - 0.45, 3), round(float(var) + 0.1, 3)]
-        k.m["yol"]["iz"] = iz((0, 0, 0, 0), (kalk * 0.75, 0.03, 0, 0), (var, ust, 0, 0), (birak - 0.05, ust, 0, 0), (birak + 0.55, 0.62, 0.12, 0), (son - 0.45, 0.08, 0.05, 0), (son, 0, 0, 0))
-        return ornekle(p, son), round(float(son), 3), round(float(vur) + 0.16, 3), []
+        geri = [x for v, _, _ in dalga for x in ((v - 0.1, 0.03 if v == ilk else -0.06, 0, 0), (v + 0.28, -0.1 if v == ilk else -0.16, 0, 0))]
+        k.m["yol"]["iz"] = iz((0, 0, 0, 0), (kalk, 0.0, 0, 0), *geri, (don + 0.2, geri[-1][1] * 0.9, 0, 0), (son, 0, 0, 0))
+        k.m["tuyok"] = [dict(at=round(v, 3), n=n, kanat=[tek] if tek else ["L", "R"], alev=alev) for v, n, alev in dalga]
+        return ornekle(p, son), round(son, 3), round(ilk + 0.42, 3), []
     return f
 
 
@@ -156,13 +168,13 @@ _ORTAK = dict(gerilme=0.9, gizli=0.02)
 EK = {
     1: dict(**_ORTAK, bekleme=dict(sure=4.8, hareket=bekleme), kapali_kanat=_T1, darbe=darbe(1.15, 1.5), darbe_sure=1.5, olum=olum(1, 0.94), yol=dict(yaklas=1.0),
             ucus=dict(yer=0.3, cirp=6, orta=(10, 10, 8), gen=(26, 30, 34), geri=(-55, -10, 0), bak=26), yuva=dict(yuk=0.4, kuyruk=60, boyun=(98, 96, -97), kafa=(65, 0, -31)),
-            isik=dict(kalin=0.7), tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.6])),
+            tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.6])),
     2: dict(**_ORTAK, bekleme=dict(sure=6.4, hareket=bekleme), kapali_kanat=_T2, darbe=darbe(1.0, 1.55), darbe_sure=1.55, olum=olum(1), yol=dict(yaklas=1.0),
             ucus=dict(yer=0.22, kuyruk=(-9, 0, 0), cirp=4, orta=(16, 10, 0), gen=(24, 29, 34), bak=16, egim=(-38, 0, 0), boyun=(20, 0, 0), kafa=(18, 0, 0), ayak=(-0.3, 0.42, 95)), yuva=dict(yuk=0.36, kuyruk=90, boyun=(96, -96, -9), kafa=(95, 25, 95)),
-            isik=dict(kalin=0.9), tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.7])),
+            tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.7])),
     3: dict(**_ORTAK, bekleme=dict(sure=8.0, hareket=bekleme), kapali_kanat=_T3, darbe=darbe(0.65, 1.6), darbe_sure=1.6, olum=olum(1, 1.12), yol=dict(yaklas=1.0),
             ucus=dict(yer=0.32, kuyruk=(-10, 0, 0), ek=dict(tuyU1=(0, 0, 100), tuyU2=(0, 0, 65)), cirp=1, suzul=True, orta=(18, 14, 8), gen=(24, 28, 32), bak=10, egim=(-38, 0, 0), boyun=(20, 0, 0), kafa=(18, 0, 0), ayak=(-0.3, 0.42, 95)), yuva=dict(yuk=0.42, kuyruk=60, boyun=(-51, -97, 95), kafa=(49, 0, 60)),
-            isik=dict(kalin=1.25), tuy=dict(darbe=[0.1], olum=[0.15, 0.9, 1.7]),
-            kor=dict(saldiri=[[0, 1], [1.6, 1.05], [2.6, 1.3], [2.95, 2.1], [3.3, 1.9], [4.0, 1.0]], darbe=[[0, 1], [0.1, 1.4], [0.6, 1]], olum=[[0, 1], [0.6, 0.9], [2.8, 0.6], [4.6, 0.12]])),
+            tuy=dict(darbe=[0.1], olum=[0.15, 0.9, 1.7]),
+            kor=dict(saldiri=[[0, 1], [0.6, 1.1], [1.1, 1.6], [1.3, 1.2], [1.95, 2.3], [2.2, 1.9], [3.0, 1.0]], darbe=[[0, 1], [0.1, 1.4], [0.6, 1]], olum=[[0, 1], [0.6, 0.9], [2.8, 0.6], [4.6, 0.12]])),
 }
-SALDIRI = {1: golge(0.95, 0.86, 3), 2: golge(0.92, 1.0, 2), 3: golge(1.3, 1.12, 1)}
+SALDIRI = {1: savur([(0.95, 4, 0)], 0.4, "L"), 2: savur([(1.15, 9, 0)]), 3: savur([(1.25, 8, 0), (2.0, 14, 1)], 0.6)}
