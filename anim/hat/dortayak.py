@@ -91,8 +91,10 @@ def kur(m):
 
 
 class Dortayak:
+    kur = staticmethod(kur)
+
     def __init__(self, m):
-        self.m, self.isk = m, kur(m)
+        self.m, self.isk = m, self.kur(m)
         self.bos = self.isk.bos()
         self.kok = self.isk.bas("kalca")
         self.orta = (self.kok + self.isk.uc("gogus")) / 2

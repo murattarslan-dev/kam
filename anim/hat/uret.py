@@ -26,6 +26,8 @@ DUSUS = {"sirt": "olum_sirt", "yuz": "olum_diz", "yan": "olum_yan", "yilan": "ol
 def govde(m):
     if m.get("tur") == "dortayak":
         from dortayak import Dortayak as G
+    elif m.get("tur") == "sentor":
+        from sentor import Sentor as G
     elif m.get("tur") == "kus":
         from kus import Kus as G
     else:
@@ -76,7 +78,7 @@ def uret(ad, sade, cikti):
         W = c.silahi_ayir(model, adlar, W, m["birak"][0])
     P = c.noktalar(model)
     bilgi = {"sure": {}}
-    olum = m.get("dusus", "yilan" if "yilan" in m else "yan" if m.get("tur") in ("dortayak", "kus") else "sirt")
+    olum = m.get("dusus", "yilan" if "yilan" in m else "yan" if m.get("tur") in ("dortayak", "kus", "sentor") else "sirt")
     hareket = {
         "bekleme": (k.bekleme, m.get("bekleme", {}).get("sure", 4.0), True),
         "kosu": ((lambda t, sure: m["kosu"](k, t, sure)) if "kosu" in m else k.kosu, m.get("kosu_sure", 0.64), True),
@@ -130,6 +132,11 @@ def uret(ad, sade, cikti):
         bilgi["duman"] = {**m["duman"], "nefes": {**m["duman"]["nefes"], "kap": [(a, round(boy(a) * 0.7, 3)) for a in m["duman"]["nefes"]["kap"]]}}
     if "kap" in m:  # dişleri rakibe geçmişken rakip de silkelenir; oyun oynatır
         bilgi["kap"] = m["kap"]
+    for ad_ in ("kement", "yilki", "yesil", "kuru"):  # ucundaki ilmek, yerden kopan toz yılkısı, rünlerin parlaklığı, kuruyup solan beden; oyun çizer
+        if ad_ in m:
+            bilgi[ad_] = m[ad_]
+    if "kement" in m:  # ilmeğin bağlandığı yer, mızrak kemiğinin başından kaç birim
+        bilgi["kement"]["yer"] = round(boy("mizrak") * m["kement_yer"], 3)
     if "golge" in m:  # uluyunca fırlayan gölge itler; oyun çizer
         bilgi["golge"] = m["golge"]
     if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
