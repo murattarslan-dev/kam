@@ -333,10 +333,12 @@ def noktalar(model):
     return P.reshape(n, 3)
 
 
-def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None):
+def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006, dar=(), kanat_dis=None, levha=None):
     """Gövdenin içinden geçen en kısa yolla ağırlık: gövdeye sarkan kol ya da kanat, dokunmadıkça ona karışmaz.
     kanat_dis=(iç, dış, z): z üstünde, gövdenin ortasından bu kadar yandaki her şey (kanadın sarkan tüyleri) kanada aittir;
     dördüncü değer, iki çift kanadı ayıran çizgidir [(yan, z)...].
+    levha: ad -> (orta, dış yön, yarı en, yarı boy, iç sınır[, (yan, sınır)]): kalkan gibi yassı parça; bu dilimin içi ona, dışı başkasına aittir.
+    Son değer, dilimin bu yandan ötesi için (kalkana değen etek) ayrı iç sınırdır.
     Ağ kapalı olmadığından hesap, içi doldurulmuş küçük küplerde yapılır."""
     from scipy import ndimage
     from scipy.sparse import coo_matrix, diags
@@ -402,6 +404,14 @@ def agirlik(model, isk, coz=120, us=5, yayilim=0.05, katman=0.045, kirinti=0.006
         r = max(np.median(benim) if len(benim) > 20 else 0, R[j] * 0.7)
         u = np.clip((duz_[:, j] / r - 1.6) / 0.6, 0, 1)
         W[:, j] *= np.maximum(1 - u * u * (3 - 2 * u), 1e-7)
+    for a, (orta, yon, en_, boy, sinir, *oteki) in (levha or {}).items():
+        d, yon = P - np.array(orta), birim(np.array(yon, float))
+        yan = birim(np.cross(yon, (0, 0, 1)))
+        if oteki:
+            sinir = np.where(d @ yan > oteki[0][0], oteki[0][1], sinir)
+        ic = (d @ yon > sinir) & ((d @ yan / en_) ** 2 + (d @ np.cross(yan, yon) / boy) ** 2 < 1)
+        W[ic] *= 1e-7
+        W[:, adlar.index(a)] = np.where(ic, 1.0, 1e-12)
     if kanat_dis:
         ic, dis, alt, *cift = kanat_dis
         u = np.clip((np.abs(P[:, 1]) - ic) / (dis - ic), 0, 1) * np.clip((P[:, 2] - alt) / 0.06, 0, 1)

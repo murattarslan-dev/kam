@@ -52,7 +52,7 @@ def uret(ad, sade, cikti):
     k = govde(m)
     isk = k.isk
     onbellek = f"{sade}/{ad}.npz"
-    imza = repr([m.get('surum', 0), m.get('kirinti')] + ([m['kanat_dis']] if 'kanat_dis' in m else []) + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
+    imza = repr([m.get('surum', 0), m.get('kirinti')] + [m[x] for x in ('kanat_dis', 'levha') if x in m] + [(a, np.round(np.r_[b, u], 4).tolist(), r) for a, (b, u, _, r) in isk.eklem.items()])
     bagli = f"{sade}/{ad}_bagli.blend"  # ağırlıklar işaretler değişmedikçe saklanır
     if os.path.exists(onbellek) and os.path.exists(bagli) and str(np.load(onbellek)["imza"]) == imza:
         z = np.load(onbellek)
@@ -60,7 +60,7 @@ def uret(ad, sade, cikti):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(bagli))
         model = bpy.data.objects["sade"]
     else:
-        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"))
+        adlar, W = c.agirlik(model, isk, dar=tuple(m.get("sabit", {})), kirinti=m.get("kirinti", 0.006), kanat_dis=m.get("kanat_dis"), levha=m.get("levha"))
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(bagli))
         np.savez(onbellek, adlar=adlar, W=W, imza=imza)
     if "yay" in m:
@@ -91,6 +91,8 @@ def uret(ad, sade, cikti):
         bilgi["kor"] = m["kor"]
     if "girdap" in m:  # rakibin ayağının altında açılan girdap; oyun çizer
         bilgi["girdap"] = m["girdap"]
+    if "deniz" in m:  # kaldırdığı ya da üstünde kaydığı dalga; oyun çizer
+        bilgi["deniz"] = m["deniz"]
     if "batak" in m:  # düşerken altında açılıp onu yarısına kadar içine alan karanlık su; oyun çizer
         bilgi["batak"] = m["batak"]
     if "buz" in m:  # sırtındaki buzun parlaklığı: hareket -> [(an, güç)]; oyun çizer
