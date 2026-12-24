@@ -22,12 +22,15 @@ void main() {
     expect(playable(after('p4')), {'itbarak'});
     expect(playable(after('b1_1')), {'itbarak'});
     expect(playable(after('b1_2')), {'itbarak', 'dagHani'});
-    expect(playable(after('b1_4')), {'itbarak', 'dagHani', 'tulpar'});
+    expect(playable(after('b1_4')), {'itbarak', 'dagHani', 'tulpar', 'kambar'});
     expect(playable(after('b1_4', {'tulpar': 1})), {
       'itbarak',
       'dagHani',
       'arcura',
+      'kambar',
     });
+    expect(playable(after('b2_4')), isNot(contains('huma')));
+    expect(playable(after('b2_5')), contains('huma'));
     expect(playable(after('b3_1')), isNot(contains('abra')));
     expect(playable(after('b3_2')), contains('abra'));
   });

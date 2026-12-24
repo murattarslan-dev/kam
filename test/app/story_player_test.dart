@@ -95,6 +95,7 @@ void main() {
   for (final chapter in const [
     'p1', 'p2', 'p3', 'p4', //
     'y_dagHani_1', 'y_tulpar_1', 'y_arcura_1', 'y_abra_1', 'y_itbarak_1',
+    'y_kambar_1', 'y_huma_1',
   ])
     for (final size in const [Size(320, 568), Size(430, 932)]) {
       for (final locale in const [Locale('tr'), Locale('en')]) {

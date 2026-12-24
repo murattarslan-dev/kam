@@ -144,6 +144,8 @@ const Map<String, String> storyBattleChapter = {
   'y_yanki': 'y_arcura_1',
   'y_yutpa': 'y_abra_1',
   'y_kardes': 'y_itbarak_1',
+  'y_talay': 'y_kambar_1',
+  'y_bey': 'y_huma_1',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -1089,6 +1091,55 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // Kambar 1: Talay Han tayını geri ister; canı yarıya inince dalga çekilir.
+  'y_talay': _boss(
+    'Talay Han',
+    target: const StoryTarget(3, 0),
+    seed: 2406,
+    boss: UnitSetup(
+      def: Roster.talayHan,
+      baseStats: Roster.talayHan.baseStats.scaled(_yTalayScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.arcura),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'dalgaCekilir',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Talay Han elini indirir, dalga çekilir'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Hüma 1: beyin zincirli üç itbarakı; Hüma düşerse savaş kaybedilir.
+  'y_bey': _pack(
+    'Beyin itbarakları',
+    target: const StoryTarget(7, 2),
+    seed: 2407,
+    field: const [
+      UnitSetup(def: Roster.huma, id: 'a_huma'),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++) _itbarak(_yBeyScale, tier: i == 0 ? 2 : 1),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'humaDustu',
+        when: UnitIsDead('a_huma'),
+        then: [
+          ShowDialogue('Hüma düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -1204,3 +1255,5 @@ const double _yYankiScale = 1.52;
 const double _yYutpaScale = 3.0;
 const double _yKardesScale = 1.2;
 const double _yItbarakScale = 0.8;
+const double _yTalayScale = 3.6;
+const double _yBeyScale = 1.02;
