@@ -27,6 +27,7 @@ env:
     --dart-define=SUPABASE_URL=https://rcnhqwqjmnmclwyetlaf.supabase.co
     --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY || 'sb_publishable_yBRAkar7NyjHR0nJNxsTpA_VUnFzKkC' }}
     --dart-define=GOOGLE_WEB_CLIENT_ID=430093785717-tp5atift0pkdqg3pk4870p53hovh2env.apps.googleusercontent.com
+    --dart-define=GOOGLE_IOS_CLIENT_ID=430093785717-6tqgkjdds0u0870cj6bok4hc51shnker.apps.googleusercontent.com
 
 jobs:
   # App Store Xcode 26 / iOS 26 SDK ister: macos-26'nın varsayılanı.
