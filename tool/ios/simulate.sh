@@ -27,4 +27,6 @@ alive=0
 xcrun simctl spawn "$udid" launchctl list | grep -q "$id" && alive=1
 echo "--- uygulama kaydı"
 tail -c 20000 app.log
+xcrun simctl spawn "$udid" log show --last 3m --style compact \
+  --predicate 'process == "Runner" AND (eventMessage CONTAINS "KAM_" OR eventMessage CONTAINS "3D" OR eventMessage CONTAINS "xception" OR eventMessage CONTAINS "mpeller")' | tail -80
 if [ $alive = 0 ]; then echo "::error::Uygulama benzeticide kapandı ($label)"; exit 1; fi
