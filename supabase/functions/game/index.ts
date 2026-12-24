@@ -16,6 +16,7 @@
 //
 // Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te.
 // Kristal satın alma iap.ts'te, boy sıralaması ranking.ts'te.
+// Arkadaş daveti invites.ts'te.
 // Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te.
 //
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
@@ -34,6 +35,7 @@ import {
 } from "./arena.ts";
 import { closePrize, lockPrize, tourTick } from "./prizes.ts";
 import { IAP_ACTIONS, iapAction } from "./iap.ts";
+import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites.ts";
 import { boyRanking } from "./ranking.ts";
 import { clientReport } from "./reports.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
@@ -114,6 +116,8 @@ Deno.serve(async (req) => {
   delete args.rivalState;
   delete args.candidates;
   delete args.prize;
+  delete args.invited;
+  delete args.hasInviter;
 
   if (action === "client_report") {
     try {
@@ -183,13 +187,15 @@ Deno.serve(async (req) => {
 
   if (
     PVP_ACTIONS.has(action) || TOUR_ACTIONS.has(action) ||
-    SOCIAL_ACTIONS.has(action)
+    SOCIAL_ACTIONS.has(action) || INVITE_ACTIONS.has(action)
   ) {
     try {
       const result = PVP_ACTIONS.has(action)
         ? await pvpAction(k, uid, action, args, now)
         : TOUR_ACTIONS.has(action)
         ? await tourAction(k, uid, action, args, now)
+        : INVITE_ACTIONS.has(action)
+        ? await inviteAction(uid, action, args, now)
         : await socialAction(uid, action, args);
       return reply(200, { result, now, core: k.version });
     } catch (e) {
@@ -246,6 +252,8 @@ Deno.serve(async (req) => {
         ? await lockPrize(tx, uid, args.id)
         : null;
       if (prizeMail) args.prize = prizeMail.data.prize;
+      if (action === "invite_claim") args.invited = await inviteCount(tx, uid);
+      if (action === "invite_gift") args.hasInviter = await hasInviter(tx, uid);
       let tourInfo: Json = null;
       let finalLeg: Json = null;
       if (action === "battle_start" && args.kind === "tournament_final") {

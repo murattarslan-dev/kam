@@ -11,6 +11,7 @@ export 'src/chests.dart';
 export 'src/crystals.dart';
 export 'src/economy_rules.dart';
 export 'src/loot.dart';
+export 'src/invites.dart';
 export 'src/market.dart';
 export 'src/player.dart';
 export 'src/progress_rules.dart';
