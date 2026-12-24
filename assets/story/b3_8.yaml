@@ -58,8 +58,7 @@ scenes:
         en: "His father's wolf. For the first time since the day of the funeral."
       - tr: "Kurt kayadan iner, delikanlının önünde durur. Delikanlı elini uzatır ama dokunmaz. Kurt burnunu avucuna yaklaştırır."
         en: "The wolf comes down from the rock and stops before the young man. He holds out his hand but does not touch. The wolf brings its nose to his palm."
-      - sfx: kalp_atisi
-        tr: "Delikanlı kendi kalbinin yanında o eski, ağır, sabırlı kalbi duyar."
+      - tr: "Delikanlı kendi kalbinin yanında o eski, ağır, sabırlı kalbi duyar."
         en: "Beside his own heart, the young man hears that old, heavy, patient heart."
   - id: demir
     title: { tr: "Demir", en: "Iron" }

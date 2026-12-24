@@ -126,8 +126,7 @@ scenes:
       - show: arcura
         tr: "Arçura yorgun düşer, ot boyuna küçülür. Bir köke sinip delikanlıya bakar."
         en: "Archura tires and shrinks to the height of the grass. It cowers against a root and looks at the young man."
-      - sfx: kalp_atisi
-        tr: "Delikanlı ona yaklaşır, elini uzatır ama dokunmaz. Küçük, hızlı, kıpır kıpır bir kalp duyar. Bir çocuğun kalbi gibi."
+      - tr: "Delikanlı ona yaklaşır, elini uzatır ama dokunmaz. Küçük, hızlı, kıpır kıpır bir kalp duyar. Bir çocuğun kalbi gibi."
         en: "The young man comes closer, holds out his hand but does not touch. He hears a small, quick, restless heart. Like a child's heart."
       - who: arcura
         tr: "Sen... duyuyorsun."

@@ -7,7 +7,8 @@ import '../chat/chat_screen.dart';
 import '../economy/wallet.dart';
 import '../friends/friend_service.dart';
 import '../profile/player_avatar.dart';
-import '../ranking/ranking_screen.dart' show groupThousands;
+import '../ranking/power_ranking.dart' show RankScope;
+import '../ranking/ranking_screen.dart' show RankingScreen, groupThousands;
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../screens/settings_screen.dart' show KamPage;
 import '../theme.dart';
@@ -99,90 +100,11 @@ class _ObaScreenState extends State<ObaScreen> {
 
   Future<void> _join(Oba o) => _run('oba${o.id}', () async {
     final (err, joined) = await ObaService.join(o.id);
-    _note(
-      err,
-      joined
-          ? tx('${o.name} boyuna katıldın.', 'You joined ${o.name}.')
-          : tx(
-              'Başvurun ${o.name} boyuna gitti.',
-              'Your request was sent to ${o.name}.',
-            ),
-    );
+    _note(err, obaJoinedText(o, joined: joined));
   });
 
   Future<void> _preview(Oba o) async {
-    final members = await ObaService.membersOf(o.id);
-    if (!mounted) return;
-    final st = ObaService.state.value;
-    final pending = st.myApplications.any((r) => r.obaId == o.id);
-    final invited = st.invites.any((r) => r.obaId == o.id);
-    final join = await showParchmentSheet<bool>(
-      context,
-      title: o.name,
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        children: [
-          if (o.motto.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                '"${o.motto}"',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontStyle: FontStyle.italic,
-                  color: KamColors.ink,
-                ),
-              ),
-            ),
-          Text(
-            tx(
-              '${o.memberCount}/${ObaService.maxMembers} kişi · '
-                  '${o.joinMode.label}'
-                  '${o.minPower > 0 ? ' · en az ${groupThousands(o.minPower)} güç' : ''}',
-              '${o.memberCount}/${ObaService.maxMembers} members · '
-                  '${o.joinMode.label}'
-                  '${o.minPower > 0 ? ' · at least ${groupThousands(o.minPower)} power' : ''}',
-            ),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: KamFonts.title,
-              fontWeight: FontWeight.w700,
-              color: KamColors.inkDim,
-            ),
-          ),
-          const SizedBox(height: 8),
-          for (final m in members)
-            ParchmentRow(
-              title: m.name,
-              subtitle: m.role == ObaRole.uye
-                  ? groupThousands(m.power)
-                  : '${m.role.label} · ${groupThousands(m.power)}',
-            ),
-          const SizedBox(height: 12),
-          if (!pending && (invited || o.joinMode != ObaJoinMode.davet))
-            Center(
-              child: KamButton(
-                label: invited || o.joinMode == ObaJoinMode.acik
-                    ? tx('Katıl', 'Join')
-                    : tx('Başvur', 'Request'),
-                onPressed: () => Navigator.of(ctx).pop(true),
-              ),
-            )
-          else
-            Text(
-              pending
-                  ? tx('Başvurun bekliyor.', 'Your request is pending.')
-                  : tx(
-                      'Bu boya yalnız davetle girilir.',
-                      'This clan is invite only.',
-                    ),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: KamColors.inkDim),
-            ),
-        ],
-      ),
-    );
-    if (join == true) await _join(o);
+    if (await showObaPreview(context, o)) await _join(o);
   }
 
   Future<void> _create() async {
@@ -643,9 +565,23 @@ class _ObaScreenState extends State<ObaScreen> {
                           ),
                           const SizedBox(width: 3),
                           Text(
-                            groupThousands(
-                              st.members.fold<int>(0, (a, m) => a + m.power),
+                            groupThousands(st.power),
+                            style: const TextStyle(
+                              fontFamily: KamFonts.title,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: KamColors.gold,
                             ),
+                          ),
+                          const SizedBox(width: 10),
+                          const Icon(
+                            Icons.military_tech,
+                            size: 15,
+                            color: KamColors.gold,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            groupThousands(st.san),
                             style: const TextStyle(
                               fontFamily: KamFonts.title,
                               fontWeight: FontWeight.w700,
@@ -670,6 +606,13 @@ class _ObaScreenState extends State<ObaScreen> {
                   label: tx('Sohbet', 'Chat'),
                   icon: Icons.forum,
                   onTap: () => ChatScreen.openOba(context),
+                ),
+                KamSmallButton(
+                  label: tx('Sıralama', 'Ranking'),
+                  icon: Icons.leaderboard,
+                  primary: false,
+                  onTap: () =>
+                      RankingScreen.open(context, scope: RankScope.myClan),
                 ),
                 if (staff)
                   KamSmallButton(
@@ -851,6 +794,93 @@ class _ObaScreenState extends State<ObaScreen> {
       ),
     ];
   }
+}
+
+/// Katılma ya da başvuru başarılı olunca gösterilen yazı.
+String obaJoinedText(Oba o, {required bool joined}) => joined
+    ? tx('${o.name} boyuna katıldın.', 'You joined ${o.name}.')
+    : tx(
+        'Başvurun ${o.name} boyuna gitti.',
+        'Your request was sent to ${o.name}.',
+      );
+
+/// Boy önizlemesi: üyeler ve (obasızken) Katıl/Başvur. true: katılmak
+/// istiyor.
+Future<bool> showObaPreview(BuildContext context, Oba o) async {
+  final members = await ObaService.membersOf(o.id);
+  if (!context.mounted) return false;
+  final st = ObaService.state.value;
+  final pending = st.myApplications.any((r) => r.obaId == o.id);
+  final invited = st.invites.any((r) => r.obaId == o.id);
+  final join = await showParchmentSheet<bool>(
+    context,
+    title: o.name,
+    builder: (ctx) => ListView(
+      shrinkWrap: true,
+      children: [
+        if (o.motto.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              '"${o.motto}"',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontStyle: FontStyle.italic,
+                color: KamColors.ink,
+              ),
+            ),
+          ),
+        Text(
+          tx(
+            '${o.memberCount}/${ObaService.maxMembers} kişi · '
+                '${o.joinMode.label}'
+                '${o.minPower > 0 ? ' · en az ${groupThousands(o.minPower)} güç' : ''}',
+            '${o.memberCount}/${ObaService.maxMembers} members · '
+                '${o.joinMode.label}'
+                '${o.minPower > 0 ? ' · at least ${groupThousands(o.minPower)} power' : ''}',
+          ),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            color: KamColors.inkDim,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final m in members)
+          ParchmentRow(
+            title: m.name,
+            subtitle: m.role == ObaRole.uye
+                ? groupThousands(m.power)
+                : '${m.role.label} · ${groupThousands(m.power)}',
+          ),
+        const SizedBox(height: 12),
+        if (st.oba != null)
+          const SizedBox.shrink()
+        else if (!pending && (invited || o.joinMode != ObaJoinMode.davet))
+          Center(
+            child: KamButton(
+              label: invited || o.joinMode == ObaJoinMode.acik
+                  ? tx('Katıl', 'Join')
+                  : tx('Başvur', 'Request'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          )
+        else
+          Text(
+            pending
+                ? tx('Başvurun bekliyor.', 'Your request is pending.')
+                : tx(
+                    'Bu boya yalnız davetle girilir.',
+                    'This clan is invite only.',
+                  ),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: KamColors.inkDim),
+          ),
+      ],
+    ),
+  );
+  return join == true;
 }
 
 // ------------------------------------------------------------------ parçalar

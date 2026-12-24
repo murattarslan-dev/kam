@@ -349,7 +349,7 @@ class EventService {
           .from('events')
           .select()
           .gt('ends_at', DateTime.now().toUtc().toIso8601String())
-          .order('ends_at');
+          .order('ends_at', ascending: true);
       return [for (final r in rows) KamEvent.fromRow(r)];
     } catch (e) {
       debugPrint('Etkinlik: liste okunamadı: $e');
@@ -410,7 +410,7 @@ class EventService {
           .select('player_id, points, wins, losses, profiles(display_name)')
           .eq('event_id', eventId)
           .order('points', ascending: false)
-          .order('updated_at')
+          .order('updated_at', ascending: true)
           .limit(100);
       var rank = 0;
       var shown = 0;
@@ -597,7 +597,7 @@ class EventService {
         .from('battle_moves')
         .select('move_no, move')
         .eq('battle_id', battleId)
-        .order('move_no');
+        .order('move_no', ascending: true);
     return [
       for (final r in rows)
         decodeAction(Map<String, Object?>.from(r['move'] as Map)),

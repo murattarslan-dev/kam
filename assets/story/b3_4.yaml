@@ -62,8 +62,7 @@ scenes:
     bg: [bg_b1_kervan.jpg]
     tint: '#5A3A2A'
     lines:
-      - sfx: kalp_atisi
-        tr: "Delikanlı itbarakların gözlerine bakar. Kalplerini duyar: korku, açlık, demirin acısı."
+      - tr: "Delikanlı itbarakların gözlerine bakar. Kalplerini duyar: korku, açlık, demirin acısı."
         en: "The young man looks into the itbaraks' eyes. He hears their hearts: fear, hunger, the pain of iron."
       - who: delikanli
         face: 3

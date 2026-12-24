@@ -41,6 +41,9 @@ Set<MiracleId> unlockedMiraclesFor(int storyDone) {
   };
 }
 
+/// Bütün mucizeler (tam gelişmiş maç).
+Set<MiracleId> get allMiracles => {for (final d in miracleDefs.values) d.id};
+
 HeroDef? coreHeroOf(String id) => coreHeroById[id];
 
 TozDef? coreTozOf(String id) {
@@ -268,14 +271,19 @@ BattleRecord startBattle(
     if (rs is! Map) throw const GameRuleError('not_found');
     final rival = PlayerData.fromJson(Map<String, Object?>.from(rs))
       ..normalize();
-    final team = rival.teams['pvp'] ?? const [];
+    final maxed = args['maxed'] == true;
+    final team = maxed ? maxedCopyTeam(rival, rng) : rival.teams['pvp'];
     final SideSetup b;
     try {
-      b = pvpSide(rival, team, fullHp: true, now: now);
+      b = maxed
+          ? maxedSide(team)
+          : pvpSide(rival, team, fullHp: true, now: now);
     } on GameRuleError {
       throw const GameRuleError('no_team');
     }
-    final a = pvpSide(d, args['team'], fullHp: true, now: now);
+    final a = maxed
+        ? maxedSide(args['team'])
+        : pvpSide(d, args['team'], fullHp: true, now: now);
     final setup = BattleSetup(
       mode: BattleMode.practice,
       seed: rng.nextInt(0x7fffffff),
@@ -344,35 +352,23 @@ BattleRecord startBattle(
   }
   if (kind != 'practice') throw const GameRuleError('bad_args');
 
-  List<HeroDef> heroes(String k) {
-    final raw = args[k];
-    if (raw is! List || raw.isEmpty || raw.length > 5) {
-      throw const GameRuleError('bad_team');
-    }
-    final out = <HeroDef>[];
-    for (final id in raw) {
-      final h = id is String ? coreHeroById[id] : null;
-      if (h == null || out.contains(h)) throw const GameRuleError('bad_team');
-      out.add(h);
-    }
-    return out;
-  }
-
-  final mine = heroes('team');
-  final rival = heroes('rival');
+  final maxed = args['maxed'] == true;
+  final mine = _teamHeroes(args['team']);
+  final rival = _teamHeroes(args['rival']);
   var rivalTier = (args['rivalTier'] as num?)?.toInt() ?? 0;
   if (rivalTier <= 0) {
     // "Kendi": oyuncunun seçtiklerinin en yüksek kademesi (denk rakip).
     rivalTier = 1;
     for (final h in mine) {
-      rivalTier = max(rivalTier, d.ownedTier(h.id));
+      rivalTier = max(rivalTier, maxed ? 3 : d.ownedTier(h.id));
     }
   }
   rivalTier = rivalTier.clamp(1, 3);
   final rivalLevel = ((args['rivalLevel'] as num?)?.toInt() ?? 1).clamp(1, 50);
 
   // Hazırlıkta can harcanmaz: herkes tam canla girer.
-  UnitSetup own(HeroDef h) => _fullHp(d.unitSetup(h, now));
+  UnitSetup own(HeroDef h) =>
+      maxed ? maxedUnit(h) : _fullHp(d.unitSetup(h, now));
 
   UnitSetup foe(HeroDef h) => UnitSetup(
     def: h,
@@ -380,7 +376,7 @@ BattleRecord startBattle(
     baseStats: h.baseStats.scaled(levelStatFactor(rivalLevel)),
   );
 
-  final miracles = unlockedMiraclesFor(d.storyDone);
+  final miracles = maxed ? allMiracles : unlockedMiraclesFor(d.storyDone);
   final first = switch (args['first']) {
     'a' => Side.a,
     'b' => Side.b,
@@ -618,6 +614,53 @@ BattleRewards _settleWorld(
     rng: rng,
     now: now,
   );
+}
+
+/// İstemcinin seçtiği takım: 1-5 ayrı kahraman (sahiplik aranmaz).
+List<HeroDef> _teamHeroes(Object? raw) {
+  if (raw is! List || raw.isEmpty || raw.length > 5) {
+    throw const GameRuleError('bad_team');
+  }
+  final out = <HeroDef>[];
+  for (final id in raw) {
+    final h = id is String ? coreHeroById[id] : null;
+    if (h == null || out.contains(h)) throw const GameRuleError('bad_team');
+    out.add(h);
+  }
+  return out;
+}
+
+/// Tam gelişmiş maçta oyuncunun kayıtlı takımının adı (teams).
+const maxedTeamKey = 'tam';
+
+/// Tam gelişmiş kahraman (Murat 23 Ara): 3. kademe, 50. seviye, bütün
+/// yıldızlar, tam can. Araştırma, Töz donanımı ve uyum sayılmaz.
+UnitSetup maxedUnit(HeroDef h) => UnitSetup(
+  def: h,
+  ownedTier: 3,
+  bonusStars: Rules.starsPerTier,
+  baseStats: h.baseStats.scaled(levelStatFactor(XpRules.maxLevel)),
+);
+
+/// Tam gelişmiş maçta bir taraf: oyuncu bütün kahramanlardan seçer, bütün
+/// mucizeler açıktır.
+SideSetup maxedSide(Object? team) {
+  final heroes = _teamHeroes(team);
+  return SideSetup(
+    field: [for (final h in heroes.take(3)) maxedUnit(h)],
+    bench: [for (final h in heroes.skip(3)) maxedUnit(h)],
+    miracles: allMiracles,
+  );
+}
+
+/// Tam gelişmiş maçta kopyanın takımı: son tam gelişmiş takımı, yoksa PvP
+/// takımı, o da yoksa rastgele beş kahraman.
+List<String> maxedCopyTeam(PlayerData rival, Random rng) {
+  for (final k in const [maxedTeamKey, 'pvp']) {
+    final t = rival.teams[k] ?? const <String>[];
+    if (t.isNotEmpty) return t.take(5).toList();
+  }
+  return (coreHeroById.keys.toList()..shuffle(rng)).take(5).toList();
 }
 
 /// PvP'de oyuncunun tarafı (Murat 20 Ara: kadroyu sunucu kurar, istemci

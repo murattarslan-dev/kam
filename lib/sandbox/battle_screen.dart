@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -241,6 +242,7 @@ class _BattleScreenState extends State<BattleScreen>
     };
     _room = widget.room;
     _restart();
+    _pvp?.onRejected = _resyncPvp;
     _pvp?.listen(_onRemote);
     _siraTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tickSira());
     HeroProgress.loadAll();
@@ -330,6 +332,7 @@ class _BattleScreenState extends State<BattleScreen>
     _moves = 0;
     _hashAt.clear();
     _roomPending.clear();
+    _resyncing = false;
 
     _siraOf = -1;
     _siraLeft = _siraSeconds;
@@ -345,7 +348,9 @@ class _BattleScreenState extends State<BattleScreen>
     _record(_battle.openingEvents, sound: false);
     // Açılışta işleyen kurallar (besleme, haleler): yeniden bağlanılan
     // savaşta geçmişte kaldı, söylenmez.
-    if ((_pvp?.history.isEmpty ?? true) && (_room?.opening.isEmpty ?? true)) {
+    if ((_pvp?.history.isEmpty ?? true) &&
+        (_room?.opening.isEmpty ?? true) &&
+        (_room?.history.isEmpty ?? true)) {
       final opening = _battle.openingEvents;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -359,12 +364,34 @@ class _BattleScreenState extends State<BattleScreen>
       // Yeniden bağlanma: günlükteki hamleler sessizce yeniden oynanır.
       for (final (a, h) in pvp.history) {
         final res = _battle.apply(a);
+        if (!res.accepted || (h != 0 && h != _s.hash)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _resyncPvp());
+          break;
+        }
         _moves++;
-        if (!res.accepted || (h != 0 && h != _s.hash)) _desync = true;
-        if (res.accepted) _stats.add(_s, res.events);
+        _hashAt[_moves] = _s.hash;
+        _stats.add(_s, res.events);
       }
       _fx.reset();
       pvp.waitingForRival = !_s.isOver && _s.current != _me;
+    }
+    final resumed = room != null && room.history.isNotEmpty;
+    if (resumed) {
+      // Yarım kalan savaş: oynanmış hamleler sessizce geçilir.
+      for (final m in room.history) {
+        final res = _battle.apply(m.action);
+        if (!res.accepted) break;
+        _moves++;
+        _hashAt[_moves] = _s.hash;
+        _stats.add(_s, res.events);
+        for (final e in res.events) {
+          if (eventText(_s, e) case final t?) _log.add(t);
+        }
+      }
+      _fx.reset();
+      // Öğretici ilk turları anlatır; ortasından başlayamaz.
+      _tut = widget.coach?.tutorial.length ?? 0;
+      _round2Said = true;
     }
     if (room != null) {
       room.listen(_offerRoom);
@@ -373,7 +400,7 @@ class _BattleScreenState extends State<BattleScreen>
       }
     }
     final coach = widget.coach;
-    if (coach != null && _restarts == 1) {
+    if (coach != null && _restarts == 1 && !resumed) {
       _tips.addAll([for (final l in coach.opening) _Tip(null, l)]);
       if (_tip == null && _tips.isNotEmpty) _nextTip();
     }
@@ -533,6 +560,8 @@ class _BattleScreenState extends State<BattleScreen>
     bool fromBot = false,
     bool remote = false,
   }) {
+    // Savaş sunucudan yeniden kurulurken yapılan hamle kaybolurdu.
+    if (_resyncing) return false;
     // Hamle yapan oyuncu açık ipucunu okumuş sayılır.
     if (!fromBot && _tip != null) setState(_nextTip);
     final res = _battle.apply(action);
@@ -584,12 +613,17 @@ class _BattleScreenState extends State<BattleScreen>
     return true;
   }
 
-  /// Rakibin hamlesi geldi (PvP). Özet uyuşmazsa savaş bozulmuştur.
+  /// Rakibin hamlesi geldi (PvP). Özet uyuşmazsa savaş günlükten kurulur.
   void _onRemote(BattleAction action, int hash, int moveNo) {
-    if (!mounted || _desync || moveNo <= _moves) return;
+    if (!mounted || _desync || _resyncing) return;
+    if (moveNo <= _moves) {
+      final mine = _hashAt[moveNo];
+      if (mine != null && hash != 0 && mine != hash) _resyncPvp();
+      return;
+    }
     final ok = _apply(action, fromBot: true, remote: true);
     if (!ok || (hash != 0 && hash != _s.hash)) {
-      _onDesync();
+      _resyncPvp();
       return;
     }
     if (!widget.spectate &&
@@ -608,10 +642,8 @@ class _BattleScreenState extends State<BattleScreen>
       barrierDismissible: false,
       title: tx('Bağlantı bozuldu', 'Connection broken'),
       message: tx(
-        'İki cihaz savaşı farklı hesapladı. Bu savaş sayılmayacak; '
-            'kimse kazanmadı, kimse kaybetmedi.',
-        'The two devices calculated the battle differently. This battle will not count; '
-            'nobody won, nobody lost.',
+        'Savaş sunucuyla uyuşmuyor. Oyunu güncelleyip yeniden gir.',
+        'The battle does not match the server. Update the game and come back.',
       ),
       actions: [ParchmentAction(tx('Çık', 'Exit'), null, primary: true)],
     );
@@ -967,7 +999,7 @@ class _BattleScreenState extends State<BattleScreen>
 
   /// Oyuncunun hamlesi sunucuya gider; cevapta botun hamleleri gelir.
   void _sendToRoom(BattleRoom room, BattleAction action, int n) {
-    room.send(action, n).then((r) {
+    room.send(action, n, onRetry: _connectionNote).then((r) {
       if (!mounted || room != _room) return;
       if (!r.ok) {
         debugPrint('battle_move $n: ${r.error}');
@@ -983,7 +1015,12 @@ class _BattleScreenState extends State<BattleScreen>
   /// Odadan (REST cevabı ya da yayın) gelen hamle. Kendi hamlemizse özet
   /// karşılaştırılır; botunkiyse sırayla oynatılır.
   void _offerRoom(RoomMove m) {
-    if (!mounted || _resyncing) return;
+    if (!mounted) return;
+    if (_resyncing) {
+      // Günlük okunurken gelen hamle, savaş kurulunca sırasıyla oynanır.
+      _roomPending[m.n] = m;
+      return;
+    }
     if (m.n <= _moves) {
       final mine = _hashAt[m.n];
       if (mine != null && m.hash != 0 && mine != m.hash) _resync(_room!);
@@ -1012,35 +1049,58 @@ class _BattleScreenState extends State<BattleScreen>
     _roomDraining = false;
   }
 
-  /// Ekran sunucudan ayrıştı: günlük sunucudan okunup savaş yeniden kurulur.
-  Future<void> _resync(BattleRoom room) async {
-    if (_resyncing) return;
-    _resyncing = true;
-    final log = await room.fetchLog();
+  void _connectionNote() {
     if (!mounted) return;
-    _resyncing = false;
-    if (log == null) {
-      _snack(
-        tx('Sunucuyla bağlantı koptu', 'Lost connection to the server'),
-        warn: true,
-        seconds: 3.5,
-      );
-      return;
+    _snack(
+      tx(
+        'Bağlantı koptu, yeniden bağlanılıyor',
+        'Connection lost, reconnecting',
+      ),
+      warn: true,
+      seconds: 3.5,
+    );
+  }
+
+  /// Sunucudaki günlük; bağlantı yoksa gelene dek denenir. Kaybolan bir
+  /// cevapta rakibin hamleleri olabilir, okunmazsa sıra onda takılı kalır.
+  /// Ekran kapandıysa ya da yeni savaşa geçildiyse null.
+  Future<List<T>?> _loadLog<T>(
+    Future<List<T>?> Function() fetch,
+    Battle of,
+  ) async {
+    for (var wait = 1; ; wait = min(wait * 2, 8)) {
+      final log = await fetch();
+      if (!mounted || of != _battle) return null;
+      if (log != null) return log;
+      _connectionNote();
+      await Future<void>.delayed(Duration(seconds: wait));
+      if (!mounted || of != _battle) return null;
     }
-    final battle = Battle.start(room.setup);
+  }
+
+  /// Savaşı günlükten baştan kurar (sessizce); ekran kaldığı yerden sürer.
+  /// false: günlük bu uygulamanın kurallarıyla oynatılamadı.
+  bool _rebuild(BattleSetup setup, List<(BattleAction, int)> log) {
+    final battle = Battle.start(setup);
     _stats.reset();
     _stats.add(battle.state, battle.openingEvents);
     _hashAt.clear();
-    for (final m in log) {
-      final r = battle.apply(m.action);
-      if (!r.accepted) break;
+    var ok = true;
+    for (final (i, (action, hash)) in log.indexed) {
+      final r = battle.apply(action);
+      if (!r.accepted) {
+        ok = false;
+        break;
+      }
       _stats.add(battle.state, r.events);
-      _hashAt[m.n] = battle.state.hash;
+      _hashAt[i + 1] = battle.state.hash;
+      if (hash != 0 && hash != battle.state.hash) ok = false;
     }
     setState(() {
       _battle = battle;
       _moves = _hashAt.length;
-      _roomPending.clear();
+      _rivalWait = 0;
+      _roomPending.removeWhere((n, _) => n <= _moves);
       _fx.reset();
       // Seçili kahraman hâlâ oynayabiliyorsa seçimi düşürme.
       final sel = _selected == null ? null : _s.unitById(_selected!);
@@ -1050,6 +1110,48 @@ class _BattleScreenState extends State<BattleScreen>
       _pendingMiracle = null;
       _mode = keep ? _Mode.attack : _Mode.none;
     });
+    return ok;
+  }
+
+  /// Ekran sunucudan ayrıştı ya da bir hamlenin cevabı yolda kayboldu (ör.
+  /// telefon mobil veriden Wi-Fi'ye geçti): savaş sunucudaki günlükten
+  /// yeniden kurulur.
+  Future<void> _resync(BattleRoom room) async {
+    if (_resyncing) return;
+    _resyncing = true;
+    final log = await _loadLog(room.fetchLog, _battle);
+    if (!mounted || log == null) return;
+    _resyncing = false;
+    _rebuild(room.setup, [for (final m in log) (m.action, m.hash)]);
+    if (_moves < log.length) {
+      // Uygulama sunucudan eski: kuralları tutmuyor, savaş sürdürülemez.
+      _snack(
+        tx(
+          'Savaş sunucuyla uyuşmuyor. Oyunu güncelleyip yeniden başlat',
+          'The battle does not match the server. Update the game and restart',
+        ),
+        warn: true,
+        seconds: 5,
+      );
+    }
+    _checkEnd();
+    _drainRoom();
+  }
+
+  /// [_resync]'in PvP ve izleyici karşılığı. Günlük yine tutmuyorsa
+  /// uygulama sunucudan eskidir ([_onDesync]).
+  Future<void> _resyncPvp() async {
+    final pvp = _pvp;
+    if (pvp == null || _resyncing || _desync) return;
+    _resyncing = true;
+    final log = await _loadLog(pvp.fetchLog, _battle);
+    if (!mounted || log == null) return;
+    _resyncing = false;
+    if (!_rebuild(widget.setup, log)) {
+      _onDesync();
+      return;
+    }
+    pvp.waitingForRival = !_s.isOver && _s.current != _me;
     _checkEnd();
   }
 
@@ -2004,7 +2106,7 @@ class _BattleScreenState extends State<BattleScreen>
                     const SizedBox(width: 3),
                     RoleBadge(t.def.role, size: 16),
                     const SizedBox(width: 3),
-                    Expanded(child: _chips(t, 18)),
+                    Expanded(child: HeroBadges(_battle, t, size: 18)),
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -2572,26 +2674,13 @@ class _BattleScreenState extends State<BattleScreen>
                   ),
                 ],
               ),
-              _chips(u, 16),
+              HeroBadges(_battle, u, size: 16),
             ],
           ),
         ),
       ],
     );
   }
-
-  /// Pasif, şu an işleyen kurallar ve etkiler; hepsine dokunulup okunur.
-  Widget _chips(Unit u, double size) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        PassiveChip(u, size: size),
-        for (final r in _battle.activeRulesOf(u))
-          RuleChip(_s, u, r, size: size),
-        for (final st in u.statuses) StatusChip(st, size: size),
-      ],
-    ),
-  );
 
   Widget _statCell(IconData icon, Color color, String value) => Row(
     children: [

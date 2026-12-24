@@ -66,6 +66,7 @@ class BattleRoom {
     this.opening,
     this._args, {
     this.info = const {},
+    this.history = const [],
   });
 
   /// Sunucunun açılışta eklediği bilgiler (ör. turnuva rakibinin adı).
@@ -75,6 +76,10 @@ class BattleRoom {
   final String id;
   final BattleRecord record;
   final BattleSetup setup;
+
+  /// Yarım kalmış savaş sürdürülüyorsa şimdiye kadarki hamleler; ekran
+  /// bunları sessizce oynayıp kaldığı yerden açılır.
+  final List<RoomMove> history;
 
   /// İlk sıra bottaysa botun açılış hamleleri.
   final List<RoomMove> opening;
@@ -128,19 +133,97 @@ class BattleRoom {
     );
   }
 
+  /// Oyuncunun yarım kalmış hikaye savaşı (uygulama kapandı ya da çöktü):
+  /// [stories] içindeki savaşlardan sunucuda hâlâ süreni. Yoksa, okunamazsa
+  /// ya da kurallar o günden beri değiştiyse (günlük aynı sonucu vermiyor)
+  /// null.
+  static Future<BattleRoom?> unfinishedStory(Set<String> stories) async {
+    if (stories.isEmpty) return null;
+    try {
+      final found = await _findStory(stories);
+      if (found == null) return null;
+      final (id, raw) = found;
+      final record = BattleRecord.fromJson(raw);
+      final setup = record.setup();
+      final args = {'kind': 'story', 'story': record.story};
+      final log = await BattleRoom._(
+        id,
+        record,
+        setup,
+        const [],
+        args,
+      ).fetchLog();
+      if (log == null) return null;
+      final battle = Battle.start(setup);
+      for (final m in log) {
+        if (!battle.apply(m.action).accepted) return null;
+        if (m.hash != 0 && m.hash != battle.state.hash) return null;
+      }
+      if (battle.state.isOver) return null;
+      return BattleRoom._(id, record, setup, const [], args, history: log);
+    } catch (e) {
+      debugPrint('Yarım hikaye savaşı okunamadı: $e');
+      return null;
+    }
+  }
+
+  static Future<(String, Map<String, Object?>)?> _findStory(
+    Set<String> stories,
+  ) async {
+    final local = GameServer.instance.localBattles;
+    if (local != null) {
+      for (final e in local.entries.toList().reversed) {
+        if (!e.value.over && stories.contains(e.value.record['story'])) {
+          return (e.key, e.value.record);
+        }
+      }
+      return null;
+    }
+    final db = Supabase.instance.client;
+    final me = db.auth.currentUser?.id;
+    if (me == null) return null;
+    final row = await db
+        .from('battles')
+        .select('id, setup')
+        .eq('player_a', me)
+        .eq('kind', 'hikaye')
+        .eq('status', 'suruyor')
+        .inFilter('setup->>story', stories.toList())
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 10));
+    if (row == null) return null;
+    return (
+      row['id'] as String,
+      Map<String, Object?>.from(row['setup'] as Map),
+    );
+  }
+
   /// Aynı ayarlarla yeni savaş ("tekrar").
   Future<BattleRoom?> again() => start(_args);
 
-  /// Oyuncunun [n]. hamlesini gönderir.
-  Future<RoomReply> send(BattleAction action, int n) =>
-      _lastSend = _send(action, n);
+  /// Oyuncunun [n]. hamlesini gönderir; bağlantı koptuysa ulaşana dek
+  /// yeniden dener ([onRetry] her denemeden önce).
+  Future<RoomReply> send(
+    BattleAction action,
+    int n, {
+    void Function()? onRetry,
+  }) => _lastSend = _send(action, n, onRetry);
 
-  Future<RoomReply> _send(BattleAction action, int n) async {
-    final r = await GameServer.instance.call('battle_move', {
-      'id': id,
-      'n': n,
-      'action': encodeAction(action),
-    });
+  bool _closed = false;
+
+  Future<RoomReply> _send(
+    BattleAction action,
+    int n,
+    void Function()? onRetry,
+  ) async {
+    final r = await GameServer.instance.callUntilDelivered(
+      'battle_move',
+      {'id': id, 'n': n, 'action': encodeAction(action)},
+      alive: () => !_closed,
+      onRetry: onRetry,
+    );
     if (!r.ok) return RoomReply(error: r.error);
     final rw = r.result['rewards'];
     return RoomReply(
@@ -172,7 +255,8 @@ class BattleRoom {
     }
   }
 
-  /// Sunucudaki günlüğün tamamı (bozulma sonrası yeniden kurmak için).
+  /// Sunucudaki günlüğün tamamı, ilk hamleden sona (bozulma sonrası
+  /// yeniden kurmak için); okunamazsa null.
   Future<List<RoomMove>?> fetchLog() async {
     final local = GameServer.instance.localBattle(id);
     if (local != null) {
@@ -186,7 +270,8 @@ class BattleRoom {
           .from('battle_moves')
           .select('move_no, move, result')
           .eq('battle_id', id)
-          .order('move_no');
+          .order('move_no', ascending: true)
+          .timeout(const Duration(seconds: 10));
       return [
         for (final r in rows)
           ?RoomMove.tryParse({
@@ -204,6 +289,7 @@ class BattleRoom {
   /// Odayı kapatır. [quit]: savaş bitmeden çıkıldı (sunucu savaşı kapatır;
   /// turnuva maçıysa yenilgi yazar).
   void close({bool quit = false}) {
+    _closed = true;
     if (quit) {
       GameServer.instance.call('battle_quit', {'id': id});
     }

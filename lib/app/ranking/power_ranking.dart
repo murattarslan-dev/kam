@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../heroes/hero_catalog.dart';
+import '../oba/oba_service.dart';
+import '../server/game_server.dart';
 
 /// Sıralamadaki bir oyuncu.
 class RankEntry {
@@ -26,6 +28,50 @@ class RankEntry {
 
 /// Sıralamanın ölçüsü: savaş gücü ya da Şan.
 enum RankBy { power, san }
+
+/// Kimler sıralanıyor (Murat 23 Ara): bütün oyuncular, boylar arası ya da
+/// oyuncunun kendi boyunun üyeleri.
+enum RankScope { players, clans, myClan }
+
+/// Boy sıralamasındaki bir boy. [san] Boy Şanı'dır (üyelerin 1000'in üstünde
+/// kazandıklarının toplamı).
+class ClanRankEntry {
+  const ClanRankEntry({
+    required this.rank,
+    required this.oba,
+    required this.power,
+    required this.san,
+  });
+
+  factory ClanRankEntry.fromJson(Map<String, dynamic> r) => ClanRankEntry(
+    rank: (r['rank'] as num).toInt(),
+    oba: Oba.fromRow(r),
+    power: (r['power'] as num).toInt(),
+    san: (r['san'] as num).toInt(),
+  );
+
+  final int rank;
+  final Oba oba;
+  final int power;
+  final int san;
+}
+
+/// Boylar arası sıralamanın verisi.
+class ClanRankingData {
+  const ClanRankingData({
+    required this.top,
+    required this.mine,
+    required this.available,
+    this.by = RankBy.power,
+  });
+
+  final RankBy by;
+  final List<ClanRankEntry> top;
+
+  /// Oyuncunun boyu (ilk sayfada olmasa da; boyu yoksa null).
+  final ClanRankEntry? mine;
+  final bool available;
+}
 
 /// Sıralama ekranının verisi. [available] false ise sunucuda savaş gücü
 /// sütunu yok (ya da bağlantı yok): yalnız oyuncunun kendisi gösterilir.
@@ -81,6 +127,14 @@ class PowerRanking {
           table: 'profiles',
           callback: (_) => onChange(),
         )
+        // Boy ayarı ya da üyeleri değişince (rev artar) boy sıralaması da
+        // değişir.
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'obalar',
+          callback: (_) => onChange(),
+        )
         .subscribe();
   }
 
@@ -88,6 +142,72 @@ class PowerRanking {
     final db = _db;
     if (db == null || channel == null) return;
     await db.removeChannel(channel);
+  }
+
+  /// Boylar arası sıralama; toplamları sunucu hesaplar (game/ranking.ts).
+  static Future<ClanRankingData> fetchClans({RankBy by = RankBy.power}) async {
+    ClanRankingData none() =>
+        ClanRankingData(top: const [], mine: null, available: false, by: by);
+    if (_db == null) return none();
+    final r = await GameServer.instance.call('boy_ranking', {'by': by.name});
+    if (!r.ok) return none();
+    try {
+      final mine = r.result['mine'];
+      return ClanRankingData(
+        top: [
+          for (final e in r.result['top'] as List)
+            ClanRankEntry.fromJson(Map<String, dynamic>.from(e as Map)),
+        ],
+        mine: mine == null
+            ? null
+            : ClanRankEntry.fromJson(Map<String, dynamic>.from(mine as Map)),
+        available: true,
+        by: by,
+      );
+    } catch (e) {
+      debugPrint('Boy sıralaması okunamadı: $e');
+      return none();
+    }
+  }
+
+  /// Boy içi sıralama: [obaId] boyunun üyeleri.
+  static Future<RankingData> fetchClanMembers(
+    int obaId, {
+    RankBy by = RankBy.power,
+  }) async =>
+      rankMembers(await ObaService.membersOf(obaId), myId: _playerId, by: by);
+
+  /// Üyeleri [by] ölçüsüne göre sıralar; eşitlikte öteki ölçü, sonra eski üye
+  /// öndedir.
+  static RankingData rankMembers(
+    List<ObaMember> members, {
+    required String? myId,
+    RankBy by = RankBy.power,
+  }) {
+    final sorted = [...members]
+      ..sort((a, b) {
+        final power = b.power.compareTo(a.power);
+        final san = b.san.compareTo(a.san);
+        final (first, second) = by == RankBy.san ? (san, power) : (power, san);
+        if (first != 0) return first;
+        return second != 0 ? second : a.joinedAt.compareTo(b.joinedAt);
+      });
+    final top = [
+      for (final (i, m) in sorted.indexed)
+        RankEntry(
+          rank: i + 1,
+          id: m.playerId,
+          name: m.name,
+          power: m.power,
+          san: m.san,
+        ),
+    ];
+    return RankingData(
+      top: top,
+      me: top.where((e) => e.id == myId).firstOrNull,
+      available: top.isNotEmpty,
+      by: by,
+    );
   }
 
   /// İlk [pageSize] oyuncu + oyuncunun kendi sırası.
@@ -111,7 +231,7 @@ class PowerRanking {
           .from('profiles')
           .select('id, display_name, war_power, san')
           .order(column, ascending: false)
-          .order('created_at')
+          .order('created_at', ascending: true)
           .limit(pageSize);
       RankEntry entry(int rank, Map<String, dynamic> r) => RankEntry(
         rank: rank,

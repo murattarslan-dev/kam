@@ -4,6 +4,7 @@ import 'package:kam_engine/kam_engine.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../pvp/pvp_link.dart';
+import '../pvp/pvp_service.dart' show readBattleLog;
 
 /// Turnuva finalini izleme bağlantıları (Murat 20 Ara): canlı izleme ve
 /// tekrar oynatma. Bot hamleleri sunucuda (game işlevi) oynanır.
@@ -37,22 +38,26 @@ class SpectatorLink implements PvpLink {
   Timer? _poll;
 
   static Future<SpectatorLink> open(String battleId) async {
-    final rows = await _db
-        .from('battle_moves')
-        .select('move_no, move, result')
-        .eq('battle_id', battleId)
-        .order('move_no');
     return SpectatorLink(
       battleId: battleId,
-      history: [
-        for (final r in rows)
-          (
-            decodeAction(Map<String, Object?>.from(r['move'] as Map)),
-            ((r['result'] as Map?)?['h'] as num?)?.toInt() ?? 0,
-          ),
-      ],
+      history: await readBattleLog(battleId),
     );
   }
+
+  @override
+  Future<List<(BattleAction, int)>?> fetchLog() async {
+    try {
+      final log = await readBattleLog(battleId);
+      _count = log.length;
+      _pending.removeWhere((n, _) => n <= _count);
+      return log;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  set onRejected(void Function() callback) {}
 
   @override
   void listen(void Function(BattleAction action, int hash, int moveNo) onMove) {
@@ -99,7 +104,7 @@ class SpectatorLink implements PvpLink {
           .select('move_no, move, result')
           .eq('battle_id', battleId)
           .gt('move_no', _count)
-          .order('move_no');
+          .order('move_no', ascending: true);
       for (final r in rows) {
         _offer(
           (r['move_no'] as num).toInt(),
@@ -145,6 +150,14 @@ class ReplayLink implements PvpLink {
 
   @override
   List<(BattleAction, int)> get history => const [];
+
+  @override
+  Future<List<(BattleAction, int)>?> fetchLog() async => [
+    for (final a in actions) (a, 0),
+  ];
+
+  @override
+  set onRejected(void Function() callback) {}
 
   Timer? _timer;
 

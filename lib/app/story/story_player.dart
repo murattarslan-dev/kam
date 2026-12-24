@@ -12,6 +12,7 @@ import '../audio/sfx.dart';
 import '../audio/tap_sound.dart';
 import '../heroes/hero_catalog.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../profile/story_avatars.dart';
 import '../server/battle_room.dart';
 import '../theme.dart';
 import '../widgets/kam_dialog.dart';
@@ -49,9 +50,14 @@ class StoryPlayer extends StatefulWidget {
     this.hasNext = false,
     this.onFinished,
     this.onDouble,
+    this.resume,
   });
 
   final ChapterScript script;
+
+  /// Bölümün yarım kalmış savaşı: verilirse önceki sahneler geçilir, bölüm
+  /// bu savaşın kaldığı yerinden açılır.
+  final BattleRoom? resume;
 
   /// Sıradaki bölüm oynanabilir mi (bölüm sonu düğmesi için).
   final bool hasNext;
@@ -69,6 +75,7 @@ class StoryPlayer extends StatefulWidget {
     bool hasNext = false,
     ChapterFinisher? onFinished,
     Future<ChapterReward?> Function()? onDouble,
+    BattleRoom? resume,
   }) async {
     // Hikayede sahneler kendi müziğini seçer (YAML'da `music:`); ilk sahne
     // seçmediyse sessiz başlar. Hikaye kapanınca önceki parça geri gelir.
@@ -85,6 +92,7 @@ class StoryPlayer extends StatefulWidget {
             hasNext: hasNext,
             onFinished: onFinished,
             onDouble: onDouble,
+            resume: resume,
           ),
           transitionsBuilder: (_, a, _, child) =>
               FadeTransition(opacity: a, child: child),
@@ -155,6 +163,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     if (id == null) return;
     final member = _script.cast[id]!;
     _stage[member.left] = id;
+    StoryAvatar.markSeen(member.portraitFor(1));
     if (_lineData.face != null) _faces[id] = _lineData.face!;
   }
 
@@ -162,6 +171,39 @@ class _StoryPlayerState extends State<StoryPlayer>
   bool get _interactive => _lineData.ritual != null || _lineData.battle != null;
 
   bool _inBattle = false;
+
+  /// Henüz açılmamış yarım savaş (bir kez kullanılır).
+  late BattleRoom? _resume = widget.resume;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_resume case final room?) _jumpTo(room.record.story);
+  }
+
+  /// [battle] savaşının satırına geçer; sahne o ana kadar oynanmış gibi
+  /// kurulur (müzik, ortam sesi, karakterler).
+  void _jumpTo(String? battle) {
+    for (final (s, scene) in _script.scenes.indexed) {
+      final at = scene.lines.indexWhere((l) => l.battle == battle);
+      if (at < 0) continue;
+      final before = _script.scenes.take(s).toList().reversed;
+      if (!scene.setsMusic) {
+        final m = before.where((x) => x.setsMusic).firstOrNull;
+        if (m != null) unawaited(Music.instance.playOrSilence(m.music));
+      }
+      if (!scene.setsAmbience) {
+        final a = before.where((x) => x.setsAmbience).firstOrNull;
+        if (a != null) unawaited(Ambience.instance.play(a.ambience));
+      }
+      _scene = s;
+      for (_line = 0; _line < at; _line++) {
+        _updateStage();
+      }
+      return;
+    }
+    _resume = null;
+  }
 
   /// Hikaye savaşı: kazanılınca sıradaki satıra geçer. Oyuncu kazanmadan
   /// çıkarsa bölüm yarıda kalır (ilerleme yazılmaz); senaryo gereği
@@ -175,7 +217,11 @@ class _StoryPlayerState extends State<StoryPlayer>
     }
     _inBattle = true;
     // Savaş sunucuda açılır ve oynanır (Murat 20 Ara); kadroyu bölüm kurar.
-    final room = await BattleRoom.start({'kind': 'story', 'story': id});
+    // Yarım kalmışsa kaldığı yerden sürer (Murat 23 Ara).
+    final paused = _resume?.record.story == id ? _resume : null;
+    _resume = null;
+    final room =
+        paused ?? await BattleRoom.start({'kind': 'story', 'story': id});
     if (!mounted) return;
     if (room == null) {
       _inBattle = false;

@@ -185,7 +185,7 @@ class LTr extends L {
   String get navLeaderboard => 'Sıralama';
 
   @override
-  String get rankingTitle => 'Güç Sıralaması';
+  String get rankingTitle => 'Sıralama';
 
   @override
   String get rankingRefresh => 'Yenile';
@@ -241,7 +241,7 @@ class LTr extends L {
 
   @override
   String get avatarHint =>
-      'Sahip olduğun kahramanların açtığın kademe portrelerinden birini seç. Diğer kamlar da bunu görür.';
+      'Sahip olduğun kahramanların açtığın kademe portrelerinden ya da hikayede tanıştığın karakterlerden birini seç. Diğer kamlar da bunu görür.';
 
   @override
   String get avatarDefault => 'Varsayılan';

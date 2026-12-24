@@ -2,7 +2,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 /// Savaş ekranının çevrimiçi rakiple konuştuğu bağlantı (lockstep): ekran
 /// yerel hamleleri [send] ile yollar, rakibin hamleleri [listen]'e gelir.
-/// İki cihaz da her hamleden sonra [BattleState.hash] karşılaştırır.
+/// Her hamleden sonra [BattleState.hash] sunucununkiyle karşılaştırılır.
 abstract class PvpLink {
   /// Bu cihazdaki oyuncunun tarafı.
   Side get me;
@@ -24,6 +24,14 @@ abstract class PvpLink {
 
   /// Yerel hamleyi yazar ve rakibe yollar. [moveNo] günlükteki sırası.
   void send(BattleAction action, int moveNo, int hash);
+
+  /// Sunucudaki günlüğün tamamı, ilk hamleden sona: ekran sunucudan
+  /// ayrışınca savaş bundan yeniden kurulur. Okunamazsa null.
+  Future<List<(BattleAction, int)>?> fetchLog();
+
+  /// Sunucu yerel bir hamleyi kabul etmedi (ör. bağlantı yokken sıra süresi
+  /// doldu): ekran günlükten yeniden kurulmalı.
+  set onRejected(void Function() callback);
 
   /// Sıra rakipteyken true: bağlantı kaçan hamleyi sunucudan da yoklar.
   set waitingForRival(bool value);

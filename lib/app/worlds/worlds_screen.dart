@@ -395,7 +395,7 @@ class _Chips extends StatelessWidget {
               builder: (context, box) {
                 // Erlik'in kart portresi yok, hikayedeki yüzü kullanılır.
                 final key = id == 'erlik'
-                    ? 'hikaye_erlik_1'
+                    ? 'hikayeerlik_1'
                     : '${id}_${tier.clamp(1, 3)}';
                 final size = (box.maxWidth - 8).clamp(30, 48).toDouble();
                 return Column(

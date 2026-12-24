@@ -8,7 +8,6 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/server/game_server.dart';
 import '../app/theme.dart';
-import '../app/widgets/parchment.dart';
 import '../app/heroes/hero_catalog.dart';
 import 'badges.dart';
 import 'battle_cues.dart';
@@ -219,47 +218,8 @@ String elementDesc(HeroElement e) {
   ].join(' ');
 }
 
-/// Küçük, dokunulabilir etki rozeti (seçili kahraman paneli, hedef şeridi).
-class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key, this.size = 20});
-
-  final Status status;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: statusName(status.kind),
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => showStatusInfo(context, status),
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: Colors.black45,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: statusIsBad(status.kind)
-                  ? const Color(0xFFD9442F)
-                  : const Color(0xFF6CC24A),
-              width: 1.2,
-            ),
-          ),
-          child: Icon(
-            statusIcon(status.kind),
-            size: size * 0.62,
-            color: statusColor(status.kind),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-Widget _infoRow(Widget leading, String title, String body, {String? note}) =>
+/// Parşömende bir işaretin satırı: simge, ad, açıklama, küçük not.
+Widget infoRow(Widget leading, String title, String body, {String? note}) =>
     Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -301,35 +261,35 @@ Widget _infoRow(Widget leading, String title, String body, {String? note}) =>
       ),
     );
 
-Widget statusGlyph(StatusKind k, {double size = 26}) => Container(
-  width: size,
-  height: size,
-  decoration: BoxDecoration(
-    color: const Color(0xFF3A2A1C),
-    shape: BoxShape.circle,
-    border: Border.all(
-      color: statusIsBad(k) ? const Color(0xFFD9442F) : const Color(0xFF6CC24A),
-      width: 1.4,
-    ),
-  ),
-  child: Icon(statusIcon(k), size: size * 0.6, color: statusColor(k)),
+/// Yuvarlak rozet: savaş panelinde küçük, parşömende büyük.
+Widget badgeGlyph(IconData icon, Color color, Color edge, {double size = 26}) =>
+    Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFF3A2A1C),
+        shape: BoxShape.circle,
+        border: Border.all(color: edge, width: 1.3),
+      ),
+      child: Icon(icon, size: size * 0.6, color: color),
+    );
+
+Widget statusGlyph(StatusKind k, {double size = 26}) => badgeGlyph(
+  statusIcon(k),
+  statusColor(k),
+  statusIsBad(k) ? const Color(0xFFD9442F) : const Color(0xFF6CC24A),
+  size: size,
 );
 
-/// Etkiye dokununca: adı, ne yaptığı, kaynağı ve kalan süresi.
-Future<void> showStatusInfo(
-  BuildContext context,
-  Status st,
-) => showParchmentSheet<void>(
-  context,
-  builder: (_) => _infoRow(
-    statusGlyph(st.kind),
-    statusName(st.kind),
-    statusDesc(st.kind),
-    note:
-        '${sourceName(st.source)}'
-        '${_statusAmount(st)}'
-        '${st.ticksLeft > 0 ? tx(' · kalan ${st.ticksLeft} sıra', ' · ${st.ticksLeft} turns left') : ''}',
-  ),
+/// Etkinin satırı: adı, ne yaptığı, kaynağı, miktarı ve kalan süresi.
+Widget statusRow(Status st) => infoRow(
+  statusGlyph(st.kind),
+  statusName(st.kind),
+  statusDesc(st.kind),
+  note:
+      '${sourceName(st.source)}'
+      '${_statusAmount(st)}'
+      '${st.ticksLeft > 0 ? tx(' · kalan ${st.ticksLeft} sıra', ' · ${st.ticksLeft} turns left') : ''}',
 );
 
 /// Oranlı etkinin miktarı (" · %20"); sayısı olmayanda boş.
@@ -384,10 +344,10 @@ class GlossaryView extends StatelessWidget {
         ),
         head(tx('İYİ ETKİLER', 'GOOD EFFECTS')),
         for (final k in good)
-          _infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
+          infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
         head(tx('KÖTÜ ETKİLER', 'BAD EFFECTS')),
         for (final k in bad)
-          _infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
+          infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
         head(
           tx(
             'ELEMENTLER · can çubuğunun solunda',
@@ -395,7 +355,7 @@ class GlossaryView extends StatelessWidget {
           ),
         ),
         for (final e in HeroElement.values)
-          _infoRow(ElementBadge(e, size: 26), elementName(e), elementDesc(e)),
+          infoRow(ElementBadge(e, size: 26), elementName(e), elementDesc(e)),
         head(
           tx(
             'ROLLER · can çubuğunun sağında',
@@ -403,18 +363,18 @@ class GlossaryView extends StatelessWidget {
           ),
         ),
         for (final r in Role.values)
-          _infoRow(RoleBadge(r, size: 26), roleName(r), roleDesc(r)),
+          infoRow(RoleBadge(r, size: 26), roleName(r), roleDesc(r)),
         head(tx('TAKIM HUYLARI', 'TEAM TRAITS')),
         for (final t in Team.values)
           for (final (name, desc) in _traits(t))
-            _infoRow(
+            infoRow(
               Icon(Icons.flag, size: 22, color: teamColor(t)),
               '${teamName(t)} · $name',
               desc,
             ),
         head('KUT'),
         for (final (r, body) in _kutRules)
-          _infoRow(
+          infoRow(
             Icon(ruleIcon(r), size: 24, color: KamColors.kilimRed),
             ruleTitle(r),
             body,

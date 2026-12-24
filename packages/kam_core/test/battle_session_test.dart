@@ -88,6 +88,83 @@ void main() {
     expect(r.last.containsKey('rewards'), isFalse);
   });
 
+  test('tam gelişmiş kadro: sahip olunmayan kahramanlar en üstte girer', () {
+    void isMaxed(SideSetup s) {
+      expect(s.miracles, allMiracles);
+      for (final u in [...s.field, ...s.bench]) {
+        expect(u.ownedTier, 3);
+        expect(u.bonusStars, 5);
+        expect(u.hpRatio, 1);
+        expect(
+          u.baseStats?.hp ?? u.def.baseStats.hp,
+          u.def.baseStats.scaled(levelStatFactor(50)).hp,
+        );
+      }
+    }
+
+    ActionOutcome run(String action, Map<String, Object?> args) => handleAction(
+      state: PlayerData().toJson(),
+      action: action,
+      args: args,
+      now: 0,
+      seed: 7,
+    );
+    const team = ['bozkurt', 'tulpar', 'abra', 'dagHani'];
+
+    // Dostluk: kendi kadrosunda sahipsiz kahraman reddedilir.
+    expect(run('pvp_side', {'team': team, 'full': true}).error, 'bad_team');
+    final side = run('pvp_side', {'team': team, 'full': true, 'maxed': true});
+    expect(side.error, isNull);
+    isMaxed(
+      decodeSide(
+        (side.result['side'] as Map).cast<String, Object?>(),
+        heroById: coreHeroOf,
+        tozById: coreTozOf,
+      ),
+    );
+    expect(
+      run('pvp_side', {
+        'team': ['bozkurt', 'bozkurt'],
+        'maxed': true,
+      }).error,
+      'bad_team',
+    );
+
+    BattleRecord record(ActionOutcome o) {
+      expect(o.error, isNull);
+      return BattleRecord.fromJson(
+        (o.result['record'] as Map).cast<String, Object?>(),
+      );
+    }
+
+    // Kopya: takımı hiç olmayan rakip de tam gelişmiş beşliyle çıkar.
+    final copy = record(
+      run('battle_start', {
+        'kind': 'copy',
+        'team': team,
+        'maxed': true,
+        'rivalState': PlayerData().toJson(),
+      }),
+    ).setup();
+    isMaxed(copy.a);
+    isMaxed(copy.b);
+    expect(copy.b.field.length + copy.b.bench.length, 5);
+
+    // Hazırlık: rakibin kademe ve seviyesi oyuncunun seçtiği gibi kalır.
+    final prep = record(
+      run('battle_start', {
+        'kind': 'practice',
+        'team': team,
+        'rival': ['itbarak'],
+        'rivalTier': 1,
+        'rivalLevel': 1,
+        'maxed': true,
+      }),
+    ).setup();
+    isMaxed(prep.a);
+    expect(prep.b.field.single.ownedTier, 1);
+  });
+
   test('hikaye savaşı: kadroyu bölüm kurar, Ö1 oynanıp biter', () {
     final start = handleAction(
       state: null,

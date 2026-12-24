@@ -108,13 +108,18 @@ class ObaMember {
     required this.playerId,
     required this.name,
     required this.power,
+    this.san = baseSan,
     required this.role,
     required this.joinedAt,
   });
 
+  /// Her oyuncunun başladığı Şan.
+  static const baseSan = 1000;
+
   final String playerId;
   final String name;
   final int power;
+  final int san;
   final ObaRole role;
   final DateTime joinedAt;
 }
@@ -229,6 +234,16 @@ class ObaState {
 
   /// Obadaki açık teklifler.
   final List<ObaOffer> offers;
+
+  /// Boy Gücü: üyelerin savaş gücü toplamı.
+  int get power => members.fold(0, (a, m) => a + m.power);
+
+  /// Boy Şanı: üyelerin başlangıç Şan'ının üstünde kazandıklarının toplamı
+  /// (sunucudaki boy_ranking ile aynı kural, game/ranking.ts).
+  int get san => members.fold(
+    0,
+    (a, m) => a + (m.san > ObaMember.baseSan ? m.san - ObaMember.baseSan : 0),
+  );
 
   bool get isStaff => myRole?.staff ?? false;
 }
@@ -402,7 +417,7 @@ class ObaService {
         });
   }
 
-  static Future<Map<String, (String, int)>> _profiles(
+  static Future<Map<String, (String, int, int)>> _profiles(
     SupabaseClient db,
     Iterable<String> ids,
   ) async {
@@ -410,13 +425,14 @@ class ObaService {
     if (list.isEmpty) return const {};
     final rows = await db
         .from('profiles')
-        .select('id, display_name, war_power')
+        .select('id, display_name, war_power, san')
         .inFilter('id', list);
     return {
       for (final r in rows)
         r['id'] as String: (
           (r['display_name'] as String?) ?? '?',
           (r['war_power'] as num?)?.toInt() ?? 0,
+          (r['san'] as num?)?.toInt() ?? ObaMember.baseSan,
         ),
     };
   }
@@ -484,7 +500,7 @@ class ObaService {
             .select('id, player_id, kind')
             .eq('oba_id', obaId)
             .eq('status', 'bekliyor')
-            .order('created_at');
+            .order('created_at', ascending: true);
       }
       final names = await _profiles(db, [
         for (final r in memberRows) r['player_id'] as String,
@@ -497,6 +513,7 @@ class ObaService {
                 playerId: r['player_id'] as String,
                 name: names[r['player_id']]?.$1 ?? '?',
                 power: names[r['player_id']]?.$2 ?? 0,
+                san: names[r['player_id']]?.$3 ?? ObaMember.baseSan,
                 role: ObaRole.fromDb(r['role'] as String?),
                 joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
               ),
@@ -691,7 +708,7 @@ class ObaService {
       }
       final rows = await f
           .order('member_count', ascending: false)
-          .order('created_at')
+          .order('created_at', ascending: true)
           .limit(30);
       return [for (final r in rows) Oba.fromRow(r)];
     } catch (e) {
@@ -718,6 +735,7 @@ class ObaService {
             playerId: r['player_id'] as String,
             name: names[r['player_id']]?.$1 ?? '?',
             power: names[r['player_id']]?.$2 ?? 0,
+            san: names[r['player_id']]?.$3 ?? ObaMember.baseSan,
             role: ObaRole.fromDb(r['role'] as String?),
             joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
           ),

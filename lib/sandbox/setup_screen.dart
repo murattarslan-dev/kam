@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show maxedUnit;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/sfx.dart';
@@ -22,6 +23,7 @@ import 'badges.dart';
 import 'battle_hud.dart';
 import 'battle_screen.dart';
 import 'bot_profiles.dart';
+import 'hero_info_sheet.dart';
 import 'heroes.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
@@ -50,7 +52,17 @@ class SetupScreen extends StatefulWidget {
     this.pvp = PvpPick.none,
     this.allow,
     this.initial = const [],
+    this.maxed = false,
+    this.onMaxed,
   });
+
+  /// Tam gelişmiş kadro (Murat 23 Ara): bütün kahramanlardan seçilir,
+  /// hepsi 3. kademe, 50. seviye, tam yıldız. Açılıştaki hali.
+  final bool maxed;
+
+  /// Verilirse oyuncu kadroyu burada seçer (dostluk daveti) ve seçim
+  /// bildirilir; hazırlık maçında seçenek her zaman vardır.
+  final ValueChanged<bool>? onMaxed;
 
   /// Önceden seçili takım (son kullanılan).
   final List<String> initial;
@@ -87,8 +99,35 @@ class _SetupScreenState extends State<SetupScreen> {
   bool get _practice => widget.practice;
   bool get _pvpPick => widget.pvp != PvpPick.none;
 
-  /// Izgaradaki kahramanlar: PvP'de yalnız sahip olunanlar.
-  List<SandboxHero> get _grid => _pvpPick
+  /// Senin tarafın tam gelişmiş kahramanlarla mı.
+  late bool _maxed = widget.maxed;
+
+  /// Kadro seçimi görünür mü (rakip kurulurken gizli).
+  bool get _canChooseRoster =>
+      widget.onMaxed != null || (_practice && _editing == Side.a);
+
+  void _setMaxed(bool v) {
+    if (_maxed == v) return;
+    Sfx.instance.play(SfxSound.kartSec);
+    setState(() {
+      _maxed = v;
+      // Kendi kadrona dönünce sahip olmadıkların takımdan çıkar.
+      if (!v) {
+        _picks[Side.a]!.removeWhere((id) => !HeroProgress.owns(id));
+      }
+      // Hazırlıkta rakip de denk başlar; oyuncu sonra değiştirebilir.
+      if (_practice) {
+        _rivalTierSetting = v ? 3 : 0;
+        _rivalLevel = v ? _levelSteps.last : 1;
+      }
+    });
+    widget.onMaxed?.call(v);
+  }
+
+  /// Izgaradaki kahramanlar: oyuncunun kendi kadrosunda yalnız sahip
+  /// olunanlar (turnuvada kısıta uyanlar), tam gelişmiş kadroda ve rakipte
+  /// hepsi. Rastgele de buradan seçer.
+  List<SandboxHero> _gridOf(Side side) => side == Side.a && !_maxed
       ? [
           for (final h in sandboxHeroes)
             if (HeroProgress.owns(h.def.id) &&
@@ -96,6 +135,8 @@ class _SetupScreenState extends State<SetupScreen> {
               h,
         ]
       : sandboxHeroes;
+
+  List<SandboxHero> get _grid => _gridOf(_editing);
 
   /// PvP: seçilen kahraman kimliklerini döndürür (ilk 3 saha, sonraki 2
   /// yedek); kurulumu PvP tarafı kurar.
@@ -155,6 +196,7 @@ class _SetupScreenState extends State<SetupScreen> {
   UnitSetup _unit(Side side, String id) {
     final def = currentDef(id);
     if (side == Side.a) {
+      if (_maxed) return maxedUnit(def);
       final u = HeroProgress.unitSetup(def);
       if (!_practice) return u;
       // Hazırlıkta can harcanmaz: herkes tam canla girer.
@@ -231,13 +273,23 @@ class _SetupScreenState extends State<SetupScreen> {
       );
   }
 
+  /// Kahramanın pasifi ve Töz'leri; değerler savaşa gireceği kademeye göre.
+  void _showInfo(String id) {
+    Sfx.instance.play(SfxSound.kartSec);
+    showHeroInfoSheet(
+      context,
+      currentDef(id),
+      tier: _unit(_editing, id).ownedTier,
+    );
+  }
+
   void _remove(String id) {
     Sfx.instance.play(SfxSound.kartSec);
     setState(() => _current.remove(id));
   }
 
   void _randomize(Side side) {
-    final ids = sandboxHeroes.map((h) => h.def.id).toList()..shuffle(_rnd);
+    final ids = [for (final h in _gridOf(side)) h.def.id]..shuffle(_rnd);
     setState(() => _picks[side] = ids.take(5).toList());
   }
 
@@ -252,6 +304,7 @@ class _SetupScreenState extends State<SetupScreen> {
         'rival': _picks[Side.b]!,
         'rivalTier': _rivalTierSetting,
         'rivalLevel': _rivalLevel,
+        'maxed': _maxed,
         'first': switch (_first) {
           FirstMove.me => 'a',
           FirstMove.rival => 'b',
@@ -354,7 +407,20 @@ class _SetupScreenState extends State<SetupScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       children: [
-                        if (!_pvpPick) _sideTabs(),
+                        // Yatay telefonda yer dar: iki seçim tek satırda.
+                        if (_practice &&
+                            _canChooseRoster &&
+                            MediaQuery.sizeOf(context).height < 480)
+                          Row(
+                            children: [
+                              Expanded(child: _sideTabs()),
+                              Expanded(child: _rosterTabs()),
+                            ],
+                          )
+                        else ...[
+                          if (!_pvpPick) _sideTabs(),
+                          if (_canChooseRoster) _rosterTabs(),
+                        ],
                         _lineup(),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
@@ -414,6 +480,7 @@ class _SetupScreenState extends State<SetupScreen> {
                               edited: heroDefOverrides.containsKey(h.def.id),
                               order: order,
                               mine: _editing == Side.a,
+                              maxed: _maxed && _editing == Side.a,
                               flipped: _flipped.contains(h.def.id),
                               // Tek dokunuş kartı çevirir, çift dokunuş takıma
                               // alır/çıkarır (Murat 19 Ara).
@@ -426,6 +493,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                 );
                               },
                               onDoubleTap: () => _toggle(h.def.id),
+                              onInfo: () => _showInfo(h.def.id),
                             );
                           },
                         ),
@@ -483,6 +551,10 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 Text(
                   switch (widget.pvp) {
+                    PvpPick.friendly when _maxed => tx(
+                      'Takımını kur · iki taraf da 3. kademe, 50. seviye',
+                      'Build your team · both sides at tier 3, level 50',
+                    ),
                     PvpPick.friendly => tx(
                       'Takımını kur · ganimet yok, herkes tam canla',
                       'Build your team · no spoils, everyone at full health',
@@ -555,13 +627,11 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  /// "Senin takımın / Rakip" seçimi: savaşın Töz butonu çerçeveleri;
-  /// seçili olan parlar.
-  Widget _sideTabs() {
-    Widget tab(Side side, String label) {
-      final on = _editing == side;
+  /// Seçenek sekmesi: savaşın Töz butonu çerçeveleri; seçili olan parlar.
+  Widget _tabRow(List<(String, bool, VoidCallback)> tabs) {
+    Widget tab(String label, bool on, VoidCallback onTap) {
       final text = Text(
-        '$label  ${_picks[side]!.length}/5',
+        label,
         maxLines: 1,
         style: TextStyle(
           fontFamily: KamFonts.title,
@@ -575,14 +645,17 @@ class _SetupScreenState extends State<SetupScreen> {
       final asset = on ? UiAsset.tozButtonGlow : UiAsset.tozButtonNormal;
       return Expanded(
         child: GestureDetector(
-          onTap: () => setState(() => _editing = side),
+          onTap: onTap,
           child: SizedBox(
             height: 42,
             child: UiAssets.instance.has(asset)
                 ? NineSlice(
                     asset,
-                    child: Center(
-                      child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(
+                        child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                      ),
                     ),
                   )
                 : DecoratedBox(
@@ -602,13 +675,33 @@ class _SetupScreenState extends State<SetupScreen> {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: Row(
         children: [
-          tab(Side.a, tx('SENİN TAKIMIN', 'YOUR TEAM')),
-          const SizedBox(width: 8),
-          tab(Side.b, tx('RAKİP', 'RIVAL')),
+          for (final (i, (label, on, onTap)) in tabs.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            tab(label, on, onTap),
+          ],
         ],
       ),
     );
   }
+
+  /// "Senin takımın / Rakip" seçimi.
+  Widget _sideTabs() {
+    (String, bool, VoidCallback) tab(Side side, String label) => (
+      '$label  ${_picks[side]!.length}/5',
+      _editing == side,
+      () => setState(() => _editing = side),
+    );
+    return _tabRow([
+      tab(Side.a, tx('SENİN TAKIMIN', 'YOUR TEAM')),
+      tab(Side.b, tx('RAKİP', 'RIVAL')),
+    ]);
+  }
+
+  /// Kadro seçimi: kendi gelişimiyle ya da tam gelişmiş kahramanlar.
+  Widget _rosterTabs() => _tabRow([
+    (tx('KENDİ KADROM', 'MY HEROES'), !_maxed, () => _setMaxed(false)),
+    (tx('TAM GELİŞMİŞ', 'FULLY GROWN'), _maxed, () => _setMaxed(true)),
+  ]);
 
   /// Seçilen dizilim: 3 saha + 2 yedek yuvası (savaşın yedek yuvası
   /// çerçeveleri). Dolu yuvaya dokununca kahraman çıkar.
@@ -880,9 +973,14 @@ class _HeroPickCard extends StatelessWidget {
     required this.order,
     required this.onTap,
     required this.onDoubleTap,
+    required this.onInfo,
     this.mine = false,
+    this.maxed = false,
     this.flipped = false,
   });
+
+  /// Tam gelişmiş kadro: 3. kademe, 50. seviye; uyum ve can gösterilmez.
+  final bool maxed;
 
   final SandboxHero hero;
   final HeroDef def;
@@ -894,6 +992,9 @@ class _HeroPickCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDoubleTap;
 
+  /// Köşedeki bilgi simgesi: pasif ve Töz'ler.
+  final VoidCallback onInfo;
+
   /// Arkası dönük: kahramanın özellikleri görünür.
   final bool flipped;
 
@@ -901,7 +1002,7 @@ class _HeroPickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = def;
     final selected = order >= 0;
-    return GestureDetector(
+    final card = GestureDetector(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: TweenAnimationBuilder<double>(
@@ -923,6 +1024,7 @@ class _HeroPickCard extends StatelessWidget {
                       hero: hero,
                       def: d,
                       mine: mine,
+                      maxed: maxed,
                       selected: selected,
                     ),
                   )
@@ -931,10 +1033,35 @@ class _HeroPickCard extends StatelessWidget {
         },
       ),
     );
+    // Simge kartın hareket alanının dışında: dokununca kart dönmez, çift
+    // dokunuşu da beklemez.
+    return LayoutBuilder(
+      builder: (context, c) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(child: card),
+          Positioned(
+            // Önde portrenin alt köşesi; arkada statların üstüne binmesin
+            // diye üst köşe.
+            right: flipped ? -4 : c.maxWidth * 0.08,
+            top: flipped ? -6 : null,
+            bottom: flipped ? null : c.maxHeight * 0.19,
+            child: HeroInfoButton(name: heroDisplayName(d.id), onTap: onInfo),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _front(BuildContext context, HeroDef d, bool selected) {
-    final art = _artOf(d.id, tier: mine ? HeroProgress.ownedTier(d.id) : 1);
+    final art = _artOf(
+      d.id,
+      tier: maxed
+          ? 3
+          : mine
+          ? HeroProgress.ownedTier(d.id)
+          : 1,
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -949,6 +1076,12 @@ class _HeroPickCard extends StatelessWidget {
               art: art,
               focus: art == _artOf(d.id) ? _focusOf(d.id) : null,
               subtitle: () {
+                if (maxed) {
+                  return tx(
+                    'Sv ${XpRules.maxLevel} · ${tierRoman[2]}',
+                    'Lv ${XpRules.maxLevel} · ${tierRoman[2]}',
+                  );
+                }
                 if (!mine) {
                   final st = d.baseStats;
                   return tx(
@@ -993,7 +1126,7 @@ class _HeroPickCard extends StatelessWidget {
               ),
             ),
           ),
-        if (mine)
+        if (mine && !maxed)
           Positioned(left: 10, right: 10, bottom: 4, child: _HpBar(def: d)),
         if (edited)
           Positioned(
@@ -1014,7 +1147,10 @@ class _CardBack extends StatelessWidget {
     required this.def,
     required this.mine,
     required this.selected,
+    this.maxed = false,
   });
+
+  final bool maxed;
 
   final SandboxHero hero;
   final HeroDef def;
@@ -1028,10 +1164,23 @@ class _CardBack extends StatelessWidget {
     for (final h in heroCatalog) {
       if (h.id == d.id) entry = h;
     }
-    final tier = mine ? HeroProgress.ownedTier(d.id) : 1;
-    final level = mine ? HeroProgress.level(d.id) : 1;
-    final bond = mine ? HeroBond.instance.statFactorOf(d.id) : 1.0;
-    final stars = mine ? HeroProgress.bonusStars(d.id) : 0;
+    final own = mine && !maxed;
+    final tier = maxed
+        ? 3
+        : own
+        ? HeroProgress.ownedTier(d.id)
+        : 1;
+    final level = maxed
+        ? XpRules.maxLevel
+        : own
+        ? HeroProgress.level(d.id)
+        : 1;
+    final bond = own ? HeroBond.instance.statFactorOf(d.id) : 1.0;
+    final stars = maxed
+        ? Rules.starsPerTier
+        : own
+        ? HeroProgress.bonusStars(d.id)
+        : 0;
     final edited = heroDefOverrides.containsKey(d.id);
     final st = entry == null || edited
         ? d.baseStats

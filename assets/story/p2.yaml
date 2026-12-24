@@ -3,6 +3,7 @@
 # Metin 19 Ara anlatı belgesinin Önsöz'ünden; sahneler bölüm planından
 # (eve dönüş ve susan orman, Şahmeran ve kehanet, savaş, o gece ocak başı).
 # Kehanet Murat'ın metni, aynen ve girişsiz (Murat 19 Ara 23:30).
+# "geri dönecek" yerine "devam edecek": Murat 24 Ara.
 # Savaş kazanılınca Şahmeran yaralanıp kaçar (anlatıdaki gibi).
 # Biçim: p1.yaml'ın başındaki açıklama.
 
@@ -99,8 +100,8 @@ scenes:
         tr: "Kurdun dişine kan değecek.\nKızıl elmadan vaz geçecek."
         en: "Blood will touch the wolf's fang.\nThe Red Apple will be forsaken."
       - who: sahmeran
-        tr: "Dört kişi çıkılan yoldan,\nBir kişi geri dönecek."
-        en: "Of four who set out on the road,\nonly one will come back."
+        tr: "Dört kişi çıkılan yoldan,\nBir kişi devam edecek."
+        en: "Of four who set out on the road,\nonly one will go on."
       - who: sahmeran
         tr: "Kahramanlar birden olmaz.\nİleri gitmek için ok, önce geri çekilecek."
         en: "No hero is made at once.\nTo fly forward, the arrow must first be drawn back."

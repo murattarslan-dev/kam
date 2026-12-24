@@ -185,7 +185,7 @@ class LEn extends L {
   String get navLeaderboard => 'Leaderboard';
 
   @override
-  String get rankingTitle => 'Power Ranking';
+  String get rankingTitle => 'Ranking';
 
   @override
   String get rankingRefresh => 'Refresh';
@@ -241,7 +241,7 @@ class LEn extends L {
 
   @override
   String get avatarHint =>
-      'Pick a portrait from the tiers you\'ve unlocked on heroes you own. Other shamans see it too.';
+      'Pick a portrait from the tiers you\'ve unlocked on heroes you own, or a character you\'ve met in the story. Other shamans see it too.';
 
   @override
   String get avatarDefault => 'Default';

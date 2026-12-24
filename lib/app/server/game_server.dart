@@ -9,6 +9,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show min;
 
 import 'package:flutter/foundation.dart';
 import 'package:kam_core/kam_core.dart';
@@ -179,6 +180,12 @@ class GameServer extends ChangeNotifier {
     _ => null,
   };
 
+  /// Bellekteki savaşlar (yalnız testlerdeki [LocalGameBackend]'de).
+  Map<String, LocalBattle>? get localBattles => switch (_backend) {
+    LocalGameBackend(:final battles) => battles,
+    _ => null,
+  };
+
   /// Testler için saat.
   @visibleForTesting
   int Function()? debugClock;
@@ -212,6 +219,28 @@ class GameServer extends ChangeNotifier {
       }
     });
     return c.future;
+  }
+
+  /// Savaş hamlesi gibi kaybolmaması gereken eylem: bağlantı yoksa gelene
+  /// dek, sunucu hatasında birkaç kez yeniden denenir. Eylem ilk denemede
+  /// işlenip yalnız cevabı kaybolduysa sunucu tekrarını reddeder (hamle
+  /// numarası); çağıran o zaman günlüğe bakar. [alive] false olunca durur.
+  Future<GameReply> callUntilDelivered(
+    String action,
+    Map<String, Object?> args, {
+    required bool Function() alive,
+    void Function()? onRetry,
+  }) async {
+    var serverErrors = 0;
+    for (var wait = 1; ; wait = min(wait * 2, 8)) {
+      final r = await call(action, args);
+      final again =
+          r.error == 'network' || (r.error == 'server' && ++serverErrors < 3);
+      if (!again || !alive()) return r;
+      onRetry?.call();
+      await Future<void>.delayed(Duration(seconds: wait));
+      if (!alive()) return r;
+    }
   }
 
   Future<GameReply> _send(String action, Map<String, Object?> args) async {
