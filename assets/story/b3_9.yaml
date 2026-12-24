@@ -9,25 +9,25 @@ cast:
   delikanli:
     tr: "Delikanlı"
     en: "The Youth"
-    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
     faces: 3
     side: right
   erlikTarkan:
     tr: "Tarkan (Erlik)"
     en: "Tarkan (Erlik)"
-    portrait: portrait_tarkan_erlik_{face}.png  # 1 soğuk gülüş, 2 zalim sevinç, 3 içindeki Tarkan (yeni portre gelene dek yer tutucu)
+    portrait: portrait_tarkan_erlik_{face}.webp  # 1 soğuk gülüş, 2 zalim sevinç, 3 içindeki Tarkan (yeni portre gelene dek yer tutucu)
     faces: 3
     side: left
   erlik:
     tr: "Erlik"
     en: "Erlik"
-    portrait: portrait_erlik_{face}.png  # Birinci Sezon portresi
+    portrait: portrait_erlik_{face}.webp  # Birinci Sezon portresi
     faces: 2
     side: left
   tarkan:
     tr: "Tarkan"
     en: "Tarkan"
-    portrait: portrait_tarkan_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
     faces: 3
     side: left
 

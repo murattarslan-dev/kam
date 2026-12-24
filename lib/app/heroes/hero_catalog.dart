@@ -207,15 +207,15 @@ UiAsset teamEmblemAsset(Team t) => switch (t) {
   Team.yeralti => UiAsset.teamEmblemYeralti,
 };
 
-/// Kilim element/rol ikonunun yolu (assets/ui/icon_el_*.png,
-/// icon_role_*.png); pakette yoksa null.
+/// Kilim element/rol ikonunun yolu (assets/ui/icon_el_*.webp,
+/// icon_role_*.webp); pakette yoksa null.
 String? elementIconPath(HeroElement e) {
-  final p = 'assets/ui/icon_el_${e.name}.png';
+  final p = 'assets/ui/icon_el_${e.name}.webp';
   return UiAssets.instance.hasPath(p) ? p : null;
 }
 
 String? roleIconPath(Role r) {
-  final p = 'assets/ui/icon_role_${r.name}.png';
+  final p = 'assets/ui/icon_role_${r.name}.webp';
   return UiAssets.instance.hasPath(p) ? p : null;
 }
 

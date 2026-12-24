@@ -9,25 +9,25 @@ cast:
   delikanli:
     tr: "Delikanlı"
     en: "The Youth"
-    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
     faces: 3
     side: right
   aybuke:
     tr: "Aybüke"
     en: "Aybüke"
-    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
     faces: 3
     side: left
   ozan:
     tr: "Ozan"
     en: "The Bard"
-    portrait: portrait_ozan_{face}.png  # 1 anlatan, 2 bilen gülüş, 3 hüzünlü (yeni portre gelene dek yer tutucu)
+    portrait: portrait_ozan_{face}.webp  # 1 anlatan, 2 bilen gülüş, 3 hüzünlü (yeni portre gelene dek yer tutucu)
     faces: 3
     side: left
   yasli:
     tr: "Obanın yaşlısı"
     en: "The Clan Elder"
-    portrait: portrait_obayaslisi_{face}.png  # 1 yorgun, 2 korkmuş, 3 minnettar
+    portrait: portrait_obayaslisi_{face}.webp  # 1 yorgun, 2 korkmuş, 3 minnettar
     faces: 3
     side: left
 

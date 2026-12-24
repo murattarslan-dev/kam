@@ -12,13 +12,13 @@ cast:
   cocuk:
     tr: Çocuk
     en: The Boy
-    portrait: portrait_cocuk_{face}.png  # 1 gülen, 2 meraklı, 3 korkmuş
+    portrait: portrait_cocuk_{face}.webp  # 1 gülen, 2 meraklı, 3 korkmuş
     faces: 3
     side: right
   delikanli:
     tr: Delikanlı
     en: The Youth
-    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
     faces: 3
     side: right
   dagiyesi:

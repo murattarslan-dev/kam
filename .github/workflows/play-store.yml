@@ -17,6 +17,7 @@ on:
     paths:
       - .github/workflows/play-store.yml
       - android/**
+      - pubspec.lock
       - tool/play/**
 
 concurrency:
@@ -39,8 +40,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # app-apk.yml ile aynı sürüm (Gradle 8.12 / AGP 8.9).
-          flutter-version: 3.38.10
+          # app-apk.yml ile aynı sürüm (Gradle 8.14 / AGP 8.11).
+          flutter-version: 3.47.6
           cache: true
 
       - name: Install dependencies
