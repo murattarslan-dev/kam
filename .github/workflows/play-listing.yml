@@ -1,7 +1,8 @@
 name: Google Play mağaza metinleri
 
 # Elle, master'dan. `denetle` yalnız erişimi sınar, hiçbir şey kaydetmez;
-# `yaz` tool/play/listing altındaki metin ve görselleri mağazaya yazar.
+# `yaz` tool/play/listing altındaki metin ve görselleri mağazaya yazar;
+# `dahiliye-koy` yüklenmiş bir paketi dahili teste koyar (surum_kodu).
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +13,10 @@ on:
         options:
           - denetle
           - yaz
+          - dahiliye-koy
+      surum_kodu:
+        description: dahiliye-koy için sürüm kodu
+        type: string
 
 permissions:
   contents: read
@@ -40,3 +45,9 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: python3 tool/play/listing.py com.murattarslan.kam
+      - name: Dahili teste koy
+        if: inputs.islem == 'dahiliye-koy'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          SURUM_KODU: ${{ inputs.surum_kodu }}
+        run: python3 tool/play/promote.py com.murattarslan.kam "$SURUM_KODU" internal
