@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../chat/chat_service.dart';
 import '../chat/stickers.dart';
+import '../push/push_service.dart';
 import '../server/game_server.dart';
 
 /// Bir özel sohbetin listedeki özeti: kiminle, son mesaj.
@@ -309,6 +310,12 @@ class DmConversation {
           .single();
       _addRow(row);
       unawaited(DmService._touchThread(row));
+      PushService.chatSent(
+        'ozel',
+        (row['id'] as num).toInt(),
+        to: peerId,
+        every: const Duration(seconds: 30),
+      );
       return ChatSendResult.ok;
     } on PostgrestException catch (e) {
       if (e.code == 'P0429') return ChatSendResult.tooFast;

@@ -8,6 +8,7 @@ import '../chat/chat_service.dart';
 import '../economy/inventory_sync.dart';
 import '../economy/market.dart';
 import '../l10n/tx.dart';
+import '../push/push_service.dart';
 import '../server/game_server.dart';
 
 /// Obadaki rol.
@@ -659,13 +660,22 @@ class ObaService {
       return ChatSendResult.offline;
     }
     try {
-      await db.from('oba_messages').insert({
-        'oba_id': obaId,
-        'player_id': me,
-        'body': body.length > chatMaxLength
-            ? body.substring(0, chatMaxLength)
-            : body,
-      });
+      final row = await db
+          .from('oba_messages')
+          .insert({
+            'oba_id': obaId,
+            'player_id': me,
+            'body': body.length > chatMaxLength
+                ? body.substring(0, chatMaxLength)
+                : body,
+          })
+          .select('id')
+          .single();
+      PushService.chatSent(
+        'boy',
+        (row['id'] as num).toInt(),
+        every: const Duration(minutes: 2),
+      );
       return ChatSendResult.ok;
     } on PostgrestException catch (e) {
       if (e.code == 'OB013') return ChatSendResult.tooFast;

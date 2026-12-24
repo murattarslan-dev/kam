@@ -18,6 +18,7 @@ import {
   writeMoves,
 } from "./shared.ts";
 import { advance } from "./final.ts";
+import { reachable } from "./push.ts";
 
 /// Sıra süresi 60 sn; rakibin cihazı yollayamazsa 15 sn pay ile karşı
 /// taraf süre aşımını yollayabilir.
@@ -157,6 +158,11 @@ export async function pvpAction(
         // Ganimetli savaş kalan canla, ganimetsiz tam canla.
         // Tam gelişmiş kadro yalnız dostlukta.
         const maxed = !pvp && args.maxed === true;
+        // Çevrimdışı rakip bildirimle çağrılır: oyunu açacak kadar süre.
+        const call = args.call === true;
+        if (call && !(await reachable(tx, target))) throw new RuleError("unreachable");
+        // Tam gelişmişte rakip takımını o an kurar: süre uzun.
+        const ttl = (maxed ? 120 : 30) + (call ? 90 : 0);
         const side = await sideFor(k, tx, uid, args.team, !pvp, now, maxed);
         const id = await invite(
           tx,
@@ -165,11 +171,10 @@ export async function pvpAction(
           target,
           side,
           null,
-          // Tam gelişmişte rakip takımını o an kurar: süre uzun.
-          maxed ? 120 : 30,
+          ttl,
           maxed,
         );
-        return { id };
+        return { id, ttl };
       }
       case "pvp_join": {
         const code = str(args.code);

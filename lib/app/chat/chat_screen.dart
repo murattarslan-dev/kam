@@ -18,7 +18,10 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import '../push/notice_prefs.dart';
+import '../push/notice_settings.dart';
 import 'chat_service.dart';
+import 'chat_unread.dart';
 import 'package:kam_core/kam_core.dart' show stickerBody, stickerOf;
 
 import 'stickers.dart';
@@ -92,7 +95,15 @@ class _ChatScreenState extends State<ChatScreen> {
     final peer = widget.peerId;
     if (peer != null) _dm = DmService.open(peer, widget.peerName ?? '');
     _load(_tab);
+    _markOpen();
   }
+
+  /// Açık sohbetin rozeti sıfırlanır.
+  void _markOpen() => ChatUnread.instance.show(switch (_tab) {
+    ChatTab.genel => ChatBadge.general,
+    ChatTab.oba => ChatBadge.clan,
+    ChatTab.ozel => null,
+  });
 
   void _load(ChatTab t) {
     switch (t) {
@@ -115,6 +126,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _tab = t;
     });
     _load(t);
+    _markOpen();
   }
 
   void _openDm(String peerId, String name) {
@@ -134,6 +146,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    // Ağaç kapanırken dinleyenler yeniden çizilemez.
+    scheduleMicrotask(() => ChatUnread.instance.show(null));
     _dm?.close();
     _ctrl.dispose();
     _focus.dispose();
@@ -262,6 +276,17 @@ class _ChatScreenState extends State<ChatScreen> {
           padding: const EdgeInsets.all(8),
           child: const KamBackButton(),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: KamIconButton(
+              asset: UiAsset.iconSettings,
+              icon: Icons.settings,
+              tooltip: tx('Bildirimler', 'Notifications'),
+              onPressed: () => NoticeSettingsScreen.open(context),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -288,29 +313,35 @@ class _ChatScreenState extends State<ChatScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-                      child: ValueListenableBuilder<Map<String, int>>(
-                        valueListenable: DmService.unread,
-                        builder: (context, unread, _) {
-                          final n = unread.values.fold<int>(0, (a, b) => a + b);
+                      child: ListenableBuilder(
+                        listenable: ChatUnread.instance,
+                        builder: (context, _) {
+                          String label(ChatBadge b, String name) {
+                            final n = ChatUnread.instance.of(b);
+                            if (n == 0) return name;
+                            return '$name (${n > 99 ? '99+' : n})';
+                          }
+
                           return KamTabs<ChatTab>(
                             tabs: [
                               (
                                 ChatTab.genel,
-                                tx('Genel', 'General'),
+                                label(
+                                  ChatBadge.general,
+                                  tx('Genel', 'General'),
+                                ),
                                 null,
                                 Icons.public,
                               ),
                               (
                                 ChatTab.oba,
-                                tx('Boy', 'Clan'),
+                                label(ChatBadge.clan, tx('Boy', 'Clan')),
                                 null,
                                 Icons.holiday_village_outlined,
                               ),
                               (
                                 ChatTab.ozel,
-                                n > 0
-                                    ? tx('Özel ($n)', 'Private ($n)')
-                                    : tx('Özel', 'Private'),
+                                label(ChatBadge.private, tx('Özel', 'Private')),
                                 null,
                                 Icons.mail_lock_outlined,
                               ),

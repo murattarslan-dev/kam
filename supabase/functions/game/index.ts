@@ -17,7 +17,8 @@
 // Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te.
 // Arkadaş daveti invites.ts'te.
 // Kristal satın alma iap.ts'te, hediye kodları gifts.ts'te, boy sıralaması ranking.ts'te.
-// Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te.
+// Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te,
+// telefon bildirimleri push.ts'te.
 //
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
 // (.github/workflows/deploy.yml) ve buradan KAM_CORE_URL ile yüklenir.
@@ -39,6 +40,7 @@ import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites
 import { redeemCode } from "./gifts.ts";
 import { boyRanking } from "./ranking.ts";
 import { clientReport } from "./reports.ts";
+import { cronTick, later, PUSH_ACTIONS, pushAction, pushAfter } from "./push.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
@@ -92,6 +94,17 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "method" });
 
+  const cronKey = req.headers.get("x-kam-cron");
+  if (cronKey) {
+    try {
+      const ok = await cronTick(cronKey, loadCore, tourTick);
+      return reply(ok ? 200 : 401, { ok });
+    } catch (e) {
+      console.error("cron", e);
+      return reply(500, { error: "server" });
+    }
+  }
+
   const token = (req.headers.get("Authorization") ?? "").replace(
     /^Bearer\s+/i,
     "",
@@ -125,6 +138,16 @@ Deno.serve(async (req) => {
     args.linked = (userData.user.identities ?? []).some((i) =>
       i.provider === "google" || i.provider === "apple"
     );
+  }
+
+  if (PUSH_ACTIONS.has(action)) {
+    try {
+      return reply(200, { result: await pushAction(uid, action, args) });
+    } catch (e) {
+      if (e instanceof RuleError) return reply(400, { error: e.code });
+      console.error("game", action, e);
+      return reply(500, { error: "server" });
+    }
   }
 
   if (action === "client_report") {
@@ -208,6 +231,7 @@ Deno.serve(async (req) => {
         : INVITE_ACTIONS.has(action)
         ? await inviteAction(uid, action, args, now)
         : await socialAction(uid, action, args);
+      later(pushAfter(uid, action, args, result));
       return reply(200, { result, now, core: k.version });
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code, now });

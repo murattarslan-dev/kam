@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Telefon bildirimleri (Firebase Cloud Messaging), proje kam-1a8ab.
+     google-services eklentisinin üreteceği değerler; gizli değildir. -->
+<resources>
+    <string name="project_id" translatable="false">kam-1a8ab</string>
+    <string name="gcm_defaultSenderId" translatable="false">430093785717</string>
+    <string name="google_app_id" translatable="false">1:430093785717:android:6eb2afc57a9b422a0d363c</string>
+    <string name="google_api_key" translatable="false">AIzaSyD-Pu4moG7DZPkOf4wP71bT1BymI_7MKjE</string>
+</resources>

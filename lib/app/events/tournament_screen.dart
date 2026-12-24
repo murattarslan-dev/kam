@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 import '../ads/ads.dart';
 import '../ads/watch_ad.dart';
 import '../server/battle_room.dart';
+import '../push/push_service.dart';
 import '../server/game_server.dart';
 import '../../sandbox/battle_screen.dart';
 import '../../sandbox/heroes.dart';
@@ -184,6 +185,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
   Future<void> _editTeam() async {
     if (_busy) return;
     setState(() => _busy = true);
+    final joining = _me == null;
     final ids = await _pickTeam();
     if (ids != null) {
       _snack(
@@ -195,6 +197,9 @@ class _TournamentScreenState extends State<TournamentScreen> {
               ),
       );
       await _load();
+      if (joining && mounted) {
+        await PushService.instance.maybeAsk(context, stage: 2);
+      }
     }
     if (mounted) setState(() => _busy = false);
   }

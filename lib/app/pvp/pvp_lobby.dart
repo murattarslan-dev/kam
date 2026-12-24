@@ -183,25 +183,38 @@ class PvpLobby {
     );
     if (pick == null || !context.mounted) return;
     final (:ids, :maxed) = pick;
-    if (!PvpService.isOnline(targetId)) {
-      await _offerCopy(
+    // Çevrimdışı rakip telefon bildirimiyle çağrılabilir (Murat 24 Ara).
+    final call = !PvpService.isOnline(targetId);
+    if (call) {
+      final wait = await _offerCopy(
         context,
         targetId,
         targetName,
         ids,
-        offline: true,
+        absent: _Absent.offline,
         maxed: maxed,
       );
-      return;
+      if (!wait || !context.mounted) return;
     }
-    String battleId;
+    final String battleId;
+    final int seconds;
     try {
-      battleId = friendly
-          ? await PvpService.inviteFriend(targetId, ids, maxed: maxed)
-          : await PvpService.challenge(targetId, ids);
+      (id: battleId, :seconds) = friendly
+          ? await PvpService.inviteFriend(
+              targetId,
+              ids,
+              maxed: maxed,
+              call: call,
+            )
+          : await PvpService.challenge(targetId, ids, call: call);
     } on PvpError catch (e) {
       if (context.mounted) {
         _snack(context, switch (e.code) {
+          'unreachable' => tx(
+            '$targetName bildirimle çağrılamıyor. Kopyasıyla savaşabilirsin.',
+            '$targetName cannot be reached by notification. You can fight '
+                'their copy.',
+          ),
           'blocked' => tx(
             'Bu oyuncuya meydan okunamıyor.',
             'You cannot challenge this player.',
@@ -241,15 +254,19 @@ class PvpLobby {
           : tx('Meydan okudun', 'You challenged them'),
       content: _RowWatcher(
         battleId: battleId,
-        // Tam gelişmişte rakip takımını o an kurar.
-        timeout: Duration(seconds: maxed ? 122 : 32),
+        timeout: Duration(seconds: seconds + 2),
         until: (row) => row['phase'] == 'hazirlik' || row['status'] == 'iptal',
         result: (row) => row['phase'] == 'hazirlik',
         builder: (left) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              maxed
+              call
+                  ? tx(
+                      '$targetName telefonundan çağrıldı, bekleniyor… $left',
+                      '$targetName was called on their phone. Waiting… $left',
+                    )
+                  : maxed
                   ? tx(
                       '$targetName cevap veriyor ve takımını kuruyor… $left',
                       '$targetName is answering and building a team… $left',
@@ -277,25 +294,35 @@ class PvpLobby {
         targetId,
         targetName,
         ids,
-        offline: false,
+        absent: call ? _Absent.noShow : _Absent.declined,
         maxed: maxed,
       );
     }
   }
 
-  static Future<void> _offerCopy(
+  /// Rakibin kopyasını önerir. true: oyuncu çevrimdışı rakibi bildirimle
+  /// çağırmayı seçti.
+  static Future<bool> _offerCopy(
     BuildContext context,
     String targetId,
     String targetName,
     List<String> ids, {
-    required bool offline,
+    required _Absent absent,
     required bool maxed,
   }) async {
-    final go = await showParchmentDialog<bool>(
+    final go = await showParchmentDialog<_CopyChoice>(
       context,
-      title: offline
-          ? tx('$targetName burada değil', '$targetName is not here')
-          : tx('$targetName kabul etmedi', '$targetName declined'),
+      title: switch (absent) {
+        _Absent.offline => tx(
+          '$targetName burada değil',
+          '$targetName is not here',
+        ),
+        _Absent.declined => tx(
+          '$targetName kabul etmedi',
+          '$targetName declined',
+        ),
+        _Absent.noShow => tx('$targetName gelmedi', '$targetName did not come'),
+      },
       message: maxed
           ? tx(
               '$targetName yerine dijital kopyası savaşabilir. İki taraf da '
@@ -314,15 +341,21 @@ class PvpLobby {
                   'everyone fights at full health, Glory does not change.',
             ),
       actions: [
-        ParchmentAction(tx('Vazgeç', 'Cancel'), false),
+        ParchmentAction(tx('Vazgeç', 'Cancel'), null),
+        if (absent == _Absent.offline)
+          ParchmentAction(
+            tx('Bildirimle çağır', 'Call by notification'),
+            _CopyChoice.call,
+          ),
         ParchmentAction(
           tx('Kopyasıyla savaş', 'Fight the copy'),
-          true,
+          _CopyChoice.copy,
           primary: true,
         ),
       ],
     );
-    if (go != true || !context.mounted) return;
+    if (go == _CopyChoice.call) return true;
+    if (go == null || !context.mounted) return false;
     // Kopya sunucuda kurulur ve oynanır: rakibin kayıtlı PvP takımı,
     // sunucudaki gelişimiyle, tam canla; bot onun yerine oynar.
     final room = await BattleRoom.start({
@@ -331,7 +364,7 @@ class PvpLobby {
       'team': ids,
       'maxed': maxed,
     });
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     if (room == null) {
       _snack(
         context,
@@ -341,7 +374,7 @@ class PvpLobby {
         ),
         warn: true,
       );
-      return;
+      return false;
     }
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -355,6 +388,7 @@ class PvpLobby {
         ),
       ),
     );
+    return false;
   }
 
   // --------------------------------------------------- gelen meydan okuma
@@ -369,6 +403,27 @@ class PvpLobby {
     if (_incoming != null) return;
     PvpService.startPresence();
     _incoming = PvpService.watchIncoming(_onChallenge);
+    unawaited(checkIncoming());
+  }
+
+  /// Oyun kapalıyken gelen davet: açılışta ve bildirime dokununca bakılır.
+  static Future<void> checkIncoming() async {
+    try {
+      final row = await PvpService.pendingInvite();
+      if (row != null) await _onChallenge(row);
+    } catch (e) {
+      debugPrint('PvP: bekleyen davet okunamadı: $e');
+    }
+  }
+
+  static String? _lastInvite;
+
+  /// Davetin kalan süresi (sn), en çok 28.
+  static int _secondsLeft(Map<String, dynamic> row) {
+    final at = DateTime.tryParse('${row['expires_at']}');
+    if (at == null) return 28;
+    final left = at.millisecondsSinceEpoch - GameServer.instance.now();
+    return (left ~/ 1000 - 2).clamp(0, 28);
   }
 
   static bool _busy = false;
@@ -390,6 +445,10 @@ class PvpLobby {
   static Future<void> _onChallenge(Map<String, dynamic> row) async {
     final host = _host;
     if (host == null || !host.mounted || _busy) return;
+    // Aynı davet hem yayından hem açılıştaki bakıştan gelebilir.
+    if (row['id'] == _lastInvite) return;
+    if (_secondsLeft(row) < 3) return;
+    _lastInvite = row['id'] as String;
     final context = host.context;
     _busy = true;
     try {
@@ -405,7 +464,7 @@ class PvpLobby {
             ? tx('Dostluk maçı daveti', 'Friendly match invite')
             : tx('Meydan okuma!', 'Challenge!'),
         content: _Countdown(
-          seconds: 28,
+          seconds: _secondsLeft(row),
           builder: (left) => Text(
             maxed
                 ? tx(
@@ -476,6 +535,11 @@ class PvpLobby {
     }
   }
 }
+
+/// Rakip neden karşımızda değil.
+enum _Absent { offline, declined, noShow }
+
+enum _CopyChoice { call, copy }
 
 /// Savaş satırını izler; [until] sağlanınca diyaloğu [result] ile kapatır.
 class _RowWatcher extends StatefulWidget {

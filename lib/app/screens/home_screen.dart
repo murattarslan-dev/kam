@@ -29,12 +29,16 @@ import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../heroes/heroes_screen.dart';
 import '../story/story_map.dart';
+import '../story/story_map_data.dart';
 import '../story/story_progress.dart';
 import '../worlds/worlds_screen.dart';
 import '../ranking/power_ranking.dart';
 import '../ranking/ranking_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/chat_service.dart';
+import '../chat/chat_unread.dart';
+import '../push/notice_prefs.dart';
+import '../push/push_service.dart';
 import '../chat/stickers.dart';
 import '../mail/mail_screen.dart';
 import '../mail/mail_service.dart';
@@ -111,6 +115,39 @@ class _HomeScreenState extends State<HomeScreen> {
       if (account.playerId case final id?) CrystalStore.instance.start(id);
       // PvP: çevrimiçi görünür ol, gelen meydan okumaları dinle.
       PvpLobby.listenIncoming(this);
+      unawaited(PushService.instance.start(account.playerId, _openNotice));
+    }
+  }
+
+  /// Dokunulan bildirimin gösterdiği yer (sunucudaki push.ts `open`).
+  void _openNotice(Map<String, dynamic> data) {
+    if (!mounted) return;
+    void push(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    switch (data['open']) {
+      case 'meydan':
+        unawaited(PvpLobby.checkIncoming());
+      case 'turnuva':
+        push(const EventsScreen());
+      case 'arkadas':
+        push(const FriendsScreen());
+      case 'boy':
+        unawaited(ObaScreen.open(context));
+      case 'boy_sohbet':
+        unawaited(ChatScreen.openOba(context));
+      case 'posta':
+        push(const MailScreen());
+      case 'ozel':
+        final peer = data['peer'];
+        if (peer is! String || peer.isEmpty) return;
+        unawaited(
+          ChatScreen.openDm(
+            context,
+            peerId: peer,
+            peerName: '${data['name'] ?? ''}',
+          ),
+        );
     }
   }
 
@@ -151,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
+            const _PushAsk(),
             // Hikaye sekmesi = hikaye haritası, tüm ekranın arkasında; çubuklar
             // ve kenar ikonları üstünde durur. Diğer sekmelerde koyu zemin.
             if (_tab == _Section.story)
@@ -197,6 +235,47 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// Bildirim iznini önsöz bitince sorar (Murat 24 Ara): başka bir ekran ya da
+/// pencere açıkken değil, ana sayfaya dönülünce.
+class _PushAsk extends StatefulWidget {
+  const _PushAsk();
+
+  @override
+  State<_PushAsk> createState() => _PushAskState();
+}
+
+class _PushAskState extends State<_PushAsk> {
+  static final _prologue = storyChapters.where((c) => c.book == 0).length;
+
+  @override
+  void initState() {
+    super.initState();
+    PushService.instance.addListener(_check);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Üstteki ekran kapanınca yeniden çağrılır.
+    if (ModalRoute.isCurrentOf(context) == true) _check();
+  }
+
+  void _check() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || StoryProgress.instance.done < _prologue) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    unawaited(PushService.instance.maybeAsk(context, stage: 1));
+  });
+
+  @override
+  void dispose() {
+    PushService.instance.removeListener(_check);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Hikaye sekmesi = ana sayfa: arkada hikaye haritası (kabukta çizilir),
@@ -741,7 +820,7 @@ const _menuSides = [
 final _badgeSources = Listenable.merge([
   MailService.unread,
   FriendService.state,
-  DmService.unread,
+  ChatUnread.instance,
   ObaService.state,
 ]);
 
@@ -753,7 +832,7 @@ int _badgeOf(_Side s) {
     case _Side.friends:
       // Gelen istekler + okunmamış özel mesajlar.
       return FriendService.state.value.incoming.length +
-          DmService.unread.value.values.fold<int>(0, (a, b) => a + b);
+          ChatUnread.instance.of(ChatBadge.private);
     case _Side.oba:
       // Gelen davetler ya da (yöneticiye) başvurular.
       final st = ObaService.state.value;
@@ -1103,6 +1182,17 @@ class _ChatStrip extends StatelessWidget {
                               ),
                           ],
                         ),
+                ),
+                ListenableBuilder(
+                  listenable: ChatUnread.instance,
+                  builder: (context, _) {
+                    final n = ChatUnread.instance.total;
+                    if (n == 0) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: _CountBadge(n),
+                    );
+                  },
                 ),
               ],
             ),

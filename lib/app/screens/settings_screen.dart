@@ -6,6 +6,7 @@ import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../l10n/tx.dart';
+import '../push/notice_settings.dart';
 import '../reports.dart';
 import '../session.dart';
 import '../stage_quality.dart';
@@ -60,6 +61,21 @@ class SettingsScreen extends StatelessWidget {
                     if (save) Sfx.instance.play(SfxSound.tiklama);
                   },
                 ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        KamPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(tx('Bildirimler', 'Notifications')),
+              _LinkRow(
+                asset: UiAsset.iconAnnounce,
+                icon: Icons.notifications_none,
+                label: tx('Bildirim ve rozetler', 'Alerts and badges'),
+                onTap: () => NoticeSettingsScreen.open(context),
               ),
             ],
           ),
