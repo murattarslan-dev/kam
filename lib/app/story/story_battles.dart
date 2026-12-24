@@ -324,6 +324,28 @@ BattleCoach get _babaCoach => BattleCoach(
 Map<String, BattleCoach> get _coaches => {
   'p1_yilki': _babaCoach,
   'p2_sahmeran': _babaP2Coach,
+  'y_bayanay': _delikanliCoach([
+    tx(
+      'Dağ iyesi yerinden sökülmesin. Sekiz tur dayanırsa Bayanay\'ın '
+          'okları tükenir; düşerse sınır da düşer.',
+      'Mountain Spirit must hold its ground. If it stands for eight rounds, '
+          'Bayanay will run out of arrows; if it falls, so does the border.',
+    ),
+  ]),
+  'y_tulpar': _delikanliCoach([
+    tx(
+      'Bu bizim Tulpar\'ımız. Yalnız yavaşlatın; gücü yarıya inince durur.',
+      'This is our own Tulpar. Just slow him down; once half his strength is '
+          'gone, he will stop.',
+    ),
+  ]),
+  'y_yanki': _delikanliCoach([
+    tx(
+      'Biri yalnızca yankı. Asıl Küçük Arçura\'yı durdurursak o da dağılır.',
+      'One of them is only an echo. Stop the real Little Archura and it will '
+          'fade as well.',
+    ),
+  ]),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -399,6 +421,8 @@ String _botName(String tr) => appIsTurkish
         'Yelbeğen' => 'Yelbegen',
         'Yalçuk' => 'Yalchuk',
         'Yağmacılar' => 'Raiders',
+        'Küçük Arçura' => 'Little Archura',
+        'Kardeş' => 'The Brother',
         _ => tr,
       };
 

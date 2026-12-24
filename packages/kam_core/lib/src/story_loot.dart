@@ -114,6 +114,14 @@ final Map<String, Loot> chapterLoot = {
     ),
 };
 
+/// Yan hikayenin [episode]. bölümünün (0'dan) ganimeti: her bölüm kendi
+/// kahramanından parça, son bölüm ayrıca akçe (Murat 24 Ara).
+Loot sideLoot(SideStoryDef s, int episode) => Loot(
+  akce: episode + 1 >= s.episodes ? EconomyRules.sideStoryAkce : 0,
+  shards: {s.id: EconomyRules.sideStoryShards},
+  ore: const {},
+);
+
 /// Bitirilen bölümün verdiği ganimet.
 class ChapterReward {
   const ChapterReward({required this.loot, this.opened = const {}});

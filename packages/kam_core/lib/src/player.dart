@@ -278,8 +278,28 @@ class PlayerData {
   SideStoryState sideState(SideStoryDef s) {
     final a = s.anchorIndex;
     if (a < 0 || storyDone <= a) return SideStoryState.hidden;
+    if (s.after case final o? when sideDone(o) < 1) {
+      return SideStoryState.hidden;
+    }
     if (sideDone(s.id) >= s.episodes) return SideStoryState.done;
     return SideStoryState.open;
+  }
+
+  /// Sıradaki bölümü şimdi oynanabilir mi: açık, yazılmış ve ana hikaye
+  /// kapalı bir yayda ([sideStoriesPaused]) değil.
+  bool sidePlayable(SideStoryDef s) =>
+      sideState(s) == SideStoryState.open &&
+      sideDone(s.id) < s.written &&
+      !sideStoriesPaused(storyDone);
+
+  /// Savaşın geçtiği bölüm ilk kez mi oynanıyor (gelişim yalnız o zaman
+  /// kazanılır).
+  bool firstPlay(String chapterId) {
+    final i = storyChapterIds.indexOf(chapterId);
+    if (i >= 0) return storyDone <= i;
+    return sideStoryDefs.any(
+      (s) => s.episodeId(sideDone(s.id)) == chapterId && sidePlayable(s),
+    );
   }
 
   /// Kahramana sahip mi: verilmiş, 10 parçayla açılmış ya da yan hikayesi
@@ -841,15 +861,16 @@ class PlayerData {
 
   /// Yan hikaye bölümü bitti: kahramanının parçası, son bölümde akçe. Bölüm
   /// aynı zamanda hikaye şartıdır; parçası yeten kahraman hemen açılır.
-  bool finishSideEpisode(String sideId, int episode) {
+  /// Bölüm zaten bitmişse null.
+  ChapterReward? finishSideEpisode(String sideId, int episode) {
     final s = sideStoryDefs.where((s) => s.id == sideId).firstOrNull;
     _need(s != null, 'bad_side');
-    _need(s!.ready && sideState(s) == SideStoryState.open, 'side_closed');
-    if (episode != sideDone(s.id)) return false;
+    if (episode >= 0 && episode < sideDone(s!.id)) return null;
+    _need(sidePlayable(s!) && episode == sideDone(s.id), 'side_closed');
     side[s.id] = episode + 1;
-    addShards({s.id: EconomyRules.sideStoryShards});
-    if (side[s.id]! >= s.episodes) akce += EconomyRules.sideStoryAkce;
-    return true;
+    final loot = sideLoot(s, episode);
+    akce += loot.akce;
+    return ChapterReward(loot: loot, opened: addShards(loot.shards));
   }
 
   /// Çıkartma seti açık mı (varsayılan setler herkese açık).

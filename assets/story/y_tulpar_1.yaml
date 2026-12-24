@@ -1,0 +1,184 @@
+# Tulpar yan hikayesi 1 · Ardından gelenler
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_tulpar_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  tulpar:
+    tr: "Tulpar"
+    en: "Tulpar"
+    hero: tulpar  # oyuncunun kademesiyle
+    side: right
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura  # oyuncunun kademesiyle
+    side: left
+
+scenes:
+  - id: yilki
+    title: { tr: "Yılkı", en: "The Herd" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_tepe.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: kambar
+        sfx: kisneme
+        tr: "Kambar birden başını kaldırır. Rüzgârda bir şey duymuştur."
+        en: "Kambar suddenly lifts his head. He has heard something on the wind."
+      - show: kambar
+        tr: "Tepenin ardında bir yılkı otlar. Yeleleri uzamış, kimsenin eyer vurmadığı atlar. Kambar'ı görünce hiçbiri kaçmaz; yaşlı bir kısrak gelip alnını onun göğsüne dayar."
+        en: "Beyond the hill a herd is grazing: long-maned horses that no one has ever saddled. None of them runs from Kambar; an old mare comes and rests her forehead against his chest."
+      - who: kambar
+        tr: "Yedi tay. Beni zincire vurduklarında dörttü."
+        en: "Seven foals. There were four when they put me in chains."
+      - show: tulpar
+        tr: "Tulpar yerinde duramaz, kulaklarını diker, taylara bakar."
+        en: "Tulpar cannot stand still. He pricks his ears and stares at the foals."
+      - who: kambar
+        tr: "Git, tanış. Onlar da senin gibi yeni."
+        en: "Go and meet them. They are new to the world, like you."
+      - who: tulpar
+        tr: "Benim gibi mi? Sen yılkının iyesisin. Ben göğün atıyım."
+        en: "Like me? You are the spirit of the herd. I am the horse of the sky."
+      - who: kambar
+        tr: "Göğün atı da ot yer, tay."
+        en: "The horse of the sky eats grass too, colt."
+
+  - id: yaris
+    title: { tr: "Yarış", en: "The Race" }
+    music: destansi
+    ambience: atlar
+    bg: bg_b3_tepe.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tulpar
+        sfx: at_nali
+        tr: "Tulpar bir ok gibi fırlar. Yedi tay başını kaldırır, sonra yedisi birden ardına düşer."
+        en: "Tulpar is off like an arrow. Seven foals raise their heads, then all seven run after him."
+      - show: delikanli
+        tr: "Delikanlı Tulpar'ın kalbini duyar. Hiç bu kadar hızlı atmamıştır. Daha önce ardından koşan olmamıştır."
+        en: "The young man hears Tulpar's heart. It has never beaten this fast. No one has ever run behind him before."
+      - who: tulpar
+        tr: "Yetişin! Rüzgârı tutan beni de tutar!"
+        en: "Keep up! Whoever can catch the wind can catch me!"
+      - tr: "Tulpar'ın toynakları ota değmez, geçtiği yerde iz kalmaz. Tayların toynakları toprağı söker."
+        en: "Tulpar's hooves never touch the grass; he leaves no tracks. The hooves of the foals tear up the earth."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı bir kalp daha duyar. Kambar'ınkidir bu, ve korkuyla atar."
+        en: "The young man hears another heart. It is Kambar's, and it is beating with fear."
+      - who: kambar
+        tr: "Önlerinde yar var!"
+        en: "There is a cliff ahead of them!"
+      - who: tulpar
+        tr: "Yar dediğin ne ki? Üstünden geçeriz!"
+        en: "What is a cliff? We'll fly right over it!"
+      - who: kambar
+        tr: "Sen geçersin!"
+        en: "You will!"
+      - show: delikanli
+        face: 3
+        tr: "Tulpar duymaz. Delikanlı yaratıklarını yarın önüne sürer."
+        en: "Tulpar does not hear. The young man sends his creatures to stand before the cliff."
+      - battle: y_tulpar
+
+  - id: yar
+    title: { tr: "Yar", en: "The Cliff" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tulpar
+        sfx: tas_catlama
+        tr: "Tulpar soluk soluğa durur. Ön ayakları yarın kıyısındadır. Kopan bir taş aşağı düşer; sesi çok geç gelir."
+        en: "Tulpar stops, gasping. His front hooves are at the edge of the cliff. A stone breaks loose and falls; the sound comes back very late."
+      - tr: "Taylar da ardında birer birer durur. Altısı."
+        en: "One by one the foals stop behind him. Six of them."
+      - tr: "En küçüğü koşmayı o gece öğrenmiştir. Durmayı öğrenmemiştir."
+        en: "The smallest learned to run that very night. It has not learned to stop."
+
+  - id: bosluk
+    music: sessiz
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#3A3A30'
+    lines:
+      - fx: shake
+        tr: "Küçük tay Tulpar'ın yanından geçer ve boşluğa düşer."
+        en: "The little foal runs past Tulpar and falls into the void."
+      - show: tulpar
+        tr: "Kimse kıpırdamadan Tulpar ardından atlar."
+        en: "Before anyone can move, Tulpar leaps after it."
+      - sfx: kanat_cirpma
+        tr: "Karanlıkta bir an hiçbir şey görünmez. Sonra yarın dibinden, gündüz kimsenin göremediği iki kanat açılır. Bir duvardan öbür duvara."
+        en: "For a moment there is nothing to see in the dark. Then, from the foot of the cliff, two wings unfold, wings no one can see by day. They reach from one wall to the other."
+      - show: tulpar
+        tr: "Tulpar yükselir. Küçük tayı ensesinden, yelesinden tutmuştur."
+        en: "Tulpar rises. He holds the little foal by the mane at the back of its neck."
+
+  - id: en_yavasi
+    title: { tr: "En yavaşı", en: "The Slowest One" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tulpar
+        tr: "Şafak söker, otlar çiy içindedir. Küçük tay anasının karnının altına sığınmış titrer. Tulpar sürüden uzakta, tek başına durur. Kambar yanına gelir."
+        en: "Dawn breaks; the grass is wet with dew. The little foal shelters under its mother's belly, trembling. Tulpar stands alone, far from the herd. Kambar comes to his side."
+      - who: tulpar
+        tr: "Kızmayacak mısın?"
+        en: "Aren't you going to be angry?"
+      - who: kambar
+        tr: "Sürüyü kim yürütür, bilir misin?"
+        en: "Do you know who sets the pace of a herd?"
+      - who: tulpar
+        tr: "En hızlısı."
+        en: "The fastest one."
+      - who: kambar
+        tr: "En yavaşı. Ötekiler adımını ona uydurur."
+        en: "The slowest one. The others match their steps to it."
+      - show: tulpar
+        tr: "Tulpar bir şey demez. Küçük tay anasının altından çıkar, sallana sallana yanına gelir, bekler."
+        en: "Tulpar says nothing. The little foal comes out from under its mother, wobbles over to him and waits."
+      - show: tulpar
+        tr: "Tulpar yürümeye başlar. Ağır ağır, küçüğün adımıyla. Toynaklarını ilk kez yere basar."
+        en: "Tulpar begins to walk. Slowly, at the little one's pace. For the first time, he sets his hooves on the ground."
+      - tr: "Arkalarında, çiyli otun üstünde iki sıra iz kalır. Biri küçük, biri büyük."
+        en: "Behind them, two lines of tracks remain on the dewy grass. One small, one large."
+      - show: delikanli
+        face: 1
+        tr: "Delikanlı izlere bakar. Sonra dönüp kendi ardında yürüyenlere."
+        en: "The young man looks at the tracks. Then he turns and looks at those who walk behind him."
+
+  - id: orgu
+    title: { tr: "Örgü", en: "The Braid" }
+    music: gizemli
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: arcura
+        tr: "Yola çıkarken Arçura Tulpar'ın boynuna eğilir."
+        en: "As they set out, Archura leans over Tulpar's neck."
+      - who: arcura
+        tr: "Bunu kim yaptı?"
+        en: "Who did this?"
+      - show: tulpar
+        tr: "Tulpar'ın yelesinde, kulağının hemen ardında, ince bir örgü vardır. Sıkı, düzgün, sabırla örülmüş."
+        en: "In Tulpar's mane, just behind his ear, there is a thin braid. Tight, even, patiently woven."
+      - tr: "O gece kimse Tulpar'a dokunmamıştır."
+        en: "No one touched Tulpar that night."

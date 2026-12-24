@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:kam_core/kam_core.dart' show Loot, chapterLoot;
+import 'package:kam_core/kam_core.dart' show Loot, chapterLoot, sideLoot;
 import 'package:kam_engine/kam_engine.dart' show Battle;
 
 import '../audio/sfx.dart';
@@ -947,10 +947,7 @@ Future<void> playChapter(
     return;
   }
   // Yarım kalmış savaşı varsa kaldığı yerden sürdürebilir (Murat 23 Ara).
-  var paused = await BattleRoom.unfinishedStory({
-    for (final s in script.scenes)
-      for (final line in s.lines) ?line.battle,
-  });
+  var paused = await _unfinished(script);
   if (!context.mounted) return;
   if (paused != null && !locked) {
     final resume = await _askResume(context, paused);
@@ -986,6 +983,41 @@ Future<void> playChapter(
   }
 }
 
+Future<BattleRoom?> _unfinished(ChapterScript script) =>
+    BattleRoom.unfinishedStory({
+      for (final s in script.scenes)
+        for (final line in s.lines) ?line.battle,
+    });
+
+/// Yan hikayenin sıradaki bölümünü oynatır; bitince ganimeti sunucu verir.
+Future<void> playSideEpisode(BuildContext context, SideStory s) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = L.of(context);
+  final progress = StoryProgress.instance;
+  final episode = progress.sideDone(s);
+  final script = await ChapterScript.load(s.def.episodeId(episode));
+  if (!context.mounted) return;
+  if (script == null) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(parchmentSnack(l.chapterMissing));
+    return;
+  }
+  var paused = await _unfinished(script);
+  if (!context.mounted) return;
+  if (paused != null) {
+    final resume = await _askResume(context, paused);
+    if (resume == null || !context.mounted) return;
+    if (!resume) paused = null;
+  }
+  await StoryPlayer.open(
+    context,
+    script,
+    onFinished: () => progress.finishSideEpisode(s, episode),
+    resume: paused,
+  );
+}
+
 /// Yarım kalan savaş sürsün mü: true devam, false baştan, null vazgeçti.
 Future<bool?> _askResume(BuildContext context, BattleRoom room) {
   final battle = Battle.replay(room.setup, [
@@ -1010,12 +1042,18 @@ Future<bool?> _askResume(BuildContext context, BattleRoom room) {
 
 Future<void> showSideStorySheet(BuildContext context, SideStory s) {
   final l = L.of(context);
-  final n = StoryProgress.instance.sideDone(s) + 1;
+  final progress = StoryProgress.instance;
+  final episode = progress.sideDone(s);
+  final playable = progress.sidePlayable(s);
+  final part = l.sideEpisode(episode + 1, s.episodes.length);
+  final title = s.title(episode);
   return _sheet(
     context,
     title: l.sideStoryOf(s.hero(l)),
-    subtitle: l.sideEpisode(n, s.episodes.length),
+    subtitle: title == null ? part : '$title · $part',
     button: l.playChapter,
+    loot: playable ? sideLoot(s.def, episode) : null,
+    onPlay: playable ? (navContext) => playSideEpisode(navContext, s) : null,
   );
 }
 
