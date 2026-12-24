@@ -762,6 +762,66 @@ class _Sea {
 
   /// Altındaki dalganın yükselişi (Talay Oğlu) ve düştükten sonra geçen süre.
   double ride = 0, sinceFall = 9;
+
+  /// Dalgaların yerde bıraktığı su; sonuncusu uzamakta olabilir.
+  final trails = <_Trail>[];
+  _Trail? open;
+}
+
+/// Dalganın geçtiği yol: su bir süre durur, sonra toprak onu çeker.
+class _Trail {
+  final path = <({vm.Vector3 at, double half, double born})>[];
+  final seed = random.nextDouble() * 9;
+
+  static const _stay = 1.1, _soak = 1.9;
+
+  void reach(vm.Vector3 at, double half, double now) {
+    final p = v3(at.x, 0.012, at.z);
+    // Duran dalganın altındaki su kurumaz.
+    if (path.isNotEmpty && path.last.at.distanceTo(p) < 0.1) {
+      path.last = (at: path.last.at, half: half, born: now);
+      return;
+    }
+    path.add((at: p, half: half, born: now));
+  }
+
+  bool dry(double now) => path.isEmpty || now - path.last.born > _stay + _soak;
+
+  void paint(Layer film, double now) {
+    if (path.length < 2) return;
+    final run = <double>[0];
+    for (var i = 1; i < path.length; i++) {
+      run.add(run.last + path[i].at.distanceTo(path[i - 1].at));
+    }
+    void put(int i, double side) {
+      final p = path[i];
+      final way =
+          path[math.min(i + 1, path.length - 1)].at -
+                path[math.max(i - 1, 0)].at
+            ..normalize();
+      film.vertex(
+        p.at + v3(way.z, 0, -way.x) * (p.half * side),
+        side,
+        0,
+        vm.Vector4(
+          ((now - p.born - _stay) / _soak).clamp(0.0, 1.0),
+          now % 600,
+          math.min(run[i], run.last - run[i]) / p.half,
+          seed,
+        ),
+        kind: Film.trail,
+      );
+    }
+
+    for (var i = 1; i < path.length; i++) {
+      put(i - 1, -1);
+      put(i - 1, 1);
+      put(i, 1);
+      put(i - 1, -1);
+      put(i, 1);
+      put(i, -1);
+    }
+  }
 }
 
 /// Talay Han'ın denizi: rakibin üstüne kırılan dalga, Talay Oğlu'nu taşıyan
@@ -818,6 +878,11 @@ class Seas extends StageEffect {
     double life = 0.9,
   ]) => l.particles.drop(at, v, half, life: life);
 
+  static void _wet(_Sea o, vm.Vector3 at, double half, double now) {
+    if (o.open == null) o.trails.add(o.open = _Trail());
+    o.open!.reach(at, half, now);
+  }
+
   /// Rakibin üstünde patlayan su.
   static void _burst(Layers l, vm.Vector3 at, vm.Vector3 way, double size) {
     for (var i = 0; i < 40 * size; i++) {
@@ -866,6 +931,10 @@ class Seas extends StageEffect {
       final o = _sea(a);
       if (o == null) continue;
       o.wave.node.visible = false;
+      o.trails.removeWhere((x) => x != o.open && x.dry(stage.now));
+      for (final x in o.trails) {
+        x.paint(stage.layers.film, stage.now);
+      }
       final s = a.hitting;
       if (s != null && d['at'] != null) _crash(a, s, d, o, stage, dt);
       if (d['kay'] != null) _surf(a, s, number(d['kay']), o, stage, dt);
@@ -929,6 +998,13 @@ class Seas extends StageEffect {
           : -9,
     );
     final l = stage.layers;
+    if (t >= at - 0.1 && t < hit + 0.3) {
+      // Kırılınca rakibin ardına yayılır.
+      final past = 0.7 * ease(hit, hit + 0.3, t);
+      _wet(o, p + way * past, (0.8 + 0.5 * b) * 0.95, stage.now);
+    } else {
+      o.open = null;
+    }
     if (rise > 0.1 && t < at) {
       _puddle(
         l,
@@ -974,6 +1050,11 @@ class Seas extends StageEffect {
         back || a.motion == 'kosu' || (s != null && (t < 0.34 || t > 0.85));
     o.ride += ((on ? 1 : 0) - o.ride) * math.min(1, dt * (on ? 9 : 14));
     final l = stage.layers, forward = a.strike?.forward ?? a.facing;
+    if (on && o.ride > 0.3) {
+      _wet(o, a.ground, 0.75, stage.now);
+    } else {
+      o.open = null;
+    }
     if (o.ride > 0.03) {
       final way = back || (s != null && t > 0.6) ? -forward : forward;
       final crash = s != null && t < 0.6 ? ease(0.05, 0.4, t) : 0.0;

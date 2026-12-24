@@ -14,7 +14,13 @@ import 'stage.dart';
 const _tau = 2 * math.pi;
 
 /// Kesilmiş taş: kahramanlarla aynı boyalı ışık; üstü yosunlu ya da karlı.
-Shape _stone(int seed, vm.Vector3? cover, int cuts) {
+Shape _stone(
+  int seed,
+  vm.Vector3? cover,
+  int cuts, {
+  vm.Vector3? tint,
+  double tall = 1,
+}) {
   var s = seed;
   double r() => (s = (s * 16807) % 2147483647) / 2147483647;
   final planes = [
@@ -39,7 +45,7 @@ Shape _stone(int seed, vm.Vector3? cover, int cuts) {
       final d = p.dot(n) - c;
       if (d > 0) p.addScaled(n, -d);
     }
-    return v3(p.x * 1.12, p.y, p.z * 0.95);
+    return v3(p.x * 1.12, p.y * tall, p.z * 0.95);
   }
 
   final points = <vm.Vector3>[], normals = <vm.Vector3>[];
@@ -53,7 +59,7 @@ Shape _stone(int seed, vm.Vector3? cover, int cuts) {
         0.05 * math.sin(m.z * 6 - m.y * 3);
     final top =
         cover != null && n.y > 0.35 + 0.25 * math.sin(m.x * 7 + m.z * 6);
-    final t = (top ? cover : v3(0.5, 0.46, 0.41)) * l;
+    final t = (top ? cover : tint ?? v3(0.5, 0.46, 0.41)) * l;
     points.addAll([a, b, c]);
     normals.addAll([n, n, n]);
     final k = vm.Vector4(t.x, t.y, t.z, 1);
@@ -77,11 +83,15 @@ Shape _stone(int seed, vm.Vector3? cover, int cuts) {
 }
 
 class _Rock {
-  _Rock(this.self, this.strike, this.shape) : info = self.spec.effect('kaya')!;
+  _Rock(this.self, this.strike, this.shape, [this.side = 0])
+    : info = self.spec.effect('kaya')!;
 
   final Actor self;
   final Strike strike;
   final Shape shape;
+
+  /// İki kayanın hangisi (-1 ya da 1); tek kayada 0.
+  final int side;
   final Map<String, dynamic> info;
   double t = 0;
   vm.Vector3? from;
@@ -90,6 +100,61 @@ class _Rock {
 
   double num_(String k) => (info[k] as num).toDouble();
   late final double size = num_('boy');
+}
+
+/// Ulu Dağ Han'ın ayağından rakibe kabararak ilerleyen toprak ve sonunda
+/// fışkıran dev kaya.
+class _Quake {
+  _Quake(this.self, this.strike) : info = self.spec.effect('kaya')! {
+    final [ox, oz] = [for (final v in info['yer'] as List) (v as num) * 1.0];
+    from = self.local(v3(ox, 0, -oz))..y = 0;
+    // Kaya rakibin hemen önünden çıkar.
+    to = strike.foe.ground - strike.forward * 0.95
+      ..y = 0;
+    final n = math.max(6, (from.distanceTo(to) / 0.2).round());
+    for (var i = 0; i < n; i++) {
+      final u = i / (n - 1);
+      for (var k = -1; k <= 1; k++) {
+        final big = (k == 0 ? 0.17 : 0.11) * (0.75 + 0.5 * u);
+        clods.add((
+          at:
+              from +
+              (to - from) * u +
+              strike.side * (k * 0.2 + spread(0.05)) +
+              strike.forward * spread(0.06),
+          u: u,
+          size: big * (0.8 + 0.4 * random.nextDouble()),
+          turn: random.nextDouble() * _tau,
+          lean: spread(0.5),
+          shape: random.nextInt(3),
+        ));
+      }
+    }
+  }
+
+  final Actor self;
+  final Strike strike;
+  final Map<String, dynamic> info;
+  late final vm.Vector3 from, to;
+  final clods =
+      <
+        ({
+          vm.Vector3 at,
+          double u,
+          double size,
+          double turn,
+          double lean,
+          int shape,
+        })
+      >[];
+  double t = 0;
+  int dusted = 0;
+  bool burst = false, broken = false;
+
+  double num_(String k) => (info[k] as num).toDouble();
+
+  /// Toprağın rakibe varma süresi.
+  late final double reach = num_('at') - num_('cik');
 }
 
 class _Chip {
@@ -106,9 +171,16 @@ class _Chip {
 class Rocks extends StageEffect {
   final _rocks = <_Rock>[];
   final _chips = <_Chip>[];
+  final _quakes = <_Quake>[];
 
   static final _big = <int, Shape>{};
+  static Shape? _pair;
   static final _small = [for (var i = 1; i <= 3; i++) _stone(i * 977, null, 2)];
+  static final _clod = [
+    for (var i = 1; i <= 3; i++)
+      _stone(i * 1361, null, 2, tint: v3(0.4, 0.3, 0.2)),
+  ];
+  static final _peak = _stone(9091, _cover[3], 5, tall: 1.55);
   static final _cover = {1: v3(0.33, 0.42, 0.16), 3: v3(0.6, 0.64, 0.7)};
 
   @override
@@ -118,6 +190,7 @@ class Rocks extends StageEffect {
   void clear() {
     _rocks.clear();
     _chips.clear();
+    _quakes.clear();
   }
 
   void _scatter(vm.Vector3 at, int n, double speed, double size) {
@@ -146,10 +219,21 @@ class Rocks extends StageEffect {
       if (s == null || k == null || a.t < (k['cik'] as num)) continue;
       if (!a.once(this)) continue;
       final tier = a.spec.tier;
-      _rocks.add(
-        _Rock(a, s, _big[tier] ??= _stone(4711 * tier, _cover[tier], 4)),
-      );
+      if (tier == 3) {
+        _quakes.add(_Quake(a, s));
+        stage.layers.particles.slam(_quakes.last.from.clone(), 0.9);
+        _scatter(_quakes.last.from + v3(0, 0.03), 10, 3, 0.05);
+        continue;
+      }
+      final shape = _big[tier] ??= _stone(4711 * tier, _cover[tier], 4);
+      if (tier == 2) {
+        final other = _pair ??= _stone(5557, null, 4);
+        _rocks.addAll([_Rock(a, s, shape, 1), _Rock(a, s, other, -1)]);
+      } else {
+        _rocks.add(_Rock(a, s, shape));
+      }
     }
+    _quakes.removeWhere((q) => !_heave(q, dt, stage));
     final solid = stage.layers.solid;
     _rocks.removeWhere((x) => !_fly(x, dt, stage));
     for (final x in _rocks) {
@@ -199,9 +283,24 @@ class Rocks extends StageEffect {
           -x.size +
           (x.num_('kalk') + x.size) * e +
           (u >= 1 ? 0.02 * math.sin((x.t - hang) * 9) : 0);
-      x.at = x.self.local(v3(ox, y, -oz));
+      // İki kaya önce iki yanda kalkar, sonra birbirinin çevresinde hızlanır.
+      var ang = 0.0, wide = 0.0;
+      if (x.side != 0) {
+        final w = ((x.t - hang * 0.7) / (launch - hang * 0.7)).clamp(0.0, 1.0);
+        ang = _tau * x.num_('tur') * math.pow(w, 1.5);
+        wide = 0.52 * x.side;
+      }
+      x.at = x.self.local(
+        v3(
+          ox + wide * math.sin(ang),
+          y + 0.12 * wide * math.sin(ang * 2),
+          -oz + wide * math.cos(ang),
+        ),
+      );
       x.turn.setValues(0.5 * e, 0.9 * x.t + x.self.yaw, 0.35 * e);
-      final foot = x.self.local(v3(ox, 0, -oz));
+      final foot = x.side == 0
+          ? x.self.local(v3(ox, 0, -oz))
+          : x.self.local(v3(ox, 0, -oz + wide));
       stage.marks.add((
         at: foot,
         size: x.size,
@@ -209,7 +308,7 @@ class Rocks extends StageEffect {
         height: math.max(0, y),
       ));
       if (first) {
-        _scatter(foot..y = 0.02, 9, 3.4, x.size * 0.2);
+        _scatter(foot.clone()..y = 0.02, 9, 3.4, x.size * 0.2);
         stage.layers.particles.slam(foot, 0.5);
       }
       return true;
@@ -217,10 +316,18 @@ class Rocks extends StageEffect {
     final from = x.from ??= x.at.clone();
     final foe = x.strike.foe;
     final u = math.min((x.t - launch) / 0.42, 1.0);
-    // Gövdenin önüne çarpar.
-    final to = foe.ground + v3(0, 1.05) - x.strike.forward * 0.45;
+    // Tek kaya gövdenin önüne, çift kaya iki yanına çarpar.
+    final to = x.side == 0
+        ? foe.ground + v3(0, 1.05) - x.strike.forward * 0.45
+        : foe.ground + v3(0, 1.1) + x.strike.side * (0.3 * x.side);
     if (u >= 1 - foe.guard / 0.42) x.strike.land();
-    x.at = from + (to - from) * u + v3(0, 0.3 * math.sin(math.pi * u));
+    x.at = x.side == 0
+        ? from + (to - from) * u + v3(0, 0.3 * math.sin(math.pi * u))
+        // Açılıp rakibi geçmeden içeri kapanır.
+        : from +
+              (to - from) * math.min(1, u * 1.25) +
+              x.strike.side * (1.9 * x.side * math.sin(math.pi * u)) +
+              v3(0, 0.2 * math.sin(math.pi * u));
     x.turn
       ..x += dt * 9
       ..z += dt * 5;
@@ -236,6 +343,89 @@ class Rocks extends StageEffect {
       );
     }
     return false;
+  }
+
+  /// Toprak dalga dalga kabarıp söner; ucu rakibe varınca dev kaya eğilerek
+  /// fışkırır, çarpar ve parçalanır.
+  bool _heave(_Quake q, double dt, ArenaStage stage) {
+    q.t += dt;
+    final solid = stage.layers.solid, dust = stage.layers.particles;
+    void put(Shape s, vm.Vector3 at, double size, double yaw, double lean) =>
+        solid.shape(
+          s,
+          vm.Matrix4.translation(at) *
+              vm.Matrix4.rotationY(yaw) *
+              vm.Matrix4.rotationX(lean) *
+              vm.Matrix4.diagonal3Values(size, size, size),
+        );
+    var head = 0;
+    for (final c in q.clods) {
+      final a = q.t - c.u * q.reach;
+      if (a <= 0) break;
+      head++;
+      // Fırlar, biraz çöker, sonunda toprağa karışır.
+      final up = a < 0.12
+          ? math.sin(a / 0.12 * math.pi / 2)
+          : 1 - 0.35 * math.min(1, (a - 0.12) / 0.35);
+      final sink = ((q.t - q.reach - 0.75) / 0.6).clamp(0.0, 1.0);
+      if (sink == 1) continue;
+      final y = c.size * (1.5 * up - 1 - 1.2 * sink);
+      put(_clod[c.shape], c.at + v3(0, y), c.size, c.turn, c.lean);
+    }
+    for (; q.dusted < head; q.dusted++) {
+      final at = q.clods[q.dusted].at;
+      dust.dust(
+        at + v3(0, 0.08),
+        v3(spread(0.5), 0.5 + 0.4 * random.nextDouble(), spread(0.5)),
+        0.22,
+        0.8,
+        0.55,
+      );
+      if (q.dusted % 3 == 1) _scatter(at + v3(0, 0.05), 1, 2.4, 0.045);
+    }
+    final a = q.t - q.reach;
+    if (a < 0) return true;
+    final size = q.num_('boy');
+    const rise = 0.16, stay = 0.5;
+    if (!q.burst) {
+      q.burst = true;
+      dust.slam(q.to.clone(), 1);
+      _scatter(q.to + v3(0, 0.05), 12, 4, 0.09);
+    }
+    if (a >= rise * 0.7 - q.strike.foe.guard) q.strike.land();
+    final way = q.strike.forward;
+    // Boyun yarısı yerde kalır; tepesi rakibe yatar.
+    final u = math.min(a / rise, 1.0);
+    final e = 1 - (1 - u) * (1 - u);
+    final at = q.to + way * (0.3 * e) + v3(0, size * (-1.6 + 2.4 * e), 0);
+    if (a < stay) {
+      final shake = a < rise ? 0.0 : 0.015 * math.sin(a * 90) * (1 - a / stay);
+      put(
+        _peak,
+        at + q.strike.side * shake,
+        size,
+        math.atan2(way.x, way.z),
+        0.42 * e,
+      );
+      return true;
+    }
+    if (!q.broken) {
+      q.broken = true;
+      for (var i = 0; i < 4; i++) {
+        final h = at + way * (0.12 * i) + v3(0, size * (0.9 - 0.55 * i));
+        _scatter(h, 8, 2.4, size * (0.3 - 0.03 * i));
+        for (var k = 0; k < 4; k++) {
+          dust.dust(
+            h + v3(spread(0.3), spread(0.2), spread(0.3)),
+            v3(spread(0.8), 0.2 + spread(0.4), spread(0.8)),
+            0.36,
+            1,
+            0.7,
+          );
+        }
+      }
+    }
+    return a < 2;
   }
 }
 

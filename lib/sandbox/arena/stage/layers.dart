@@ -67,6 +67,7 @@ abstract final class Film {
   static const venom = 6.0;
   static const crack = 7.0;
   static const crescent = 8.0;
+  static const trail = 9.0;
 }
 
 /// Üçgenleri katı bir biçim (kaya, ok, tüy): yer, yön ve ekran rengi.

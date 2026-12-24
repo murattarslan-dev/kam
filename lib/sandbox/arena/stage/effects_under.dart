@@ -374,7 +374,9 @@ class Moons extends StageEffect {
     final power = 1 - ease(end - 0.5, end, t), down = ease(start, hit, t);
     if (power <= 0) return;
     final foot = s.foe.bone('kalca')..y = 0;
-    const height = 3.2;
+    // Üst ucu ekranın dışında kalır.
+    final height =
+        math.max(6.4, (stage.top - foot.dot(screenUp) + 0.22) * 1.12) / 2;
     final narrow = 1 - ease(end - 0.6, end, t) * 0.7;
     final flicker = 1 + 0.05 * math.sin(stage.now * 17);
     // Ekranda dik duran ışık.

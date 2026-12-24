@@ -146,6 +146,9 @@ class ArenaStage {
   Actor? eclipsedBy;
 
   double now = 0;
+
+  /// Ekranın üst kenarı, [screenUp] boyunca (ilk çizime dek 0).
+  double top = 0;
   double _last = -1;
   final _pace = Pace();
 
@@ -383,6 +386,7 @@ class ArenaStage {
     final target =
         _up * ((center.dy - size.height / 2) / px) +
         vm.Vector3((size.width / 2 - center.dx) / px, 0, 0);
+    top = target.dot(_up) + size.height / px / 2;
     final camera = sc.OrthographicCamera(
       projection: sc.OrthographicProjection(
         size: sc.OrthographicSize.stretch(size.width / px, size.height / px),

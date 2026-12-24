@@ -1,5 +1,5 @@
 // Yarı saydam yüzeyler: girdap, su duvarı, karanlık su, buz, su birikintisi,
-// zehirli akıntı, toprak çatlağı, ışık hilali. Türü uv1.x'te; köşe renginin dört
+// zehirli akıntı, toprak çatlağı, ışık hilali, dalganın ıslak izi. Türü uv1.x'te; köşe renginin dört
 // sayısı türün kendi değerleridir (çoğunda r güç, g zaman).
 material {
   name: "Film",
@@ -135,6 +135,35 @@ fragment {
                    (1.0 - smoothstep(0.5, 1.0, r));
       c = Dogrusal(vec3(0.05, 0.75, 0.27)) * (1.0 + guc);
       a = clamp((hale * 0.3 + cat * 0.9) * guc, 0.0, 1.0);
+    } else if (tur > 8.5) {
+      // Dalganın ardında kalan su: r kuruma, b uca uzaklık. Su önce kenardan,
+      // öbek öbek çekilir; altında kalan ıslak toprak da sonra kurur.
+      vec2 y = GetWorldPosition().xz;
+      float kuru = v.r;
+      float iri = Gurultu2(y * 1.9 + v.a);
+      float ufak = 0.65 * Gurultu2(y * 5.3 - v.a) +
+                   0.35 * Gurultu2(y.yx * 11.7 + v.a);
+      float d = length(vec2(p.x, 1.0 - min(v.b, 1.0)));
+      float k = 0.62 + 0.28 * iri + 0.10 * ufak;
+      float cek = smoothstep(0.0, 0.75, kuru);
+      float su = smoothstep(0.03, -0.03,
+                            d - k * (1.0 - cek * (0.45 + 0.75 * ufak + 0.35 * iri)));
+      float nem = smoothstep(0.06, -0.10, d - k) *
+                  (1.0 - smoothstep(0.55, 1.0, kuru));
+      float parla = smoothstep(0.60, 0.78, 0.6 * Gurultu2(y * vec2(3.0, 8.0) +
+                                                          vec2(t * 0.35, t * 0.6)) +
+                                               0.4 * Gurultu2(y.yx * 9.0 - t * 0.5));
+      vec3 deniz = mix(vec3(0.010, 0.10, 0.15), vec3(0.03, 0.24, 0.30), iri);
+      deniz += vec3(0.20, 0.32, 0.33) * parla * (0.35 + 0.65 * (1.0 - cek));
+      // Kıyıdaki köpük: ince kesintisiz çizgi, içeri doğru dağılan öbekler.
+      float kenar = max(smoothstep(k - 0.09, k - 0.03, d),
+                        smoothstep(k - 0.32, k - 0.04, d) *
+                            smoothstep(0.48, 0.62,
+                                       0.55 * Gurultu2(y * 8.0 + t * 0.3) +
+                                           0.45 * Gurultu2(y.yx * 19.0 - t * 0.4)));
+      deniz = mix(deniz, vec3(0.75, 0.91, 0.94), kenar * (1.0 - cek) * 0.9);
+      c = mix(vec3(0.012, 0.007, 0.004), deniz, su);
+      a = mix(0.5 * nem, 0.84 * (1.0 - smoothstep(0.55, 0.85, kuru)), su);
     } else {
       // Işıktan hilal: g karalığı, b inceliği.
       float ic = length(p * 1.3 - vec2(mix(0.36, 0.2, v.b), 0.0)) -
