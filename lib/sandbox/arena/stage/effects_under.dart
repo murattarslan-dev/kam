@@ -480,7 +480,7 @@ class Smokes extends StageEffect {
     _handSkin = await ModelBank.material('el');
     _hands = Layer(_handSkin, stage.scene);
     for (final m in await [
-      for (var i = 0; i < 2; i++) ModelBank.material('ortu'),
+      for (var i = 0; i < 6; i++) ModelBank.material('ortu'),
     ].wait) {
       _spare.add(_Cloth(m, stage.scene));
     }

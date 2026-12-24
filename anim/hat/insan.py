@@ -16,6 +16,7 @@ import math
 import numpy as np
 
 import yay as yayi
+import zipkin
 from cekirdek import CIK, DAL, YUMUSAK, Iskelet, Matrix, Uzuv, birim, donme
 
 R3 = lambda p: (p[0], 0.0, p[1]) if len(p) == 2 else tuple(p)  # noqa: E731
@@ -107,7 +108,12 @@ class Insan:
             self.isk.uzuvlar["tut_R" if self.s > 0 else "tut_L"].es = "tut_L" if self.s > 0 else "tut_R"
         if "taban" in m:  # etek ve pelerin bu yüksekliğin altına inmez, yere serilir
             self.isk.taban = m["taban"]
+        if "zipkin" in m:  # sonradan verilen zıpkın: duruşta dibi yere basar
+            z, t = m["zipkin"], self.isk.uzuvlar["tut_R"]
+            t.yon0, t.dayak, t.yer = birim(np.array(z["yon"], float)), zipkin.dip(z), 0.02
         self.bos = self.isk.bos()
+        if "zipkin" in m:
+            self.bos["tut_R"][3:6], self.bos["tut_R"][8:10] = birim(np.array(z["dur"][2], float)), z["dur"][:2]
         self.halka = [a for a in self.isk.sira if a.startswith("halka")]
         self.zincirler = {}
         for ad in m.get("zincir", {}):
