@@ -787,39 +787,79 @@ class _Trail {
 
   bool dry(double now) => path.isEmpty || now - path.last.born > _stay + _soak;
 
+  static const _rows = 14;
+
+  /// Suyun yüzü: öne yürüyen, tepesi sivri dalgalar. [a] enine, [s] boyuna yer.
+  double _swell(double a, double s, double t) {
+    double crest(double x) => math.pow(0.5 + 0.5 * math.sin(x), 2.2).toDouble();
+    return 0.72 *
+            crest(7.2 * s - 5 * t + 0.9 * math.sin(2.1 * a + 0.6 * t + seed)) +
+        0.28 * crest(5.1 * s + 5.7 * a - 3.4 * t + seed);
+  }
+
   void paint(Layer film, double now) {
     if (path.length < 2) return;
     final run = <double>[0];
     for (var i = 1; i < path.length; i++) {
       run.add(run.last + path[i].at.distanceTo(path[i - 1].at));
     }
-    void put(int i, double side) {
-      final p = path[i];
+    final points = <vm.Vector3>[], tints = <vm.Vector4>[], ups = <double>[];
+    for (final (i, p) in path.indexed) {
       final way =
           path[math.min(i + 1, path.length - 1)].at -
                 path[math.max(i - 1, 0)].at
             ..normalize();
-      film.vertex(
-        p.at + v3(way.z, 0, -way.x) * (p.half * side),
-        side,
-        0,
-        vm.Vector4(
-          ((now - p.born - _stay) / _soak).clamp(0.0, 1.0),
-          now % 600,
-          math.min(run[i], run.last - run[i]) / p.half,
-          seed,
-        ),
-        kind: Film.trail,
-      );
+      final age = now - p.born;
+      final dry = ((age - _stay) / _soak).clamp(0.0, 1.0);
+      final cap = math.min(run[i], run.last - run[i]) / p.half;
+      // Dalga geçince kabarık, sonra ağır ağır yatışır.
+      final power =
+          0.3 * (1 + 0.4 * math.exp(-2 * age)) * (1 - ease(0.05, 0.6, dry));
+      for (var k = 0; k <= _rows; k++) {
+        final side = k / _rows * 2 - 1;
+        final d = side * side + math.pow(1 - math.min(cap, 1), 2);
+        final up = _swell(side * p.half, run[i], now);
+        points.add(
+          p.at +
+              v3(
+                way.z * p.half * side,
+                up * power * math.max(0, 1 - d * d * 1.2),
+                -way.x * p.half * side,
+              ),
+        );
+        ups.add(up);
+        tints.add(vm.Vector4(dry, now % 600, cap, seed));
+      }
     }
-
+    const row = _rows + 1;
+    final normals = [
+      for (var q = 0; q < points.length; q++)
+        () {
+          final i = q ~/ row, k = q % row;
+          final along =
+              points[math.min(i + 1, path.length - 1) * row + k] -
+              points[math.max(i - 1, 0) * row + k];
+          final across =
+              points[i * row + math.min(k + 1, _rows)] -
+              points[i * row + math.max(k - 1, 0)];
+          final n = along.cross(across);
+          if (n.y < 0) n.negate();
+          return n.length2 < 1e-12 ? v3(0, 1) : (n..normalize());
+        }(),
+    ];
+    void put(int q) => film.vertex(
+      points[q],
+      (q % row) / _rows * 2 - 1,
+      ups[q],
+      tints[q],
+      normal: normals[q],
+      kind: Film.trail,
+    );
     for (var i = 1; i < path.length; i++) {
-      put(i - 1, -1);
-      put(i - 1, 1);
-      put(i, 1);
-      put(i - 1, -1);
-      put(i, 1);
-      put(i, -1);
+      for (var k = 0; k < _rows; k++) {
+        final a = (i - 1) * row + k, b = i * row + k;
+        [a, a + 1, b + 1, a, b + 1, b].forEach(put);
+      }
     }
   }
 }
@@ -939,18 +979,6 @@ class Seas extends StageEffect {
       if (s != null && d['at'] != null) _crash(a, s, d, o, stage, dt);
       if (d['kay'] != null) _surf(a, s, number(d['kay']), o, stage, dt);
       _calm(a, d, o, stage, dt);
-      if (s != null && s.landed && d['at'] != null) {
-        final t = a.t - a.spec.hitAt, b = number(d['boy']);
-        _puddle(
-          stage.layers,
-          s.foe.ground,
-          (0.55 + 0.65 * b) * (0.4 + 0.6 * ease(0, 0.35, t)),
-          1 - ease(0.35, 1.1, t),
-          a.t,
-          ease(0.1, 0.8, t),
-          o.seedB,
-        );
-      }
     }
   }
 
@@ -1000,7 +1028,7 @@ class Seas extends StageEffect {
     final l = stage.layers;
     if (t >= at - 0.1 && t < hit + 0.3) {
       // Kırılınca rakibin ardına yayılır.
-      final past = 0.7 * ease(hit, hit + 0.3, t);
+      final past = 1.15 * ease(hit, hit + 0.3, t);
       _wet(o, p + way * past, (0.8 + 0.5 * b) * 0.95, stage.now);
     } else {
       o.open = null;

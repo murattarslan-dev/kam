@@ -150,11 +150,22 @@ fragment {
                             d - k * (1.0 - cek * (0.45 + 0.75 * ufak + 0.35 * iri)));
       float nem = smoothstep(0.06, -0.10, d - k) *
                   (1.0 - smoothstep(0.55, 1.0, kuru));
-      float parla = smoothstep(0.60, 0.78, 0.6 * Gurultu2(y * vec2(3.0, 8.0) +
-                                                          vec2(t * 0.35, t * 0.6)) +
-                                               0.4 * Gurultu2(y.yx * 9.0 - t * 0.5));
-      vec3 deniz = mix(vec3(0.010, 0.10, 0.15), vec3(0.03, 0.24, 0.30), iri);
-      deniz += vec3(0.20, 0.32, 0.33) * parla * (0.35 + 0.65 * (1.0 - cek));
+      // Dalganın yüzü: p.y kabarışı (0..1), normali ışığı kırar.
+      vec3 n = normalize(GetWorldNormal());
+      float canli = 1.0 - smoothstep(0.1, 0.65, kuru);
+      float tepe = p.y + 0.12 * (Gurultu2(y * 6.0 + t * 0.4) - 0.5);
+      float isik = dot(n, normalize(vec3(-0.45, 0.75, 0.5)));
+      vec3 deniz = mix(vec3(0.004, 0.06, 0.11), vec3(0.016, 0.22, 0.30),
+                       smoothstep(0.0, 0.4, tepe));
+      deniz = mix(deniz, vec3(0.07, 0.46, 0.50),
+                  smoothstep(0.3, 0.75, tepe) * 0.95 * canli);
+      deniz *= mix(1.0, mix(0.5, 1.45, smoothstep(0.35, 0.98, isik)), 0.9);
+      deniz += vec3(0.45, 0.58, 0.58) * canli *
+               smoothstep(0.955, 0.995, isik) * 0.45;
+      // Tepelerinde kırılan ak köpük.
+      float ak = smoothstep(0.66, 0.76,
+                            tepe + 0.16 * (Gurultu2(y * 14.0 - t * 0.8) - 0.5));
+      deniz = mix(deniz, vec3(0.82, 0.95, 0.97), ak * canli * 0.85);
       // Kıyıdaki köpük: ince kesintisiz çizgi, içeri doğru dağılan öbekler.
       float kenar = max(smoothstep(k - 0.09, k - 0.03, d),
                         smoothstep(k - 0.32, k - 0.04, d) *
