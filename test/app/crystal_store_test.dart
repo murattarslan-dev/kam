@@ -110,6 +110,43 @@ void main() {
 
   const paid = StoreEvent(StoreEventKind.paid, data: 'a', signature: 'ok');
 
+  void resume() {
+    final b = TestWidgetsFlutterBinding.instance;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      b.handleAppLifecycleStateChanged(s);
+    }
+  }
+
+  test('gecikmeli ödeme arka planda onaylanınca öne gelişte alınır', () async {
+    await begin();
+    await store.start('u', billing: billing);
+    final news = <(CrystalNews, int)>[];
+    final sub = store.news.listen(news.add);
+    const waiting = StoreEvent(StoreEventKind.pending, data: 'a');
+    billing.events_.add(waiting);
+    await settle();
+    billing.open.add(waiting);
+    resume();
+    await settle();
+    // Haber bir kez; bekleyen ödeme kristal vermez.
+    expect(news, [(CrystalNews.pending, 0)]);
+    expect(server.state.crystals, 0);
+    billing.open[0] = paid;
+    resume();
+    await settle();
+    expect(news.last, (CrystalNews.received, 100));
+    expect(server.state.crystals, 100);
+    expect(billing.consumed, ['a']);
+    await sub.cancel();
+  });
+
   test('mağazada ürün yoksa ya da sunucu kapalıysa satış görünmez', () async {
     await begin(sells: false);
     await store.start('u', billing: billing);
