@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../profile/sign_in.dart';
 import '../session.dart';
 import '../story/story_map.dart';
 import '../story/story_progress.dart';
@@ -54,7 +55,14 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted || session.step != BootStep.ready) return;
     final story = StoryProgress.instance;
     if (story.done == 0) {
-      await playChapter(context, story.current!, locked: true);
+      await playChapter(
+        context,
+        story.current!,
+        locked: true,
+        onSignIn: canSignIn(session) && session.isGuest
+            ? signInToExisting
+            : null,
+      );
       if (!mounted) return;
     }
     Navigator.of(context).pushReplacement(

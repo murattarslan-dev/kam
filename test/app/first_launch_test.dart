@@ -29,8 +29,35 @@ class _ReadySession extends AppSession {
     displayName = 'Kam1';
   }
 
+  /// Google'la girince geçilecek hesabın verisi; null: kayıtlı oyun yok.
+  Map<String, Object?>? existing;
+  int links = 0;
+
+  @override
+  bool get canLinkGoogle => true;
+
+  @override
+  Future<LinkResult> link(
+    LinkProvider provider,
+    Future<bool> Function() confirmSwitch, {
+    GoogleButtonPrompt? googlePrompt,
+  }) async {
+    links++;
+    final state = existing;
+    if (state == null) return const Linked();
+    expect(await confirmSwitch(), isTrue);
+    // Geçiş sırasında oyun verisi sıfırlanır; açılış yeniden okur.
+    GameServer.instance.reset();
+    return const AlreadyLinkedElsewhere(
+      ProviderCredential(provider: LinkProvider.google, idToken: ''),
+    );
+  }
+
   @override
   Future<void> start() async {
+    if (links > 0 && existing != null) {
+      await GameServer.instance.debugUseLocal(state: existing);
+    }
     step = BootStep.ready;
     notifyListeners();
   }
@@ -70,13 +97,18 @@ void main() {
     }
   }
 
-  Future<void> launch(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+  Future<_ReadySession> launch(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
+    final session = _ReadySession();
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KamApp(session: _ReadySession()));
+    await tester.pumpWidget(KamApp(session: session));
     await tester.pump(const Duration(seconds: 2));
     await settle(tester);
+    return session;
   }
 
   Future<void> close(WidgetTester tester) async {
@@ -159,6 +191,35 @@ void main() {
     await launch(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byType(StoryPlayer), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('Hesabım var: kayıtlı oyuna geçince ana sayfa açılır', (
+    tester,
+  ) async {
+    await GameServer.instance.debugUseLocal();
+    final session = await launch(tester, size: const Size(320, 568));
+    session.existing = {
+      'story': {'done': 5, 'loot': 5},
+    };
+    await tester.tap(find.text('Hesabım var'));
+    await tester.pump(const Duration(seconds: 2));
+    await settle(tester);
+    expect(GameServer.instance.data.storyDone, 5);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(StoryPlayer), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('Hesabım var: kayıtlı oyun yoksa bölüm sürer', (tester) async {
+    await GameServer.instance.debugUseLocal();
+    final session = await launch(tester);
+    await tester.tap(find.text('Hesabım var'));
+    await settle(tester);
+    expect(session.links, 1);
+    expect(find.textContaining('kayıtlı oyun yok'), findsOneWidget);
+    expect(find.byType(StoryPlayer), findsOneWidget);
+    expect(storyClose, findsNothing);
     await close(tester);
   });
 }

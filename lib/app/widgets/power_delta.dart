@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
+import '../server/game_server.dart';
 import '../theme.dart';
 
 class PowerDeltaLayer extends StatefulWidget {
@@ -48,12 +49,24 @@ class _PowerDeltaLayerState extends State<PowerDeltaLayer>
     // Taban yükleme bitince alınır, dinleme ondan sonra başlar.
     HeroProgress.loadAll().then((_) {
       if (_disposed) return;
-      _base = accountWarPower();
       HeroProgress.listenable.addListener(_changed);
+      _changed();
     });
   }
 
   void _changed() {
+    // Açılışta ya da hesap değişince gelen veri oyuncunun kazancı değildir:
+    // yalnız taban olur.
+    if (!GameServer.instance.ready) {
+      _timer?.cancel();
+      _timer = null;
+      _base = null;
+      return;
+    }
+    if (_base == null) {
+      _base = accountWarPower();
+      return;
+    }
     // Can dolumu gibi sık bildirimler zamanlayıcıyı sürekli ertelemesin:
     // ilk bildirimden sonra bir kez ölçülür.
     _timer ??= Timer(PowerDeltaLayer.gather, _measure);

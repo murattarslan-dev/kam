@@ -24,6 +24,7 @@ import 'settings_screen.dart';
 import 'splash_screen.dart';
 import '../profile/gifts.dart';
 import '../profile/player_avatar.dart';
+import '../profile/sign_in.dart';
 import '../server/game_server.dart';
 import '../l10n/tx.dart';
 
@@ -1488,7 +1489,7 @@ class _AccountPanelState extends State<_AccountPanel> {
       final result = await session.link(
         provider,
         () => _confirmSwitch(context),
-        googlePrompt: (button, done) => _googlePrompt(context, button, done),
+        googlePrompt: (button, done) => googlePrompt(context, button, done),
       );
       if (result is Linked) {
         messenger.showSnackBar(parchmentSnack(l.linkDone));
@@ -1702,51 +1703,6 @@ class _AccountPanelState extends State<_AccountPanel> {
       ),
     );
   }
-}
-
-/// Web'de Google düğmesini gösterir; hesap seçilince kendiliğinden kapanır.
-Future<void> _googlePrompt(
-  BuildContext context,
-  Widget button,
-  Future<void> done,
-) {
-  return showParchmentDialog<void>(
-    context,
-    title: L.of(context).linkGoogle,
-    message: context.tx(
-      'Bağlamak istediğin Google hesabını seç.',
-      'Choose the Google account you want to link.',
-    ),
-    content: _CloseWhenDone(done: done, child: button),
-    actions: [ParchmentAction(L.of(context).cancel, null)],
-  );
-}
-
-class _CloseWhenDone extends StatefulWidget {
-  const _CloseWhenDone({required this.done, required this.child});
-
-  final Future<void> done;
-  final Widget child;
-
-  @override
-  State<_CloseWhenDone> createState() => _CloseWhenDoneState();
-}
-
-class _CloseWhenDoneState extends State<_CloseWhenDone> {
-  @override
-  void initState() {
-    super.initState();
-    widget.done.then((_) {
-      if (mounted) Navigator.of(context).pop();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    // Google düğmesi kendi alanında ortalanır; alan sabit olmazsa daralıyor.
-    child: SizedBox(width: 240, height: 48, child: widget.child),
-  );
 }
 
 /// Bağlanmak istenen hesabın zaten oyunu varsa sorulur.
