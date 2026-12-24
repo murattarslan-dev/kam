@@ -339,6 +339,22 @@ Map<String, BattleCoach> get _coaches => {
           'gone, he will stop.',
     ),
   ]),
+  'y_talay': _delikanliCoach([
+    tx(
+      'Denizi yenemeyiz, ama yorabiliriz. Hanın gücü yarıya inerse dalga '
+          'çekilir.',
+      'We cannot defeat the sea, but we can wear it down. Once half the '
+          'khan\'s strength is gone, the wave will draw back.',
+    ),
+  ]),
+  'y_bey': _delikanliCoach([
+    tx(
+      'Hepsi Hüma\'nın peşinde. O düşerse gölge beşiğe varmaz; önce onu '
+          'koruyun.',
+      'They are all after Hüma. If it falls, the shadow will never reach the '
+          'cradle; protect it first.',
+    ),
+  ]),
   'y_yanki': _delikanliCoach([
     tx(
       'Biri yalnızca yankı. Asıl Küçük Arçura\'yı durdurursak o da dağılır.',
@@ -423,6 +439,8 @@ String _botName(String tr) => appIsTurkish
         'Yağmacılar' => 'Raiders',
         'Küçük Arçura' => 'Little Archura',
         'Kardeş' => 'The Brother',
+        'Talay Han' => 'Talay Khan',
+        'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,
       };
 

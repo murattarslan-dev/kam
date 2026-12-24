@@ -97,15 +97,23 @@ void main() {
 
   testWidgets('pinler koşula göre çıkar ve kaybolur', (tester) async {
     await openMap(tester, 'b1_4');
-    expect(pins(), {'itbarak', 'dagHani', 'tulpar'});
+    expect(pins(), {'itbarak', 'dagHani', 'tulpar', 'kambar'});
     expect(find.bySemanticsLabel('Tulpar yan hikayesi'), findsWidgets);
     await shot(tester, 'harita');
     await openMap(tester, 'b1_4', side: {'tulpar': 1, 'itbarak': 1});
-    expect(pins(), {'dagHani', 'arcura'});
+    expect(pins(), {'dagHani', 'arcura', 'kambar'});
     await openMap(tester, 'b1_8');
     expect(pins(), isEmpty);
     await openMap(tester, 'b3_2', side: {'tulpar': 1});
-    expect(pins(), {'bozkurt', 'itbarak', 'dagHani', 'arcura', 'abra'});
+    expect(pins(), {
+      'bozkurt',
+      'itbarak',
+      'dagHani',
+      'arcura',
+      'abra',
+      'kambar',
+      'huma',
+    });
     await tester.pumpWidget(const SizedBox());
   });
 

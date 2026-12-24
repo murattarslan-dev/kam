@@ -802,6 +802,8 @@ String scenarioLine(String tr) => appIsTurkish
         'Bayanay yayını indirir' => 'Bayanay lowers her bow',
         'Tulpar yarın kıyısında durur' =>
           'Tulpar stops at the edge of the cliff',
+        'Talay Han elini indirir, dalga çekilir' =>
+          'Talay Khan lowers his hand and the wave draws back',
         'Yankı ormanda dağılır' => 'The echo fades into the forest',
         'Yutpa yuttuğu suyu tutamaz' =>
           'Yutpa can no longer hold the water it swallowed',
