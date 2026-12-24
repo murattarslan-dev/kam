@@ -58,8 +58,8 @@ class ArenaRings {
       }
     }
 
-    select = await one('assets/ui/ring_select.png');
-    target = await one('assets/ui/ring_target.png');
+    select = await one('assets/ui/ring_select.webp');
+    target = await one('assets/ui/ring_target.webp');
   }
 }
 

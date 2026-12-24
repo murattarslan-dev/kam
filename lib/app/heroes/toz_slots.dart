@@ -381,7 +381,7 @@ class GearRecipeTile extends StatelessWidget {
       ),
     );
     Widget oreIcon(HeroElement e) {
-      final p = 'assets/ui/icon_ore_${e.name}.png';
+      final p = 'assets/ui/icon_ore_${e.name}.webp';
       return UiAssets.instance.hasPath(p)
           ? Image.asset(p)
           : Icon(elementIcon(e), size: 14, color: elementTint(e));
