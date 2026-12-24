@@ -28,6 +28,23 @@ fragment {
                mix(r21(i + vec2(0.0, 1.0)), r21(i + 1.0), f.x), f.y);
   }
 
+  // Yan yana yayılan su dilleri: 1 dilin ortası, 0 iki dilin arasındaki çentik.
+  float Dil(vec2 p, float t) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float m = 1.0;
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 g = vec2(float(x), float(y));
+        float h = r21(i + g);
+        vec2 o = g + 0.5 +
+                 0.38 * vec2(sin(6.28 * h + t), cos(17.0 * h + t * 0.8)) - f;
+        m = min(m, dot(o, o));
+      }
+    }
+    return 1.0 - sqrt(m);
+  }
+
   void Surface(inout MaterialInputs material) {
     float tur = GetUV1().x;
     vec2 p = GetUV0();
@@ -141,14 +158,21 @@ fragment {
       vec2 y = GetWorldPosition().xz;
       float kuru = v.r;
       float iri = Gurultu2(y * 1.9 + v.a);
+      // Kıyı çizgisi: dil dil uzanan, çentikli, vurup çekilen su.
+      vec2 kay = 0.35 * vec2(Gurultu2(y * 2.3 + v.a), Gurultu2(y.yx * 2.3 - v.a));
+      float dil = Dil(y * 0.95 + kay + v.a, t * 0.9);
+      float dilcik = Dil(y * 3.1 - kay * 2.0 - v.a, t * 1.4);
+      float vuran = sin(t * 2.6 + 5.0 * Gurultu2(y * 0.8 + v.a));
       float ufak = 0.65 * Gurultu2(y * 5.3 - v.a) +
                    0.35 * Gurultu2(y.yx * 11.7 + v.a);
       float d = length(vec2(p.x, 1.0 - min(v.b, 1.0)));
-      float k = 0.62 + 0.28 * iri + 0.10 * ufak;
+      float k = min(0.13 + 0.72 * dil + 0.17 * dilcik + 0.06 * (ufak - 0.5) +
+                        0.045 * vuran,
+                    0.96);
       float cek = smoothstep(0.0, 0.75, kuru);
       float su = smoothstep(0.03, -0.03,
                             d - k * (1.0 - cek * (0.45 + 0.75 * ufak + 0.35 * iri)));
-      float nem = smoothstep(0.06, -0.10, d - k) *
+      float nem = smoothstep(0.13, -0.04, d - k) *
                   (1.0 - smoothstep(0.55, 1.0, kuru));
       // Dalganın yüzü: p.y kabarışı (0..1), normali ışığı kırar.
       vec3 n = normalize(GetWorldNormal());
@@ -167,8 +191,9 @@ fragment {
                             tepe + 0.16 * (Gurultu2(y * 14.0 - t * 0.8) - 0.5));
       deniz = mix(deniz, vec3(0.82, 0.95, 0.97), ak * canli * 0.85);
       // Kıyıdaki köpük: ince kesintisiz çizgi, içeri doğru dağılan öbekler.
-      float kenar = max(smoothstep(k - 0.09, k - 0.03, d),
-                        smoothstep(k - 0.32, k - 0.04, d) *
+      float en = 0.03 + 0.07 * iri;
+      float kenar = max(smoothstep(k - en - 0.04, k - en, d),
+                        smoothstep(k - 0.30, k - 0.04, d) *
                             smoothstep(0.48, 0.62,
                                        0.55 * Gurultu2(y * 8.0 + t * 0.3) +
                                            0.45 * Gurultu2(y.yx * 19.0 - t * 0.4)));

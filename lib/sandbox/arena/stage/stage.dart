@@ -81,6 +81,10 @@ abstract final class ModelBank {
   }
 }
 
+/// Sahada en çok bu kadar savaşçı olur; hepsi aynı kahraman da olabilir.
+/// Savaşçı başına ayrılan parçalar (dalga, örtü, gölge it) bu sayıya yeter.
+const mostFighters = 6;
+
 /// Sahnedeki savaşçılara bakıp kendi parçalarını oynatan efekt.
 abstract class StageEffect {
   /// Bu savaşçının efekti mi? Alanda isteyeni yoksa hiç açılmaz.
@@ -320,10 +324,10 @@ class ArenaStage {
   void _darken(double dt) {
     var want = 0.0;
     for (final a in actors) {
-      final k = a.spec.track('tutulma', a.motion);
-      if (k == null) continue;
+      final k = a.spec.track('tutulma', a.motion)?.at(a.t);
+      if (k == null || k < want) continue;
       eclipsedBy = a;
-      want = k.at(a.t);
+      want = k;
     }
     eclipse += (want - eclipse) * math.min(1, dt * 12);
     if (eclipse < 0.01) eclipsedBy = null;
