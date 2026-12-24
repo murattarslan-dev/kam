@@ -926,7 +926,14 @@ Future<void> showChapterSheet(
 /// Bölümün metni varsa oynatıcıyı açar; bitirilirse (ve sıradaki bölümse)
 /// ilerlemeyi kaydeder. Metni yoksa "yakında" der. Bölüm sonunda "Sonraki
 /// bölüm"e dokunulursa sıradaki bölüm hemen açılır (Murat 20 Ara).
-Future<void> playChapter(BuildContext context, StoryChapter c) async {
+///
+/// [locked] (ilk açılış): [c] bitmeden çıkılamaz; yarım kalmış savaşı
+/// sorulmadan sürer.
+Future<void> playChapter(
+  BuildContext context,
+  StoryChapter c, {
+  bool locked = false,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = L.of(context);
   var chapter = c;
@@ -944,7 +951,7 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
       for (final line in s.lines) ?line.battle,
   });
   if (!context.mounted) return;
-  if (paused != null) {
+  if (paused != null && !locked) {
     final resume = await _askResume(context, paused);
     if (resume == null || !context.mounted) return;
     if (!resume) paused = null;
@@ -963,6 +970,7 @@ Future<void> playChapter(BuildContext context, StoryChapter c) async {
       context,
       script,
       hasNext: nextScript != null,
+      closable: !locked || chapter != c,
       onFinished: index == progress.done
           ? () => progress.finishChapter(index)
           : null,

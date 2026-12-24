@@ -147,56 +147,52 @@ class _HomeScreenState extends State<HomeScreen> {
         if (didPop) return;
         setState(() => _tab = _Section.story);
       },
-      // Tarayıcı ilk dokunuşa kadar sesi engeller; dokunuşta müzik başlar.
-      child: Listener(
-        onPointerDown: (_) => Music.instance.unlock(),
-        child: Scaffold(
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Hikaye sekmesi = hikaye haritası, tüm ekranın arkasında; çubuklar
-              // ve kenar ikonları üstünde durur. Diğer sekmelerde koyu zemin.
-              if (_tab == _Section.story)
-                StoryMap(
-                  indicatorArea: _StoryHome.mapArea,
-                  // Sağ üstteki menü düğmesinin altında kalsın.
-                  indicatorPadding: const EdgeInsets.only(top: 60),
-                  covers: [_StoryHome.menuButton],
-                )
-              else ...[
-                const KamBackdrop(
-                  asset: UiAsset.homeBackgroundS1,
-                  glow: Alignment(0, 0.25),
-                ),
-                const ColoredBox(color: Color(0xB30C0805)),
-              ],
-              SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    _TopBar(onCrystals: _openCrystals),
-                    Expanded(child: content),
-                    _BottomMenu(
-                      selected: _tab,
-                      onSelect: (s) {
-                        if (s == _tab) return;
-                        Sfx.instance.play(SfxSound.sayfaGecis);
-                        setState(() {
-                          _tab = s;
-                          _marketTab = MarketTab.shelves;
-                        });
-                        // Yarım kalan PvP savaşı varsa Arena doğrudan ona
-                        // alır (Murat 19 Ara).
-                        if (s == _Section.battle) {
-                          PvpLobby.resumeIfAny(context);
-                        }
-                      },
-                    ),
-                  ],
-                ),
+      child: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Hikaye sekmesi = hikaye haritası, tüm ekranın arkasında; çubuklar
+            // ve kenar ikonları üstünde durur. Diğer sekmelerde koyu zemin.
+            if (_tab == _Section.story)
+              StoryMap(
+                indicatorArea: _StoryHome.mapArea,
+                // Sağ üstteki menü düğmesinin altında kalsın.
+                indicatorPadding: const EdgeInsets.only(top: 60),
+                covers: [_StoryHome.menuButton],
+              )
+            else ...[
+              const KamBackdrop(
+                asset: UiAsset.homeBackgroundS1,
+                glow: Alignment(0, 0.25),
               ),
+              const ColoredBox(color: Color(0xB30C0805)),
             ],
-          ),
+            SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  _TopBar(onCrystals: _openCrystals),
+                  Expanded(child: content),
+                  _BottomMenu(
+                    selected: _tab,
+                    onSelect: (s) {
+                      if (s == _tab) return;
+                      Sfx.instance.play(SfxSound.sayfaGecis);
+                      setState(() {
+                        _tab = s;
+                        _marketTab = MarketTab.shelves;
+                      });
+                      // Yarım kalan PvP savaşı varsa Arena doğrudan ona
+                      // alır (Murat 19 Ara).
+                      if (s == _Section.battle) {
+                        PvpLobby.resumeIfAny(context);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
