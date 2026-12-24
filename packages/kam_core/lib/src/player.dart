@@ -51,6 +51,9 @@ class PlayerData {
 
   /// Gerçek parayla alınmış toplam kristal.
   int crystalsBought = 0;
+
+  /// Hesap bağlama ödülü alındı mı (hesap başına bir kez).
+  bool linkRewarded = false;
   final Map<HeroElement, int> ore = {};
 
   /// Elde duran (harcanmamış) parça.
@@ -137,6 +140,7 @@ class PlayerData {
     d.akce = i(j['akce']);
     d.crystals = i(j['crystals']);
     d.crystalsBought = i(j['crystalsBought']);
+    d.linkRewarded = j['linkRewarded'] == true;
     for (final e in ints(j['ore']).entries) {
       final el = _element(e.key);
       if (el != null) d.ore[el] = e.value;
@@ -207,6 +211,7 @@ class PlayerData {
     'akce': akce,
     'crystals': crystals,
     'crystalsBought': crystalsBought,
+    if (linkRewarded) 'linkRewarded': true,
     'ore': {for (final e in ore.entries) e.key.name: e.value},
     'shards': shards,
     'stars': stars,
