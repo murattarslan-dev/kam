@@ -302,7 +302,7 @@ class ArenaStage {
       layers.commit();
     }
     for (final a in actors) {
-      a.paint(at, eclipse, sharp: quality.sharp);
+      a.paint(at, eclipse, sharp: quality.sharp, shadows: quality.shadows);
     }
   }
 

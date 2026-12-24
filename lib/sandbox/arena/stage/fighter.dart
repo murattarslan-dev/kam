@@ -68,26 +68,28 @@ void dress(sc.Node n, sc.FmatMaterial material) {
 /// Yalnız gölge görünümünde çizilen katman.
 const shadowLayer = 1 << 1;
 
-/// Bedenin her parçasının yanına, aynı iskelete bağlı gölge eşini koyar.
-void castShadow(sc.Node n, sc.FmatMaterial material) {
-  for (final c in n.children.toList()) {
-    castShadow(c, material);
-  }
+/// Bedenin her parçasının yanına, aynı iskelete bağlı gölge eşini koyar;
+/// eşleri döner.
+List<sc.Node> castShadow(sc.Node n, sc.FmatMaterial material) {
+  final cast = [
+    for (final c in n.children.toList()) ...castShadow(c, material),
+  ];
   final mesh = n.mesh;
-  if (mesh == null) return;
-  n.add(
-    sc.Node(
-        mesh: sc.Mesh.primitives(
-          primitives: [
-            for (final p in mesh.primitives)
-              sc.MeshPrimitive(p.geometry, material),
-          ],
-        ),
-      )
-      ..skin = n.skin
-      ..layers = shadowLayer
-      ..frustumCulled = false,
-  );
+  if (mesh == null) return cast;
+  final shadow =
+      sc.Node(
+          mesh: sc.Mesh.primitives(
+            primitives: [
+              for (final p in mesh.primitives)
+                sc.MeshPrimitive(p.geometry, material),
+            ],
+          ),
+        )
+        ..skin = n.skin
+        ..layers = shadowLayer
+        ..frustumCulled = false;
+  n.add(shadow);
+  return cast..add(shadow);
 }
 
 /// Bedendeki hareketler.
@@ -276,7 +278,7 @@ class Actor extends Fighter {
     dress(body, material);
     root.add(body);
     _collect(body);
-    castShadow(body, shade);
+    _shadows = castShadow(body, shade);
     yaw = homeYaw;
     home = groundPoint(view.home);
     ground = home.clone();
@@ -293,6 +295,7 @@ class Actor extends Fighter {
 
   /// Yere düşen gölgesinin malzemesi.
   final sc.FmatMaterial shade;
+  late final List<sc.Node> _shadows;
 
   /// Sahneye eklenen düğüm; yerini ve yönünü taşır.
   final root = sc.Node();
@@ -600,7 +603,15 @@ class Actor extends Fighter {
 
   vm.Vector4 _xyzw(vm.Vector3 p, double w) => _v..setValues(p.x, p.y, p.z, w);
 
-  void paint(double now, double eclipse, {bool sharp = true}) {
+  void paint(
+    double now,
+    double eclipse, {
+    bool sharp = true,
+    bool shadows = true,
+  }) {
+    for (final n in _shadows) {
+      n.visible = shadows;
+    }
     final m = material.parameters;
     final o = view.opacity(now);
     shade.parameters.setFloat('belirme', o * (1 - smoke.scatter));
