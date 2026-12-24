@@ -22,7 +22,9 @@ import '../pvp/pvp_lobby.dart';
 import '../pvp/pvp_service.dart';
 import 'settings_screen.dart';
 import 'splash_screen.dart';
+import '../profile/gifts.dart';
 import '../profile/player_avatar.dart';
+import '../server/game_server.dart';
 import '../l10n/tx.dart';
 
 /// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
@@ -34,6 +36,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    final giftCodes = giftCodesAvailable;
     final settings = KamIconButton(
       asset: UiAsset.iconSettings,
       icon: Icons.settings,
@@ -53,13 +56,14 @@ class ProfileScreen extends StatelessWidget {
             title: l.profileTitle,
             actions: [settings],
             maxWidth: 600,
-            children: const [
-              _Identity(),
-              SizedBox(height: 18),
-              _MertebePanel(),
+            children: [
+              const _Identity(),
+              const SizedBox(height: 18),
+              const _MertebePanel(),
+              const SizedBox(height: 16),
+              const _Records(columns: 2),
               SizedBox(height: 16),
-              _Records(columns: 2),
-              SizedBox(height: 16),
+              if (giftCodes) ...[GiftCodePanel(), SizedBox(height: 16)],
               _AccountPanel(),
             ],
           );
@@ -71,8 +75,8 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Expanded(
+              children: [
+                const Expanded(
                   flex: 5,
                   child: Column(
                     children: [
@@ -82,13 +86,14 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: 20),
+                const SizedBox(width: 20),
                 Expanded(
                   flex: 6,
                   child: Column(
                     children: [
                       _Records(columns: 2),
                       SizedBox(height: 16),
+                      if (giftCodes) ...[GiftCodePanel(), SizedBox(height: 16)],
                       _AccountPanel(),
                     ],
                   ),
@@ -1468,6 +1473,7 @@ class _AccountPanel extends StatefulWidget {
 class _AccountPanelState extends State<_AccountPanel> {
   LinkProvider? _busy;
   bool _deleting = false;
+  bool _claiming = false;
 
   static final _privacyUrl = Uri.parse(
     'https://kam.murattarslan.com/gizlilik/',
@@ -1486,12 +1492,22 @@ class _AccountPanelState extends State<_AccountPanel> {
       );
       if (result is Linked) {
         messenger.showSnackBar(parchmentSnack(l.linkDone));
+        if (mounted && linkRewardWaiting(linked: true)) await _claim();
       }
     } catch (e) {
       debugPrint('Hesap bağlama hatası: $e');
       messenger.showSnackBar(parchmentSnack(l.linkFailed));
     } finally {
       if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _claim() async {
+    setState(() => _claiming = true);
+    try {
+      await claimLinkReward(context);
+    } finally {
+      if (mounted) setState(() => _claiming = false);
     }
   }
 
@@ -1586,6 +1602,47 @@ class _AccountPanelState extends State<_AccountPanel> {
                 ),
               ),
             ],
+          ),
+          ListenableBuilder(
+            listenable: GameServer.instance,
+            builder: (context, _) {
+              final game = GameServer.instance;
+              if (linked.isEmpty && game.ready && !game.data.linkRewarded) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    context.tx(
+                      'Hesabını bağla, $linkRewardText kazan.',
+                      'Link your account and get $linkRewardText.',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: KamColors.gold,
+                    ),
+                  ),
+                );
+              }
+              // Ödülden önce bağlamış ya da ödülü alırken bağlantısı kopmuş.
+              if (!linkRewardWaiting(linked: linked.isNotEmpty)) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: KamButton(
+                  label: context.tx(
+                    'Ödülünü al: $linkRewardText',
+                    'Claim $linkRewardText',
+                  ),
+                  icon: Icons.card_giftcard,
+                  asset: UiAsset.chestEvent,
+                  busy: _claiming,
+                  onPressed: _claiming || _busy != null ? null : _claim,
+                ),
+              );
+            },
           ),
           const SizedBox(height: 14),
           // Not: mağaza için Google/Apple butonları resmi marka görselleriyle
