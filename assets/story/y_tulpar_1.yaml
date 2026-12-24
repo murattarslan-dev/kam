@@ -94,6 +94,12 @@ scenes:
         face: 3
         tr: "Tulpar duymaz. Delikanlı yaratıklarını yarın önüne sürer."
         en: "Tulpar does not hear. The young man sends his creatures to stand before the cliff."
+      - show: kambar
+        tr: "Kambar kemendini atar. Halka Tulpar'ın boynuna iner, havada bir şeye değip kayar, boş yere düşer."
+        en: "Kambar throws his lasso. The loop comes down over Tulpar's neck, touches something in the air, slides off and falls to the ground empty."
+      - who: kambar
+        tr: "Tuttum sanmıştım."
+        en: "I thought I had him."
       - battle: y_tulpar
 
   - id: yar
@@ -126,6 +132,10 @@ scenes:
       - sfx: kanat_cirpma
         tr: "Karanlıkta bir an hiçbir şey görünmez. Sonra yarın dibinden, gündüz kimsenin göremediği iki kanat açılır. Bir duvardan öbür duvara."
         en: "For a moment there is nothing to see in the dark. Then, from the foot of the cliff, two wings unfold, wings no one can see by day. They reach from one wall to the other."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı o zaman anlar. Kemendin kaydığı, darbelerin boşa gittiği yer burasıdır."
+        en: "Then the young man understands. This is what the lasso slid from, and where the blows were lost."
       - show: tulpar
         tr: "Tulpar yükselir. Küçük tayı ensesinden, yelesinden tutmuştur."
         en: "Tulpar rises. He holds the little foal by the mane at the back of its neck."

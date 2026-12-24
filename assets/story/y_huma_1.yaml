@@ -16,6 +16,11 @@ cast:
     en: "Hüma"
     hero: huma  # oyuncunun kademesiyle
     side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
   coban:
     tr: "Bir çoban"
     en: "A Shepherd"
@@ -105,10 +110,23 @@ scenes:
       - who: bey
         tr: "İndirin onu!"
         en: "Bring it down!"
+      - show: huma
+        tr: "Hüma'nın gölgesi, çadıra varmadan önce Kambar'ın üstünden geçer."
+        en: "Before it reaches the tent, Hüma's shadow passes over Kambar."
+      - show: kambar
+        sfx: zincir_kirilma
+        tr: "En öndeki itbarak atılır. Kambar bir kez vurur. Kalın zincir ortasından kopar."
+        en: "The foremost itbarak lunges. Kambar strikes once. The thick chain snaps in the middle."
+      - who: kambar
+        tr: "Bu benim gücüm değildi."
+        en: "That was not my strength."
+      - who: bey
+        tr: "O gölge benimdi!"
+        en: "That shadow was mine!"
       - fx: shake
         sfx: zincir_kirilma
-        tr: "Zincirler çözülür."
-        en: "The chains are loosed."
+        tr: "Öteki zincirler de çözülür."
+        en: "The other chains are loosed as well."
       - battle: y_bey
 
   - id: golge

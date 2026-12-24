@@ -19,6 +19,7 @@ class StoryBattleDef {
     this.bot = const BotPersonality(),
     this.guests = const {},
     this.target = const StoryTarget(1, 0),
+    this.tankFirst = true,
   });
 
   /// Sahnenin kurduğu savaş (ekip gelişimsiz).
@@ -30,6 +31,10 @@ class StoryBattleDef {
 
   /// Rakibin ayarlandığı ekip gelişimi (yenilince oyuncuya önerilir).
   final StoryTarget target;
+
+  /// Rakip hep önce Kalkana vurur (Murat 20 Ara). Yalnız pasifi ötekileri
+  /// koruyan kahramanın yan hikayesinde kapalı: koruma görünsün.
+  final bool tankFirst;
 
   /// Ekipteki kahramanlar (misafirler hariç, sonradan inenler dahil).
   Set<String> get teamIds {
@@ -57,6 +62,7 @@ class StoryBattleDef {
       return UnitSetup(
         def: u.def,
         id: u.id,
+        hpRatio: u.hpRatio,
         ownedTier: o.ownedTier,
         bonusStars: o.bonusStars,
         baseStats: o.baseStats,
@@ -947,6 +953,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   'y_bayanay': _boss(
     'Bayanay',
     target: const StoryTarget(2, 0),
+    tankFirst: false,
     seed: 2401,
     boss: UnitSetup(
       def: Roster.bayanay,
@@ -1092,9 +1099,11 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     ],
   ),
   // Kambar 1: Talay Han tayını geri ister; canı yarıya inince dalga çekilir.
+  // Arçura yaralı başlar: Yılkı Piri onu kollar.
   'y_talay': _boss(
     'Talay Han',
     target: const StoryTarget(3, 0),
+    tankFirst: false,
     seed: 2406,
     boss: UnitSetup(
       def: Roster.talayHan,
@@ -1103,7 +1112,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     field: const [
       UnitSetup(def: Roster.kambar),
       UnitSetup(def: Roster.dagHani),
-      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.arcura, hpRatio: 0.5),
     ],
     scenario: const [
       ScenarioEvent(
@@ -1154,7 +1163,9 @@ StoryBattleDef _boss(
   List<UnitSetup> bench = const [],
   List<ScenarioEvent> scenario = const [],
   BotDifficulty difficulty = BotDifficulty.acemi,
+  bool tankFirst = true,
 }) => StoryBattleDef(
+  tankFirst: tankFirst,
   botName: botName,
   target: target,
   guests: guests,
@@ -1249,11 +1260,11 @@ const double _b3VadiScale = 1.6;
 const double _b3DemirScale = 2.08;
 const double _b3DemirItbarakScale = 1.386;
 const double _b3ErlikScale = 1.32;
-const double _yBayanayScale = 2.6;
+const double _yBayanayScale = 2.86;
 const double _yTulparScale = 4.05;
 const double _yYankiScale = 1.52;
 const double _yYutpaScale = 3.0;
 const double _yKardesScale = 1.2;
 const double _yItbarakScale = 0.8;
-const double _yTalayScale = 3.6;
+const double _yTalayScale = 2.9;
 const double _yBeyScale = 1.02;

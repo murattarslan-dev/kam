@@ -227,8 +227,7 @@ BattleRecord startBattle(
       botSide: Side.b,
       bot: def.bot,
       difficulty: def.difficulty,
-      // Hikaye savaşlarında bot hep önce Kalkana vurur (Murat 20 Ara).
-      tankFirst: true,
+      tankFirst: def.tankFirst,
     );
   }
   if (kind == 'world') {

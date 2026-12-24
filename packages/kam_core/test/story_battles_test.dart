@@ -38,7 +38,7 @@ double _winRate(
         Side.b,
         personality: def.bot,
         difficulty: def.difficulty,
-        tankFirst: true,
+        tankFirst: def.tankFirst,
         seed: g * 17 + 3,
       ),
     };

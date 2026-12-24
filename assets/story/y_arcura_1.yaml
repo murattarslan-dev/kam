@@ -138,6 +138,15 @@ scenes:
         sfx: kahkaha
         tr: "Gölge ağaç boyuna uzar. Bir kahkaha atar. Kahkahanın yankısı ormandan döner ve ikinci bir gölge olup yanına dikilir."
         en: "The shadow grows as tall as the trees. It laughs. The echo of its laughter comes back from the forest, becomes a second shadow and stands beside it."
+      - who: arcura
+        tr: "Boyu seni korkutmasın. Canı yandıkça küçülür. Küçüldükçe de tutması zorlaşır."
+        en: "Don't let its size scare you. The more it hurts, the smaller it gets. And the smaller it gets, the harder it is to catch."
+      - who: delikanli
+        tr: "Nereden biliyorsun?"
+        en: "How do you know?"
+      - who: arcura
+        tr: "Ben de öyleyim."
+        en: "I'm the same."
       - battle: y_yanki
 
   - id: eve_varinca

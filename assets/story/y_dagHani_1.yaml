@@ -94,6 +94,12 @@ scenes:
       - show: dagiyesi
         tr: "Taşı en alta, en sağlam yere yerleştirir."
         en: "It sets the stone at the very bottom, where it will hold best."
+      - show: dagiyesi
+        tr: "Bir taşı yığına koymaz. Delikanlının avucuna bırakır."
+        en: "One stone it does not set on the cairn. It leaves it in the young man's palm."
+      - who: dagiyesi
+        tr: "Yolcu taşı. Cebinde dursun. Ben durdukça o da seni tutar."
+        en: "A wayfarer's stone. Keep it in your pocket. As long as I stand, it will hold for you too."
 
   - id: cukur
     title: { tr: "Çukur", en: "The Pit" }
@@ -132,6 +138,13 @@ scenes:
         fx: shake
         tr: "Dağ iyesi çukurun önüne geçer, ayaklarını yere basar."
         en: "Mountain Spirit steps in front of the pit and plants its feet."
+      - show: bayanay
+        sfx: saldiri_tas
+        tr: "Bayanay kirişi bırakır. Ok delikanlının böğrünü bulur, cebindeki taşa değer, yana sıyrılır."
+        en: "Bayanay lets the string go. The arrow finds the young man's side, strikes the stone in his pocket and glances off."
+      - who: bayanay
+        tr: "Demek dağ seni de tutuyor."
+        en: "So the mountain holds for you as well."
       - battle: y_bayanay
 
   - id: bir_tas_daha
@@ -209,5 +222,5 @@ scenes:
         en: "Its name is not spoken."
       - show: delikanli
         face: 1
-        tr: "Delikanlı yerden bir taş alır, yığının tepesine koyar. Taş bu kez düşmez."
-        en: "The young man takes a stone from the ground and sets it on top of the cairn. This time it does not fall."
+        tr: "Delikanlı cebindeki taşı çıkarır, yığının tepesine koyar. Taş bu kez düşmez."
+        en: "The young man takes the stone from his pocket and sets it on top of the cairn. This time it does not fall."
