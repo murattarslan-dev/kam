@@ -180,8 +180,9 @@ class Herds extends StageEffect {
 
   final _herds = <Actor, List<Puppet>>{};
   late final sc.Node _horse;
+
+  /// Boştaki malzemeler; her atın solması kendine özeldir.
   late final List<sc.FmatMaterial> _skins;
-  int _used = 0;
 
   @override
   bool wants(ModelSpec spec) => spec.has('yilki');
@@ -190,7 +191,8 @@ class Herds extends StageEffect {
   Future<void> open(ArenaStage stage) async {
     _horse = await ModelBank.body('yilki');
     _skins = await [
-      for (var i = 0; i < _horses.length * 2; i++) ModelBank.material('golge'),
+      for (var i = 0; i < _horses.length * mostFighters; i++)
+        ModelBank.material('golge'),
     ].wait;
   }
 
@@ -198,6 +200,7 @@ class Herds extends StageEffect {
   void forget(Actor a) {
     for (final h in _herds.remove(a) ?? const <Puppet>[]) {
       h.dispose();
+      _skins.add(h.material);
     }
   }
 
@@ -211,7 +214,7 @@ class Herds extends StageEffect {
       if (k == null) continue;
       final herd = _herds[a] ??= [
         for (final _ in _horses)
-          Puppet(_horse.clone(), _skins[_used++ % _skins.length], stage.scene),
+          Puppet(_horse.clone(), _skins.removeLast(), stage.scene),
       ];
       for (final h in herd) {
         h.visible = false;

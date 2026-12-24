@@ -92,6 +92,7 @@ class Uzuv:
 
     def __init__(self, ad, ust, alt, uc, uzay, ip, tarak=None, el=False):
         self.dayak = None  # elde tutulan asanın yere basan ucu
+        self.yer = None  # o ucun yerdeki yüksekliği; verilmezse modeldeki yeri
         self.es = None  # öbür el: ikisi bir sapı tutuyorsa bu el onun peşinden gider
         self.ad, self.ust, self.alt, self.uc, self.uzay, self.tarak, self.el = ad, ust, alt, uc, uzay, tarak, el
         self.ip = np.array(ip, float)
@@ -161,7 +162,7 @@ class Iskelet:
                 Duc = donme(yon, v[6]) @ Duc
             if u.dayak is not None and v[7] > 1e-3:
                 Dy = yay_donme(u.yon0, birim(v[3:6]))
-                hedef = hedef + (np.r_[v[8:10], u.dayak[2]] - Dy @ (u.dayak - self.bas(u.uc)) - hedef) * min(v[7], 1)
+                hedef = hedef + (np.r_[v[8:10], u.dayak[2] if u.yer is None else u.yer] - Dy @ (u.dayak - self.bas(u.uc)) - hedef) * min(v[7], 1)
                 Duc = ara_donme(Duc, Dy, min(v[7], 1))
             if u.es is not None and v[7] > 1e-3:
                 es = self.uzuvlar[u.es]

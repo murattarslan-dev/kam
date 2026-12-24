@@ -454,6 +454,17 @@ class _Cloth {
   late final sc.Node node;
 }
 
+/// Yerden çıkan ellerin bir savaşçıya ait takımı.
+class _Hands {
+  _Hands(this.material, sc.Scene scene) : layer = Layer(material, scene);
+
+  final sc.FmatMaterial material;
+  final Layer layer;
+
+  void limb(List<vm.Vector3> path, List<double> radius) =>
+      layer.tube(path, (i) => radius[i], (_, _) => vm.Vector4.zero(), sides: 7);
+}
+
 class _Haze {
   double? scatter;
 
@@ -469,18 +480,23 @@ class Smokes extends StageEffect {
 
   final _state = <Actor, _Haze>{};
   final _spare = <_Cloth>[];
-  late final Layer _hands;
-  late final sc.FmatMaterial _handSkin;
+
+  /// Sırayla, o an el çıkaran savaşçılara verilir.
+  late final List<_Hands> _hands;
 
   @override
   bool wants(ModelSpec spec) => spec.has('duman');
 
   @override
   Future<void> open(ArenaStage stage) async {
-    _handSkin = await ModelBank.material('el');
-    _hands = Layer(_handSkin, stage.scene);
+    _hands = [
+      for (final m in await [
+        for (var i = 0; i < mostFighters; i++) ModelBank.material('el'),
+      ].wait)
+        _Hands(m, stage.scene),
+    ];
     for (final m in await [
-      for (var i = 0; i < 2; i++) ModelBank.material('ortu'),
+      for (var i = 0; i < mostFighters; i++) ModelBank.material('ortu'),
     ].wait) {
       _spare.add(_Cloth(m, stage.scene));
     }
@@ -518,7 +534,10 @@ class Smokes extends StageEffect {
 
   @override
   void step(ArenaStage stage, double dt) {
-    _hands.begin();
+    for (final h in _hands) {
+      h.layer.begin();
+    }
+    var hands = 0;
     for (final a in stage.actors) {
       final d = a.spec.effect('duman');
       if (d == null) continue;
@@ -531,10 +550,12 @@ class Smokes extends StageEffect {
       if (s == null) continue;
       _breath(a, s, d['nefes'] as Map<String, dynamic>, stage.layers, dt);
       if (d['eller'] case final Map<String, dynamic> h?) {
-        _grasp(a, s, h, stage);
+        _grasp(a, s, h, _hands[hands++ % _hands.length], stage);
       }
     }
-    _hands.commit();
+    for (final h in _hands) {
+      h.layer.commit();
+    }
   }
 
   void _body(
@@ -840,14 +861,20 @@ class Smokes extends StageEffect {
   ];
 
   /// Rakibin çevresinde topraktan yükselen, onu kavrayıp geri çekilen eller.
-  void _grasp(Actor a, Strike s, Map<String, dynamic> h, ArenaStage stage) {
+  void _grasp(
+    Actor a,
+    Strike s,
+    Map<String, dynamic> h,
+    _Hands hands,
+    ArenaStage stage,
+  ) {
     final t = a.t, now = stage.now;
     final out = number(h['cik']), hold = number(h['tut']);
     final sink = number(h['bat']), n = h['n'] as int;
     if (t <= out || t >= sink + 0.7) return;
     final center = s.foe.bone('kalca')..y = 0;
     final gone = ease(sink, sink + 0.65, t);
-    _handSkin.parameters
+    hands.material.parameters
       ..setFloat('sonme', gone)
       ..setFloat('zaman', now % 600);
     final up = v3(0, 1);
@@ -872,7 +899,7 @@ class Smokes extends StageEffect {
       final root = center + away * 0.74 + v3(0, -0.12);
       final elbow = step(root, up + away * 0.18 + side * sway, long * 0.55);
       final wrist = step(elbow, up + away * lean + side * sway, long * 0.5);
-      _limb([root, elbow, wrist], [0.085, 0.065, 0.045]);
+      hands.limb([root, elbow, wrist], [0.085, 0.065, 0.045]);
       final arm = (up + away * (lean * 1.3))..normalize();
       final inward = (arm * away.dot(arm) - away)..normalize();
       final k = 1.5 * rise + 0.01;
@@ -892,7 +919,7 @@ class Smokes extends StageEffect {
             ),
           );
         }
-        _limb(path, [0.03 * k, 0.03 * k, 0.027 * k, 0.018 * k, 0.008 * k]);
+        hands.limb(path, [0.03 * k, 0.03 * k, 0.027 * k, 0.018 * k, 0.008 * k]);
       }
       final thumb = [wrist, wrist - side * (0.07 * k)];
       thumb
@@ -910,7 +937,7 @@ class Smokes extends StageEffect {
             0.08 * k,
           ),
         );
-      _limb(thumb, [0.03 * k, 0.026 * k, 0.018 * k, 0.007 * k]);
+      hands.limb(thumb, [0.03 * k, 0.026 * k, 0.018 * k, 0.007 * k]);
       if (rise < 1) {
         _smoke(
           stage.layers,
@@ -923,13 +950,6 @@ class Smokes extends StageEffect {
       }
     }
   }
-
-  void _limb(List<vm.Vector3> path, List<double> radius) => _hands.tube(
-    path,
-    (i) => radius[i],
-    (_, _) => vm.Vector4.zero(),
-    sides: 7,
-  );
 }
 
 /// Itbarak'ın dişi geçmişken rakip de silkelenir.
@@ -970,8 +990,9 @@ class Hounds extends StageEffect {
 
   final _packs = <Actor, List<_Hound>>{};
   late final sc.Node _dog;
+
+  /// Boştaki malzemeler; her itin solması kendine özeldir.
   late final List<sc.FmatMaterial> _skins;
-  int _used = 0;
 
   @override
   bool wants(ModelSpec spec) => spec.has('golge');
@@ -980,7 +1001,7 @@ class Hounds extends StageEffect {
   Future<void> open(ArenaStage stage) async {
     _dog = await ModelBank.body('bozkurt_1');
     _skins = await [
-      for (var i = 0; i < 4; i++) ModelBank.material('golge'),
+      for (var i = 0; i < 2 * mostFighters; i++) ModelBank.material('golge'),
     ].wait;
   }
 
@@ -988,6 +1009,7 @@ class Hounds extends StageEffect {
   void forget(Actor a) {
     for (final h in _packs.remove(a) ?? const <_Hound>[]) {
       h.body.dispose();
+      _skins.add(h.body.material);
     }
   }
 
@@ -1001,10 +1023,7 @@ class Hounds extends StageEffect {
       if (g == null) continue;
       final pack = _packs[a] ??= [
         for (final side in const [-1, 1])
-          _Hound(
-            Puppet(_dog.clone(), _skins[_used++ % _skins.length], stage.scene),
-            side,
-          ),
+          _Hound(Puppet(_dog.clone(), _skins.removeLast(), stage.scene), side),
       ];
       final s = a.hitting;
       for (final h in pack) {

@@ -787,7 +787,11 @@ class _Trail {
 
   bool dry(double now) => path.isEmpty || now - path.last.born > _stay + _soak;
 
-  static const _rows = 14;
+  static const _rows = 18;
+
+  /// Çizilen şerit sudan bu kadar geniştir: kıyı çizgisini gölgelendirici
+  /// çizer, su şeridin düz kenarına hiç dayanmaz.
+  static const _room = 1.5;
 
   /// Suyun yüzü: öne yürüyen, tepesi sivri dalgalar. [a] enine, [s] boyuna yer.
   double _swell(double a, double s, double t) {
@@ -797,8 +801,20 @@ class _Trail {
         0.28 * crest(5.1 * s + 5.7 * a - 3.4 * t + seed);
   }
 
+  /// Yolun iki ucuna, kıyının kıvrılacağı yer eklenir.
+  List<({vm.Vector3 at, double half, double born})> _roomy() {
+    ({vm.Vector3 at, double half, double born}) past(int end, int near) {
+      final e = path[end], way = (e.at - path[near].at)..normalize();
+      return (at: e.at + way * (e.half * 0.5), half: e.half, born: e.born);
+    }
+
+    final n = path.length;
+    return [past(0, 1), ...path, past(n - 1, n - 2)];
+  }
+
   void paint(Layer film, double now) {
-    if (path.length < 2) return;
+    if (this.path.length < 2) return;
+    final path = _roomy();
     final run = <double>[0];
     for (var i = 1; i < path.length; i++) {
       run.add(run.last + path[i].at.distanceTo(path[i - 1].at));
@@ -811,20 +827,25 @@ class _Trail {
             ..normalize();
       final age = now - p.born;
       final dry = ((age - _stay) / _soak).clamp(0.0, 1.0);
-      final cap = math.min(run[i], run.last - run[i]) / p.half;
+      // Düz bir yol gibi durmasın: eni yer yer açılıp daralır, ekseni salınır.
+      final bend = run[i] * 1.5 + seed * 5;
+      final half = p.half * _room * (1 + 0.16 * math.sin(bend * 1.35 + 2));
+      final drift = 0.2 * p.half * math.sin(bend);
+      final cap = math.min(run[i], run.last - run[i]) / half;
       // Dalga geçince kabarık, sonra ağır ağır yatışır.
       final power =
           0.3 * (1 + 0.4 * math.exp(-2 * age)) * (1 - ease(0.05, 0.6, dry));
       for (var k = 0; k <= _rows; k++) {
         final side = k / _rows * 2 - 1;
         final d = side * side + math.pow(1 - math.min(cap, 1), 2);
-        final up = _swell(side * p.half, run[i], now);
+        final x = half * side + drift;
+        final up = _swell(x, run[i], now);
         points.add(
           p.at +
               v3(
-                way.z * p.half * side,
-                up * power * math.max(0, 1 - d * d * 1.2),
-                -way.x * p.half * side,
+                way.z * x,
+                up * power * math.max(0, 1 - d * d * 1.6),
+                -way.x * x,
               ),
         );
         ups.add(up);
@@ -878,7 +899,7 @@ class Seas extends StageEffect {
   Future<void> open(ArenaStage stage) async {
     _stage = stage;
     _material = await [
-      for (var i = 0; i < 2; i++) ModelBank.material('dalga'),
+      for (var i = 0; i < mostFighters; i++) ModelBank.material('dalga'),
     ].wait;
   }
 
