@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'ambience.dart';
+import 'music.dart';
 import 'sfx.dart';
 
 /// Uygulamanın her yerinde tıklama sesi (Murat 17 Ara: "her tıklanabilir
@@ -35,6 +36,7 @@ class _TapSoundsState extends State<TapSounds> {
   void _down(PointerDownEvent e) {
     _downs[e.pointer] = (e.position, e.timeStamp);
     // Tarayıcı sesi ilk dokunuşa dek açmaz.
+    Music.instance.unlock();
     Sfx.instance.unlock();
     Ambience.instance.unlock();
   }
