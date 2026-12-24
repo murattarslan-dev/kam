@@ -16,6 +16,9 @@
 	     AdMob'daki gerçek iOS kimliğiyle değişecek. -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<!-- Apple'a bildirim kaydı izinden sonra başlar (push_service.dart). -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>

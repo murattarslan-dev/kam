@@ -1,6 +1,7 @@
 """App Store Connect'e bağlanır, Kam kaydını denetler ve takım kimliğini yazar.
 
-Ortam: APPLE_KEY_ID, APPLE_ISSUER_ID, KEY_FILE (.p8 yolu). Yalnız okur.
+Ortam: APPLE_KEY_ID, APPLE_ISSUER_ID, KEY_FILE (.p8 yolu). Kam kimliğinde
+bildirim yetkisi (Push Notifications) kapalıysa açar; başka bir şey yazmaz.
 """
 import json
 import os
@@ -25,10 +26,14 @@ token = jwt.encode(
 )
 
 
-def get(path):
+def call(path, body=None):
     req = urllib.request.Request(
         "https://api.appstoreconnect.apple.com/v1/" + path,
-        headers={"Authorization": "Bearer " + token},
+        data=json.dumps(body).encode() if body else None,
+        headers={
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+        },
     )
     try:
         with urllib.request.urlopen(req) as r:
@@ -39,15 +44,35 @@ def get(path):
 
 # Süzgeç önek eşleştirir; tam kimliği kendimiz seçeriz.
 ids = [
-    b["attributes"]
-    for b in get(f"bundleIds?filter[identifier]={BUNDLE}&limit=200")
+    b
+    for b in call(f"bundleIds?filter[identifier]={BUNDLE}&limit=200")
     if b["attributes"]["identifier"] == BUNDLE
 ]
 if not ids:
     sys.exit(f"::error::Apple hesabında {BUNDLE} kimliği yok.")
 if not any(
     a["attributes"]["bundleId"] == BUNDLE
-    for a in get(f"apps?filter[bundleId]={BUNDLE}")
+    for a in call(f"apps?filter[bundleId]={BUNDLE}")
 ):
     sys.exit(f"::error::App Store Connect'te {BUNDLE} uygulaması yok.")
-print(ids[0]["seedId"])
+
+app_id = ids[0]["id"]
+if not any(
+    c["attributes"]["capabilityType"] == "PUSH_NOTIFICATIONS"
+    for c in call(f"bundleIds/{app_id}/bundleIdCapabilities")
+):
+    call(
+        "bundleIdCapabilities",
+        {
+            "data": {
+                "type": "bundleIdCapabilities",
+                "attributes": {"capabilityType": "PUSH_NOTIFICATIONS"},
+                "relationships": {
+                    "bundleId": {"data": {"type": "bundleIds", "id": app_id}}
+                },
+            }
+        },
+    )
+    print("Kam kimliğinde bildirim yetkisi açıldı.", file=sys.stderr)
+
+print(ids[0]["attributes"]["seedId"])

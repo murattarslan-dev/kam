@@ -17,15 +17,27 @@ import '../widgets/parchment.dart';
 /// İzin ilk açılışta istenmez: önsöz bitince, reddedilmediyse ilk turnuva
 /// kaydında bir kez daha sorulur; sonrası Ayarlar > Bildirimler'de.
 ///
-/// Şimdilik yalnız Android. iOS, Apple'ın bildirim anahtarı Firebase'e
-/// eklenince [supported]'a katılacak; web test sürümünde bildirim yok.
+/// iPhone'a gönderim için Apple'ın bildirim anahtarı Firebase'e yüklü olmalı
+/// (tool/push/README.md). Web test sürümünde bildirim yok.
 class PushService extends ChangeNotifier {
   PushService._();
 
   static final PushService instance = PushService._();
 
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || _isIos);
+
+  static bool get _isIos => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Firebase'deki iPhone kaydı (gizli değildir). Android'inki
+  /// android/app/src/main/res/values/firebase.xml'de.
+  static const _iosOptions = FirebaseOptions(
+    apiKey: 'AIzaSyAhAQjj1U4EFODeABMffhNP4JobjI7KWho',
+    appId: '1:430093785717:ios:20ddeea321faae240d363c',
+    messagingSenderId: '430093785717',
+    projectId: 'kam-1a8ab',
+    iosBundleId: 'com.murattarslan.kam',
+  );
 
   static const _channel = MethodChannel('kam/push');
   static const _askedKey = 'push_asked';
@@ -52,7 +64,7 @@ class PushService extends ChangeNotifier {
     try {
       if (!_started) {
         _started = true;
-        await Firebase.initializeApp();
+        await Firebase.initializeApp(options: _isIos ? _iosOptions : null);
         final fm = FirebaseMessaging.instance;
         // Jeton arayüzü eski sayılıyor ama yerine gelen kurulum kimliği
         // ayrı bir manifest anahtarı ister; sunucu jetona gönderir.
@@ -92,9 +104,24 @@ class PushService extends ChangeNotifier {
         status == AuthorizationStatus.provisional;
     if (_allowed != was) notifyListeners();
     if (!_allowed) return;
+    if (_isIos && !await _appleReady()) return;
     // ignore: deprecated_member_use
     final token = await FirebaseMessaging.instance.getToken();
     if (token != null) await _register(token);
+  }
+
+  /// iPhone'da Firebase jetonu ancak Apple'ınki gelince alınır; Apple'a kayıt
+  /// izinden sonra başlar (Info.plist'te kapalı). Geç gelirse jeton
+  /// onTokenRefresh ile kaydedilir.
+  Future<bool> _appleReady() async {
+    final fm = FirebaseMessaging.instance;
+    await fm.setAutoInitEnabled(true);
+    for (var i = 0; i < 20; i++) {
+      if (await fm.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    debugPrint('Bildirim: Apple jetonu gelmedi');
+    return false;
   }
 
   (String, String?)? _registered;
@@ -104,9 +131,7 @@ class PushService extends ChangeNotifier {
     if (!_allowed || _registered == key) return;
     final r = await GameServer.instance.call('push_register', {
       'token': token,
-      'platform': defaultTargetPlatform == TargetPlatform.iOS
-          ? 'ios'
-          : 'android',
+      'platform': _isIos ? 'ios' : 'android',
       'lang': appIsTurkish ? 'tr' : 'en',
     });
     if (r.ok) {
@@ -116,7 +141,7 @@ class PushService extends ChangeNotifier {
     }
   }
 
-  /// Telefonun izin penceresini açar. Oyuncu daha önce reddettiyse Android
+  /// Telefonun izin penceresini açar. Oyuncu daha önce reddettiyse telefon
   /// pencereyi göstermez; o zaman telefonun ayar sayfası açılır.
   Future<void> turnOn() async {
     if (!_started) return;
