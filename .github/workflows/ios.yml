@@ -51,9 +51,6 @@ jobs:
           plutil -p $app/Info.plist
           ls $app/Frameworks
           find $app -name PrivacyInfo.xcprivacy
-          # Flutter'ın Mac'te güncellediği proje dosyaları (repoya alınmak üzere).
-          git status --short
-          echo KAM_DIFF; git add -A ios; git diff --cached --binary ios; echo KAM_DIFF_END
 
   benzetici:
     runs-on: macos-26
