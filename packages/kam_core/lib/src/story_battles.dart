@@ -10,6 +10,15 @@ library;
 
 import 'package:kam_engine/kam_engine.dart';
 
+/// Hikaye savaşlarının kural sürümü. Uygulama savaşı kendi kurallarıyla
+/// yeniden kurduğu için bildiği sürümü savaşı açarken söyler; söylemeyen
+/// (Play'deki eski paketler) 1 sayılır ve eski savaşı oynar. Hikaye savaşının
+/// kuralı ya da dengesi değişirse bu sayı artar, eskisi de çalışmaya devam
+/// eder.
+///
+/// 1: 24 Ara 2026 öncesi. 2: kısa savaşlar, Kut hamleleri, ağır darbe.
+const storyRules = 2;
+
 class StoryBattleDef {
   const StoryBattleDef({
     required this.scene,
@@ -23,6 +32,7 @@ class StoryBattleDef {
     this.tactics = true,
     this.heavy = true,
     this.pace = const StoryPace(),
+    this.legacySeed,
   });
 
   /// Sahnenin savaşı: kim var, hangi olaylar olur. Ortak kurallar ve tempo
@@ -39,9 +49,25 @@ class StoryBattleDef {
   /// Savaşın uzunluğu ve sertliği.
   final StoryPace pace;
 
-  /// Sahnenin kurduğu savaş (ekip gelişimsiz).
-  BattleSetup setup() {
+  /// Eski kurallarda ([storyRules] 1) sahnenin başka bir zarı varsa.
+  final int? legacySeed;
+
+  /// Sahnenin kurduğu savaş (ekip gelişimsiz). [rules]: savaşı açan
+  /// uygulamanın bildiği kurallar; 1 ise tempo, Kut hamleleri ve ağır darbe
+  /// yoktur.
+  BattleSetup setup({int rules = storyRules}) {
     final st = scene();
+    if (rules < 2) {
+      return BattleSetup(
+        mode: st.mode,
+        seed: legacySeed ?? st.seed,
+        firstSide: st.firstSide,
+        gentleman: st.gentleman,
+        a: st.a,
+        b: st.b,
+        scenario: st.scenario,
+      );
+    }
     UnitSetup foe(UnitSetup u) {
       final b = u.baseStats ?? u.def.baseStats;
       return UnitSetup(
@@ -106,8 +132,8 @@ class StoryBattleDef {
 
   /// [own]: oyuncunun kahramanları (kimlik → gelişimiyle kurulumu).
   /// Listede olmayan kahraman sahnenin kurulumuyla girer.
-  BattleSetup setupWith(Map<String, UnitSetup> own) {
-    final st = setup();
+  BattleSetup setupWith(Map<String, UnitSetup> own, {int rules = storyRules}) {
+    final st = setup(rules: rules);
     if (own.isEmpty) return st;
     UnitSetup pick(UnitSetup u) {
       final o = guests.contains(u.def.id) ? null : own[u.def.id];
@@ -626,7 +652,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
     'Itbarak sürüsü',
     pace: const StoryPace(0.55, 2),
     target: const StoryTarget(5, 1),
+    // 2201 yeni tempoda dengesizdi; eski uygulamalar onunla açar.
     seed: 2211,
+    legacySeed: 2201,
     field: const [
       UnitSetup(def: Roster.dagHani),
       UnitSetup(def: Roster.tulpar),
@@ -1291,6 +1319,7 @@ StoryBattleDef _boss(
 StoryBattleDef _pack(
   String botName, {
   StoryPace pace = const StoryPace(),
+  int? legacySeed,
   bool heavy = true,
   required StoryTarget target,
   Set<String> guests = const {},
@@ -1302,6 +1331,7 @@ StoryBattleDef _pack(
   List<ScenarioEvent> scenario = const [],
 }) => StoryBattleDef(
   pace: pace,
+  legacySeed: legacySeed,
   heavy: heavy,
   botName: botName,
   target: target,

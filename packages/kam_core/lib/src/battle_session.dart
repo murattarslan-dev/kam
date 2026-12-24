@@ -95,6 +95,7 @@ class BattleRecord {
   BattleRecord({
     required this.kind,
     this.story,
+    this.rules = 1,
     this.world,
     this.setupJson,
     this.team = const [],
@@ -114,6 +115,9 @@ class BattleRecord {
   /// `battles.kind`: 'hikaye' ya da 'hazirlik'.
   final String kind;
   final String? story;
+
+  /// Hikaye savaşının kural sürümü ([storyRules]); kayıtta yoksa eski.
+  final int rules;
 
   /// Üç Dünya bölümü: rakip (boss dahil) JSON'a yazılmaz, bölümden kurulur.
   final WorldRun? world;
@@ -137,7 +141,7 @@ class BattleRecord {
     if (story != null) {
       final def = storyBattleDefs[story];
       if (def == null) throw const GameRuleError('bad_story');
-      return def.setupWith({for (final u in team) u.def.id: u});
+      return def.setupWith({for (final u in team) u.def.id: u}, rules: rules);
     }
     if (world case final w?) {
       return worldSetup(
@@ -155,6 +159,7 @@ class BattleRecord {
   Map<String, Object?> toJson() => {
     'kind': kind,
     if (story != null) 'story': story,
+    if (rules > 1) 'rules': rules,
     if (world != null) 'world': world!.toJson(),
     if (setupJson != null) 'setup': setupJson,
     if (team.isNotEmpty) 'team': [for (final u in team) encodeUnit(u)],
@@ -172,6 +177,7 @@ class BattleRecord {
     return BattleRecord(
       kind: j['kind'] as String? ?? 'hazirlik',
       story: j['story'] as String?,
+      rules: (j['rules'] as num?)?.toInt() ?? 1,
       world: j['world'] is Map
           ? WorldRun.fromJson(Map<String, Object?>.from(j['world'] as Map))
           : null,
@@ -221,6 +227,7 @@ BattleRecord startBattle(
     return BattleRecord(
       kind: 'hikaye',
       story: id,
+      rules: ((args['rules'] as num?)?.toInt() ?? 1).clamp(1, storyRules),
       team: team,
       rewards: team.isNotEmpty && d.firstPlay(storyBattleChapter[id]!),
       humans: {Side.a},
@@ -556,7 +563,9 @@ BattleRewards settleBattle(
   final own = {for (final u in record.team) u.def.id};
   return d.applyBattle(
     growthOnly: story,
-    xpFactor: storyBattleDefs[record.story]?.pace.xp ?? 1,
+    xpFactor: record.rules < 2
+        ? 1
+        : storyBattleDefs[record.story]?.pace.xp ?? 1,
     team: [
       for (final u in s.sideOf(me).units)
         if (!story || own.contains(u.def.id))

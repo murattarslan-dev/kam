@@ -108,8 +108,11 @@ class BattleRoom {
   /// Savaşı sunucuda açar. Hikaye: `{kind: story, story: id}`; hazırlık:
   /// `{kind: practice, team, rival, rivalTier, rivalLevel, first, bot,
   /// difficulty}`. Açılamazsa null.
-  static Future<BattleRoom?> start(Map<String, Object?> args) async =>
-      fromReply(await GameServer.instance.call('battle_start', args), args);
+  static Future<BattleRoom?> start(Map<String, Object?> args) async {
+    // Sunucu savaşı bu uygulamanın bildiği kurallarla açsın.
+    final a = args['kind'] == 'story' ? {...args, 'rules': storyRules} : args;
+    return fromReply(await GameServer.instance.call('battle_start', a), a);
+  }
 
   /// battle_start cevabından oda (hata koduna bakmak isteyenler için).
   static Future<BattleRoom?> fromReply(
@@ -145,7 +148,11 @@ class BattleRoom {
       final (id, raw) = found;
       final record = BattleRecord.fromJson(raw);
       final setup = record.setup();
-      final args = {'kind': 'story', 'story': record.story};
+      final args = {
+        'kind': 'story',
+        'story': record.story,
+        'rules': storyRules,
+      };
       final log = await BattleRoom._(
         id,
         record,
