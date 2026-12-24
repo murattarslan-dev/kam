@@ -292,6 +292,14 @@ class PlayerData {
     return false;
   }
 
+  /// Kahraman listede tanınır mı (Murat 24 Ara): sahip olunan ya da yan
+  /// hikayesi açılmış kahraman. Ötekiler karanlık siluet olarak durur.
+  bool revealed(String id) {
+    if (owns(id)) return true;
+    final s = readySideStoryOf(id);
+    return s != null && sideState(s) != SideStoryState.hidden;
+  }
+
   int bonusStarsOf(String id) =>
       EconomyRules.bonusStars(starsOf(id), ownedTier(id));
 
@@ -306,7 +314,21 @@ class PlayerData {
   /// Sahip olunan kademe: koşullar dolunca "Kademe atlat" ile çıkılır.
   int ownedTier(String id) => eligibleTier(id).clamp(1, promotedOf(id));
 
-  bool canPromote(String id) => promotedOf(id) < eligibleTier(id);
+  bool canPromote(String id) =>
+      promotedOf(id) < eligibleTier(id) && storyAllows(id, promotedOf(id) + 1);
+
+  /// [tier]. kademenin hikaye şartı (Murat 24 Ara): yan hikayenin
+  /// 1. bölümü kahramanı, 2. bölümü 2. kademeyi, 3. bölümü 3. kademeyi açar.
+  /// Ana hikayede ekibe katılan kahramanı katıldığı bölüm açar. Yan hikayesi
+  /// oyunda olmayan kahraman açılmaz. Şart yalnız yeni açılış ve yeni kademede
+  /// aranır; oyuncunun açtığı kahraman ve atladığı kademe geri alınmaz.
+  bool storyAllows(String id, int tier) {
+    if (tier == 1) {
+      final join = joinChapterOf(id);
+      if (join != null) return storyDone > storyChapterIds.indexOf(join);
+    }
+    return readySideStoryOf(id) != null && sideDone(id) >= tier;
+  }
 
   /// Şu anki uyum (götürülmediği günlerin kaybı işlenmiş).
   double bondOf(String id, int now) {
@@ -531,7 +553,8 @@ class PlayerData {
     }
   }
 
-  /// Parça ekler; sahip olunmayan kahraman 10 parçada açılır. Açılanlar
+  /// Parça ekler; sahip olunmayan kahraman 10 parça ve hikaye şartıyla
+  /// ([storyAllows]) açılır, şart dolana dek parçalar birikir. Açılanlar
   /// döner.
   Set<String> addShards(Map<String, int> add) {
     final opened = <String>{};
@@ -550,7 +573,9 @@ class PlayerData {
     final opened = <String>{};
     for (final h in coreHeroes) {
       final n = shardsOf(h.id);
-      if (n >= EconomyRules.unlockShards && !owns(h.id)) {
+      if (n >= EconomyRules.unlockShards &&
+          !owns(h.id) &&
+          storyAllows(h.id, 1)) {
         shards[h.id] = n - EconomyRules.unlockShards;
         unlocked.add(h.id);
         opened.add(h.id);
@@ -814,13 +839,15 @@ class PlayerData {
     return ChapterReward(loot: loot, opened: addShards(loot.shards));
   }
 
-  /// Yan hikaye bölümü bitti; son bölümle kahraman ve ödül gelir.
+  /// Yan hikaye bölümü bitti: kahramanının parçası, son bölümde akçe. Bölüm
+  /// aynı zamanda hikaye şartıdır; parçası yeten kahraman hemen açılır.
   bool finishSideEpisode(String sideId, int episode) {
     final s = sideStoryDefs.where((s) => s.id == sideId).firstOrNull;
     _need(s != null, 'bad_side');
-    _need(sideState(s!) == SideStoryState.open, 'side_closed');
+    _need(s!.ready && sideState(s) == SideStoryState.open, 'side_closed');
     if (episode != sideDone(s.id)) return false;
     side[s.id] = episode + 1;
+    addShards({s.id: EconomyRules.sideStoryShards});
     if (side[s.id]! >= s.episodes) akce += EconomyRules.sideStoryAkce;
     return true;
   }

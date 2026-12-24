@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
 import '../audio/sfx.dart';
+import '../economy/economy_rules.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -11,6 +13,7 @@ import 'hero_bond.dart';
 import 'hero_catalog.dart';
 import 'hero_detail_screen.dart';
 import 'hero_progress.dart';
+import 'hero_shards.dart';
 import 'hero_xp.dart';
 import 'trait_row.dart';
 import '../../sandbox/battle_hud.dart' show HeroFrameCard;
@@ -103,6 +106,10 @@ class _HeroesTabState extends State<HeroesTab> {
       // Sahip olunanlar önde; hikayede kazanılacaklar arkada, kilitli.
       final oa = HeroProgress.owns(a.id), ob = HeroProgress.owns(b.id);
       if (oa != ob) return oa ? -1 : 1;
+      // Tanınmayanlar en sonda, sabit sırada (sıralama bilgi sızdırmasın).
+      final ra = HeroProgress.revealed(a.id), rb = HeroProgress.revealed(b.id);
+      if (ra != rb) return ra ? -1 : 1;
+      if (!ra) return order[a.id]!.compareTo(order[b.id]!);
       final c = switch (_sort) {
         HeroSort.team => 0,
         HeroSort.name => a.name(l).compareTo(b.name(l)),
@@ -190,6 +197,10 @@ class _HeroesTabState extends State<HeroesTab> {
       for (final h in heroCatalog)
         if (_team == null || h.team == _team) h,
     ]);
+    final known = [
+      for (final h in list)
+        if (HeroProgress.revealed(h.id)) h,
+    ];
     return LayoutBuilder(
       builder: (context, box) {
         // Telefonda 3 sütun, genişledikçe artar; kart ~120-160 nokta.
@@ -310,27 +321,79 @@ class _HeroesTabState extends State<HeroesTab> {
                       : 0.72,
                 ),
                 itemCount: list.length,
-                itemBuilder: (context, i) => HeroCard(
-                  hero: list[i],
-                  owned: HeroProgress.owns(list[i].id),
-                  subtitle: HeroProgress.owns(list[i].id)
-                      ? _sortValue(l, list[i])
-                      : l.heroLocked,
-                  onTap: () {
-                    Sfx.instance.play(SfxSound.kartSec);
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            HeroDetailScreen(heroes: list, initial: i),
+                itemBuilder: (context, i) => !HeroProgress.revealed(list[i].id)
+                    ? VeiledHeroCard(hero: list[i])
+                    : HeroCard(
+                        hero: list[i],
+                        owned: HeroProgress.owns(list[i].id),
+                        subtitle: HeroProgress.owns(list[i].id)
+                            ? _sortValue(l, list[i])
+                            : l.heroLocked,
+                        onTap: () {
+                          Sfx.instance.play(SfxSound.kartSec);
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  HeroDetailScreen(heroes: known, initial: i),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// Yan hikayesi henüz açılmamış kahraman (Murat 24 Ara): karanlık siluet ve
+/// "?"; adı, görseli ve bilgileri görünmez. Biriken parçası altta yazar ki
+/// oyuncu parçanın kaybolmadığını görsün.
+class VeiledHeroCard extends StatelessWidget {
+  const VeiledHeroCard({super.key, required this.hero, this.compact = false});
+
+  final HeroEntry hero;
+
+  /// Envanterdeki küçük kart: parça sayısı kartın altında ayrıca yazar.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final have = HeroShards.instance.shardsOf(hero.id);
+    final art = hero.art(1);
+    return Semantics(
+      button: true,
+      label: tx('Gizli kahraman', 'Hidden hero'),
+      child: GestureDetector(
+        onTap: () {
+          Sfx.instance.play(SfxSound.tiklama);
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              parchmentSnack(
+                tx(
+                  'Bu kahraman yan hikayesi açılınca ortaya çıkar.',
+                  'This hero appears once their side story opens.',
+                ),
+              ),
+            );
+        },
+        child: HeroFrameCard(
+          team: hero.team,
+          element: hero.element,
+          role: hero.role,
+          name: '?',
+          art: art,
+          focus: hero.cardFocus,
+          compact: compact,
+          veiled: true,
+          subtitle: compact || have == 0
+              ? null
+              : L.of(context).heroShardsUnlock(have, EconomyRules.unlockShards),
+        ),
+      ),
     );
   }
 }

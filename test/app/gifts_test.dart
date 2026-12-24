@@ -165,14 +165,15 @@ void main() {
     }
   }
 
-  testWidgets('kod: kahraman açılır, ikinci kez kullanılamaz', (tester) async {
+  testWidgets('kod: parçalar gelir, ikinci kez kullanılamaz', (tester) async {
     await open(tester, linked: false);
     await redeem(tester, 'YANLIS');
     expect(find.text('Böyle bir kod yok.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
 
     await redeem(tester, 'TEPEGOZ111', reward: true);
-    expect(GameServer.instance.data.owns('tepegoz'), isTrue);
+    expect(GameServer.instance.data.shardsOf('tepegoz'), 10);
+    expect(GameServer.instance.data.owns('tepegoz'), isFalse);
     expect(find.text('+10'), findsOneWidget);
     expect(find.textContaining('Tepegöz'), findsWidgets);
     await shot(tester, 'kod_odul');

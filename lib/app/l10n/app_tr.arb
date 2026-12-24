@@ -998,7 +998,7 @@
   "heroStars": "Yıldızlar",
   "heroStarBonus": "Yıldız gücü +%{pct}, savaşta evrimle açılır",
   "@heroStarBonus": {"placeholders": {"pct": {"type": "int"}}},
-  "heroShardsUnlock": "{have}/{need} parça: {need} parçada açılır",
+  "heroShardsUnlock": "{have}/{need} parça",
   "@heroShardsUnlock": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
   "heroShardsHave": "Elde {n} parça",
   "@heroShardsHave": {"placeholders": {"n": {"type": "int"}}},

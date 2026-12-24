@@ -1319,7 +1319,7 @@ class LTr extends L {
 
   @override
   String heroShardsUnlock(int have, int need) {
-    return '$have/$need parça: $need parçada açılır';
+    return '$have/$need parça';
   }
 
   @override

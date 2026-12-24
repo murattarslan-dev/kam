@@ -1,14 +1,17 @@
 /// Kahraman detayındaki yıldız yolu (Murat 19 Ara): açılmamış kahramanda
-/// 10 parçalık açılış çubuğu; açık kahramanda 3 sıra × 5 yıldız (2. kademe
+/// 10 parçalık açılış çubuğu ve hikaye şartı; açık kahramanda 3 sıra × 5 yıldız (2. kademe
 /// yolu bronz, 3. kademe yolu altın, 3. kademeden sonrası ak ışık), sonraki
 /// yıldızın parça çubuğu, bedeli ve "Yıldız doldur" düğmesi.
 library;
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show joinChapterOf, readySideStoryOf;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/economy_rules.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
+import '../story/story_map_data.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -42,6 +45,8 @@ class StarPath extends StatelessWidget {
             l.heroShardsUnlock(have, EconomyRules.unlockShards),
             have / EconomyRules.unlockShards,
           ),
+          const SizedBox(height: 6),
+          _StoryCond(heroId: heroId, tier: 1),
         ],
       );
     }
@@ -188,23 +193,6 @@ class _TierUp extends StatelessWidget {
     final needLevel = XpRules.tierLevels[tier - 1];
     final needKam = KamRules.tierGate[tier - 1];
     final ready = HeroProgress.canPromote(heroId);
-    Widget cond(String text, bool ok) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          ok ? Icons.check_circle : Icons.radio_button_unchecked,
-          size: 16,
-          color: ok ? KamColors.gold : KamColors.boneDim,
-        ),
-        const SizedBox(width: 6),
-        Text(
-          text,
-          style: StarPath._small.copyWith(
-            color: ok ? KamColors.bone : KamColors.boneDim,
-          ),
-        ),
-      ],
-    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -218,12 +206,13 @@ class _TierUp extends StatelessWidget {
           spacing: 14,
           runSpacing: 2,
           children: [
-            cond(
+            _Cond(
               l.heroCondStars(stars.clamp(0, needStars), needStars),
               stars >= needStars,
             ),
-            cond(l.heroCondLevel(level, needLevel), level >= needLevel),
-            cond(l.heroCondKam(kam, needKam), kam >= needKam),
+            _Cond(l.heroCondLevel(level, needLevel), level >= needLevel),
+            _Cond(l.heroCondKam(kam, needKam), kam >= needKam),
+            _StoryCond(heroId: heroId, tier: tier),
           ],
         ),
         const SizedBox(height: 8),
@@ -260,6 +249,65 @@ class _TierUp extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Dolan/dolmayan şart satırı.
+class _Cond extends StatelessWidget {
+  const _Cond(this.text, this.ok);
+
+  final String text;
+  final bool ok;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(
+        ok ? Icons.check_circle : Icons.radio_button_unchecked,
+        size: 16,
+        color: ok ? KamColors.gold : KamColors.boneDim,
+      ),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          text,
+          style: StarPath._small.copyWith(
+            color: ok ? KamColors.bone : KamColors.boneDim,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Hikaye şartı (Murat 24 Ara): ekibe katıldığı bölüm ya da yan hikayesinin
+/// o kademeye denk bölümü.
+class _StoryCond extends StatelessWidget {
+  const _StoryCond({required this.heroId, required this.tier});
+
+  final String heroId;
+  final int tier;
+
+  @override
+  Widget build(BuildContext context) {
+    final join = tier == 1 ? joinChapterOf(heroId) : null;
+    final String text;
+    if (join != null) {
+      final c = storyChapters.firstWhere((c) => c.id == join);
+      final name = c.book == 0
+          ? tx('Önsöz ${c.index}', 'Prologue ${c.index}')
+          : '${c.book}.${c.index}';
+      text = tx('Hikaye: $name bitince', 'Story: finish $name');
+    } else if (readySideStoryOf(heroId) != null) {
+      text = tx('Yan hikaye: $tier. bölüm', 'Side story: episode $tier');
+    } else {
+      text = tx(
+        'Yan hikaye: $tier. bölüm (yakında)',
+        'Side story: episode $tier (coming soon)',
+      );
+    }
+    return _Cond(text, HeroProgress.storyAllows(heroId, tier));
   }
 }
 

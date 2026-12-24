@@ -1,6 +1,6 @@
 /// Oyuncunun sahip olduğu kahramanlar (Murat 18 Ara): oyuna kahramansız
-/// başlanır. Kahraman yan hikayesi bitince ya da 10 parçası birikince
-/// (Murat 19 Ara; yan hikaye 10 parçaya denk) kazanılır.
+/// başlanır. Kahraman 10 parçası birikince ve hikaye şartı dolunca (Murat
+/// 24 Ara: ekibe katıldığı bölüm ya da yan hikayesinin 1. bölümü) kazanılır.
 ///
 /// Kural ve veri sunucuda (packages/kam_core PlayerData.owns).
 library;

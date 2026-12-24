@@ -63,16 +63,22 @@ void main() {
     expect(await Market.trade(od, od, 1), TradeResult.same);
   });
 
-  test('parça alınca 10\'da kahraman açılır; parça verilebilir', () async {
-    await start(akce: 100000);
-    final opened = <String>{};
-    const shard = TradeItem.shard('tepegoz');
-    expect(await Market.trade(akce, shard, 12, opened: opened), TradeResult.ok);
-    expect(opened, {'tepegoz'});
-    expect(HeroShards.instance.shardsOf('tepegoz'), 2);
-    expect(await Market.trade(shard, akce, 100), TradeResult.ok);
-    expect(HeroShards.instance.shardsOf('tepegoz'), 1);
-  });
+  test(
+    'yan hikayesi gelmeyen kahramanın parçası birikir, takas edilir',
+    () async {
+      await start(akce: 100000);
+      final opened = <String>{};
+      const shard = TradeItem.shard('tepegoz');
+      expect(
+        await Market.trade(akce, shard, 12, opened: opened),
+        TradeResult.ok,
+      );
+      expect(opened, isEmpty);
+      expect(HeroShards.instance.shardsOf('tepegoz'), 12);
+      expect(await Market.trade(shard, akce, 100), TradeResult.ok);
+      expect(HeroShards.instance.shardsOf('tepegoz'), 11);
+    },
+  );
 
   test(
     'raflar: gün içinde sabit, sınır dolunca tükenir, ertesi gün yenilenir',

@@ -2344,7 +2344,7 @@ abstract class L {
   /// No description provided for @heroShardsUnlock.
   ///
   /// In tr, this message translates to:
-  /// **'{have}/{need} parça: {need} parçada açılır'**
+  /// **'{have}/{need} parça'**
   String heroShardsUnlock(int have, int need);
 
   /// No description provided for @heroShardsHave.
