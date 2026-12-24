@@ -928,11 +928,12 @@ Future<void> showChapterSheet(
 /// bölüm"e dokunulursa sıradaki bölüm hemen açılır (Murat 20 Ara).
 ///
 /// [locked] (ilk açılış): [c] bitmeden çıkılamaz; yarım kalmış savaşı
-/// sorulmadan sürer.
+/// sorulmadan sürer. [onSignIn] verilirse o bölümde "Hesabım var" çıkar.
 Future<void> playChapter(
   BuildContext context,
   StoryChapter c, {
   bool locked = false,
+  Future<void> Function(BuildContext context)? onSignIn,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = L.of(context);
@@ -971,6 +972,7 @@ Future<void> playChapter(
       script,
       hasNext: nextScript != null,
       closable: !locked || chapter != c,
+      onSignIn: chapter == c ? onSignIn : null,
       onFinished: index == progress.done
           ? () => progress.finishChapter(index)
           : null,
