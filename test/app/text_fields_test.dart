@@ -81,6 +81,7 @@ void main() {
       find.byTooltip('Adı değiştir'),
       1,
     ),
+    'hediye_kodu': (() => const ProfileScreen(), find.text('KOD GİR'), 1),
     'arkadas_ara': (
       () {
         FriendService.state.value = const FriendState(loaded: true);

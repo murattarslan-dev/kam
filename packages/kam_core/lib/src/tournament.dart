@@ -51,6 +51,7 @@ class TourPrize {
     this.crystals = 0,
     this.akce = 0,
     this.shards = 0,
+    this.heroes = const {},
     this.sticker,
   });
 
@@ -60,6 +61,9 @@ class TourPrize {
   /// Seçmeli parça: oyuncu hangi kahramana gideceğini seçer.
   final int shards;
 
+  /// Belirli kahramanların parçaları (kahraman → adet; hediye kodu).
+  final Map<String, int> heroes;
+
   /// Çıkartma seti.
   final String? sticker;
 
@@ -67,6 +71,7 @@ class TourPrize {
     if (crystals > 0) 'crystals': crystals,
     if (akce > 0) 'akce': akce,
     if (shards > 0) 'shards': shards,
+    if (heroes.isNotEmpty) 'heroes': heroes,
     if (sticker != null) 'sticker': sticker,
   };
 
@@ -76,10 +81,42 @@ class TourPrize {
       crystals: i('crystals'),
       akce: i('akce'),
       shards: i('shards'),
+      heroes: {
+        for (final e in (j['heroes'] as Map? ?? const {}).entries)
+          if (e.value case final num n when n >= 1) '${e.key}': n.toInt(),
+      },
       sticker: j['sticker'] as String?,
     );
   }
+
+  /// Elle yazılmış ödülü denetleyerek okur (hediye kodu tablosu): yanlış
+  /// yazılmış alan, kahraman ya da çıkartma `bad_prize` verir; böylece kod
+  /// boşa harcanmaz.
+  factory TourPrize.checked(Object? json) {
+    const bad = GameRuleError('bad_prize');
+    if (json is! Map || json.isEmpty) throw bad;
+    bool count(Object? v) => v is num && v >= 1 && v == v.truncate();
+    for (final e in json.entries) {
+      final v = e.value;
+      final ok = switch (e.key) {
+        'crystals' || 'akce' || 'shards' => count(v),
+        'heroes' =>
+          v is Map &&
+              v.isNotEmpty &&
+              v.entries.every(
+                (h) => coreHeroById.containsKey(h.key) && count(h.value),
+              ),
+        'sticker' => stickerSetById.containsKey(v),
+        _ => false,
+      };
+      if (!ok) throw bad;
+    }
+    return TourPrize.fromJson(json.cast<String, Object?>());
+  }
 }
+
+/// Hesabını Google ya da Apple'a bağlayan oyuncunun tek seferlik ödülü.
+const linkPrize = TourPrize(crystals: 100);
 
 /// Bir turnuvanın kuralları (`events.config`). Eksik alan varsayılanı alır.
 class TourRules {
@@ -326,11 +363,12 @@ int tourDelta(TourRules r, OfferTier tier, bool won, int points) {
 extension TourHealth on PlayerData {
   /// Ödülü envantere işler. Seçmeli parça, sandıktakiler gibi oyuncu
   /// kahramanını seçince verilir.
-  void grantPrize(TourPrize p) {
+  Set<String> grantPrize(TourPrize p) {
     crystals += p.crystals;
     akce += p.akce;
     chestChoice += p.shards;
     if (stickerSetById.containsKey(p.sticker)) grantStickerSet(p.sticker!);
+    return addShards(p.heroes);
   }
 
   /// Yalnız can işlenir (ganimet, XP, uyum yok): "kalan canla devam et"
