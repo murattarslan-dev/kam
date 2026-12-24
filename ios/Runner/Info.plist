@@ -11,6 +11,11 @@
 		<string>tr</string>
 		<string>en</string>
 	</array>
+	<!-- Google'ın iOS deneme kimliği. iOS'ta reklam gösterilmez, ama AdMob
+	     kimlik bulamazsa uygulamayı açılışta çökertir. iOS reklamı açılırken
+	     AdMob'daki gerçek iOS kimliğiyle değişecek. -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>
