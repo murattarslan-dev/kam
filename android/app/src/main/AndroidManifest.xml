@@ -26,6 +26,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- AdMob uygulama kimliği (KAM_ADMOB_APP_ID; verilmezse Google'ın
+             deneme kimliği). Yoksa uygulama açılışta çöker. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
         <!-- Don't delete the meta-di below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

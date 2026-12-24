@@ -1,15 +1,13 @@
 /// Reklamlar: yalnız ödüllü, oyuncu isterse izler. Sınırları sunucu tutar.
 /// Bölüm arası (geçiş) reklamı yok (Murat 22 Ara).
 ///
-/// AdMob bağlantısı e4ed759'da hazır; Play beyanlarıyla birlikte geri
-/// gelecek. O zamana kadar yalnız deneme sürümünde yer tutucu oynar.
+/// Android'de AdMob, web deneme sürümünde yer tutucu oynar.
 library;
 
 import 'package:flutter/widgets.dart';
 
-import '../preview.dart';
+import 'ad_backend.dart';
 import 'ad_backend_api.dart';
-import 'preview_ad.dart';
 
 enum AdResult { earned, skipped, unavailable }
 
@@ -32,7 +30,7 @@ class Ads extends ChangeNotifier {
   Future<void> start({AdBackend? backend}) async {
     if (_started) return;
     _started = true;
-    final b = _backend = backend ?? (kPreview ? PreviewAds() : null);
+    final b = _backend = backend ?? createAdBackend();
     if (b == null) return;
     try {
       _ready = await b.start();
