@@ -172,10 +172,15 @@ class AccountService {
 
   Future<ProviderCredential?> _googleCredential() async {
     final google = GoogleSignIn.instance;
+    // iOS'ta Google SDK'sı jetona hep bir nonce koyar; Supabase eşini ister.
+    final rawNonce = defaultTargetPlatform == TargetPlatform.iOS
+        ? _googleNonce
+        : null;
     if (!_googleReady) {
       await google.initialize(
         clientId: config.googleIosClientId,
         serverClientId: config.googleWebClientId,
+        nonce: rawNonce == null ? null : _hash(rawNonce),
       );
       _googleReady = true;
     }
@@ -188,6 +193,7 @@ class AccountService {
       return ProviderCredential(
         provider: LinkProvider.google,
         idToken: idToken,
+        rawNonce: rawNonce,
       );
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
@@ -200,7 +206,7 @@ class AccountService {
     try {
       final cred = await SignInWithApple.getAppleIDCredential(
         scopes: const [],
-        nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
+        nonce: _hash(rawNonce),
       );
       final idToken = cred.identityToken;
       if (idToken == null) {
@@ -216,6 +222,12 @@ class AccountService {
       rethrow;
     }
   }
+
+  /// Google yalnız bir kez kurulduğu için oturum boyunca aynı kalır.
+  late final String _googleNonce = _randomNonce();
+
+  static String _hash(String raw) =>
+      sha256.convert(utf8.encode(raw)).toString();
 
   static String _randomNonce([int length = 32]) {
     const chars =
