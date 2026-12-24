@@ -28,8 +28,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # in_app_purchase (Billing 8) en az 3.38 ister.
-          flutter-version: 3.38.10
+          # 3D arena (flutter_scene) en az 3.47.6 ister.
+          flutter-version: 3.47.6
           cache: true
 
       - name: Install dependencies
