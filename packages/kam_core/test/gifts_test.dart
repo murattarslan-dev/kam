@@ -8,7 +8,7 @@ void main() {
     Map<String, Object?> state = const {},
   ]) => handleAction(state: state, action: action, args: args, now: 0, seed: 1);
 
-  test('hediye kodu: 10 parça sahip olunmayan kahramanı açar', () {
+  test('hediye kodu: 10 parça hikaye şartı dolana dek birikir', () {
     final o = run('prize_grant', {
       'prize': {
         'heroes': {'tepegoz': 10},
@@ -16,10 +16,10 @@ void main() {
       },
     });
     expect(o.error, isNull);
-    expect(o.data.owns('tepegoz'), isTrue);
-    expect(o.data.shardsOf('tepegoz'), 0);
+    expect(o.data.owns('tepegoz'), isFalse);
+    expect(o.data.shardsOf('tepegoz'), 10);
     expect(o.data.crystals, 5);
-    expect(o.result['opened'], ['tepegoz']);
+    expect(o.result['opened'], isEmpty);
     expect((o.result['prize'] as Map)['heroes'], {'tepegoz': 10});
   });
 

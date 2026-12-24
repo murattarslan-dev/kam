@@ -19,6 +19,9 @@ abstract final class HeroProgress {
 
   static bool owns(String id) => _s.data.owns(id);
 
+  /// Listede tanınır mı; değilse karanlık siluet görünür.
+  static bool revealed(String id) => _s.data.revealed(id);
+
   static int level(String id) => _s.data.levelOf(id);
 
   /// Dolu yıldız (0-15).
@@ -38,6 +41,9 @@ abstract final class HeroProgress {
 
   /// "Kademe atlat" düğmesi açık mı: koşullar dolmuş, kademe atlanmamış.
   static bool canPromote(String id) => _s.data.canPromote(id);
+
+  /// Kademenin hikaye şartı doldu mu (1: kahramanın açılması).
+  static bool storyAllows(String id, int tier) => _s.data.storyAllows(id, tier);
 
   static Future<bool> promote(String id) => HeroShards.instance.promote(id);
 

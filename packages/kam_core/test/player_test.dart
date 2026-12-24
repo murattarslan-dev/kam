@@ -54,7 +54,7 @@ void main() {
     d.stars['bozkurt'] = 7;
     d.xp['bozkurt'] = xpForLevel(20);
     d.kamXp = kamXpForLevel(20);
-    d.promote('bozkurt');
+    d.tiers['bozkurt'] = 2;
     expect(d.bonusStarsOf('bozkurt'), 2);
   });
 
@@ -66,19 +66,60 @@ void main() {
     expect(ownedTierFor(heroLevel: 49, kamLevel: 99, stars: 15), 2);
   });
 
-  test('10 parça kahramanı açar, artan parça elde kalır', () {
-    final d = PlayerData();
-    expect(d.addShards({'bozkurt': 7}), isEmpty);
-    expect(d.owns('bozkurt'), isFalse);
-    expect(d.addShards({'bozkurt': 5}), {'bozkurt'});
-    expect(d.owns('bozkurt'), isTrue);
-    expect(d.shardsOf('bozkurt'), 2);
+  test('10 parça ve hikaye bölümü kahramanı açar, artan elde kalır', () {
+    // Kambar 1.4'te ekibe katılır: parça önce dolsa da bekler.
+    final d = PlayerData()..storyDone = storyChapterIds.indexOf('b1_4');
+    expect(d.addShards({'kambar': 12}), isNot(contains('kambar')));
+    expect(d.owns('kambar'), isFalse);
+    expect(d.shardsOf('kambar'), 12);
+    final r = d.finishChapter(d.storyDone)!;
+    expect(r.opened, contains('kambar'));
+    expect(d.shardsOf('kambar'), 12); // 12 + bölümün 10'u - 10
+  });
+
+  test('yan hikayesi oyunda olmayan kahraman parçayla açılmaz', () {
+    final d = PlayerData()..storyDone = storyChapterIds.length;
+    for (final h in coreHeroes) {
+      if (joinChapterOf(h.id) != null || readySideStoryOf(h.id) != null) {
+        continue;
+      }
+      expect(d.addShards({h.id: 40}), isNot(contains(h.id)), reason: h.id);
+      expect(d.owns(h.id), isFalse, reason: h.id);
+      expect(d.shardsOf(h.id), greaterThanOrEqualTo(40), reason: h.id);
+      expect(d.revealed(h.id), isFalse, reason: h.id);
+    }
+  });
+
+  test('hazır olmayan yan hikaye bitirilemez', () {
+    final d = PlayerData()..storyDone = storyChapterIds.length;
+    for (final s in sideStoryDefs.where((s) => !s.ready)) {
+      expect(
+        () => d.finishSideEpisode(s.id, 0),
+        throwsA(isA<GameRuleError>()),
+        reason: s.id,
+      );
+    }
+  });
+
+  test('eskiden açılmış kahraman ve atlanmış kademe geri alınmaz', () {
+    final d = PlayerData.fromJson({
+      'unlocked': ['tepegoz'],
+      'tiers': {'tepegoz': 2},
+      'stars': {'tepegoz': 5},
+      'xp': {'tepegoz': xpForLevel(20)},
+      'kamXp': kamXpForLevel(20),
+    })..normalize();
+    expect(d.owns('tepegoz'), isTrue);
+    expect(d.revealed('tepegoz'), isTrue);
+    expect(d.ownedTier('tepegoz'), 2);
+    expect(d.starBlock('tepegoz'), StarBlock.shards); // 6. yıldız yolu açık
   });
 
   test('başka yoldan gelen parçalar (Oba pazarı) sonraki eylemde açar', () {
     final out = handleAction(
       state: {
         'shards': {'tulpar': 12},
+        'story': {'done': 4, 'loot': 4},
       },
       action: 'state',
       args: const {},
@@ -87,12 +128,14 @@ void main() {
     );
     expect(out.data.owns('tulpar'), isTrue);
     expect(out.data.shardsOf('tulpar'), 2);
-    expect(out.result['opened'], ['tulpar']);
+    expect(out.result['opened'], contains('tulpar'));
   });
 
   test('yıldız parça + akçe harcar, kademe yolu sırayla açılır', () {
     final d = rich(shards: {'bozkurt': 70});
-    d.normalize();
+    d
+      ..granted.add('bozkurt')
+      ..shards['bozkurt'] = 60;
     for (var i = 0; i < 5; i++) {
       d.fillStar('bozkurt');
     }
@@ -115,9 +158,9 @@ void main() {
     expect(d.canPromote('bozkurt'), isFalse); // seviye/kam 20 değil
     d.xp['bozkurt'] = xpForLevel(20);
     d.kamXp = kamXpForLevel(20);
-    expect(d.canPromote('bozkurt'), isTrue);
-    d.promote('bozkurt');
-    expect(d.ownedTier('bozkurt'), 2);
+    expect(d.eligibleTier('bozkurt'), 2);
+    // Yan hikayenin 2. bölümü de gerekir; bugün oyunda değil.
+    expect(d.canPromote('bozkurt'), isFalse);
     expect(() => d.promote('bozkurt'), throwsA(isA<GameRuleError>()));
   });
 
@@ -467,21 +510,21 @@ void main() {
     test('sunucu yanıtı ganimeti ve açılan kahramanı taşır', () {
       final out = handleAction(
         state: {
-          'shards': {'itbarak': 9},
+          'story': {'done': 3, 'loot': 3},
         },
         action: 'chapter_done',
-        args: {'index': 0},
+        args: {'index': 3},
         now: 0,
         seed: 1,
       );
       final r = ChapterReward.fromJson(out.result)!;
       expect(r.loot.akce, EconomyRules.chapterAkce);
-      expect(r.opened, {'itbarak'});
+      expect(r.opened, {'dagHani', 'tulpar'});
 
       final again = handleAction(
         state: out.data.toJson(),
         action: 'chapter_done',
-        args: {'index': 0},
+        args: {'index': 3},
         now: 0,
         seed: 1,
       );

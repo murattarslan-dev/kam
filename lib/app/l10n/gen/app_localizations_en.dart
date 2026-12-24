@@ -1321,7 +1321,7 @@ class LEn extends L {
 
   @override
   String heroShardsUnlock(int have, int need) {
-    return '$have/$need shards: unlocks at $need';
+    return '$have/$need shards';
   }
 
   @override

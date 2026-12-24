@@ -1,6 +1,7 @@
 /// Ekonominin sayıları (Murat 19 Ara, "Ekonomiyi tasarla" thread'i).
 ///
-/// Kesin kararlar: 10 parça kahramanı açar; kademe yolu 5 yıldız, yıldız
+/// Kesin kararlar: 10 parça ve hikaye şartı (PlayerData.storyAllows) kahramanı
+/// açar; kademe yolu 5 yıldız, yıldız
 /// başına 10 (2. kademeye), 20 (3. kademeye), 30 (3. kademeden sonra) parça;
 /// kademe için yıldızlarla birlikte seviye 20/50 ve kam kapısı aranır; parça
 /// role göre olasılıkla rastgele düşer; cevher yenilen rakibin elementinden
@@ -79,10 +80,14 @@ abstract final class EconomyRules {
   /// PvP'de akçe ve cevher çarpanı.
   static const pvpFactor = 1.5;
 
-  /// Hikaye bölümünü ilk kez bitirme ve yan hikaye ödülü (yan hikaye ayrıca
-  /// [unlockShards] parça).
+  /// Hikaye bölümünü ilk kez bitirme ve yan hikayeyi tamamlama ödülü (yan
+  /// hikaye ayrıca bölüm başına [sideStoryShards] parça).
   static const chapterAkce = 500;
   static const sideStoryAkce = 1000;
+
+  /// Her yan hikaye bölümünün verdiği kendi kahramanının parçası (Murat
+  /// 24 Ara).
+  static const int sideStoryShards = 2;
 
   /// Pazar: her gün değişen bir kahramanın parçası, günde en çok 5, tanesi
   /// 150 akçe.

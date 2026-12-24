@@ -1073,7 +1073,11 @@ class HeroFrameCard extends StatelessWidget {
     this.cooldown,
     this.placeholder,
     this.focus,
+    this.veiled = false,
   });
+
+  /// Henüz tanınmayan kahraman: görsel karanlık siluet, rozetler gizli.
+  final bool veiled;
 
   /// Yakın portre odağı (Kahramanlar ekranıyla aynı).
   final CardFocus? focus;
@@ -1111,6 +1115,16 @@ class HeroFrameCard extends StatelessWidget {
   static const ratio = 1.54;
 
   static bool get available => UiAssets.instance.has(UiAsset.cardFrameYer);
+
+  Widget _veil(Widget art) => !veiled
+      ? art
+      : ColorFiltered(
+          colorFilter: const ColorFilter.mode(
+            Color(0xFF0B0806),
+            BlendMode.srcIn,
+          ),
+          child: art,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -1153,7 +1167,7 @@ class HeroFrameCard extends StatelessWidget {
                     TeamBackdrop(team),
                     if (art case final a?
                         when focus != null || heroPortrait(a) != null)
-                      FocusedArt(a, focus: focus)
+                      _veil(FocusedArt(a, focus: focus))
                     else if (art case final a?)
                       Padding(
                         padding: EdgeInsets.fromLTRB(
@@ -1162,9 +1176,9 @@ class HeroFrameCard extends StatelessWidget {
                           w * 0.05,
                           h * 0.015,
                         ),
-                        child: FocusedArt(a, cache: 360),
+                        child: _veil(FocusedArt(a, cache: 360)),
                       )
-                    else
+                    else if (!veiled)
                       ?placeholder,
                   ],
                 ),
@@ -1226,16 +1240,18 @@ class HeroFrameCard extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
-              top: h * 0.085,
-              left: w * 0.13,
-              child: ElementBadge(element, size: badge),
-            ),
-            Positioned(
-              top: h * 0.085,
-              right: w * 0.13,
-              child: RoleBadge(role, size: badge),
-            ),
+            if (!veiled) ...[
+              Positioned(
+                top: h * 0.085,
+                left: w * 0.13,
+                child: ElementBadge(element, size: badge),
+              ),
+              Positioned(
+                top: h * 0.085,
+                right: w * 0.13,
+                child: RoleBadge(role, size: badge),
+              ),
+            ],
             if (status || cooldown != null)
               Positioned(
                 top: h * 0.085 + badge + 3,

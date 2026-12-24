@@ -26,6 +26,12 @@ const Map<String, List<String>> chapterJoins = {
   'b3_2': ['abra'],
 };
 
+/// Kahramanın ana hikayede ekibe katıldığı bölüm; katılmıyorsa null.
+String? joinChapterOf(String heroId) => chapterJoins.entries
+    .where((e) => e.value.contains(heroId))
+    .firstOrNull
+    ?.key;
+
 /// Bölüm → karşılaşılan ama ekibe katılmayan kahramanlar.
 const Map<String, List<String>> chapterMeets = {
   'p1': ['bozkurt', 'itbarak'],

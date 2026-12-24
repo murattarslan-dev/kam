@@ -15,16 +15,26 @@ const List<String> storyChapterIds = [
 ];
 
 class SideStoryDef {
-  const SideStoryDef(this.id, this.anchor, this.episodes);
+  const SideStoryDef(this.id, this.anchor, this.episodes, {this.ready = true});
 
   /// Kahraman kimliği (yan hikaye o kahramanı verir).
   final String id;
   final String anchor;
   final int episodes;
 
+  /// Oyunda oynanabiliyor mu. Metni hazır olmayan yan hikaye bitirilemez,
+  /// yani kahramanını da kademesini de açmaz.
+  final bool ready;
+
   int get anchorIndex => storyChapterIds.indexOf(anchor);
 }
 
-const List<SideStoryDef> sideStoryDefs = [SideStoryDef('bozkurt', 'b1_8', 3)];
+const List<SideStoryDef> sideStoryDefs = [
+  SideStoryDef('bozkurt', 'b1_8', 3, ready: false),
+];
+
+/// Kahramanın oynanabilen yan hikayesi; yoksa null.
+SideStoryDef? readySideStoryOf(String heroId) =>
+    sideStoryDefs.where((s) => s.id == heroId && s.ready).firstOrNull;
 
 enum SideStoryState { hidden, open, done }

@@ -374,7 +374,7 @@
   "resAkce": "Akche",
   "heroStars": "Stars",
   "heroStarBonus": "Star power +{pct}%, unlocks when evolving in battle",
-  "heroShardsUnlock": "{have}/{need} shards: unlocks at {need}",
+  "heroShardsUnlock": "{have}/{need} shards",
   "heroShardsHave": "{n} shards on hand",
   "heroStarCost": "Next star: {shards} shards + {akce} akche",
   "heroFillStar": "Fill star",

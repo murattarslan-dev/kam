@@ -125,8 +125,8 @@ void main() {
     expect(d.data.crystals, 500);
     expect(d.data.chestChoice, 30);
     expect(
-      act(d.data, 'chest_choice', {'hero': 'bozkurt'}).data.owns('bozkurt'),
-      isTrue,
+      act(d.data, 'chest_choice', {'hero': 'bozkurt'}).data.shardsOf('bozkurt'),
+      30,
     );
   });
 }
