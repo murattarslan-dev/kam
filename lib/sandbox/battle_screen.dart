@@ -45,6 +45,7 @@ class BattleCoach {
     this.opening = const [],
     this.round2,
     this.statusLines = const {},
+    this.ruleLines = const {},
     this.faceCenter = const Offset(0.5, 0.15),
     this.faceSize = 0.4,
     this.portraitAspect = 900 / 576,
@@ -78,6 +79,10 @@ class BattleCoach {
   /// Etki ilk kez çıkınca. Olumsuz etkiler düşmanda, olumlular kendi
   /// takımında çıkınca söylenir.
   final Map<StatusKind, String> statusLines;
+
+  /// Kural o tarafta ilk kez işleyince bir kez (yan hikayelerde bölümün
+  /// tanıttığı pasif, Murat 24 Ara).
+  final Map<(BattleRule, Side), String> ruleLines;
 }
 
 class BattleScreen extends StatefulWidget {
@@ -456,6 +461,7 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   final _coachSaid = <StatusKind>{};
+  final _coachRules = <(BattleRule, Side)>{};
   bool _round2Said = false;
 
   /// Öğreticinin bu etki için sözü (bir kez); yoksa null.
@@ -490,6 +496,16 @@ class _BattleScreenState extends State<BattleScreen>
   );
 
   void _offerCue(BattleEvent e, {bool opening = false}) {
+    if (e is RuleTriggered && !e.ended) {
+      final key = (e.rule, e.side);
+      final line = widget.coach?.ruleLines[key];
+      if (line != null && _coachRules.add(key)) {
+        setState(() {
+          _tips.add(_Tip(null, line));
+          if (_tip == null) _nextTip();
+        });
+      }
+    }
     final cue = cueFor(_s, e);
     if (cue == null) return;
     _cues.offer(cue, importantOnly: _tutStep != null, opening: opening);

@@ -144,7 +144,7 @@ def uret(ad, sade, cikti):
         bilgi["golge"] = m["golge"]
     if "tuyok" in m:  # savurup fırlattığı tüyler: [{at, n, kanat, alev}]; oyun çizer
         bilgi["tuyok"] = m["tuyok"]
-    for ad_ in ("alev", "kivilcim"):  # ağzından çıkan alev ve duman [{kafa, at, sure, duman}]; düşünce göğsünde kalan kıvılcım [yanar, tek kalır]; oyun çizer
+    for ad_ in ("alev", "kivilcim"):  # ağzından çıkan alev ve duman [{kafa, at, sure, duman, bulus: alevlerin birleştiği yer, yolun payı}]; düşünce göğsünde kalan kıvılcım [yanar, tek kalır]; oyun çizer
         if ad_ in m:
             bilgi[ad_] = m[ad_]
     if "alev" in m:  # gaganın ucu, kemiğin başından kaç birim

@@ -39,10 +39,13 @@ Future<void> openChestFlow(BuildContext context, ChestKind kind) async {
 
 /// Postadan alınan ödül ([prize]): sandıkla aynı açılış, seçmeli parçalar
 /// burada dağıtılır. Seçim yarım kaldıysa [prize] null ile yeniden açılır.
+/// Hediye kodu ve hesap bağlama ödülü de bununla gösterilir; [opened] ödülle
+/// açılan kahramanlar.
 Future<void> showPrizeFlow(
   BuildContext context, {
   required String title,
   TourPrize? prize,
+  Set<String> opened = const {},
 }) => showGeneralDialog<void>(
   context: context,
   barrierDismissible: false,
@@ -56,8 +59,8 @@ Future<void> showPrizeFlow(
       akce: prize?.akce ?? 0,
       choiceShards: prize?.shards ?? 0,
       ore: const {},
-      shards: const {},
-      opened: const {},
+      shards: prize?.heroes ?? const {},
+      opened: opened,
     ),
   ),
 );

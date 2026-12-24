@@ -13,6 +13,7 @@ import '../heroes/hero_catalog.dart';
 import '../heroes/hero_detail_screen.dart';
 import '../heroes/hero_progress.dart';
 import '../heroes/hero_shards.dart';
+import '../heroes/heroes_screen.dart' show VeiledHeroCard;
 import '../heroes/toz_slots.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../theme.dart';
@@ -162,15 +163,20 @@ class _ShardTile extends StatelessWidget {
     final l = L.of(context);
     final owned = HeroProgress.owns(hero.id);
     final art = hero.art(owned ? HeroProgress.ownedTier(hero.id) : 1);
+    final known = HeroProgress.revealed(hero.id);
     return Semantics(
       button: true,
-      label: '${hero.name(l)}, $count',
+      label: known
+          ? '${hero.name(l)}, $count'
+          : '${tx('Gizli kahraman', 'Hidden hero')}, $count',
       child: GestureDetector(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => HeroDetailScreen(heroes: [hero]),
-          ),
-        ),
+        onTap: !known
+            ? null
+            : () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => HeroDetailScreen(heroes: [hero]),
+                ),
+              ),
         child: SizedBox(
           width: _width,
           child: Column(
@@ -180,8 +186,10 @@ class _ShardTile extends StatelessWidget {
                 width: _width,
                 height: _width * HeroFrameCard.ratio,
                 child: Opacity(
-                  opacity: owned ? 1 : 0.45,
-                  child: HeroFrameCard.available
+                  opacity: owned || !known ? 1 : 0.45,
+                  child: !known
+                      ? VeiledHeroCard(hero: hero, compact: true)
+                      : HeroFrameCard.available
                       ? HeroFrameCard(
                           team: hero.team,
                           element: hero.element,

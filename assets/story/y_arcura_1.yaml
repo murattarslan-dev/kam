@@ -1,0 +1,226 @@
+# Arçura yan hikayesi 1 · Yankı
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_arcura_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura  # oyuncunun kademesiyle
+    side: left
+  kucuk:
+    tr: "Küçük Arçura"
+    en: "Little Archura"
+    portrait: ../ui/heroes/hero_arcura_1.webp
+    cutout: true
+    side: right
+  oduncu:
+    tr: "Oduncu"
+    en: "The Woodcutter"
+  aysulu:
+    tr: "Aysulu"
+    en: "Aysulu"
+
+scenes:
+  - id: oduncu
+    title: { tr: "Oduncu", en: "The Woodcutter" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Orman kıyısı, gece. Uzaktan bir adam bağırır."
+        en: "The edge of the forest, at night. A man is shouting in the distance."
+      - who: oduncu
+        tr: "Aysulu! Aysuluuu!"
+        en: "Aysulu! Aysuluuu!"
+      - sfx: fisilti
+        tr: "Orman cevap verir. Ama ses yanlış yerden gelir."
+        en: "The forest answers. But the voice comes from the wrong place."
+      - tr: "Oduncu sese koşar, düşer, kalkar, yine bağırır. Sesi kısılmıştır. Üç gecedir kızını arar."
+        en: "The woodcutter runs toward the voice, falls, gets up, shouts again. He has gone hoarse. He has been looking for his daughter for three nights."
+      - show: arcura
+        tr: "Delikanlı yanına bakar. Arçura ot boyuna küçülmüş, bir kökün altına sinmiştir."
+        en: "The young man looks beside him. Archura has shrunk to the height of the grass and is huddled under a root."
+      - who: delikanli
+        face: 3
+        tr: "Sen misin?"
+        en: "Is it you?"
+      - who: arcura
+        tr: "Ben senin yanındaydım."
+        en: "I was with you."
+      - who: delikanli
+        face: 1
+        tr: "O zaman kim?"
+        en: "Then who?"
+      - who: arcura
+        tr: "Bilmem. Ama nasıl yaptığını bilirim. Önce kızın adını öğrenir. Sonra babasının sesini çalar."
+        en: "I don't know. But I know how it's done. First it learns the girl's name. Then it steals her father's voice."
+
+  - id: ayni_agac
+    title: { tr: "Aynı ağaç", en: "The Same Tree" }
+    music: gergin
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: arcura
+        tr: "Arçura önden gider. Ağaçlar arkalarından yer değiştirir. Kambar'ın toynağı altında bir fidan çatırdar."
+        en: "Archura leads the way. The trees change places behind them. A sapling cracks under Kambar's hoof."
+      - who: arcura
+        tr: "Yavaş bas, kökü çürümüş ağaç! Burası benim ormanım."
+        en: "Tread softly, you rotten-rooted tree! This is my forest."
+      - tr: "Bir kırık ağacın yanından geçerler. Sonra yine aynı kırık ağacın yanından."
+        en: "They pass a broken tree. Then they pass the same broken tree again."
+      - who: arcura
+        tr: "Sola gel diyecek. Sağa dönün."
+        en: "It will tell you to go left. Turn right."
+      - show: delikanli
+        face: 2
+        sfx: kahkaha
+        tr: "Tepeden bir kahkaha gelir. İnce, uzun, ağaçların arasında yankılanan bir kahkaha. Delikanlı bu kahkahayı bilir."
+        en: "Laughter comes from above. Thin, long laughter that echoes among the trees. The young man knows this laugh."
+      - who: delikanli
+        tr: "Seninki gibi."
+        en: "It's like yours."
+      - who: arcura
+        tr: "Dışarıdan böyle mi duyuluyormuş?"
+        en: "Is that what it sounds like from outside?"
+
+  - id: bir_daha
+    title: { tr: "Bir daha", en: "Again" }
+    music: gergin
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: kucuk
+        tr: "Bir açıklıkta, devrik bir ağacın üstünde küçük bir kız oturur. Gülmekten sesi kalmamıştır. Karşısında ufacık bir gölge takla atar."
+        en: "In a clearing, a little girl sits on a fallen tree. She has laughed until her voice is gone. In front of her, a tiny shadow turns somersaults."
+      - who: kucuk
+        tr: "Bir daha!"
+        en: "Again!"
+      - who: aysulu
+        tr: "Uykum geldi."
+        en: "I'm sleepy."
+      - who: kucuk
+        tr: "Bir daha! Bir daha!"
+        en: "Again! Again!"
+      - show: kucuk
+        tr: "Kızın gözleri kapanır. Gölge hemen parmağını uzatır, onu gıdıklar. Kız yine güler. Gülerken ağlar."
+        en: "The girl's eyes close. At once the shadow reaches out a finger and tickles her. The girl laughs again. She cries as she laughs."
+      - who: arcura
+        tr: "Bırak onu. Uykusu gelmiş."
+        en: "Leave her be. She's sleepy."
+      - show: kucuk
+        tr: "Gölge döner."
+        en: "The shadow turns."
+      - who: kucuk
+        tr: "Sen! Bir gece bir yolcunun ardına düştün, gittin. Orman sustu."
+        en: "You! One night you followed a traveler and left. The forest fell silent."
+      - who: kucuk
+        tr: "Ben de kendime arkadaş buldum."
+        en: "So I found myself a friend."
+      - who: arcura
+        tr: "Babası onu arıyor."
+        en: "Her father is looking for her."
+      - who: kucuk
+        fx: shake
+        tr: "Uyursa gider. Herkes gider!"
+        en: "If she sleeps, she'll go. Everyone goes!"
+      - show: kucuk
+        sfx: kahkaha
+        tr: "Gölge ağaç boyuna uzar. Bir kahkaha atar. Kahkahanın yankısı ormandan döner ve ikinci bir gölge olup yanına dikilir."
+        en: "The shadow grows as tall as the trees. It laughs. The echo of its laughter comes back from the forest, becomes a second shadow and stands beside it."
+      - who: arcura
+        tr: "Boyu seni korkutmasın. Canı yandıkça küçülür. Küçüldükçe de tutması zorlaşır."
+        en: "Don't let its size scare you. The more it hurts, the smaller it gets. And the smaller it gets, the harder it is to catch."
+      - who: delikanli
+        tr: "Nereden biliyorsun?"
+        en: "How do you know?"
+      - who: arcura
+        tr: "Ben de öyleyim."
+        en: "I'm the same."
+      - battle: y_yanki
+
+  - id: eve_varinca
+    title: { tr: "Eve varınca", en: "Reaching Home" }
+    music: sakin
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: kucuk
+        tr: "Gölge küçülür, küçülür, bir mantarın ardına sığar. Arçura yanına oturur. O da küçülür, aynı boya iner."
+        en: "The shadow shrinks and shrinks until it fits behind a mushroom. Archura sits down beside it. It shrinks too, down to the same height."
+      - who: arcura
+        tr: "Oyunun en güzel yerini kaçırıyorsun."
+        en: "You're missing the best part of the game."
+      - who: kucuk
+        tr: "Neresi?"
+        en: "Which part?"
+      - who: arcura
+        tr: "Gel, bak."
+        en: "Come and see."
+      - show: arcura
+        tr: "Arçura ağaç boyuna uzanır, uyuyan kızı omzuna alır. Ağaçlar kenara çekilir. Ormanın içinden dümdüz bir yol açılır; ucunda oduncunun ateşi yanar."
+        en: "Archura grows as tall as the trees and lifts the sleeping girl onto its shoulder. The trees draw aside. A straight road opens through the forest; at its end burns the woodcutter's fire."
+      - tr: "Kız babasının sesini duyar, gözlerini açar, koşar. Oduncu dizlerinin üstüne düşer, onu kucaklar."
+        en: "The girl hears her father's voice, opens her eyes and runs. The woodcutter falls to his knees and takes her in his arms."
+      - who: oduncu
+        tr: "Yolu nasıl buldun?"
+        en: "How did you find the way?"
+      - who: aysulu
+        tr: "Ağaçlar gösterdi."
+        en: "The trees showed me."
+      - tr: "Kız babasının omzunun üstünden ormana döner, el sallar."
+        en: "Over her father's shoulder, the girl turns to the forest and waves."
+      - show: kucuk
+        tr: "Küçük Arçura elini kaldırır. Ne yapacağını bilemez, öylece tutar. Sonra o da sallar."
+        en: "Little Archura raises its hand. It doesn't know what to do and just holds it there. Then it waves too."
+
+  - id: ad
+    title: { tr: "Ad", en: "The Name" }
+    music: gizemli
+    ambience: orman_sabah
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: kucuk
+        tr: "Sabah olur. Küçük Arçura ormanda kalır."
+        en: "Morning comes. Little Archura stays in the forest."
+      - who: arcura
+        tr: "Yolunu şaşıranı evine götür."
+        en: "Take those who lose their way back home."
+      - who: kucuk
+        tr: "Hiç mi şaşırtmayayım?"
+        en: "Can't I lead anyone astray at all?"
+      - who: arcura
+        tr: "Birazcık."
+        en: "Just a little."
+      - show: arcura
+        tr: "Yola düşerler. Arçura bir süre delikanlının yanında, onun boyunda yürür."
+        en: "They set out. For a while Archura walks beside the young man, at his own height."
+      - who: arcura
+        tr: "Ben her yolcuyu adıyla çağırırım. Seni çağırmadım. Neden, bilir misin?"
+        en: "I call every traveler by name. I never called you. Do you know why?"
+      - who: delikanli
+        face: 1
+        tr: "Neden?"
+        en: "Why?"
+      - who: arcura
+        tr: "Rüzgâra sordum, bilmedi. Ağaçlara sordum, bilmedi."
+        en: "I asked the wind; it didn't know. I asked the trees; they didn't know."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı cevap vermez. Ayaklarının altında dallar çıtırdar."
+        en: "The young man does not answer. Twigs snap under his feet."
+      - show: arcura
+        tr: "Rüzgâr yön değiştirir. Arçura durur, dönüp ormana bakar. Çok uzaktan yanık kokusu gelir."
+        en: "The wind changes. Archura stops, turns and looks back at the forest. From very far away comes the smell of burning."

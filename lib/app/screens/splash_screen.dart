@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../profile/sign_in.dart';
 import '../session.dart';
+import '../story/story_map.dart';
+import '../story/story_progress.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/glow_bar.dart';
@@ -9,7 +12,9 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'home_screen.dart';
 
-/// Açılış: başlık, yükleme ve hesap. Hazır olunca ana sayfaya geçer.
+/// Açılış: başlık, yükleme ve hesap. Hazır olunca ana sayfaya geçer. İlk
+/// bölümü bitirmemiş oyuncu ana sayfadan önce Önsöz'ün 1. bölümüne girer ve
+/// bitirmeden çıkamaz: hem öğretici hem hikayenin başı (Murat 24 Ara).
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -48,6 +53,18 @@ class _SplashScreenState extends State<SplashScreen>
     final session = AppScope.read(context);
     await Future.wait([session.start(), Future<void>.delayed(_minShow)]);
     if (!mounted || session.step != BootStep.ready) return;
+    final story = StoryProgress.instance;
+    if (story.done == 0) {
+      await playChapter(
+        context,
+        story.current!,
+        locked: true,
+        onSignIn: canSignIn(session) && session.isGuest
+            ? signInToExisting
+            : null,
+      );
+      if (!mounted) return;
+    }
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 700),

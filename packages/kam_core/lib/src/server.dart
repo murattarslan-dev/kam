@@ -12,6 +12,7 @@ import 'arena.dart';
 import 'battle_session.dart';
 import 'chests.dart';
 import 'crystals.dart';
+import 'invites.dart';
 import 'market.dart';
 import 'player.dart';
 import 'tournament.dart';
@@ -160,7 +161,8 @@ Map<String, Object?> _apply(
     case 'chapter_double':
       return d.doubleChapter(_i(a, 'index')).toJson();
     case 'side_done':
-      return {'first': d.finishSideEpisode(_s(a, 'side'), _i(a, 'episode'))};
+      final reward = d.finishSideEpisode(_s(a, 'side'), _i(a, 'episode'));
+      return {'first': reward != null, ...?reward?.toJson()};
     case 'set_team':
       d.setTeam(_s(a, 'kind'), _ids(a, 'heroes'));
       return {};
@@ -276,8 +278,30 @@ Map<String, Object?> _apply(
       final prize = TourPrize.fromJson(
         Map<String, Object?>.from(a['prize'] as Map? ?? const {}),
       );
-      d.grantPrize(prize);
-      return {'prize': prize.toJson()};
+      final opened = d.grantPrize(prize);
+      return {'prize': prize.toJson(), 'opened': opened.toList()};
+    case 'invite_claim':
+      // Sayılan davet (invited) Edge işlevinden gelir.
+      return {'prize': d.claimInvite(_i(a, 'step'), _i(a, 'invited')).toJson()};
+    case 'invite_gift':
+      // hasInviter Edge işlevinden gelir.
+      return {
+        'prize': d
+            .claimInviteGift(hasInviter: a['hasInviter'] == true)
+            .toJson(),
+      };
+    case 'prize_grant':
+      // Sunucu içi: ödül Edge'den gelir (ör. hediye kodu tablosu, gifts.ts).
+      final prize = TourPrize.checked(a['prize']);
+      final opened = d.grantPrize(prize);
+      return {'prize': prize.toJson(), 'opened': opened.toList()};
+    case 'link_reward':
+      // `linked`: Google/Apple kimliği var mı; Edge oturumdan koyar.
+      if (d.linkRewarded) throw const GameRuleError('claimed');
+      if (a['linked'] != true) throw const GameRuleError('not_linked');
+      d.linkRewarded = true;
+      d.grantPrize(linkPrize);
+      return {'prize': linkPrize.toJson()};
     case 'tour_side':
       // Turnuva katılımı: koşullar, kısıtlar; ilk katılımda giriş ücreti.
       final rules = TourRules.fromJson(

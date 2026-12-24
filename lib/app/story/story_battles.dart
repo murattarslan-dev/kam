@@ -324,6 +324,112 @@ BattleCoach get _babaCoach => BattleCoach(
 Map<String, BattleCoach> get _coaches => {
   'p1_yilki': _babaCoach,
   'p2_sahmeran': _babaP2Coach,
+  'y_bayanay': _delikanliCoach(
+    [
+      tx(
+        'Dağ iyesi yerinden sökülmesin. Sekiz tur dayanırsa Bayanay\'ın '
+            'okları tükenir; düşerse sınır da düşer.',
+        'Mountain Spirit must hold its ground. If it stands for eight rounds, '
+            'Bayanay will run out of arrows; if it falls, so does the border.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.defenseAura, Side.a): tx(
+        'Cebimdeki taş ağırlaştı. Dağ iyesi sahada durdukça oklar hepimizi daha az yaralar.',
+        'The stone in my pocket grew heavy. While Mountain Spirit is on the field, the arrows wound us all less.',
+      ),
+    },
+  ),
+  'y_tulpar': _delikanliCoach(
+    [
+      tx(
+        'Bu bizim Tulpar\'ımız. Yalnız yavaşlatın; gücü yarıya inince durur.',
+        'This is our own Tulpar. Just slow him down; once half his strength is '
+            'gone, he will stop.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.evade, Side.b): tx(
+        'Değdi sanmıştım, boşa gitti. Yanında göremediğimiz bir şey var.',
+        'I thought we had touched him, but it hit nothing. There is something beside him we cannot see.',
+      ),
+    },
+  ),
+  'y_talay': _delikanliCoach(
+    [
+      tx(
+        'Denizi yenemeyiz, ama yorabiliriz. Hanın gücü yarıya inerse dalga '
+            'çekilir.',
+        'We cannot defeat the sea, but we can wear it down. Once half the '
+            'khan\'s strength is gone, the wave will draw back.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.guardLowest, Side.a): tx(
+        'Kambar en yaralımızı arkasına aldı. Rakibin sırasında o daha az hasar alacak.',
+        'Kambar has put our most wounded behind him. That one will take less damage on the rival\'s turn.',
+      ),
+    },
+  ),
+  'y_bey': _delikanliCoach(
+    [
+      tx(
+        'Hepsi Hüma\'nın peşinde. O düşerse gölge beşiğe varmaz; önce onu '
+            'koruyun.',
+        'They are all after Hüma. If it falls, the shadow will never reach the '
+            'cradle; protect it first.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.critAura, Side.a): tx(
+        'Hüma\'nın gölgesi en sert vuranımızın üstüne düştü. Bu sıra onun vuruşu daha ağır inebilir.',
+        'Hüma\'s shadow fell on our hardest hitter. This turn, that blow may land heavier.',
+      ),
+    },
+  ),
+  'y_yutpa': _delikanliCoach(
+    [
+      tx(
+        'Acele etmeyin. Yutpa yorulunca yuttuğu suyu tutamaz; o zamana dek Abra dayansın.',
+        'No need to hurry. When Yutpa tires, it cannot hold the water it swallowed; until then, let Abra hold.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.regenLost, Side.a): tx(
+        'Yarası kapanıyor. Derin su, Abra\'nın yitirdiği canın bir kısmını her sıra geri veriyor.',
+        'The wound is closing. Every turn, the deep water gives back part of the health Abra lost.',
+      ),
+    },
+  ),
+  'y_kardes': _delikanliCoach(
+    [
+      tx(
+        'Önce Tulpar\'la vur. Ardından aynı düşmana Itbarak\'la vur.',
+        'Strike first with Tulpar. Then strike the same enemy with Itbarak.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.packHunt, Side.a): tx(
+        'İşte sürü bu. Dostunun vurduğu ava Itbarak daha sert vuruyor.',
+        'That is what a pack is. Itbarak strikes harder at prey an ally has already struck.',
+      ),
+    },
+  ),
+  'y_yanki': _delikanliCoach(
+    [
+      tx(
+        'Biri yalnızca yankı. Asıl Küçük Arçura\'yı durdurursak o da dağılır.',
+        'One of them is only an echo. Stop the real Little Archura and it will '
+            'fade as well.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.barkSkin, Side.b): tx(
+        'Ot boyuna indi. Artık vurmak daha zor, ama o da eskisi kadar sert vuramıyor.',
+        'It shrank to the height of the grass. It is harder to hurt now, but it can no longer strike as hard.',
+      ),
+    },
+  ),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -376,13 +482,17 @@ Map<String, BattleCoach> get _coaches => {
 };
 
 /// S1 savaşlarında delikanlının kendi kendine söyledikleri.
-BattleCoach _delikanliCoach(List<String> opening) => BattleCoach(
+BattleCoach _delikanliCoach(
+  List<String> opening, {
+  Map<(BattleRule, Side), String> ruleLines = const {},
+}) => BattleCoach(
   name: tx('Delikanlı', 'The Youth'),
   portrait: 'assets/story/portrait_delikanli_1.webp',
   portraitAspect: 900 / 712,
   faceCenter: const Offset(0.48, 0.27),
   faceSize: 0.36,
   opening: opening,
+  ruleLines: ruleLines,
 );
 
 /// Kadrolar sunucuyla ortak (package:kam_core story_battles.dart).
@@ -399,6 +509,10 @@ String _botName(String tr) => appIsTurkish
         'Yelbeğen' => 'Yelbegen',
         'Yalçuk' => 'Yalchuk',
         'Yağmacılar' => 'Raiders',
+        'Küçük Arçura' => 'Little Archura',
+        'Kardeş' => 'The Brother',
+        'Talay Han' => 'Talay Khan',
+        'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,
       };
 

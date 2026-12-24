@@ -26,7 +26,7 @@ def main(package):
                 print(f"{name}: OKUNAMADI {e}")
         listing = {"language": "tr-TR", "title": "Kam: Kut'un Doğuşu"}
         steps = {
-            "metin yazma": ("PUT", "/listings/tr-TR", listing),
+            "metin yazma": ("PATCH", "/listings/tr-TR", listing),
             "dahili test kanalı": ("PUT", "/tracks/internal", {"track": "internal", "releases": []}),
             "doğrulama": ("POST", ":validate", None),
         }

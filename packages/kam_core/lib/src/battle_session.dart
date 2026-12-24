@@ -222,15 +222,12 @@ BattleRecord startBattle(
       kind: 'hikaye',
       story: id,
       team: team,
-      rewards:
-          team.isNotEmpty &&
-          d.storyDone <= storyChapterIds.indexOf(storyBattleChapter[id]!),
+      rewards: team.isNotEmpty && d.firstPlay(storyBattleChapter[id]!),
       humans: {Side.a},
       botSide: Side.b,
       bot: def.bot,
       difficulty: def.difficulty,
-      // Hikaye savaşlarında bot hep önce Kalkana vurur (Murat 20 Ara).
-      tankFirst: true,
+      tankFirst: def.tankFirst,
     );
   }
   if (kind == 'world') {

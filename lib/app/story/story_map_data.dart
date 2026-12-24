@@ -1,6 +1,10 @@
 import 'dart:ui' show Offset;
 
+import 'package:kam_core/kam_core.dart' show SideStoryDef, sideStoryDefs;
+
+import '../heroes/hero_catalog.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/tx.dart';
 import '../ui_assets.dart';
 
 /// Hikaye haritası: Murat'ın görseli (assets/ui/map_story.jpg, 3:4) üzerinde
@@ -130,40 +134,90 @@ const List<StoryChapter> storyChapters = [
   StoryChapter('b3_10', 3, 10, 0.61, 0.4),
 ];
 
-/// Yan hikaye: çıpa bölümü geçilince açılır.
+/// Yan hikayenin haritadaki yüzü; açılma koşulu ve bölüm sayısı ortak
+/// kurallarda (package:kam_core sideStoryDefs).
 ///
 /// Murat (16 Ara): yan hikaye haritada tek pin; her bölümü haritanın başka
 /// bir yerinde çıkar, aralarında yol çizilmez, geçilen bölümler de
 /// gösterilmez. Haritada yalnız sıradaki bölümün pini durur.
 class SideStory {
-  const SideStory(this.id, this.anchor, this.portrait, this.episodes);
+  const SideStory(
+    this.id,
+    this.portrait,
+    this.episodes, {
+    this.titles = const [],
+  });
 
+  /// Kahraman kimliği.
   final String id;
-
-  /// Çıpa bölümünün kimliği.
-  final String anchor;
   final UiAsset portrait;
 
   /// Bölümlerin konumları (oran), oynanış sırasıyla.
   final List<Offset> episodes;
 
-  String hero(L l) => switch (id) {
-    'bozkurt' => l.heroBozkurt,
-    _ => id,
-  };
+  /// Yazılmış bölümlerin adları (Türkçe, İngilizce).
+  final List<(String, String)> titles;
 
-  int get anchorIndex => storyChapters.indexWhere((c) => c.id == anchor);
+  SideStoryDef get def => sideStoryDefs.firstWhere((d) => d.id == id);
+
+  String hero(L l) => heroCatalog.firstWhere((h) => h.id == id).name(l);
+
+  /// [episode]. bölümün (0'dan) adı; yazılmadıysa null.
+  String? title(int episode) => episode < titles.length
+      ? tx(titles[episode].$1, titles[episode].$2)
+      : null;
 }
 
-/// Şimdilik çıpası belli olan tek yan hikaye Bozkurt (1.8 Ayna dünya;
-/// S1 senaryosunda bozkurt dönmediği için çıpa geçici); üç anının konumu
+/// Pin yerleri Murat'ın onayladığı tablodan (22 Ara); Bozkurt'unkiler
 /// geçici.
 const List<SideStory> sideStories = [
-  SideStory('bozkurt', 'b1_8', UiAsset.portraitBozkurt, [
+  SideStory('bozkurt', UiAsset.portraitBozkurt, [
     Offset(0.43, 0.22),
     Offset(0.64, 0.64),
     Offset(0.14, 0.76),
   ]),
+  SideStory(
+    'itbarak',
+    UiAsset.sideItbarak,
+    [Offset(0.90, 0.28), Offset(0.22, 0.70), Offset(0.66, 0.60)],
+    titles: [('Aman', 'Mercy')],
+  ),
+  SideStory(
+    'dagHani',
+    UiAsset.sideDagHani,
+    [Offset(0.55, 0.72), Offset(0.76, 0.70), Offset(0.45, 0.76)],
+    titles: [('Sınır taşı', 'The Border Stone')],
+  ),
+  SideStory(
+    'tulpar',
+    UiAsset.sideTulpar,
+    [Offset(0.72, 0.47), Offset(0.62, 0.02), Offset(0.66, 0.38)],
+    titles: [('Ardından gelenler', 'Those Who Follow')],
+  ),
+  SideStory(
+    'arcura',
+    UiAsset.sideArcura,
+    [Offset(0.40, 0.20), Offset(0.82, 0.20), Offset(0.30, 0.18)],
+    titles: [('Yankı', 'The Echo')],
+  ),
+  SideStory(
+    'abra',
+    UiAsset.sideAbra,
+    [Offset(0.78, 0.80), Offset(0.05, 0.66), Offset(0.52, 0.62)],
+    titles: [('Kuyunun soluğu', 'The Breath of the Well')],
+  ),
+  SideStory(
+    'kambar',
+    UiAsset.sideKambar,
+    [Offset(0.15, 0.78), Offset(0.47, 0.03), Offset(0.50, 0.86)],
+    titles: [('Sudan çıkan at', 'The Horse from the Water')],
+  ),
+  SideStory(
+    'huma',
+    UiAsset.sideHuma,
+    [Offset(0.06, 0.30), Offset(0.85, 0.30), Offset(0.70, 0.30)],
+    titles: [('Kimin başına', 'On Whose Head')],
+  ),
 ];
 
 /// Haritadaki önemli yer (Murat 21 Ara): zeminde yalnız arazi var; yer

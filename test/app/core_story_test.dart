@@ -11,8 +11,8 @@ void main() {
 
   test('sunucunun yan hikayeleri haritayla aynı', () {
     expect(
-      [for (final s in sideStoryDefs) (s.id, s.anchor, s.episodes)],
-      [for (final s in sideStories) (s.id, s.anchor, s.episodes.length)],
+      [for (final s in sideStoryDefs) (s.id, s.episodes, s.written)],
+      [for (final s in sideStories) (s.id, s.episodes.length, s.titles.length)],
     );
   });
 }

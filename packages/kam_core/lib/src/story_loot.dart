@@ -26,6 +26,12 @@ const Map<String, List<String>> chapterJoins = {
   'b3_2': ['abra'],
 };
 
+/// Kahramanın ana hikayede ekibe katıldığı bölüm; katılmıyorsa null.
+String? joinChapterOf(String heroId) => chapterJoins.entries
+    .where((e) => e.value.contains(heroId))
+    .firstOrNull
+    ?.key;
+
 /// Bölüm → karşılaşılan ama ekibe katılmayan kahramanlar.
 const Map<String, List<String>> chapterMeets = {
   'p1': ['bozkurt', 'itbarak'],
@@ -107,6 +113,14 @@ final Map<String, Loot> chapterLoot = {
       ore: _chapterOre[id] ?? const {},
     ),
 };
+
+/// Yan hikayenin [episode]. bölümünün (0'dan) ganimeti: her bölüm kendi
+/// kahramanından parça, son bölüm ayrıca akçe (Murat 24 Ara).
+Loot sideLoot(SideStoryDef s, int episode) => Loot(
+  akce: episode + 1 >= s.episodes ? EconomyRules.sideStoryAkce : 0,
+  shards: {s.id: EconomyRules.sideStoryShards},
+  ore: const {},
+);
 
 /// Bitirilen bölümün verdiği ganimet.
 class ChapterReward {

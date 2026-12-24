@@ -4,12 +4,14 @@
 /// ikisinden biri yoksa [offers] boştur ve arayüz Kristal sekmesini hiç
 /// göstermez. Kristali sunucu verir: Play'in imzalı kaydı `iap_claim` ile
 /// gider, sunucu doğrular ve ekler, sonra satın alma Play'de kapatılır.
-/// Arada bağlantı koparsa kayıt sonraki açılışta yeniden gönderilir.
+/// Arada bağlantı koparsa ya da gecikmeli ödeme uygulama kapalıyken
+/// onaylanırsa kayıt, uygulama açılınca veya öne gelince yeniden gönderilir.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:kam_core/kam_core.dart';
 
 import '../preview.dart';
@@ -50,6 +52,13 @@ class CrystalStore extends ChangeNotifier {
   String _account = '';
   List<CrystalOffer> _offers = const [];
   String? _buying;
+  AppLifecycleListener? _life;
+
+  /// Sunucuya giden kayıtlar; aynı kayıt aynı anda iki kez gönderilmez.
+  final _claiming = <String>{};
+
+  /// "Ödemen bekliyor" haberi verilmiş kayıtlar; her açılışta yinelenmez.
+  final _pendingTold = <String>{};
   final _news = StreamController<(CrystalNews, int)>.broadcast();
 
   List<CrystalOffer> get offers => _offers;
@@ -97,9 +106,19 @@ class CrystalStore extends ChangeNotifier {
           if (price[p.id] case final v?) CrystalOffer(p, v),
       ];
       notifyListeners();
+      _life ??= AppLifecycleListener(onResume: _recheck);
       await b.recheck();
     } catch (e) {
       debugPrint('Mağaza açılamadı: $e');
+    }
+  }
+
+  /// Uygulama öne gelince: arada onaylanmış gecikmeli ödeme alınır.
+  Future<void> _recheck() async {
+    try {
+      await _billing?.recheck();
+    } catch (e) {
+      debugPrint('Satın almalar okunamadı: $e');
     }
   }
 
@@ -128,30 +147,39 @@ class CrystalStore extends ChangeNotifier {
         _setBuying(null);
       case StoreEventKind.pending:
         _setBuying(null);
-        _news.add((CrystalNews.pending, 0));
+        if (_pendingTold.add(e.data)) _news.add((CrystalNews.pending, 0));
       case StoreEventKind.error:
         _setBuying(null);
         _news.add((CrystalNews.failed, 0));
       case StoreEventKind.paid:
-        final r = await GameServer.instance.call('iap_claim', {
-          'data': e.data,
-          'signature': e.signature,
-        });
-        _setBuying(null);
-        if (!r.ok) {
-          debugPrint('Kristal verilemedi: ${r.error}');
-          // Bu telefonda başka oyun hesabıyla alınmış: o hesap açılınca gelir.
-          if (r.error != 'other_account') _news.add((CrystalNews.failed, 0));
-          return;
-        }
-        final n = (r.result['crystals'] as num?)?.toInt() ?? 0;
-        if (n > 0) _news.add((CrystalNews.received, n));
+        if (!_claiming.add(e.data)) return;
         try {
-          await _billing!.consume(e);
-        } catch (err) {
-          // Sonraki açılışta yeniden denenir; sunucu ikinci kez vermez.
-          debugPrint('Satın alma kapatılamadı: $err');
+          await _claim(e);
+        } finally {
+          _claiming.remove(e.data);
         }
+    }
+  }
+
+  Future<void> _claim(StoreEvent e) async {
+    final r = await GameServer.instance.call('iap_claim', {
+      'data': e.data,
+      'signature': e.signature,
+    });
+    _setBuying(null);
+    if (!r.ok) {
+      debugPrint('Kristal verilemedi: ${r.error}');
+      // Bu telefonda başka oyun hesabıyla alınmış: o hesap açılınca gelir.
+      if (r.error != 'other_account') _news.add((CrystalNews.failed, 0));
+      return;
+    }
+    final n = (r.result['crystals'] as num?)?.toInt() ?? 0;
+    if (n > 0) _news.add((CrystalNews.received, n));
+    try {
+      await _billing!.consume(e);
+    } catch (err) {
+      // Sonraki açılışta yeniden denenir; sunucu ikinci kez vermez.
+      debugPrint('Satın alma kapatılamadı: $err');
     }
   }
 
@@ -159,6 +187,10 @@ class CrystalStore extends ChangeNotifier {
   void debugReset() {
     _sub?.cancel();
     _sub = null;
+    _life?.dispose();
+    _life = null;
+    _claiming.clear();
+    _pendingTold.clear();
     _billing = null;
     _account = '';
     _offers = const [];

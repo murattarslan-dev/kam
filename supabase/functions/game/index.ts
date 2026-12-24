@@ -15,7 +15,8 @@
 // Hamleyi gönderen cihaz aynı hamleleri REST cevabında da alır.
 //
 // Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te.
-// Kristal satın alma iap.ts'te, boy sıralaması ranking.ts'te.
+// Arkadaş daveti invites.ts'te.
+// Kristal satın alma iap.ts'te, hediye kodları gifts.ts'te, boy sıralaması ranking.ts'te.
 // Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te.
 //
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
@@ -34,6 +35,8 @@ import {
 } from "./arena.ts";
 import { closePrize, lockPrize, tourTick } from "./prizes.ts";
 import { IAP_ACTIONS, iapAction } from "./iap.ts";
+import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites.ts";
+import { redeemCode } from "./gifts.ts";
 import { boyRanking } from "./ranking.ts";
 import { clientReport } from "./reports.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
@@ -79,6 +82,7 @@ const INTERNAL_ACTIONS = new Set([
   "battle_auto",
   "battle_settle",
   "iap_grant",
+  "prize_grant",
   "pvp_side",
   "tour_prizes",
   "tour_side",
@@ -114,6 +118,14 @@ Deno.serve(async (req) => {
   delete args.rivalState;
   delete args.candidates;
   delete args.prize;
+  delete args.invited;
+  delete args.hasInviter;
+  delete args.linked;
+  if (action === "link_reward") {
+    args.linked = (userData.user.identities ?? []).some((i) =>
+      i.provider === "google" || i.provider === "apple"
+    );
+  }
 
   if (action === "client_report") {
     try {
@@ -134,9 +146,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (IAP_ACTIONS.has(action)) {
+  if (IAP_ACTIONS.has(action) || action === "code_redeem") {
     try {
-      return reply(200, { ...await iapAction(k, uid, action, args, now), now });
+      const out = action === "code_redeem"
+        ? await redeemCode(k, uid, args, now)
+        : await iapAction(k, uid, action, args, now);
+      return reply(200, { ...out, now });
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code, now });
       console.error("game", action, e);
@@ -183,13 +198,15 @@ Deno.serve(async (req) => {
 
   if (
     PVP_ACTIONS.has(action) || TOUR_ACTIONS.has(action) ||
-    SOCIAL_ACTIONS.has(action)
+    SOCIAL_ACTIONS.has(action) || INVITE_ACTIONS.has(action)
   ) {
     try {
       const result = PVP_ACTIONS.has(action)
         ? await pvpAction(k, uid, action, args, now)
         : TOUR_ACTIONS.has(action)
         ? await tourAction(k, uid, action, args, now)
+        : INVITE_ACTIONS.has(action)
+        ? await inviteAction(uid, action, args, now)
         : await socialAction(uid, action, args);
       return reply(200, { result, now, core: k.version });
     } catch (e) {
@@ -246,6 +263,8 @@ Deno.serve(async (req) => {
         ? await lockPrize(tx, uid, args.id)
         : null;
       if (prizeMail) args.prize = prizeMail.data.prize;
+      if (action === "invite_claim") args.invited = await inviteCount(tx, uid);
+      if (action === "invite_gift") args.hasInviter = await hasInviter(tx, uid);
       let tourInfo: Json = null;
       let finalLeg: Json = null;
       if (action === "battle_start" && args.kind === "tournament_final") {

@@ -19,6 +19,7 @@ class StoryBattleDef {
     this.bot = const BotPersonality(),
     this.guests = const {},
     this.target = const StoryTarget(1, 0),
+    this.tankFirst = true,
   });
 
   /// Sahnenin kurduğu savaş (ekip gelişimsiz).
@@ -30,6 +31,10 @@ class StoryBattleDef {
 
   /// Rakibin ayarlandığı ekip gelişimi (yenilince oyuncuya önerilir).
   final StoryTarget target;
+
+  /// Rakip hep önce Kalkana vurur (Murat 20 Ara). Yalnız pasifi ötekileri
+  /// koruyan kahramanın yan hikayesinde kapalı: koruma görünsün.
+  final bool tankFirst;
 
   /// Ekipteki kahramanlar (misafirler hariç, sonradan inenler dahil).
   Set<String> get teamIds {
@@ -57,6 +62,7 @@ class StoryBattleDef {
       return UnitSetup(
         def: u.def,
         id: u.id,
+        hpRatio: u.hpRatio,
         ownedTier: o.ownedTier,
         bonusStars: o.bonusStars,
         baseStats: o.baseStats,
@@ -139,6 +145,13 @@ const Map<String, String> storyBattleChapter = {
   'b3_vadi': 'b3_6',
   'b3_demir': 'b3_8',
   'b3_erlik': 'b3_9',
+  'y_bayanay': 'y_dagHani_1',
+  'y_tulpar': 'y_tulpar_1',
+  'y_yanki': 'y_arcura_1',
+  'y_yutpa': 'y_abra_1',
+  'y_kardes': 'y_itbarak_1',
+  'y_talay': 'y_kambar_1',
+  'y_bey': 'y_huma_1',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -934,6 +947,208 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ],
     ),
   ),
+  // --- Yan hikayeler (Murat onayı 24 Ara) ---
+  // Dağ iyesi 1: Bayanay sınırı tanımaz. Dağ iyesi 8 tur yerinden
+  // sökülmezse sadağı boşalır, yayını indirir.
+  'y_bayanay': _boss(
+    'Bayanay',
+    target: const StoryTarget(2, 0),
+    tankFirst: false,
+    seed: 2401,
+    boss: UnitSetup(
+      def: Roster.bayanay,
+      baseStats: Roster.bayanay.baseStats.scaled(_yBayanayScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'dagDuser',
+        when: UnitIsDead('a0'),
+        then: [
+          ShowDialogue('Dağ iyesi düştü, sınır kalmadı'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'sadakBosalir',
+        when: RoundReached(9),
+        then: [
+          ShowDialogue('Bayanay yayını indirir'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Tulpar 1: oyuncu kendi tayını yarın kıyısında durdurur.
+  'y_tulpar': _boss(
+    'Tulpar',
+    target: const StoryTarget(3, 0),
+    seed: 2402,
+    boss: UnitSetup(
+      def: Roster.tulpar,
+      baseStats: Roster.tulpar.baseStats.scaled(_yTulparScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.arcura),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'tulparDurur',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Tulpar yarın kıyısında durur'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Arçura 1: Küçük Arçura (b0) ile yankısı; o yenilince yankı dağılır.
+  'y_yanki': _pack(
+    'Küçük Arçura',
+    target: const StoryTarget(3, 0),
+    seed: 2403,
+    field: const [
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.arcura,
+        baseStats: Roster.arcura.baseStats.scaled(_yYankiScale),
+      ),
+      UnitSetup(
+        def: Roster.arcura,
+        baseStats: Roster.arcura.baseStats.scaled(_yYankiScale * 0.7),
+      ),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'yankiDagilir',
+        when: UnitIsDead('b0'),
+        then: [
+          ShowDialogue('Yankı ormanda dağılır'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Abra 1: kuyunun dibinde Yutpa; yuttuğu suyu tutamayınca biter.
+  'y_yutpa': _boss(
+    'Yutpa',
+    target: const StoryTarget(12, 3),
+    seed: 2404,
+    boss: UnitSetup(
+      def: Roster.yutpa,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.yutpa.baseStats.scaled(_yYutpaScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.abra),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'suBosalir',
+        when: UnitHpBelow('b0', 0.3),
+        then: [
+          ShowDialogue('Yutpa yuttuğu suyu tutamaz'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Itbarak 1: Ö1'de ağıldan kaçan kardeş (b0) sürüsüyle gelir. Ölmez;
+  // canı ~%10'a inince yine kaçar. Topal itbarak misafirdir.
+  'y_kardes': _pack(
+    'Kardeş',
+    target: const StoryTarget(1, 0),
+    guests: const {'itbarak'},
+    seed: 2405,
+    field: [
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.tulpar),
+      _itbarak(_yItbarakScale),
+    ],
+    enemies: [
+      _itbarak(_yKardesScale, tier: 2),
+      _itbarak(_yKardesScale * 0.6),
+      _itbarak(_yKardesScale * 0.6),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'kardesOlmez',
+        when: RoundReached(1),
+        then: [AddStatus('b0', StatusKind.deathWard, 0, 99)],
+      ),
+      ScenarioEvent(
+        id: 'kardesKacar',
+        when: UnitHpBelow('b0', 0.1),
+        then: [
+          ShowDialogue('Kardeş kuyruğunu kıstırıp karanlığa kaçtı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Kambar 1: Talay Han tayını geri ister; canı yarıya inince dalga çekilir.
+  // Arçura yaralı başlar: Yılkı Piri onu kollar.
+  'y_talay': _boss(
+    'Talay Han',
+    target: const StoryTarget(3, 0),
+    tankFirst: false,
+    seed: 2406,
+    boss: UnitSetup(
+      def: Roster.talayHan,
+      baseStats: Roster.talayHan.baseStats.scaled(_yTalayScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.arcura, hpRatio: 0.5),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'dalgaCekilir',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Talay Han elini indirir, dalga çekilir'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Hüma 1: beyin zincirli üç itbarakı; Hüma düşerse savaş kaybedilir.
+  'y_bey': _pack(
+    'Beyin itbarakları',
+    target: const StoryTarget(7, 2),
+    seed: 2407,
+    field: const [
+      UnitSetup(def: Roster.huma, id: 'a_huma'),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++) _itbarak(_yBeyScale, tier: i == 0 ? 2 : 1),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'humaDustu',
+        when: UnitIsDead('a_huma'),
+        then: [
+          ShowDialogue('Hüma düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -948,7 +1163,9 @@ StoryBattleDef _boss(
   List<UnitSetup> bench = const [],
   List<ScenarioEvent> scenario = const [],
   BotDifficulty difficulty = BotDifficulty.acemi,
+  bool tankFirst = true,
 }) => StoryBattleDef(
+  tankFirst: tankFirst,
   botName: botName,
   target: target,
   guests: guests,
@@ -1043,3 +1260,11 @@ const double _b3VadiScale = 1.6;
 const double _b3DemirScale = 2.08;
 const double _b3DemirItbarakScale = 1.386;
 const double _b3ErlikScale = 1.32;
+const double _yBayanayScale = 2.86;
+const double _yTulparScale = 4.05;
+const double _yYankiScale = 1.52;
+const double _yYutpaScale = 3.0;
+const double _yKardesScale = 1.2;
+const double _yItbarakScale = 0.8;
+const double _yTalayScale = 2.9;
+const double _yBeyScale = 1.02;

@@ -51,6 +51,9 @@ class PlayerData {
 
   /// Gerçek parayla alınmış toplam kristal.
   int crystalsBought = 0;
+
+  /// Hesap bağlama ödülü alındı mı (hesap başına bir kez).
+  bool linkRewarded = false;
   final Map<HeroElement, int> ore = {};
 
   /// Elde duran (harcanmamış) parça.
@@ -117,6 +120,9 @@ class PlayerData {
   /// Kazanılmış/alınmış çıkartma setleri (varsayılan setler yazılmaz).
   final Set<String> stickers = {};
 
+  /// Ödülü alınmış davet basamakları (bkz. invites.dart).
+  final Set<int> inviteClaimed = {};
+
   /// Üç Dünya (bkz. worlds.dart): ilerlemenin haftası, o hafta geçilen
   /// bölüm ve bugüne dek ulaşılan en ileri bölüm (dünya adı → bölüm).
   int worldWeek = 0;
@@ -137,6 +143,7 @@ class PlayerData {
     d.akce = i(j['akce']);
     d.crystals = i(j['crystals']);
     d.crystalsBought = i(j['crystalsBought']);
+    d.linkRewarded = j['linkRewarded'] == true;
     for (final e in ints(j['ore']).entries) {
       final el = _element(e.key);
       if (el != null) d.ore[el] = e.value;
@@ -191,6 +198,9 @@ class PlayerData {
       for (final s in j['stickers'] as List? ?? [])
         if (stickerSetById.containsKey('$s')) '$s',
     ]);
+    d.inviteClaimed.addAll([
+      for (final n in j['invites'] as List? ?? []) (n as num).toInt(),
+    ]);
     final worlds = j['worlds'] as Map? ?? const {};
     d.worldWeek = i(worlds['week']);
     d.worldFloors.addAll(ints(worlds['floors']));
@@ -207,6 +217,7 @@ class PlayerData {
     'akce': akce,
     'crystals': crystals,
     'crystalsBought': crystalsBought,
+    if (linkRewarded) 'linkRewarded': true,
     'ore': {for (final e in ore.entries) e.key.name: e.value},
     'shards': shards,
     'stars': stars,
@@ -237,6 +248,7 @@ class PlayerData {
     'teams': teams,
     'settings': settings,
     'stickers': stickers.toList()..sort(),
+    'invites': inviteClaimed.toList()..sort(),
     'worlds': {'week': worldWeek, 'floors': worldFloors, 'best': worldBest},
   };
 
@@ -266,8 +278,28 @@ class PlayerData {
   SideStoryState sideState(SideStoryDef s) {
     final a = s.anchorIndex;
     if (a < 0 || storyDone <= a) return SideStoryState.hidden;
+    if (s.after case final o? when sideDone(o) < 1) {
+      return SideStoryState.hidden;
+    }
     if (sideDone(s.id) >= s.episodes) return SideStoryState.done;
     return SideStoryState.open;
+  }
+
+  /// Sıradaki bölümü şimdi oynanabilir mi: açık, yazılmış ve ana hikaye
+  /// kapalı bir yayda ([sideStoriesPaused]) değil.
+  bool sidePlayable(SideStoryDef s) =>
+      sideState(s) == SideStoryState.open &&
+      sideDone(s.id) < s.written &&
+      !sideStoriesPaused(storyDone);
+
+  /// Savaşın geçtiği bölüm ilk kez mi oynanıyor (gelişim yalnız o zaman
+  /// kazanılır).
+  bool firstPlay(String chapterId) {
+    final i = storyChapterIds.indexOf(chapterId);
+    if (i >= 0) return storyDone <= i;
+    return sideStoryDefs.any(
+      (s) => s.episodeId(sideDone(s.id)) == chapterId && sidePlayable(s),
+    );
   }
 
   /// Kahramana sahip mi: verilmiş, 10 parçayla açılmış ya da yan hikayesi
@@ -278,6 +310,14 @@ class PlayerData {
       if (s.id == id && sideState(s) == SideStoryState.done) return true;
     }
     return false;
+  }
+
+  /// Kahraman listede tanınır mı (Murat 24 Ara): sahip olunan ya da yan
+  /// hikayesi açılmış kahraman. Ötekiler karanlık siluet olarak durur.
+  bool revealed(String id) {
+    if (owns(id)) return true;
+    final s = readySideStoryOf(id);
+    return s != null && sideState(s) != SideStoryState.hidden;
   }
 
   int bonusStarsOf(String id) =>
@@ -294,7 +334,21 @@ class PlayerData {
   /// Sahip olunan kademe: koşullar dolunca "Kademe atlat" ile çıkılır.
   int ownedTier(String id) => eligibleTier(id).clamp(1, promotedOf(id));
 
-  bool canPromote(String id) => promotedOf(id) < eligibleTier(id);
+  bool canPromote(String id) =>
+      promotedOf(id) < eligibleTier(id) && storyAllows(id, promotedOf(id) + 1);
+
+  /// [tier]. kademenin hikaye şartı (Murat 24 Ara): yan hikayenin
+  /// 1. bölümü kahramanı, 2. bölümü 2. kademeyi, 3. bölümü 3. kademeyi açar.
+  /// Ana hikayede ekibe katılan kahramanı katıldığı bölüm açar. Yan hikayesi
+  /// oyunda olmayan kahraman açılmaz. Şart yalnız yeni açılış ve yeni kademede
+  /// aranır; oyuncunun açtığı kahraman ve atladığı kademe geri alınmaz.
+  bool storyAllows(String id, int tier) {
+    if (tier == 1) {
+      final join = joinChapterOf(id);
+      if (join != null) return storyDone > storyChapterIds.indexOf(join);
+    }
+    return readySideStoryOf(id) != null && sideDone(id) >= tier;
+  }
 
   /// Şu anki uyum (götürülmediği günlerin kaybı işlenmiş).
   double bondOf(String id, int now) {
@@ -519,7 +573,8 @@ class PlayerData {
     }
   }
 
-  /// Parça ekler; sahip olunmayan kahraman 10 parçada açılır. Açılanlar
+  /// Parça ekler; sahip olunmayan kahraman 10 parça ve hikaye şartıyla
+  /// ([storyAllows]) açılır, şart dolana dek parçalar birikir. Açılanlar
   /// döner.
   Set<String> addShards(Map<String, int> add) {
     final opened = <String>{};
@@ -538,7 +593,9 @@ class PlayerData {
     final opened = <String>{};
     for (final h in coreHeroes) {
       final n = shardsOf(h.id);
-      if (n >= EconomyRules.unlockShards && !owns(h.id)) {
+      if (n >= EconomyRules.unlockShards &&
+          !owns(h.id) &&
+          storyAllows(h.id, 1)) {
         shards[h.id] = n - EconomyRules.unlockShards;
         unlocked.add(h.id);
         opened.add(h.id);
@@ -802,15 +859,18 @@ class PlayerData {
     return ChapterReward(loot: loot, opened: addShards(loot.shards));
   }
 
-  /// Yan hikaye bölümü bitti; son bölümle kahraman ve ödül gelir.
-  bool finishSideEpisode(String sideId, int episode) {
+  /// Yan hikaye bölümü bitti: kahramanının parçası, son bölümde akçe. Bölüm
+  /// aynı zamanda hikaye şartıdır; parçası yeten kahraman hemen açılır.
+  /// Bölüm zaten bitmişse null.
+  ChapterReward? finishSideEpisode(String sideId, int episode) {
     final s = sideStoryDefs.where((s) => s.id == sideId).firstOrNull;
     _need(s != null, 'bad_side');
-    _need(sideState(s!) == SideStoryState.open, 'side_closed');
-    if (episode != sideDone(s.id)) return false;
+    if (episode >= 0 && episode < sideDone(s!.id)) return null;
+    _need(sidePlayable(s!) && episode == sideDone(s.id), 'side_closed');
     side[s.id] = episode + 1;
-    if (side[s.id]! >= s.episodes) akce += EconomyRules.sideStoryAkce;
-    return true;
+    final loot = sideLoot(s, episode);
+    akce += loot.akce;
+    return ChapterReward(loot: loot, opened: addShards(loot.shards));
   }
 
   /// Çıkartma seti açık mı (varsayılan setler herkese açık).

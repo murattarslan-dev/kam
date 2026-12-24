@@ -22,7 +22,10 @@ import '../pvp/pvp_lobby.dart';
 import '../pvp/pvp_service.dart';
 import 'settings_screen.dart';
 import 'splash_screen.dart';
+import '../profile/gifts.dart';
 import '../profile/player_avatar.dart';
+import '../profile/sign_in.dart';
+import '../server/game_server.dart';
 import '../l10n/tx.dart';
 
 /// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
@@ -34,6 +37,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    final giftCodes = giftCodesAvailable;
     final settings = KamIconButton(
       asset: UiAsset.iconSettings,
       icon: Icons.settings,
@@ -53,13 +57,14 @@ class ProfileScreen extends StatelessWidget {
             title: l.profileTitle,
             actions: [settings],
             maxWidth: 600,
-            children: const [
-              _Identity(),
-              SizedBox(height: 18),
-              _MertebePanel(),
+            children: [
+              const _Identity(),
+              const SizedBox(height: 18),
+              const _MertebePanel(),
+              const SizedBox(height: 16),
+              const _Records(columns: 2),
               SizedBox(height: 16),
-              _Records(columns: 2),
-              SizedBox(height: 16),
+              if (giftCodes) ...[GiftCodePanel(), SizedBox(height: 16)],
               _AccountPanel(),
             ],
           );
@@ -71,8 +76,8 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Expanded(
+              children: [
+                const Expanded(
                   flex: 5,
                   child: Column(
                     children: [
@@ -82,13 +87,14 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: 20),
+                const SizedBox(width: 20),
                 Expanded(
                   flex: 6,
                   child: Column(
                     children: [
                       _Records(columns: 2),
                       SizedBox(height: 16),
+                      if (giftCodes) ...[GiftCodePanel(), SizedBox(height: 16)],
                       _AccountPanel(),
                     ],
                   ),
@@ -1468,6 +1474,7 @@ class _AccountPanel extends StatefulWidget {
 class _AccountPanelState extends State<_AccountPanel> {
   LinkProvider? _busy;
   bool _deleting = false;
+  bool _claiming = false;
 
   static final _privacyUrl = Uri.parse(
     'https://kam.murattarslan.com/gizlilik/',
@@ -1482,16 +1489,26 @@ class _AccountPanelState extends State<_AccountPanel> {
       final result = await session.link(
         provider,
         () => _confirmSwitch(context),
-        googlePrompt: (button, done) => _googlePrompt(context, button, done),
+        googlePrompt: (button, done) => googlePrompt(context, button, done),
       );
       if (result is Linked) {
         messenger.showSnackBar(parchmentSnack(l.linkDone));
+        if (mounted && linkRewardWaiting(linked: true)) await _claim();
       }
     } catch (e) {
       debugPrint('Hesap bağlama hatası: $e');
       messenger.showSnackBar(parchmentSnack(l.linkFailed));
     } finally {
       if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _claim() async {
+    setState(() => _claiming = true);
+    try {
+      await claimLinkReward(context);
+    } finally {
+      if (mounted) setState(() => _claiming = false);
     }
   }
 
@@ -1587,6 +1604,47 @@ class _AccountPanelState extends State<_AccountPanel> {
               ),
             ],
           ),
+          ListenableBuilder(
+            listenable: GameServer.instance,
+            builder: (context, _) {
+              final game = GameServer.instance;
+              if (linked.isEmpty && game.ready && !game.data.linkRewarded) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    context.tx(
+                      'Hesabını bağla, $linkRewardText kazan.',
+                      'Link your account and get $linkRewardText.',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: KamColors.gold,
+                    ),
+                  ),
+                );
+              }
+              // Ödülden önce bağlamış ya da ödülü alırken bağlantısı kopmuş.
+              if (!linkRewardWaiting(linked: linked.isNotEmpty)) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: KamButton(
+                  label: context.tx(
+                    'Ödülünü al: $linkRewardText',
+                    'Claim $linkRewardText',
+                  ),
+                  icon: Icons.card_giftcard,
+                  asset: UiAsset.chestEvent,
+                  busy: _claiming,
+                  onPressed: _claiming || _busy != null ? null : _claim,
+                ),
+              );
+            },
+          ),
           const SizedBox(height: 14),
           // Not: mağaza için Google/Apple butonları resmi marka görselleriyle
           // değiştirilecek (bkz. v3 prompt dosyası, 1.6 notu).
@@ -1645,51 +1703,6 @@ class _AccountPanelState extends State<_AccountPanel> {
       ),
     );
   }
-}
-
-/// Web'de Google düğmesini gösterir; hesap seçilince kendiliğinden kapanır.
-Future<void> _googlePrompt(
-  BuildContext context,
-  Widget button,
-  Future<void> done,
-) {
-  return showParchmentDialog<void>(
-    context,
-    title: L.of(context).linkGoogle,
-    message: context.tx(
-      'Bağlamak istediğin Google hesabını seç.',
-      'Choose the Google account you want to link.',
-    ),
-    content: _CloseWhenDone(done: done, child: button),
-    actions: [ParchmentAction(L.of(context).cancel, null)],
-  );
-}
-
-class _CloseWhenDone extends StatefulWidget {
-  const _CloseWhenDone({required this.done, required this.child});
-
-  final Future<void> done;
-  final Widget child;
-
-  @override
-  State<_CloseWhenDone> createState() => _CloseWhenDoneState();
-}
-
-class _CloseWhenDoneState extends State<_CloseWhenDone> {
-  @override
-  void initState() {
-    super.initState();
-    widget.done.then((_) {
-      if (mounted) Navigator.of(context).pop();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    // Google düğmesi kendi alanında ortalanır; alan sabit olmazsa daralıyor.
-    child: SizedBox(width: 240, height: 48, child: widget.child),
-  );
 }
 
 /// Bağlanmak istenen hesabın zaten oyunu varsa sorulur.

@@ -48,6 +48,8 @@ class StoryPlayer extends StatefulWidget {
     super.key,
     required this.script,
     this.hasNext = false,
+    this.closable = true,
+    this.onSignIn,
     this.onFinished,
     this.onDouble,
     this.resume,
@@ -62,6 +64,13 @@ class StoryPlayer extends StatefulWidget {
   /// Sıradaki bölüm oynanabilir mi (bölüm sonu düğmesi için).
   final bool hasNext;
 
+  /// false: bölüm bitip yazılana dek çıkılamaz (oyunun ilk açılışı, Murat
+  /// 24 Ara). Savaş yenilgiyle ya da çekilerek bitse de yeniden başlar.
+  final bool closable;
+
+  /// "Hesabım var" düğmesi (ilk açılış); null ise düğme yok.
+  final Future<void> Function(BuildContext context)? onSignIn;
+
   /// Bölüm bitince bir kez çağrılır; dönen ganimet bölüm sonunda görünür.
   /// Yeniden oynanan bölümde null.
   final ChapterFinisher? onFinished;
@@ -73,6 +82,8 @@ class StoryPlayer extends StatefulWidget {
     BuildContext context,
     ChapterScript script, {
     bool hasNext = false,
+    bool closable = true,
+    Future<void> Function(BuildContext context)? onSignIn,
     ChapterFinisher? onFinished,
     Future<ChapterReward?> Function()? onDouble,
     BattleRoom? resume,
@@ -90,6 +101,8 @@ class StoryPlayer extends StatefulWidget {
           pageBuilder: (_, _, _) => StoryPlayer(
             script: script,
             hasNext: hasNext,
+            closable: closable,
+            onSignIn: onSignIn,
             onFinished: onFinished,
             onDouble: onDouble,
             resume: resume,
@@ -225,6 +238,16 @@ class _StoryPlayerState extends State<StoryPlayer>
     if (!mounted) return;
     if (room == null) {
       _inBattle = false;
+      if (!widget.closable) {
+        return _retryBattle(
+          id,
+          title: tx('Bağlantı kurulamadı', 'Could not connect'),
+          message: tx(
+            'Savaş açılamadı. İnternetini kontrol edip yeniden dene.',
+            'The battle could not start. Check your connection and try again.',
+          ),
+        );
+      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -259,6 +282,15 @@ class _StoryPlayerState extends State<StoryPlayer>
     unawaited(Music.instance.playOrSilence(_sceneData.music));
     if (won == true || def.scriptedLoss) {
       _next();
+    } else if (!widget.closable) {
+      await _retryBattle(
+        id,
+        title: tx('Bağı bırakma', 'Hold on to the bond'),
+        message: tx(
+          'Bu savaşı kazanmadan hikaye ilerlemez. Yeniden dene.',
+          'The story goes on once you win this battle. Try again.',
+        ),
+      );
     } else {
       // Yarıda çıkmadıysa (savaş bittiyse) gelişim önerisi.
       if (won == false && room.finished) {
@@ -277,6 +309,43 @@ class _StoryPlayerState extends State<StoryPlayer>
       Navigator.of(context).pop(StoryEnd.closed);
     }
   }
+
+  /// Çıkılamayan bölümde savaş açılamadı ya da kazanılamadı: baştan açılır.
+  Future<void> _retryBattle(
+    String id, {
+    required String title,
+    required String message,
+  }) async {
+    await showParchmentDialog<void>(
+      context,
+      barrierDismissible: false,
+      title: title,
+      message: message,
+      actions: [
+        ParchmentAction(tx('Yeniden dene', 'Try again'), null, primary: true),
+      ],
+    );
+    if (mounted) await _runBattle(id);
+  }
+
+  bool _signingIn = false;
+
+  /// "Hesabım var": giriş sürerken hikaye bekler.
+  Future<void> _signIn() async {
+    _autoTimer?.cancel();
+    setState(() {
+      _auto = false;
+      _signingIn = true;
+    });
+    try {
+      await widget.onSignIn!(context);
+    } finally {
+      if (mounted) setState(() => _signingIn = false);
+    }
+  }
+
+  bool get _canClose =>
+      widget.closable || (_finished && !_saving && !_saveFailed);
 
   ChapterScript get _script => widget.script;
   StoryScene get _sceneData => _script.scenes[_scene];
@@ -463,226 +532,256 @@ class _StoryPlayerState extends State<StoryPlayer>
     final ritual = line.ritual != null && !_finished;
     final battle = line.battle != null && !_finished;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: AnimatedBuilder(
-        animation: _shake,
-        builder: (context, child) {
-          final t = _shake.value;
-          final dx = t == 0 || t == 1
-              ? 0.0
-              : math.sin(t * math.pi * 8) * 8 * (1 - t);
-          return Transform.translate(offset: Offset(dx, 0), child: child);
-        },
-        // Satır geçmek için ekrana dokunmak ses vermez; içindeki düğmeler
-        // (Geç, Otomatik, seçenekler) verir.
-        child: QuietTap(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _onTap,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 700),
-                  child: _SceneBackground(
-                    key: ValueKey(
-                      _sceneData.backgrounds.isEmpty
-                          ? _sceneData.id
-                          : _sceneData.backgrounds.join(),
-                    ),
-                    scene: _sceneData,
-                  ),
-                ),
-                // Sahne başlığı: sahnenin ilk satırında görünür.
-                if (_line == 0 && _sceneData.title != null && !_finished)
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + 64,
-                    left: 0,
-                    right: 0,
-                    child: _SceneTitle(
-                      key: ValueKey(_sceneData.id),
-                      text: _sceneData.title!.of(_lang),
-                    ),
-                  ),
-                if (ritual)
-                  Positioned.fill(
-                    child: BondRitual(
-                      key: ValueKey('$_scene-$_line'),
-                      creature: _script.cast[line.who],
-                      lang: _lang,
-                      onDone: _next,
-                    ),
-                  ),
-                if (!ritual && !battle && !_finished)
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: MediaQuery.paddingOf(context).bottom + 14,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Sahnedeki karakterler kutunun üst kenarında durur;
-                        // konuşan öne çıkar, susan kararır.
-                        Transform.translate(
-                          offset: const Offset(0, _StageFigure.tuck),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              for (final left in const [true, false]) ...[
-                                if (!left) const Spacer(),
-                                if (_stage[left] != null)
-                                  _StageFigure(
-                                    key: ValueKey('side-$left'),
-                                    member: _script.cast[_stage[left]]!,
-                                    face: _faces[_stage[left]] ?? 1,
-                                    active: line.portraitOf == _stage[left],
-                                    lang: _lang,
-                                  ),
-                              ],
-                            ],
-                          ),
+    return PopScope(
+      canPop: _canClose,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: AnimatedBuilder(
+          animation: _shake,
+          builder: (context, child) {
+            final t = _shake.value;
+            final dx = t == 0 || t == 1
+                ? 0.0
+                : math.sin(t * math.pi * 8) * 8 * (1 - t);
+            return Transform.translate(offset: Offset(dx, 0), child: child);
+          },
+          // Satır geçmek için ekrana dokunmak ses vermez; içindeki düğmeler
+          // (Geç, Otomatik, seçenekler) verir.
+          child: AbsorbPointer(
+            absorbing: _signingIn,
+            child: QuietTap(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _onTap,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 700),
+                      child: _SceneBackground(
+                        key: ValueKey(
+                          _sceneData.backgrounds.isEmpty
+                              ? _sceneData.id
+                              : _sceneData.backgrounds.join(),
                         ),
-                        _DialogBox(
-                          name: speaker?.name.of(_lang),
-                          text: _text,
-                          shown: _shown,
-                          waiting: !_typing,
-                        ),
-                      ],
-                    ),
-                  ),
-                if (_finished)
-                  // Kalabalık ganimet küçük ekranda kayar.
-                  Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.only(
-                        top: MediaQuery.paddingOf(context).top + 56,
-                        bottom: MediaQuery.paddingOf(context).bottom + 16,
+                        scene: _sceneData,
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l.chapterComplete,
-                            style: const TextStyle(
-                              fontFamily: KamFonts.title,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 24,
-                              color: KamColors.gold,
+                    ),
+                    // Sahne başlığı: sahnenin ilk satırında görünür.
+                    if (_line == 0 && _sceneData.title != null && !_finished)
+                      Positioned(
+                        top: MediaQuery.paddingOf(context).top + 64,
+                        left: 0,
+                        right: 0,
+                        child: _SceneTitle(
+                          key: ValueKey(_sceneData.id),
+                          text: _sceneData.title!.of(_lang),
+                        ),
+                      ),
+                    if (ritual)
+                      Positioned.fill(
+                        child: BondRitual(
+                          key: ValueKey('$_scene-$_line'),
+                          creature: _script.cast[line.who],
+                          lang: _lang,
+                          onDone: _next,
+                        ),
+                      ),
+                    if (!ritual && !battle && !_finished)
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: MediaQuery.paddingOf(context).bottom + 14,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Sahnedeki karakterler kutunun üst kenarında durur;
+                            // konuşan öne çıkar, susan kararır.
+                            Transform.translate(
+                              offset: const Offset(0, _StageFigure.tuck),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  for (final left in const [true, false]) ...[
+                                    if (!left) const Spacer(),
+                                    if (_stage[left] != null)
+                                      _StageFigure(
+                                        key: ValueKey('side-$left'),
+                                        member: _script.cast[_stage[left]]!,
+                                        face: _faces[_stage[left]] ?? 1,
+                                        active: line.portraitOf == _stage[left],
+                                        lang: _lang,
+                                      ),
+                                  ],
+                                ],
+                              ),
                             ),
+                            _DialogBox(
+                              name: speaker?.name.of(_lang),
+                              text: _text,
+                              shown: _shown,
+                              waiting: !_typing,
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (_finished)
+                      // Kalabalık ganimet küçük ekranda kayar.
+                      Center(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.only(
+                            top: MediaQuery.paddingOf(context).top + 56,
+                            bottom: MediaQuery.paddingOf(context).bottom + 16,
                           ),
-                          const SizedBox(height: 12),
-                          if (_saving)
-                            const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: SizedBox.square(
-                                dimension: 28,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l.chapterComplete,
+                                style: const TextStyle(
+                                  fontFamily: KamFonts.title,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 24,
                                   color: KamColors.gold,
                                 ),
                               ),
-                            ),
-                          if (_reward case final r?) ...[
-                            _ChapterLoot(reward: r, factor: _doubled ? 2 : 1),
-                            const SizedBox(height: 16),
-                            if (widget.onDouble != null &&
-                                !_doubled &&
-                                Ads.instance.ready) ...[
-                              KamButton(
-                                label: tx(
-                                  'Reklam izle, ikiye katla',
-                                  'Watch ad, double it',
-                                ),
-                                icon: Icons.ondemand_video,
-                                onPressed: _doubling ? null : _double,
-                              ),
                               const SizedBox(height: 12),
+                              if (_saving)
+                                const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: SizedBox.square(
+                                    dimension: 28,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 3,
+                                      color: KamColors.gold,
+                                    ),
+                                  ),
+                                ),
+                              if (_reward case final r?) ...[
+                                _ChapterLoot(
+                                  reward: r,
+                                  factor: _doubled ? 2 : 1,
+                                ),
+                                const SizedBox(height: 16),
+                                if (widget.onDouble != null &&
+                                    !_doubled &&
+                                    Ads.instance.ready) ...[
+                                  KamButton(
+                                    label: tx(
+                                      'Reklam izle, ikiye katla',
+                                      'Watch ad, double it',
+                                    ),
+                                    icon: Icons.ondemand_video,
+                                    onPressed: _doubling ? null : _double,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              ],
+                              if (_saveFailed) ...[
+                                Text(
+                                  l.chapterLootFailed,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: KamColors.bone),
+                                ),
+                                const SizedBox(height: 12),
+                                KamButton(
+                                  label: l.chapterLootRetry,
+                                  icon: Icons.refresh_rounded,
+                                  onPressed: _save,
+                                ),
+                              ],
+                              if (widget.hasNext &&
+                                  !_saving &&
+                                  !_saveFailed) ...[
+                                KamButton(
+                                  label: l.storyNextChapter,
+                                  icon: Icons.arrow_forward_rounded,
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(StoryEnd.next),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              if (!_saving && !_saveFailed)
+                                Text(
+                                  widget.hasNext
+                                      ? l.storyBackToMap
+                                      : l.storyTapHint,
+                                  style: const TextStyle(
+                                    color: KamColors.boneDim,
+                                  ),
+                                ),
                             ],
+                          ),
+                        ),
+                      ),
+                    IgnorePointer(
+                      child: FadeTransition(
+                        opacity: ReverseAnimation(_flash),
+                        child: _flash.isAnimating
+                            ? const ColoredBox(color: Color(0xCCFFFFFF))
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                    // Üst çubuk.
+                    Positioned(
+                      top: MediaQuery.paddingOf(context).top + 8,
+                      left: 12,
+                      right: 12,
+                      child: Row(
+                        children: [
+                          if (_canClose)
+                            KamCloseButton(
+                              tooltip: l.storyClose,
+                              onPressed: () => Navigator.of(context).pop(
+                                _finished ? StoryEnd.finished : StoryEnd.closed,
+                              ),
+                            ),
+                          Expanded(
+                            child: widget.onSignIn == null || _finished
+                                ? const SizedBox.shrink()
+                                // Dar ekranda küçülür.
+                                : Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: _TopChip(
+                                        label: tx('Hesabım var', 'Sign in'),
+                                        icon: Icons.login_rounded,
+                                        onTap: _signIn,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          if (!_finished) ...[
+                            _TopChip(
+                              label: l.storyAuto,
+                              icon: _auto
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              active: _auto,
+                              onTap: () {
+                                setState(() => _auto = !_auto);
+                                if (_auto) {
+                                  _scheduleAuto();
+                                } else {
+                                  _autoTimer?.cancel();
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            _TopChip(
+                              label: l.storySkip,
+                              icon: Icons.fast_forward_rounded,
+                              onTap: _skipScene,
+                            ),
                           ],
-                          if (_saveFailed) ...[
-                            Text(
-                              l.chapterLootFailed,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: KamColors.bone),
-                            ),
-                            const SizedBox(height: 12),
-                            KamButton(
-                              label: l.chapterLootRetry,
-                              icon: Icons.refresh_rounded,
-                              onPressed: _save,
-                            ),
-                          ],
-                          if (widget.hasNext && !_saving && !_saveFailed) ...[
-                            KamButton(
-                              label: l.storyNextChapter,
-                              icon: Icons.arrow_forward_rounded,
-                              onPressed: () =>
-                                  Navigator.of(context).pop(StoryEnd.next),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          if (!_saving && !_saveFailed)
-                            Text(
-                              widget.hasNext
-                                  ? l.storyBackToMap
-                                  : l.storyTapHint,
-                              style: const TextStyle(color: KamColors.boneDim),
-                            ),
                         ],
                       ),
                     ),
-                  ),
-                IgnorePointer(
-                  child: FadeTransition(
-                    opacity: ReverseAnimation(_flash),
-                    child: _flash.isAnimating
-                        ? const ColoredBox(color: Color(0xCCFFFFFF))
-                        : const SizedBox.shrink(),
-                  ),
+                  ],
                 ),
-                // Üst çubuk.
-                Positioned(
-                  top: MediaQuery.paddingOf(context).top + 8,
-                  left: 12,
-                  right: 12,
-                  child: Row(
-                    children: [
-                      KamCloseButton(
-                        tooltip: l.storyClose,
-                        onPressed: () => Navigator.of(
-                          context,
-                        ).pop(_finished ? StoryEnd.finished : StoryEnd.closed),
-                      ),
-                      const Spacer(),
-                      if (!_finished) ...[
-                        _TopChip(
-                          label: l.storyAuto,
-                          icon: _auto
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          active: _auto,
-                          onTap: () {
-                            setState(() => _auto = !_auto);
-                            if (_auto) {
-                              _scheduleAuto();
-                            } else {
-                              _autoTimer?.cancel();
-                            }
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        _TopChip(
-                          label: l.storySkip,
-                          icon: Icons.fast_forward_rounded,
-                          onTap: _skipScene,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

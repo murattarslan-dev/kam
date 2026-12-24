@@ -1,7 +1,8 @@
 /// Kahraman parçaları ve yıldızlar (Murat 19 Ara).
 ///
-/// - Bütün kahramanların parçaları düşer; 10 parça biriken kahraman kendi
-///   kendine açılır (parçalar harcanır). Yan hikaye bu 10 parçaya denktir.
+/// - Bütün kahramanların parçaları düşer; 10 parça biriken ve hikaye şartı
+///   dolan kahraman kendi kendine açılır (parçalar harcanır). Yan hikayenin
+///   her bölümü 2 parça verir.
 /// - Açık kahramanın sonraki parçaları yıldız doldurmaya gider: oyuncu
 ///   parça + akçe harcayıp yıldızı doldurur. Kademe yolları sırayla açılır
 ///   ([EconomyRules.tierNeededForStar]).

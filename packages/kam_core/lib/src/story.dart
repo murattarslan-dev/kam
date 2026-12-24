@@ -14,17 +14,68 @@ const List<String> storyChapterIds = [
   'b3_10',
 ];
 
+/// Yan hikaye: kahraman başına üç bölüm. Bölümleri `y_<kahraman>_<n>`
+/// kimliğiyle assets/story'de durur.
 class SideStoryDef {
-  const SideStoryDef(this.id, this.anchor, this.episodes);
+  const SideStoryDef(
+    this.id,
+    this.anchor,
+    this.episodes, {
+    this.written = 0,
+    this.after,
+  });
 
   /// Kahraman kimliği (yan hikaye o kahramanı verir).
   final String id;
+
+  /// Geçilince yan hikayeyi açan ana bölüm.
   final String anchor;
   final int episodes;
 
+  /// Metni oyunda olan bölüm sayısı. Yazılmamış bölüm oynanamaz ve
+  /// bitirilemez, yani kahramanını da kademesini de açmaz.
+  final int written;
+
+  /// Ayrıca 1. bölümü bitmiş olması gereken yan hikaye.
+  final String? after;
+
+  bool get ready => written > 0;
+
   int get anchorIndex => storyChapterIds.indexOf(anchor);
+
+  /// [episode]. bölümün (0'dan) dosya kimliği.
+  String episodeId(int episode) => 'y_${id}_${episode + 1}';
 }
 
-const List<SideStoryDef> sideStoryDefs = [SideStoryDef('bozkurt', 'b1_8', 3)];
+/// Açılma koşulları: Murat onayı 24 Ara ("Yan hikayeler: beş ilk bölüm").
+/// Bozkurt'un metni yok, çıpası geçici.
+const List<SideStoryDef> sideStoryDefs = [
+  SideStoryDef('bozkurt', 'b1_8', 3),
+  SideStoryDef('itbarak', 'p4', 3, written: 1),
+  SideStoryDef('dagHani', 'b1_2', 3, written: 1),
+  SideStoryDef('tulpar', 'b1_4', 3, written: 1),
+  SideStoryDef('arcura', 'b1_4', 3, written: 1, after: 'tulpar'),
+  SideStoryDef('abra', 'b3_2', 3, written: 1),
+  SideStoryDef('kambar', 'b1_4', 3, written: 1),
+  SideStoryDef('huma', 'b2_5', 3, written: 1),
+];
+
+/// Kahramanın oynanabilen yan hikayesi; yoksa null.
+SideStoryDef? readySideStoryOf(String heroId) =>
+    sideStoryDefs.where((s) => s.id == heroId && s.ready).firstOrNull;
+
+/// Kapalı yaylar (ilk ve son bölüm): delikanlı Tamag'da ya da
+/// Ergenekon'dayken yan hikayeye çıkılamaz; pinler yay bitince döner.
+const List<(String, String)> _closedArcs = [
+  ('b1_7', 'b1_10'),
+  ('b3_7', 'b3_9'),
+];
+
+/// Sıradaki ana bölüm ([storyDone]) kapalı bir yayın içinde mi.
+bool sideStoriesPaused(int storyDone) => _closedArcs.any(
+  (a) =>
+      storyDone >= storyChapterIds.indexOf(a.$1) &&
+      storyDone <= storyChapterIds.indexOf(a.$2),
+);
 
 enum SideStoryState { hidden, open, done }
