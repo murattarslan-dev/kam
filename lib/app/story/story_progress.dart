@@ -32,16 +32,20 @@ class StoryProgress extends ChangeNotifier {
 
   int sideDone(SideStory s) => _s.data.sideDone(s.id);
 
-  core.SideStoryState sideState(SideStory s) {
-    final a = s.anchorIndex;
-    if (a < 0 || !isDone(a)) return core.SideStoryState.hidden;
-    if (sideDone(s) >= s.episodes.length) return core.SideStoryState.done;
-    return core.SideStoryState.open;
-  }
+  core.SideStoryState sideState(SideStory s) => _s.data.sideState(s.def);
 
-  /// Sıradaki yan hikaye bölümünün konumu; açık değilse null.
+  bool sidePlayable(SideStory s) => _s.data.sidePlayable(s.def);
+
+  /// Sıradaki yan hikaye bölümünün pini. Hiç yazılmamış yan hikayenin pini
+  /// durur ("yakında"); başlamış hikayenin sonraki bölümü yazılana dek pin
+  /// yok. Tamag ve Ergenekon sürerken hiçbiri görünmez.
   Offset? sidePin(SideStory s) =>
-      sideState(s) == core.SideStoryState.open ? s.episodes[sideDone(s)] : null;
+      sidePlayable(s) ||
+          !s.def.ready &&
+              sideState(s) == core.SideStoryState.open &&
+              !core.sideStoriesPaused(done)
+      ? s.episodes[sideDone(s)]
+      : null;
 
   Future<void> load() async {}
 
@@ -63,7 +67,15 @@ class StoryProgress extends ChangeNotifier {
     return r.ok ? core.ChapterReward.fromJson(r.result) : null;
   }
 
-  /// Yan hikayenin [episode]. bölümü bitti.
-  Future<bool> finishSideEpisode(SideStory s, int episode) async =>
-      (await _s.call('side_done', {'side': s.id, 'episode': episode})).ok;
+  /// Yan hikayenin [episode]. bölümü bitti; ganimeti sunucu verir.
+  Future<({bool ok, core.ChapterReward? reward})> finishSideEpisode(
+    SideStory s,
+    int episode,
+  ) async {
+    final r = await _s.call('side_done', {'side': s.id, 'episode': episode});
+    return (
+      ok: r.ok,
+      reward: r.ok ? core.ChapterReward.fromJson(r.result) : null,
+    );
+  }
 }

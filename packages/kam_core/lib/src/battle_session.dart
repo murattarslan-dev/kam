@@ -222,9 +222,7 @@ BattleRecord startBattle(
       kind: 'hikaye',
       story: id,
       team: team,
-      rewards:
-          team.isNotEmpty &&
-          d.storyDone <= storyChapterIds.indexOf(storyBattleChapter[id]!),
+      rewards: team.isNotEmpty && d.firstPlay(storyBattleChapter[id]!),
       humans: {Side.a},
       botSide: Side.b,
       bot: def.bot,

@@ -2,7 +2,7 @@
 ///
 /// - Bütün kahramanların parçaları düşer; 10 parça biriken ve hikaye şartı
 ///   dolan kahraman kendi kendine açılır (parçalar harcanır). Yan hikayenin
-///   1. bölümü 10 parça verir.
+///   her bölümü 2 parça verir.
 /// - Açık kahramanın sonraki parçaları yıldız doldurmaya gider: oyuncu
 ///   parça + akçe harcayıp yıldızı doldurur. Kademe yolları sırayla açılır
 ///   ([EconomyRules.tierNeededForStar]).

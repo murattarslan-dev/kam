@@ -299,7 +299,7 @@ class _StoryCond extends StatelessWidget {
           ? tx('Önsöz ${c.index}', 'Prologue ${c.index}')
           : '${c.book}.${c.index}';
       text = tx('Hikaye: $name bitince', 'Story: finish $name');
-    } else if (readySideStoryOf(heroId) != null) {
+    } else if ((readySideStoryOf(heroId)?.written ?? 0) >= tier) {
       text = tx('Yan hikaye: $tier. bölüm', 'Side story: episode $tier');
     } else {
       text = tx(

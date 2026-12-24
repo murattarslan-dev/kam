@@ -797,5 +797,15 @@ String scenarioLine(String tr) => appIsTurkish
         'Tarkan\'ın son darbesi ıskaladı; dağ çöktü' =>
           'Tarkan\'s final blow missed; the mountain fell',
         'Delikanlının Kut\'u tam uyandı' => 'The young man\'s Kut fully awoke',
+        'Dağ iyesi düştü, sınır kalmadı' =>
+          'Mountain Spirit fell; the border is gone',
+        'Bayanay yayını indirir' => 'Bayanay lowers her bow',
+        'Tulpar yarın kıyısında durur' =>
+          'Tulpar stops at the edge of the cliff',
+        'Yankı ormanda dağılır' => 'The echo fades into the forest',
+        'Yutpa yuttuğu suyu tutamaz' =>
+          'Yutpa can no longer hold the water it swallowed',
+        'Kardeş kuyruğunu kıstırıp karanlığa kaçtı' =>
+          'The brother tucked his tail and fled into the dark',
         _ => tr,
       };

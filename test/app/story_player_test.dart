@@ -16,7 +16,7 @@ import 'package:kam/sandbox/status_info.dart';
 import 'package:kam/app/widgets/kam_widgets.dart';
 import 'package:kam/app/widgets/reward_tile.dart';
 import 'package:kam_core/kam_core.dart'
-    show ChapterReward, chapterLoot, xpForLevel;
+    show ChapterReward, chapterLoot, xpForLevel, sideStoryDefs;
 import 'package:kam_engine/kam_engine.dart';
 
 /// Bölüm dosyaları ayrıştırılır ve Önsöz bölümleri baştan sona
@@ -30,7 +30,11 @@ void main() {
   setUp(() => GameServer.instance.debugUseLocal());
 
   test('tüm bölüm dosyaları ayrışır ve haritadaki bir bölüme ait', () {
-    final ids = storyChapters.map((c) => c.id).toSet();
+    final ids = {
+      for (final c in storyChapters) c.id,
+      for (final s in sideStoryDefs)
+        for (var e = 0; e < s.written; e++) s.episodeId(e),
+    };
     final files = Directory(
       'assets/story',
     ).listSync().whereType<File>().where((f) => f.path.endsWith('.yaml'));
@@ -88,7 +92,10 @@ void main() {
     }
   });
 
-  for (final chapter in const ['p1', 'p2', 'p3', 'p4'])
+  for (final chapter in const [
+    'p1', 'p2', 'p3', 'p4', //
+    'y_dagHani_1', 'y_tulpar_1', 'y_arcura_1', 'y_abra_1', 'y_itbarak_1',
+  ])
     for (final size in const [Size(320, 568), Size(430, 932)]) {
       for (final locale in const [Locale('tr'), Locale('en')]) {
         testWidgets('$chapter baştan sona $size $locale', (tester) async {
