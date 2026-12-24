@@ -19,6 +19,7 @@ import dolgu  # noqa: E402
 import kahramanlar as kh  # noqa: E402
 import kapak  # noqa: E402
 import yay  # noqa: E402
+import zipkin  # noqa: E402
 
 DUSUS = {"sirt": "olum_sirt", "yuz": "olum_diz", "yan": "olum_yan", "yilan": "olum_yilan", "karin": "olum_karin"}
 
@@ -72,6 +73,8 @@ def uret(ad, sade, cikti):
         W = dolgu.ekle(model, adlar, W, m["dolgu"])
     if "yay" in m:
         adlar, W = yay.ekle(model, isk, adlar, W, m["yay"])
+    if "zipkin" in m:
+        adlar, W = zipkin.ekle(model, adlar, W, m["zipkin"])
     if "goz" in m:
         adlar, W = kapak.ekle(model, isk, adlar, W, m["goz"])
     if "birak" in m:

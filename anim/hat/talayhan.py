@@ -2,7 +2,7 @@
 
 Bağırıp çağırmaz, deniz onun yerine konuşur. Gövdesi gelgit gibi öne gelir, geri çekilir; sakalı ve örgüleri suyun
 içindeymiş gibi salınır. Yerinden ayrılmaz: boş elini aşağıdan yukarı kaldırınca arkasında bir dalga yükselir, bir an tutar,
-elini indirince dalga rakibin üstüne kırılır. Darbeyi kabuk kalkanıyla karşılar, dalga gibi çekilip yerine döner. Düşerken
+elini indirince dalga rakibin üstüne kırılır (Talay Han bunu kemik uçlu zıpkınıyla yapar; 24 Ara 2026). Darbeyi kabuk kalkanıyla karşılar, dalga gibi çekilip yerine döner. Düşerken
 son bir dalga kaldırmak ister, eli havada kalır, su ayaklarının dibine dökülür; diz çöker, kalkanına yaslanır, su durulur.
 Talay Oğlu dalganın üstünde kayarak gelir, zıpkınını saplar, suyla geri çekilir. Ulu Talay Han zıpkınını yere vurur,
 dalgası çok daha büyüktür ve içinden bir balina gölgesi geçer; darbede yerinden oynamaz.
@@ -17,6 +17,11 @@ import numpy as np
 from cekirdek import CIK, DAL, YUMUSAK
 
 ETEK = dict(etekon=(28, 0, 0))
+
+
+def dayali(k):
+    """Zıpkınının dibi yere basıyor mu."""
+    return "dayak" in k.m or "zipkin" in k.m
 
 
 def akinti(k, p, f, guc=1.0):
@@ -84,7 +89,7 @@ def sapla(k):
     ], 1.15, 0.42, []
 
 
-# ---------------------------------------------------------------- Talay Han: eliyle kaldırır
+# ---------------------------------------------------------------- Talay Han: zıpkınıyla kaldırır
 
 def kaldir(k):
     P = k.P
@@ -92,15 +97,15 @@ def kaldir(k):
     kal = dict(bos_el=("+", (0.06, 0.03, 0.04)))
     return [
         (0, P(), YUMUSAK),
-        # denizi avucuna alır
-        (0.7, P(govde=(-0.02, 0.05, -0.1), kalca=(-4, 2, 8), bel=(-5, 2, 6), gogus=(-8, 3, 9), kafa=(12, 0, -20), silah=(0.3, 0.42, -0.85, 0.65, 0.25, -0.7), **d, **kal), YUMUSAK),
-        (0.95, P(govde=(-0.02, 0.05, -0.1), kalca=(-3, 2, 8), bel=(-4, 2, 6), gogus=(-6, 3, 9), kafa=(11, 0, -20), silah=(0.45, 0.4, -0.68, 0.95, 0.2, -0.1), **d, **kal), YUMUSAK),
-        (1.75, P(govde=(-0.07, 0.02, 0.01), kalca=(4, 0, 5), bel=(5, 0, 4), gogus=(9, 0, 6), kafa=(-3, 0, -12), silah=(0.32, 0.38, 0.72, 0.35, 0.2, 0.95), **d, **kal), YUMUSAK),
+        # denizi zıpkınının ucuna alır
+        (0.7, P(govde=(-0.02, 0.05, -0.1), kalca=(-4, 2, 8), bel=(-5, 2, 6), gogus=(-8, 3, 9), kafa=(12, 0, -20), silah=(0.55, 0.35, -0.62, 0.92, 0.12, -0.38), **d, **kal), YUMUSAK),
+        (0.95, P(govde=(-0.02, 0.05, -0.1), kalca=(-3, 2, 8), bel=(-4, 2, 6), gogus=(-6, 3, 9), kafa=(11, 0, -20), silah=(0.6, 0.35, -0.5, 0.97, 0.12, -0.2), **d, **kal), YUMUSAK),
+        (1.75, P(govde=(-0.07, 0.02, 0.01), kalca=(4, 0, 5), bel=(5, 0, 4), gogus=(9, 0, 6), kafa=(-3, 0, -12), silah=(0.45, 0.4, 0.42, 0.3, 0.12, 0.95), **d, **kal), YUMUSAK),
         # bir an tutar
-        (2.2, P(govde=(-0.09, 0.02, 0.02), kalca=(5, 0, 6), bel=(5, 0, 5), gogus=(11, 0, 8), kafa=(-4, 0, -15), silah=(0.2, 0.4, 0.8, 0.05, 0.2, 1.0), **d, **kal), YUMUSAK),
-        (2.42, P(govde=(0.1, -0.02, -0.1), kalca=(-7, 0, -5), bel=(-7, 0, -5), gogus=(-10, 0, -10), kafa=(16, 0, 18), silah=(0.9, 0.12, -0.12, 0.95, 0, -0.35), **d, **kal), DAL),
-        (2.6, P(govde=(0.11, -0.02, -0.11), kalca=(-7, 0, -6), bel=(-7, 0, -5), gogus=(-11, 0, -11), kafa=(17, 0, 20), silah=(0.86, 0.12, -0.3, 0.9, 0, -0.5), **d, **kal), CIK),
-        (3.05, P(govde=(0.08, -0.01, -0.08), kalca=(-5, 0, -4), bel=(-5, 0, -4), gogus=(-8, 0, -8), kafa=(13, 0, 14), silah=(0.8, 0.15, -0.35, 0.9, 0, -0.45), **d, **kal), YUMUSAK),
+        (2.2, P(govde=(-0.09, 0.02, 0.02), kalca=(5, 0, 6), bel=(5, 0, 5), gogus=(11, 0, 8), kafa=(-4, 0, -15), silah=(0.3, 0.42, 0.55, -0.12, 0.14, 1.0), **d, **kal), YUMUSAK),
+        (2.42, P(govde=(0.1, -0.02, -0.1), kalca=(-7, 0, -5), bel=(-7, 0, -5), gogus=(-10, 0, -10), kafa=(16, 0, 18), silah=(0.86, 0.2, -0.05, 0.97, 0, -0.1), **d, **kal), DAL),
+        (2.6, P(govde=(0.11, -0.02, -0.11), kalca=(-7, 0, -6), bel=(-7, 0, -5), gogus=(-11, 0, -11), kafa=(17, 0, 20), silah=(0.84, 0.2, -0.16, 0.96, 0, -0.2), **d, **kal), CIK),
+        (3.05, P(govde=(0.08, -0.01, -0.08), kalca=(-5, 0, -4), bel=(-5, 0, -4), gogus=(-8, 0, -8), kafa=(13, 0, 14), silah=(0.8, 0.22, -0.2, 0.96, 0, -0.16), **d, **kal), YUMUSAK),
         (3.8, P(), YUMUSAK),
     ], 3.8, 2.95, []
 
@@ -141,7 +146,7 @@ def darbe(g=1.0, kalkan=None):
                 (0.95, P(govde=(0.0, 0, -0.03), kalca=(-2, 0, -4), gogus=(-3, 0, -2), kafa=(5, 0, 5), ayakS=(-0.12, 0, 0.05, 12)), YUMUSAK),
                 (1.3, P(), YUMUSAK),
             ]
-        sp = dict(silah=("+", (-0.05, 0.04, 0.03))) if "dayak" not in k.m else {}
+        sp = dict(silah=("+", (-0.05, 0.04, 0.03))) if not dayali(k) else {}
         kk = lambda x: dict(bos_el=(kalkan[0] - x, *kalkan[1:]))  # noqa: E731
         d = dict(ayakS=(-0.22 * g, 0.02, 0)) if g else {}
         return [
@@ -198,8 +203,8 @@ EK = {
                       dict(silah=("dik", 0.5, 0.12, -0.2, 0.05, 1.0), bos_el=(0.5, -0.1, 0.0, 0.4, -0.7, 0.5))),
             kosu=sorf, kosu_sure=0.9, ek={"geri": (lambda k, t, sure: sorf(k, t, sure, True), 1.1)}, yol=dict(git=0.75, don=1.0, yaklas=0.34, donus="geri"),
             deniz=dict(kay=0.3, boy=0.8, olum=DUS)),
-    2: dict(bekleme=_bek(7.0, 1.0), siper=0.15, darbe=darbe(1.0, (0.62, 0.0, -0.22, 0.5, -0.5, -0.6)), darbe_sure=1.5,
-            olum=olum(dict(bos_el=(0.6, 0.05, -0.25, 0.5, -0.5, -0.6), silah=(0.4, 0.2, -0.75, 0.6, 0, -0.7)), dict(bos_el=(0.6, 0.0, -0.2, 0.5, -0.5, -0.6), silah=(0.3, 0.3, -0.85, 0.4, 0.1, -0.9))),
+    2: dict(bekleme=_bek(7.0, 1.0), siper=0.15, dayan=(0.4, 0.72, -0.05, -0.12, 1.0), darbe=darbe(1.0, (0.62, 0.0, -0.22, 0.5, -0.5, -0.6)), darbe_sure=1.5,
+            olum=olum(dict(silah=("dik", 0.4, 0.72, -0.08, -0.1, 1.0), bos_el=(0.6, 0.05, -0.25, 0.5, -0.5, -0.6)), dict(silah=("dik", 0.4, 0.72, -0.14, -0.1, 1.0), bos_el=(0.6, 0.0, -0.2, 0.5, -0.5, -0.6))),
             deniz=dict(kalk=0.85, dolu=1.85, at=2.32, boy=1.0, olum=DUS)),
     3: dict(bekleme=_bek(8.0, 0.7), siper=0.15, darbe=darbe(0.0, (0.58, 0.0, -0.42, 0.5, -0.4, -0.75)), darbe_sure=1.5, dayan=(0.42, 0.45, -0.08, -0.1, 1.0),
             olum=olum(dict(silah=("dik", 0.42, 0.45, -0.1, -0.08, 1.0), bos_el=(0.6, 0.05, -0.2, 0.5, -0.5, -0.6)), dict(silah=("dik", 0.42, 0.45, -0.14, -0.08, 1.0), bos_el=(0.6, 0.0, -0.15, 0.5, -0.5, -0.6))),

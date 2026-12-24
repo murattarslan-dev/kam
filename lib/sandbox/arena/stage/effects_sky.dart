@@ -878,7 +878,7 @@ class Seas extends StageEffect {
   Future<void> open(ArenaStage stage) async {
     _stage = stage;
     _material = await [
-      for (var i = 0; i < 2; i++) ModelBank.material('dalga'),
+      for (var i = 0; i < 6; i++) ModelBank.material('dalga'),
     ].wait;
   }
 
