@@ -17,11 +17,14 @@ import 'stage.dart';
 
 const _tau = 2 * math.pi;
 
-/// Semruk: gagasından püsküren alev, Kül Semruk'un boşa çıkan dumanı, düşünce
-/// göğsünde kalan tek kıvılcım.
+/// Semruk: gagasından püsküren alev, Kül Semruk'un boşa çıkan dumanı, Ulu
+/// Semruk'un birleşen iki alevi, düşünce göğsünde kalan tek kıvılcım.
 class Flames extends StageEffect {
   /// Alevin rakibe varış süresi.
   static const _fly = 0.3;
+
+  /// Birleşen iki alevin buluşma yerine varış süresi.
+  static const _meet = 0.11;
 
   @override
   bool wants(ModelSpec spec) => spec.has('alev') || spec.has('kivilcim');
@@ -34,8 +37,90 @@ class Flames extends StageEffect {
         for (final (i, b) in bursts.indexed) {
           _breathe(a, s, i, b as Map<String, dynamic>, stage.layers, dt);
         }
+        _merge(a, s, bursts.cast(), stage.layers, dt);
       }
       if (a.motion == 'olum' && a.spec.has('kivilcim')) _ember(a, stage, dt);
+    }
+  }
+
+  /// İki başın alevinin önünde buluştuğu yer; [bursts] birleşmiyorsa null.
+  static vm.Vector3? _meeting(
+    Actor a,
+    Strike s,
+    List<Map<String, dynamic>> bursts,
+  ) {
+    final share = bursts.first['bulus'];
+    if (share == null) return null;
+    var from = v3();
+    for (final b in bursts) {
+      from += a.bone(b['kafa'] as String, number(b['uc']) * 0.95);
+    }
+    from /= bursts.length.toDouble();
+    return from + (s.foe.bone('gogus') - from) * number(share);
+  }
+
+  /// Buluşma yerinde büyüyen tek ateş, oradan rakibe akan kalın alev.
+  void _merge(
+    Actor a,
+    Strike s,
+    List<Map<String, dynamic>> bursts,
+    Layers l,
+    double dt,
+  ) {
+    final from = _meeting(a, s, bursts);
+    if (from == null) return;
+    final first = bursts.first, span = number(first['sure']);
+    final age = a.t - number(first['at']) - _meet;
+    if (age < 0 || age > span + 0.1) return;
+    final way = s.foe.bone('gogus') - from, fly = _fly - _meet;
+    final swell =
+        math.min(1.0, age / 0.25) * math.min(1.0, (span - age) * 5 + 1);
+    l.light.billboard(
+      from,
+      (0.75 + 0.1 * math.sin(age * 41)) * swell,
+      vm.Vector4(1, 0.5, 0.14, 0.75),
+      kind: Glow.soft,
+      param: 2,
+    );
+    for (var j = perFrame(70, dt); j > 0; j--) {
+      l.particles.add(
+        from + v3(spread(0.16), spread(0.16), spread(0.16)),
+        way * 0.5 + v3(spread(1.1), spread(1.1), spread(0.9)),
+        0.42 * swell,
+        1.6,
+        0.24,
+        Grain.flame,
+      );
+    }
+    final n = perFrame(250, dt);
+    for (var j = 0; j < n; j++) {
+      final v =
+          way * ((0.9 + random.nextDouble() * 0.2) / fly) +
+          v3(spread(1.5), spread(1.5), spread(1.1));
+      l.particles
+              .add(
+                from + v * (dt * j / n),
+                v,
+                0.34 * swell,
+                2.6,
+                fly + 0.18 + spread(0.06),
+                Grain.flame,
+              )
+              .stopAt =
+          fly;
+      if (random.nextDouble() < 0.14) {
+        l.particles
+                .add(
+                  from,
+                  v * 0.7 + v3(spread(1.2), 1 + spread(0.8), spread(0.9)),
+                  0.08,
+                  0,
+                  0.9,
+                  Grain.spark,
+                )
+                .drag =
+            1.2;
+      }
     }
   }
 
@@ -53,6 +138,10 @@ class Flames extends StageEffect {
     final p = l.particles;
     final beak = a.bone(b['kafa'] as String, number(b['uc']) * 0.95);
     final to = s.foe.bone('gogus');
+    final joint = b['bulus'] == null
+        ? null
+        : _meeting(a, s, (a.spec.json['alev'] as List).cast());
+    final fly = joint == null ? _fly : _meet;
     if (t < at) {
       // Nefes alırken gagası kızarır.
       if (random.nextDouble() < dt * 26) {
@@ -68,7 +157,7 @@ class Flames extends StageEffect {
       return;
     }
     if (t < at + span) {
-      final way = to - beak, n = perFrame(smoky ? 70 : 230, dt);
+      final way = (joint ?? to) - beak, n = perFrame(smoky ? 70 : 230, dt);
       for (var j = 0; j < n; j++) {
         if (smoky) {
           p.add(
@@ -86,7 +175,7 @@ class Flames extends StageEffect {
         }
         final k = power * (0.85 + random.nextDouble() * 0.4);
         final v =
-            way * ((0.92 + random.nextDouble() * 0.16) / _fly) +
+            way * ((0.92 + random.nextDouble() * 0.16) / fly) +
             v3(spread(0.9), spread(0.9), spread(0.7)) * power;
         p
                 .add(
@@ -94,11 +183,11 @@ class Flames extends StageEffect {
                   v,
                   0.14 * k,
                   1.5 * k,
-                  _fly + 0.12 + spread(0.05),
+                  fly + 0.12 + spread(0.05),
                   Grain.flame,
                 )
                 .stopAt =
-            _fly;
+            fly;
         if (random.nextDouble() < 0.12) {
           p
                   .add(
@@ -118,13 +207,13 @@ class Flames extends StageEffect {
     if (a.once((this, i))) s.touch();
     if (t > at + span + _fly + 0.5) return;
     // Vardığı yerde yalayıp yükselir.
-    final last = t > at + span + _fly;
+    final last = t > at + span + _fly, wide = joint == null ? 1.0 : 1.5;
     for (var j = perFrame(last ? 26 : 80, dt); j > 0; j--) {
       p.add(
-        to + v3(spread(0.3), spread(0.4), spread(0.25)) - lookDir * 0.5,
+        to + v3(spread(0.3), spread(0.4), spread(0.25)) * wide - lookDir * 0.5,
         v3(spread(0.6), 0.9 + spread(0.5), spread(0.4)),
-        0.2,
-        last ? 0.3 : 0.7,
+        0.2 * wide,
+        last ? 0.3 : 0.7 * wide,
         0.42,
         Grain.flame,
       );

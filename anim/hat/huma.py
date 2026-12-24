@@ -160,14 +160,14 @@ def olum(tur=1.0, agir=1.0):
     return f
 
 
-_T1 = dict(kanat=(-10, -72, -43), kanatR=(-46, -46, -41), geri=(50, -17, -22), geriR=(50, -17, -25), burk=-15)
+_T1 = dict(kanat=(-46, -65, -50), kanatR=(-43, -85, -90), geri=(-14, 11, 25), geriR=(50, 25, 25), burk=(-14, -25))
 _T2 = dict(kanat=(-28, -62, -60), geri=(74, -7, 25), burk=22)
 _T3 = dict(kanat=(-20, -37, -43), geri=(70, 4, 1), burk=8)
 _ORTAK = dict(gerilme=0.9, gizli=0.02)
 
 EK = {
     1: dict(**_ORTAK, bekleme=dict(sure=4.8, hareket=bekleme), kapali_kanat=_T1, darbe=darbe(1.15, 1.5), darbe_sure=1.5, olum=olum(1, 0.94), yol=dict(yaklas=1.0),
-            ucus=dict(yer=0.3, cirp=6, orta=(10, 10, 8), gen=(26, 30, 34), geri=(-55, -10, 0), bak=26), yuva=dict(yuk=0.4, kuyruk=60, boyun=(98, 96, -97), kafa=(65, 0, -31)),
+            ucus=dict(yer=0.24, kuyruk=(-9, 0, 0), cirp=6, orta=(12, 10, 6), gen=(26, 30, 34), geri=(-62, 0, 0), geriR=(74, 0, 0), bak=20, egim=(-38, 0, 0), boyun=(20, 0, 0), kafa=(18, 0, 0), ayak=(-0.3, 0.42, 95)), yuva=dict(yuk=0.4, kuyruk=60, boyun=(98, 96, -97), kafa=(65, 0, -31)),
             tuy=dict(darbe=[0.08, 0.2], olum=[0.15, 0.9, 1.6])),
     2: dict(**_ORTAK, bekleme=dict(sure=6.4, hareket=bekleme), kapali_kanat=_T2, darbe=darbe(1.0, 1.55), darbe_sure=1.55, olum=olum(1), yol=dict(yaklas=1.0),
             ucus=dict(yer=0.22, kuyruk=(-9, 0, 0), cirp=4, orta=(16, 10, 0), gen=(24, 29, 34), bak=16, egim=(-38, 0, 0), boyun=(20, 0, 0), kafa=(18, 0, 0), ayak=(-0.3, 0.42, 95)), yuva=dict(yuk=0.36, kuyruk=90, boyun=(96, -96, -9), kafa=(95, 25, 95)),

@@ -4,6 +4,7 @@
   omurga, baslar, zincir, sabit: dortayak.py'deki gibi
   bacak: "L" ve "R" -> [kalça, diz ya da topuk, bilek, parmak ucu]
   kanat (ve varsa kanatb, ikinci çift): "L" ve "R" -> [omuz, dirsek, bilek, uç]
+  durus: beklerken kanatların açıları (kanat, geri, burk; ikinci çiftin geri ve burk değeri ayrıysa gerib, burkb)
   yer: ayak tabanının modeldeki yüksekliği (kuyruğu ayağından aşağı sarkan modeller yere indirilir)
 
 Kanat açıları modelin duruşundan bağımsızdır: (üst kol, ön kol, uç) parçalarının yatayla açısı; + yukarı. Böylece kanadı
@@ -82,6 +83,7 @@ class Kus(Dortayak):
         self.durus = m.get("durus", {})
         self.geri, self.burk = self.durus.get("geri", (0, 0, 0)), self.durus.get("burk", 0)  # duruşta kanadın toplanması
         self.geriR = self.durus.get("geriR", self.geri)
+        self.altta = {k: self.durus[k + "b"] for k in ("geri", "burk") if k + "b" in self.durus}  # alt çiftin kendi toplanması
         self.isk.taban = 0.03
         self.ciftler = [c for c in ("kanat", "kanatb") if c in m]
         # her kanat parçasının duruştaki yükseliş açısı ve kanadın yatay yönü
@@ -139,8 +141,12 @@ class Kus(Dortayak):
         burk = burk if burk is not None else (0 if acik else self.burk)
         for c, L, R in (("kanat", kanat, kanatR), ("kanatb", kanatb or kanat, kanatbR or kanatb or kanatR)):
             if c in self.ciftler:
-                self._kanat(d, c, "L", L or du.get(c, dinlen), geri, burk if np.isscalar(burk) else burk[0])
-                self._kanat(d, c, "R", R or L or du.get(c + "R") or du.get(c, dinlen), geriR or geri, burk if np.isscalar(burk) else burk[1])
+                g, gR, b = geri, geriR or geri, burk
+                if c == "kanatb" and self.altta and geri == self.geri:
+                    g = gR = self.altta.get("geri", geri)
+                    b = self.altta.get("burk", burk)
+                self._kanat(d, c, "L", L or du.get(c, dinlen), g, b if np.isscalar(b) else b[0])
+                self._kanat(d, c, "R", R or L or du.get(c + "R") or du.get(c, dinlen), gR, b if np.isscalar(b) else b[1])
         for ad, v in {"kuyruk": kuyruk, **ek}.items():
             l = self.zincirler.get(ad, [ad] if ad in d else [])
             v = np.array(v, float) + du.get(ad, (0, 0, 0))
