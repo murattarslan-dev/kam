@@ -22,6 +22,7 @@ import {
   Tx,
   writeMoves,
 } from "./shared.ts";
+import { remindLeg } from "./push.ts";
 
 const PAIRS = [1, 8, 4, 5, 2, 7, 3, 6];
 
@@ -88,6 +89,7 @@ async function build(tx: Tx, e: Json, now: number) {
           (event_id, round, slot, leg, ready, player_a, player_b, seed_a, seed_b)
         values (${e.id}, 1, ${i + 1}, ${leg}, true, ${a}, ${b},
                 ${a ? sa : null}, ${b ? sb : null})`;
+      await remindLeg(tx, e, 1, leg, legOpens(e, 1, leg), [a, b], now);
     }
   }
   await tx`insert into public.tournament_bracket (event_id, round, slot, leg) values
@@ -204,6 +206,9 @@ export async function advance(k: Core, tx: Tx, eventId: string, now: number) {
           set ready = true, player_a = ${t1.winner}, seed_a = ${t1.seed},
               player_b = ${t2.winner}, seed_b = ${t2.seed}
           where event_id = ${e.id} and round = ${r} and slot = ${slot}`;
+        for (const leg of r === 2 ? [1, 2] : [1]) {
+          await remindLeg(tx, e, r, leg, legOpens(e, r, leg), [t1.winner, t2.winner], now);
+        }
         const name = e.config?.name?.tr ?? "Turnuva";
         const round = r === 2 ? "Yarı final" : "Büyük final";
         for (const p of [t1.winner, t2.winner]) {

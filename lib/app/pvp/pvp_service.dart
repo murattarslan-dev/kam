@@ -85,25 +85,40 @@ class PvpService {
     return r.result;
   }
 
-  /// Profilden meydan okuma; rakip 30 sn içinde cevaplar.
-  static Future<String> challenge(String target, List<String> team) async =>
-      (await _call('pvp_challenge', {'target': target, 'team': team}))['id']
-          as String;
+  /// Davetin kimliği ve cevap süresi (sn).
+  static ({String id, int seconds}) _invited(Map<String, Object?> r) =>
+      (id: r['id'] as String, seconds: (r['ttl'] as num?)?.toInt() ?? 30);
+
+  /// Profilden meydan okuma; rakip 30 sn içinde cevaplar. [call]: rakip
+  /// çevrimdışı, telefon bildirimiyle çağrılır (süre 90 sn uzar).
+  static Future<({String id, int seconds})> challenge(
+    String target,
+    List<String> team, {
+    bool call = false,
+  }) async => _invited(
+    await _call('pvp_challenge', {
+      'target': target,
+      'team': team,
+      'call': call,
+    }),
+  );
 
   /// Arkadaşa doğrudan dostluk maçı daveti (kod yok); 30 sn içinde cevap.
   /// [maxed]: tam gelişmiş kahramanlarla (Murat 23 Ara); rakip takımını
   /// kurarken süre 2 dakikadır.
-  static Future<String> inviteFriend(
+  static Future<({String id, int seconds})> inviteFriend(
     String target,
     List<String> team, {
     bool maxed = false,
-  }) async =>
-      (await _call('pvp_invite', {
-            'target': target,
-            'team': team,
-            'maxed': maxed,
-          }))['id']
-          as String;
+    bool call = false,
+  }) async => _invited(
+    await _call('pvp_invite', {
+      'target': target,
+      'team': team,
+      'maxed': maxed,
+      'call': call,
+    }),
+  );
 
   /// Meydan okumaya cevap; kabul edildiyse true.
   static Future<bool> answer(
@@ -199,6 +214,23 @@ class PvpService {
           },
         )
         .subscribe();
+  }
+
+  /// Oyuncuyu bekleyen, süresi dolmamış davet (oyun kapalıyken gelen).
+  static Future<Map<String, dynamic>?> pendingInvite() async {
+    final id = myId;
+    if (id == null) return null;
+    final now = DateTime.fromMillisecondsSinceEpoch(GameServer.instance.now());
+    return _db
+        .from('battles')
+        .select()
+        .eq('player_b', id)
+        .eq('phase', 'davet')
+        .inFilter('kind', ['pvp', 'dostluk'])
+        .gt('expires_at', now.toUtc().toIso8601String())
+        .order('expires_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
   }
 
   static Future<void> unwatch(RealtimeChannel? ch) async {

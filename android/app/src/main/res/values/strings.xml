@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">Challenges and tournament</string>
+    <string name="channel_news">Friends, clan and chat</string>
+</resources>
