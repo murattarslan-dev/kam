@@ -78,6 +78,8 @@ class BattleSetup {
     this.miracleRoundLock = true,
     this.kutBonuses = true,
     this.toreExempt,
+    this.tactics = false,
+    this.heavySide,
   });
 
   final BattleMode mode;
@@ -99,6 +101,12 @@ class BattleSetup {
   /// Biriktirme ödülleri açık mı: Kut faizi (Rules.kutInterestThreshold) ve
   /// elde tutulan Kut'un gücü (Rules.kutPowerPerKut). Yalnız testler kapatır.
   final bool kutBonuses;
+
+  /// Güçlü vuruş ve Siper kullanılabilir mi (hikaye savaşları, Murat 24 Ara).
+  final bool tactics;
+
+  /// Ağır darbe hazırlayan taraf; null ise ağır darbe yok.
+  final Side? heavySide;
 
   /// Töre muafiyeti (Murat 18 Ara): bu taraf aynı rakibin çekilmesine son
   /// [Rules.toreExemptWindow] içinde izin verdiyse (merhamet gösterdiyse),

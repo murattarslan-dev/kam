@@ -34,7 +34,9 @@ WireJson encodeAction(BattleAction a) => switch (a) {
     's': a.side.name,
     'u': a.attackerId,
     'x': a.targetId,
+    if (a.power) 'p': true,
   },
+  Guard() => {'t': 'guard', 's': a.side.name, 'u': a.unitId},
   UseToz() => {
     't': 'toz',
     's': a.side.name,
@@ -73,7 +75,13 @@ BattleAction decodeAction(WireJson j) {
   String str(String k) => _req<String>(j, k);
   final t = j['t'];
   return switch (t) {
-    'attack' => Attack(side, attackerId: str('u'), targetId: str('x')),
+    'attack' => Attack(
+      side,
+      attackerId: str('u'),
+      targetId: str('x'),
+      power: j['p'] == true,
+    ),
+    'guard' => Guard(side, unitId: str('u')),
     'toz' => UseToz(
       side,
       unitId: str('u'),
@@ -117,6 +125,8 @@ WireJson encodeSetup(BattleSetup s) {
     if (!s.miracleRoundLock) 'miracleRoundLock': false,
     if (!s.kutBonuses) 'kutBonuses': false,
     if (s.toreExempt != null) 'toreExempt': s.toreExempt!.name,
+    if (s.tactics) 'tactics': true,
+    if (s.heavySide != null) 'heavySide': s.heavySide!.name,
     'a': encodeSide(s.a),
     'b': encodeSide(s.b),
   };
@@ -146,6 +156,8 @@ BattleSetup decodeSetup(
     miracleRoundLock: j['miracleRoundLock'] as bool? ?? true,
     kutBonuses: j['kutBonuses'] as bool? ?? true,
     toreExempt: j['toreExempt'] == null ? null : _side(j['toreExempt']),
+    tactics: j['tactics'] as bool? ?? false,
+    heavySide: j['heavySide'] == null ? null : _side(j['heavySide']),
     a: side('a'),
     b: side('b'),
   );

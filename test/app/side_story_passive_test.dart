@@ -79,6 +79,12 @@ void main() {
     expect(find.textContaining('Sekiz tur dayanırsa'), findsOneWidget);
     await tester.tap(find.textContaining('Sekiz tur dayanırsa'));
     await tester.pump(const Duration(milliseconds: 600));
+    // Kut hamlelerini ilk kez gören oyuncuda önce onların ipuçları gelir.
+    for (final title in ['GÜÇLÜ VURUŞ', 'SİPER']) {
+      expect(find.text(title), findsOneWidget);
+      await tester.tap(find.text('TAMAM'));
+      await tester.pump(const Duration(milliseconds: 600));
+    }
     expect(find.textContaining('Cebimdeki taş ağırlaştı'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

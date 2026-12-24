@@ -12,7 +12,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 class StoryBattleDef {
   const StoryBattleDef({
-    required this.setup,
+    required this.scene,
     required this.botName,
     this.difficulty = BotDifficulty.acemi,
     this.scriptedLoss = false,
@@ -20,10 +20,63 @@ class StoryBattleDef {
     this.guests = const {},
     this.target = const StoryTarget(1, 0),
     this.tankFirst = true,
+    this.tactics = true,
+    this.heavy = true,
+    this.pace = const StoryPace(),
   });
 
+  /// Sahnenin savaşı: kim var, hangi olaylar olur. Ortak kurallar ve tempo
+  /// [setup]'ta eklenir.
+  final BattleSetup Function() scene;
+
+  /// Güçlü vuruş ve Siper açık mı (Murat 24 Ara; ilk iki öğretici savaşta
+  /// kapalı).
+  final bool tactics;
+
+  /// Rakip ağır darbe hazırlar mı.
+  final bool heavy;
+
+  /// Savaşın uzunluğu ve sertliği.
+  final StoryPace pace;
+
   /// Sahnenin kurduğu savaş (ekip gelişimsiz).
-  final BattleSetup Function() setup;
+  BattleSetup setup() {
+    final st = scene();
+    UnitSetup foe(UnitSetup u) {
+      final b = u.baseStats ?? u.def.baseStats;
+      return UnitSetup(
+        def: u.def,
+        id: u.id,
+        hpRatio: u.hpRatio,
+        ownedTier: u.ownedTier,
+        startTier: u.startTier,
+        bonusStars: u.bonusStars,
+        baseStats: Stats(
+          hp: (b.hp * pace.hp).round(),
+          attack: (b.attack * pace.attack).round(),
+          defense: b.defense,
+        ),
+        disobeyChance: u.disobeyChance,
+        gear: u.gear,
+      );
+    }
+
+    return BattleSetup(
+      mode: st.mode,
+      seed: st.seed,
+      firstSide: st.firstSide,
+      gentleman: st.gentleman,
+      a: st.a,
+      b: SideSetup(
+        field: [for (final u in st.b.field) foe(u)],
+        bench: [for (final u in st.b.bench) foe(u)],
+        miracles: st.b.miracles,
+      ),
+      scenario: st.scenario,
+      tactics: tactics,
+      heavySide: heavy ? Side.b : null,
+    );
+  }
 
   /// Ekipte misafir olan kahramanlar: oyuncu onlara sahip olsa bile
   /// buradaki kurulumla savaşırlar.
@@ -82,6 +135,8 @@ class StoryBattleDef {
         miracles: st.a.miracles,
       ),
       b: st.b,
+      tactics: st.tactics,
+      heavySide: st.heavySide,
       scenario: [
         for (final e in st.scenario)
           ScenarioEvent(
@@ -107,6 +162,18 @@ class StoryBattleDef {
 
   /// Rakip botun kişiliği.
   final BotPersonality bot;
+}
+
+/// Savaşın temposu (Murat 24 Ara: savaşlar kısa ve sert olsun): rakibin canı
+/// ve saldırısı bu katlarla çarpılır. Can kısaldıkça verilen toplam hasar da
+/// azalır; gelişim yavaşlamasın diye XP havuzu aynı oranda büyür ([xp]).
+class StoryPace {
+  const StoryPace([this.hp = 1, this.attack = 1]);
+
+  final double hp;
+  final double attack;
+
+  double get xp => 1 / hp;
 }
 
 /// Rakibin ayarlandığı ekip gelişimi: seviye ve kahraman başına yıldız.
@@ -166,11 +233,13 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // sonra kalanlar ölümcül vuruşu 1 canla atlatır; böylece yaralı hep
   // sağ kalır.
   'p1_yilki': StoryBattleDef(
+    tactics: false,
+    heavy: false,
     guests: const {'bozkurt', 'dagHani'},
     botName: 'Itbarak sürüsü',
     // Sürü yaralısını kenara çekmez; senaryo yaralıyı sahada ister.
     bot: BotPersonality(endureVsRest: -1),
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 1801,
       firstSide: Side.a,
@@ -230,10 +299,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // hep iyileştiriyor, savaş uzamasın). Hikaye yenilgiyle devam eder (baba
   // araya girer).
   'p2_sahmeran': StoryBattleDef(
+    tactics: false,
+    heavy: false,
     guests: const {'bozkurt', 'dagHani'},
     botName: 'Şahmeran',
     scriptedLoss: true,
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 1902,
       firstSide: Side.a,
@@ -276,8 +347,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Kendi bağladığı iki yaratık (dağ iyesi, yel ruhu), ilk kademeleriyle.
   // Murat 20 Ara: kara su gölgesi (Abra) çıktı.
   'p4_agil': StoryBattleDef(
+    pace: const StoryPace(0.6, 2.2),
     botName: 'Itbarak sürüsü',
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 1904,
       firstSide: Side.a,
@@ -307,6 +379,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // o yüzden savaşta da ilk kademesindedir (Murat 22 Ara).
   'b1_arcura': _boss(
     'Arçura',
+    pace: const StoryPace(0.7, 1.25),
     target: const StoryTarget(1, 0),
     seed: 2101,
     boss: UnitSetup(
@@ -322,6 +395,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Sahnede yayıyla göründüğü gibi ilk kademesinde (Murat 22 Ara).
   'b1_bayanay': _boss(
     'Bayanay',
+    pace: const StoryPace(0.6, 1.8),
     target: const StoryTarget(1, 0),
     seed: 2102,
     boss: UnitSetup(
@@ -338,6 +412,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // katıldığı gibi ilk kademesindedir (Murat 22 Ara).
   'b1_kambar': _boss(
     'Kara kamın Kambar\'ı',
+    pace: const StoryPace(0.38, 1.8),
     target: const StoryTarget(2, 0),
     seed: 2103,
     boss: UnitSetup(
@@ -355,6 +430,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // %30'un altına inince dev yaralı düşer, savaşı biz kazanırız.
   'b1_tepegoz': _boss(
     'Tepegöz',
+    pace: const StoryPace(0.35, 2),
     target: const StoryTarget(2, 0),
     seed: 2104,
     boss: UnitSetup(
@@ -390,6 +466,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B5: Semruk'un yuvasını saran Yutpa.
   'b1_yutpa': _boss(
     'Yutpa',
+    pace: const StoryPace(0.5, 1.8),
     target: const StoryTarget(3, 0),
     seed: 2105,
     boss: UnitSetup(
@@ -407,9 +484,10 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   ),
   // B7: Tamag eşiğinin köpek başlı bekçileri (Ö4'tekilerden güçlü).
   'b1_esik': StoryBattleDef(
+    pace: const StoryPace(0.4, 2.6),
     target: const StoryTarget(3, 0),
     botName: 'Eşik bekçileri',
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 2107,
       firstSide: Side.a,
@@ -440,6 +518,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B8: soluk ırmakta Al Karısı.
   'b1_alkarisi': _boss(
     'Al Karısı',
+    pace: const StoryPace(0.35, 3.2),
     target: const StoryTarget(4, 1),
     seed: 2108,
     boss: UnitSetup(
@@ -464,11 +543,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // inince geri çekilir (kazanırız). Mergen gelmeden kazanmak neredeyse
   // imkânsız olmalı.
   'b1_erlik': StoryBattleDef(
+    pace: const StoryPace(0.7, 1.3),
     target: const StoryTarget(4, 1),
     guests: const {'merkut'},
     botName: 'Erlik',
     difficulty: BotDifficulty.usta,
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 2109,
       firstSide: Side.a,
@@ -544,8 +624,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B1: aralık kalan Tamag kapısından sızan itbaraklar.
   'b2_kapi': _pack(
     'Itbarak sürüsü',
+    pace: const StoryPace(0.55, 2),
     target: const StoryTarget(5, 1),
-    seed: 2201,
+    seed: 2211,
     field: const [
       UnitSetup(def: Roster.dagHani),
       UnitSetup(def: Roster.tulpar),
@@ -559,6 +640,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B2: obaya musallat olan sürü, bu kez daha kalabalık.
   'b2_oba': _pack(
     'Itbarak sürüsü',
+    pace: const StoryPace(0.45, 2.3),
     target: const StoryTarget(5, 1),
     seed: 2202,
     field: const [
@@ -575,6 +657,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B3: kapının önünde Yelbeğen ve iki itbarak.
   'b2_yelbegen_kapi': _pack(
     'Yelbeğen',
+    pace: const StoryPace(0.6, 2.3),
     target: const StoryTarget(6, 1),
     seed: 2203,
     field: const [
@@ -593,6 +676,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // girer; düşerse savaş kaybedilir (yedeğe çekip korumak serbest).
   'b2_huma': _pack(
     'Itbarak sürüsü',
+    pace: const StoryPace(0.5, 2.2),
     target: const StoryTarget(7, 2),
     guests: const {'huma'},
     seed: 2205,
@@ -623,6 +707,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B6: obayı yakan ikinci Yelbeğen. Hüma ilk kez ekipte savaşır.
   'b2_yelbegen_oba': _pack(
     'Yelbeğen',
+    pace: const StoryPace(0.6, 2.5),
     target: const StoryTarget(7, 2),
     seed: 2206,
     field: const [
@@ -642,6 +727,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // yere yığılır, savaşı biz kazanırız.
   'b2_sahmeran': _boss(
     'Şahmeran',
+    pace: const StoryPace(0.95, 1.8),
     target: const StoryTarget(8, 2),
     seed: 2207,
     boss: UnitSetup(
@@ -673,6 +759,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B8: Kutlu Dağ yolunu kesen Yelbeğen ve üç itbarak (Dağ Hanı yok).
   'b2_yol': _pack(
     'Yelbeğen',
+    pace: const StoryPace(0.7, 2),
     target: const StoryTarget(9, 2),
     seed: 2208,
     field: const [
@@ -695,11 +782,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Hanı bu savaşta yok (Murat 21 Ara: "taşların efendisi kayayı onarsa
   // ya" sorusu doğmasın).
   'b2_albasti': StoryBattleDef(
+    pace: const StoryPace(0.35, 1.6),
     target: const StoryTarget(10, 3),
     guests: const {'sahmeran'},
     botName: 'Al Karısı',
     difficulty: BotDifficulty.usta,
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 2209,
       firstSide: Side.a,
@@ -754,6 +842,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Ölmez: canı yarıya inince dibe çekilir.
   'b3_abra': _boss(
     'Abra',
+    pace: const StoryPace(0.38, 2.6),
     target: const StoryTarget(11, 3),
     seed: 2302,
     boss: UnitSetup(
@@ -783,6 +872,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B3: güneş girmeyen geçitte Yalçuk ve itbaraklar.
   'b3_gecit': _pack(
     'Yalçuk',
+    pace: const StoryPace(0.4, 2.1),
     target: const StoryTarget(12, 3),
     seed: 2303,
     field: const [
@@ -809,6 +899,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B4: hain beyin yağmacıları; zincirle zorla bağlanmış itbaraklar.
   'b3_yagmaci': _pack(
     'Yağmacılar',
+    pace: const StoryPace(0.4, 2.4),
     target: const StoryTarget(12, 4),
     seed: 2304,
     field: const [
@@ -828,11 +919,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // (saldırabilir); kazanılamaz. 6 tur dayanınca ya da Tarkan'ın bir
   // kahramanı düşünce dağ çöker; ekip düşerse de hikaye devam eder.
   'b3_vadi': StoryBattleDef(
+    heavy: false,
     target: const StoryTarget(13, 4),
     botName: 'Tarkan',
     difficulty: BotDifficulty.usta,
     scriptedLoss: true,
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 2306,
       firstSide: Side.b,
@@ -873,6 +965,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Gökbörü (babanın kurdu) ilk kez bizim yanımızda.
   'b3_demir': _pack(
     'Yelbeğen',
+    pace: const StoryPace(0.35, 2.2),
     target: const StoryTarget(14, 4),
     guests: const {'bozkurt'},
     seed: 2308,
@@ -897,11 +990,12 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // düşenler yarı canla kalkar, dostlar 3 sıra +%50 saldırı (S1'deki
   // Mergen anının karşılığı, güç bu kez içeriden). Erlik ölünce sökülür.
   'b3_erlik': StoryBattleDef(
+    pace: const StoryPace(0.35, 1.4),
     target: const StoryTarget(15, 4),
     guests: const {'bozkurt'},
     botName: 'Erlik',
     difficulty: BotDifficulty.usta,
-    setup: () => BattleSetup(
+    scene: () => BattleSetup(
       mode: BattleMode.practice,
       seed: 2309,
       firstSide: Side.a,
@@ -952,6 +1046,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // sökülmezse sadağı boşalır, yayını indirir.
   'y_bayanay': _boss(
     'Bayanay',
+    // Dağ iyesi zaten sekiz tur dayanmaya çalışır.
+    heavy: false,
     target: const StoryTarget(2, 0),
     tankFirst: false,
     seed: 2401,
@@ -985,6 +1081,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Tulpar 1: oyuncu kendi tayını yarın kıyısında durdurur.
   'y_tulpar': _boss(
     'Tulpar',
+    pace: const StoryPace(0.62, 1.25),
     target: const StoryTarget(3, 0),
     seed: 2402,
     boss: UnitSetup(
@@ -1010,6 +1107,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Arçura 1: Küçük Arçura (b0) ile yankısı; o yenilince yankı dağılır.
   'y_yanki': _pack(
     'Küçük Arçura',
+    pace: const StoryPace(0.6, 2),
     target: const StoryTarget(3, 0),
     seed: 2403,
     field: const [
@@ -1041,6 +1139,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Abra 1: kuyunun dibinde Yutpa; yuttuğu suyu tutamayınca biter.
   'y_yutpa': _boss(
     'Yutpa',
+    pace: const StoryPace(0.5, 2.2),
     target: const StoryTarget(12, 3),
     seed: 2404,
     boss: UnitSetup(
@@ -1069,6 +1168,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // canı ~%10'a inince yine kaçar. Topal itbarak misafirdir.
   'y_kardes': _pack(
     'Kardeş',
+    pace: const StoryPace(0.8, 2),
     target: const StoryTarget(1, 0),
     guests: const {'itbarak'},
     seed: 2405,
@@ -1102,6 +1202,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Arçura yaralı başlar: Yılkı Piri onu kollar.
   'y_talay': _boss(
     'Talay Han',
+    pace: const StoryPace(0.5, 2.2),
     target: const StoryTarget(3, 0),
     tankFirst: false,
     seed: 2406,
@@ -1128,6 +1229,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Hüma 1: beyin zincirli üç itbarakı; Hüma düşerse savaş kaybedilir.
   'y_bey': _pack(
     'Beyin itbarakları',
+    pace: const StoryPace(0.65, 2),
     target: const StoryTarget(7, 2),
     seed: 2407,
     field: const [
@@ -1155,6 +1257,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
 /// yalnız [boss].
 StoryBattleDef _boss(
   String botName, {
+  StoryPace pace = const StoryPace(),
+  bool heavy = true,
   required StoryTarget target,
   Set<String> guests = const {},
   required int seed,
@@ -1165,12 +1269,14 @@ StoryBattleDef _boss(
   BotDifficulty difficulty = BotDifficulty.acemi,
   bool tankFirst = true,
 }) => StoryBattleDef(
+  pace: pace,
+  heavy: heavy,
   tankFirst: tankFirst,
   botName: botName,
   target: target,
   guests: guests,
   difficulty: difficulty,
-  setup: () => BattleSetup(
+  scene: () => BattleSetup(
     mode: BattleMode.practice,
     seed: seed,
     firstSide: Side.a,
@@ -1184,6 +1290,8 @@ StoryBattleDef _boss(
 /// [enemyBench].
 StoryBattleDef _pack(
   String botName, {
+  StoryPace pace = const StoryPace(),
+  bool heavy = true,
   required StoryTarget target,
   Set<String> guests = const {},
   required int seed,
@@ -1193,10 +1301,12 @@ StoryBattleDef _pack(
   List<UnitSetup> enemyBench = const [],
   List<ScenarioEvent> scenario = const [],
 }) => StoryBattleDef(
+  pace: pace,
+  heavy: heavy,
   botName: botName,
   target: target,
   guests: guests,
-  setup: () => BattleSetup(
+  scene: () => BattleSetup(
     mode: BattleMode.practice,
     seed: seed,
     firstSide: Side.a,
@@ -1229,6 +1339,7 @@ UnitSetup _yelbegen(double scale) => UnitSetup(
   baseStats: Roster.yelbegen.baseStats.scaled(scale),
 );
 
+/// Sahne ölçekleri; asıl uzunluk ve sertlik [StoryBattleDef.pace] iledir.
 /// Denge (bot-bot benzetimiyle, ekip savaşın [StoryBattleDef.target]
 /// gelişimindeyken; test/story_battles_test.dart).
 const double _sahmeranScale = 2.9;

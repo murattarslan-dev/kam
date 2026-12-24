@@ -374,20 +374,32 @@ Future<void> showKutNote(BuildContext context, Battle battle, Side side) {
   );
 }
 
-/// Tahmini hasar (düz saldırı) ve dökümü.
+/// Tahmini hasar (düz saldırı ya da Güçlü vuruş) ve dökümü.
 ({int damage, List<DamageFactor> trace}) attackPreview(
   Battle battle,
   Unit attacker,
-  Unit target,
-) {
+  Unit target, {
+  bool power = false,
+}) {
   final trace = <DamageFactor>[];
   final boost = <DamageFactor>[];
   final damage = battle.damageOf(
     attacker,
     target,
-    multiplier: battle.attackMultiplierOf(attacker, trace: boost),
+    multiplier:
+        battle.attackMultiplierOf(attacker, trace: boost) *
+        (power ? 1 + Rules.powerStrikeBonus : 1),
     trace: trace,
   );
+  if (power) {
+    boost.add(
+      const DamageFactor(
+        DamageFactorKind.attackBonus,
+        Rules.powerStrikeBonus,
+        source: Battle.powerStrikeCause,
+      ),
+    );
+  }
   return (damage: damage, trace: [...trace, ...boost]);
 }
 
@@ -395,9 +407,10 @@ Future<void> showDamageSheet(
   BuildContext context,
   Battle battle,
   Unit attacker,
-  Unit target,
-) {
-  final preview = attackPreview(battle, attacker, target);
+  Unit target, {
+  bool power = false,
+}) {
+  final preview = attackPreview(battle, attacker, target, power: power);
   final coverer = battle.covererOf(target);
   Widget row(String label, String value, Color color, {bool strong = false}) =>
       Padding(

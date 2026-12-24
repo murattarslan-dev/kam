@@ -556,6 +556,7 @@ BattleRewards settleBattle(
   final own = {for (final u in record.team) u.def.id};
   return d.applyBattle(
     growthOnly: story,
+    xpFactor: storyBattleDefs[record.story]?.pace.xp ?? 1,
     team: [
       for (final u in s.sideOf(me).units)
         if (!story || own.contains(u.def.id))

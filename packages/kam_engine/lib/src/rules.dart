@@ -80,6 +80,28 @@ abstract final class Rules {
   static const elementWeak = 0.5;
   static const elementFeedBonus = 0.20;
 
+  // Hikaye savaşlarının ortak hamleleri ve ağır darbe (Murat 24 Ara).
+
+  /// Güçlü vuruş: saldırı bu kadar Kut'la, bu oranda fazla hasar verir.
+  static const powerStrikeCost = 2;
+  static const powerStrikeBonus = 0.8;
+
+  /// Siper: saldırı yerine; rakibin sonraki sırasında gelen hasar azalır.
+  static const guardCost = 2;
+  static const guardReduction = 0.6;
+
+  /// Ağır darbe: rakip [heavyFirstRound]. turda ve sonra her [heavyEvery]
+  /// turda bir hazırlanır, kendi sırası başında indirir.
+  static const heavyFirstRound = 2;
+  static const heavyEvery = 3;
+  static const heavyMultiplier = 2.5;
+
+  /// Darbeyi bozmak için gereken hasar: ekibin düz saldırı toplamının katı.
+  static const heavyBreakFactor = 1.6;
+
+  static bool heavyDue(int round) =>
+      round >= heavyFirstRound && (round - heavyFirstRound) % heavyEvery == 0;
+
   /// Üst üste bu kadar sıra süreden kaçıran çekilmiş sayılır.
   static const timeoutsToForfeit = 2;
 

@@ -5,6 +5,7 @@ import 'package:kam/app/ui_assets.dart';
 import 'package:kam/app/widgets/parchment.dart';
 import 'package:kam/sandbox/battle_cue_layer.dart';
 import 'package:kam/sandbox/battle_screen.dart';
+import 'package:kam/sandbox/battle_tactics.dart';
 import 'package:kam/sandbox/setup_screen.dart';
 import 'package:kam/sandbox/status_info.dart';
 import 'package:kam/sandbox/heroes.dart';
@@ -272,5 +273,94 @@ void main() {
     expect(find.textContaining('Kök Bağı'), findsNothing);
     expect(find.text('ÜLGEN'), findsNothing);
     expect(find.text('KAYRA'), findsNothing);
+  });
+
+  group('Kut hamleleri ve ağır darbe', () {
+    BattleSetup tactics() {
+      final s = setup(miracles: {});
+      UnitSetup low(UnitSetup u) => UnitSetup(def: u.def, ownedTier: 1);
+      return BattleSetup(
+        mode: s.mode,
+        seed: s.seed,
+        firstSide: s.firstSide,
+        tactics: true,
+        heavySide: Side.b,
+        a: SideSetup(
+          field: [for (final u in s.a.field) low(u)],
+          bench: [for (final u in s.a.bench) low(u)],
+          miracles: const {},
+        ),
+        b: s.b,
+      );
+    }
+
+    for (final e in sizes.entries) {
+      testWidgets('ekran ${e.key} ${e.value}', (tester) async {
+        SeenStatuses.debugSet(null);
+        tester.view.physicalSize = e.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(home: BattleScreen(setup: tactics(), vsBot: false)),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        // Töz'ü olmayan takımda boş Töz satırı yerine iki hamle durur.
+        expect(find.text('Güçlü vuruş'), findsOneWidget);
+        expect(find.text('Siper'), findsOneWidget);
+        expect(find.text('Töz 1'), findsNothing);
+        // İkinci turda rakip ağır darbe hazırlar, uyarı görünür.
+        expect(find.byType(HeavyBar), findsNothing);
+        // İpuçları her ekranda kapatılabilir.
+        Future<void> closeTips() async {
+          for (var i = 0; i < 6; i++) {
+            if (find.text('TAMAM').evaluate().isEmpty) return;
+            await tester.tap(find.text('TAMAM').first);
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          expect(find.text('TAMAM'), findsNothing);
+        }
+
+        Future<void> endTurn() async {
+          await tester.tap(find.text('SIRAYI BİTİR'));
+          for (var i = 0; i < 20; i++) {
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+        }
+
+        await closeTips();
+        await endTurn();
+        await endTurn();
+        expect(find.byType(HeavyBar), findsOneWidget);
+        expect(find.textContaining('Ağır darbe:'), findsOneWidget);
+        // Güçlü vuruş: aç, hedef seç, düğme değişir.
+        await closeTips();
+        await tester.tap(find.text('KART'));
+        await tester.pump(const Duration(milliseconds: 300));
+        await closeTips();
+        await tester.tap(find.textContaining('TULPAR').first);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text('Güçlü vuruş'));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.textContaining('AL KARISI').first);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Güçlü vuruş açık'), findsOneWidget);
+        expect(find.text('GÜÇLÜ VUR'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 3));
+      });
+    }
+
+    testWidgets('Kut hamlesi olmayan savaşta düğmeler yok', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(home: BattleScreen(setup: setup(), vsBot: false)),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Siper'), findsNothing);
+      expect(find.text('Töz 1').evaluate().length, lessThanOrEqualTo(1));
+    });
   });
 }

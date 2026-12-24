@@ -66,7 +66,7 @@ String statusName(StatusKind k) => switch (k) {
   StatusKind.rooted => tx('Kök', 'Root'),
   StatusKind.taunt => tx('Kışkırtma', 'Taunt'),
   StatusKind.reflect => tx('Yansıtma', 'Reflect'),
-  StatusKind.cover => tx('Siper', 'Cover'),
+  StatusKind.cover => tx('Kollama', 'Cover'),
   StatusKind.defenseBuff => tx('Savunma artışı', 'Defense up'),
   StatusKind.poison => tx('Zehir', 'Poison'),
   StatusKind.confused => tx('Şaşkınlık', 'Confusion'),
@@ -431,6 +431,14 @@ class SeenStatuses {
   static bool markSeen(StatusKind k) {
     final s = _seen;
     if (s == null || !s.add(k.name)) return false;
+    GameServer.instance.saveSetting(_key, [...s]);
+    return true;
+  }
+
+  /// Etki dışındaki ilk görüş ipuçları (ör. Kut hamleleri).
+  static bool markSeenKey(String key) {
+    final s = _seen;
+    if (s == null || !s.add(key)) return false;
     GameServer.instance.saveSetting(_key, [...s]);
     return true;
   }

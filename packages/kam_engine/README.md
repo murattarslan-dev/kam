@@ -74,3 +74,12 @@ günceller. Bunlar oyuncu hesabına (Supabase) yazılır.
   bağışlayan muaftır; roller tersine dönerse ceza normal işler. Süre takvim
   günü değil, `Rules.toreExemptWindow` (24 saat). Motor geçmişi bilmez;
   eşleşmede sunucu son bağışlamanın zamanına bakıp doldurur.
+- Kut hamleleri (Murat 24 Ara, yalnız `BattleSetup.tactics` açıksa; bugün
+  hikaye savaşları): her kahraman 2 Kut'la **Güçlü vuruş** (`Attack.power`,
+  +%80 hasar) ya da **Siper** (`Guard`, saldırı hakkının yerine; rakibin
+  sonraki sırasında %60 az hasar) yapabilir. Kademe ya da Töz gerekmez.
+- Ağır darbe (`BattleSetup.heavySide`): o taraf 2. turdan başlayarak her 3
+  turda bir, karşı tarafın sırası başında hedef yuvasını göstererek 2,5 katlık
+  bir vuruş hazırlar (`HeavyPrepared`). O sıra `HeavyBlow.need` kadar hasar
+  alırsa ya da düşerse bozulur (`HeavyBroken`) ve saldıramaz; takasla yuvaya
+  giren darbeyi üstlenir.

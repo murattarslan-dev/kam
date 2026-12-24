@@ -86,7 +86,7 @@ String ruleTitle(BattleRule r) => switch (r) {
   BattleRule.blindMiss => tx('Karanlıkta', 'In the dark'),
   BattleRule.gearEvade => tx('Savuşturdu', 'Dodged'),
   BattleRule.deathWard => tx('Ölümden döndü', 'Back from death'),
-  BattleRule.cover => tx('Siper oldu', 'Took the blow'),
+  BattleRule.cover => tx('Araya girdi', 'Took the blow'),
   BattleRule.counter => tx('Karşı vuruş', 'Counter'),
   BattleRule.reflect => tx('Yansıma', 'Reflection'),
   BattleRule.feed => tx('Öz beslemesi', 'Essence bond'),
@@ -489,6 +489,18 @@ BattleCue? cueFor(BattleState s, BattleEvent e) {
         side: u.side,
         unitId: u.id,
       );
+    case HeavyBroken h:
+      return BattleCue(
+        key: 'heavyBroken',
+        title: tx('Ağır darbe bozuldu', 'Heavy blow broken'),
+        body: tx(
+          '${name(h.unitId)} sendeledi: darbesi inmeyecek, bu tur saldıramayacak.',
+          '${name(h.unitId)} staggered: the blow will not land and it cannot attack this round.',
+        ),
+        icon: Icons.shield_moon,
+        level: CueLevel.always,
+        side: s.unitById(h.unitId)?.side.other,
+      );
     case UnitDisobeyed d:
       return BattleCue(
         key: 'disobey',
@@ -673,6 +685,9 @@ List<DamageLine> damageLines(List<DamageFactor> trace) {
           value: kamNum(f.amount),
           up: null,
         ),
+        // Güçlü vuruş bir etki değil, hamlenin kendisi.
+        DamageFactorKind.attackBonus when f.status == null && f.rule == null =>
+          line(sourceName(f.source!), f.value),
         DamageFactorKind.attackBonus => line(why(f), f.value),
         DamageFactorKind.defense => line(
           tx(

@@ -183,6 +183,7 @@ class Bot {
     this.personality = const BotPersonality(),
     this.difficulty = BotDifficulty.usta,
     this.tankFirst = false,
+    this.tactics = false,
     int seed = 0,
   }) : _rng = Random(seed);
 
@@ -191,6 +192,10 @@ class Bot {
   /// Hikaye savaşları (Murat 20 Ara): sahada Kalkan varsa hep önce ona
   /// saldırır; kişilik ve zorluk yalnız Kalkanlar arasında sıralar.
   final bool tankFirst;
+
+  /// Güçlü vuruş ve Siper'i kullanır, rakibin ağır darbesine karşı oynar.
+  /// Hikayedeki rakipler kullanmaz; denge ölçümünde oyuncunun yerine oynar.
+  final bool tactics;
   final BotPersonality personality;
   final BotDifficulty difficulty;
 
@@ -286,6 +291,11 @@ class Bot {
       }
     }
 
+    if (tactics && battle.tactics && !_forgetful && enemies.isNotEmpty) {
+      final a = _tacticChoice(battle, me, field, enemies, pick);
+      if (a != null) return a;
+    }
+
     // 5. Saldırılar. Acemi ara sıra bir kahramanıyla saldırmayı unutur.
     for (final u in field) {
       if (!battle.canAttackVisible(u.id) || enemies.isEmpty) continue;
@@ -304,6 +314,76 @@ class Bot {
     }
 
     return Pass(side);
+  }
+
+  /// Ağır darbeyi bozabiliyorsa bütün saldırılar hazırlayana gider, düz
+  /// saldırılar yetmezse güçlü vuruşla. Bozulamıyorsa hedef Kalkanla takas
+  /// edilir ya da Siper alır. Darbe yokken artan Kut güçlü vuruşa harcanır.
+  BattleAction? _tacticChoice(
+    Battle battle,
+    SideState me,
+    List<Unit> field,
+    List<Unit> enemies,
+    BattleAction? Function(String, BattleAction) pick,
+  ) {
+    final ready = [
+      for (final u in field)
+        if (battle.canAttackVisible(u.id) && !u.isRooted) u,
+    ];
+    if (ready.isEmpty) return null;
+    BattleAction? hit(Unit u, Unit t, {required bool power}) => pick(
+      'tactic${u.id}>${t.id}',
+      Attack(side, attackerId: u.id, targetId: t.id, power: power),
+    );
+
+    final h = battle.state.heavy;
+    final striker = h == null || h.broken
+        ? null
+        : enemies.where((e) => e.id == h.unitId).firstOrNull;
+    if (h != null && striker != null) {
+      int dmg(Unit u, {bool power = false}) => battle.damageOf(
+        u,
+        striker,
+        multiplier:
+            battle.attackMultiplierOf(u) *
+            (power ? 1 + Rules.powerStrikeBonus : 1),
+      );
+      ready.sort((x, y) => dmg(y).compareTo(dmg(x)));
+      final left = min(h.need - h.dealt(striker), striker.hp);
+      var total = ready.fold(0, (a, u) => a + dmg(u));
+      if (total >= left) return hit(ready.first, striker, power: false);
+      final powers = min(ready.length, me.kut ~/ Rules.powerStrikeCost);
+      for (final u in ready.take(powers)) {
+        total += dmg(u, power: true) - dmg(u);
+      }
+      if (total >= left) return hit(ready.first, striker, power: true);
+
+      final aimed = me.atSlot(h.slot);
+      if (aimed != null &&
+          !aimed.statuses.any((s) => s.source == Battle.guardSource)) {
+        final tank = me.deployable
+            .where((u) => u.def.role == Role.kalkan && u.hp > aimed.hp)
+            .firstOrNull;
+        if (tank != null && aimed.def.role != Role.kalkan) {
+          final a = pick(
+            'tacticSwap',
+            Swap(side, fieldUnitId: aimed.id, benchUnitId: tank.id),
+          );
+          if (a != null) return a;
+        }
+        if (me.kut >= Rules.guardCost && ready.contains(aimed)) {
+          final a = pick('tacticGuard', Guard(side, unitId: aimed.id));
+          if (a != null) return a;
+        }
+      }
+      return null;
+    }
+    if (me.kut < Rules.kutInterestThreshold) return null;
+    ready.sort(
+      (x, y) => battle.effectiveAttack(y).compareTo(battle.effectiveAttack(x)),
+    );
+    final u = ready.first;
+    return hit(u, _rankTargets(battle, u, enemies).first, power: true);
   }
 
   /// Harcanabilir Kut: mucize için ayrılan pay düşülür. Kullanılabilecek

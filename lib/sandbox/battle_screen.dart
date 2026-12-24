@@ -29,6 +29,7 @@ import '../app/widgets/parchment.dart';
 import 'battle_cue_layer.dart';
 import 'battle_cues.dart';
 import 'status_info.dart';
+import 'battle_tactics.dart';
 import 'battle_tutorial.dart';
 import 'heroes.dart';
 import 'texts.dart';
@@ -168,6 +169,9 @@ class _BattleScreenState extends State<BattleScreen>
   final _speech = SpeechDirector();
   int _siraOf = -1;
   int _tozIndex = 0;
+
+  /// Güçlü vuruş açık: sıradaki saldırı 2 Kut'la daha sert iner.
+  bool _power = false;
   MiracleId? _pendingMiracle;
 
   /// Seçilen düşman: saldırı/Töz/mucize onay butonuyla uygulanır.
@@ -295,6 +299,8 @@ class _BattleScreenState extends State<BattleScreen>
         firstSide: st.firstSide,
         gentleman: st.gentleman,
         scenario: st.scenario,
+        tactics: st.tactics,
+        heavySide: st.heavySide,
         a: st.a,
         b: st.b,
       );
@@ -317,6 +323,8 @@ class _BattleScreenState extends State<BattleScreen>
       firstSide: st.firstSide,
       gentleman: st.gentleman,
       scenario: st.scenario,
+      tactics: st.tactics,
+      heavySide: st.heavySide,
       b: st.b,
       a: SideSetup(
         field: [for (final u in st.a.field) fresh(u)],
@@ -410,9 +418,13 @@ class _BattleScreenState extends State<BattleScreen>
     }
     final coach = widget.coach;
     if (coach != null && _restarts == 1 && !resumed) {
-      _tips.addAll([for (final l in coach.opening) _Tip(null, l)]);
-      if (_tip == null && _tips.isNotEmpty) _nextTip();
+      _tips.addAll([for (final l in coach.opening) BattleTip(null, l)]);
     }
+    // Kut hamleleri ilk kez açılınca anlatılır (yarıdan dönende de).
+    if (_battle.tactics && SeenStatuses.markSeenKey('kutHamleleri')) {
+      _tips.addAll(tacticTips());
+    }
+    if (_tip == null && _tips.isNotEmpty) _nextTip();
     _maybeRunBot();
   }
 
@@ -435,6 +447,11 @@ class _BattleScreenState extends State<BattleScreen>
       if (sound && t != null && (e is BossTelegraph || e is ScenarioFired)) {
         _snack(t, warn: e is BossTelegraph, seconds: 3);
       }
+      if (sound &&
+          e is HeavyPrepared &&
+          SeenStatuses.markSeenKey('agirDarbe')) {
+        _tips.add(heavyTip());
+      }
       if (sound && e is StatusApplied && _tutStep != null) {
         // Öğretici sürerken işaretleri öğretici anlatır.
         SeenStatuses.markSeen(e.kind);
@@ -443,9 +460,11 @@ class _BattleScreenState extends State<BattleScreen>
         final said = _coachStatus(e);
         if (said != null) {
           SeenStatuses.markSeen(e.kind);
-          _tips.add(_Tip(e.kind, said));
-        } else if (SeenStatuses.markSeen(e.kind)) {
-          _tips.add(_Tip(e.kind));
+          _tips.add(BattleTip(e.kind, said));
+        } else if (e.source != Battle.guardSource &&
+            // Siper'i oyuncu kendi yapar, düğmesi zaten anlatır.
+            SeenStatuses.markSeen(e.kind)) {
+          _tips.add(BattleTip(e.kind));
         }
       }
     }
@@ -455,7 +474,7 @@ class _BattleScreenState extends State<BattleScreen>
         _s.round >= 2 &&
         _s.current == Side.a) {
       _round2Said = true;
-      _tips.add(_Tip(null, coach!.round2));
+      _tips.add(BattleTip(null, coach!.round2));
     }
     if (_tips.isNotEmpty && _tip == null) _nextTip();
   }
@@ -477,8 +496,8 @@ class _BattleScreenState extends State<BattleScreen>
   // İlk görüş ipucu (Murat 18 Ara): bir etki oyuncunun karşısına ilk kez
   // çıkınca arenanın üstünde adı ve anlamı. Dokununca ya da hamle yapınca
   // kapanır.
-  final _tips = <_Tip>[];
-  _Tip? _tip;
+  final _tips = <BattleTip>[];
+  BattleTip? _tip;
 
   // Kutu kendiliğinden kapanmaz (Murat 18 Ara): oyuncu dokununca ya da bir
   // hamle yapınca sıradakine geçer.
@@ -501,7 +520,7 @@ class _BattleScreenState extends State<BattleScreen>
       final line = widget.coach?.ruleLines[key];
       if (line != null && _coachRules.add(key)) {
         setState(() {
-          _tips.add(_Tip(null, line));
+          _tips.add(BattleTip(null, line));
           if (_tip == null) _nextTip();
         });
       }
@@ -511,6 +530,55 @@ class _BattleScreenState extends State<BattleScreen>
     _cues.offer(cue, importantOnly: _tutStep != null, opening: opening);
   }
 
+  /// Ağır darbe uyarısı: önceki sıranın görüntüsü bitince belirir, darbe
+  /// inene dek oyuncunun sırası boyunca durur.
+  bool _heavyShown = false;
+
+  bool get _showHeavy {
+    if (_s.heavy == null || _s.isOver) return _heavyShown = false;
+    if (!_fx.busy) _heavyShown = true;
+    return _heavyShown;
+  }
+
+  double get _arenaHeight {
+    final box = _tutKeys[TutAnchor.arena]!.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize ? box.size.height : double.infinity;
+  }
+
+  /// Arena bu yükseklikten alçaksa üstte şeride yer yoktur: rakibi örter.
+  static const _shortArena = 340.0;
+
+  /// Bildirim ve ipuçları ağır darbe şeridinin altından başlar.
+  double _overlayTop(double arenaHeight) =>
+      _showHeavy && arenaHeight >= _shortArena ? 52 + HeavyBar.height : 50;
+
+  Widget _heavyLayer() {
+    if (!_showHeavy) return const SizedBox.shrink();
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, area) {
+          final short = area.maxHeight < _shortArena;
+          return Stack(
+            children: [
+              if (!_cardView && !_s.heavy!.broken)
+                if (_battle.heavyPreview?.target case final t?)
+                  HeavyMark(fx: _fx, clock: _clock, unitId: t.id),
+              // Alçak arenada altta durur, hedef şeridi açılınca çekilir.
+              if (!short || _targetUnit == null)
+                Positioned(
+                  top: short ? null : 48,
+                  bottom: short ? 4 : null,
+                  left: 8,
+                  right: 8,
+                  child: Center(child: HeavyBar(_battle)),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   /// Dokunmayı kesmez; ipucu kutusu açıkken arenanın altına iner.
   Widget _cueLayer() => ListenableBuilder(
     listenable: _cues,
@@ -518,7 +586,7 @@ class _BattleScreenState extends State<BattleScreen>
       final cue = _cues.current;
       final low = _tip != null;
       return Positioned(
-        top: low ? null : 50,
+        top: low ? null : _overlayTop(_arenaHeight),
         bottom: low ? 84 : null,
         left: 8,
         right: 8,
@@ -561,6 +629,15 @@ class _BattleScreenState extends State<BattleScreen>
             onNext: () => setState(_nextTip),
             nextLabel: tx('TAMAM', 'OK'),
           )
+        : tip.title != null
+        ? CoachSpeech(
+            key: ValueKey('tip-${tip.title}'),
+            speaker: tip.title!,
+            face: Center(child: Icon(tip.icon, size: 30, color: Hud.gold)),
+            text: tip.text!,
+            onNext: () => setState(_nextTip),
+            nextLabel: tx('TAMAM', 'OK'),
+          )
         : CoachSpeech(
             key: ValueKey('tip-${k!.name}'),
             speaker: tx(
@@ -572,7 +649,26 @@ class _BattleScreenState extends State<BattleScreen>
             onNext: () => setState(_nextTip),
             nextLabel: tx('TAMAM', 'OK'),
           );
-    return Positioned(top: 50, left: 8, right: 8, child: Center(child: box));
+    return Positioned.fill(
+      child: LayoutBuilder(
+        // Alçak arenada kutu üst düğmelerin üstüne çıkar: TAMAM hep görünsün.
+        builder: (context, area) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            8,
+            area.maxHeight < _shortArena ? 4 : _overlayTop(area.maxHeight),
+            8,
+            0,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: min(area.maxWidth - 16, 440), child: box),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   bool _apply(
@@ -616,6 +712,7 @@ class _BattleScreenState extends State<BattleScreen>
       // sarar: oyuncuya sonraki hamle için düşünme süresi (Murat 17 Ara).
       _siraLeft = _siraSeconds;
       if (!fromBot) {
+        _power = false;
         _target = null;
         _mode = _Mode.none;
         _pendingMiracle = null;
@@ -1532,7 +1629,13 @@ class _BattleScreenState extends State<BattleScreen>
             child: Stack(
               key: _tutKeys[TutAnchor.arena],
               fit: StackFit.expand,
-              children: [_arena(), _noteLayer(), _cueLayer(), _tipLayer()],
+              children: [
+                _arena(),
+                _heavyLayer(),
+                _noteLayer(),
+                _cueLayer(),
+                _tipLayer(),
+              ],
             ),
           ),
           _narrow(_actionPanel(sel)),
@@ -1908,14 +2011,25 @@ class _BattleScreenState extends State<BattleScreen>
       fit: StackFit.expand,
       children: [
         if (_cardView)
-          CardBoard(
-            state: _s,
-            top: _panelSide.other,
-            selectedId: _selected,
-            targetId: _targetUnit?.id,
-            targetable: interactive ? targetable : const {},
-            ready: ready,
-            onTap: _tapUnit,
+          LayoutBuilder(
+            // Ağır darbe şeridi üstteki kartları örtmesin (alçak alanda
+            // şerit zaten alttadır).
+            builder: (context, area) => Padding(
+              padding: EdgeInsets.only(
+                top: _showHeavy && area.maxHeight >= _shortArena
+                    ? HeavyBar.height
+                    : 0,
+              ),
+              child: CardBoard(
+                state: _s,
+                top: _panelSide.other,
+                selectedId: _selected,
+                targetId: _targetUnit?.id,
+                targetable: interactive ? targetable : const {},
+                ready: ready,
+                onTap: _tapUnit,
+              ),
+            ),
           )
         else
           _arenaView(targetable, ready),
@@ -2061,13 +2175,20 @@ class _BattleScreenState extends State<BattleScreen>
     VoidCallback? go;
     switch (_mode) {
       case _Mode.attack when me != null:
-        label = tx('SALDIR', 'ATTACK');
+        final power = _powerOn;
+        label = power ? tx('GÜÇLÜ VUR', 'POWER HIT') : tx('SALDIR', 'ATTACK');
         mult = Battle.elementMultiplier(me.def.element, t.def.element);
-        dmg = kamNum(attackPreview(_battle, me, t).damage);
+        dmg = kamNum(attackPreview(_battle, me, t, power: power).damage);
         // Saldırı hakkı bitmişse buton pasif; uyarı göstermeye gerek yok.
         go = _battle.canAttackVisible(me.id)
-            ? () =>
-                  _apply(Attack(_s.current, attackerId: me.id, targetId: t.id))
+            ? () => _apply(
+                Attack(
+                  _s.current,
+                  attackerId: me.id,
+                  targetId: t.id,
+                  power: power,
+                ),
+              )
             : null;
       case _Mode.toz when me != null:
         final toz = me.tozAt(_tozIndex);
@@ -2162,8 +2283,13 @@ class _BattleScreenState extends State<BattleScreen>
                           label: tx('Hasar dökümü', 'Damage breakdown'),
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () =>
-                                showDamageSheet(context, _battle, me!, t),
+                            onTap: () => showDamageSheet(
+                              context,
+                              _battle,
+                              me!,
+                              t,
+                              power: _powerOn,
+                            ),
                             // Bilgi simgesi: dokununca hasarın dökümü açılır.
                             child: _statCell(Icons.info_outline, Hud.gold, dmg),
                           ),
@@ -2333,6 +2459,27 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
+  /// Güçlü vuruş yalnız Kut yetiyorsa açık sayılır.
+  bool get _powerOn =>
+      _power &&
+      _battle.tactics &&
+      _s.sideOf(_s.current).kut >= Rules.powerStrikeCost;
+
+  /// Ortak Kut hamleleri olan savaşta, takımda kullanılabilecek hiçbir Töz ya
+  /// da evrim yoksa boş düğme satırı gösterilmez.
+  bool get _hasSkills =>
+      !_battle.tactics ||
+      _s
+          .sideOf(_panelSide)
+          .units
+          .any(
+            (u) =>
+                u.ownedTier > 1 ||
+                u.gear.manual != null ||
+                u.tozUnlocked(1) ||
+                u.tozUnlocked(2),
+          );
+
   Widget _actionPanel(Unit? sel) {
     final enabled = _humanTurn && !_s.isOver && !_fx.busy;
     final mine = sel != null && sel.side == _s.current && sel.onField;
@@ -2358,6 +2505,11 @@ class _BattleScreenState extends State<BattleScreen>
       hint = tx(
         'Saldıracak kimse kalmadı: Töz, evrim, mucize ya da sırayı bitir.',
         'Nobody left to attack: use Töz, evolve, cast a miracle or end the turn.',
+      );
+    } else if (mine && _powerOn) {
+      hint = tx(
+        'Güçlü vuruş hazır: hedefe dokun, sonra Güçlü Vur',
+        'Power strike ready: tap a target, then Power Hit',
       );
     } else if (mine) {
       hint = tx('Hedefe dokun, sonra Saldır', 'Tap a target, then Attack');
@@ -2413,31 +2565,46 @@ class _BattleScreenState extends State<BattleScreen>
             ),
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            height: 56,
-            child: Row(
-              children:
-                  [
-                      for (final i in [1, 2])
+          if (_battle.tactics) ...[
+            SizedBox(
+              height: 56,
+              child: TacticRow(
+                battle: _battle,
+                unit: mine ? sel : null,
+                enabled: enabled && !cancel,
+                power: _powerOn,
+                onPower: () => setState(() => _power = !_power),
+                onGuard: () => _apply(Guard(_s.current, unitId: sel!.id)),
+              ),
+            ),
+            if (_hasSkills) const SizedBox(height: 8),
+          ],
+          if (_hasSkills)
+            SizedBox(
+              height: 56,
+              child: Row(
+                children:
+                    [
+                        for (final i in [1, 2])
+                          Expanded(
+                            child: _tutMark(
+                              i == 1 ? TutAnchor.toz1 : TutAnchor.toz2,
+                              _tozButton(mine ? sel : null, i, enabled, kut),
+                            ),
+                          ),
+                        // Takılı takım Töz'ü (Murat 19 Ara) yalnız varsa.
+                        if (mine && sel.gear.manual != null)
+                          Expanded(child: _tozButton(sel, 3, enabled, kut)),
                         Expanded(
                           child: _tutMark(
-                            i == 1 ? TutAnchor.toz1 : TutAnchor.toz2,
-                            _tozButton(mine ? sel : null, i, enabled, kut),
+                            TutAnchor.evolve,
+                            _evolveButton(mine ? sel : null, enabled, kut),
                           ),
                         ),
-                      // Takılı takım Töz'ü (Murat 19 Ara) yalnız varsa.
-                      if (mine && sel.gear.manual != null)
-                        Expanded(child: _tozButton(sel, 3, enabled, kut)),
-                      Expanded(
-                        child: _tutMark(
-                          TutAnchor.evolve,
-                          _evolveButton(mine ? sel : null, enabled, kut),
-                        ),
-                      ),
-                    ].expand((w) => [w, const SizedBox(width: 8)]).toList()
-                    ..removeLast(),
+                      ].expand((w) => [w, const SizedBox(width: 8)]).toList()
+                      ..removeLast(),
+              ),
             ),
-          ),
           const SizedBox(height: 8),
           SizedBox(
             height: 52,
@@ -2797,14 +2964,6 @@ class _Note {
   final String text;
   final Color color;
   final double seconds;
-}
-
-/// Kuyruktaki ipucu: genel etki balonu ya da öğreticinin sözü.
-class _Tip {
-  const _Tip(this.kind, [this.coach]);
-
-  final StatusKind? kind;
-  final String? coach;
 }
 
 /// Kesik portreden yüzü 52 noktalık yuvarlağa kırpar.
