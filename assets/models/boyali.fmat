@@ -37,6 +37,7 @@ material {
     { name: "du_pus", type: float, default: 0.0 },
     { name: "du_ortu", type: float, default: 0.0 },
     { name: "du_dus", type: float, default: 0.0 },
+    { name: "keskin", type: float, default: 1.0 },
     { name: "du_t", type: float, default: 0.0 },
   ],
 }
@@ -133,13 +134,17 @@ fragment {
     vec2 ux = dFdx(uv);
     vec2 uy = dFdy(uv);
     vec3 orta = texture(doku, uv).rgb;
-    vec3 sol = texture(doku, uv - ux).rgb;
-    vec3 sag = texture(doku, uv + ux).rgb;
-    vec3 ust = texture(doku, uv - uy).rgb;
-    vec3 alt = texture(doku, uv + uy).rgb;
-    vec3 fark = orta - (sol + sag + ust + alt) * 0.25;
-    vec3 c = Dogrusal(clamp(orta + clamp(fark * 0.9, -0.12, 0.12), 0.0, 1.0));
-    float kabar = clamp(dot(sag - sol, vec3(0.33)) * 0.8, -0.1, 0.1);
+    float kabar = 0.0;
+    if (material_params.keskin > 0.5) {
+      vec3 sol = textureLod(doku, uv - ux, 0.0).rgb;
+      vec3 sag = textureLod(doku, uv + ux, 0.0).rgb;
+      vec3 ust = textureLod(doku, uv - uy, 0.0).rgb;
+      vec3 alt = textureLod(doku, uv + uy, 0.0).rgb;
+      vec3 fark = orta - (sol + sag + ust + alt) * 0.25;
+      kabar = clamp(dot(sag - sol, vec3(0.33)) * 0.8, -0.1, 0.1);
+      orta = clamp(orta + clamp(fark * 0.9, -0.12, 0.12), 0.0, 1.0);
+    }
+    vec3 c = Dogrusal(orta);
     vec3 n = GetWorldNormal();
     float ana = dot(n, normalize(vec3(-0.45, 0.75, 0.5))) * 0.5 + 0.5 - kabar;
     float kenar = dot(n, normalize(vec3(0.6, 0.35, -0.75))) * 0.5 + 0.5;

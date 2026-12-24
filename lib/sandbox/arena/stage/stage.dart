@@ -11,11 +11,13 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart' as sc;
 import 'package:flutter_scene/gpu.dart' as gpu;
 import 'package:vector_math/vector_math.dart' as vm;
 
+import '../../../app/stage_quality.dart';
 import '../arena_fx.dart';
 import '../sprites.dart';
 import 'effects_ground.dart';
@@ -145,6 +147,9 @@ class ArenaStage {
 
   double now = 0;
   double _last = -1;
+  final _pace = Pace();
+
+  static QualityLevel get quality => StageQuality.instance.level;
 
   /// Bir model biriminin ekran pikseli (efektlerin nokta boyu için).
   double pixelsPerUnit = 40;
@@ -259,6 +264,7 @@ class ArenaStage {
   }) {
     if (_disposed || at == _last) return;
     final dt = _last < 0 ? 0.0 : (at - _last).clamp(0.0, 0.1);
+    if (_last >= 0) _pace.frame(at - _last, busy: _loading.isNotEmpty);
     _last = now = at;
     _reconcile(units);
     for (final f in fighters.values) {
@@ -278,6 +284,13 @@ class ArenaStage {
       _swallow(a, dt);
       _land(a);
     }
+    if (_pace.slow) {
+      _pace.restart();
+      // Çizimin ortasında haber verilmez.
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => StageQuality.instance.lower(),
+      );
+    }
     _darken(dt);
     marks.clear();
     if (_opened) {
@@ -289,7 +302,7 @@ class ArenaStage {
       layers.commit();
     }
     for (final a in actors) {
-      a.paint(at, eclipse);
+      a.paint(at, eclipse, sharp: quality.sharp);
     }
   }
 
@@ -383,12 +396,24 @@ class ArenaStage {
       [
         // Gölge düşük çözünürlükte çizilir; büyütülürken kenarı yumuşar.
         sc.RenderView(camera: camera, layerMask: shadowLayer, renderScale: 0.3),
-        sc.RenderView(camera: camera, layerMask: ~shadowLayer, order: 1),
+        sc.RenderView(
+          camera: camera,
+          layerMask: ~shadowLayer,
+          order: 1,
+          renderScale: quality.resolution,
+        ),
       ],
-      _Presenter(sc.CanvasViewPresenter(scene, canvas), canvas),
+      _Presenter(
+        sc.CanvasViewPresenter(scene, canvas),
+        canvas,
+        quality.shadows ? _shadows : null,
+      ),
       region: sc.Rect2D.fromLTWH(0, 0, size.width, size.height),
     );
   }
+
+  /// Tuvale verilmiş son gölge görüntüleri; eskiyen bırakılır.
+  final _shadows = <ui.Image>[];
 
   void clear() {
     for (final e in effects) {
@@ -405,23 +430,66 @@ class ArenaStage {
     _disposed = true;
     _scene?.dispose();
     _scene = null;
+    for (final i in _shadows) {
+      i.dispose();
+    }
+    _shadows.clear();
   }
 }
 
-/// Görünümleri tuvale koyar; ilki gölgedir, saydam ve toprağın renginde iner.
+/// Kare hızını izler: 60'ar karelik iki ölçüm art arda 33 kare/sn'nin altında
+/// kalırsa cihaz yavaştır. Model yüklenirken ve uygulama arkadayken geçen
+/// kareler sayılmaz.
+class Pace {
+  static const _window = 60, _limit = 1 / 33;
+
+  double _sum = 0;
+  int _count = 0;
+  int _bad = 0;
+
+  bool get slow => _bad >= 2;
+
+  void restart() {
+    _sum = 0;
+    _count = 0;
+    _bad = 0;
+  }
+
+  void frame(double dt, {required bool busy}) {
+    if (busy) {
+      _sum = 0;
+      _count = 0;
+      return;
+    }
+    if (dt > 0.5) return;
+    _sum += dt;
+    if (++_count < _window) return;
+    _bad = _sum / _count > _limit ? _bad + 1 : 0;
+    _sum = 0;
+    _count = 0;
+  }
+}
+
+/// Görünümleri tuvale koyar. [_shadows] varsa ilk görünüm gölgedir; saydam ve
+/// toprağın renginde iner.
 class _Presenter implements sc.ViewPresenter {
-  _Presenter(this._views, this._canvas);
+  _Presenter(this._views, this._canvas, this._shadows);
 
   final sc.CanvasViewPresenter _views;
   final ui.Canvas _canvas;
+  final List<ui.Image>? _shadows;
 
   static final _shade = ui.Paint()
+    ..filterQuality = ui.FilterQuality.medium
     ..colorFilter = const ui.ColorFilter.matrix([
       0, 0, 0, 0, 18, //
       0, 0, 0, 0, 9, //
       0, 0, 0, 0, 6, //
       0, 0, 0, 0.52, 0, //
     ]);
+
+  static ui.Rect _rect(sc.Rect2D r) =>
+      ui.Rect.fromLTRB(r.left, r.top, r.right, r.bottom);
 
   @override
   sc.Rect2D get bounds => _views.bounds;
@@ -434,8 +502,14 @@ class _Presenter implements sc.ViewPresenter {
     sc.Rect2D destination,
     sc.SamplingQuality quality,
   ) {
-    if (viewIndex == 0) _canvas.saveLayer(null, _shade);
-    _views.present(texture, viewIndex, source, destination, quality);
-    if (viewIndex == 0) _canvas.restore();
+    final shadows = _shadows;
+    if (shadows == null || viewIndex > 0) {
+      _views.present(texture, viewIndex, source, destination, quality);
+      return;
+    }
+    final image = texture.asImage();
+    shadows.add(image);
+    if (shadows.length > 3) shadows.removeAt(0).dispose();
+    _canvas.drawImageRect(image, _rect(source), _rect(destination), _shade);
   }
 }

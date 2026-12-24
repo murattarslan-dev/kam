@@ -600,7 +600,7 @@ class Actor extends Fighter {
 
   vm.Vector4 _xyzw(vm.Vector3 p, double w) => _v..setValues(p.x, p.y, p.z, w);
 
-  void paint(double now, double eclipse) {
+  void paint(double now, double eclipse, {bool sharp = true}) {
     final m = material.parameters;
     final o = view.opacity(now);
     shade.parameters.setFloat('belirme', o * (1 - smoke.scatter));
@@ -608,7 +608,8 @@ class Actor extends Fighter {
       ..setFloat('belirme', view.fallen ? math.min(1, o / 0.7) : o)
       ..setVec4('renk', _tint(now))
       ..setVec4('neon', _neon(now))
-      ..setFloat('tutulma', eclipse);
+      ..setFloat('tutulma', eclipse)
+      ..setFloat('keskin', sharp ? 1 : 0);
     if (spec.has('tutulma') && !spec.has('ay')) m.setFloat('parlak', 1);
     if (ember >= 0) m.setFloat('kor', ember);
     if (rune >= 0) m.setFloat('yesil', rune);

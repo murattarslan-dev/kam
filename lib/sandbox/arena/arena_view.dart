@@ -572,11 +572,13 @@ class _ArenaPainter extends CustomPainter {
     if (model != null) {
       final (at, k) = model.shadow;
       // Bedenin asıl gölgesi sahnede; bu, ayak altındaki yumuşak koyuluk.
+      // Düşük kalitede asıl gölge çizilmez, leke büyüyüp yerini tutar.
+      final wide = ArenaStage.quality.shadows ? 1.0 : 1.35;
       final c = geo.center + ArenaStage.project(at) * (w / worldPerArena);
       canvas
         ..save()
         ..translate(c.dx, c.dy)
-        ..scale(w * 0.1 * k, w * 0.042 * k)
+        ..scale(w * 0.1 * k * wide, w * 0.042 * k * wide)
         ..drawCircle(
           Offset.zero,
           1,
