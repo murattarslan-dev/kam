@@ -4,6 +4,11 @@ name: Uygulama APK (açılış, ana sayfa, profil)
 # gerekince Actions sekmesinden elle çalıştırılır.
 on:
   workflow_dispatch:
+    inputs:
+      yayinla:
+        description: Test APK bağlantısındaki dosya değişsin mi?
+        type: boolean
+        default: true
 
 # Release'e APK yüklemek için.
 permissions:
@@ -28,8 +33,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # in_app_purchase (Billing 8) en az 3.38 ister.
-          flutter-version: 3.38.10
+          # 3D arena (flutter_scene) en az 3.47.6 ister.
+          flutter-version: 3.47.6
           cache: true
 
       - name: Install dependencies
@@ -61,6 +66,7 @@ jobs:
       # https://github.com/murattarslan-dev/kam/releases/download/test-apk/kam.apk
       # Her derleme aynı "test-apk" ön sürümündeki dosyanın üzerine yazar.
       - name: Publish to test-apk release
+        if: inputs.yayinla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

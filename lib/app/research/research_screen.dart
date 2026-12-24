@@ -464,7 +464,7 @@ class _OreIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = 'assets/ui/icon_ore_${element.name}.png';
+    final p = 'assets/ui/icon_ore_${element.name}.webp';
     return UiAssets.instance.hasPath(p)
         ? Image.asset(p)
         : CustomPaint(painter: _DiamondPainter(elementTint(element)));
@@ -535,7 +535,7 @@ class NodeGlyph extends StatelessWidget {
       final a = teamEmblemAsset(t);
       inner = UiAssets.instance.has(a) ? a.path : null;
     } else if (node.id == 'govde_cevher') {
-      const p = 'assets/ui/icon_ore_od.png';
+      const p = 'assets/ui/icon_ore_od.webp';
       inner = UiAssets.instance.hasPath(p) ? p : null;
     } else if (_asset case final a? when UiAssets.instance.has(a)) {
       inner = a.path;
