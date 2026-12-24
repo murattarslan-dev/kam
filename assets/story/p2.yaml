@@ -12,13 +12,13 @@ cast:
   baba:
     tr: Baba
     en: Father
-    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
     faces: 3
     side: left
   cocuk:
     tr: Çocuk
     en: The Boy
-    portrait: portrait_cocuk_{face}.png  # 1 gülen, 2 meraklı, 3 korkmuş
+    portrait: portrait_cocuk_{face}.webp  # 1 gülen, 2 meraklı, 3 korkmuş
     faces: 3
     side: right
   gokboru:

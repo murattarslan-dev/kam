@@ -305,7 +305,7 @@ bool _noToz2(BattleState s) =>
 
 BattleCoach get _babaCoach => BattleCoach(
   name: tx('Baba', 'Father'),
-  portrait: 'assets/story/portrait_baba_2.png',
+  portrait: 'assets/story/portrait_baba_2.webp',
   faceCenter: Offset(0.555, 0.145),
   faceSize: 0.38,
   tutorial: _p1Tutorial,
@@ -378,7 +378,7 @@ Map<String, BattleCoach> get _coaches => {
 /// S1 savaşlarında delikanlının kendi kendine söyledikleri.
 BattleCoach _delikanliCoach(List<String> opening) => BattleCoach(
   name: tx('Delikanlı', 'The Youth'),
-  portrait: 'assets/story/portrait_delikanli_1.png',
+  portrait: 'assets/story/portrait_delikanli_1.webp',
   portraitAspect: 900 / 712,
   faceCenter: const Offset(0.48, 0.27),
   faceSize: 0.36,
@@ -425,7 +425,7 @@ Map<String, StoryBattle> get storyBattles => {
 /// sonraki bölümün habercisi).
 BattleCoach get _babaP2Coach => BattleCoach(
   name: tx('Baba', 'Father'),
-  portrait: 'assets/story/portrait_baba_3.png',
+  portrait: 'assets/story/portrait_baba_3.webp',
   faceCenter: Offset(0.555, 0.145),
   faceSize: 0.38,
   opening: [

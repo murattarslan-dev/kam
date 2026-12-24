@@ -21,6 +21,7 @@ import '../../app/theme.dart';
 import '../status_info.dart';
 import '../texts.dart';
 import 'sprites.dart';
+import 'stage/stage.dart';
 import '../../app/l10n/tx.dart';
 
 enum AttackStyle { melee, fire, magic, rock }
@@ -161,7 +162,13 @@ class ViewUnit {
     glowDur = dur;
   }
 
-  Offset pos(double now) => _basePos(now) + _knockAt(now);
+  /// 3D savaşçının saldırırken yerinden ayrıldığı uzaklık (sahne yazar).
+  Offset stageShift = Offset.zero;
+
+  /// Yuvasındaki yeri: sahaya giriş ve geri itilme dahil, saldırı yolu hariç.
+  Offset standing(double now) => _basePos(now) + _knockAt(now);
+
+  Offset pos(double now) => standing(now) + stageShift;
 
   Offset _basePos(double now) {
     if (_to == null) return home;
@@ -314,14 +321,20 @@ abstract final class FxColors {
 }
 
 class ArenaFx {
-  ArenaFx(this._state) {
+  /// [clock] verilirse zaman ondan okunur (kare kare inceleme için).
+  ArenaFx(this._state, {double Function()? clock}) : _clock = clock {
     _sw.start();
   }
+
+  final double Function()? _clock;
 
   final BattleState Function() _state;
   final _sw = Stopwatch();
 
-  double get now => _sw.elapsedMicroseconds / 1e6;
+  double get now => _clock?.call() ?? _sw.elapsedMicroseconds / 1e6;
+
+  /// 3D savaşçılar; modeli olmayanlar kare sayfasıyla çizilir.
+  final stage = ArenaStage();
 
   final units = <String, ViewUnit>{};
   final projectiles = <Projectile>[];
@@ -483,12 +496,18 @@ class ArenaFx {
     _generation++;
     _pending = 0;
     _chain = Future.value();
+    stage.clear();
     units.clear();
     projectiles.clear();
     floats.clear();
     banners.clear();
     particles.clear();
     sync();
+  }
+
+  void dispose() {
+    _generation++;
+    stage.dispose();
   }
 
   /// Görünümü gerçek duruma eşitler (oynatma yokken).
@@ -638,13 +657,49 @@ class ArenaFx {
 
   SpriteSheet? _sheet(ViewUnit u) => SpriteBank.get(u.heroId, u.tier, u.side);
 
+  /// Süren bir 3D saldırıda yer alan savaşçılar yerlerine dönene dek bekler.
+  Future<void> _free(Iterable<String> ids) async {
+    for (final id in ids) {
+      final s = _strikes[id];
+      if (s != null) {
+        await s.done.timeout(const Duration(seconds: 6), onTimeout: s.finish);
+      }
+    }
+  }
+
+  final _strikes = <String, Strike>{};
+
+  /// 3D savaşçının saldırısı: vuruş değince hasar işler; kuyruk, saldıranın
+  /// yerine dönmesini beklemeden sürer (aynı savaşçı yeniden gerekene dek).
+  Future<void> _strike(ViewUnit a, ViewUnit t, DamageDealt d) async {
+    final style = attackStyle(a.heroId);
+    final strike = stage.strike(a, t, () {
+      if (!d.miss) Sfx.instance.play(HeroSfx.attack(a.heroId));
+      _hit(t, d, style, a);
+    })!;
+    _strikes[a.id] = _strikes[t.id] = strike;
+    unawaited(
+      strike.done.then((_) {
+        _strikes.removeWhere((_, s) => identical(s, strike));
+      }),
+    );
+    // Ekran arkada kalıp kareler durursa savaş takılmasın.
+    await strike.hit.timeout(
+      const Duration(seconds: 9),
+      onTimeout: strike.finish,
+    );
+    await _wait(0.8);
+  }
+
   Future<void> _attack(DamageDealt d) async {
+    await _free([d.sourceId, d.targetId]);
     final a = units[d.sourceId];
     final t = units[d.targetId];
     if (a == null || t == null) {
       if (t != null) _hit(t, d, AttackStyle.melee, null);
       return;
     }
+    if (stage.actor(a) != null) return _strike(a, t, d);
     final sheet = _sheet(a);
     final style = attackStyle(a.heroId);
     final home = a.home;
@@ -1001,6 +1056,7 @@ class ArenaFx {
   }
 
   Future<void> _cast(TozUsed t) async {
+    await _free([t.unitId]);
     final u = units[t.unitId];
     Sfx.instance.play(SfxSound.toz);
     final extra = HeroSfx.toz(t.tozId);
@@ -1024,8 +1080,13 @@ class ArenaFx {
       spread: 2,
     );
     floats.add(FloatText(u.id, tozName(t.tozId), FxColors.gold, now));
-    final s = _sheet(u);
-    await _wait(s == null ? 0.5 : (s.motion('saldiri').hit ?? 8) / s.fps);
+    final model = stage.actor(u);
+    final s = model == null ? _sheet(u) : null;
+    await _wait(
+      model != null
+          ? math.min(1.2, model.spec.hitAt)
+          : (s == null ? 0.5 : (s.motion('saldiri').hit ?? 8) / s.fps),
+    );
   }
 
   /// Uyumu düşük kahraman emri dinlemedi: başını çevirir, yazı çıkar.
@@ -1078,15 +1139,20 @@ class ArenaFx {
   }
 
   Future<void> _die(List<String> ids) async {
+    await _free(ids);
     var longest = 0.0;
     for (final id in ids) {
       final u = units[id];
       if (u == null) continue;
       u.setMotion('olum', now);
-      final s = _sheet(u);
+      final model = stage.actor(u);
+      final s = model == null ? _sheet(u) : null;
       longest = math.max(
         longest,
-        s?.has('olum') ?? false ? s!.duration('olum') : 0.6,
+        // Uzun düşüşün sonu savaş sürerken oynar.
+        model != null
+            ? math.min(2.4, model.duration('olum'))
+            : (s?.has('olum') ?? false ? s!.duration('olum') : 0.6),
       );
     }
     if (ids.any(units.containsKey)) {
@@ -1130,9 +1196,11 @@ class ArenaFx {
   }
 
   Future<void> _evolve(UnitEvolved e) async {
+    await _free([e.unitId]);
     final u = units[e.unitId];
     Sfx.instance.play(SfxSound.guc);
     if (u == null) return;
+    stage.preload(u.heroId, e.tier);
     u.flashGlow(const Color(0xFFFFE08A), now, 1.1);
     _pillar(u, const Color(0xFFFFE08A), life: 1.1);
     burst(
@@ -1211,6 +1279,7 @@ class ArenaFx {
   }
 
   Future<void> _withdraw(String id) async {
+    await _free([id]);
     final u = units[id];
     if (u == null) return;
     u.fade(0, now, 0.35);

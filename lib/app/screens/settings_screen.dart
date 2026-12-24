@@ -8,12 +8,13 @@ import '../l10n/gen/app_localizations.dart';
 import '../l10n/tx.dart';
 import '../reports.dart';
 import '../session.dart';
+import '../stage_quality.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 
-/// Ayarlar (profilin sağ üstündeki çarktan açılır): ses, dil, hakkında.
+/// Ayarlar (profilin sağ üstündeki çarktan açılır): ses, görüntü, dil, hakkında.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -60,6 +61,16 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        KamPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(tx('Görüntü kalitesi', 'Graphics quality')),
+              const QualityPicker(),
             ],
           ),
         ),
@@ -377,32 +388,11 @@ class LanguagePicker extends StatelessWidget {
     final session = AppScope.of(context);
     final l = L.of(context);
     final current = Localizations.localeOf(context).languageCode;
-    Widget option(String code, String label) {
-      final selected = current == code;
-      return Expanded(
-        child: KamFrame(
-          selected: selected,
-          semanticLabel: label,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          onTap: () => session.setLocale(Locale(code)),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: KamFonts.title,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                  color: selected ? KamColors.gold : KamColors.boneDim,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    Widget option(String code, String label) => _Option(
+      label: label,
+      selected: current == code,
+      onTap: () => session.setLocale(Locale(code)),
+    );
 
     return Row(
       children: [
@@ -414,6 +404,101 @@ class LanguagePicker extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Savaş alanının görüntü kalitesi: yüksek, orta, düşük.
+class QualityPicker extends StatelessWidget {
+  const QualityPicker({super.key});
+
+  static String _name(QualityLevel q) => switch (q) {
+    QualityLevel.high => tx('Yüksek', 'High'),
+    QualityLevel.medium => tx('Orta', 'Medium'),
+    QualityLevel.low => tx('Düşük', 'Low'),
+  };
+
+  static String _about(QualityLevel q) => switch (q) {
+    QualityLevel.high => tx(
+      'En keskin ayrıntı ve gerçek gölgeler.',
+      'Sharpest detail and real shadows.',
+    ),
+    QualityLevel.medium => tx(
+      'Gerçek gölgeler, daha akıcı savaş.',
+      'Real shadows, smoother battles.',
+    ),
+    QualityLevel.low => tx(
+      'En akıcı savaş, sade gölgeler. Pili de daha az harcar.',
+      'Smoothest battles, simple shadows. Easier on the battery.',
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: StageQuality.instance,
+    builder: (context, _) {
+      final quality = StageQuality.instance;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              for (final q in QualityLevel.values.reversed) ...[
+                if (q != QualityLevel.high) const SizedBox(width: 10),
+                _Option(
+                  label: _name(q),
+                  selected: quality.level == q,
+                  onTap: () => quality.choose(q),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _about(quality.level),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: KamColors.boneDim),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Yan yana seçeneklerden biri.
+class _Option extends StatelessWidget {
+  const _Option({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: KamFrame(
+      selected: selected,
+      semanticLabel: label,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      onTap: onTap,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: KamFonts.title,
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              color: selected ? KamColors.gold : KamColors.boneDim,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Lisanslar: Flutter'ın lisans kaydındaki paketler temalı listede, metin

@@ -9,25 +9,25 @@ cast:
   aybuke:
     tr: "Aybüke"
     en: "Aybüke"
-    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
     faces: 3
     side: left
   kartalana:
     tr: "Kartal Ana"
     en: "Mother Eagle"
-    portrait: portrait_kartalana_{face}.png  # 1 şefkatli, 2 dalgın, 3 sert
+    portrait: portrait_kartalana_{face}.webp  # 1 şefkatli, 2 dalgın, 3 sert
     faces: 3
     side: left
   babahayali:
     tr: "Babanın hayali"
     en: "The Father's Vision"
-    portrait: portrait_aybukebaba_{face}.png  # 1 şefkatli, 2 yalvaran, 3 soğuk (yeni portre gelene dek yer tutucu)
+    portrait: portrait_aybukebaba_{face}.webp  # 1 şefkatli, 2 yalvaran, 3 soğuk (yeni portre gelene dek yer tutucu)
     faces: 3
     side: right
   yasli:
     tr: "Obanın yaşlısı"
     en: "The Clan Elder"
-    portrait: portrait_obayaslisi_{face}.png  # 1 yorgun, 2 korkmuş, 3 minnettar (yeni portre gelene dek yer tutucu)
+    portrait: portrait_obayaslisi_{face}.webp  # 1 yorgun, 2 korkmuş, 3 minnettar (yeni portre gelene dek yer tutucu)
     faces: 3
     side: left
 

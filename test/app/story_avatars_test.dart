@@ -18,7 +18,7 @@ void main() {
 
   test('karakter sahnede göründüğü anda seçilebilir', () {
     expect(choices(), isEmpty);
-    StoryAvatar.markSeen('assets/story/portrait_tarkan_1.png');
+    StoryAvatar.markSeen('assets/story/portrait_tarkan_1.webp');
     StoryAvatar.markSeen('assets/ui/heroes/hero_bozkurt_1.webp');
     StoryAvatar.markSeen(null);
     expect(choices(), ['tarkan']);
@@ -48,7 +48,7 @@ void main() {
       );
       for (final l in s.scenes.expand((sc) => sc.lines)) {
         final path = s.cast[l.portraitOf]?.portraitFor(1);
-        final m = RegExp(r'story/portrait_(\w+)_1\.png').firstMatch('$path');
+        final m = RegExp(r'story/portrait_(\w+)_1\.webp').firstMatch('$path');
         if (m != null) first.putIfAbsent(m[1]!, () => c.id);
       }
     }

@@ -23,7 +23,7 @@ class StoryAvatar {
     required this.nameEn,
   });
 
-  /// Karakter (portre dosyası `assets/story/portrait_<id>_1.png`).
+  /// Karakter (portre dosyası `assets/story/portrait_<id>_1.webp`).
   final String id;
 
   /// İlk göründüğü bölüm; bitirilmişse portre her durumda açıktır.
@@ -43,7 +43,7 @@ class StoryAvatar {
   final String nameEn;
 
   String get key => 'hikaye${id}_1';
-  String get portrait => 'assets/story/portrait_${id}_1.png';
+  String get portrait => 'assets/story/portrait_${id}_1.webp';
   double get aspect => height / width;
   String get backgroundPath => 'assets/story/$background';
   String name(String lang) => lang == 'en' ? nameEn : nameTr;

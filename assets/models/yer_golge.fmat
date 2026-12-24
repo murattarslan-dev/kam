@@ -1,0 +1,35 @@
+// Savaşçının yere düşen gölgesi: beden, boyalı görünümün ana ışığı yönünde
+// yere serilir. Kendi görünümünde (katmanında) çizilir; koyuluğunu ve
+// yumuşaklığını sahneyi tuvale koyan verir.
+material {
+  name: "YerGolge",
+  shading_model: unlit,
+  culling: none,
+  parameters: [
+    { name: "belirme", type: float, default: 1.0 },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    vec3 p = vertex.world_position;
+    float y = max(p.y, 0.0);
+    vertex.world_position = vec3(p.x + y * 0.42, 0.0, p.z - y * 0.34);
+  }
+}
+
+fragment {
+  float h2(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    if (h2(floor(GetWorldPosition().xz * 60.0)) >
+        material_params.belirme * 1.02) {
+      discard;
+    }
+    material.base_color = vec4(0.0, 0.0, 0.0, 1.0);
+  }
+}

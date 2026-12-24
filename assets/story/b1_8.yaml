@@ -8,13 +8,13 @@ cast:
   delikanli:
     tr: "Delikanlı"
     en: "The Youth"
-    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
     faces: 3
     side: right
   baba:
     tr: "Baba"
     en: "Father"
-    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
     faces: 3
     side: left
   semruk:
@@ -32,7 +32,7 @@ cast:
   alpertunga:
     tr: "Alp Er Tunga"
     en: "Alp Er Tunga"
-    portrait: portrait_alpertunga_{face}.png  # 1 dalgın, 2 öfkeli
+    portrait: portrait_alpertunga_{face}.webp  # 1 dalgın, 2 öfkeli
     faces: 2
     side: left
 

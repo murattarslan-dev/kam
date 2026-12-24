@@ -1,0 +1,197 @@
+// Yarı saydam yüzeyler: girdap, su duvarı, karanlık su, buz, su birikintisi,
+// zehirli akıntı, toprak çatlağı, ışık hilali, dalganın ıslak izi. Türü uv1.x'te; köşe renginin dört
+// sayısı türün kendi değerleridir (çoğunda r güç, g zaman).
+material {
+  name: "Film",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  render_order: 2,
+}
+
+fragment {
+  vec3 Dogrusal(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(0.04045, c));
+  }
+
+  float r21(vec2 p) {
+    return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5);
+  }
+
+  float Gurultu2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(r21(i), r21(i + vec2(1.0, 0.0)), f.x),
+               mix(r21(i + vec2(0.0, 1.0)), r21(i + 1.0), f.x), f.y);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    float tur = GetUV1().x;
+    vec2 p = GetUV0();
+    vec4 v = GetVertexColor();
+    float guc = v.r;
+    float t = v.g;
+    float r = length(p);
+    float e = atan(p.y, p.x);
+    vec3 c = vec3(0.0);
+    float a = 0.0;
+    if (tur < 0.5) {
+      // Girdap: kenarı köpüklü, ortası karanlık, kolları içeri sarılır.
+      if (r > 1.0) discard;
+      float s = e + 3.2 * log(r + 0.06) + t * 5.0;
+      float kol = 0.5 + 0.5 * sin(s * 3.0 + 2.2 * Gurultu2(vec2(r * 7.0, t)));
+      float ince = 0.5 + 0.5 * sin(s * 8.0 + r * 9.0);
+      float kopuk = smoothstep(0.72, 0.98, kol * 0.75 + ince * 0.35) *
+                    smoothstep(0.12, 0.5, r);
+      c = mix(vec3(0.01, 0.05, 0.10), vec3(0.05, 0.34, 0.50),
+              smoothstep(0.1, 0.75, r) * (0.45 + 0.55 * kol));
+      c = mix(c, vec3(0.78, 0.95, 1.0), kopuk * 0.85);
+      float kenar = 0.9 + 0.07 * sin(e * 5.0 + t * 3.0) *
+                              Gurultu2(vec2(e * 3.0, t * 2.0));
+      c = mix(c, vec3(0.85, 0.97, 1.0),
+              0.7 * smoothstep(kenar - 0.16, kenar - 0.03, r));
+      a = guc * 0.96 * (1.0 - smoothstep(kenar - 0.03, kenar + 0.03, r));
+    } else if (tur < 1.5) {
+      // Rakibi saran su duvarı.
+      float s = p.x * 6.2832 * 2.0 - p.y * 3.4 + t * 6.0;
+      float kol = smoothstep(
+          0.35, 0.95,
+          0.5 + 0.5 * sin(s) +
+              0.25 * (Gurultu2(vec2(p.x * 26.0 + t * 3.0, p.y * 4.0 - t)) - 0.5));
+      a = kol * smoothstep(0.95, 0.2, p.y + 0.25 * Gurultu2(vec2(s, t))) *
+          smoothstep(0.0, 0.06, p.y) * guc * 0.8;
+      c = mix(vec3(0.02, 0.20, 0.36), vec3(0.50, 0.84, 0.95),
+              smoothstep(0.55, 1.0, kol) * 0.8);
+    } else if (tur < 2.5) {
+      // Yer altı denizinin karanlık suyu.
+      float kenar = 0.9 + 0.06 * sin(e * 3.0 + t * 0.5) +
+                    0.05 * Gurultu2(vec2(cos(e) * 3.0 + t * 0.3, sin(e) * 3.0));
+      float halka = pow(0.5 + 0.5 * sin(r * 26.0 - t * 2.6 +
+                                        1.5 * Gurultu2(p * 3.0 + t * 0.2)),
+                        10.0) * smoothstep(1.0, 0.45, r);
+      c = mix(vec3(0.001, 0.004, 0.010), vec3(0.004, 0.020, 0.034),
+              Gurultu2(p * 4.0 + vec2(t * 0.25, -t * 0.15)) * 0.6 +
+                  0.5 * smoothstep(0.5, 0.95, r));
+      c += vec3(0.03, 0.11, 0.15) * halka * 0.6;
+      c = mix(c, vec3(0.05, 0.16, 0.20),
+              0.6 * smoothstep(kenar - 0.1, kenar - 0.02, r));
+      a = guc * 0.97 * (1.0 - smoothstep(kenar - 0.04, kenar + 0.03, r));
+    } else if (tur < 3.5) {
+      // Vurulan yerden yayılan halka.
+      c = vec3(0.6, 0.89, 1.0);
+      a = guc * (smoothstep(0.7, 0.9, r) * smoothstep(1.0, 0.93, r) +
+                 0.5 * smoothstep(0.4, 0.52, r) * smoothstep(0.62, 0.54, r));
+    } else if (tur < 4.5) {
+      // Buz dikeni: g dibinden ucuna.
+      if (GetWorldPosition().y < 0.02) discard;
+      float l = dot(GetWorldNormal(), normalize(vec3(-0.45, 0.75, 0.5))) * 0.5 +
+                0.5;
+      c = mix(vec3(0.01, 0.08, 0.30), vec3(0.30, 0.68, 0.95),
+              smoothstep(0.2, 0.95, l));
+      c = mix(c, vec3(0.80, 0.95, 1.0), smoothstep(0.45, 1.0, t) * 0.6);
+      a = guc * 0.94;
+    } else if (tur < 5.5) {
+      // Yere yayılan su: köpüklü başlar, durulunca (b) ayna gibi parlar.
+      float dur = v.b;
+      float k = 0.84 + 0.09 * sin(e * 3.0 + v.a) +
+                0.10 * (Gurultu2(vec2(cos(e), sin(e)) * 2.4 + v.a) - 0.5);
+      float dal = pow(0.5 + 0.5 * sin(r * 22.0 - t * 5.0), 8.0) * (1.0 - dur) *
+                  smoothstep(1.0, 0.3, r);
+      c = mix(vec3(0.010, 0.10, 0.15), vec3(0.03, 0.24, 0.30),
+              Gurultu2(p * 3.0 + t * 0.25) * 0.7 + 0.3 * r);
+      c += vec3(0.30, 0.50, 0.54) * dal * 0.5;
+      c += vec3(0.26, 0.36, 0.36) * dur *
+           smoothstep(0.10, 0.0, abs(p.x * 0.5 + p.y * 0.9 - 0.22)) *
+           smoothstep(0.8, 0.3, r);
+      c = mix(c, vec3(0.72, 0.90, 0.93),
+              (1.0 - 0.75 * dur) *
+                  smoothstep(0.45, 0.7, Gurultu2(p * 9.0 + t * 0.5)) *
+                  smoothstep(k - 0.4, k - 0.05, r));
+      c = mix(c, vec3(0.55, 0.80, 0.84),
+              0.5 * smoothstep(k - 0.08, k - 0.01, r));
+      a = guc * 0.88 * (1.0 - smoothstep(k - 0.02, k + 0.03, r));
+    } else if (tur < 6.5) {
+      // Zehirli akıntının derisi.
+      vec3 n = GetWorldNormal();
+      float k = pow(1.0 - abs(dot(n, GetViewDirection())), 1.6);
+      float s = pow(max(dot(n, normalize(vec3(-0.45, 0.89, 0.05))), 0.0), 24.0);
+      c = Dogrusal(mix(vec3(0.006, 0.29, 0.114), vec3(0.337, 1.0, 0.456),
+                       k * 0.8) + s * 0.8);
+      a = min((0.72 + 0.28 * k + s) * guc, 1.0);
+    } else if (tur < 7.5) {
+      // Mızrağın vurduğu yerden yayılan yeşil çatlak; g yayılışı.
+      vec2 q = p * 1.25;
+      float s0 = (e + (Gurultu2(q * 4.0) - 0.5) * 0.9) / 6.2832 * 9.0;
+      float s = abs(fract(s0 + 0.5 * r21(vec2(floor(s0), 2.0))) - 0.5);
+      float ince = 0.02 + 0.09 * (1.0 - r);
+      float d = (0.5 - s) * r * 1.6;
+      float ac = step(r, t);
+      float cat = smoothstep(ince, ince * 0.35, d) * ac *
+                  (1.0 - smoothstep(0.6, 1.0, r));
+      float hale = smoothstep(ince * 3.2, 0.0, d) * ac *
+                   (1.0 - smoothstep(0.5, 1.0, r));
+      c = Dogrusal(vec3(0.05, 0.75, 0.27)) * (1.0 + guc);
+      a = clamp((hale * 0.3 + cat * 0.9) * guc, 0.0, 1.0);
+    } else if (tur > 8.5) {
+      // Dalganın ardında kalan su: r kuruma, b uca uzaklık. Su önce kenardan,
+      // öbek öbek çekilir; altında kalan ıslak toprak da sonra kurur.
+      vec2 y = GetWorldPosition().xz;
+      float kuru = v.r;
+      float iri = Gurultu2(y * 1.9 + v.a);
+      float ufak = 0.65 * Gurultu2(y * 5.3 - v.a) +
+                   0.35 * Gurultu2(y.yx * 11.7 + v.a);
+      float d = length(vec2(p.x, 1.0 - min(v.b, 1.0)));
+      float k = 0.62 + 0.28 * iri + 0.10 * ufak;
+      float cek = smoothstep(0.0, 0.75, kuru);
+      float su = smoothstep(0.03, -0.03,
+                            d - k * (1.0 - cek * (0.45 + 0.75 * ufak + 0.35 * iri)));
+      float nem = smoothstep(0.06, -0.10, d - k) *
+                  (1.0 - smoothstep(0.55, 1.0, kuru));
+      // Dalganın yüzü: p.y kabarışı (0..1), normali ışığı kırar.
+      vec3 n = normalize(GetWorldNormal());
+      float canli = 1.0 - smoothstep(0.1, 0.65, kuru);
+      float tepe = p.y + 0.12 * (Gurultu2(y * 6.0 + t * 0.4) - 0.5);
+      float isik = dot(n, normalize(vec3(-0.45, 0.75, 0.5)));
+      vec3 deniz = mix(vec3(0.004, 0.06, 0.11), vec3(0.016, 0.22, 0.30),
+                       smoothstep(0.0, 0.4, tepe));
+      deniz = mix(deniz, vec3(0.07, 0.46, 0.50),
+                  smoothstep(0.3, 0.75, tepe) * 0.95 * canli);
+      deniz *= mix(1.0, mix(0.5, 1.45, smoothstep(0.35, 0.98, isik)), 0.9);
+      deniz += vec3(0.45, 0.58, 0.58) * canli *
+               smoothstep(0.955, 0.995, isik) * 0.45;
+      // Tepelerinde kırılan ak köpük.
+      float ak = smoothstep(0.66, 0.76,
+                            tepe + 0.16 * (Gurultu2(y * 14.0 - t * 0.8) - 0.5));
+      deniz = mix(deniz, vec3(0.82, 0.95, 0.97), ak * canli * 0.85);
+      // Kıyıdaki köpük: ince kesintisiz çizgi, içeri doğru dağılan öbekler.
+      float kenar = max(smoothstep(k - 0.09, k - 0.03, d),
+                        smoothstep(k - 0.32, k - 0.04, d) *
+                            smoothstep(0.48, 0.62,
+                                       0.55 * Gurultu2(y * 8.0 + t * 0.3) +
+                                           0.45 * Gurultu2(y.yx * 19.0 - t * 0.4)));
+      deniz = mix(deniz, vec3(0.75, 0.91, 0.94), kenar * (1.0 - cek) * 0.9);
+      c = mix(vec3(0.012, 0.007, 0.004), deniz, su);
+      a = mix(0.5 * nem, 0.84 * (1.0 - smoothstep(0.55, 0.85, kuru)), su);
+    } else {
+      // Işıktan hilal: g karalığı, b inceliği.
+      float ic = length(p * 1.3 - vec2(mix(0.36, 0.2, v.b), 0.0)) -
+                 mix(0.82, 0.9, v.b);
+      float dis = 1.0 - r * 1.3;
+      float g = min(dis, ic);
+      float dolu = smoothstep(0.0, 0.035, g);
+      vec3 isik = mix(vec3(0.4, 0.66, 1.0), vec3(0.93, 0.97, 1.0),
+                      smoothstep(0.05, 0.3, g));
+      vec3 kara = mix(vec3(0.02, 0.03, 0.09), vec3(0.55, 0.7, 1.0),
+                      (1.0 - smoothstep(0.0, 0.1, dis)) * 0.8);
+      float hale = exp(-max(-g, 0.0) * 9.0) * (1.0 - dolu) *
+                   smoothstep(1.3, 1.0, r * 1.3);
+      c = Dogrusal(mix(mix(isik, kara, t), vec3(0.35, 0.6, 1.0), 1.0 - dolu));
+      a = clamp((dolu * mix(0.9, 0.97, t) + hale * mix(0.6, 0.25, t)) * guc,
+                0.0, 1.0);
+    }
+    material.base_color = vec4(c, a);
+  }
+}

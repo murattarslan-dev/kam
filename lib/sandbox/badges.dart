@@ -18,10 +18,10 @@ import '../app/ui_assets.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
 
-/// Murat'ın Nano Banana kilim ikonu (assets/ui/icon_el_*.png,
-/// icon_role_*.png); yoksa kodla çizilen motif görünür.
+/// Murat'ın Nano Banana kilim ikonu (assets/ui/icon_el_*.webp,
+/// icon_role_*.webp); yoksa kodla çizilen motif görünür.
 Widget? _artIcon(String name, double size) {
-  final path = 'assets/ui/icon_$name.png';
+  final path = 'assets/ui/icon_$name.webp';
   if (!UiAssets.instance.hasPath(path)) return null;
   return Image.asset(
     path,

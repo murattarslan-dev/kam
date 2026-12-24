@@ -24,9 +24,9 @@ import '../research/research_screen.dart';
 import 'market_panel.dart' show chestAsset, chestName;
 import '../../sandbox/battle_hud.dart';
 
-/// Cevher ikonunun yolu (`assets/ui/icon_ore_<element>.png`); yoksa null.
+/// Cevher ikonunun yolu (`assets/ui/icon_ore_<element>.webp`); yoksa null.
 String? oreIconPath(HeroElement e) {
-  final p = 'assets/ui/icon_ore_${e.name}.png';
+  final p = 'assets/ui/icon_ore_${e.name}.webp';
   return UiAssets.instance.hasPath(p) ? p : null;
 }
 

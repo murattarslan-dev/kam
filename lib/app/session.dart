@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 import 'audio/music.dart';
 import 'audio/sfx.dart';
 import 'server/game_server.dart';
+import 'stage_quality.dart';
 
 enum BootStep { assets, connecting, signingIn, loadingProfile, ready, failed }
 
@@ -57,6 +58,7 @@ class AppSession extends ChangeNotifier {
     if (code is String && code.isNotEmpty) locale = Locale(code);
     Music.instance.applyServerSettings();
     Sfx.instance.applyServerSettings();
+    StageQuality.instance.applyServerSettings();
   }
 
   Future<void> setLocale(Locale value) async {

@@ -1,0 +1,290 @@
+// Savaşçıların boyalı görünümü: ışık yumuşak basamaklarla iner, arkadan
+// sıcak bir kenar ışığı vurur. Kamera sabit olduğu için ışık yönleri de
+// sabittir. Kahramana özel yanlar (kor, buz, rün, ay kalkanı, duman beden...)
+// ve savaş işaretleri (darbe rengi, neon kenar, belirme) parametrelerle açılır;
+// kapalıyken bedava sayılır.
+//
+// Köşe rengi (yalnız gereken modellerde): rgb duran pozdaki yer, a ay
+// kalkanının payı (anim/hat/oyuna.py).
+material {
+  name: "Boyali",
+  shading_model: unlit,
+  culling: none,
+  parameters: [
+    { name: "doku", type: sampler2D, hint: default_white },
+    { name: "renk", type: vec4, default: [1.0, 1.0, 1.0, 0.0] },
+    { name: "neon", type: vec4, default: [1.0, 1.0, 1.0, 0.0] },
+    { name: "lokma", type: vec4, default: [0.0, 0.0, 0.0, 1.0] },
+    { name: "ay_orta", type: vec4, default: [0.0, 0.0, 0.0, 1.0] },
+    { name: "ay_dis", type: vec4, default: [0.0, 1.0, 0.0, 0.0] },
+    { name: "ay_yan", type: vec4, default: [1.0, 0.0, 0.0, 0.0] },
+    { name: "du_yer", type: vec4, default: [0.0, 0.0, 0.0, 0.0] },
+    { name: "du_yel", type: vec4, default: [1.0, 0.0, 0.0, 0.0] },
+    { name: "du_g0", type: vec4, default: [0.0, 0.0, 0.0, 1.0] },
+    { name: "du_g1", type: vec4, default: [0.0, 0.0, 0.0, 1.0] },
+    { name: "lokma_guc", type: float, default: 0.0 },
+    { name: "belirme", type: float, default: 1.0 },
+    { name: "kor", type: float, default: -1.0 },
+    { name: "yesil", type: float, default: -1.0 },
+    { name: "kuru", type: float, default: 0.0 },
+    { name: "su", type: float, default: -99.0 },
+    { name: "buz", type: float, default: 0.0 },
+    { name: "tutulma", type: float, default: 0.0 },
+    { name: "parlak", type: float, default: 0.0 },
+    { name: "ay", type: float, default: 0.0 },
+    { name: "duman", type: float, default: 0.0 },
+    { name: "du_dag", type: float, default: 0.0 },
+    { name: "du_pus", type: float, default: 0.0 },
+    { name: "du_ortu", type: float, default: 0.0 },
+    { name: "du_dus", type: float, default: 0.0 },
+    { name: "keskin", type: float, default: 1.0 },
+    { name: "du_t", type: float, default: 0.0 },
+  ],
+}
+
+vertex {
+  float h3(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float Gurultu(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x),
+                   mix(h3(i + vec3(0.0, 1.0, 0.0)),
+                       h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(h3(i + vec3(0.0, 0.0, 1.0)),
+                       h3(i + vec3(1.0, 0.0, 1.0)), f.x),
+                   mix(h3(i + vec3(0.0, 1.0, 1.0)),
+                       h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
+
+  void Vertex(inout VertexInputs vertex) {
+    vec3 yer = vertex.world_position;
+    if (material_params.lokma_guc > 0.0) {
+      // Lokma geçerken boğaz şişer.
+      float r = material_params.lokma.w;
+      float u = length(yer - material_params.lokma.xyz) / r;
+      yer += normalize(vertex.world_normal) *
+             (min(material_params.lokma_guc, 1.2) * 0.16 * r * exp(-u * u * 1.6));
+    }
+    if (material_params.duman > 0.5) {
+      // Savrulan duman ve yere süzülen boş örtü.
+      vec3 q = yer - material_params.du_yer.xyz;
+      float t = material_params.du_t;
+      float pus = material_params.du_pus;
+      float dus = material_params.du_dus;
+      yer += material_params.du_yel.xyz * pus * (0.12 + 0.3 * q.y) *
+                 (Gurultu(q * 3.5 + t * 2.0) * 1.5 - 0.35) +
+             vec3(0.0, pus * 0.12 * (Gurultu(q * 5.0 + 9.0) - 0.4), 0.0);
+      if (dus > 0.0) {
+        float y = max(q.y - dus * 2.3, 0.0);
+        float ic = 1.0 - smoothstep(0.1, 0.6, y);
+        yer += vec3(0.0, y - q.y, 0.0) + vec3(-q.x, 0.0, -q.z) * 0.25 * ic +
+               vec3(0.06 * sin(q.y * 5.0 + t * 4.0), 0.0,
+                    0.06 * cos(q.y * 4.0 + t * 3.0)) * dus;
+      }
+    }
+    vertex.world_position = yer;
+  }
+}
+
+fragment {
+  vec3 Dogrusal(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(0.04045, c));
+  }
+
+  float h3(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float Gurultu(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x),
+                   mix(h3(i + vec3(0.0, 1.0, 0.0)),
+                       h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(h3(i + vec3(0.0, 0.0, 1.0)),
+                       h3(i + vec3(1.0, 0.0, 1.0)), f.x),
+                   mix(h3(i + vec3(0.0, 1.0, 1.0)),
+                       h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
+
+  float Parlak(vec3 c) { return sqrt(c.r) - sqrt(c.b); }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 yer = GetWorldPosition();
+    float su = material_params.su;
+    if (yer.y < su) discard;
+    if (material_params.belirme < 1.0 &&
+        Gurultu(yer * 9.0) * 0.7 + h3(floor(yer * 60.0)) * 0.3 >
+            material_params.belirme * 1.02) {
+      discard;
+    }
+    // Doku ekran pikselinde keskinleşir; tüy ve pul, ışığın geldiği sol
+    // üstteki komşusuna göre hafifçe kabarır.
+    vec2 uv = GetUV0();
+    vec2 ux = dFdx(uv);
+    vec2 uy = dFdy(uv);
+    vec3 orta = texture(doku, uv).rgb;
+    float kabar = 0.0;
+    if (material_params.keskin > 0.5) {
+      vec3 sol = textureLod(doku, uv - ux, 0.0).rgb;
+      vec3 sag = textureLod(doku, uv + ux, 0.0).rgb;
+      vec3 ust = textureLod(doku, uv - uy, 0.0).rgb;
+      vec3 alt = textureLod(doku, uv + uy, 0.0).rgb;
+      vec3 fark = orta - (sol + sag + ust + alt) * 0.25;
+      kabar = clamp(dot(sag - sol, vec3(0.33)) * 0.8, -0.1, 0.1);
+      orta = clamp(orta + clamp(fark * 0.9, -0.12, 0.12), 0.0, 1.0);
+    }
+    vec3 c = Dogrusal(orta);
+    vec3 n = GetWorldNormal();
+    float ana = dot(n, normalize(vec3(-0.45, 0.75, 0.5))) * 0.5 + 0.5 - kabar;
+    float kenar = dot(n, normalize(vec3(0.6, 0.35, -0.75))) * 0.5 + 0.5;
+    vec3 isik = mix(vec3(0.30, 0.24, 0.32), vec3(0.64, 0.56, 0.56),
+                    clamp((ana - 0.1) / 0.35, 0.0, 1.0));
+    isik = mix(isik, vec3(1.12, 1.03, 0.95),
+               clamp((ana - 0.45) / 0.27, 0.0, 1.0));
+    isik = mix(isik, vec3(1.45, 1.32, 1.15),
+               clamp((ana - 0.72) / 0.28, 0.0, 1.0));
+    isik += vec3(0.5, 0.24, 0.08) * clamp((kenar - 0.72) / 0.26, 0.0, 1.0);
+    // Yere yakın yerler toprağın gölgesinde kalır.
+    isik *= mix(0.7, 1.0, smoothstep(0.0, 0.4, yer.y));
+    vec3 r = c * isik;
+
+    float k = material_params.kor;
+    if (k >= 0.0) {
+      // Gövdedeki kor ve gözler: saldırıda parlar, düşünce çevresiyle söner.
+      float kor = smoothstep(0.3, 0.6, Parlak(c)) *
+                  smoothstep(0.45, 0.7, sqrt(c.r));
+      r = mix(r, c * vec3(1.35, 1.2, 1.0) * k +
+                     vec3(0.25, 0.07, 0.0) * max(k - 1.0, 0.0), kor);
+      float sonuk = clamp(1.0 - k, 0.0, 1.0) *
+                    smoothstep(0.2, 0.4, Parlak(c)) * (1.0 - kor);
+      r = mix(r, r.rrr * vec3(0.3, 0.24, 0.2), sonuk);
+    }
+    if (material_params.buz > 0.0) {
+      r += vec3(0.22, 0.62, 1.0) * material_params.buz *
+           smoothstep(0.28, 0.55, c.b) * smoothstep(0.1, 0.3, c.b - c.r);
+    }
+    float tut = material_params.tutulma;
+    if (tut > 0.0) {
+      // Tutulma karanlığı; Yutpa'nın gözü ve tamgası karanlıkta yanar.
+      float isi = material_params.parlak * smoothstep(0.22, 0.45, Parlak(c)) *
+                  smoothstep(0.55, 0.8, sqrt(c.r));
+      r = mix(r * mix(vec3(1.0), vec3(0.3, 0.27, 0.42), tut),
+              c * vec3(1.7, 1.35, 0.9) + vec3(0.2, 0.08, 0.0), isi * tut);
+    }
+    vec4 koyulan = GetVertexColor();
+    vec3 durus = koyulan.rgb * 2.0 - 1.0;
+    float yes = material_params.yesil;
+    if (yes >= 0.0) {
+      // Rünler sönerken birer birer kararır.
+      float sn = clamp(1.0 - yes, 0.0, 1.0);
+      float run = smoothstep(mix(0.05, 0.012, sn), mix(0.2, 0.06, sn),
+                             c.g - c.r) *
+                  smoothstep(mix(0.1, 0.03, sn), mix(0.28, 0.1, sn), c.g) *
+                  mix(1.0, smoothstep(0.22, 0.4, c.b / max(c.g, 0.001)), sn);
+      float sira = h3(floor(durus * 5.0)) * 0.75;
+      float yan = yes >= 1.0 ? 1.0 : smoothstep(sira, sira + 0.22, yes);
+      r = mix(r, mix(vec3(0.05, 0.045, 0.03) + c.rrr * 0.3,
+                     c * vec3(1.0, 1.3, 1.1) +
+                         vec3(0.06, 0.5, 0.2) * max(yes - 1.0, 0.0), yan), run);
+    }
+    if (material_params.kuru > 0.0) {
+      // Kökten yukarı kurur, çatlar.
+      float ku = smoothstep(0.0, 0.35, material_params.kuru * 1.5 -
+                            yer.y * 0.12 - Gurultu(durus * 5.0) * 0.3);
+      float yarik = smoothstep(
+          0.88, 0.98,
+          1.0 - abs(Gurultu(durus * vec3(9.0, 4.0, 9.0)) * 2.0 - 1.0));
+      float lu = dot(r, vec3(0.35, 0.5, 0.15));
+      r = mix(r, (lu * 1.25 + 0.025) * vec3(1.25, 0.93, 0.6) *
+                     (1.0 - 0.55 * yarik), ku * 0.88);
+    }
+    if (material_params.duman > 0.5) {
+      float t = material_params.du_t;
+      float dag = material_params.du_dag;
+      float pus = material_params.du_pus;
+      vec3 q = yer - material_params.du_yer.xyz;
+      float g = Gurultu(q * 6.5 - vec3(0.0, t * 0.9, 0.0)) * 0.6 +
+                Gurultu(q * 15.0 - vec3(0.0, t * 1.7, 0.0)) * 0.4;
+      float al = smoothstep(2.9, 3.7, c.r / max(c.g, 0.004)) *
+                 smoothstep(0.07, 0.13, c.r);
+      float goz = smoothstep(0.5, 0.85, c.r) *
+                  smoothstep(0.22, 0.45, c.r - c.b) *
+                  smoothstep(0.075, 0.045,
+                             min(distance(yer, material_params.du_g0.xyz),
+                                 distance(yer, material_params.du_g1.xyz)));
+      float e = q.y / 2.05 + (g - 0.5) * 0.5 - (dag * 1.6 - 0.3);
+      if (material_params.du_ortu > 0.5) {
+        if (al < 0.5 && e < 0.0) discard;
+        e += al * 9.0;
+        if (material_params.du_dus > 0.0 && q.y < 0.06 + 0.1 * g) discard;
+      } else if (e < 0.0) {
+        discard;
+      }
+      if (g < pus * 0.62) discard;
+      // Eteğinin ucu hep dumandır.
+      if (al < 0.5 && g < 0.46 * (1.0 - smoothstep(0.0, 0.38, q.y))) discard;
+      float dam = 1.0 - abs(Gurultu(durus * 7.0) * 2.0 - 1.0);
+      dam = smoothstep(0.9, 0.985, dam) *
+            smoothstep(0.4, 0.62, Gurultu(durus * 2.7 + 5.0));
+      float alt = (1.0 - smoothstep(0.2, 1.15, q.y)) * (1.0 - al);
+      r += vec3(1.1, 0.3, 0.05) * dam * alt * material_params.du_g0.w;
+      r = mix(r, vec3(0.05, 0.035, 0.035),
+              smoothstep(0.34, 0.06, e) * step(0.001, dag) * 0.75);
+      r += vec3(1.3, 0.34, 0.06) * smoothstep(0.07, 0.0, e) * step(0.001, dag) +
+           vec3(1.1, 0.28, 0.05) * smoothstep(0.07, 0.0, g - pus * 0.62) *
+               step(0.02, pus);
+      r = mix(r, c * vec3(1.7, 1.25, 1.0) * material_params.du_g1.w, goz);
+    }
+    if (material_params.ay > 0.5 && koyulan.a > 0.5) {
+      // Ay kalkanı: yüzü ışır, düşerken gölge bir uçtan örter.
+      vec3 dis = material_params.ay_dis.xyz;
+      float ay_r = material_params.ay_orta.w;
+      float ay_tut = material_params.ay_yan.w;
+      vec3 p = yer - material_params.ay_orta.xyz;
+      float h = dot(p, dis);
+      p -= dis * h;
+      float yuz = smoothstep(-0.12, 0.0, h / ay_r) *
+                  (1.0 - smoothstep(0.72, 0.95, length(p) / ay_r) * 0.7);
+      r += yuz * material_params.ay_dis.w *
+           (c * vec3(0.75, 0.95, 1.25) * 1.1 + vec3(0.05, 0.1, 0.2));
+      float g = length(p - material_params.ay_yan.xyz * ay_r * 2.2 *
+                               (1.0 - ay_tut)) / ay_r;
+      float orter = (1.0 - smoothstep(1.02, 1.08, g)) *
+                    smoothstep(0.0, 0.02, ay_tut);
+      r = mix(r, r * vec3(0.07, 0.08, 0.13),
+              orter * smoothstep(-0.3, -0.1, h / ay_r));
+      r += yuz * vec3(0.8, 0.95, 1.2) * exp(-pow((g - 1.08) / 0.05, 2.0)) *
+           smoothstep(0.0, 0.1, ay_tut) * (1.0 - smoothstep(0.8, 1.0, ay_tut));
+    }
+    if (material_params.lokma_guc > 0.0) {
+      float q = length(yer - material_params.lokma.xyz) / material_params.lokma.w;
+      r += material_params.lokma_guc *
+           (vec3(1.1, 0.5, 0.1) * exp(-q * q * 1.3) +
+            vec3(0.6, 0.5, 0.25) * exp(-q * q * 5.0));
+    }
+    if (su > -50.0) {
+      r = mix(vec3(0.55, 0.8, 0.86), r,
+              smoothstep(0.0, 0.035, yer.y - su) * 0.6 + 0.4);
+    }
+    // Savaş işaretleri: darbe rengi gövdeyi boyar, etki neonu kenarı yakar.
+    r = mix(r, material_params.renk.rgb, material_params.renk.a);
+    if (material_params.neon.a > 0.0) {
+      // Tüylü gövdede de yalnız kenar yansın, kahraman seçilsin.
+      float yan = smoothstep(0.45, 1.0, 1.0 - abs(dot(n, GetViewDirection())));
+      r = mix(r, material_params.neon.rgb,
+              min(material_params.neon.a * (0.06 + 0.7 * yan), 0.9));
+    }
+    material.base_color = vec4(r, 1.0);
+  }
+}
