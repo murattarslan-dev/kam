@@ -29,24 +29,8 @@ jobs:
   # App Store Xcode 26 / iOS 26 SDK ister: macos-26'nın varsayılanı.
   telefon:
     runs-on: macos-26
-    strategy: &surumler
-      fail-fast: false
-      matrix:
-        # GEÇİCİ: 3d, PR 312'yi birleştirip dener. O PR master'a girince silinir.
-        surum: [master, 3d]
     steps:
-      - &kod
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-          fetch-depth: 0
-          filter: blob:none
-      - &uc-boyut
-        name: 3D dalını birleştir
-        if: matrix.surum == '3d'
-        run: |
-          git config user.name ci && git config user.email ci@localhost
-          git merge --no-edit origin/claude/project-thread-mczixz
+      - uses: actions/checkout@v4
       - &flutter
         uses: subosito/flutter-action@v2
         with:
@@ -67,14 +51,14 @@ jobs:
           plutil -p $app/Info.plist
           ls $app/Frameworks
           find $app -name PrivacyInfo.xcprivacy
+          # Flutter'ın Mac'te güncellediği proje dosyaları (repoya alınmak üzere).
           git status --short
+          echo KAM_DIFF; git add -A ios; git diff --cached --binary ios; echo KAM_DIFF_END
 
   benzetici:
     runs-on: macos-26
-    strategy: *surumler
     steps:
-      - *kod
-      - *uc-boyut
+      - uses: actions/checkout@v4
       - *flutter
       - run: flutter pub get
       # Sunucu ayarı verilmez: her denemede canlıda hesap açılmasın.
