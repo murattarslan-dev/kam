@@ -12,10 +12,26 @@ sealed class BattleAction {
 }
 
 class Attack extends BattleAction {
-  const Attack(super.side, {required this.attackerId, required this.targetId});
+  const Attack(
+    super.side, {
+    required this.attackerId,
+    required this.targetId,
+    this.power = false,
+  });
 
   final String attackerId;
   final String targetId;
+
+  /// Güçlü vuruş: Kut harcar, daha sert vurur (BattleSetup.tactics).
+  final bool power;
+}
+
+/// Siper: kahraman saldırı hakkını ve Kut'u harcar, rakibin sonraki
+/// sırasında daha az hasar alır (BattleSetup.tactics).
+class Guard extends BattleAction {
+  const Guard(super.side, {required this.unitId});
+
+  final String unitId;
 }
 
 class UseToz extends BattleAction {
@@ -136,6 +152,9 @@ enum RejectionCode {
   needsTwoEnemies,
   needsAnotherAlly,
   wouldEmptyField,
+
+  /// Güçlü vuruş ve Siper bu savaşta yok.
+  tacticsOff,
 
   /// Kullananın canı Töz için fazla düşük (Gelgit).
   hpTooLow,
@@ -334,6 +353,25 @@ class BossTelegraph extends BattleEvent {
 
   final String unitId;
   final String skillId;
+}
+
+/// Rakip ağır darbe hazırlıyor (BattleState.heavy).
+class HeavyPrepared extends BattleEvent {
+  const HeavyPrepared(this.unitId, this.targetId, this.need);
+
+  final String unitId;
+  final String targetId;
+
+  /// Bozmak için bu sıra gereken hasar.
+  final int need;
+}
+
+/// Ağır darbe bozuldu: hazırlayan yeterince hasar aldı, düştü ya da
+/// kımıldayamıyor. Sıradaki sırasında saldıramaz.
+class HeavyBroken extends BattleEvent {
+  const HeavyBroken(this.unitId);
+
+  final String unitId;
 }
 
 class ScenarioFired extends BattleEvent {

@@ -236,6 +236,39 @@ class SideEffect {
   String canonical() => '${kind.index}:$ticksLeft:$source';
 }
 
+/// Hazırlanan ağır darbe: hedef yuvadır, takasla yerine geçen yer.
+class HeavyBlow {
+  HeavyBlow({
+    required this.unitId,
+    required this.slot,
+    required this.hpAtStart,
+    required this.need,
+    this.broken = false,
+  });
+
+  final String unitId;
+  final int slot;
+
+  /// Hazırlanırken canı; bu sıra aldığı hasar buradan ölçülür.
+  final int hpAtStart;
+
+  /// Bozmak için gereken hasar.
+  final int need;
+  bool broken;
+
+  int dealt(Unit u) => (hpAtStart - u.hp).clamp(0, need);
+
+  HeavyBlow copy() => HeavyBlow(
+    unitId: unitId,
+    slot: slot,
+    hpAtStart: hpAtStart,
+    need: need,
+    broken: broken,
+  );
+
+  String canonical() => '$unitId:$slot:$hpAtStart:$need:${broken ? 1 : 0}';
+}
+
 enum UnitLocation { field, bench, withdrawn, dead }
 
 class Unit {
@@ -602,6 +635,9 @@ class BattleState {
   /// PvP: çekilmek isteyen taraf; rakibin cevabı bekleniyor.
   Side? pendingRetreat;
 
+  /// Rakibin hazırladığı ağır darbe; yoksa null.
+  HeavyBlow? heavy;
+
   /// Yazgı Bükümü için: her sıra başında tarafın kopyası. Anahtar: sıra no.
   final Map<int, SideState> snapshots = {};
 
@@ -637,7 +673,8 @@ class BattleState {
           ..round = round
           ..sira = sira
           ..outcome = outcome
-          ..pendingRetreat = pendingRetreat;
+          ..pendingRetreat = pendingRetreat
+          ..heavy = heavy?.copy();
     st.snapshots.addAll({
       for (final e in snapshots.entries) e.key: e.value.copy(),
     });
@@ -657,6 +694,7 @@ class BattleState {
     pendingRetreat?.index ?? -1,
     sides[Side.a]!.canonical(),
     sides[Side.b]!.canonical(),
+    if (heavy != null) heavy!.canonical(),
   ].join('\n');
 
   /// PvP'de iki cihazın aynı hâlde olduğunu doğrulamak için kısa özet

@@ -158,6 +158,9 @@ String _tozNameEn(String id) {
     'gear_gok_oku' => appL.gearGokOku,
     'gear_kara_su' => appL.gearKaraSu,
     'gecici_cagri' => 'Call',
+    Battle.powerStrikeCause => 'Power Strike',
+    Battle.guardSource => 'Guard',
+    Battle.heavyCause => 'Heavy Blow',
     'karaZincir' => 'Black Chain',
     'karaKazan' => 'Black Cauldron',
     'kargasaGolgesi' => 'Shadow of Chaos',
@@ -192,6 +195,9 @@ String tozNameTr(String id) => switch (id) {
   'gear_toprak_sesi' => 'Toprağın Sesi',
   'gear_gok_oku' => 'Gök Oku',
   'gear_kara_su' => 'Kara Su',
+  Battle.powerStrikeCause => 'Güçlü Vuruş',
+  Battle.guardSource => 'Siper',
+  Battle.heavyCause => 'Ağır Darbe',
   'uluma' => 'Uluma',
   'karaZincir' => 'Kara Zincir',
   'karaKazan' => 'Kara Kazan',
@@ -477,6 +483,10 @@ String rejectionText(Rejection r) => switch (r.code) {
     'You must first target the hero that is drawing your attacks.',
   ),
   RejectionCode.notEnoughKut => tx('Yeterli Kut yok.', 'Not enough Kut.'),
+  RejectionCode.tacticsOff => tx(
+    'Bu hamle bu savaşta kullanılamaz.',
+    'This move cannot be used in this battle.',
+  ),
   RejectionCode.onCooldown => tx(
     'Töz bekleme süresinde.',
     'The Töz is on cooldown.',
@@ -712,6 +722,16 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   },
   ScenarioFired f => f.dialogue == null ? null : scenarioLine(f.dialogue!),
   BossTelegraph t => bossWarning(s, t),
+  HeavyPrepared h => tx(
+    '${unitName(s, h.unitId)} ağır darbe hazırlıyor, hedefi '
+        '${unitName(s, h.targetId)} (bozmak için ${kamNum(h.need)} hasar)',
+    '${unitName(s, h.unitId)} readies a heavy blow at '
+        '${unitName(s, h.targetId)} (${kamNum(h.need)} damage breaks it)',
+  ),
+  HeavyBroken h => tx(
+    '${unitName(s, h.unitId)}: ağır darbesi bozuldu',
+    '${unitName(s, h.unitId)}: its heavy blow was broken',
+  ),
   RetreatRequested r => tx(
     '${r.side == arenaMe ? 'Sen' : 'Rakip'} kılıcını indirdi, çekilmek istiyor',
     '${r.side == arenaMe ? 'You' : 'The rival'} lowered the sword and wants to retreat',

@@ -507,6 +507,8 @@ class ArenaFx {
 
   void dispose() {
     _generation++;
+    // Savaştan oynatma ortasında çıkılınca idle() sonsuza dek beklemesin.
+    _pending = 0;
     stage.dispose();
   }
 
@@ -601,12 +603,17 @@ class ArenaFx {
 
   List<Future<void> Function()> _beats(List<BattleEvent> events) {
     final out = <Future<void> Function()>[];
+    // Güçlü vuruş ve ağır darbe de saldıranın kendi vuruşudur.
+    bool isStrike(DamageDealt d) =>
+        d.cause == null ||
+        d.cause == Battle.powerStrikeCause ||
+        d.cause == Battle.heavyCause;
     bool isBurst(BattleEvent e) =>
-        e is HpLost || e is UnitHealed || (e is DamageDealt && e.cause != null);
+        e is HpLost || e is UnitHealed || (e is DamageDealt && !isStrike(e));
     var i = 0;
     while (i < events.length) {
       final e = events[i];
-      if (e is DamageDealt && e.cause == null) {
+      if (e is DamageDealt && isStrike(e)) {
         out.add(() => _attack(e));
         i++;
       } else if (isBurst(e)) {
@@ -624,7 +631,7 @@ class ArenaFx {
       } else {
         i++;
         switch (e) {
-          case RuleTriggered _ || BuffsWiped _:
+          case RuleTriggered _ || BuffsWiped _ || HeavyBroken _:
             out.add(() async => onCue?.call(e));
           case TozUsed t:
             out.add(() async => onCue?.call(t));
@@ -695,6 +702,19 @@ class ArenaFx {
     await _free([d.sourceId, d.targetId]);
     final a = units[d.sourceId];
     final t = units[d.targetId];
+    if (a != null && d.cause != null) {
+      final heavy = d.cause == Battle.heavyCause;
+      floats.add(
+        FloatText(
+          a.id,
+          heavy
+              ? tx('AĞIR DARBE!', 'HEAVY BLOW!')
+              : tx('GÜÇLÜ VURUŞ!', 'POWER STRIKE!'),
+          heavy ? const Color(0xFFFF6A4A) : const Color(0xFFFFD27A),
+          now,
+        ),
+      );
+    }
     if (a == null || t == null) {
       if (t != null) _hit(t, d, AttackStyle.melee, null);
       return;
@@ -856,8 +876,9 @@ class ArenaFx {
       flash(Colors.white, 0.18, 0.18);
       _haptic(true);
     } else {
-      shake(0.008, 0.2);
-      _haptic(false);
+      final strong = d.cause != null;
+      shake(strong ? 0.018 : 0.008, strong ? 0.32 : 0.2);
+      _haptic(strong);
     }
     floats.add(
       FloatText(

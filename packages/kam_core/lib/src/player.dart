@@ -922,7 +922,7 @@ class PlayerData {
 
   /// Savaş sonu gelişim ve ganimet. [team]: oyuncunun takımı (yedek dahil).
   /// Yalnız oyuncunun kendi takımı işlenir. [growthOnly] (hikaye): XP ve
-  /// uyum işlenir, can ve ganimet işlenmez. [fixedLoot]: başka yerde
+  /// uyum işlenir, can ve ganimet işlenmez. [xpFactor]: XP havuzunun katı. [fixedLoot]: başka yerde
   /// verilmiş ganimet (Üç Dünya bölümü), yalnız rapora yazılır.
   BattleRewards applyBattle({
     required List<BattleUnitResult> team,
@@ -932,6 +932,7 @@ class PlayerData {
     required Random rng,
     required int now,
     bool growthOnly = false,
+    double xpFactor = 1,
     (Loot, Set<String>)? fixedLoot,
   }) {
     final ids = [
@@ -955,16 +956,16 @@ class PlayerData {
     };
 
     // XP
-    final scores = [for (final u in units) u.score];
+    final pool = (teamXpPool(units.map((u) => u.score)) * xpFactor).round();
     final gains = allocateXp([
       for (final u in units)
         XpEntrant(heroId: u.heroId, score: u.score, level: levelOf(u.heroId)),
-    ]);
+    ], pool: pool);
     final cap = xpForLevel(XpRules.maxLevel);
     for (final e in gains.entries) {
       xp[e.key] = min(xpOf(e.key) + e.value.total, cap);
     }
-    final kamGain = kamGainFromPool(teamXpPool(scores));
+    final kamGain = kamGainFromPool(pool);
     kamXp += kamGain;
 
     // Uyum: sahaya çıkan +2, kazanınca +1; takımdaki herkesin saati sıfırlanır.

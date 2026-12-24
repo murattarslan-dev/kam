@@ -20,6 +20,8 @@ class Battle {
     this.miracleRoundLock,
     this.toreExempt,
     this.kutBonuses,
+    this.tactics,
+    this.heavySide,
   );
 
   /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
@@ -47,6 +49,8 @@ class Battle {
       setup.miracleRoundLock,
       setup.toreExempt,
       setup.kutBonuses,
+      setup.tactics,
+      setup.heavySide,
     );
     battle.openingEvents = battle._startSira();
     return battle;
@@ -79,6 +83,12 @@ class Battle {
 
   /// Kut faizi ve Kut gücü açık mı (BattleSetup.kutBonuses).
   final bool kutBonuses;
+
+  /// Güçlü vuruş ve Siper açık mı (BattleSetup.tactics).
+  final bool tactics;
+
+  /// Ağır darbe hazırlayan taraf (BattleSetup.heavySide).
+  final Side? heavySide;
 
   /// [id] mucizesinin kullanılabileceği ilk tur.
   int miracleOpensAtRound(MiracleId id) =>
@@ -190,6 +200,7 @@ class Battle {
     _events = [];
     final rejection = switch (action) {
       Attack a => _attack(a),
+      Guard g => _guard(g),
       UseToz t => _useToz(t),
       Evolve e => _evolve(e),
       Swap s => _swap(s),
@@ -239,6 +250,13 @@ class Battle {
       return const Rejection(RejectionCode.invalidTarget);
     }
 
+    if (a.power) {
+      if (!tactics) return const Rejection(RejectionCode.tacticsOff);
+      if (state.sideOf(a.side).kut < Rules.powerStrikeCost) {
+        return const Rejection(RejectionCode.notEnoughKut);
+      }
+    }
+
     // Uyumu düşük kahraman emri dinlemeyebilir: saldırı hakkı yanar.
     if (u.disobeyChance > 0 && state.rng.chance(u.disobeyChance)) {
       u.attackedThisSira = true;
@@ -247,12 +265,150 @@ class Battle {
       return null;
     }
 
+    if (a.power) _spendKut(a.side, Rules.powerStrikeCost);
+    _strike(
+      u,
+      target,
+      bonus: a.power ? Rules.powerStrikeBonus : 0,
+      cause: a.power ? powerStrikeCause : null,
+    );
+    return null;
+  }
+
+  /// Güçlü vuruş, Siper ve ağır darbenin olaylardaki adı.
+  static const powerStrikeCause = 'gucluVurus';
+  static const guardSource = 'siper';
+  static const heavyCause = 'agirDarbe';
+
+  /// Siper: saldırı hakkı ve Kut karşılığı rakibin sonraki sırasında zırh.
+  Rejection? _guard(Guard g) {
+    if (!tactics) return const Rejection(RejectionCode.tacticsOff);
+    final found = _ownFieldUnit(g.side, g.unitId);
+    if (found is Rejection) return found;
+    final u = found as Unit;
+    final blocked = _actBlock(u);
+    if (blocked != null) return blocked;
+    if (state.sideOf(g.side).kut < Rules.guardCost) {
+      return const Rejection(RejectionCode.notEnoughKut);
+    }
+    _spendKut(g.side, Rules.guardCost);
+    u
+      ..attackedThisSira = true
+      ..bonusAttackPending = false;
+    u.statuses.add(
+      Status(
+        kind: StatusKind.damageReduction,
+        value: Rules.guardReduction,
+        ticksLeft: 1,
+        tickOn: g.side.other,
+        source: guardSource,
+        sourceSide: g.side,
+        sourceUnitId: u.id,
+      ),
+    );
+    _events.add(StatusApplied(u.id, StatusKind.damageReduction, guardSource));
+    return null;
+  }
+
+  /// Oyuncu tarafının sırası başlarken rakibin ağır darbesi hazırlanır.
+  void _prepareHeavy() {
+    final side = heavySide;
+    if (side == null || state.current == side) return;
+    if (!Rules.heavyDue(state.round)) return;
+    Unit? striker;
+    for (final u in _sortedField(side)) {
+      if (striker == null || effectiveAttack(u) > effectiveAttack(striker)) {
+        striker = u;
+      }
+    }
+    final targets = _sortedField(side.other).toList();
+    if (striker == null || targets.isEmpty) return;
+    final target = targets[state.rng.nextInt(targets.length)];
+    var plain = 0;
+    for (final u in targets) {
+      plain += damageOf(u, striker);
+    }
+    final need = (plain * Rules.heavyBreakFactor).round();
+    state.heavy = HeavyBlow(
+      unitId: striker.id,
+      slot: target.slot!,
+      hpAtStart: striker.hp,
+      need: need < 1 ? 1 : need,
+    );
+    _events.add(HeavyPrepared(striker.id, target.id, state.heavy!.need));
+  }
+
+  /// Hazırlayan yeterince hasar aldıysa ya da düştüyse darbe bozulur.
+  void _checkHeavyBroken() {
+    final h = state.heavy;
+    if (h == null || h.broken) return;
+    final u = state.unitById(h.unitId);
+    if (u == null || !u.onField || h.hpAtStart - u.hp >= h.need) {
+      h.broken = true;
+      _events.add(HeavyBroken(h.unitId));
+    }
+  }
+
+  /// Ağır darbe hazırlayanın sırası başında iner: hedef yuvadaki kahramana
+  /// (takas edildiyse yerine geçene); yuva boşsa sahadaki ilk kahramana.
+  /// Üstüne çeken ya da kuruklayan varsa ona. Bozulduysa saldırı hakkı yanar.
+  void _landHeavy() {
+    final h = state.heavy;
+    if (h == null || state.current != heavySide) return;
+    state.heavy = null;
+    final u = state.unitById(h.unitId);
+    if (u == null || !u.onField) return;
+    u.attackedThisSira = true;
+    if (h.broken) return;
+    if (u.isRooted) {
+      _events.add(HeavyBroken(u.id));
+      return;
+    }
+    final target = _heavyTarget(h, u);
+    if (target == null) {
+      _events.add(HeavyBroken(u.id));
+      return;
+    }
+    _strike(u, target, bonus: Rules.heavyMultiplier - 1, cause: heavyCause);
+  }
+
+  Unit? _heavyTarget(HeavyBlow h, Unit striker) {
+    final foe = striker.side.other;
+    bool can(Unit t) =>
+        _tauntAllows(t, striker) && t.statusOf(StatusKind.untargetable) == null;
+    final aimed = state.sideOf(foe).atSlot(h.slot);
+    if (aimed != null && can(aimed)) return aimed;
+    return _sortedField(foe).where(can).firstOrNull;
+  }
+
+  /// Arayüz için: hazırlanan ağır darbe şu an inse kime, ne kadar vurur
+  /// (kritik ve ıska hariç). Hazırlanan darbe yoksa null.
+  ({Unit striker, Unit? target, int damage})? get heavyPreview {
+    final h = state.heavy;
+    final u = h == null ? null : state.unitById(h.unitId);
+    if (h == null || u == null) return null;
+    final t = u.onField ? _heavyTarget(h, u) : null;
+    return (
+      striker: u,
+      target: t,
+      damage: t == null
+          ? 0
+          : damageOf(
+              u,
+              t,
+              multiplier: attackMultiplierOf(u) * Rules.heavyMultiplier,
+            ),
+    );
+  }
+
+  /// Saldırının vuruş kısmı: şaşkınlık ve öfke körlüğü yön değiştirebilir.
+  void _strike(Unit u, Unit target, {double bonus = 0, String? cause}) {
     var actual = target;
     var redirected = false;
     final confused = u.statusOf(StatusKind.confused);
     if (confused != null) {
       u.statuses.remove(confused);
-      final allies = _sortedField(a.side).where((x) => x.id != u.id).toList();
+      final allies = _sortedField(u.side).where((x) => x.id != u.id).toList();
       if (allies.isNotEmpty) {
         actual = allies[state.rng.nextInt(allies.length)];
         redirected = true;
@@ -262,7 +418,7 @@ class Battle {
     if (!redirected &&
         u.def.team == Team.yeralti &&
         u.hpRatio < Rules.yeraltiLowHpThreshold) {
-      final allies = _sortedField(a.side).where((x) => x.id != u.id).toList();
+      final allies = _sortedField(u.side).where((x) => x.id != u.id).toList();
       if (allies.isNotEmpty && state.rng.chance(Rules.yeraltiOfkeChance)) {
         actual = allies[state.rng.nextInt(allies.length)];
         redirected = true;
@@ -277,8 +433,13 @@ class Battle {
       u.bonusAttackPending = false;
       u.bonusAttacksThisSira += 1;
     }
-    _hit(u, actual, redirected: redirected, multiplier: multiplier);
-    return null;
+    _hit(
+      u,
+      actual,
+      redirected: redirected,
+      multiplier: multiplier * (1 + bonus),
+      cause: cause,
+    );
   }
 
   Status? _empowermentOf(Unit u) => u.statusOf(StatusKind.untargetable) != null
@@ -2228,6 +2389,8 @@ class Battle {
     _castShadows();
     _regenLost();
     _bossSiraStart();
+    _landHeavy();
+    _prepareHeavy();
     _tellRound();
     state.snapshots[state.sira] = side.copy();
     _events.insert(0, SiraStarted(state.current, state.sira, state.round));
@@ -2501,6 +2664,7 @@ class Battle {
     if (state.isOver) return;
     _trimBossControl();
     _checkHeadsLost();
+    _checkHeavyBroken();
     _runScenario();
     if (state.isOver) return;
     _announce();

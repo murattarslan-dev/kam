@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:kam_core/kam_core.dart';
 import 'package:kam_engine/kam_engine.dart';
@@ -23,17 +24,27 @@ Map<String, UnitSetup> _team(StoryBattleDef def, int level, int stars) => {
     }(),
 };
 
+typedef _Result = ({double wins, double rounds});
+
 double _winRate(
   StoryBattleDef def,
   BotDifficulty player,
   Map<String, UnitSetup> team, {
   int games = 100,
+}) => _play(def, player, team, games: games).wins;
+
+/// [player] zorluğundaki oyuncu güçlü vuruş ve Siper'i de kullanır.
+_Result _play(
+  StoryBattleDef def,
+  BotDifficulty player,
+  Map<String, UnitSetup> team, {
+  int games = 100,
 }) {
-  var wins = 0;
+  var wins = 0, rounds = 0;
   for (var g = 0; g < games; g++) {
     final battle = Battle.start(def.setupWith(team));
     final bots = {
-      Side.a: Bot(Side.a, difficulty: player, seed: g * 31 + 7),
+      Side.a: Bot(Side.a, difficulty: player, tactics: true, seed: g * 31 + 7),
       Side.b: Bot(
         Side.b,
         personality: def.bot,
@@ -53,8 +64,9 @@ double _winRate(
       battle.apply(bots[battle.state.current]!.next(battle, tried));
     }
     if (battle.state.outcome!.winner == Side.a) wins++;
+    rounds += battle.state.round;
   }
-  return wins / games;
+  return (wins: wins / games, rounds: rounds / games);
 }
 
 void main() {
@@ -69,17 +81,44 @@ void main() {
           ? const <String, UnitSetup>{}
           : _team(def, t.level, t.stars);
       final novice = _winRate(def, BotDifficulty.acemi, team);
-      final skilled = _winRate(def, BotDifficulty.usta, team);
+      final (wins: skilled, :rounds) = _play(def, BotDifficulty.usta, team);
       // ignore: avoid_print
-      print('${e.key} acemi $novice usta $skilled');
+      print('${e.key} acemi $novice usta $skilled tur $rounds');
       expect(novice, greaterThanOrEqualTo(0.45));
       expect(skilled, greaterThanOrEqualTo(0.8));
+      // Savaşlar uzamasın (Murat 24 Ara).
+      expect(rounds, lessThanOrEqualTo(12));
       if (e.key.startsWith('b3')) {
         final raw = _winRate(def, BotDifficulty.usta, _team(def, 1, 0));
         expect(raw, lessThanOrEqualTo(0.35));
       }
     });
   }
+
+  test('kısalan savaş gelişimi yavaşlatmaz: XP havuzu can kadar büyür', () {
+    BattleRewards settle(double factor) => PlayerData.fromJson({}).applyBattle(
+      team: const [
+        BattleUnitResult(
+          heroId: 'dagHani',
+          score: 100000,
+          fought: true,
+          alive: true,
+          hpRatio: 1,
+          sacrificed: false,
+        ),
+      ],
+      won: true,
+      defeated: const [],
+      pvp: false,
+      rng: Random(1),
+      now: 0,
+      growthOnly: true,
+      xpFactor: factor,
+    );
+    int xp(BattleRewards r) => r.heroes['dagHani']!.gain.total;
+    expect(const StoryPace(0.5, 2).xp, 2);
+    expect(xp(settle(2)), closeTo(2 * xp(settle(1)), 2));
+  });
 
   test('p2_sahmeran: Şahmeran kazanır, savaş takılmaz', () {
     final def = storyBattleDefs['p2_sahmeran']!;
@@ -194,6 +233,7 @@ void main() {
             s,
             difficulty: BotDifficulty.usta,
             tankFirst: s == Side.b,
+            tactics: s == Side.a,
             seed: 5,
           ),
       };

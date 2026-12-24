@@ -326,8 +326,11 @@ class ArenaView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 3),
-                    if (real != null) RoleBadge(real.def.role, size: 15),
+                    // Çok dar arenada can çubuğuna yer kalsın.
+                    if (real != null && bw >= 48) ...[
+                      const SizedBox(width: 3),
+                      RoleBadge(real.def.role, size: 15),
+                    ],
                   ],
                 ),
                 Text(
