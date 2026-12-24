@@ -8,25 +8,25 @@ cast:
   delikanli:
     tr: "Delikanlı"
     en: "The Youth"
-    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
     faces: 3
     side: right
   baba:
     tr: "Baba"
     en: "Father"
-    portrait: portrait_baba_{face}.png  # 1 gülen, 2 dalgın, 3 sert
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
     faces: 3
     side: left
   erlik:
     tr: "Erlik"
     en: "Erlik"
-    portrait: portrait_erlik_{face}.png  # 1 öfkeli, 2 alaycı
+    portrait: portrait_erlik_{face}.webp  # 1 öfkeli, 2 alaycı
     faces: 2
     side: left
   mergen:
     tr: "Mergen"
     en: "Mergen"
-    portrait: portrait_mergen_{face}.png
+    portrait: portrait_mergen_{face}.webp
     faces: 1
     side: left
 

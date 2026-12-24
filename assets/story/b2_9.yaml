@@ -9,13 +9,13 @@ cast:
   delikanli:
     tr: "Delikanlı"
     en: "The Youth"
-    portrait: portrait_delikanli_{face}.png  # 1 sakin, 2 dalgın, 3 öfkeli
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
     faces: 3
     side: right
   aybuke:
     tr: "Aybüke"
     en: "Aybüke"
-    portrait: portrait_aybuke_{face}.png  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
     faces: 3
     side: left
   sahmeran:
@@ -27,7 +27,7 @@ cast:
   alkarisi:
     tr: "Al Karısı"
     en: "Al Karısı"
-    portrait: portrait_aybuke_albasti_{face}.png  # Aybüke'nin içindeki Al Karısı: 1 soğuk, 2 zalim gülüş, 3 çırpınan (yeni portre gelene dek yer tutucu)
+    portrait: portrait_aybuke_albasti_{face}.webp  # Aybüke'nin içindeki Al Karısı: 1 soğuk, 2 zalim gülüş, 3 çırpınan (yeni portre gelene dek yer tutucu)
     faces: 3
     side: left
 
