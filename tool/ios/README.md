@@ -1,8 +1,8 @@
 # iOS ve TestFlight
 
-`.github/workflows/ios.yml` PR'larda imzasız derler ve iPhone benzeticisinde
-açılışı ve bir savaşı dener. Yükleme yalnız master'dan, elle, `testflight`
-seçilerek yapılır.
+`.github/workflows/ios.yml` yalnız elle çalışır, çünkü Mac makineleri sınırlı.
+`deneme` uygulamayı iPhone benzeticisinde açar ve bir savaş oynatır;
+`testflight` master'ı derleyip TestFlight'a yükler.
 
 Yükleme için üç depo gizli değeri gerekir (Settings > Secrets and variables >
 Actions). Değerler App Store Connect > Users and Access > Integrations >

@@ -1,24 +1,21 @@
 name: iOS
 
-# PR'da imzasız derler ve benzeticide dener. TestFlight'a yalnız master'dan,
-# elle ve "testflight" seçilerek yüklenir. Kurulum: tool/ios/README.md
+# Yalnız elle çalıştırılır: Mac makineleri sınırlı (Murat, 24 Ara). Kendiliğinden
+# çalışan bir tetikleyici EKLEME. Kurulum: tool/ios/README.md
 on:
   workflow_dispatch:
     inputs:
-      testflight:
-        description: TestFlight'a yüklensin mi?
-        type: boolean
-        default: false
-  pull_request:
-    paths:
-      - .github/workflows/ios.yml
-      - ios/**
-      - tool/ios/**
-      - pubspec.lock
+      is:
+        description: Benzeticide dene ya da master'ı TestFlight'a yükle
+        type: choice
+        default: deneme
+        options:
+          - deneme
+          - testflight
 
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -34,6 +31,7 @@ env:
 jobs:
   # App Store Xcode 26 / iOS 26 SDK ister: macos-26'nın varsayılanı.
   telefon:
+    if: inputs.is == 'testflight' && github.ref == 'refs/heads/master'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +47,6 @@ jobs:
           tool/ios/archive.sh --build-number=${{ github.run_number }} $DEFINES
           --dart-define=KAM_VERSION=1.0.0.${{ github.run_number }}-${GITHUB_SHA::7}
       - name: TestFlight'a yükle
-        if: github.event_name == 'workflow_dispatch' && inputs.testflight && github.ref == 'refs/heads/master'
         env:
           APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
@@ -57,7 +54,7 @@ jobs:
         run: tool/ios/upload.sh
 
   benzetici:
-    if: ${{ !inputs.testflight }}
+    if: inputs.is == 'deneme'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
