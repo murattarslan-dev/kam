@@ -128,6 +128,16 @@ scenes:
       - show: itbarak
         tr: "Itbarak yaralı böğrüyle doğrulur, delikanlının önüne geçer."
         en: "Itbarak rises with his wounded side and steps in front of the young man."
+      - who: kardes
+        tr: "Yalnız itin dişi yarım geçer. Unuttun mu?"
+        en: "A lone dog's teeth sink only halfway. Have you forgotten?"
+      - show: delikanli
+        face: 3
+        tr: "Delikanlı Itbarak'ın yanına gelir. Yaratıkları da arkasından."
+        en: "The young man comes to stand at Itbarak's side. His creatures come with him."
+      - who: delikanli
+        tr: "Yalnız değil."
+        en: "He is not alone."
       - who: itbarak
         tr: "Bu sefer kaçmak yok."
         en: "No running this time."

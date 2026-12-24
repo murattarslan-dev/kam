@@ -122,6 +122,15 @@ scenes:
       - who: dagiyesi
         tr: "Islansın."
         en: "Let them."
+      - fx: shake
+        tr: "Bir dalga daha gelir. Ot boyuna inmiş Arçura'yı kökün altından söker, taşlara çarpar."
+        en: "Another wave comes. It tears Archura, shrunk to the height of the grass, from under its root and throws it against the stones."
+      - show: kambar
+        tr: "Kambar suya dalar, onu ensesinden tutar, arkasına alır."
+        en: "Kambar plunges into the water, catches it by the scruff and puts it behind him."
+      - who: kambar
+        tr: "Sürüde en yaralı olan ortada yürür."
+        en: "In a herd, the most wounded one walks in the middle."
       - show: kambar
         tr: "Kambar hanın karşısına geçer."
         en: "Kambar steps in front of the khan."

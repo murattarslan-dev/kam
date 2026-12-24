@@ -139,6 +139,17 @@ scenes:
       - show: abra
         tr: "Abra delikanlının önüne geçer."
         en: "Abra moves in front of the young man."
+      - show: yutpa
+        fx: shake
+        tr: "Yutpa atılır, dişlerini Abra'nın boynuna geçirir."
+        en: "Yutpa lunges and sinks its teeth into Abra's neck."
+      - show: abra
+        sfx: su_damlasi
+        tr: "Yaradan kan değil, koyu ve soğuk bir su sızar. Pulların üstünden akar; aktığı yerde yara kapanır."
+        en: "What seeps from the wound is not blood but dark, cold water. It runs over the scales, and where it runs the wound closes."
+      - who: abra
+        tr: "Derin suyun yarası tez kapanır."
+        en: "Deep water is quick to close its wounds."
       - battle: y_yutpa
 
   - id: su
