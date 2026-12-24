@@ -9,6 +9,8 @@ import 'package:kam/app/audio/sfx.dart';
 import 'package:kam/app/chat/chat_screen.dart';
 import 'package:kam/app/friends/friend_service.dart';
 import 'package:kam/app/friends/friends_screen.dart';
+import 'package:kam/app/friends/invite_screen.dart';
+import 'package:kam/app/friends/invite_service.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/oba/oba_screen.dart';
 import 'package:kam/app/oba/oba_service.dart';
@@ -85,6 +87,11 @@ void main() {
         FriendService.state.value = const FriendState(loaded: true);
         return const FriendsScreen();
       },
+      null,
+      1,
+    ),
+    'davet_kodu': (
+      () => const InviteScreen(demo: InviteInfo(code: 'QZN3KQ', canUse: true)),
       null,
       1,
     ),

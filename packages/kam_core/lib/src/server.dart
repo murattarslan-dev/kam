@@ -12,6 +12,7 @@ import 'arena.dart';
 import 'battle_session.dart';
 import 'chests.dart';
 import 'crystals.dart';
+import 'invites.dart';
 import 'market.dart';
 import 'player.dart';
 import 'tournament.dart';
@@ -278,6 +279,16 @@ Map<String, Object?> _apply(
       );
       final opened = d.grantPrize(prize);
       return {'prize': prize.toJson(), 'opened': opened.toList()};
+    case 'invite_claim':
+      // Sayılan davet (invited) Edge işlevinden gelir.
+      return {'prize': d.claimInvite(_i(a, 'step'), _i(a, 'invited')).toJson()};
+    case 'invite_gift':
+      // hasInviter Edge işlevinden gelir.
+      return {
+        'prize': d
+            .claimInviteGift(hasInviter: a['hasInviter'] == true)
+            .toJson(),
+      };
     case 'prize_grant':
       // Sunucu içi: ödül Edge'den gelir (ör. hediye kodu tablosu, gifts.ts).
       final prize = TourPrize.checked(a['prize']);

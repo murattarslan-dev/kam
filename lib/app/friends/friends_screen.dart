@@ -15,6 +15,7 @@ import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import 'dm_service.dart';
 import 'friend_service.dart';
+import 'invite_screen.dart';
 import '../l10n/tx.dart';
 
 /// Arkadaşlar ekranı (Murat 20 Ara): kam adıyla oyuncu arama, gelen
@@ -183,6 +184,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
           ),
         ],
         const SizedBox(height: 14),
+        KamButton(
+          label: tx('Arkadaş davet et', 'Invite friends'),
+          asset: UiAsset.iconAddFriend,
+          icon: Icons.person_add,
+          onPressed: () => InviteScreen.open(context),
+        ),
+        const SizedBox(height: 14),
         ValueListenableBuilder<FriendState>(
           valueListenable: FriendService.state,
           builder: (context, st, _) => Column(
@@ -241,7 +249,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                         onTap: () => _profile(e.playerId, e.name),
                         trailing: _busy.contains(e.playerId)
                             ? const _Spinner()
-                            : _SmallButton(
+                            : KamSmallButton(
                                 label: tx('Geri al', 'Withdraw'),
                                 onTap: () => _cancel(e),
                                 quiet: true,
@@ -272,7 +280,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       onTap: () => _profile(id, name),
                       trailing: _busy.contains(id)
                           ? const _Spinner()
-                          : _SmallButton(
+                          : KamSmallButton(
                               label: tx('Engeli kaldır', 'Unblock'),
                               onTap: () => _unblock(id, name),
                               quiet: true,
@@ -295,7 +303,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     return switch (rel) {
       FriendRelation.friend => _Tag(tx('Arkadaş', 'Friend')),
       FriendRelation.outgoing => _Tag(tx('İstek gitti', 'Request sent')),
-      FriendRelation.incoming => _SmallButton(
+      FriendRelation.incoming => KamSmallButton(
         label: tx('Kabul et', 'Accept'),
         onTap: () => _request(h.id, h.name),
       ),
@@ -550,7 +558,7 @@ class _SearchBox extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _FieldFrame(
+                child: KamFieldFrame(
                   child: TextField(
                     controller: controller,
                     textInputAction: TextInputAction.search,
@@ -598,8 +606,8 @@ class _SearchBox extends StatelessWidget {
 }
 
 /// Yazı kutusu çerçevesi: Murat'ın giriş alanı (input_field, 9-slice).
-class _FieldFrame extends StatelessWidget {
-  const _FieldFrame({required this.child});
+class KamFieldFrame extends StatelessWidget {
+  const KamFieldFrame({super.key, required this.child});
 
   final Widget child;
 
@@ -628,8 +636,9 @@ class _FieldFrame extends StatelessWidget {
 
 /// Satırdaki küçük düğme: Töz düğmesi çerçevesi (KamFrame) + altın Cinzel.
 /// Ana eylem ([quiet] false) köz parıltılı çerçeveyle öne çıkar.
-class _SmallButton extends StatelessWidget {
-  const _SmallButton({
+class KamSmallButton extends StatelessWidget {
+  const KamSmallButton({
+    super.key,
     required this.label,
     required this.onTap,
     this.quiet = false,

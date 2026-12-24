@@ -120,6 +120,9 @@ class PlayerData {
   /// Kazanılmış/alınmış çıkartma setleri (varsayılan setler yazılmaz).
   final Set<String> stickers = {};
 
+  /// Ödülü alınmış davet basamakları (bkz. invites.dart).
+  final Set<int> inviteClaimed = {};
+
   /// Üç Dünya (bkz. worlds.dart): ilerlemenin haftası, o hafta geçilen
   /// bölüm ve bugüne dek ulaşılan en ileri bölüm (dünya adı → bölüm).
   int worldWeek = 0;
@@ -195,6 +198,9 @@ class PlayerData {
       for (final s in j['stickers'] as List? ?? [])
         if (stickerSetById.containsKey('$s')) '$s',
     ]);
+    d.inviteClaimed.addAll([
+      for (final n in j['invites'] as List? ?? []) (n as num).toInt(),
+    ]);
     final worlds = j['worlds'] as Map? ?? const {};
     d.worldWeek = i(worlds['week']);
     d.worldFloors.addAll(ints(worlds['floors']));
@@ -242,6 +248,7 @@ class PlayerData {
     'teams': teams,
     'settings': settings,
     'stickers': stickers.toList()..sort(),
+    'invites': inviteClaimed.toList()..sort(),
     'worlds': {'week': worldWeek, 'floors': worldFloors, 'best': worldBest},
   };
 
