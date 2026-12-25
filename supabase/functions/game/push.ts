@@ -1,8 +1,7 @@
 // Telefon bildirimleri (Murat 24 Ara). Yalnız gerçek olaylar bildirilir:
 // savaş çağrısı, turnuva maçı, arkadaşlık, boy haberi, boy ve özel sohbet.
 // Oyuncu her türü Ayarlar'dan ayrı kapatır (player_state.settings.push_<tür>,
-// yalnız false kapatır). Genel sohbetin bildirimi yoktur. Oyuncu şikâyeti
-// yalnız denetçilere gider.
+// yalnız false kapatır). Genel sohbetin bildirimi yoktur.
 //
 // Gönderim Firebase Cloud Messaging ile (proje kam-1a8ab). Hizmet hesabının
 // anahtarı FCM_SERVICE_ACCOUNT gizli değerinde; yoksa bildirim gitmez, oyun
@@ -17,7 +16,7 @@ export const PUSH_ACTIONS = new Set([
   "push_chat",
 ]);
 
-type Kind = "meydan" | "turnuva" | "arkadas" | "boy_haber" | "boy_sohbet" | "ozel" | "sikayet";
+type Kind = "meydan" | "turnuva" | "arkadas" | "boy_haber" | "boy_sohbet" | "ozel";
 type Text = { tr: string; en: string };
 
 type Note = {
@@ -512,44 +511,11 @@ const ROUNDS: Text[] = [
   { tr: "Büyük final", en: "Grand final" },
 ];
 
-const REASONS: Record<string, Text> = {
-  kufur: { tr: "Küfür / hakaret", en: "Swearing / insults" },
-  taciz: { tr: "Taciz", en: "Harassment" },
-  hile: { tr: "Hile", en: "Cheating" },
-  uygunsuz_ad: { tr: "Uygunsuz ad ya da resim", en: "Inappropriate name or picture" },
-  diger: { tr: "Diğer", en: "Other" },
-};
-
-/// Yeni şikâyet (kuyruğa veritabanı yazar: report_notify).
-async function reportNote(player: string, id: number) {
-  const [r] = await sql`select r.reason, r.message_body, p.display_name as name
-    from public.player_reports r join public.profiles p on p.id = r.reported
-    where r.id = ${id} and r.handled_at is null`;
-  if (!r) return;
-  const reason = REASONS[r.reason] ?? REASONS.diger;
-  const said = r.message_body ? chatText(r.message_body) : null;
-  const line = (l: "tr" | "en") => `${r.name}: ${reason[l]}${said ? ` · "${said[l]}"` : ""}`;
-  await deliver({
-    players: [player],
-    kind: "sikayet",
-    title: { tr: "Yeni şikâyet", en: "New report" },
-    body: { tr: line("tr"), en: line("en") },
-    data: { open: "denetim" },
-    tag: "sikayet",
-    ttl: 72 * 3600,
-  });
-}
-
 async function sendDue() {
   const due = await sql`delete from public.push_queue where due_at <= now()
                         returning player_id, due_at, data`;
   for (const r of due) {
     const d = r.data;
-    if (d.kind === "sikayet") {
-      await reportNote(r.player_id, Number(d.report))
-        .catch((e) => console.error("push", e));
-      continue;
-    }
     // Geç kalan hatırlatma yanıltır.
     if (Date.now() - new Date(r.due_at).getTime() > 20 * 60_000) continue;
     const [open] = await sql`select 1 from public.tournament_bracket
