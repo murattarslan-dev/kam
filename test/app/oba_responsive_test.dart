@@ -25,6 +25,8 @@ import 'package:kam_engine/kam_engine.dart';
 /// katlanabilir ve tablet boyutlarında taşmadan çizilir. KAM_SHOTS=klasör
 /// verilirse ekran görüntüleri oraya yazılır (gerçek yazı tipleriyle).
 void main() {
+  // Sohbet, boy ve sıralama Önsöz bitince açılır.
+  setUpAll(() => GameServer.instance.debugSetData(PlayerData()..storyDone = 4));
   final shots = Platform.environment['KAM_SHOTS'];
 
   setUpAll(() async {

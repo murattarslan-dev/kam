@@ -17,6 +17,8 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import '../widgets/prologue_lock.dart';
+import '../story/story_progress.dart';
 import 'boy_banners.dart';
 import 'oba_service.dart';
 import '../l10n/tx.dart';
@@ -325,6 +327,9 @@ class _ObaScreenState extends State<ObaScreen> {
     valueListenable: ObaService.state,
     builder: (context, st, _) {
       final oba = st.oba;
+      if (!StoryProgress.instance.prologueDone) {
+        return PrologueLockPage(title: tx('Boy', 'Clan'));
+      }
       return KamPage(
         title: tx(oba?.name ?? 'Oba', oba?.name ?? 'Clan'),
         maxWidth: 640,

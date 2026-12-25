@@ -75,6 +75,17 @@ export const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
 
 export type Tx = postgres.TransactionSql;
 
+/// kam_core story.dart prologueChapters ile aynı.
+export const PROLOGUE_CHAPTERS = 4;
+
+/// Savaş gücünü ve Önsöz'ün bitip bitmediğini herkesin okuduğu profile işler.
+export async function syncProfile(tx: Tx, id: string, state: Json, power: number) {
+  const done = Number(state?.story?.done ?? 0) >= PROLOGUE_CHAPTERS;
+  await tx`update public.profiles set war_power = ${power}, prologue_done = ${done}
+           where id = ${id} and (war_power is distinct from ${power}
+             or prologue_done is distinct from ${done})`;
+}
+
 export function seed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0];
 }
@@ -124,9 +135,7 @@ export async function saveState(
   await tx`update public.player_state
            set data = ${tx.json(out.state)}, rev = ${rev + 1}, updated_at = now()
            where player_id = ${id}`;
-  const power = out.public?.war_power ?? 0;
-  await tx`update public.profiles set war_power = ${power}
-           where id = ${id} and war_power is distinct from ${power}`;
+  await syncProfile(tx, id, out.state, out.public?.war_power ?? 0);
   return rev + 1;
 }
 

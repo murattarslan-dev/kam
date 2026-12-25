@@ -11,6 +11,8 @@ import '../ui_assets.dart';
 import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import '../widgets/prologue_lock.dart';
+import '../story/story_progress.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../oba/oba_screen.dart';
 import '../oba/oba_service.dart';
@@ -159,6 +161,9 @@ class _RankingScreenState extends State<RankingScreen> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    if (!StoryProgress.instance.prologueDone) {
+      return PrologueLockPage(title: l.rankingTitle);
+    }
     return KamPage(
       title: l.rankingTitle,
       maxWidth: 600,

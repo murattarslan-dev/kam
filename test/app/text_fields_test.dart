@@ -1,3 +1,5 @@
+import 'package:kam_core/kam_core.dart' show PlayerData;
+import 'package:kam/app/server/game_server.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -26,6 +28,8 @@ import 'package:kam_account/kam_account.dart';
 /// yazılır, çizilen ekrandan zeminin rengi ölçülür. KAM_SHOTS=klasör
 /// verilirse ekran görüntülerini yazar.
 void main() {
+  // Sohbet, boy ve sıralama Önsöz bitince açılır.
+  setUpAll(() => GameServer.instance.debugSetData(PlayerData()..storyDone = 4));
   final shots = Platform.environment['KAM_SHOTS'];
 
   setUpAll(() async {

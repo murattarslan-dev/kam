@@ -14,6 +14,11 @@ const List<String> storyChapterIds = [
   'b3_10',
 ];
 
+/// Önsöz'ün bölüm sayısı. Bitirmeyen oyuncu sohbette, boylarda ve
+/// sıralamada yer almaz (Murat 25 Ara); sunucudaki eşi
+/// supabase/functions/game/shared.ts PROLOGUE_CHAPTERS.
+const prologueChapters = 4;
+
 /// Yan hikaye: kahraman başına üç bölüm. Bölümleri `y_<kahraman>_<n>`
 /// kimliğiyle assets/story'de durur.
 class SideStoryDef {

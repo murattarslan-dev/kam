@@ -17,6 +17,8 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import '../widgets/prologue_lock.dart';
+import '../story/story_progress.dart';
 import 'oba_screen.dart';
 import 'oba_service.dart';
 import '../l10n/tx.dart';
@@ -113,6 +115,14 @@ class _ObaMarketViewState extends State<ObaMarketView> {
     builder: (context, st, _) => ListenableBuilder(
       listenable: Listenable.merge([Wallet.instance, HeroProgress.listenable]),
       builder: (context, _) {
+        if (!StoryProgress.instance.prologueDone) {
+          return const Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(16),
+              child: PrologueLockNote(),
+            ),
+          );
+        }
         final oba = st.oba;
         if (oba == null) return _noOba(context, st.loaded);
         final me = ObaService.myId;
