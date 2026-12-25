@@ -273,7 +273,13 @@ class _MapContent extends StatelessWidget {
         _place(
           at(pos),
           58,
-          _SidePin(story: s, onTap: () => showSideStorySheet(context, s)),
+          progress.sideLocked(s)
+              ? _SidePin(
+                  story: s,
+                  locked: true,
+                  onTap: () => showParchmentNote(context, sideLockNote(cur)),
+                )
+              : _SidePin(story: s, onTap: () => showSideStorySheet(context, s)),
         ),
       );
     }
@@ -590,22 +596,80 @@ class _CurrentPin extends StatelessWidget {
 const _spiritBlue = Color(0xFF7FD0E8);
 
 class _SidePin extends StatelessWidget {
-  const _SidePin({required this.story, required this.onTap});
+  const _SidePin({
+    required this.story,
+    required this.onTap,
+    this.locked = false,
+  });
 
   final SideStory story;
   final VoidCallback onTap;
 
+  /// Ana hikaye kapalı bir yaydayken soluk ve kilitli.
+  final bool locked;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: L.of(context).sideStoryOf(story.hero(L.of(context))),
+    label: locked
+        ? '${L.of(context).sideStoryOf(story.hero(L.of(context)))}, '
+              '${tx('kilitli', 'locked')}'
+        : L.of(context).sideStoryOf(story.hero(L.of(context))),
     child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Center(child: _Diamond(story: story, size: 40)),
+      child: Center(
+        child: locked
+            ? Stack(
+                alignment: Alignment.center,
+                children: [
+                  Opacity(
+                    opacity: 0.75,
+                    child: ColorFiltered(
+                      colorFilter: _faded,
+                      child: _Diamond(story: story, size: 40),
+                    ),
+                  ),
+                  // Köşede: kahramanın yüzü kapanmasın.
+                  const Positioned(
+                    right: 4,
+                    bottom: 4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: KamColors.leatherDeep,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Icon(
+                          Icons.lock,
+                          size: 13,
+                          color: KamColors.bone,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : _Diamond(story: story, size: 40),
+      ),
     ),
   );
 }
+
+/// Rengi çekilmiş (gri tonlu) görünüm.
+const _faded = ColorFilter.matrix([
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0, 0, 0, 1, 0,
+]);
+
+/// Kilitli yan hikaye pinine dokununca çıkan yazı; [current] sıradaki ana
+/// bölüm.
+String sideLockNote(StoryChapter? current) => current?.book == 3
+    ? tx("Ergenekon'dan çıkınca", 'Once you leave Ergenekon')
+    : tx("Tamag'dan dönünce", 'Once you return from Tamag');
 
 /// Yan hikaye pini: portreli baklava ve köz noktası.
 class _Diamond extends StatelessWidget {
@@ -715,7 +779,7 @@ class _EdgeIndicators extends StatelessWidget {
     }
     for (final s in sideStories) {
       final pos = progress.sidePin(s);
-      if (pos == null) continue;
+      if (pos == null || progress.sideLocked(s)) continue;
       targets.add((
         pos,
         _Diamond(story: s, size: 30),

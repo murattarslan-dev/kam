@@ -102,8 +102,6 @@ void main() {
     await shot(tester, 'harita');
     await openMap(tester, 'b1_4', side: {'tulpar': 1, 'itbarak': 1});
     expect(pins(), {'dagHani', 'arcura', 'kambar'});
-    await openMap(tester, 'b1_8');
-    expect(pins(), isEmpty);
     await openMap(tester, 'b3_2', side: {'tulpar': 1});
     expect(pins(), {
       'bozkurt',
@@ -115,6 +113,59 @@ void main() {
       'huma',
     });
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Tamag ve Ergenekon sürerken pinler kilitli durur', (
+    tester,
+  ) async {
+    Set<String> locked() => {
+      for (final s in sideStories)
+        if (StoryProgress.instance.sideLocked(s)) s.id,
+    };
+    const tamag = {'dagHani', 'tulpar', 'kambar'};
+    await openMap(tester, 'b1_6', side: {'itbarak': 1});
+    expect(pins(), tamag);
+    expect(locked(), tamag);
+    await openMap(tester, 'b1_9', side: {'itbarak': 1});
+    expect(pins(), tamag);
+    expect(locked(), tamag);
+    await shot(tester, 'kilitli');
+    // Kilitli pin için kenar oku yok: her pin haritada bir kez.
+    final pin = find.bySemanticsLabel('Tulpar yan hikayesi, kilitli');
+    expect(pin, findsOneWidget);
+    expect(find.bySemanticsLabel('Tulpar yan hikayesi'), findsNothing);
+    tester
+        .widget<GestureDetector>(
+          find.descendant(of: pin, matching: find.byType(GestureDetector)),
+        )
+        .onTap!();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text("Tamag'dan dönünce"), findsOneWidget);
+    expect(find.text('OYNA'), findsNothing);
+    await shot(tester, 'kilitli_yazi');
+
+    await openMap(tester, 'b1_10', side: {'itbarak': 1});
+    expect(locked(), isEmpty);
+    expect(pins(), containsAll(tamag));
+
+    await openMap(tester, 'b3_8', side: {'tulpar': 1});
+    expect(locked(), {
+      'itbarak',
+      'dagHani',
+      'arcura',
+      'abra',
+      'kambar',
+      'huma',
+    });
+    expect(
+      sideLockNote(StoryProgress.instance.current),
+      "Ergenekon'dan çıkınca",
+    );
+    await openMap(tester, 'b3_9', side: {'tulpar': 1});
+    expect(locked(), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 13));
   });
 
   testWidgets('bölüm oynanır, 3 parça verir, pin kalkar', (tester) async {

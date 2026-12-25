@@ -65,7 +65,7 @@ SideStoryDef? readySideStoryOf(String heroId) =>
     sideStoryDefs.where((s) => s.id == heroId && s.ready).firstOrNull;
 
 /// Kapalı yaylar (ilk ve son bölüm): delikanlı Tamag'da ya da
-/// Ergenekon'dayken yan hikayeye çıkılamaz; pinler yay bitince döner.
+/// Ergenekon'dayken yan hikayeye çıkılamaz; pinler yay bitene dek kilitli.
 const List<(String, String)> _closedArcs = [
   ('b1_7', 'b1_10'),
   ('b3_7', 'b3_9'),
