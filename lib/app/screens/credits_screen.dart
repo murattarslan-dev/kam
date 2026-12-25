@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../credit_supporters.dart';
 import '../l10n/tx.dart';
@@ -16,9 +17,28 @@ import 'settings_screen.dart' show KamPage;
 /// Film jeneriği gibi kendiliğinden yukarı akar; dokununca durur, parmak
 /// kalktıktan biraz sonra kaldığı yerden sürer.
 class CreditsScreen extends StatefulWidget {
-  const CreditsScreen({super.key, this.supporters = creditSupporters});
+  const CreditsScreen({
+    super.key,
+    this.supporters = creditSupporters,
+    this.fetchNames = _playerNames,
+  });
 
   final List<CreditSupporter> supporters;
+
+  /// Oyuncu kimliklerinden güncel adlar.
+  final Future<Map<String, String>> Function(List<String> ids) fetchNames;
+
+  static Future<Map<String, String>> _playerNames(List<String> ids) async {
+    final rows = await Supabase.instance.client
+        .from('profiles')
+        .select('id, display_name')
+        .inFilter('id', ids);
+    return {
+      for (final r in rows)
+        if (r['display_name'] case final String name when name.isNotEmpty)
+          r['id'] as String: name,
+    };
+  }
 
   @override
   State<CreditsScreen> createState() => _CreditsScreenState();
@@ -37,6 +57,25 @@ class _CreditsScreenState extends State<CreditsScreen>
   Duration _last = Duration.zero;
   Duration _resumeAt = _rest;
   bool _touching = false;
+  Map<String, String> _names = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNames();
+  }
+
+  /// Okunamazsa listedeki kayıtlı adlar kalır.
+  Future<void> _loadNames() async {
+    final ids = [for (final s in widget.supporters) ?s.playerId];
+    if (ids.isEmpty) return;
+    try {
+      final names = await widget.fetchNames(ids);
+      if (mounted) setState(() => _names = names);
+    } catch (e) {
+      debugPrint('Emeği geçenler: adlar okunamadı: $e');
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -282,7 +321,7 @@ class _CreditsScreenState extends State<CreditsScreen>
               ),
             ),
             for (final s in widget.supporters)
-              _Supporter(s.name, tx(s.tr, s.en)),
+              _Supporter(_names[s.playerId] ?? s.name, tx(s.tr, s.en)),
           ]),
         _Person(
           role: tx('Yol gösteren', 'Trailblazer'),
