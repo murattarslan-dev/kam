@@ -28,7 +28,24 @@ class ActionOutcome {
   final String? error;
 }
 
-/// Bir eylemi uygular. Kurala takılan eylem veriyi DEĞİŞTİRMEZ (girdi
+/// Yalnız Edge işlevinin çağırdığı eylemler: istemcinin ne bildiğini
+/// taşımazlar, oyuncunun kayıtlı [PlayerData.manualOpen] değeri geçerlidir.
+const _edgeActions = {
+  'arena_quit',
+  'battle_auto',
+  'battle_settle',
+  'iap_grant',
+  'prize_grant',
+  'pvp_move',
+  'pvp_side',
+  'tour_offers',
+  'tour_prizes',
+  'tour_refresh',
+  'tour_side',
+};
+
+/// Bir eylemi uygular. Argümandaki `manualOpen`: istemcide kahramanı oyuncu
+/// açar (eski paketler göndermez). Kurala takılan eylem veriyi DEĞİŞTİRMEZ (girdi
 /// yeniden açılıp döndürülür).
 ActionOutcome handleAction({
   required Map<String, Object?>? state,
@@ -37,7 +54,15 @@ ActionOutcome handleAction({
   required int now,
   required int seed,
 }) {
-  final data = PlayerData.fromJson(state);
+  PlayerData read() {
+    final d = PlayerData.fromJson(state);
+    if (!_edgeActions.contains(action)) {
+      d.setManualOpen(args['manualOpen'] == true);
+    }
+    return d;
+  }
+
+  final data = read();
   final opened = data.normalize();
   try {
     final result = _apply(data, action, args, now, Random(seed));
@@ -46,7 +71,7 @@ ActionOutcome handleAction({
     }
     return ActionOutcome(data, result);
   } on GameRuleError catch (e) {
-    final fresh = PlayerData.fromJson(state)..normalize();
+    final fresh = read()..normalize();
     return ActionOutcome(fresh, {}, error: e.code);
   }
 }
@@ -114,6 +139,9 @@ Map<String, Object?> _apply(
       return {};
     case 'fill_star':
       d.fillStar(_hero(a).id);
+      return {};
+    case 'hero_open':
+      d.openHero(_hero(a).id);
       return {};
     case 'promote':
       d.promote(_hero(a).id);

@@ -73,6 +73,7 @@ class LootResult {
     this.akce = 0,
     this.ore = const {},
     this.opened = const [],
+    this.ready = const [],
   });
 
   /// Kahraman adı → parça.
@@ -82,7 +83,10 @@ class LootResult {
   /// Element adı → cevher.
   final Map<String, int> ore;
 
-  /// Bu ganimetle 10 parçası tamamlanıp açılan kahramanlar.
+  /// Şartları dolan, oyuncunun açmasını bekleyen kahramanlar.
+  final List<String> ready;
+
+  /// Bu ganimetle kendiliğinden açılan kahramanlar.
   final List<String> opened;
 }
 
@@ -251,14 +255,22 @@ class _LootBlock extends StatelessWidget {
               color: KamColors.ink,
             ),
           ),
-          for (final name in loot.opened)
+          for (final text in [
+            for (final name in loot.opened)
+              tx(
+                '${name.toUpperCase()} AÇILDI!',
+                '${name.toUpperCase()} UNLOCKED!',
+              ),
+            for (final name in loot.ready)
+              tx(
+                '${name.toUpperCase()} AÇILMAYA HAZIR!',
+                '${name.toUpperCase()} CAN BE UNLOCKED!',
+              ),
+          ])
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                tx(
-                  '${name.toUpperCase()} AÇILDI!',
-                  '${name.toUpperCase()} UNLOCKED!',
-                ),
+                text,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: KamFonts.title,

@@ -27,7 +27,7 @@ class GameReply {
 
   bool get ok => error == null;
 
-  /// Bu eylemle 10 parçası dolup açılan kahramanlar.
+  /// Bu eylemle kendiliğinden açılan kahramanlar.
   Set<String> get opened => {
     for (final s in result['opened'] as List? ?? const []) '$s',
   };
@@ -247,7 +247,9 @@ class GameServer extends ChangeNotifier {
     final backend = _backend;
     if (backend == null) return const GameReply(error: 'offline');
     final sent = DateTime.now().millisecondsSinceEpoch;
-    final body = await backend.send(action, args);
+    // Kahramanı oyuncu açar ('hero_open'); bunu bildirmeyen eski paketlerde
+    // sunucu kendiliğinden açar.
+    final body = await backend.send(action, {...args, 'manualOpen': true});
     final state = body['state'];
     if (state is Map) {
       _data = PlayerData.fromJson(Map<String, Object?>.from(state));

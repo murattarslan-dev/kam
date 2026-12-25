@@ -8,9 +8,12 @@ import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/mail/mail_service.dart';
 import 'package:kam/app/ranking/ranking_screen.dart';
 import 'package:kam/app/screens/home_screen.dart';
+import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/session.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam/app/widgets/notice_badge.dart';
 import 'package:kam_account/kam_account.dart';
+import 'package:kam_core/kam_core.dart' show PlayerData;
 
 import 'responsive_test.dart' show sampleFriends, sizes;
 
@@ -74,6 +77,25 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets('Kahramanlar sekmesinde hazır kahraman rozeti', (tester) async {
+    await GameServer.instance.debugUseLocal(
+      state: {
+        'manualOpen': true,
+        'story': {'done': 5, 'loot': 5},
+        'unlocked': ['dagHani', 'tulpar'],
+        'shards': {'arcura': 12},
+      },
+    );
+    addTearDown(() => GameServer.instance.debugSetData(PlayerData()));
+    await open(tester, const Size(390, 844));
+    await tester.tapAt(const Offset(60, 400));
+    await settle(tester);
+    expect(find.widgetWithText(NoticeBadge, '1'), findsOneWidget);
+    await GameServer.instance.call('hero_open', {'hero': 'arcura'});
+    await settle(tester);
+    expect(find.widgetWithText(NoticeBadge, '1'), findsNothing);
+  });
 
   testWidgets('dışarı dokununca kapanır', (tester) async {
     await open(tester, const Size(390, 844));

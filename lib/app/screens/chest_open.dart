@@ -279,10 +279,11 @@ class _ChestOpeningState extends State<_ChestOpening>
   Widget _rewards(BuildContext context, double t) {
     final l = L.of(context);
     final items = _items;
-    final opened = [
-      for (final h in heroCatalog)
-        if (_opened.contains(h.id)) h.name(l),
-    ];
+    final note = heroUnlockNote(
+      l,
+      opened: _opened,
+      gained: [...widget.reward.shards.keys, ?_choiceHero],
+    );
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -299,10 +300,10 @@ class _ChestOpeningState extends State<_ChestOpening>
               ),
           ],
         ),
-        if (opened.isNotEmpty) ...[
+        if (note != null) ...[
           const SizedBox(height: 10),
           Text(
-            l.marketHeroOpened(opened.join(', ')),
+            note,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: KamFonts.title,

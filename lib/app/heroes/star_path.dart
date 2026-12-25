@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import 'hero_catalog.dart';
 import 'hero_progress.dart';
 import 'hero_shards.dart';
 import 'hero_xp.dart';
@@ -47,6 +48,15 @@ class StarPath extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           _StoryCond(heroId: heroId, tier: 1),
+          const SizedBox(height: 8),
+          _ReadyButton(
+            label: tx('Kahramanı aç', 'Unlock hero'),
+            ready: HeroProgress.canOpen(heroId),
+            action: () => shards.open(heroId),
+            done: l.marketHeroOpened(
+              heroCatalog.firstWhere((h) => h.id == heroId).name(l),
+            ),
+          ),
         ],
       );
     }
@@ -216,40 +226,85 @@ class _TierUp extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 260),
-          child: KamFrame(
-            enabled: ready,
-            selected: ready,
-            semanticLabel: l.heroTierUp,
-            onTap: ready
-                ? () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final msg = l.heroTierUpDone(tier);
-                    await HeroProgress.promote(heroId);
-                    messenger
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(parchmentSnack(msg));
-                  }
-                : null,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            child: Text(
-              kamUpper(context, l.heroTierUp),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                letterSpacing: 1.5,
-                color: ready ? KamColors.gold : KamColors.boneDim,
-                shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
-              ),
-            ),
-          ),
+        _ReadyButton(
+          label: l.heroTierUp,
+          ready: ready,
+          action: () => HeroProgress.promote(heroId),
+          done: l.heroTierUpDone(tier),
         ),
       ],
     );
   }
+}
+
+/// Şartlar tamamsa parlayan düğme: kahramanı açar ya da kademe atlatır.
+class _ReadyButton extends StatefulWidget {
+  const _ReadyButton({
+    required this.label,
+    required this.ready,
+    required this.action,
+    required this.done,
+  });
+
+  final String label;
+  final bool ready;
+  final Future<bool> Function() action;
+
+  /// Başarınca gösterilen not.
+  final String done;
+
+  @override
+  State<_ReadyButton> createState() => _ReadyButtonState();
+}
+
+class _ReadyButtonState extends State<_ReadyButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final done = widget.done;
+    setState(() => _busy = true);
+    final ok = await widget.action();
+    if (mounted) setState(() => _busy = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        parchmentSnack(
+          ok
+              ? done
+              : tx(
+                  'Olmadı. Bağlantını denetleyip yeniden dene.',
+                  'That did not work. Check your connection and try again.',
+                ),
+          warn: !ok,
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 260),
+    child: KamFrame(
+      enabled: widget.ready,
+      selected: widget.ready,
+      semanticLabel: widget.label,
+      onTap: widget.ready ? _run : null,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      child: Text(
+        kamUpper(context, widget.label),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: KamFonts.title,
+          fontWeight: FontWeight.w700,
+          fontSize: 15,
+          letterSpacing: 1.5,
+          color: widget.ready ? KamColors.gold : KamColors.boneDim,
+          shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Dolan/dolmayan şart satırı.

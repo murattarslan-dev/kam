@@ -800,10 +800,11 @@ class _ChapterLoot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final opened = [
-      for (final h in heroCatalog)
-        if (reward.opened.contains(h.id)) h.name(l),
-    ];
+    final note = heroUnlockNote(
+      l,
+      opened: reward.opened,
+      gained: reward.loot.shards.keys,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -831,10 +832,10 @@ class _ChapterLoot extends StatelessWidget {
                 RewardTile(item: item, amount: n * factor),
             ],
           ),
-          if (opened.isNotEmpty) ...[
+          if (note != null) ...[
             const SizedBox(height: 10),
             Text(
-              l.marketHeroOpened(opened.join(', ')),
+              note,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: KamFonts.title,

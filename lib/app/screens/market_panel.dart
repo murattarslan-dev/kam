@@ -201,15 +201,10 @@ class _TradePanelState extends State<TradePanel> {
     });
     switch (r) {
       case TradeResult.ok:
-        if (opened.isNotEmpty) {
-          final names = [
-            for (final h in heroCatalog)
-              if (opened.contains(h.id)) h.name(l),
-          ];
-          _snack(l.marketHeroOpened(names.join(', ')));
-        } else {
-          _snack(l.marketDone);
-        }
+        _snack(
+          heroUnlockNote(l, opened: opened, gained: [?take.heroId]) ??
+              l.marketDone,
+        );
       case TradeResult.same:
         _snack(l.marketSame, warn: true);
       case TradeResult.nothing:
@@ -784,13 +779,9 @@ class _ShelvesViewState extends State<_ShelvesView> {
       return;
     }
     final text = switch (r) {
-      ShelfResult.ok when opened.isNotEmpty => l.marketHeroOpened(
-        [
-          for (final h in heroCatalog)
-            if (opened.contains(h.id)) h.name(l),
-        ].join(', '),
-      ),
-      ShelfResult.ok => l.marketBought,
+      ShelfResult.ok =>
+        heroUnlockNote(l, opened: opened, gained: [?o.item.heroId]) ??
+            l.marketBought,
       ShelfResult.soldOut => l.marketSoldOut,
       ShelfResult.notEnough => l.marketNotEnough,
     };

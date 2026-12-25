@@ -8,6 +8,7 @@ import '../l10n/tx.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
+import '../widgets/notice_badge.dart';
 import '../widgets/parchment.dart';
 import 'hero_bond.dart';
 import 'hero_catalog.dart';
@@ -103,6 +104,9 @@ class _HeroesTabState extends State<HeroesTab> {
     final order = {for (final (i, h) in heroCatalog.indexed) h.id: i};
     final out = [...list];
     out.sort((a, b) {
+      // Açılmayı bekleyenler en önde, gözden kaçmasın.
+      final wa = HeroProgress.canOpen(a.id), wb = HeroProgress.canOpen(b.id);
+      if (wa != wb) return wa ? -1 : 1;
       // Sahip olunanlar önde; hikayede kazanılacaklar arkada, kilitli.
       final oa = HeroProgress.owns(a.id), ob = HeroProgress.owns(b.id);
       if (oa != ob) return oa ? -1 : 1;
@@ -326,8 +330,11 @@ class _HeroesTabState extends State<HeroesTab> {
                     : HeroCard(
                         hero: list[i],
                         owned: HeroProgress.owns(list[i].id),
+                        ready: HeroProgress.ready(list[i].id),
                         subtitle: HeroProgress.owns(list[i].id)
                             ? _sortValue(l, list[i])
+                            : HeroProgress.canOpen(list[i].id)
+                            ? tx('Açılmaya hazır', 'Ready to unlock')
                             : l.heroLocked,
                         onTap: () {
                           Sfx.instance.play(SfxSound.kartSec);
@@ -407,6 +414,7 @@ class HeroCard extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.owned = true,
+    this.ready = false,
   });
 
   final HeroEntry hero;
@@ -414,6 +422,9 @@ class HeroCard extends StatelessWidget {
 
   /// Sahip olunmayan kahraman soluk ve gri, kilitli gösterilir.
   final bool owned;
+
+  /// Açılmayı ya da kademe atlamayı bekliyor: köşede rozet.
+  final bool ready;
 
   /// Rol yerine alt satırda gösterilecek metin (ör. sıralanan stat).
   final String? subtitle;
@@ -439,10 +450,28 @@ class HeroCard extends StatelessWidget {
         subtitle: subtitle ?? roleLabel(l, hero.role),
         placeholder: _ArtPlaceholder(hero: hero, compact: true),
       );
-      if (!owned) card = _Locked(child: card);
+      if (!owned) card = _Locked(ready: ready, child: card);
+      if (ready) {
+        card = Stack(
+          fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
+          children: [
+            card,
+            const Positioned(top: -4, right: -4, child: NoticeBadge.mark()),
+          ],
+        );
+      }
       return Semantics(
         button: true,
-        label: owned ? hero.name(l) : '${hero.name(l)}, ${l.heroLocked}',
+        label: [
+          hero.name(l),
+          if (ready)
+            owned
+                ? tx('Kademe atlamaya hazır', 'Ready to tier up')
+                : tx('Açılmaya hazır', 'Ready to unlock')
+          else if (!owned)
+            l.heroLocked,
+        ].join(', '),
         child: GestureDetector(onTap: onTap, child: card),
       );
     }
@@ -686,9 +715,12 @@ class HeroArtPlaceholder extends StatelessWidget {
   }
 }
 
-/// Kilitli kahraman: gri, soluk, ortada kilit.
+/// Kilitli kahraman: gri, soluk, ortada kilit; açılabiliyorsa kilit açık ve
+/// altın.
 class _Locked extends StatelessWidget {
-  const _Locked({required this.child});
+  const _Locked({required this.child, this.ready = false});
+
+  final bool ready;
 
   final Widget child;
 
@@ -709,9 +741,13 @@ class _Locked extends StatelessWidget {
             child: child,
           ),
         ),
-        const Positioned.fill(
+        Positioned.fill(
           child: Center(
-            child: Icon(Icons.lock, size: 28, color: KamColors.boneDim),
+            child: Icon(
+              ready ? Icons.lock_open : Icons.lock,
+              size: ready ? 34 : 28,
+              color: ready ? KamColors.gold : KamColors.boneDim,
+            ),
           ),
         ),
       ],

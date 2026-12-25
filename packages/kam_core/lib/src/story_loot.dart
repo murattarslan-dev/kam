@@ -3,7 +3,7 @@
 /// (rastgele değil), bu yüzden bölüm kartında önceden gösterilir.
 ///
 /// - Ekibe katılan kahraman ([chapterJoins]): 10 parça, yani kahraman
-///   açılır; oyuncu ekibini hikayeden kurar.
+///   açılabilir; oyuncu ekibini hikayeden kurar.
 /// - Karşılaşılan ama o bölümde katılmayan her kahraman ([chapterMeets]),
 ///   rakip ya da misafir: 1 parça (Murat 25 Ara: her bölümde geçerli).
 /// - Kimsenin katılmadığı bölümde ayrıca cevher: Önsöz 15, 1. sezon 20,
@@ -25,6 +25,10 @@ const Map<String, List<String>> chapterJoins = {
   'b2_5': ['huma'],
   'b3_2': ['abra'],
 };
+
+/// Bu bölümde katılanlar kendiliğinden açılır (Murat 25 Ara): yeni oyuncu ilk
+/// savaşına takımsız kalmasın.
+const String autoJoinChapter = 'p4';
 
 /// Kahramanın ana hikayede ekibe katıldığı bölüm; katılmıyorsa null.
 String? joinChapterOf(String heroId) => chapterJoins.entries
@@ -152,7 +156,7 @@ class ChapterReward {
 
   final Loot loot;
 
-  /// Bu ganimetle 10 parçaya ulaşıp açılan kahramanlar.
+  /// Bu ganimetle kendiliğinden açılan kahramanlar.
   final Set<String> opened;
 
   Map<String, Object?> toJson() => {

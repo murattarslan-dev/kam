@@ -62,6 +62,11 @@ class PlayerData {
   /// Dolu yıldız (0-15).
   final Map<String, int> stars = {};
 
+  /// Oyuncu kahramanı kendisi mi açar ([openHero]; Murat 25 Ara). Eski
+  /// paketlerde "Aç" düğmesi yok; onlarda şartı dolan kahraman kendiliğinden
+  /// açılır. Değeri istemcinin son eylemi belirler (bkz. [setManualOpen]).
+  bool manualOpen = false;
+
   /// Parçayla açılmış kahramanlar.
   final Set<String> unlocked = {};
 
@@ -153,6 +158,7 @@ class PlayerData {
     }
     d.shards.addAll(ints(j['shards']));
     d.stars.addAll(ints(j['stars']));
+    d.manualOpen = j['manualOpen'] == true;
     d.unlocked.addAll([for (final s in j['unlocked'] as List? ?? []) '$s']);
     d.tiers.addAll(ints(j['tiers']));
     d.granted.addAll([for (final s in j['granted'] as List? ?? []) '$s']);
@@ -225,6 +231,7 @@ class PlayerData {
     'ore': {for (final e in ore.entries) e.key.name: e.value},
     'shards': shards,
     'stars': stars,
+    if (manualOpen) 'manualOpen': true,
     'unlocked': unlocked.toList()..sort(),
     'tiers': tiers,
     'granted': granted.toList()..sort(),
@@ -307,20 +314,35 @@ class PlayerData {
     );
   }
 
-  /// Kahramana sahip mi: verilmiş, 10 parçayla açılmış ya da yan hikayesi
-  /// bitmiş (Murat 18-19 Ara).
+  /// Kahramana sahip mi: verilmiş, 10 parçayla açılmış ya da (eski
+  /// paketlerde) yan hikayesi bitmiş (Murat 18-19 Ara).
   bool owns(String id) {
     if (granted.contains(id) || unlocked.contains(id)) return true;
-    for (final s in sideStoryDefs) {
-      if (s.id == id && sideState(s) == SideStoryState.done) return true;
-    }
-    return false;
+    return !manualOpen && _sideFinished(id);
   }
 
-  /// Kahraman listede tanınır mı (Murat 24 Ara): sahip olunan ya da yan
-  /// hikayesi açılmış kahraman. Ötekiler karanlık siluet olarak durur.
+  bool _sideFinished(String id) => sideStoryDefs.any(
+    (s) => s.id == id && sideState(s) == SideStoryState.done,
+  );
+
+  /// Oyuncu kahramanı şimdi açabilir mi: hikaye şartı ve 10 parça tamam
+  /// (yan hikayesini sonuna dek oynayanda parça aranmaz).
+  bool canOpen(String id) =>
+      !owns(id) &&
+      storyAllows(id, 1) &&
+      (shardsOf(id) >= EconomyRules.unlockShards || _sideFinished(id));
+
+  /// Kahraman oyuncuyu bekliyor mu: açılabilir ya da kademesi atlanabilir.
+  bool heroReady(String id) => owns(id) ? canPromote(id) : canOpen(id);
+
+  /// Kahramanlar sekmesindeki rozetin sayısı.
+  int get readyHeroCount => coreHeroes.where((h) => heroReady(h.id)).length;
+
+  /// Kahraman listede tanınır mı (Murat 24 Ara): sahip olunan, açılabilen,
+  /// hikayede ekibe katılmış ya da yan hikayesi açılmış kahraman. Ötekiler
+  /// karanlık siluet olarak durur.
   bool revealed(String id) {
-    if (owns(id)) return true;
+    if (owns(id) || storyAllows(id, 1)) return true;
     final s = readySideStoryOf(id);
     return s != null && sideState(s) != SideStoryState.hidden;
   }
@@ -578,9 +600,8 @@ class PlayerData {
     }
   }
 
-  /// Parça ekler; sahip olunmayan kahraman 10 parça ve hikaye şartıyla
-  /// ([storyAllows]) açılır, şart dolana dek parçalar birikir. Açılanlar
-  /// döner.
+  /// Parça ekler. Sahip olunmayan kahramanın parçaları oyuncu açana dek
+  /// birikir; kendiliğinden açılanlar ([normalize]) döner.
   Set<String> addShards(Map<String, int> add) {
     final opened = <String>{};
     for (final e in add.entries) {
@@ -591,12 +612,38 @@ class PlayerData {
     return opened;
   }
 
-  /// Başka yoldan (ör. Oba pazarı, SQL) gelen parçalarla 10'u bulan sahipsiz
-  /// kahramanları açar. Her eylemden önce sunucu çağırır.
+  /// İstemcinin "Aç" düğmesi olup olmadığını işler. İlk geçişte eski kuralla
+  /// kazanılmış kahramanlar son kez kendiliğinden açılır ki kimse
+  /// kahramanını yitirmesin.
+  void setManualOpen(bool manual) {
+    if (manual && !manualOpen) {
+      normalize();
+      unlocked.addAll([
+        for (final h in coreHeroes)
+          if (owns(h.id) && !granted.contains(h.id)) h.id,
+      ]);
+    }
+    manualOpen = manual;
+  }
+
+  /// Oyuncu şartları dolan kahramanı açar; 10 parçası harcanır.
+  void openHero(String id) {
+    // Çift dokunuşta ikinci istek hata vermesin.
+    if (owns(id)) return;
+    _need(canOpen(id), 'cannot_open');
+    shards[id] = max(0, shardsOf(id) - EconomyRules.unlockShards);
+    unlocked.add(id);
+  }
+
+  /// Bekleyen hikaye ganimetini verir ve kendiliğinden açılan kahramanları
+  /// açar: Önsöz'de katılanlar ([autoJoinChapter]) her zaman, ötekiler
+  /// yalnız eski paketlerde ([manualOpen] kapalı). Her eylemden önce sunucu
+  /// çağırır.
   Set<String> normalize() {
     _settleStoryLoot();
     final opened = <String>{};
     for (final h in coreHeroes) {
+      if (manualOpen && joinChapterOf(h.id) != autoJoinChapter) continue;
       final n = shardsOf(h.id);
       if (n >= EconomyRules.unlockShards &&
           !owns(h.id) &&
@@ -609,6 +656,7 @@ class PlayerData {
     // Ekibe katılan kahraman her durumda oyuncunundur (ganimeti eski
     // tabloyla almış ya da parçasını takas etmiş olsa bile).
     for (final id in storyChapterIds.take(storyDone)) {
+      if (manualOpen && id != autoJoinChapter) continue;
       for (final h in chapterJoins[id] ?? const <String>[]) {
         if (!owns(h)) {
           unlocked.add(h);
@@ -881,7 +929,7 @@ class PlayerData {
   }
 
   /// Yan hikaye bölümü bitti: kahramanının parçası, son bölümde akçe. Bölüm
-  /// aynı zamanda hikaye şartıdır; parçası yeten kahraman hemen açılır.
+  /// aynı zamanda hikaye şartıdır ([canOpen], [canPromote]).
   /// Bölüm zaten bitmişse null.
   ChapterReward? finishSideEpisode(String sideId, int episode) {
     final s = sideStoryDefs.where((s) => s.id == sideId).firstOrNull;

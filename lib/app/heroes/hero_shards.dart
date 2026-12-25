@@ -1,8 +1,9 @@
 /// Kahraman parçaları ve yıldızlar (Murat 19 Ara).
 ///
 /// - Bütün kahramanların parçaları düşer; 10 parça biriken ve hikaye şartı
-///   dolan kahraman kendi kendine açılır (parçalar harcanır). Yan hikayenin
-///   her bölümü 3 parça verir.
+///   dolan kahramanı oyuncu kendisi açar (Murat 25 Ara; parçalar harcanır).
+///   Önsöz'de katılan iki kahraman kendiliğinden açılır. Yan hikayenin her
+///   bölümü 3 parça verir.
 /// - Açık kahramanın sonraki parçaları yıldız doldurmaya gider: oyuncu
 ///   parça + akçe harcayıp yıldızı doldurur. Kademe yolları sırayla açılır
 ///   ([EconomyRules.tierNeededForStar]).
@@ -47,6 +48,10 @@ class HeroShards extends ChangeNotifier {
   /// Sonraki yıldızı parça + akçe harcayarak doldurur (sunucuda).
   Future<bool> fillStar(String id) async =>
       (await _s.call('fill_star', {'hero': id})).ok;
+
+  /// Şartları dolan kahramanı açar (sunucu denetler).
+  Future<bool> open(String id) async =>
+      (await _s.call('hero_open', {'hero': id})).ok;
 
   /// Bir sonraki kademeye atlatır (sunucu koşulları denetler).
   Future<bool> promote(String id) async =>
