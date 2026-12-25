@@ -8,6 +8,8 @@ import '../friends/friend_service.dart';
 import '../friends/friends_screen.dart' show CountBadge;
 import '../friends/report_dialog.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../moderation/moderation.dart';
+import '../moderation/moderation_screen.dart';
 import '../oba/oba_screen.dart';
 import '../oba/oba_service.dart';
 import '../profile/player_avatar.dart';
@@ -106,6 +108,7 @@ class _ChatScreenState extends State<ChatScreen> {
   });
 
   void _load(ChatTab t) {
+    unawaited(Moderation.instance.refresh());
     switch (t) {
       case ChatTab.genel:
         unawaited(ChatService.refresh());
@@ -190,6 +193,7 @@ class _ChatScreenState extends State<ChatScreen> {
         'Bu çıkartma seti sende açık değil.',
         'You have not unlocked this sticker set.',
       ),
+      ChatSendResult.muted => mutedNote(ChatService.mutedUntil),
     };
     if (note == null) {
       if (clear) {
@@ -277,6 +281,7 @@ class _ChatScreenState extends State<ChatScreen> {
           child: const KamBackButton(),
         ),
         actions: [
+          const ModerationButton(),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: KamIconButton(
@@ -698,7 +703,7 @@ class _MessageList extends StatelessWidget {
                 context: dm != null
                     ? 'ozel'
                     : oba
-                    ? 'profil'
+                    ? 'boy'
                     : 'genel',
               );
             },
@@ -748,7 +753,7 @@ class _MessageRow extends StatelessWidget {
   final ChatMessage message;
   final bool showName;
 
-  /// Şikâyette mesajın yeri: 'genel' ya da 'ozel'.
+  /// Şikâyette mesajın yeri: 'genel', 'boy' ya da 'ozel'.
   final String context;
 
   @override

@@ -18,7 +18,7 @@
 // Arkadaş daveti invites.ts'te.
 // Kristal satın alma iap.ts'te, hediye kodları gifts.ts'te, boy sıralaması ranking.ts'te.
 // Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te,
-// telefon bildirimleri push.ts'te.
+// telefon bildirimleri push.ts'te, sohbet denetimi mod.ts'te.
 //
 // kam_core.js web sürümüyle birlikte GitHub Pages'e yayınlanır
 // (.github/workflows/deploy.yml) ve buradan KAM_CORE_URL ile yüklenir.
@@ -39,6 +39,7 @@ import { IAP_ACTIONS, iapAction } from "./iap.ts";
 import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites.ts";
 import { redeemCode } from "./gifts.ts";
 import { boyRanking } from "./ranking.ts";
+import { MOD_ACTIONS, modAction } from "./mod.ts";
 import { clientReport } from "./reports.ts";
 import { cronTick, later, PUSH_ACTIONS, pushAction, pushAfter, pushCheck } from "./push.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
@@ -147,6 +148,16 @@ Deno.serve(async (req) => {
   if (PUSH_ACTIONS.has(action)) {
     try {
       return reply(200, { result: await pushAction(uid, action, args) });
+    } catch (e) {
+      if (e instanceof RuleError) return reply(400, { error: e.code });
+      console.error("game", action, e);
+      return reply(500, { error: "server" });
+    }
+  }
+
+  if (MOD_ACTIONS.has(action)) {
+    try {
+      return reply(200, { result: await modAction(uid, action, args), now });
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code });
       console.error("game", action, e);
