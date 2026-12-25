@@ -121,23 +121,23 @@ class SettingsScreen extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               _LinkRow(
-                asset: UiAsset.iconFriends,
-                icon: Icons.groups_outlined,
-                label: tx('Emeği geçenler', 'Credits'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CreditsScreen(),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _LinkRow(
                 asset: UiAsset.iconAbout,
                 icon: Icons.history_edu,
                 label: l.licenses,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const LicensesScreen(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _LinkRow(
+                asset: UiAsset.iconFriends,
+                icon: Icons.groups_outlined,
+                label: tx('Emeği geçenler', 'Credits'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CreditsScreen(),
                   ),
                 ),
               ),

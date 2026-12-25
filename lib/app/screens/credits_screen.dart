@@ -277,8 +277,8 @@ class _CreditsScreenState extends State<CreditsScreen>
           _Group(tx('Davulu akort edenler', 'The drum tuners'), [
             _Also(
               tx(
-                'Oynayıp aksayan yeri bize söyleyenlere teşekkürler.',
-                'Thank you for playing and telling us what was off.',
+                'Davul nerede aksadıysa onlar duydu.',
+                'Wherever the drum fell off beat, they heard it.',
               ),
             ),
             for (final s in widget.supporters)
