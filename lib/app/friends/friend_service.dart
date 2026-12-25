@@ -233,7 +233,7 @@ class FriendService {
     }
   }
 
-  /// Şikâyet kaydı. [context]: 'profil', 'genel' (sohbet) ya da 'ozel'.
+  /// Şikâyet kaydı. [context]: 'profil', 'genel', 'boy' ya da 'ozel'.
   /// [messageId] verilirse mesajın metni sunucuda şikâyete kopyalanır.
   static Future<ReportResult> report({
     required String playerId,

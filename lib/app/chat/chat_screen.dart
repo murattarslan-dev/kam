@@ -21,6 +21,7 @@ import '../widgets/parchment.dart';
 import '../push/notice_prefs.dart';
 import '../push/notice_settings.dart';
 import 'chat_service.dart';
+import 'mute_note.dart';
 import 'chat_unread.dart';
 import 'package:kam_core/kam_core.dart' show stickerBody, stickerOf;
 
@@ -190,6 +191,7 @@ class _ChatScreenState extends State<ChatScreen> {
         'Bu çıkartma seti sende açık değil.',
         'You have not unlocked this sticker set.',
       ),
+      ChatSendResult.muted => mutedNote(ChatService.mutedUntil),
     };
     if (note == null) {
       if (clear) {
@@ -698,7 +700,7 @@ class _MessageList extends StatelessWidget {
                 context: dm != null
                     ? 'ozel'
                     : oba
-                    ? 'profil'
+                    ? 'boy'
                     : 'genel',
               );
             },
@@ -748,7 +750,7 @@ class _MessageRow extends StatelessWidget {
   final ChatMessage message;
   final bool showName;
 
-  /// Şikâyette mesajın yeri: 'genel' ya da 'ozel'.
+  /// Şikâyette mesajın yeri: 'genel', 'boy' ya da 'ozel'.
   final String context;
 
   @override
