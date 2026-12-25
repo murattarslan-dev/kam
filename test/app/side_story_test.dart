@@ -67,7 +67,7 @@ void main() {
     final n = storyChapterIds.indexOf(afterChapter) + 1;
     await GameServer.instance.debugUseLocal(
       state: {
-        'story': {'done': n, 'loot': n, 'side': side},
+        'story': {'done': n, 'loot': n, 'lootV': 2, 'side': side},
       },
     );
     tester.view
@@ -117,7 +117,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('bölüm oynanır, 2 parça verir, pin kalkar', (tester) async {
+  testWidgets('bölüm oynanır, 3 parça verir, pin kalkar', (tester) async {
     await openMap(tester, 'b1_4');
     final dag = sideStories.firstWhere((s) => s.id == 'dagHani');
     final context = tester.element(find.byType(StoryMap));
@@ -125,7 +125,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Sınır taşı · 1/3. bölüm'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
     await shot(tester, 'kart');
     await tester.tap(find.text('OYNA'));
     for (
@@ -163,7 +163,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await shot(tester, 'ganimet');
     expect(GameServer.instance.data.sideDone('dagHani'), 1);
-    expect(GameServer.instance.data.shardsOf('dagHani'), 2);
+    expect(GameServer.instance.data.shardsOf('dagHani'), 3);
     expect(pins(), isNot(contains('dagHani')));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 13));

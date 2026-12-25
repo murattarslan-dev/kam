@@ -51,16 +51,16 @@ void main() {
     }
   });
 
-  test('bölüm 2 parça verir; 10 parçası olanda kahraman açılır', () {
-    final d = after('p4')..shards['itbarak'] = 7;
+  test('bölüm 3 parça verir; 10 parçası olanda kahraman açılır', () {
+    final d = after('p4')..shards['itbarak'] = 6;
     final r = d.finishSideEpisode('itbarak', 0)!;
-    expect(r.loot.shards, {'itbarak': 2});
+    expect(r.loot.shards, {'itbarak': 3});
     expect(r.loot.akce, 0);
     expect(r.opened, isNot(contains('itbarak')));
     expect(d.owns('itbarak'), isFalse);
     expect(d.addShards({'itbarak': 1}), {'itbarak'});
 
-    final e = after('p4')..shards['itbarak'] = 8;
+    final e = after('p4')..shards['itbarak'] = 7;
     expect(e.finishSideEpisode('itbarak', 0)!.opened, contains('itbarak'));
     expect(e.shardsOf('itbarak'), 0);
   });
@@ -68,7 +68,7 @@ void main() {
   test('biten bölüm ikinci kez vermez, yazılmamış bölüm bitirilemez', () {
     final d = after('p4')..finishSideEpisode('itbarak', 0);
     expect(d.finishSideEpisode('itbarak', 0), isNull);
-    expect(d.shardsOf('itbarak'), 2);
+    expect(d.shardsOf('itbarak'), 3);
     expect(playable(d), isEmpty);
     for (final e in const [-1, 1, 2]) {
       expect(
@@ -90,7 +90,7 @@ void main() {
     final out = act(after('b1_2').toJson());
     expect(out.error, isNull);
     expect(out.result['first'], isTrue);
-    expect(ChapterReward.fromJson(out.result)!.loot.shards, {'dagHani': 2});
+    expect(ChapterReward.fromJson(out.result)!.loot.shards, {'dagHani': 3});
     final again = act(out.data.toJson());
     expect(again.result, {'first': false});
   });
