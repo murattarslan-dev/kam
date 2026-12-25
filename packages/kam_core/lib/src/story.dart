@@ -48,9 +48,10 @@ class SideStoryDef {
 }
 
 /// Açılma koşulları: Murat onayı 24 Ara ("Yan hikayeler: beş ilk bölüm").
-/// Bozkurt'un metni yok, çıpası geçici.
+/// Bozkurt'un metni yok; Ergenekon'da göründükten sonra açılır, yani pini
+/// Ergenekon'dan çıkınca (3.9) belirir (Murat 25 Ara).
 const List<SideStoryDef> sideStoryDefs = [
-  SideStoryDef('bozkurt', 'b1_8', 3),
+  SideStoryDef('bozkurt', 'b3_8', 3),
   SideStoryDef('itbarak', 'p4', 3, written: 1),
   SideStoryDef('dagHani', 'b1_2', 3, written: 1),
   SideStoryDef('tulpar', 'b1_4', 3, written: 1),

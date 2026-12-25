@@ -104,7 +104,6 @@ void main() {
     expect(pins(), {'dagHani', 'arcura', 'kambar'});
     await openMap(tester, 'b3_2', side: {'tulpar': 1});
     expect(pins(), {
-      'bozkurt',
       'itbarak',
       'dagHani',
       'arcura',
@@ -162,8 +161,11 @@ void main() {
       sideLockNote(StoryProgress.instance.current),
       "Ergenekon'dan çıkınca",
     );
+    expect(pins(), isNot(contains('bozkurt')));
     await openMap(tester, 'b3_9', side: {'tulpar': 1});
     expect(locked(), isEmpty);
+    // Bozkurt 3.8'de görünür, pini Ergenekon'dan çıkınca belirir.
+    expect(pins(), contains('bozkurt'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 13));
   });
