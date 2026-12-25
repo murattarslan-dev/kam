@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kam/app/credit_supporters.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/screens/credits_screen.dart';
 
 void main() {
-  Future<ScrollPosition> open(WidgetTester t, {bool still = false}) async {
+  Future<ScrollPosition> open(
+    WidgetTester t, {
+    bool still = false,
+    List<CreditSupporter> supporters = const [],
+  }) async {
     await t.pumpWidget(
       MaterialApp(
         localizationsDelegates: L.localizationsDelegates,
@@ -13,7 +18,7 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: still),
           child: child!,
         ),
-        home: const CreditsScreen(),
+        home: CreditsScreen(supporters: supporters),
       ),
     );
     await t.pump();
@@ -49,5 +54,20 @@ void main() {
     final pos = await open(t, still: true);
     await t.pump(const Duration(seconds: 10));
     expect(pos.pixels, 0);
+  });
+
+  testWidgets('geri bildirim verenler yalnız liste doluyken görünür', (
+    t,
+  ) async {
+    const tuner = (name: 'Deneme', tr: 'Bir hatayı buldu.', en: 'Found a bug.');
+    // Sayfa uzun; hepsi kurulsun diye yüksek ekran.
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(800, 6000);
+    addTearDown(t.view.reset);
+    await open(t, still: true);
+    expect(find.text('Mehmet Ali Börekçi'), findsOneWidget);
+    expect(find.text('Deneme'), findsNothing);
+    await open(t, still: true, supporters: [tuner]);
+    expect(find.text('Deneme'), findsOneWidget);
   });
 }
