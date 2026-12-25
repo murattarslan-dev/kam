@@ -6,6 +6,8 @@ set -euo pipefail
 flutter build ipa --release --no-codesign -t lib/app/main.dart "$@"
 app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
 for f in "$app"/Frameworks/*; do codesign -f -s - "$f"; done
+# Yetki dosyasında XML yorumu olmamalı: codesign yorumu ayrıştıramıyor.
+# aps-environment "production": App Store ve TestFlight paketleri için.
 codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$app"
 yetki=$(codesign -d --entitlements - --xml "$app" 2>/dev/null)
 grep -q com.apple.developer.applesignin <<<"$yetki"
