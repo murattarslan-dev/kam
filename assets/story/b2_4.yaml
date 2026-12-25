@@ -51,8 +51,8 @@ scenes:
         en: "I can't gather this many spirits alone. I'll teach you the bond, oath-brother."
       - who: tarkan
         face: 1
-        tr: "Bana mı? Bu sırrı bir tek ben biliyorum diye seviniyordum. Şimdi bir de öğreneceğim ha?"
-        en: "Me? I was so pleased to be the only one who knew this secret. And now I get to learn it too?"
+        tr: "Bana mı? Bu sırrı ilk bilen benim diye seviniyordum. Şimdi bir de öğreneceğim ha?"
+        en: "Me? I was so pleased to be the first to know this secret. And now I get to learn it too?"
       - tr: "Delikanlı onu ormana götürür. Tarkan'ın omzunda o sabah vurduğu bir tavşan vardır."
         en: "The young man leads him into the forest. On Tarkan's shoulder hangs a hare he shot that morning."
       - who: delikanli

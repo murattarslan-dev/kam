@@ -35,6 +35,27 @@ cast:
     portrait: ../ui/heroes/hero_semruk_3.webp
     cutout: true
     side: left
+  # Tamag kapısına koşarak gelen yaratıkları (oyuncunun kademesiyle).
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani
+    side: left
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura
+    side: left
+  yelruhu:
+    tr: "Yel ruhu"
+    en: "Wind Spirit"
+    hero: tulpar
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar
+    side: left
 
 scenes:
   - id: semruk_un_sozleri
@@ -77,8 +98,8 @@ scenes:
     lines:
       - show: delikanli
         face: 2
-        tr: "Delikanlı gözlerini kapar. Kendi kalbini dinler; sonra ormanın kıyısında, karanlıkta bekleyen yaratıklarının kalplerini."
-        en: "The young man closes his eyes. He listens to his own heart; then to the hearts of his creatures waiting in the dark at the edge of the forest."
+        tr: "Delikanlı gözlerini kapar. Kendi kalbini dinler; sonra uzakta, karanlıkta dolaşan yaratıklarının kalplerini."
+        en: "The young man closes his eyes. He listens to his own heart; then to the hearts of his creatures, roaming far off in the dark."
       - tr: "Sonra bir kalp daha duyar. Ne kendi kalbidir bu, ne yaratıklarının."
         en: "Then he hears one more heart. It is neither his own nor his creatures'."
       - fx: flash
@@ -156,5 +177,63 @@ scenes:
         en: "You will come back."
       - tr: "Bir soru değildir bu."
         en: "It is not a question."
-      - tr: "Delikanlı basamaklara adım atar. Yaratıkları kayaların gölgesinde, kimsenin görmediği yerde bekler; karanlığa ilk adımı atınca yanına süzülürler. Birlikte yerin altına inerler."
-        en: "The young man steps onto the stairs. His creatures wait in the shadows of the rocks, where no one can see; as he takes his first step into the dark, they glide to his side. Together they descend beneath the earth."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı karanlığa ilk adımını atar."
+        en: "The young man takes his first step into the dark."
+      - sfx: tas_catlama
+        fx: shake
+        tr: "O an uzakta, dağın yamacından taşlar yuvarlanır."
+        en: "At that moment, far off, stones come tumbling down the mountainside."
+      - who: aybuke
+        face: 3
+        tr: "O ses ne?"
+        en: "What is that sound?"
+      - show: dagiyesi
+        sfx: darbe
+        tr: "Orman yarılır. Önce Dağ iyesi görünür..."
+        en: "The forest parts. First the Mountain Spirit appears..."
+      - show: arcura
+        tr: "...ardından ağaç boyunda Arçura."
+        en: "...then Archura, as tall as a tree."
+      - show: yelruhu
+        sfx: kanat_cirpma
+        tr: "Yel ruhu göğü yararak iner..."
+        en: "The Wind Spirit comes down, splitting the sky..."
+      - show: kambar
+        sfx: at_nali
+        tr: "...yılkı iyesi bozkırdan dörtnala gelir. Kimse çağırmamıştır onları."
+        en: "...and the herd spirit gallops in from the steppe. No one has called them."
+      - show: kartalana
+        face: 3
+        tr: "Kartal Ana, Aybüke’yi arkasına çeker. Tarkan yerinden kıpırdamaz."
+        en: "Mother Eagle pulls Aybüke behind her. Tarkan does not move from his place."
+      - who: tarkan
+        face: 2
+        tr: "Korkmayın. Onlar onunla."
+        en: "Don't be afraid. They are with him."
+      - who: kartalana
+        tr: "Sen biliyordun."
+        en: "You knew."
+      - who: tarkan
+        tr: "Kimse bilmeyecek demiştim. Sözümü tuttum."
+        en: "I said no one would know. I kept my word."
+      - tr: "Yaratıklar üçünün önünden geçer, birer birer karanlığa dalar."
+        en: "The creatures pass before the three of them and plunge into the dark, one by one."
+      - show: delikanli
+        face: 1
+        tr: "Basamaklarda delikanlı durur, arkasına bakmadan gülümser."
+        en: "On the steps the young man stops and smiles without looking back."
+      - who: delikanli
+        tr: "Sizi çağırmadım."
+        en: "I didn't call you."
+      - who: dagiyesi
+        tr: "Duyduk."
+        en: "We heard."
+      - show: aybuke
+        face: 2
+        tr: "Yukarıda Aybüke uzun süre karanlığa bakar."
+        en: "Above, Aybüke looks into the dark for a long time."
+      - who: aybuke
+        tr: "Demek yalnız değil."
+        en: "So he is not alone."
