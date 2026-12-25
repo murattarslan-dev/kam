@@ -680,6 +680,7 @@ class ObaService {
     } on PostgrestException catch (e) {
       if (e.code == 'OB013') return ChatSendResult.tooFast;
       if (e.code == 'ST001') return ChatSendResult.locked;
+      if (e.code == 'MU001') return ChatService.muted(e);
       return ChatSendResult.failed;
     } catch (_) {
       return ChatSendResult.failed;

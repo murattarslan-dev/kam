@@ -29,7 +29,16 @@ class ChatMessage {
 }
 
 /// Gönderim sonucu.
-enum ChatSendResult { ok, empty, tooFast, offline, failed, blocked, locked }
+enum ChatSendResult {
+  ok,
+  empty,
+  tooFast,
+  offline,
+  failed,
+  blocked,
+  locked,
+  muted,
+}
 
 /// Oyun içi sohbet (Murat 19 Ara): tüm oyuncuların ortak "genel" kanalı.
 /// Açılışta son mesajlar çekilir, yenileri Supabase Realtime ile anında
@@ -159,6 +168,16 @@ class ChatService {
         : next;
   }
 
+  /// Susturulduysa ne zamana kadar (son reddedilen mesajdan).
+  static DateTime? mutedUntil;
+
+  /// Sunucu susturulan oyuncunun mesajını MU001 ile reddeder, bitiş zamanı
+  /// ayrıntıda. Üç sohbette de aynı.
+  static ChatSendResult muted(PostgrestException e) {
+    mutedUntil = DateTime.tryParse('${e.details}')?.toLocal();
+    return ChatSendResult.muted;
+  }
+
   /// Mesaj gönderir; gelen kopya Realtime'dan da düşer, iki kez eklenmez.
   static Future<ChatSendResult> send(String text) async {
     final body = text.trim();
@@ -181,6 +200,7 @@ class ChatService {
     } on PostgrestException catch (e) {
       if (e.code == 'P0429') return ChatSendResult.tooFast;
       if (e.code == 'ST001') return ChatSendResult.locked;
+      if (e.code == 'MU001') return muted(e);
       debugPrint('Sohbet: gönderilemedi: ${e.message}');
       return ChatSendResult.failed;
     } catch (e) {

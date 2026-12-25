@@ -14,6 +14,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../session.dart';
 import '../story/story_progress.dart';
 import '../theme.dart';
+import '../moderation/moderation.dart';
+import '../moderation/moderation_screen.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
@@ -1221,6 +1223,13 @@ class _PlayerMenu extends StatelessWidget {
                 : tx('Engelle', 'Block'),
             value: blocked ? 'unblock' : 'block',
           ),
+          if (Moderation.instance.isModerator)
+            _MenuRow(
+              asset: UiAsset.iconReport,
+              icon: Icons.volume_off,
+              label: tx('Sustur', 'Mute'),
+              value: 'mute',
+            ),
         ],
       ),
       actions: [ParchmentAction(tx('Kapat', 'Close'), null)],
@@ -1231,6 +1240,8 @@ class _PlayerMenu extends StatelessWidget {
         await showReportDialog(context, playerId: playerId, name: name);
       case 'block':
         await confirmBlock(context, playerId: playerId, name: name);
+      case 'mute':
+        await askMute(context, playerId: playerId, name: name);
       case 'unblock':
         await FriendService.unblock(playerId);
         if (context.mounted) {

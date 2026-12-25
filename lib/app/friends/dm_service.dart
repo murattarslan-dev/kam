@@ -321,6 +321,7 @@ class DmConversation {
       if (e.code == 'P0429') return ChatSendResult.tooFast;
       if (e.code == 'FR006') return ChatSendResult.blocked;
       if (e.code == 'ST001') return ChatSendResult.locked;
+      if (e.code == 'MU001') return ChatService.muted(e);
       debugPrint('Özel sohbet: gönderilemedi: ${e.message}');
       return ChatSendResult.failed;
     } catch (e) {
