@@ -40,7 +40,7 @@ import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites
 import { redeemCode } from "./gifts.ts";
 import { boyRanking } from "./ranking.ts";
 import { clientReport } from "./reports.ts";
-import { cronTick, later, PUSH_ACTIONS, pushAction, pushAfter } from "./push.ts";
+import { cronTick, later, PUSH_ACTIONS, pushAction, pushAfter, pushCheck } from "./push.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
@@ -97,6 +97,10 @@ Deno.serve(async (req) => {
   const cronKey = req.headers.get("x-kam-cron");
   if (cronKey) {
     try {
+      if (req.headers.get("x-kam-check")) {
+        const check = await pushCheck(cronKey);
+        return reply(check ? 200 : 401, { check });
+      }
       const ok = await cronTick(cronKey, loadCore, tourTick);
       return reply(ok ? 200 : 401, { ok });
     } catch (e) {
