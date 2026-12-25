@@ -157,6 +157,46 @@ async function deliver(n: Note) {
   }));
 }
 
+/// Gönderim anahtarını sınar; yalnız sonucu söyler, değeri asla. Kimseye
+/// bildirim gitmez (uydurma jeton, validate_only).
+async function checkAccount(): Promise<Json> {
+  const raw = Deno.env.get("FCM_SERVICE_ACCOUNT");
+  if (!raw) {
+    return {
+      step: "yok",
+      names: Object.keys(Deno.env.toObject()).filter((n) => /FCM|SERVICE_ACC|FIREBASE/i.test(n)),
+    };
+  }
+  let a: Account;
+  try {
+    a = JSON.parse(raw);
+  } catch {
+    return { step: "json", length: raw.length };
+  }
+  const missing = ["client_email", "private_key", "project_id"]
+    .filter((f) => !(a as Json)[f]);
+  if (missing.length) return { step: "alan", missing };
+  bearer = "";
+  let auth: string;
+  try {
+    auth = await accessToken(a);
+  } catch (e) {
+    // Google'ın hata metni ya da çözümleme hatası; anahtarı içermez.
+    return { step: "jeton", error: String(e).slice(0, 200) };
+  }
+  const res = await fetch(
+    `https://fcm.googleapis.com/v1/projects/${a.project_id}/messages:send`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${auth}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ validate_only: true, message: { token: "deneme" } }),
+    },
+  );
+  const text = await res.text();
+  // Yetki tamsa Firebase yalnız uydurma jetona itiraz eder.
+  return { step: res.status === 400 ? "tamam" : "gonderim", status: res.status, text: text.slice(0, 200) };
+}
+
 /// Yanıtı bekletmeden arka planda çalıştırır; hata oyunu etkilemez.
 export function later(work: Promise<unknown>) {
   const safe = work.catch((e) => console.error("push", e));
@@ -505,6 +545,17 @@ async function sendDue() {
   }
 }
 
+async function isCron(key: string): Promise<boolean> {
+  const [s] = await sql`select 1 from public.app_secrets
+                        where name = 'cron' and value = ${key}`;
+  return !!s;
+}
+
+/// Gönderim anahtarı sınaması; cronTick ile aynı anahtarı ister.
+export async function pushCheck(key: string): Promise<Json | null> {
+  return await isCron(key) ? await checkAccount() : null;
+}
+
 /// pg_cron'un çağrısı: anahtar app_secrets'ta. Lig bitince final ağacı da
 /// oyunu kimse açmasa bile ilerler.
 export async function cronTick(
@@ -512,9 +563,7 @@ export async function cronTick(
   k: () => Promise<Core>,
   tick: (k: Core, now: number) => Promise<void>,
 ): Promise<boolean> {
-  const [s] = await sql`select 1 from public.app_secrets
-                        where name = 'cron' and value = ${key}`;
-  if (!s) return false;
+  if (!await isCron(key)) return false;
   await tick(await k(), Date.now());
   await sendDue();
   await sql`delete from public.push_log where at < now() - interval '7 days'`;
