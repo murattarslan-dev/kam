@@ -38,14 +38,23 @@ class StoryProgress extends ChangeNotifier {
 
   /// Sıradaki yan hikaye bölümünün pini. Hiç yazılmamış yan hikayenin pini
   /// durur ("yakında"); başlamış hikayenin sonraki bölümü yazılana dek pin
-  /// yok. Tamag ve Ergenekon sürerken hiçbiri görünmez.
+  /// yok. Tamag ve Ergenekon sürerken oynanabilecekler kilitli durur
+  /// ([sideLocked]).
   Offset? sidePin(SideStory s) =>
       sidePlayable(s) ||
+          sideLocked(s) ||
           !s.def.ready &&
               sideState(s) == core.SideStoryState.open &&
               !core.sideStoriesPaused(done)
       ? s.episodes[sideDone(s)]
       : null;
+
+  /// Açık ve yazılmış ama ana hikaye kapalı bir yayda (Tamag, Ergenekon):
+  /// pin soluk ve kilitli durur (Murat 25 Ara).
+  bool sideLocked(SideStory s) =>
+      core.sideStoriesPaused(done) &&
+      sideState(s) == core.SideStoryState.open &&
+      sideDone(s) < s.def.written;
 
   Future<void> load() async {}
 
