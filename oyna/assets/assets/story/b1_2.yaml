@@ -1,0 +1,200 @@
+# Birinci Sezon 2 · Göçebeler
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+
+id: b1_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.webp  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    portrait: ../ui/heroes/hero_bayanay_1.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: kervan
+    title: { tr: "Kervan", en: "The Caravan" }
+    music: sakin
+    ambience: atlar
+    bg: bg_b1_kervan.jpg
+    tint: '#6A5A3A'
+    lines:
+      - tr: "Batıya giden yolda bir kervana rastlar. Birkaç yük atı, keçe örtülü bir araba, arkada bir avuç koyun."
+        en: "On the road west he comes upon a caravan. A few pack horses, a felt-covered cart, a handful of sheep behind."
+      - show: tarkan
+        tr: "Önden kara saçlı, gözü pek bir delikanlı gelir. Yayı omzunda, eli kılıcının kabzasında."
+        en: "At the front rides a fearless young man with black hair. Bow on his shoulder, hand on the hilt of his sword."
+      - who: tarkan
+        tr: "Yolun açık olsun, yolcu. Yalnız mısın?"
+        en: "May your road be open, traveller. Are you alone?"
+      - who: delikanli
+        face: 1
+        tr: "Yalnızım."
+        en: "I am."
+      - tr: "Yaratıkları ormanın kıyısında, gözden uzakta bekler."
+        en: "His creatures wait at the edge of the forest, out of sight."
+      - show: aybuke
+        tr: "Arabanın üstünden bir kız ona bakar."
+        en: "A girl watches him from the top of the cart."
+      - who: aybuke
+        tr: "Bu yollara yalnız çıkan ya delidir ya yaslı."
+        en: "Whoever takes these roads alone is either mad or grieving."
+      - tr: "Delikanlı cevap vermez."
+        en: "The young man doesn't answer."
+      - who: aybuke
+        tr: "Demek yaslı."
+        en: "Grieving, then."
+      - show: kartalana
+        tr: "Arabanın içinden yaşlı bir kadın başını uzatır. Gözleri bulutlu, boynunda kartal tüylerinden bir dizi."
+        en: "An old woman leans out of the cart. Her eyes are clouded; around her neck hangs a string of eagle feathers."
+      - who: kartalana
+        tr: "Bırak çocuğu, Aybüke. Gel otur, kuzum. Aşımız az ama yüreğimiz geniş."
+        en: "Leave the boy be, Aybüke. Come sit, my lamb. Our food is little but our hearts are wide."
+      - who: kartalana
+        tr: "Senin yolun bizimkine dolanmış. İyiye mi kötüye mi, ben bile göremiyorum."
+        en: "Your road has wound itself around ours. For good or ill, even I cannot see."
+      - tr: "Delikanlı onları göçebe sanır. Birkaç gün birlikte yol almaya karar verir."
+        en: "The young man takes them for nomads. He decides to travel with them for a few days."
+
+  - id: av
+    title: { tr: "Av", en: "The Hunt" }
+    music: mutlu
+    ambience: orman_sabah
+    bg: bg_p1_aciklik.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tarkan
+        tr: "Tarkan ormandan omzunda bir maralla döner, gülerek."
+        en: "Tarkan comes back from the forest laughing, a red deer on his shoulders."
+      - who: tarkan
+        tr: "Bu akşam et var!"
+        en: "Meat tonight!"
+      - who: kartalana
+        face: 3
+        tr: "Payını bıraktın mı?"
+        en: "Did you leave its share?"
+      - who: tarkan
+        tr: "Ne payı, nine? Karnımız aç."
+        en: "What share, grandmother? We're hungry."
+      - who: kartalana
+        tr: "Avcı avın ilk parçasını ormanın iyesine bırakır. Bırakmazsan orman küser. Orman küserse kimse ondan sağ çıkamaz."
+        en: "A hunter leaves the first piece of the kill for the forest spirit. If you don't, the forest takes offence. And if the forest takes offence, no one leaves it alive."
+      - tr: "Tarkan güler, maralı ateşin başına bırakır."
+        en: "Tarkan laughs and drops the deer by the fire."
+
+  - id: bayanay
+    title: { tr: "Bayanay", en: "Bayanay" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - tr: "Gece yarısı orman inler. Atlar kişner, ip koparır."
+        en: "At midnight the forest groans. The horses neigh and break their ropes."
+      - show: bayanay
+        tr: "Ağaçların arasından uzun boylu bir kadın çıkar. Teni ağaç kabuğu, saçı yosun, kulakları vaşak kulağı gibi sivri. Elinde bir yay."
+        en: "A tall woman steps out from between the trees. Her skin is bark, her hair is moss, her ears are pointed like a lynx's. A bow in her hand."
+      - who: bayanay
+        tr: "Ormanımdan payımı vermeden geçen kim?"
+        en: "Who passes through my forest without giving my share?"
+      - tr: "Tarkan yayını gerer. Delikanlı onun kolunu tutar."
+        en: "Tarkan draws his bow. The young man grips his arm."
+      - who: delikanli
+        face: 3
+        tr: "Arabaların yanında kalın. Ben giderim."
+        en: "Stay by the carts. I'll go."
+      - who: tarkan
+        tr: "Deli misin? Yalnız mı?"
+        en: "Are you mad? Alone?"
+      - tr: "Delikanlı karanlığa yürür. Orada, kimsenin göremeyeceği yerde, yaratıkları onu bekler."
+        en: "The young man walks into the dark. There, where no one can see, his creatures are waiting."
+      - battle: b1_bayanay
+
+  - id: pay
+    title: { tr: "Pay", en: "The Share" }
+    music: sakin
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - show: bayanay
+        tr: "Bayanay okunu indirir."
+        en: "Bayanay lowers her arrow."
+      - who: bayanay
+        tr: "Yaratıklarla yürüyen bir insan. Bunu çok uzun zamandır görmemiştim."
+        en: "A human who walks with creatures. I haven't seen that in a very long time."
+      - who: delikanli
+        face: 1
+        tr: "Payını getireceğim."
+        en: "I will bring your share."
+      - tr: "Kampa döner, maralın en iyi parçasını keser, getirip ormanın kıyısındaki bir kütüğün üstüne bırakır. Sabah olduğunda et yoktur."
+        en: "He returns to camp, cuts the best piece of the deer, and lays it on a stump at the forest's edge. By morning the meat is gone."
+      - who: tarkan
+        tr: "Orada ne oldu?"
+        en: "What happened out there?"
+      - who: delikanli
+        face: 1
+        tr: "Payını verdim."
+        en: "I gave her share."
+      - show: kartalana
+        tr: "Kartal Ana bir şey söylemez. Yalnızca delikanlıya uzun uzun bakar."
+        en: "Mother Eagle says nothing. She only looks at the young man for a long time."
+
+  - id: ates_basi
+    title: { tr: "Ateş başı", en: "By the Fire" }
+    music: sakin
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#5A2C14'
+    lines:
+      - show: aybuke
+        tr: "Aybüke ateşin öbür yanında oturur, dizlerini kollarıyla sarmış."
+        en: "Aybüke sits on the other side of the fire, arms wrapped around her knees."
+      - who: aybuke
+        tr: "Nereye gidiyorsun?"
+        en: "Where are you going?"
+      - who: delikanli
+        face: 2
+        tr: "Bir yılanın peşindeyim."
+        en: "I'm hunting a snake."
+      - who: aybuke
+        tr: "Bir yılan için bu kadar yol mu?"
+        en: "All this way for a snake?"
+      - who: delikanli
+        face: 3
+        tr: "Babamı öldürdü."
+        en: "She killed my father."
+      - tr: "Aybüke bir süre susar."
+        en: "Aybüke is silent for a while."
+      - who: aybuke
+        tr: "Bizim babamızı da..."
+        en: "Our father too..."
+      - who: tarkan
+        tr: "Aybüke."
+        en: "Aybüke."
+      - tr: "Aybüke susar. Ateşe bir dal atar."
+        en: "Aybüke falls silent. She throws a branch on the fire."

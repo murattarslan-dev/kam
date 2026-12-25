@@ -1,0 +1,67 @@
+// Al Karısı düşünce yerde kalan boş al örtünün yığını: kıvrımlı kumaş, kenarı
+// sırmalı. Örgü, -1..1 arasında düz bir karedir (uv0 aynı yer).
+material {
+  name: "Ortu",
+  shading_model: unlit,
+  culling: none,
+  parameters: [
+    { name: "yer", type: vec4, default: [0.0, 0.0, 0.0, 1.0] },
+    { name: "acilma", type: float, default: 0.0 },
+  ],
+}
+
+vertex {
+  float h3(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float Gurultu(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x),
+                   mix(h3(i + vec3(0.0, 1.0, 0.0)),
+                       h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(h3(i + vec3(0.0, 0.0, 1.0)),
+                       h3(i + vec3(1.0, 0.0, 1.0)), f.x),
+                   mix(h3(i + vec3(0.0, 1.0, 1.0)),
+                       h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
+
+  void Vertex(inout VertexInputs vertex) {
+    vec2 p = vertex.uv;
+    float acik = material_params.acilma;
+    float e = atan(p.y, p.x);
+    float r = max(abs(p.x), abs(p.y));
+    vec2 y = normalize(p + 1e-4) * r;
+    float kat = abs(sin(e * 4.0 + Gurultu(vec3(p * 2.4, 1.0)) * 5.0 + r * 2.0));
+    float ic = 1.0 - smoothstep(0.1, 1.0, r);
+    y *= (0.62 + 0.22 * sin(e * 2.0 + 0.7) + 0.1 * sin(e * 5.0)) *
+         mix(0.5, 1.0, acik);
+    float h = (0.05 + 0.3 * ic * (0.45 + 0.8 * Gurultu(vec3(p * 2.6, 7.0))) +
+               0.1 * kat * smoothstep(0.0, 0.4, r)) *
+              (1.0 - 0.75 * smoothstep(0.75, 1.0, r)) *
+              smoothstep(0.0, 0.6, acik) * acik;
+    vertex.world_position =
+        material_params.yer.xyz + vec3(y.x, h, y.y) * material_params.yer.w;
+  }
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec2 p = GetUV0();
+    vec3 yer = GetWorldPosition();
+    vec3 n = normalize(cross(dFdx(yer), dFdy(yer)));
+    if (n.y < 0.0) n = -n;
+    float a = dot(n, normalize(vec3(-0.45, 0.75, 0.5))) * 0.5 + 0.5;
+    float r = max(abs(p.x), abs(p.y));
+    float sirma = smoothstep(0.86, 0.88, r) * (1.0 - smoothstep(0.95, 0.96, r)) *
+                  (0.65 + 0.35 * step(0.0, sin(atan(p.y, p.x) * 60.0)));
+    vec3 c = mix(vec3(0.3, 0.03, 0.022), vec3(0.4, 0.23, 0.06), sirma);
+    c *= mix(vec3(0.28, 0.2, 0.26), vec3(1.25, 1.1, 1.0),
+             smoothstep(0.45, 0.97, a));
+    material.base_color = vec4(c, 1.0);
+  }
+}

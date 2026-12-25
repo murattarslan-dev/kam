@@ -1,0 +1,60 @@
+# İkinci Sezon 8 · Geç kalmak
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_8
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: yolu_kesenler
+    title: { tr: "Yolu kesenler", en: "Those Who Block the Road" }
+    music: gergin
+    ambience: atlar
+    bg: [bg_b2_firtina.jpg, bg_b1_kervan.jpg]
+    tint: '#3A4A44'
+    lines:
+      - tr: "Delikanlı Tulpar'ın sırtında güneye uçar gibi gider. Bulutlar kararır."
+        en: "On Tulpar's back the young man races south as if flying. The clouds darken."
+      - show: yelbegen
+        tr: "Yolun ortasında yedi başlı bir gölge, çevresinde itbaraklar bekler. Sanki biri onları oraya, tam oraya koymuştur."
+        en: "In the middle of the road waits a seven-headed shadow, itbaraks all around it. As if someone had placed them there, exactly there."
+      - who: delikanli
+        face: 3
+        tr: "Çekilin önümden!"
+        en: "Out of my way!"
+      - battle: b2_yol
+  - id: kirik_kaya
+    title: { tr: "Kırık kaya", en: "The Broken Rock" }
+    music: kederli
+    ambience: ruzgar
+    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#4A3A3A'
+    lines:
+      - tr: "Delikanlı vardığında her şey bitmiştir."
+        en: "By the time the young man arrives, it is all over."
+      - tr: "Kutlu Dağ kayasının çevresinde büyük bir ateş yakılmış, kızan taşın üstüne sirke dökülmüş."
+        en: "A great fire has been lit around the rock of Kutlu Dağ, and vinegar poured over the glowing stone."
+      - sfx: tas_catlama
+        fx: shake
+        tr: "Kaya bin parçaya ayrılmıştır."
+        en: "The rock has split into a thousand pieces."
+      - tr: "O an rüzgâr döner. Obanın pınarı bir hıçkırıkla kesilir. Yeşil otlar delikanlının gözleri önünde sararır."
+        en: "In that moment the wind turns. The clan's spring stops with a sob. Before the young man's eyes, the green grass turns yellow."
+      - tr: "Oba halkı çadırlarından çıkar. Bir kadın diz çöküp toprağa avuçlarını bastırır; toprak avuçlarında un gibi dağılır."
+        en: "The clan's people come out of their tents. A woman kneels and presses her palms into the earth; it crumbles in her hands like flour."
+      - tr: "Parçaların ortasında Aybüke durmaktadır. Sırtı dönüktür. Saçları rüzgârda uçuşur."
+        en: "In the midst of the pieces stands Aybüke. Her back is turned. Her hair streams in the wind."

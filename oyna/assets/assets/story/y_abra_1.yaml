@@ -1,0 +1,222 @@
+# Abra yan hikayesi 1 · Kuyunun soluğu
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_abra_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  abra:
+    tr: "Abra"
+    en: "Abra"
+    hero: abra  # oyuncunun kademesiyle
+    side: left
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    portrait: ../ui/heroes/hero_yutpa_2.webp
+    cutout: true
+    side: right
+  oglan:
+    tr: "Oğlan"
+    en: "The Boy"
+
+scenes:
+  - id: topragin_alti
+    title: { tr: "Toprağın altı", en: "Under the Earth" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: abra
+        tr: "Abra uyumaz. Başını toprağa dayamış, dinler."
+        en: "Abra does not sleep. It rests its head against the earth and listens."
+      - who: delikanli
+        tr: "Su mu?"
+        en: "Is it water?"
+      - who: abra
+        tr: "Soluk."
+        en: "Breath."
+
+  - id: kulah
+    title: { tr: "Külah", en: "The Cap" }
+    bg: bg_b3_pinar.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Bir kuyunun başında küçük bir oğlan ip çeker. Kova yukarı boş gelir."
+        en: "At a well, a small boy is pulling up a rope. The bucket comes up empty."
+      - who: oglan
+        tr: "Akşam doluydu. Yemin ederim doluydu."
+        en: "It was full last evening. I swear it was full."
+      - tr: "Kuyudan ılık bir rüzgâr yükselir, oğlanın saçlarını havalandırır. Sonra rüzgâr tersine döner. Kuyu içine çeker."
+        en: "A warm wind rises from the well and lifts the boy's hair. Then the wind turns. The well breathes in."
+      - tr: "Oğlanın külahı başından uçar, karanlığa düşer."
+        en: "The boy's cap flies off his head and falls into the dark."
+      - who: oglan
+        tr: "Kuyu... nefes alıyor."
+        en: "The well... it's breathing."
+      - show: abra
+        tr: "Arkasında Abra'nın bakır gözleri yanar. Oğlan kovayı elinden düşürür ama kaçmaz."
+        en: "Behind him, Abra's copper eyes burn. The boy drops the bucket, but he does not run."
+      - who: oglan
+        tr: "Külahımı sen mi aldın?"
+        en: "Did you take my cap?"
+      - who: abra
+        tr: "Hayır. Ama kimin aldığını biliyorum."
+        en: "No. But I know who did."
+
+  - id: koku
+    title: { tr: "Kokusunu almasın diye", en: "So He Would Not Smell It" }
+    music: gergin
+    bg: bg_b3_pinar.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: abra
+        tr: "Delikanlı oğlanı çadırına yollar. Abra kuyunun taşına dolanır, aşağı bakar."
+        en: "The young man sends the boy back to his tent. Abra coils around the stones of the well and looks down."
+      - who: abra
+        tr: "Pınarı neden dibe çektim sanıyorsun?"
+        en: "Why do you think I pulled the spring down?"
+      - who: delikanli
+        face: 1
+        tr: "Vermek istemedin."
+        en: "You didn't want to give it away."
+      - who: abra
+        tr: "O da vardı. Ama en çok, kokusunu almasın diye."
+        en: "That too. But most of all, so he would not smell it."
+      - who: delikanli
+        face: 2
+        tr: "Kimin?"
+        en: "Who?"
+      - fx: shake
+        sfx: deprem
+        tr: "Kuyunun dibinden bir gurultu gelir. Taşlar titrer."
+        en: "A rumble comes from the bottom of the well. The stones tremble."
+      - who: abra
+        tr: "Eşimin."
+        en: "My mate."
+
+  - id: az_kaldi
+    title: { tr: "Az kaldı", en: "Little Is Left" }
+    music: gergin
+    ambience: yok
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Kuyunun dibi geniş, karanlık bir mağaraya açılır. Bir yeraltı ırmağının yatağıdır burası; ama ırmak yoktur."
+        en: "The bottom of the well opens into a wide, dark cave. This is the bed of an underground river; but there is no river."
+      - show: yutpa
+        tr: "Yatağın ucunda Yutpa kıvrılmış yatar. Karnı şişmiştir. İçinde su çalkalanır."
+        en: "At the end of the riverbed Yutpa lies coiled. Its belly is swollen; water sloshes inside."
+      - who: yutpa
+        tr: "Abra. Seni aradım. Ararken susadım."
+        en: "Abra. I looked for you. Looking made me thirsty."
+      - who: abra
+        tr: "Koca denizi sana bıraktım. Yetmedi mi?"
+        en: "I left you a whole sea. Was it not enough?"
+      - who: yutpa
+        tr: "Deniz bitti."
+        en: "The sea is gone."
+      - who: abra
+        tr: "Deniz bitmez."
+        en: "A sea is never gone."
+      - who: yutpa
+        tr: "Az kaldı."
+        en: "Little is left."
+      - show: yutpa
+        tr: "Yutpa'nın gözü delikanlıya kayar. Dilini dişlerinde gezdirir."
+        en: "Yutpa's eye slides to the young man. It runs its tongue along its teeth."
+      - who: yutpa
+        sfx: ejderha_kukreme
+        tr: "Bana lokma mı getirdin?"
+        en: "Did you bring me a morsel?"
+      - show: abra
+        tr: "Abra delikanlının önüne geçer."
+        en: "Abra moves in front of the young man."
+      - show: yutpa
+        fx: shake
+        tr: "Yutpa atılır, dişlerini Abra'nın boynuna geçirir."
+        en: "Yutpa lunges and sinks its teeth into Abra's neck."
+      - show: abra
+        sfx: su_damlasi
+        tr: "Yaradan kan değil, koyu ve soğuk bir su sızar. Pulların üstünden akar; aktığı yerde yara kapanır."
+        en: "What seeps from the wound is not blood but dark, cold water. It runs over the scales, and where it runs the wound closes."
+      - who: abra
+        tr: "Derin suyun yarası tez kapanır."
+        en: "Deep water is quick to close its wounds."
+      - battle: y_yutpa
+
+  - id: su
+    title: { tr: "Su", en: "Water" }
+    music: destansi
+    ambience: dere
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A30'
+    lines:
+      - fx: shake
+        tr: "Yutpa'nın ağzından bir ırmak boşalır. Yatağı doldurur, duvarlara çarpar, tavana yükselir. Yutpa akıntının içinde karanlığa kayar."
+        en: "A river pours from Yutpa's mouth. It fills the riverbed, crashes against the walls, rises to the roof. Yutpa slides into the dark on the current."
+      - who: yutpa
+        tr: "Yine acıktım..."
+        en: "I am hungry again..."
+      - show: abra
+        tr: "Su delikanlının başını aşar. Abra gövdesini ona dolar ve yukarı atılır."
+        en: "The water closes over the young man's head. Abra wraps its body around him and surges upward."
+
+  - id: kuyu_dolu
+    music: sakin
+    bg: bg_b3_pinar.jpg
+    tint: '#3A3A30'
+    lines:
+      - sfx: su_damlasi
+        tr: "Ay ışığı. Kuyu ağzına kadar dolmuştur. Suyun üstünde küçük bir külah yüzer."
+        en: "Moonlight. The well is full to the brim. A small cap floats on the water."
+
+  - id: deniz
+    title: { tr: "Deniz", en: "The Sea" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_pinar.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: abra
+        tr: "Şafakta Abra başını kuyunun taşına koymuş dinlenir."
+        en: "At dawn Abra rests its head on the stones of the well."
+      - who: delikanli
+        face: 1
+        tr: "Geri gelir mi?"
+        en: "Will he come back?"
+      - who: abra
+        tr: "Acıkınca."
+        en: "When he is hungry."
+      - who: delikanli
+        tr: "Sen neden geldin buraya, bu kuraklığa?"
+        en: "Why did you come here, to this drought?"
+      - who: abra
+        tr: "O yutar, ben beklerim. Kaç bin yıldır. Bir gün beklemekten yoruldum."
+        en: "He swallows, and I keep watch. For thousands of years. One day I grew tired of keeping watch."
+      - show: abra
+        tr: "Oğlan koşarak gelir, külahını sudan alır, sıkar. Bir an düşünür. Sonra ıslak külahı Abra'nın burnunun ucuna koyar."
+        en: "The boy comes running, takes his cap from the water and wrings it out. He thinks for a moment. Then he sets the wet cap on the tip of Abra's nose."
+      - show: abra
+        tr: "Abra kıpırdamaz. Külah düşmesin diye soluğunu tutar."
+        en: "Abra does not move. It holds its breath so the cap won't fall."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı güler. Sonra susar; Abra'nın kalbinin ardında başka bir ses duymuştur. Ağır, karanlık, kıyısız bir su."
+        en: "The young man laughs. Then he falls silent; behind Abra's heart he has heard another sound. Heavy, dark water without a shore."
+      - who: abra
+        tr: "Sen de mi duydun?"
+        en: "Did you hear it too?"
+      - who: delikanli
+        tr: "Ne o?"
+        en: "What is it?"
+      - who: abra
+        tr: "Deniz. Kapısında kimse kalmadı."
+        en: "The sea. No one is left at its gate."

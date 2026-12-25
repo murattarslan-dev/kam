@@ -1,0 +1,129 @@
+# İkinci Sezon 4 · Bağı öğretmek
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_4
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.webp  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    portrait: ../ui/heroes/hero_bayanay_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: gizli_ders
+    title: { tr: "Gizli ders", en: "The Secret Lesson" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p1_aciklik.jpg
+    tint: '#4A5A3A'
+    lines:
+      - who: delikanli
+        face: 1
+        tr: "Bu kadar ruhu tek başıma toplayamam. Sana bağı öğreteceğim, andaş."
+        en: "I can't gather this many spirits alone. I'll teach you the bond, oath-brother."
+      - who: tarkan
+        face: 1
+        tr: "Bana mı? Bu sırrı ilk bilen benim diye seviniyordum. Şimdi bir de öğreneceğim ha?"
+        en: "Me? I was so pleased to be the first to know this secret. And now I get to learn it too?"
+      - tr: "Delikanlı onu ormana götürür. Tarkan'ın omzunda o sabah vurduğu bir tavşan vardır."
+        en: "The young man leads him into the forest. On Tarkan's shoulder hangs a hare he shot that morning."
+      - who: delikanli
+        face: 1
+        tr: "Avdan ilk payı ayır."
+        en: "Set aside the first share of the hunt."
+      - who: tarkan
+        face: 2
+        tr: "Yine mi pay? Ah... Anladım. O."
+        en: "A share again? Ah... I see. Her."
+      - show: bayanay
+        tr: "Tarkan tavşanın en iyi parçasını keser, bir kütüğün üstüne bırakır. Ağaçların arasından uzun boylu bir kadın çıkar. Teni ağaç kabuğu, saçı yosun."
+        en: "Tarkan cuts the best piece of the hare and leaves it on a stump. A tall woman steps out from among the trees. Her skin is bark, her hair moss."
+      - who: bayanay
+        tr: "Payımı unutan avcı. Bu kez kendi elinle mi getirdin?"
+        en: "The hunter who forgot my share. Have you brought it with your own hand this time?"
+      - who: tarkan
+        face: 2
+        tr: "O gece karnım açtı, aklım da boş. Ormanının hakkını yedim. Affet beni, Orman Anası."
+        en: "That night my belly was empty, and so was my head. I took what was your forest's due. Forgive me, Forest Mother."
+      - tr: "Bayanay uzun uzun bakar. Sonra payı alır."
+        en: "Bayanay looks at him for a long time. Then she takes the share."
+      - who: delikanli
+        face: 1
+        tr: "Şimdi elini uzat ama dokunma. Bağ elle kurulmaz. Önce o seni tanıyacak."
+        en: "Now reach out your hand, but don't touch her. A bond isn't made with the hand. First she has to know you."
+      - tr: "Tarkan elini uzatır. Bir süre hiçbir şey olmaz. Sonra Bayanay eğilir, avucunu koklar gibi başını yaklaştırır."
+        en: "Tarkan reaches out. For a while nothing happens. Then Bayanay bends down and brings her head close to his palm, as if catching its scent."
+      - tr: "Tarkan'ın gözleri dolar. Delikanlı başını çevirir; babasının ona ilk kez kurdun kalbini duyurduğu sabahı hatırlar."
+        en: "Tarkan's eyes fill with tears. The young man turns his head away; he remembers the morning his father first let him hear the wolf's heart."
+      - who: tarkan
+        face: 1
+        tr: "Duydum. Duydum, kardeşim."
+        en: "I heard it. I heard it, brother."
+      - who: bayanay
+        tr: "Bir daha payımı unutursan, bu kalbi duymazsın."
+        en: "Forget my share again, and you will never hear this heart."
+  - id: yol_ayrimi
+    title: { tr: "Yol ayrımı", en: "The Parting of Ways" }
+    music: mutlu
+    ambience: atlar
+    bg: bg_b1_kervan.jpg
+    tint: '#6A5A3A'
+    lines:
+      - who: kartalana
+        face: 2
+        tr: "Ruhlar dört yana dağılmış. Biz de ikiye ayrılalım. Tarkan benimle batıya."
+        en: "The spirits have scattered to the four winds. We should split in two. Tarkan comes west with me."
+      - who: delikanli
+        face: 1
+        tr: "Aybüke benimle gelsin."
+        en: "Let Aybüke come with me."
+      - tr: "Tarkan bir an delikanlının gözlerine bakar. İkisi de aynı şeyi bilir; ikisi de söylemez."
+        en: "For a moment Tarkan looks into the young man's eyes. They both know the same thing; neither says it."
+      - who: tarkan
+        face: 2
+        tr: "Ona iyi bak, andaş. O soğuğu ben de gördüm."
+        en: "Look after her, oath-brother. I've seen that cold too."
+      - who: delikanli
+        face: 2
+        tr: "Söz."
+        en: "I promise."
+      - who: aybuke
+        face: 1
+        tr: "Neyi konuşuyorsunuz siz?"
+        en: "What are you two talking about?"
+      - who: tarkan
+        face: 1
+        tr: "Senin ne kadar inatçı olduğunu, kardeşim."
+        en: "How stubborn you are, little sister."
+      - tr: "Aybüke güler. Hiçbir şey sormadan delikanlının yanına geçer."
+        en: "Aybüke laughs. Without asking anything, she steps to the young man's side."
+      - tr: "İki küçük topluluk iki ayrı yöne ayrılır. Tarkan ile Kartal Ana tepenin ardında kaybolur."
+        en: "The two small bands part in two directions. Tarkan and Mother Eagle vanish beyond the hill."

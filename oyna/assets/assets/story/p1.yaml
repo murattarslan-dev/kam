@@ -1,0 +1,209 @@
+# Önsöz 1 · Bağ dersi
+#
+# Oyunu öğreten bölüm. Metin 19 Ara anlatı belgesinin (Önsöz) açılışından,
+# sahneler bölüm planından (Ö1: açıklıkta bağ dersi, ormanda ruhlara yardım,
+# ağıla dadanan gölge + tanıtım savaşı, ocak başı). Oynanır bağ ritüeli
+# çıktı (Murat 18 Ara: anlamsız); satır türü duruyor.
+# İngilizce metin sonra eklenecek (her satıra "en:"); yoksa TR gösterilir.
+#
+# Biçim:
+#   cast: konuşanlar. portre dosyası assets/story/ altında; adında {face}
+#         varsa yeşil ekrandan kesilmiş, ifadeli boy portresidir (faces:
+#         ifade sayısı), side: sahnedeki yeri (left/right). Dosya yoksa
+#         kodla yer tutucu çizilir. cutout: true ise saydam zeminli boy
+#         görseli (ör. ../ui/heroes/ kahraman görselleri).
+#   scenes: sırayla sahneler; her sahnenin arka planı (bg: tek dosya ya da
+#           liste; listede ilk bulunan gösterilir, yeni görsel gelene dek
+#           yedeği durur; hiçbiri yoksa "tint" renginde kodla yer tutucu)
+#           ve satırları
+#   satır: { tr: ... }            anlatıcı (isim plakası yok)
+#          { who: baba, tr: ... } konuşma
+#          { show: bozkurt, tr: ... } anlatıcı, portre görünür
+#          { ritual: bag, who: bozkurt }  oynanır bağ dersi
+#          { battle: p1_yilki }   hikaye savaşı (story_battles.dart);
+#                                 kazanılınca devam eder, Geç atlamaz
+#          face: 2                ifade (karakter sahne boyunca bu ifadede
+#                                 kalır, yeni sahnede 1'e döner)
+#          fx: shake | flash      satırla birlikte ekran etkisi
+#          sfx: kilic_cekme       satır başlarken bir kez çalan ses
+#                                 (assets/audio/sfx/ dosya adı)
+#   music: sahnenin müziği (sakin, mutlu, gergin, kederli, destansi, gizemli
+#          ya da sessiz); yazılmazsa önceki sahnenin müziği sürer
+#   ambience: sahnenin ortam sesi döngüsü (orman_sabah, dere, ocak,
+#          gece_orman, ruzgar, kazan, atlar ya da yok); yazılmazsa önceki
+#          sahnenin ortam sesi sürer (assets/audio/ambience/)
+
+id: p1
+cast:
+  baba:
+    tr: Baba
+    en: Father
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  cocuk:
+    tr: Çocuk
+    en: The Boy
+    portrait: portrait_cocuk_{face}.webp  # 1 gülen, 2 meraklı, 3 korkmuş
+    faces: 3
+    side: right
+  # Yaratıklar kahraman görselleriyle (Murat 18 Ara): kesik boy görseli.
+  # Ekipteki kahraman `portrait` yerine `hero: <kimlik>` ile yazılır: oyuncu
+  # onu hangi kademeye çıkardıysa o görselle görünür (Murat 22 Ara).
+  gokboru:
+    tr: Gökbörü
+    en: Gökbörü
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+  dagiyesi:
+    tr: Dağ iyesi
+    en: Mountain Spirit
+    portrait: ../ui/heroes/hero_dagHani_1.webp
+    cutout: true
+    side: right
+  itbarak:
+    tr: Itbarak
+    en: Itbarak
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: bag
+    title: { tr: Bağ, en: The bond }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p1_aciklik.jpg
+    tint: '#3A4A3A'
+    lines:
+      - tr: Ormanın kıyısında, ağaçların seyreldiği bir açıklıkta bir baba ile oğlu diz çökmüş oturur.
+        en: "At the edge of the forest, in a clearing where the trees thin out, a father and his son kneel side by side."
+      - show: gokboru
+        tr: Karşılarında boz tüylü, iri bir kurt durur. Babanın kurdu Gökbörü'dür bu; çocuk onu kendini bildi bileli tanır.
+        en: "Before them stands a big wolf with grey fur. It is the father's wolf, Gökbörü; the boy has known him for as long as he can remember."
+      - who: baba
+        face: 1
+        tr: Hadi evlat. Elini uzat ama dokunma. Bağ elle kurulmaz. Önce o seni tanıyacak.
+        en: "Come, son. Hold out your hand, but don't touch. A bond is not made by hand. First he must know you."
+      - show: gokboru
+        tr: Kurt bir süre kıpırdamaz. Sonra burnunu çocuğun avucuna yaklaştırıp koklar.
+        en: "For a while the wolf does not move. Then he brings his nose close to the boy's palm and sniffs."
+      - show: cocuk
+        face: 2
+        tr: O an çocuk, kendi kalbinin yanında başka bir kalbin attığını duyar. Ağır, sabırlı, eski bir kalp.
+        en: "In that moment the boy hears another heart beating beside his own. Heavy, patient, old."
+      - show: cocuk
+        face: 3
+        tr: Korkuyla elini çeker. Babası güler.
+        en: "Frightened, he pulls his hand back. His father laughs."
+      - who: baba
+        face: 1
+        tr: Duydun mu?
+        en: "Did you hear it?"
+      - who: cocuk
+        face: 2
+        tr: Duydum.
+        en: "I heard it."
+      - who: baba
+        tr: İşte bağ budur. O sana boyun eğmez, sen ona sahip olmazsın. Yalnızca birbirinizi duyarsınız.
+        en: "That is the bond. He does not bow to you, and you do not own him. You simply hear each other."
+      - who: baba
+        face: 3
+        tr: Bunu kimse bilmeyecek, evlat.
+        en: "No one must know of this, son."
+      - who: cocuk
+        tr: Neden?
+        en: "Why?"
+      - who: baba
+        face: 2
+        tr: Yaratıklarla bağ kurmak zordur, evlat. Tengrilerden Kut almamış bir yürek bu yükü kaldıramaz.
+        en: "Binding with creatures is hard, son. A heart that has not received Kut from the Tengri cannot carry that weight."
+      - who: baba
+        tr: İnsanlar bunu bilmez. İnsan da bilmediğinden korkar.
+        en: "People don't know this. And people fear what they don't know."
+
+  - id: orman
+    title: { tr: Orman, en: The forest }
+    ambience: dere
+    bg: bg_p1_dere.jpg
+    tint: '#4A5A50'
+    lines:
+      - tr: O gün de, sonraki günlerde de baba ona ormanın ruhlarını gösterir; ağaçların iyelerini, suyun dibindeki gölgeleri.
+        en: "That day and the days after, his father shows him the spirits of the forest: the guardians of the trees, the shadows at the bottom of the water."
+      - tr: Dere kıyısında yaralı bir geyik bulurlar. Baba yarasını otlarla sarar, çocuk geyiğin başını tutar.
+        en: "By the stream they find a wounded deer. The father binds its wound with herbs while the boy holds its head."
+      - show: dagiyesi
+        tr: Bir sabah taşların arasında taş yüzlü bir dağ iyesine rastlarlar. Yolunu şaşırmış, yuvasını arıyordur.
+        en: "One morning, among the rocks, they come upon a stone-faced mountain spirit. It has lost its way and is looking for its home."
+      - who: baba
+        face: 1
+        tr: Ruhlar da yolunu kaybeder, evlat. Onu taşına götürelim.
+        en: "Spirits lose their way too, son. Let's take it back to its stone."
+      - show: dagiyesi
+        tr: Dağ iyesini ait olduğu kayaya geri götürürler. O günden sonra baba ıslık çaldığında o da gelir.
+        en: "They carry the mountain spirit back to the rock where it belongs. From that day on, when the father whistles, it comes too."
+
+  - id: agil
+    title: { tr: Ağıl, en: The fold }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p1_agil.jpg
+    tint: '#1E2A44'
+    lines:
+      - tr: Bir gece obanın ağıllarına kötü bir gölge dadanır. Koyunlar bağrışır, köpekler susar.
+        en: "One night an evil shadow haunts the clan's sheepfolds. The sheep bleat, the dogs fall silent."
+      - show: itbarak
+        fx: shake
+        tr: Yakından bakınca gölge değil, köpek başlı itbaraklardır.
+        en: "Up close it is no shadow, but dog-headed itbaraks."
+      - who: baba
+        face: 2
+        tr: Bağı sen tutacaksın. Ben yanındayım; sözüme kulak ver.
+        en: "You will hold the bond. I am beside you; listen to my words."
+      - battle: p1_yilki
+      - show: itbarak
+        tr: Sürüden biri kuyruğunu kıstırıp karanlığa kaçar. Yaralı olan yere yatar, boynunu uzatır.
+        en: "One of the pack tucks its tail and flees into the dark. The wounded one lies down and bares its neck."
+      - show: gokboru
+        tr: Gökbörü kaçanın ardından hırlar, sonra dişlerini yerde yatana çevirir.
+        en: "Gökbörü growls after the one that fled, then turns his teeth on the one lying on the ground."
+      - who: baba
+        face: 3
+        tr: Bırak onu. Aman dileyene diş geçirilmez.
+        en: "Leave it. No tooth is sunk into one who begs for mercy."
+      - show: itbarak
+        tr: Yaralı itbarak babaya uzun uzun bakar. Sonra topallayarak ormana girer.
+        en: "The wounded itbarak gives the father a long look. Then it limps away into the forest."
+      - tr: Sabah çobanlar ağılların çevresinde kurt izleri görür, Gök Tengri'ye şükreder.
+        en: "In the morning the shepherds find wolf tracks around the folds and thank Gök Tengri."
+      - who: baba
+        face: 1
+        tr: Gördün mü? Kimse bilmedi. Olması gerektiği gibi.
+        en: "You see? No one knew. As it should be."
+
+  - id: ocak
+    title: { tr: Ateş başı, en: By the fire }
+    music: sakin
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#5A2C14'
+    lines:
+      - tr: Baba ateşe bir parça yağ atar.
+        en: "The father throws a piece of fat into the fire."
+      - who: baba
+        face: 2
+        tr: Od Ana, ocağımız sönmesin.
+        en: "Mother Od, may our hearth never go out."
+      - tr: Obada kimse babanın gecelerini nerede geçirdiğini bilmez. Çocuk bilir.
+        en: "No one in the clan knows where the father spends his nights. The boy knows."
+      - who: cocuk
+        face: 1
+        tr: Yarın yine ormana gidecek miyiz?
+        en: "Will we go to the forest again tomorrow?"
+      - who: baba
+        face: 1
+        tr: Gideceğiz. Gökbörü artık seni de bekler.
+        en: "We will. Gökbörü waits for you now too."
+      - tr: O akşam baba kopuzunu çok uzun çalar. Bu sır, çocuğun dünyadaki en sevdiği şeydir.
+        en: "That evening the father plays his kopuz for a very long time. This secret is the thing the boy loves most in the world."

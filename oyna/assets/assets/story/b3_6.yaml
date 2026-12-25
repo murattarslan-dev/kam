@@ -1,0 +1,138 @@
+# Üçüncü Sezon 6 · Vadinin ağzı
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_6
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  erlikTarkan:
+    tr: "Tarkan (Erlik)"
+    en: "Tarkan (Erlik)"
+    portrait: portrait_tarkan_erlik_{face}.webp  # 1 soğuk gülüş, 2 zalim sevinç, 3 içindeki Tarkan (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+
+scenes:
+  - id: arkadan_gelen_atli
+    title: { tr: "Arkadan gelen atlı", en: "The Rider Behind" }
+    music: ergenekon
+    ambience: atlar
+    bg: [bg_b3_vadi_agzi.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#3A4A2A'
+    lines:
+      - tr: "Kervan dar geçitten geçip vadiye iner. Önlerinde uçsuz bir ova açılır; otlar at boyunu aşar, ırmak gürül gürül akar."
+        en: "The caravan passes through the narrow gap and descends into the valley. An endless plain opens before them; the grass is taller than a horse, the river runs loud and full."
+      - tr: "Halk ağlayarak, gülerek ovaya dağılır."
+        en: "Weeping and laughing, the people spill out across the plain."
+      - sfx: at_nali
+        tr: "Delikanlı en son geçer, geçidin ağzında durup geriye bakar. Arkalarından bir atlı gelmektedir."
+        en: "The young man passes last; at the mouth of the pass he stops and looks back. A rider is coming up behind them."
+      - who: aybuke
+        face: 1
+        tr: "Tarkan!"
+        en: "Tarkan!"
+      - tr: "Atlı geçidin ağzında atından iner. Delikanlı sevinçle ona doğru yürür. Sonra durur."
+        en: "At the mouth of the pass the rider dismounts. The young man walks toward him joyfully. Then he stops."
+      - show: erlikTarkan
+        face: 1
+        tr: "Tarkan'ın gözleri onun gözleri değildir. Derin, karanlık, çok eski bir şey bakmaktadır o gözlerden."
+        en: "Tarkan's eyes are not his eyes. Something deep, dark and very old is looking out of them."
+  - id: kartal_ana
+    title: { tr: "Kartal Ana", en: "Mother Eagle" }
+    music: erlik
+    ambience: yok
+    bg: [bg_b3_vadi_agzi.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#2A1E2A'
+    lines:
+      - who: erlikTarkan
+        face: 1
+        tr: "Kartal Ana'yı soracaksın. Söyleyeyim. Babanızın baş kamını, sizi kucağında büyüten o kadını ben öldürdüm."
+        en: "You will ask about Mother Eagle. Let me tell you. Your father's head shaman, the woman who raised you in her arms: I killed her."
+      - who: erlikTarkan
+        face: 2
+        tr: "Son anında bana baktı. O gözlerdeki korkuyu görmeliydin. Titriyordu. Kaçmak istedi, kaçamadı. Ne güzeldi."
+        en: "In her last moment she looked at me. You should have seen the fear in those eyes. She was trembling. She wanted to run, and could not. How beautiful it was."
+      - fx: shake
+        who: aybuke
+        face: 3
+        tr: "Hayır!"
+        en: "No!"
+      - tr: "Aybüke çığlık atar. Delikanlı yerinden kıpırdayamaz."
+        en: "Aybüke screams. The young man cannot move."
+      - who: delikanli
+        face: 2
+        tr: "Sen Tarkan değilsin."
+        en: "You are not Tarkan."
+      - who: erlikTarkan
+        face: 1
+        tr: "Sen benim yurduma izinsiz girdin, kam. Ben de kendime izinsiz bir yurt buldum. İçi sıcak. Andın kokuyor."
+        en: "You entered my realm uninvited, shaman. So I found myself a home uninvited. It is warm inside. It smells of your oath."
+      - who: delikanli
+        face: 3
+        tr: "Erlik."
+        en: "Erlik."
+      - sfx: kahkaha
+        who: erlikTarkan
+        face: 2
+        tr: "Hiçbir şeyi unutmam, kam. Mergen sana söylemişti."
+        en: "I forget nothing, shaman. Mergen told you so."
+  - id: savunma
+    title: { tr: "Savunma", en: "The Defence" }
+    music: gergin
+    bg: [bg_b3_vadi_agzi.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#3A2A2A'
+    lines:
+      - tr: "Tarkan'ın yaratıkları geçidin ağzını doldurur: Bayanay, Tulpar, Itbarak. Arkada Yelbeğen ve Yalçuk."
+        en: "Tarkan's creatures fill the mouth of the pass: Bayanay, Tulpar, Itbarak. Behind them, Yelbegen and Yalchuk."
+      - tr: "Halk arkada, ovadadır. Delikanlı geçidin ağzında, onlarla Tarkan'ın arasında durur."
+        en: "The people are behind him, out on the plain. The young man stands at the mouth of the pass, between them and Tarkan."
+      - who: delikanli
+        face: 3
+        tr: "Halka dokunma. Bana ne istersen yap."
+        en: "Do not touch the people. Do whatever you want to me."
+      - battle: b3_vadi
+  - id: coken_dag
+    title: { tr: "Çöken dağ", en: "The Falling Mountain" }
+    music: sessiz
+    ambience: ruzgar
+    bg: [bg_b3_coken_dag.jpg, bg_b1_sarp_yamac.jpg]
+    tint: '#4A3A2A'
+    lines:
+      - tr: "Delikanlı yere yığılır. Tarkan'ın eli son darbe için havaya kalkar."
+        en: "The young man collapses. Tarkan's hand rises for the final blow."
+      - show: erlikTarkan
+        face: 3
+        tr: "Ve tam o an, bir göz kırpımı kadar kısa bir süre, gözlerindeki karanlık çekilir."
+        en: "And at that very moment, for no longer than a blink, the darkness in his eyes withdraws."
+      - who: erlikTarkan
+        face: 3
+        tr: "An... daş..."
+        en: "Sworn... brother..."
+      - fx: flash
+        tr: "Kolu titrer. Darbe ıskalar, delikanlının yanından geçip dağa çarpar."
+        en: "His arm trembles. The blow misses, passes the young man by and strikes the mountain."
+      - sfx: deprem
+        fx: shake
+        tr: "Dağ inler. Kayalar kopar, yamaçlar çöker, geçit bir anda kapanır."
+        en: "The mountain groans. Rocks break loose, slopes collapse, and in an instant the pass is sealed."
+      - tr: "Toz dindiğinde geçit yoktur. Tarkan dağların öbür yanında kalmıştır. Delikanlı, Aybüke ve bütün halk ovada, dört yanı dağlarla çevrili kapana kısılmıştır."
+        en: "When the dust settles, the pass is gone. Tarkan is left on the other side of the mountains. The young man, Aybüke and all the people are on the plain, trapped, walled in by mountains on all four sides."

@@ -1,0 +1,228 @@
+# Kambar yan hikayesi 1 · Sudan çıkan at
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_kambar_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  demirci:
+    tr: "Demirci"
+    en: "The Blacksmith"
+  talay:
+    tr: "Talay Han"
+    en: "Talay Khan"
+    portrait: ../ui/heroes/hero_talayHan_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: gol_kiyisi
+    title: { tr: "Göl kıyısı", en: "The Lakeshore" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_irmak.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Bir obanın atları göle inmiştir, ama hiçbiri su içmez. Hepsi aynı yere, sisin içine bakar."
+        en: "A clan's horses have come down to the lake, but none of them drinks. They all stare at the same spot, into the mist."
+      - sfx: su_damlasi
+        tr: "Suyun içinden bir baş çıkar. Yelesinden su akan boz bir tay kıyıya basar, silkinir, atların arasına karışır."
+        en: "A head rises out of the water. A grey colt with water streaming from its mane steps ashore, shakes itself and slips in among the horses."
+      - show: kambar
+        tr: "Kambar olduğu yerde kalır."
+        en: "Kambar stands frozen."
+      - who: kambar
+        tr: "Bunu ben saymadım."
+        en: "That one I did not count."
+      - who: delikanli
+        tr: "Ne demek saymadın?"
+        en: "What do you mean, you didn't count it?"
+      - who: kambar
+        tr: "Bozkırda doğan her tayı bilirim. Bu bozkırda doğmadı."
+        en: "I know every foal born on the steppe. This one was not born on the steppe."
+
+  - id: gem
+    title: { tr: "Gem", en: "The Bit" }
+    music: gergin
+    ambience: atlar
+    bg: bg_p4_oba.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Obanın bütün çocukları tayın peşindedir. Bir demirci onları iter, tayın boynuna ip atar."
+        en: "All the children of the clan are running after the colt. A blacksmith pushes them aside and throws a rope around its neck."
+      - who: demirci
+        tr: "Sudan çıkan aygırın soyu olur! Bunu bağlayan bir daha yoksulluk görmez!"
+        en: "A stallion from the water founds a bloodline! Whoever ties this one down will never be poor again!"
+      - show: kambar
+        tr: "Elinde yeni dövülmüş bir gem vardır. Demir kara kara parlar. Kambar onu görünce geri basar; toynakları toprağı oyar."
+        en: "In his hand is a newly forged bit. The iron gleams black. When Kambar sees it he steps back; his hooves gouge the earth."
+      - who: delikanli
+        face: 2
+        tr: "Kambar?"
+        en: "Kambar?"
+      - who: kambar
+        tr: "Bu demirin sesini bilirim. Üç kış boynumda taşıdım."
+        en: "I know the sound of that iron. I wore it around my neck for three winters."
+      - who: demirci
+        tr: "Demir demirdir. Bir kayanın üstünde buldum, kırık bir halkaydı. Dövdüm, gem yaptım."
+        en: "Iron is iron. I found it on a rock, a broken link. I hammered it into a bit."
+      - sfx: kisneme
+        tr: "Gem tayın ağzına girer. Tay bir kez kişner, sonra sesi kesilir. Başı kendiliğinden eğilir."
+        en: "The bit goes into the colt's mouth. The colt neighs once, then falls silent. Its head bows as if by itself."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı o halkayı kendi eliyle kırdığı geceyi hatırlar. Zinciri kırmış, demiri orada bırakmıştır."
+        en: "The young man remembers the night he broke that link with his own hands. He had broken the chain and left the iron there."
+
+  - id: su_geri_alir
+    title: { tr: "Su geri alır", en: "The Water Takes Back" }
+    music: gergin
+    ambience: dere
+    bg: bg_p4_oba.jpg
+    tint: '#3A3A30'
+    lines:
+      - fx: shake
+        sfx: deprem
+        tr: "Gece olur. Göl kıyısından çekilir, sonra geri gelir. Çadırların kazıkları suyun içinde kalır."
+        en: "Night falls. The lake draws back from its shore, then returns. The tent stakes stand in water."
+      - show: talay
+        tr: "Suyun üstünde yosun sakallı bir han yürür."
+        en: "A khan with a beard of waterweed comes walking on the water."
+      - who: talay
+        tr: "Sürümden bir tay eksik."
+        en: "A colt is missing from my herd."
+      - who: demirci
+        tr: "Kıyıya çıkan benimdir!"
+        en: "What comes ashore is mine!"
+      - who: talay
+        tr: "O zaman kıyıyı da alırım."
+        en: "Then I will take the shore as well."
+      - show: dagiyesi
+        tr: "Dağ iyesi suya girer, göğsünü dalgaya verir."
+        en: "Mountain Spirit walks into the water and turns its chest to the wave."
+      - who: talay
+        tr: "Dağ da olsan ayağın ıslanır, kardeş."
+        en: "Mountain or not, your feet get wet, brother."
+      - who: dagiyesi
+        tr: "Islansın."
+        en: "Let them."
+      - fx: shake
+        tr: "Bir dalga daha gelir. Ot boyuna inmiş Arçura'yı kökün altından söker, taşlara çarpar."
+        en: "Another wave comes. It tears Archura, shrunk to the height of the grass, from under its root and throws it against the stones."
+      - show: kambar
+        tr: "Kambar suya dalar, onu ensesinden tutar, arkasına alır."
+        en: "Kambar plunges into the water, catches it by the scruff and puts it behind him."
+      - who: kambar
+        tr: "Sürüde en yaralı olan ortada yürür."
+        en: "In a herd, the most wounded one walks in the middle."
+      - show: kambar
+        tr: "Kambar hanın karşısına geçer."
+        en: "Kambar steps in front of the khan."
+      - who: kambar
+        tr: "Tayı sana ben getireceğim. Obayı bırak."
+        en: "I will bring you the colt myself. Leave the clan be."
+      - who: talay
+        tr: "İnsanların sözünü çok dinledim."
+        en: "I have listened to the promises of men too many times."
+      - who: kambar
+        tr: "Ben insan değilim. Yarım bile değilim artık; o demiri taşıdım ben."
+        en: "I am no man. Not even half of one anymore; I wore that iron."
+      - show: talay
+        fx: shake
+        tr: "Talay Han elini kaldırır. Dalga da onunla kalkar."
+        en: "Talay Khan raises his hand. The wave rises with it."
+      - battle: y_talay
+
+  - id: agzini_acmak
+    title: { tr: "Ağzını açmak", en: "Opening Its Mouth" }
+    music: sessiz
+    ambience: dere
+    bg: bg_p4_oba.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Su diz boyuna iner. Tay ortada durur, başı hâlâ eğiktir. Demirci gemi çözmeye uğraşır, çözemez."
+        en: "The water sinks to the knee. The colt stands in the middle of it, its head still bowed. The blacksmith struggles to undo the bit and cannot."
+      - who: demirci
+        tr: "Açılmıyor. Kendim yaptım, açılmıyor!"
+        en: "It won't open. I made it myself, and it won't open!"
+      - show: kambar
+        tr: "Kambar yaklaşır. Elini demire uzatır. Eli titrer; geri çeker."
+        en: "Kambar comes closer. He reaches for the iron. His hand trembles; he pulls it back."
+      - who: delikanli
+        face: 1
+        tr: "Ben yaparım."
+        en: "I'll do it."
+      - who: kambar
+        tr: "Hayır."
+        en: "No."
+      - show: kambar
+        sfx: yanma
+        tr: "Kambar demiri iki eliyle tutar. Parmaklarının altından duman çıkar. Bırakmaz."
+        en: "Kambar grips the iron with both hands. Smoke rises from under his fingers. He does not let go."
+      - fx: flash
+        sfx: zincir_kirilma
+        tr: "Demir ikiye ayrılır."
+        en: "The iron splits in two."
+      - sfx: kisneme
+        tr: "Tay başını kaldırır. Uzun uzun Kambar'ı koklar, sonra öyle bir kişner ki obanın bütün atları cevap verir."
+        en: "The colt raises its head. It smells Kambar for a long time, then neighs so loudly that every horse in the clan answers."
+
+  - id: iki_suru
+    title: { tr: "İki sürü", en: "Two Herds" }
+    music: sakin
+    ambience: dere
+    bg: bg_b1_irmak.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: talay
+        tr: "Şafakta Talay Han suyun kıyısında bekler. Tay ona doğru iki adım atar, durur, dönüp bozkıra bakar."
+        en: "At dawn Talay Khan waits at the water's edge. The colt takes two steps toward him, stops, and turns to look at the steppe."
+      - who: talay
+        tr: "Geri gelmek istemiyor."
+        en: "It does not want to come back."
+      - who: kambar
+        tr: "Ona sordun mu hiç?"
+        en: "Did you ever ask it?"
+      - show: talay
+        tr: "Talay Han bir süre susar. Sonra güler; gülüşü çakılların üstünden çekilen su gibidir."
+        en: "Talay Khan is silent for a while. Then he laughs; his laugh is like water drawing back over pebbles."
+      - who: talay
+        tr: "Baharda kıyıya insin. Anası özler."
+        en: "Let it come down to the shore in spring. Its mother will miss it."
+      - tr: "Göl kapanır. Demirci dizlerinin üstüne çöker, kırık gemi yerden alır, Kambar'a uzatır."
+        en: "The lake closes over. The blacksmith falls to his knees, picks up the broken bit and holds it out to Kambar."
+      - who: demirci
+        tr: "Bilmiyordum."
+        en: "I didn't know."
+      - who: kambar
+        tr: "Kayanın üstünde kaç halka vardı?"
+        en: "How many links were on the rock?"
+      - who: demirci
+        tr: "Bir bu vardı. Ötekileri benden önce biri toplamış. Toprakta izi duruyordu; tek tek, eğile eğile."
+        en: "Only this one. Someone had gathered the others before me. His tracks were still in the earth; one by one, stooping for each."
+      - show: kambar
+        sfx: su_damlasi
+        tr: "Kambar kırık demiri göle atar. Su onu yutar, halkalar kıyıya kadar gelir."
+        en: "Kambar throws the broken iron into the lake. The water swallows it; ripples come all the way to the shore."
+      - show: kambar
+        tr: "Tay Kambar'ın ardına düşer. Kambar parmağıyla havaya bir çentik atar."
+        en: "The colt falls in behind Kambar. Kambar cuts a notch in the air with his finger."
+      - who: kambar
+        tr: "Sekiz."
+        en: "Eight."

@@ -1,0 +1,157 @@
+# Birinci Sezon 4 · Tepegöz
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+
+id: b1_4
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.webp  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  tepegoz:
+    tr: "Tepegöz"
+    en: "Tepegöz"
+    portrait: ../ui/heroes/hero_tepegoz_2.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: bos_yurt
+    title: { tr: "Boş yurt", en: "The Empty Camp" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b1_yikik_yurt.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Dağların arasında bir yurda varırlar. Çadırların keçeleri sökülmüş, ağıllar yıkılmış. Ne koyun sesi vardır ne köpek."
+        en: "Among the mountains they reach a camp. The felt has been torn from the tents, the folds torn down. There is no bleating of sheep, no barking of dogs."
+      - tr: "Sağ kalan bir avuç insan bir kayanın dibine sinmiş, fısıltıyla konuşur. Bir ihtiyar anlatır: dağda tek gözlü bir dev yaşarmış. Her gün obalardan iki adam ve beş yüz koyun istermiş. Vermeyenin obasını yerle bir edermiş."
+        en: "A handful of survivors huddle at the foot of a rock, speaking in whispers. An old man tells them: a one-eyed giant lives on the mountain. Every day he demands two men and five hundred sheep from the clans. Whoever refuses, he razes their camp."
+      - who: tarkan
+        tr: "Kimse karşı çıkmadı mı?"
+        en: "Did no one stand against him?"
+      - tr: "İhtiyar başını sallar. Çıkanların hepsi dağdadır. Kemikleri."
+        en: "The old man nods. Everyone who did is up on the mountain. Their bones are."
+      - who: kartalana
+        tr: "Onu doğuran bir peri kızıymış. Anası giderken parmağına bir yüzük takmış. O yüzük durdukça ok ona geçmez, kılıç onu kesmez."
+        en: "He was born of a peri maiden. When his mother left, she slipped a ring onto his finger. As long as that ring stays, no arrow pierces him, no sword cuts him."
+      - who: aybuke
+        tr: "Ok geçmez, kılıç kesmez. Peki ne keser?"
+        en: "No arrow pierces, no sword cuts. Then what does?"
+      - who: kartalana
+        tr: "Yorgunluk keser, kızım. Her şeyi yorgunluk keser."
+        en: "Weariness does, my girl. Weariness cuts through everything."
+
+  - id: magara
+    title: { tr: "Mağara", en: "The Cave" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Delikanlı dağa çıkmaya karar verir. Tarkan da yayını alır."
+        en: "The young man decides to climb the mountain. Tarkan takes up his bow too."
+      - who: delikanli
+        face: 3
+        tr: "Sen kal."
+        en: "You stay."
+      - who: tarkan
+        tr: "Yaratıkların senin, yayım benim. Biri gece yarısı ormana gidiyor diye öbürü çadırda mı yatacak?"
+        en: "The creatures are yours, the bow is mine. Should one lie in the tent just because the other goes to the forest at midnight?"
+      - tr: "Mağaranın ağzına vardıklarında yer titrer."
+        en: "When they reach the mouth of the cave, the ground trembles."
+      - show: tepegoz
+        sfx: dev_bogurme
+        fx: shake
+        tr: "Mağaradan bir dev çıkar. Alnının ortasında tek bir göz, avuç kadar parmağında ince bir yüzük."
+        en: "A giant comes out of the cave. A single eye in the middle of his forehead; on a finger as big as a palm, a thin ring."
+      - who: tepegoz
+        tr: "Taze et kokusu! Bugün haracı kendi ayağıyla getirmişler."
+        en: "The smell of fresh meat! Today the tribute walked here on its own feet."
+      - battle: b1_tepegoz
+
+  - id: kizgin_sis
+    title: { tr: "Kızgın şiş", en: "The Red-Hot Spit" }
+    music: gergin
+    ambience: ocak
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tepegoz
+        tr: "Savaşın en zor anında bozkır tarafından nal sesleri gelir. Zincirini kırdığı yılkı iyesi dörtnala gelip devin karşısına dikilmiştir; kimse çağırmamıştır onu. Dev sonunda yorulur. Yaralı, mağarasının ağzına yığılır ve kısa süre sonra horlamaya başlar."
+        en: "At the hardest moment of the fight, hoofbeats come from the steppe. The herd spirit whose chain he broke has galloped up and planted itself before the giant; no one called it. At last the giant tires. Wounded, he slumps at the mouth of his cave, and soon he begins to snore."
+      - tr: "Tarkan mağaranın önündeki ateşe bir şiş sokar. Şişin ucu kızarır, sonra beyazlaşır."
+        en: "Tarkan thrusts a spit into the fire in front of the cave. Its tip glows red, then white."
+      - who: delikanli
+        face: 2
+        tr: "Ne yapıyorsun?"
+        en: "What are you doing?"
+      - who: tarkan
+        tr: "Ok geçmiyorsa, ateş geçer."
+        en: "If an arrow can't pierce him, fire will."
+      - tr: "Tarkan sessizce devin yanına sokulur."
+        en: "Tarkan creeps up beside the giant without a sound."
+      - sfx: dev_bogurme
+        fx: shake
+        tr: "Şişi devin tek gözüne saplar. Dev böğürerek doğrulur, elleriyle yüzünü kapar, kayaları devirerek dağların arasına kaçar."
+        en: "He drives the spit into the giant's single eye. Bellowing, the giant rears up, clutches his face, and flees into the mountains, toppling rocks as he goes."
+      - tr: "Delikanlı devin uzaklaşan böğürtüsünü uzun süre dinler. Sonra yılkı iyesine döner. Elini uzatır, dokunmaz. Aynı ağır, yorgun kalbi duyar; ama bu kez gitmek istemeyen bir kalp. Kambar o günden sonra onun yanında kalır."
+        en: "For a long time the young man listens to the giant's bellowing fade. Then he turns to the herd spirit. He holds out his hand, but does not touch. He hears the same heavy, weary heart; but this time a heart that does not want to leave. From that day on, Kambar stays by his side."
+
+  - id: ant
+    title: { tr: "Ant", en: "The Oath" }
+    music: destansi
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#5A2C14'
+    lines:
+      - tr: "O gece yurdun insanları yıllardır ilk kez ateş yakar. İki delikanlı, Aybüke ve Kartal Ana kendi ateşlerinin başında oturur."
+        en: "That night the people of the camp light a fire for the first time in years. The two young men, Aybüke and Mother Eagle sit at a fire of their own."
+      - show: kartalana
+        tr: "Kartal Ana bir ağaç kâseye kımız doldurur."
+        en: "Mother Eagle fills a wooden bowl with kumis."
+      - who: kartalana
+        tr: "Bugün biri ötekinin canı için kendi canını ortaya koydu. Böyle bir günden sonra ant içilir."
+        en: "Today one of you put his life on the line for the other's. After a day like this, an oath is sworn."
+      - sfx: kam_davulu
+        tr: "Kartal Ana davulunu çalar. Tarkan bıçağıyla avucunu keser, bir damla kanını kâseye akıtır. Delikanlı da keser."
+        en: "Mother Eagle beats her drum. Tarkan cuts his palm with his knife and lets a drop of blood fall into the bowl. The young man cuts his too."
+      - who: kartalana
+        tr: "Gök tanık olsun, yer tanık olsun. Su tanık olsun, ateş tanık olsun."
+        en: "Let the sky bear witness, let the earth bear witness. Let water bear witness, let fire bear witness."
+      - who: tarkan
+        tr: "Canım senin canına siper."
+        en: "My life is a shield for yours."
+      - who: delikanli
+        face: 1
+        tr: "Canım senin canına siper."
+        en: "My life is a shield for yours."
+      - who: kartalana
+        tr: "Bu andı bozanı ok bulsun, kılıç bulsun."
+        en: "Whoever breaks this oath, may the arrow find him, may the sword find him."
+      - tr: "İki delikanlı kâseden sırayla içer. Delikanlı o geceden sonra Tarkan’ın andaşıdır."
+        en: "The two young men drink from the bowl in turn. From that night on, the young man is Tarkan's sworn brother."
+      - show: aybuke
+        tr: "Aybüke ateşin öbür yanından onları izler. Bir şey söylemez."
+        en: "Aybüke watches them from the other side of the fire. She says nothing."

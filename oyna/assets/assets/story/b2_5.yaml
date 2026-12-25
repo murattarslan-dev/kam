@@ -1,0 +1,92 @@
+# İkinci Sezon 5 · Hüma
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_5
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    portrait: ../ui/heroes/hero_huma_1.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: obadan_obaya
+    title: { tr: "Obadan obaya", en: "From Clan to Clan" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_p4_oba.jpg
+    tint: '#5A4A3A'
+    lines:
+      - tr: "Günler geçer. Delikanlı ile Aybüke obadan obaya yürür."
+        en: "Days pass. The young man and Aybüke walk from clan to clan."
+      - tr: "Bir obada ahıra giren bir gölgeyi kovarlar, bir başkasında lohusa kadının başında bekleyen bir ruhu."
+        en: "In one clan they drive off a shadow that crept into the stable; in another, a spirit lurking over a woman who has just given birth."
+      - tr: "Korkmuş insanlar onlara önce kuşkuyla, sonra minnetle bakar."
+        en: "Frightened people look at them first with suspicion, then with gratitude."
+      - tr: "Aybüke her obada biraz daha az konuşur. Ama delikanlı ona baktığında hep gülümser."
+        en: "With every clan Aybüke speaks a little less. But whenever the young man looks at her, she smiles."
+  - id: ak_kus
+    title: { tr: "Ak kuş", en: "The White Bird" }
+    music: gergin
+    ambience: ruzgar
+    bg: [bg_b2_kayali_bozkir.jpg, bg_b1_kervan.jpg]
+    tint: '#8A7A5A'
+    lines:
+      - sfx: kanat_cirpma
+        show: huma
+        tr: "Gökyüzünde bembeyaz bir kuş, peşinde havlayan bir itbarak sürüsü. Kuş yaralıdır; kanadı her çırpışta biraz daha aşağı iner."
+        en: "A snow-white bird in the sky, a pack of baying itbaraks on its heels. The bird is wounded; with every beat its wing sinks a little lower."
+      - who: aybuke
+        face: 3
+        tr: "Hüma! Bu Hüma kuşu! Gölgesi kimin başına düşerse..."
+        en: "Hüma! That's the Hüma bird! Whoever its shadow falls upon..."
+      - who: delikanli
+        face: 3
+        tr: "Önce yaşasın da gölgesini sonra konuşuruz."
+        en: "Let it live first; we can talk about its shadow later."
+      - battle: b2_huma
+  - id: golge
+    title: { tr: "Gölge", en: "The Shadow" }
+    music: sakin
+    ambience: ruzgar
+    bg: [bg_b2_kayali_bozkir.jpg, bg_b1_kervan.jpg]
+    tint: '#8A5A3A'
+    lines:
+      - show: huma
+        tr: "Hüma bir kayanın üstüne konar. Kanadındaki yarayı gagasıyla düzeltir. Delikanlıya uzun uzun bakar."
+        en: "Hüma lands on a rock. It tends the wound on its wing with its beak. It looks at the young man for a long time."
+      - tr: "Delikanlı elini uzatır ama dokunmaz. Bir süre hiçbir şey olmaz."
+        en: "The young man reaches out, but doesn't touch it. For a while nothing happens."
+      - sfx: kanat_cirpma
+        tr: "Sonra Hüma kanatlanır, delikanlının başının üstünde bir kez döner ve omzuna konar. Gölgesi delikanlının yüzüne düşer."
+        en: "Then Hüma takes wing, circles once above the young man's head and lands on his shoulder. Its shadow falls across his face."
+      - who: aybuke
+        face: 1
+        tr: "Gördün mü? Gölgesi senin başına düştü. Han olacaksın sen."
+        en: "Did you see? Its shadow fell on you. You're going to be a khan."
+      - who: delikanli
+        face: 2
+        tr: "Ben mi? Benim bir obam bile yok."
+        en: "Me? I don't even have a clan."
+      - tr: "Aybüke güler. Uzun zamandır ilk kez gerçekten güler."
+        en: "Aybüke laughs. For the first time in a long while, she truly laughs."
+      - tr: "Delikanlı ona bakar: içinde o soğuk şey varken bile gülebiliyor, şakalaşabiliyor, yaşamaya devam ediyor."
+        en: "The young man watches her: even with that cold thing inside her, she can laugh, she can joke, she goes on living."
+      - tr: "Hüma hiç ses çıkarmaz. Ama o geceden sonra delikanlının yanından ayrılmaz."
+        en: "Hüma makes no sound. But from that night on, it never leaves the young man's side."

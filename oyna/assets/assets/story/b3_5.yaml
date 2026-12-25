@@ -1,0 +1,76 @@
+# Üçüncü Sezon 5 · Nöbet
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_5
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kadin:
+    tr: "Kadın"
+    en: "A Woman"
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.webp  # 1 yorgun, 2 korkmuş, 3 minnettar
+    faces: 3
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+
+scenes:
+  - id: atesler
+    title: { tr: "Ateşler", en: "The Fires" }
+    music: sakin
+    ambience: ocak
+    bg: [bg_b1_kamp_atesi.jpg]
+    tint: '#3A2A1E'
+    lines:
+      - tr: "Her gece kervan çember olup durur. Delikanlı ateşlerin çevresinde nöbet tutar; Kambar bir yanında, Abra öbür yanında."
+        en: "Every night the caravan halts in a ring. The young man keeps watch around the fires; Kambar on one side, Abra on the other."
+      - tr: "Bir gece bir kadın yanına gelir. Elinde bir parça ekmek vardır."
+        en: "One night a woman comes to him. She holds a piece of bread."
+      - who: kadin
+        tr: "Yesene. Bütün gece ayaktasın."
+        en: "Eat, will you. You are up all night."
+      - show: kambar
+        tr: "Delikanlı ekmeği alır. Kadın gitmez; yanına oturur. Sonra bir başkası gelir. Sonra bir çocuk, Kambar'ın sırtına yaslanıp uyur."
+        en: "The young man takes the bread. The woman does not leave; she sits beside him. Then another comes. Then a child falls asleep leaning against Kambar's back."
+      - who: yasli
+        face: 3
+        tr: "Biz senin yaratıklarından korkuyorduk. Şimdi onlar olmadan uyuyamıyoruz."
+        en: "We used to fear your creatures. Now we cannot sleep without them."
+  - id: daglar
+    title: { tr: "Dağlar", en: "The Mountains" }
+    music: destansi
+    ambience: ruzgar
+    bg: [bg_b3_tepe.jpg, bg_b2_kayali_bozkir.jpg]
+    tint: '#5A5A3A'
+    lines:
+      - tr: "Aylar sonra bir sabah delikanlı ile Aybüke bir tepenin üstüne çıkar."
+        en: "Months later, one morning, the young man and Aybüke climb to the top of a hill."
+      - tr: "Uzakta, ufkun ucunda, dört yanı birbirine kenetlenmiş dağlar görünür. Dağların ortasında yeşil bir pus."
+        en: "Far away, at the edge of the horizon, mountains appear, locked together on all four sides. In their midst, a green haze."
+      - who: aybuke
+        face: 1
+        tr: "Ozan doğru söylemiş."
+        en: "The bard told the truth."
+      - who: delikanli
+        face: 1
+        tr: "Ozanlar hep doğru söyler. Yalnızca ne zaman olacağını söylemezler."
+        en: "Bards always tell the truth. They just never say when."

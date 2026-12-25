@@ -1,0 +1,203 @@
+# Hüma yan hikayesi 1 · Kimin başına
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_huma_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    hero: huma  # oyuncunun kademesiyle
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  coban:
+    tr: "Bir çoban"
+    en: "A Shepherd"
+  bey:
+    tr: "Bey"
+    en: "The Bey"
+  ebe:
+    tr: "Ebe"
+    en: "The Midwife"
+  ana:
+    tr: "Genç ana"
+    en: "The Young Mother"
+
+scenes:
+  - id: gunesin_alti
+    title: { tr: "Güneşin altı", en: "Under the Sun" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Bir tepenin üstünde ipek kaftanlı bir bey, kollarını açmış, göğe bakarak durur. Yanındakiler ondan on adım uzaktadır."
+        en: "On top of a hill stands a bey in a silk caftan, arms outstretched, staring at the sky. His men keep ten paces away from him."
+      - show: huma
+        tr: "Delikanlı omzuna bakar. Hüma başını kanadının altına sokmuştur."
+        en: "The young man looks at his shoulder. Hüma has tucked its head under its wing."
+      - who: coban
+        tr: "Üç gündür böyle. Kuşun gölgesi düşecekmiş, han olacakmış."
+        en: "Three days he's been like that. The bird's shadow will fall on him, he says, and he'll be khan."
+      - who: delikanli
+        tr: "Ya başkasının üstüne düşerse?"
+        en: "And if it falls on someone else?"
+      - who: coban
+        tr: "O yüzden kimse dışarı çıkamıyor. Güneşe çıkanı kırbaçlıyor."
+        en: "That's why no one is allowed out. He whips anyone who steps into the sun."
+      - tr: "Obanın bütün kapıları kapalıdır. Yalnız bir çadırın önünde kadınlar oturur. Kapıya kırmızı bir ip bağlanmıştır."
+        en: "Every door in the clan is shut. Women sit before one tent only. A red thread is tied to its door."
+
+  - id: ses_cikarmayan
+    title: { tr: "Ses çıkarmayan", en: "The One Who Makes No Sound" }
+    music: kederli
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Beşikte iki günlük bir kız çocuğu yatar. Gözleri kapalıdır. Doğduğundan beri ağlamamıştır."
+        en: "In the cradle lies a baby girl, two days old. Her eyes are closed. She has not cried since she was born."
+      - who: ebe
+        tr: "Soluğu var. Ama sanki gelmeye karar vermemiş."
+        en: "She has breath. But it's as if she hasn't made up her mind to come."
+      - who: ana
+        tr: "Babam görmeye gelmedi. Kız dediler, tepeye çıktı."
+        en: "My father never came to see her. They told him it was a girl, and he went up the hill."
+      - show: huma
+        tr: "Hüma delikanlının omzunda doğrulur. İlk kez başını beşiğe doğru uzatır."
+        en: "Hüma straightens on the young man's shoulder. For the first time it stretches its head toward the cradle."
+      - tr: "Dışarıdan zincir sesi gelir."
+        en: "From outside comes the sound of chains."
+
+  - id: kusu_indirin
+    title: { tr: "Kuşu indirin", en: "Bring Down the Bird" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#3A3A30'
+    lines:
+      - sfx: bozkurt_hirlama
+        tr: "Bey çadırın önündedir. Üç itbarak zincirlerini gerer. Delikanlı onları tanır: Hüma'yı gökte kovalayan sürünün havlayışıdır bu."
+        en: "The bey stands before the tent. Three itbaraks strain at their chains. The young man knows them: this is the barking of the pack that hunted Hüma across the sky."
+      - who: bey
+        tr: "Demek bana gelirken senin omzuna konmuş. Kuşu ver."
+        en: "So it was on its way to me and landed on your shoulder. Give me the bird."
+      - who: delikanli
+        face: 3
+        tr: "Kimsenin kuşu değil o."
+        en: "It is no one's bird."
+      - who: bey
+        tr: "O kanadı kırdırdım ki uzağa gidemesin. Gölgesi benim hakkım!"
+        en: "I had that wing broken so it couldn't go far. Its shadow is mine by right!"
+      - show: delikanli
+        tr: "Delikanlı omzunda küçük bir ürperti duyar. Sonra omzu hafifler."
+        en: "The young man feels a small shiver on his shoulder. Then his shoulder grows light."
+      - show: huma
+        sfx: kanat_cirpma
+        tr: "Hüma havalanır. Beyin başının üstünden geçer, durmaz. Güneş ile çadırın arasına doğru döner."
+        en: "Hüma takes flight. It passes over the bey's head and does not stop. It turns toward the place between the sun and the tent."
+      - who: bey
+        tr: "İndirin onu!"
+        en: "Bring it down!"
+      - show: huma
+        tr: "Hüma'nın gölgesi, çadıra varmadan önce Kambar'ın üstünden geçer."
+        en: "Before it reaches the tent, Hüma's shadow passes over Kambar."
+      - show: kambar
+        sfx: zincir_kirilma
+        tr: "En öndeki itbarak atılır. Kambar bir kez vurur. Kalın zincir ortasından kopar."
+        en: "The foremost itbarak lunges. Kambar strikes once. The thick chain snaps in the middle."
+      - who: kambar
+        tr: "Bu benim gücüm değildi."
+        en: "That was not my strength."
+      - who: bey
+        tr: "O gölge benimdi!"
+        en: "That shadow was mine!"
+      - fx: shake
+        sfx: zincir_kirilma
+        tr: "Öteki zincirler de çözülür."
+        en: "The other chains are loosed as well."
+      - battle: y_bey
+
+  - id: golge
+    title: { tr: "Gölge", en: "The Shadow" }
+    music: sessiz
+    ambience: yok
+    bg: bg_p1_cadir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: huma
+        tr: "Hüma çadırın tepesinde, duman deliğinin üstünde kanatlarını açar. Gölgesi içeri süzülür, yere değer, beşiğe tırmanır."
+        en: "Above the tent, over the smoke hole, Hüma spreads its wings. Its shadow glides inside, touches the floor, climbs the cradle."
+      - tr: "Çocuğun yüzünden geçer."
+        en: "It passes over the child's face."
+      - tr: "Bir an hiçbir şey olmaz."
+        en: "For a moment nothing happens."
+      - fx: flash
+        tr: "Sonra çocuk ağlar. İncecik, öfkeli, bütün obanın duyduğu bir ağlama."
+        en: "Then the child cries. A thin, furious cry that the whole clan hears."
+
+  - id: kapilar
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Kapılar birer birer açılır."
+        en: "One by one, the doors open."
+      - who: bey
+        tr: "Bir kıza... Hanlığı bir kıza verdi."
+        en: "To a girl... It gave the khanate to a girl."
+      - who: ebe
+        tr: "Hanlık vermedi, bey. Soluk verdi."
+        en: "It gave no khanate, bey. It gave breath."
+      - tr: "Genç ana çocuğu kucağına alır, dışarı çıkar, babasının önünde durur. Bey başını çevirir. Çocuk elini uzatır, kaftanının ucunu yakalar, bırakmaz."
+        en: "The young mother takes the child in her arms, comes out and stands before her father. The bey turns his head away. The child reaches out, catches the edge of his caftan and does not let go."
+      - tr: "Beyin kolları iki yanına düşer. Üç gündür ilk kez."
+        en: "The bey's arms fall to his sides. For the first time in three days."
+
+  - id: zincirler
+    title: { tr: "Zincirler", en: "Chains" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: delikanli
+        sfx: zincir_kirilma
+        tr: "İtbaraklar yaralı, bir arada otururlar. Delikanlı boyunlarındaki halkaları söker."
+        en: "The itbaraks sit huddled together, wounded. The young man takes the rings off their necks."
+      - who: delikanli
+        face: 2
+        tr: "Bunları nereden buldun?"
+        en: "Where did you get them?"
+      - who: bey
+        tr: "Satın aldım. Satan insan değildi. Kendi soylarındandı."
+        en: "I bought them. The seller was no man. He was one of their own kind."
+      - tr: "İtbaraklar birbirine sokulup bozkıra yürür. Hiçbiri havlamaz."
+        en: "The itbaraks walk off into the steppe, pressed close together. Not one of them barks."
+      - show: huma
+        sfx: kanat_cirpma
+        tr: "Hüma geri gelir, delikanlının omzuna konar. Beşikte tek bir ak tüy kalmıştır."
+        en: "Hüma comes back and settles on the young man's shoulder. In the cradle, a single white feather remains."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı başını çevirir. Kuşun tüylerinde bir koku vardır. Ilık bir koku; bir yerden bilir, ama nereden, çıkaramaz."
+        en: "The young man turns his head. There is a scent in the bird's feathers. A warm scent; he knows it from somewhere, but he cannot tell where."
+      - who: delikanli
+        face: 1
+        tr: "Seni daha önce gördüm mü ben?"
+        en: "Have I seen you before?"
+      - show: huma
+        tr: "Hüma ona bakar. Sonra başını kanadının altına sokar, uyur."
+        en: "Hüma looks at him. Then it tucks its head under its wing and sleeps."

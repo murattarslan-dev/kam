@@ -1,0 +1,113 @@
+# Birinci Sezon 10 · Yer değiştirme
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+
+id: b1_10
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  alpertunga:
+    tr: "Alp Er Tunga"
+    en: "Alp Er Tunga"
+    portrait: portrait_alpertunga_{face}.webp  # 1 dalgın, 2 öfkeli
+    faces: 2
+    side: left
+
+scenes:
+  - id: semruk_bekliyor
+    title: { tr: "Semruk bekliyor", en: "Semruk waits" }
+    music: kederli
+    ambience: ocak
+    bg: bg_b1_irmak_ates.jpg
+    tint: '#4A3A30'
+    lines:
+      - tr: "Savaştan sonra Tamag yeniden sessizliğine gömülür. Semruk kanatlarını yere sermiş bekler."
+        en: "After the battle Tamag sinks back into its silence. Semruk waits with its wings spread on the ground."
+      - show: delikanli
+        face: 1
+        tr: "Delikanlı babasının elini tutar. Elleri ilk kez babasının elinden sıcaktır."
+        en: "The young man takes his father's hand. For the first time his hands are warmer than his father's."
+      - who: delikanli
+        tr: "Hadi, baba."
+        en: "Come, father."
+      - show: baba
+        face: 2
+        tr: "Ama babası ondan önce davranır. Alp Er Tunga’ya döner."
+        en: "But his father moves first. He turns to Alp Er Tunga."
+      - who: baba
+        tr: "Git. Senin yerin burası değil."
+        en: "Go. This is not your place."
+      - who: baba
+        face: 1
+        tr: "Benim yerim burası."
+        en: "My place is here."
+
+  - id: goge
+    title: { tr: "Göğe", en: "To the sky" }
+    music: destansi
+    bg: bg_b1_irmak_ates.jpg
+    tint: '#4A3A30'
+    lines:
+      - show: alpertunga
+        tr: "Alp Er Tunga uzun uzun bakar. Önce babaya, sonra delikanlıya."
+        en: "Alp Er Tunga looks for a long time. First at the father, then at the young man."
+      - tr: "Sonra bir şey söylemeden Semruk’un sırtına biner."
+        en: "Then, without a word, he climbs onto Semruk's back."
+      - sfx: kanat_cirpma
+        fx: flash
+        tr: "Semruk onu karanlığın içinden yukarıya, Uçmağ’a taşır. Bir an bütün Tamag aydınlanır, sonra yeniden solar."
+        en: "Semruk carries him up through the darkness, to Uchmag. For a moment all of Tamag lights up, then fades again."
+      - tr: "Yaşlı hükümdarın intikamı onunla birlikte göğe yükselir. Dinip dinmediğini kimse bilmez."
+        en: "The old ruler's vengeance rises to the sky with him. Whether it has been quenched, no one knows."
+
+  - id: veda
+    title: { tr: "Veda", en: "Farewell" }
+    music: kederli
+    ambience: ocak
+    bg: bg_b1_irmak_ates.jpg
+    tint: '#4A3A30'
+    lines:
+      - who: delikanli
+        face: 2
+        tr: "Neden?"
+        en: "Why?"
+      - show: baba
+        face: 1
+        tr: "Babası cevap vermez. Elini oğlunun saçlarına koyar, yıllar önce son gecesinde yaptığı gibi. Öyle kalır."
+        en: "His father does not answer. He lays his hand on his son's hair, as he did on his last night years ago. And stays like that."
+      - who: baba
+        tr: "Seni çok özledim, evlat."
+        en: "I missed you so much, son."
+      - tr: "Delikanlı başını babasının göğsüne yaslar. Ateş çıtırdar. Burada bile."
+        en: "The young man rests his head on his father's chest. The fire crackles. Even here."
+
+  - id: isiga_dogru
+    title: { tr: "Işığa doğru", en: "Toward the light" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b1_basamak_isik.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Delikanlı kuru dereden geçer. Deli Dumrul köprünün başında ona el sallar; bu kez akçe istemez."
+        en: "The young man crosses the dry stream. Deli Dumrul waves to him from the head of the bridge; this time he asks for no coins."
+      - tr: "Basamakları çıkar. Önce bir yıldız kadar ışık görünür, sonra bir pencere, sonra bir kapı."
+        en: "He climbs the steps. First a light the size of a star appears, then a window, then a door."
+      - show: delikanli
+        face: 1
+        tr: "Babası Tamag’da kalmıştır. Ama delikanlı artık orasının bir yer olduğunu bilir."
+        en: "His father has stayed in Tamag. But now the young man knows that it is a place."
+      - show: delikanli
+        face: 3
+        tr: "Şahmeran ise hâlâ bir yerlerdedir."
+        en: "And Shahmaran is still out there somewhere."

@@ -1,0 +1,159 @@
+# Önsöz 2 · Şahmeran
+#
+# Metin 19 Ara anlatı belgesinin Önsöz'ünden; sahneler bölüm planından
+# (eve dönüş ve susan orman, Şahmeran ve kehanet, savaş, o gece ocak başı).
+# Kehanet Murat'ın metni, aynen ve girişsiz (Murat 19 Ara 23:30).
+# "geri dönecek" yerine "devam edecek": Murat 24 Ara.
+# Savaş kazanılınca Şahmeran yaralanıp kaçar (anlatıdaki gibi).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: p2
+cast:
+  baba:
+    tr: Baba
+    en: Father
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  cocuk:
+    tr: Çocuk
+    en: The Boy
+    portrait: portrait_cocuk_{face}.webp  # 1 gülen, 2 meraklı, 3 korkmuş
+    faces: 3
+    side: right
+  gokboru:
+    tr: Gökbörü
+    en: Gökbörü
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+  sahmeran:
+    tr: Şahmeran
+    en: Shahmaran
+    portrait: ../ui/heroes/hero_sahmeran_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: donus
+    title: { tr: Eve dönüş, en: Homeward }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p2_orman.jpg
+    tint: '#5A4630'
+    lines:
+      - tr: Bir akşamüstü baba ile oğul ormandan eve dönerler. Gökbörü önlerinden yürür.
+        en: "One late afternoon father and son walk home from the forest. Gökbörü pads ahead of them."
+      - who: cocuk
+        face: 1
+        tr: Baba, bir gün ben de ıslık çalınca gelecekler mi?
+        en: "Father, one day when I whistle, will they come to me too?"
+      - who: baba
+        face: 1
+        tr: Islıkla gelmezler, evlat. Seni duydukları için gelirler.
+        en: "They don't come for a whistle, son. They come because they hear you."
+
+  - id: sessizlik
+    music: sessiz
+    ambience: yok
+    bg: bg_p2_orman.jpg
+    tint: '#5A4630'
+    lines:
+      - tr: Orman birden susar. Kuşlar kesilir, yaprakların hışırtısı durur.
+        en: "Suddenly the forest goes silent. The birds stop, the rustle of leaves dies away."
+      - show: gokboru
+        sfx: bozkurt_hirlama
+        tr: Gökbörü tüylerini kabartıp hırlar.
+        en: "Gökbörü bristles and growls."
+      - tr: Ağaçların arasından önce bir koku gelir; nemli toprak ve ezilmiş otlar gibi.
+        en: "First a smell drifts from between the trees, like damp earth and crushed grass."
+
+  - id: sahmeran
+    title: { tr: Şahmeran, en: Shahmaran }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_p2_sis.jpg
+    tint: '#3E4A48'
+    lines:
+      - show: sahmeran
+        sfx: yilan_tislama
+        tr: Sonra o görünür. Belden yukarısı kadın, belden aşağısı yılan; başında taç gibi duran pullarıyla Şahmeran.
+        en: "Then she appears. A woman above the waist, a serpent below, her scales rising on her head like a crown: Şahmeran."
+      - show: baba
+        face: 3
+        tr: Baba çocuğu arkasına çeker. Şahmeran onlara değil, havaya bakar. Uzun uzun koklar.
+        en: "The father pulls the boy behind him. Şahmeran does not look at them but at the air. She breathes it in, long and slow."
+      - who: sahmeran
+        tr: Bu koku... Bu kokuyu bir insan taşıyamaz.
+        en: "This scent... No human could carry this scent."
+      - who: sahmeran
+        tr: Nerededir o? Buradan geliyor.
+        en: "Where is she? It comes from here."
+      - show: cocuk
+        face: 3
+        tr: Gözleri çocuğu bulur. Çocuk o gözlerin içinde kendini görür; ama kendisinden büyük, kendisinden yorgun birini.
+        en: "Her eyes find the boy. In them the boy sees himself; but someone older than him, wearier than him."
+      - show: sahmeran
+        tr: Şahmeran'ın yüzü değişir, sanki korkunç ve güzel bir şeye aynı anda bakıyordur. Bir adım yaklaşır.
+        en: "Şahmeran's face changes, as if she were looking at something terrible and beautiful at once. She comes a step closer."
+      - who: sahmeran
+        tr: "Kurdun dişine kan değecek.\nKızıl elmadan vaz geçecek."
+        en: "Blood will touch the wolf's fang.\nThe Red Apple will be forsaken."
+      - who: sahmeran
+        tr: "Dört kişi çıkılan yoldan,\nBir kişi devam edecek."
+        en: "Of four who set out on the road,\nonly one will go on."
+      - who: sahmeran
+        tr: "Kahramanlar birden olmaz.\nİleri gitmek için ok, önce geri çekilecek."
+        en: "No hero is made at once.\nTo fly forward, the arrow must first be drawn back."
+      - show: baba
+        face: 3
+        sfx: kilic_cekme
+        fx: flash
+        tr: Baba kılıcını çeker. Gökbörü atılır.
+        en: "The father draws his sword. Gökbörü leaps."
+      - battle: p2_sahmeran
+      - show: sahmeran
+        sfx: yilan_tislama
+        fx: shake
+        tr: Şahmeran geri çekilirken kuyruğunu savurur. Baba araya girer, kılıç pulları yarar.
+        en: "As Şahmeran pulls back she lashes her tail. The father steps in between, and his sword splits her scales."
+      - tr: Şahmeran tıslayarak ağaçların arasına süzülür ve kaybolur.
+        en: "Hissing, Şahmeran glides between the trees and is gone."
+
+  - id: siyrik
+    music: sessiz
+    ambience: orman_sabah
+    bg: bg_p2_orman.jpg
+    tint: '#5A4630'
+    lines:
+      - tr: Orman yeniden konuşmaya başladığında baba hâlâ ayaktadır.
+        en: "When the forest begins to speak again, the father is still standing."
+      - show: baba
+        face: 2
+        tr: Kolunda ince bir sıyrık vardır, o kadar.
+        en: "There is a thin scratch on his arm, nothing more."
+
+  - id: gece
+    title: { tr: O gece, en: That night }
+    music: kederli
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#5A2C14'
+    lines:
+      - tr: O gece ateşin başında babası çok sessizdir. Kolunu sarmış, kimseye göstermez.
+        en: "That night by the fire his father is very quiet. He has bound his arm and shows it to no one."
+      - sfx: baykus
+        tr: Uzaktan bir baykuş öter.
+        en: "An owl hoots in the distance."
+      - who: cocuk
+        face: 2
+        tr: Baba, o ne demek istedi?
+        en: "Father, what did she mean?"
+      - who: baba
+        face: 1
+        tr: Yaşlı bir yılanın sayıklamaları.
+        en: "The ravings of an old snake."
+      - show: baba
+        face: 2
+        tr: Gülümser. Ama gülümsemesi gözlerine çıkmaz.
+        en: "He smiles. But the smile never reaches his eyes."

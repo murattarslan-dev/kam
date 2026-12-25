@@ -1,0 +1,186 @@
+# Birinci Sezon 8 · Ayna dünya
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+
+id: b1_8
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_3.webp
+    cutout: true
+    side: left
+  alkarisi:
+    tr: "Al Karısı"
+    en: "Al Karısı"
+    portrait: ../ui/heroes/hero_alKarisi_2.webp
+    cutout: true
+    side: left
+  alpertunga:
+    tr: "Alp Er Tunga"
+    en: "Alp Er Tunga"
+    portrait: portrait_alpertunga_{face}.webp  # 1 dalgın, 2 öfkeli
+    faces: 2
+    side: left
+
+scenes:
+  - id: soluk_irmak
+    title: { tr: "Soluk ırmak", en: "The pale river" }
+    music: gergin
+    ambience: dere
+    bg: bg_b1_irmak.jpg
+    tint: '#3E4A50'
+    lines:
+      - tr: "Irmağın kıyısında bir kadın oturur, sırtı dönük, uzun saçlarını tarar. Saçları yere kadar iner."
+        en: "On the riverbank a woman sits with her back turned, combing her long hair. Her hair reaches the ground."
+      - show: alkarisi
+        tr: "Kadın döner. Yüzü güzeldir; ama ayakları ters basar, ve gözleri sıcak bir şeye bakan aç bir hayvanın gözleri gibidir."
+        en: "The woman turns. Her face is beautiful; but her feet point backward, and her eyes are like those of a hungry animal staring at something warm."
+      - who: alkarisi
+        tr: "Ne sıcak... Ne zamandır sıcak bir şey görmedim."
+        en: "So warm... It has been so long since I saw anything warm."
+      - who: alkarisi
+        tr: "Ciğerin sıcak mı, yiğit? Bir bakayım."
+        en: "Is your liver warm, brave one? Let me see."
+      - battle: b1_alkarisi
+
+  - id: yukarisi
+    title: { tr: "Yukarısı", en: "Up above" }
+    music: tamag
+    bg: bg_b1_irmak.jpg
+    tint: '#3E4A50'
+    lines:
+      - show: alkarisi
+        tr: "Al karısı yenilir, ırmağın sularına geri çekilir. Yalnızca başı görünür."
+        en: "The Al Karısı is defeated and withdraws into the river. Only her head shows."
+      - who: alkarisi
+        tr: "Yukarısı sıcak mı, yiğit?"
+        en: "Is it warm up above, brave one?"
+      - who: alkarisi
+        tr: "Bir gün ben de gelirim. Kapılar hep kapalı kalmaz."
+        en: "One day I will come too. Gates do not stay shut forever."
+      - tr: "Suyun altına kaybolur. Halkalar bile oluşmaz."
+        en: "She vanishes beneath the water. Not even a ripple forms."
+
+  - id: babam
+    title: { tr: "Babam", en: "My father" }
+    music: kederli
+    ambience: ocak
+    bg: bg_b1_irmak_ates.jpg
+    tint: '#4A3A30'
+    lines:
+      - tr: "Irmağın biraz ötesinde küçük bir ateş yanar. Tamag’da gördüğü ilk ateştir."
+        en: "A little way past the river a small fire burns. It is the first fire he has seen in Tamag."
+      - show: baba
+        face: 2
+        tr: "Ateşin başında bir adam oturur. Delikanlı onu sırtından tanır."
+        en: "A man sits by the fire. The young man knows him from his back."
+      - who: delikanli
+        face: 2
+        tr: "Baba."
+        en: "Father."
+      - show: baba
+        face: 1
+        tr: "Babası döner. Ayağa kalkar. Sarılırlar."
+        en: "His father turns. He stands up. They embrace."
+      - who: baba
+        tr: "Büyümüşsün."
+        en: "You've grown."
+      - who: delikanli
+        face: 2
+        tr: "Seni buradan çıkaracağım."
+        en: "I'm going to get you out of here."
+      - tr: "Babası başını sallar."
+        en: "His father shakes his head."
+      - who: baba
+        face: 2
+        tr: "Burası bir yer, evlat. Ceza değil, zindan değil. Bir yer. Ve olmalı da."
+        en: "This is a place, son. Not a punishment, not a dungeon. A place. And it must be."
+      - who: baba
+        tr: "Ölüm olmasaydı hayatın bir anlamı kalmazdı. Bu yerden korkmana gerek yok."
+        en: "Without death, life would have no meaning. You need not fear this place."
+      - who: delikanli
+        face: 3
+        tr: "Ama burası soğuk. Burada güneş yok."
+        en: "But it's cold here. There's no sun here."
+      - who: baba
+        face: 1
+        tr: "Güneşi hatırlıyorum. Seninle ormanda geçirdiğim sabahları hatırlıyorum. Burada üşümüyorum."
+        en: "I remember the sun. I remember the mornings I spent with you in the forest. I'm not cold here."
+      - who: baba
+        tr: "Gökbörü nerede?"
+        en: "Where is Gökbörü?"
+      - who: delikanli
+        face: 2
+        tr: "Yuğ günü gitti. Bir daha görünmedi."
+        en: "He left on the day of the yuğ. He was never seen again."
+      - tr: "Babası ateşe bakar, gülümser. Bir şey söylemez."
+        en: "His father looks into the fire and smiles. He says nothing."
+
+  - id: yasli_hukumdar
+    title: { tr: "Yaşlı hükümdar", en: "The old ruler" }
+    music: tamag
+    bg: bg_b1_irmak_ates.jpg
+    tint: '#4A3A30'
+    lines:
+      - tr: "Ateşin öbür yanında, karanlığın kıyısında, biri daha oturmaktadır. Delikanlı onu o zaman fark eder."
+        en: "On the other side of the fire, at the edge of the darkness, someone else is sitting. Only then does the young man notice him."
+      - show: alpertunga
+        tr: "Yaşlı bir adam. Sırtında solmuş, bir zamanlar kırmızı olduğu belli bir kaftan. Başında taç yok, ama oturuşu bir han gibidir."
+        en: "An old man. On his back a faded kaftan that was clearly once red. No crown on his head, yet he sits like a khan."
+      - who: baba
+        tr: "Alp Er Tunga. Bir zamanlar büyük bir hükümdardı."
+        en: "Alp Er Tunga. Once he was a great ruler."
+      - who: alpertunga
+        tr: "Hâlâ öyleyim. Yalnızca artık hükmedecek kimsem yok."
+        en: "I still am. I just have no one left to rule."
+      - who: alpertunga
+        tr: "Beni sofrada vurdular, yiğit. Ekmeğimi bölüştüğüm eller. Yüzyıllardır bu ateşin başında onların yüzünü düşünürüm."
+        en: "They struck me down at the table, brave one. The hands I shared my bread with. For centuries I have sat by this fire thinking of their faces."
+      - tr: "Delikanlı onu dinlerken kendi içindeki öfkeyi tanır. Babasının mezarı başında her gidişinde içinde yanan aynı ateş."
+        en: "As he listens, the young man recognises the anger inside himself. The same fire that burned in him each time he stood at his father's grave."
+      - who: alpertunga
+        tr: "Gözlerinde benim ateşimi görüyorum. Kimin için yanıyor?"
+        en: "I see my fire in your eyes. Who does it burn for?"
+      - who: delikanli
+        face: 3
+        tr: "Babamı öldüren yılan için."
+        en: "For the serpent that killed my father."
+      - who: alpertunga
+        tr: "Ben de yüzyıllardır yanıyorum. Hâlâ ısınamadım."
+        en: "I have been burning for centuries too. I still haven't grown warm."
+
+  - id: tuy
+    title: { tr: "Tüy", en: "The feather" }
+    music: destansi
+    bg: bg_b1_irmak_ates.jpg
+    tint: '#4A3A30'
+    lines:
+      - tr: "Delikanlı babasının ellerine bakar. Sonra heybesinden Semruk’un tüyünü çıkarır."
+        en: "The young man looks at his father's hands. Then he takes Semruk's feather from his saddlebag."
+      - tr: "Tüyü Tamag’ın küllerine gömer ve ateşe verir."
+        en: "He buries the feather in the ashes of Tamag and sets it alight."
+      - sfx: kanat_cirpma
+        fx: flash
+        tr: "Tamag’ın soluk göğü yarılır. Semruk karanlığı yararak iner; Tamag’da ikinci sıcak renk onun kanatlarıdır."
+        en: "Tamag's pale sky splits open. Semruk descends, tearing through the darkness; its wings are the second warm colour in Tamag."
+      - who: semruk
+        tr: "Çağırdın, yiğit. Babanı Uçmağ’a taşıyabilirim. Sırtım geniş."
+        en: "You called, brave one. I can carry your father to Uchmag. My back is broad."
+      - sfx: deprem
+        fx: shake
+        tr: "O an Tamag sarsılır."
+        en: "At that moment Tamag shakes."

@@ -1,0 +1,99 @@
+# İkinci Sezon 2 · Babanın hayali
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_2
+cast:
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.webp  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  babahayali:
+    tr: "Babanın hayali"
+    en: "The Father's Vision"
+    portrait: portrait_aybukebaba_{face}.webp  # 1 şefkatli, 2 yalvaran, 3 soğuk (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: right
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.webp  # 1 yorgun, 2 korkmuş, 3 minnettar (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+
+scenes:
+  - id: atesin_obur_yani
+    title: { tr: "Ateşin öbür yanı", en: "The Other Side of the Fire" }
+    music: gizemli
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A2238'
+    lines:
+      - tr: "Herkes uyurken Aybüke ateşin başında oturur."
+        en: "While everyone sleeps, Aybüke sits by the fire."
+      - sfx: fisilti
+        show: babahayali
+        tr: "Ateşin öbür yanında, dumanın arasında bir adam belirir. İri yarı, ak sakallı, kaftanı yırtık."
+        en: "On the other side of the fire, in the smoke, a man appears. Broad-shouldered, white-bearded, his kaftan torn."
+      - who: aybuke
+        face: 3
+        tr: "Baba?"
+        en: "Father?"
+      - who: babahayali
+        face: 1
+        tr: "Kızım... Ne kadar büyümüşsün."
+        en: "My daughter... How you've grown."
+      - who: aybuke
+        face: 3
+        tr: "Sen... sen öldün."
+        en: "You... you're dead."
+      - who: babahayali
+        face: 2
+        tr: "Öldüm. Ama gidemedim. Bir şey tutuyor beni, kızım. Bir yerde, bir taşın altında."
+        en: "I am. But I could not leave. Something holds me, my daughter. Somewhere, beneath a stone."
+      - tr: "Ateş çıtırdar. Adam dumanla birlikte dağılır. Aybüke uzun süre yerinden kalkmaz."
+        en: "The fire crackles. The man scatters with the smoke. Aybüke does not rise from her place for a long time."
+  - id: urkmus_oba
+    title: { tr: "Ürkmüş oba", en: "The Frightened Clan" }
+    music: kederli
+    ambience: ruzgar
+    bg: [bg_b2_perili_oba.jpg, bg_p4_oba.jpg]
+    tint: '#3A3A44'
+    lines:
+      - tr: "Sabah küçük bir obaya varırlar. Ağıllarda koyunlar ölü yatar, çadırlardan ağlama sesleri gelir."
+        en: "In the morning they reach a small clan. Sheep lie dead in the pens; weeping comes from the tents."
+      - who: yasli
+        face: 1
+        tr: "Üç gecedir geliyorlar. Kara köpekler gibi. Hayvanları boğuyorlar, çocukları uykusunda korkutuyorlar."
+        en: "They've come three nights running. Like black dogs. They strangle the animals and frighten the children in their sleep."
+      - who: kartalana
+        face: 3
+        tr: "Kapıdan çıkanlar yalnız bizim gördüklerimiz değilmiş."
+        en: "So the ones that came through the door are not only those we saw."
+      - tr: "Delikanlı Aybüke'ye bakar. Aybüke ona gülümser ama gülümsemesi yorgundur."
+        en: "The young man looks at Aybüke. She smiles at him, but her smile is tired."
+  - id: gece_baskini
+    title: { tr: "Gece baskını", en: "The Night Raid" }
+    music: gergin
+    ambience: gece_orman
+    bg: [bg_b2_perili_oba.jpg, bg_p4_oba.jpg]
+    tint: '#1E1E30'
+    lines:
+      - tr: "Gece yarısı itbaraklar ağılların çevresinde belirir. Bu kez daha çoklar."
+        en: "At midnight the itbaraks appear around the pens. This time there are more of them."
+      - battle: b2_oba
+      - show: yasli
+        tr: "Savaştan sonra obanın yaşlısı onlara ekmek getirir."
+        en: "After the battle the clan elder brings them bread."
+      - tr: "Aybüke ekmeği alır, bir lokma bile yemez; gözü ateştedir."
+        en: "Aybüke takes the bread but doesn't eat a single bite; her eyes are on the fire."

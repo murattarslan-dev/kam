@@ -1,0 +1,130 @@
+# İkinci Sezon 7 · İntikam
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_7
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  sahmeran:
+    tr: "Şahmeran"
+    en: "Shahmaran"
+    portrait: ../ui/heroes/hero_sahmeran_3.webp
+    cutout: true
+    side: left
+  coban:
+    tr: "Çoban"
+    en: "Shepherd"
+    portrait: portrait_obayaslisi_{face}.webp  # oba yaşlısının portresi
+    faces: 3
+    side: left
+
+scenes:
+  - id: iki_yol
+    title: { tr: "İki yol", en: "Two Roads" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_kervan.jpg
+    tint: '#5A4A5A'
+    lines:
+      - show: coban
+        tr: "Sabah bir çoban koşarak gelir. Kara bir yılan kadını kayalıklardaki mağaralara girerken görmüştür."
+        en: "In the morning a shepherd comes running. He has seen a black serpent woman entering the caves in the rocklands."
+      - tr: "Delikanlı kayalıklara bakar. Sonra güneye, Kutlu Dağ'ın olduğu yana. Sonra Aybüke'ye."
+        en: "The young man looks toward the rocklands. Then south, toward Kutlu Dağ. Then at Aybüke."
+      - who: aybuke
+        face: 1
+        tr: "Git. Yıllardır bunu bekliyorsun. Ben burada beklerim."
+        en: "Go. You've waited years for this. I'll wait here."
+      - who: delikanli
+        face: 2
+        tr: "Bekler misin? Söz mü?"
+        en: "Will you wait? Do you promise?"
+      - who: aybuke
+        face: 1
+        tr: "Söz."
+        en: "I promise."
+      - sfx: albasti
+        tr: "Delikanlı kayalıklara döner. Aybüke onun arkasından bakar; yüzünde ne sevgi ne hüzün vardır. Boştur."
+        en: "The young man turns toward the rocklands. Aybüke watches him go; on her face there is neither love nor sorrow. It is empty."
+  - id: magara
+    title: { tr: "Mağara", en: "The Cave" }
+    music: gizemli
+    ambience: kazan
+    bg: [bg_b2_sahmeran_magara.jpg, bg_b1_magara.jpg]
+    tint: '#1E3A2E'
+    lines:
+      - sfx: su_damlasi
+        tr: "Mağaranın derinliğinde, taşların arasında kara pullar parlar."
+        en: "Deep in the cave, black scales glint among the stones."
+      - sfx: yilan_tislama
+        show: sahmeran
+        tr: "Şahmeran başını kaldırır."
+        en: "Shahmaran raises her head."
+      - who: sahmeran
+        tr: "Ormandaki çocuk. Büyümüşsün."
+        en: "The child from the forest. You've grown."
+      - who: delikanli
+        face: 3
+        tr: "Babamı sen öldürdün."
+        en: "You killed my father."
+      - who: sahmeran
+        tr: "Baban kılıcını bana çekti. Ben yalnızca yılanım, çocuk. Yılan sokar."
+        en: "Your father drew his sword on me. I am only a serpent, child. Serpents bite."
+      - sfx: kilic_cekme
+        who: delikanli
+        face: 3
+        tr: "O zaman ben de yalnızca oğulum."
+        en: "Then I am only a son."
+      - battle: b2_sahmeran
+  - id: hatirlanan_gun
+    title: { tr: "Hatırlanan gün", en: "The Remembered Day" }
+    music: gizemli
+    ambience: kazan
+    bg: [bg_b2_sahmeran_magara.jpg, bg_b1_magara.jpg]
+    tint: '#1E3A2E'
+    lines:
+      - show: sahmeran
+        tr: "Şahmeran yere yığılır. Delikanlı kılıcını onun boynuna dayar."
+        en: "Shahmaran collapses. The young man presses his sword to her throat."
+      - tr: "Ve durur. Kolunu indirmez, ama vurmaz da."
+        en: "And he stops. He does not lower his arm, but he does not strike either."
+      - who: delikanli
+        face: 2
+        tr: "Bunu yıllarca hayal ettim. Her gece. Mezarın başında, ormanda, yollarda."
+        en: "I dreamed of this for years. Every night. At the grave, in the forest, on the roads."
+      - who: delikanli
+        face: 2
+        tr: "Bu an bana huzur vermeliydi. Ama hiçbir şey değişmedi. Babam yine yok. İçimdeki ateş yine yanıyor."
+        en: "This moment should have brought me peace. But nothing has changed. My father is still gone. The fire inside me still burns."
+      - tr: "Aklına Tamag'daki yaşlı hükümdar gelir; yüzündeki dinmeyen öfke."
+        en: "He thinks of the old ruler in Tamag, and the anger on his face that never fades."
+      - tr: "Şahmeran kaçmaz. Gözlerini delikanlının gözlerine diker. Yıllar önce ormanda olduğu gibi."
+        en: "Shahmaran does not flee. She fixes her eyes on his, just as she did in the forest years ago."
+      - who: sahmeran
+        tr: "Bugünü görmüştüm. O gün, senin gözlerinde. Bu mağarayı, bu kılıcı. Ve bir kayayı."
+        en: "I saw this day. That day, in your eyes. This cave, this sword. And a rock."
+      - who: delikanli
+        face: 3
+        tr: "Ne kayası?"
+        en: "What rock?"
+      - who: sahmeran
+        tr: "Beni öldürebilirsin. Ama asıl kaybedeceğin şey burada değil. O kız, çocuk. O kızı durdur. Yoksa kaya kırılacak."
+        en: "You can kill me. But what you truly stand to lose is not here. That girl, child. Stop that girl. Or the rock will break."
+      - tr: "Delikanlının eli titrer. Kılıcı indirir. Koşmaya başlar."
+        en: "The young man's hand trembles. He lowers the sword. He starts to run."
+      - who: sahmeran
+        tr: "Koş, öksüz. Koş."
+        en: "Run, orphan. Run."

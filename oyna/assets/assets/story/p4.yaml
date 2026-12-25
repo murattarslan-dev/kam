@@ -1,0 +1,101 @@
+# Önsöz 4 · Yıllar
+#
+# Metin 19 Ara anlatı belgesinin Önsöz sonundan; sahneler bölüm planından
+# (oba yetimi sahiplenir, gece ormanında gizli bağ ve ilk tek başına savaş,
+# mezar başında büyümüş delikanlı). Yaratıklar: dağ iyesi (Ö1'de taşına
+# götürülen) ve yel ruhu = Tulpar (Murat 20 Ara: kara su gölgesi/Abra
+# çıktı). Savaş Ö1'in aynası: aynı ağıl, bu kez baba yok.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: p4
+cast:
+  cocuk:
+    tr: Çocuk
+    en: The Boy
+    portrait: portrait_cocuk_{face}.webp  # 1 gülen, 2 meraklı, 3 korkmuş
+    faces: 3
+    side: right
+  delikanli:
+    tr: Delikanlı
+    en: The Youth
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  dagiyesi:
+    tr: Dağ iyesi
+    en: Mountain Spirit
+    portrait: ../ui/heroes/hero_dagHani_1.webp
+    cutout: true
+    side: left
+  tulpar:
+    tr: Yel ruhu
+    en: Wind Spirit
+    portrait: ../ui/heroes/hero_tulpar_1.webp
+    cutout: true
+    side: left
+  itbarak:
+    tr: Itbarak
+    en: Itbarak
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: oba
+    title: { tr: Oba, en: The camp }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#5A4A30'
+    lines:
+      - tr: Çocuğun annesi yoktur; kimse de bilmez kim olduğunu. Babası hiç anlatmamıştır.
+        en: "The boy has no mother, and no one knows who she was. His father never spoke of her."
+      - tr: Obanın insanları yetimi kendi çadırlarına alır. Kimi ona yemek verir, kimi at binmeyi öğretir, kimi kışın kendi kürkünü sırtına örter.
+        en: "The people of the clan take the orphan into their tents. One feeds him, one teaches him to ride, one throws his own fur over the boy's back in winter."
+      - show: cocuk
+        face: 1
+        tr: Çocuk onlarla büyür; onları sever de. Ama babasının sırrını onlardan saklar.
+        en: "The boy grows up among them, and he loves them too. But he keeps his father's secret from them."
+
+  - id: gece
+    title: { tr: Gece, en: Night }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#1A2430'
+    lines:
+      - show: cocuk
+        face: 2
+        tr: Geceleri tek başına ormana gider, yaratıkların kalplerini dinler. Bağı kendi kendine öğrenir.
+        en: "At night he goes to the forest alone and listens to the hearts of the creatures. He learns the bond by himself."
+      - show: dagiyesi
+        tr: Babasıyla taşına götürdükleri dağ iyesi onu tanır ve yanında kalmayı seçer.
+        en: "The mountain spirit he and his father carried back to its stone knows him, and chooses to stay with him."
+      - show: tulpar
+        tr: Ardından bir yel ruhu gelir; rüzgârdan doğmuş, ayağı yere değmeyen kanatlı bir tay.
+        en: "Then a wind spirit comes: a winged foal born of the wind, its hooves never touching the ground."
+      - show: itbarak
+        fx: shake
+        tr: Bir gece itbaraklar yine obanın ağıllarına dadanır. Bu kez babası yanında değildir.
+        en: "One night the itbaraks haunt the clan's folds again. This time his father is not beside him."
+      - battle: p4_agil
+      - tr: Sabah çobanlar ağılların çevresinde tuhaf izler görür, Gök Tengri'ye şükreder. Kimse bilmez.
+        en: "In the morning the shepherds find strange tracks around the folds and thank Gök Tengri. No one knows."
+
+  - id: yillar
+    title: { tr: Yıllar, en: Years }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_p4_mezar.jpg
+    tint: '#4A3040'
+    lines:
+      - tr: Yıllar geçer. Çocuk, delikanlı olur.
+        en: "The years pass. The boy becomes a young man."
+      - show: delikanli
+        face: 2
+        tr: Babasının mezarının başına her gidişinde aynı şeyi tekrar eder.
+        en: "Every time he goes to his father's grave, he says the same thing."
+      - who: delikanli
+        face: 3
+        tr: Şahmeran'ı bulacağım, baba. Hesabını soracağım.
+        en: "I will find Şahmeran, father. I will make her pay."

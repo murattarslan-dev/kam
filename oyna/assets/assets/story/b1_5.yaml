@@ -1,0 +1,156 @@
+# Birinci Sezon 5 · Yutpa
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+
+id: b1_5
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  tarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  kartalana:
+    tr: "Kartal Ana"
+    en: "Mother Eagle"
+    portrait: portrait_kartalana_{face}.webp  # 1 şefkatli, 2 dalgın, 3 sert
+    faces: 3
+    side: left
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    portrait: ../ui/heroes/hero_yutpa_2.webp
+    cutout: true
+    side: left
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: sarp_yamac
+    title: { tr: "Sarp yamaç", en: "Steep slope" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Şahmeran’ın izi yukarı, hep yukarı çıkar. Delikanlı önden yürür. Pul izleri kayaların arasında kaybolur; o izi bir kırık dalda, bir ezik otta, bir taşın üstündeki ince çizikte yeniden bulur. Ötekiler onun bunları nasıl gördüğüne şaşar."
+        en: "Shahmaran's trail climbs up, ever upward. The young man walks in front. The scale marks vanish among the rocks; he finds the trail again in a broken twig, a crushed blade of grass, a thin scratch on a stone. The others wonder how he sees such things."
+      - show: delikanli
+        face: 2
+        tr: "Bir kayanın üstüne çıkar, iz aramak için eğilir, birden doğrulur."
+        en: "He climbs onto a rock, bends down to look for the trail, and suddenly straightens up."
+      - sfx: civciv_cigligi
+        tr: "Yukarıdan çığlıklar gelir. Kuş çığlıkları; ama hiçbir kuşun sesi bu kadar yüksek değildir."
+        en: "Screams come from above. Bird screams; but no bird's voice is this loud."
+
+  - id: yuva
+    title: { tr: "Yuva", en: "The nest" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_yuva.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine yeşil pullu, kanatlı bir ejderha sarılmıştır."
+        en: "At the top of a giant tree, inside a nest as big as a yurt, three chicks are trembling. A winged dragon with green scales is coiled around the trunk."
+      - show: yutpa
+        sfx: ejderha_kukreme
+        tr: "Yutpa’dır bu. Hiç doymayan, önüne çıkanı yutan ejderha."
+        en: "It is Yutpa. The dragon that is never full, that swallows whatever crosses its path."
+      - who: aybuke
+        tr: "Yavrular!"
+        en: "The chicks!"
+      - who: kartalana
+        tr: "Yutpa doymaz. Bir gün güneşi yutmaya kalktığını anlatırlar. Yavruları bitirince annelerini bekleyecek."
+        en: "Yutpa is never full. They say it once tried to swallow the sun. When it has finished the chicks, it will wait for their mother."
+      - tr: "Tarkan yayını gerer. Oku ejderhanın pullarından seker."
+        en: "Tarkan draws his bow. The arrow bounces off the dragon's scales."
+      - who: delikanli
+        face: 3
+        tr: "Okun ona işlemez. Buradan gitmeliyiz."
+        en: "Your arrow can't harm it. We must leave this place."
+      - sfx: deprem
+        fx: shake
+        tr: "O sırada Yutpa kuyruğunu savurur. Yamaçtan koca bir kaya kopar, üstlerine yuvarlanır."
+        en: "Just then Yutpa lashes its tail. A huge rock breaks off the slope and rolls down on them."
+      - tr: "Kartal Ana Aybüke’yi kolundan kapıp bir yana atılır, Tarkan ile delikanlı öbür yana. Kaya aralarından geçip uçuruma düşer. Toz dağıldığında aralarında derin bir yarık vardır."
+        en: "Mother Eagle grabs Aybüke by the arm and throws herself to one side, Tarkan and the young man to the other. The rock passes between them and falls into the abyss. When the dust settles, a deep chasm lies between them."
+      - who: kartalana
+        tr: "Sağ mısınız?"
+        en: "Are you alive?"
+      - who: tarkan
+        tr: "Sağız! Biz yamaçtan dolanıp geliriz. Siz inin, aşağıda bekleyin!"
+        en: "We're fine! We'll go around the slope. You head down and wait below!"
+      - tr: "Kartal Ana ile Aybüke aşağı inen patikada gözden kaybolur."
+        en: "Mother Eagle and Aybüke disappear down the path."
+      - tr: "Delikanlı Tarkan’a bakar. Sırrını o gece ormanda saklayan odur; bugün de saklayacaktır."
+        en: "The young man looks at Tarkan. He is the one who kept his secret that night in the forest; he will keep it today as well."
+      - who: delikanli
+        face: 2
+        tr: "Yavruları burada bırakamam."
+        en: "I can't leave the chicks here."
+      - who: tarkan
+        tr: "Ben bir şey görmedim. Hadi."
+        en: "I didn't see a thing. Go on."
+      - tr: "Delikanlı yaratıklarını çağırır."
+        en: "The young man calls his creatures."
+      - battle: b1_yutpa
+
+  - id: semruk
+    title: { tr: "Semruk", en: "Semruk" }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_b1_yuva.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, kanatlarını açıp bulutların arasına kaçar."
+        en: "Wounded, Yutpa uncoils from the trunk, spreads its wings and flees into the clouds."
+      - sfx: kanat_cirpma
+        tr: "Gök kararır. Bir gölge vadinin üstünü örter."
+        en: "The sky darkens. A shadow covers the valley."
+      - show: semruk
+        tr: "Semruk iner. Kanatları bir obanın bütün çadırlarını örtecek kadar geniştir. Yuvasına bakar, yavrularını sağ salim bulur."
+        en: "Semruk descends. Its wings are wide enough to cover every yurt of a camp. It looks into its nest and finds its chicks safe and sound."
+      - who: semruk
+        tr: "Yavrularım bir yabancının yaratıklarıyla korunmuş."
+        en: "My chicks were guarded by a stranger's creatures."
+      - tr: "Kanatlarından bir tüy koparır, delikanlıya uzatır."
+        en: "It plucks a feather from its wing and holds it out to the young man."
+      - who: semruk
+        tr: "Bu tüyü yaktığında, nerede olursan ol, yanına gelirim."
+        en: "When you burn this feather, wherever you are, I will come to you."
+      - show: tarkan
+        tr: "Tarkan Semruk’un kanatlarına bakar, ağzı açık kalır."
+        en: "Tarkan stares at Semruk's wings, mouth hanging open."
+      - who: tarkan
+        tr: "Bunu da kimseye anlatmayacağım galiba."
+        en: "I suppose I won't be telling anyone about this either."
+      - tr: "Akşam patikanın dibinde Aybüke ile Kartal Ana’ya kavuşurlar. Göğü örten o kanatları onlar da aşağıdan görmüştür. Ateşin başında yalnızca Semruk’u konuşurlar."
+        en: "In the evening they rejoin Aybüke and Mother Eagle at the foot of the path. They too saw those wings cover the sky from below. By the fire they talk of nothing but Semruk."
+      - who: aybuke
+        tr: "Kanatları bütün vadiyi örttü. Bir an gece oldu sandım."
+        en: "Its wings covered the whole valley. For a moment I thought night had fallen."
+      - who: tarkan
+        tr: "İnerken ağaçlar önünde eğildi. Rüzgârı hep böyle eğdiğini sanırdım."
+        en: "The trees bowed before it as it came down. I always thought it was the wind that bent them."
+      - who: kartalana
+        tr: "Masallarda dinlerdim. Gözümle görmek de varmış."
+        en: "I used to hear of it in tales. Seeing it with my own eyes is something else."
+      - tr: "Delikanlı bir şey söylemez. Eli heybesindeki tüyün üstünde durur."
+        en: "The young man says nothing. His hand rests on the feather in his saddlebag."
