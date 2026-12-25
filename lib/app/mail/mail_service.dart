@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:kam_core/kam_core.dart' show TourPlace, TourPrize;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/tx.dart';
 import '../server/game_server.dart';
 
 /// Postanın türü (sunucudaki `mail.kind`).
@@ -101,6 +102,15 @@ class MailItem {
 
   String? get title => data['title'] as String?;
   String? get body => data['body'] as String?;
+
+  /// Bize özel yazılan postanın TR/EN metni (`note.title`, `note.body`).
+  String? note(String part) => switch (data['note']) {
+    final Map n => switch (n[part]) {
+      final Map t => tx('${t['tr'] ?? ''}', '${t['en'] ?? t['tr'] ?? ''}'),
+      _ => null,
+    },
+    _ => null,
+  };
 
   // --------------------------------------------------------- turnuva ödülü
 
