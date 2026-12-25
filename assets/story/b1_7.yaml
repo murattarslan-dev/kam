@@ -93,12 +93,12 @@ scenes:
         en: "The young man pays the coins. Dumrul weighs them in his palm, then looks him over."
       - who: delikanli
         face: 1
-        tr: "Kuru dereye köprü kurmuşsun. Senin hikâyen ne, dayı?"
-        en: "You've built a bridge over a dry stream. What's your story, uncle?"
+        tr: "Kuru dereye köprü kurmuşsun. Senin hikâyen nedir, bahadır?"
+        en: "You've built a bridge over a dry stream. What is your story, warrior?"
       - who: dumrul
         face: 2
-        tr: "Dayı ha! Kimse sormazdı bunu. Akçesini verir, geçer giderdi."
-        en: "Uncle, eh! No one ever asked me that. They'd pay their coins and be on their way."
+        tr: "Bahadır ha! Bunu duymayalı çok oldu. Buradan geçen akçesini verir, tek söz etmeden giderdi."
+        en: "Warrior, eh! It's been a long time since I heard that. Those who passed here would pay their coins and leave without a word."
       - who: dumrul
         face: 1
         tr: "Ben de bir zamanlar senin gibi gözü kara biriydim. Can alıcıya meydan okudum."
