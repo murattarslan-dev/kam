@@ -6,12 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/heroes/hero_catalog.dart';
+import 'package:kam/app/heroes/hero_progress.dart';
 import 'package:kam/app/heroes/heroes_screen.dart';
 import 'package:kam/app/heroes/star_path.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam/app/widgets/notice_badge.dart';
 
 /// Hikaye şartı ve siluet (Murat 24 Ara). SHOTS klasörü verilirse ekran
 /// görüntüsü de yazar.
@@ -87,6 +89,34 @@ void main() {
     await tester.tap(find.text('10/10 parça'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('yan hikayesi açılınca'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('hazır kahraman listede rozetli, detayda oyuncu açar', (
+    tester,
+  ) async {
+    await GameServer.instance.debugUseLocal(
+      state: {
+        'manualOpen': true,
+        'story': {'done': 5, 'loot': 5},
+        'unlocked': ['dagHani', 'tulpar'],
+        'shards': {'arcura': 12},
+      },
+    );
+    await open(tester, const HeroesTab());
+    expect(find.text('Açılmaya hazır'), findsOneWidget);
+    expect(find.byType(NoticeBadge), findsOneWidget);
+    await shot(tester, 'hazir_liste');
+
+    await open(tester, const Center(child: StarPath(heroId: 'arcura')));
+    await shot(tester, 'hazir_detay');
+    await tester.tap(find.text('KAHRAMANI AÇ'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(HeroProgress.owns('arcura'), isTrue);
+    expect(HeroProgress.readyCount, 0);
+    expect(GameServer.instance.data.shardsOf('arcura'), 2);
+    expect(find.textContaining('açıldı!'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 6));
   });

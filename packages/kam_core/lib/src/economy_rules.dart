@@ -1,8 +1,8 @@
 /// Ekonominin sayıları (Murat 19 Ara, "Ekonomiyi tasarla" thread'i).
 ///
 /// Kesin kararlar: 10 parça ve hikaye şartı (PlayerData.storyAllows) kahramanı
-/// açar; kademe yolu 5 yıldız, yıldız
-/// başına 10 (2. kademeye), 20 (3. kademeye), 30 (3. kademeden sonra) parça;
+/// açılabilir yapar (oyuncu açar); kademe yolu 5 yıldız, yıldız başına
+/// 10 (2. kademeye), 20 (3. kademeye), 30 (3. kademeden sonra) parça;
 /// kademe için yıldızlarla birlikte seviye 20/50 ve kam kapısı aranır; parça
 /// role göre olasılıkla rastgele düşer; cevher yenilen rakibin elementinden
 /// gelir. Sayılar Murat'ın onayladığı denge tablosundan (19 Ara 12:38).

@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
+import '../widgets/notice_badge.dart';
 import '../arena/arena_screen.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
@@ -696,13 +697,36 @@ class _BottomMenu extends StatelessWidget {
                     final (title, asset, icon) = _sectionInfo(l, s);
                     // Sekmeler yazısız (Murat 17 Ara); 5 sekme dar ekranda sığsın diye
                     // kare kutuya göre küçülür.
-                    return _MenuTab(
+                    final tab = _MenuTab(
                       title: title,
                       asset: asset,
                       icon: icon,
                       tile: (box.maxWidth - 4).clamp(40.0, 62.0),
                       selected: s == selected,
                       onTap: () => onSelect(s),
+                    );
+                    if (s != _Section.heroes) return tab;
+                    // Açılmayı ya da kademe atlamayı bekleyen kahramanlar
+                    // (Murat 25 Ara).
+                    return ListenableBuilder(
+                      listenable: HeroProgress.listenable,
+                      child: tab,
+                      builder: (context, tab) {
+                        final n = HeroProgress.readyCount;
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
+                          children: [
+                            tab!,
+                            if (n > 0)
+                              Positioned(
+                                top: -2,
+                                right: 0,
+                                child: IgnorePointer(child: NoticeBadge(n)),
+                              ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
@@ -843,36 +867,6 @@ int _badgeOf(_Side s) {
   }
 }
 
-/// Kilim kırmızısı bildirim sayısı.
-class _CountBadge extends StatelessWidget {
-  const _CountBadge(this.count);
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minWidth: 18),
-    height: 18,
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: KamColors.kilimRed,
-      borderRadius: BorderRadius.circular(9),
-      border: Border.all(color: KamColors.gold),
-    ),
-    child: Text(
-      count > 99 ? '99+' : '$count',
-      textScaler: TextScaler.noScaling,
-      style: const TextStyle(
-        fontSize: 10,
-        height: 1,
-        fontWeight: FontWeight.w700,
-        color: KamColors.bone,
-      ),
-    ),
-  );
-}
-
 /// Bronz halka içinde simge.
 class _RingIcon extends StatelessWidget {
   const _RingIcon({required this.asset, required this.icon, this.size = 48});
@@ -959,7 +953,7 @@ class _SideMenuButtonState extends State<_SideMenuButton> {
                 icon: _open ? Icons.close : Icons.more_horiz,
               ),
               if (count > 0 && !_open)
-                Positioned(top: 0, right: 0, child: _CountBadge(count)),
+                Positioned(top: 0, right: 0, child: NoticeBadge(count)),
             ],
           );
         },
@@ -1096,7 +1090,7 @@ class _SideMenuRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (badge > 0) _CountBadge(badge),
+              if (badge > 0) NoticeBadge(badge),
             ],
           ),
         ),
@@ -1190,7 +1184,7 @@ class _ChatStrip extends StatelessWidget {
                     if (n == 0) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.only(left: 8),
-                      child: _CountBadge(n),
+                      child: NoticeBadge(n),
                     );
                   },
                 ),

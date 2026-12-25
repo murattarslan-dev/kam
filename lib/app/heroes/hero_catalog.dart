@@ -502,3 +502,27 @@ String _mult(L l, double v) {
 
 String elementCycleText(L l) =>
     l.elementCycle(_mult(l, Rules.elementStrong), _mult(l, Rules.elementWeak));
+
+/// Ganimetten sonra gösterilecek kahraman notu: kendiliğinden açılanlar
+/// ([opened]) ve [gained] içinden oyuncunun açmasını bekleyenler. Yoksa null.
+String? heroUnlockNote(
+  L l, {
+  Set<String> opened = const {},
+  Iterable<String> gained = const [],
+}) {
+  String names(bool Function(String id) test) => [
+    for (final h in heroCatalog)
+      if (test(h.id)) h.name(l),
+  ].join(', ');
+  final open = names(opened.contains);
+  final ready = names((id) => gained.contains(id) && HeroProgress.canOpen(id));
+  final notes = [
+    if (open.isNotEmpty) l.marketHeroOpened(open),
+    if (ready.isNotEmpty)
+      tx(
+        '$ready açılmaya hazır! Kahramanlar sekmesinden aç.',
+        '$ready can be unlocked! Open the Heroes tab.',
+      ),
+  ];
+  return notes.isEmpty ? null : notes.join('\n');
+}

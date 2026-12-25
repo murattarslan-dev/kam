@@ -1075,6 +1075,10 @@ class _BattleScreenState extends State<BattleScreen>
                   elementName(e.key): e.value,
               },
               opened: [for (final id in res.opened) names[id] ?? id],
+              ready: [
+                for (final id in res.loot.shards.keys)
+                  if (HeroProgress.canOpen(id)) names[id] ?? id,
+              ],
             ),
       kam: KamResult(
         gain: res.kamGain,

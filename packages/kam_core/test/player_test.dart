@@ -131,6 +131,130 @@ void main() {
     expect(out.result['opened'], contains('tulpar'));
   });
 
+  group('kahramanı oyuncu açar (Murat 25 Ara)', () {
+    final kambarAt = storyChapterIds.indexOf('b1_4');
+    ActionOutcome act(
+      Map<String, Object?>? state,
+      String action, [
+      Map<String, Object?> args = const {},
+      bool manual = true,
+    ]) => handleAction(
+      state: state,
+      action: action,
+      args: {...args, if (manual) 'manualOpen': true},
+      now: 0,
+      seed: 1,
+    );
+
+    test('şart dolunca bekler, "hero_open" ile 10 parça harcar', () {
+      final before = act(
+        {
+          'manualOpen': true,
+          'unlocked': ['dagHani', 'tulpar', 'arcura'],
+          'story': {'done': kambarAt, 'loot': kambarAt},
+        },
+        'chapter_done',
+        {'index': kambarAt},
+      );
+      expect(before.result['opened'], isEmpty);
+      final d = before.data;
+      expect(d.owns('kambar'), isFalse);
+      expect(d.canOpen('kambar'), isTrue);
+      expect(d.heroReady('kambar'), isTrue);
+      expect(d.revealed('kambar'), isTrue); // silüet açılamazdı
+      final had = d.shardsOf('kambar');
+
+      final after = act(d.toJson(), 'hero_open', {'hero': 'kambar'});
+      expect(after.error, isNull);
+      expect(after.data.owns('kambar'), isTrue);
+      expect(after.data.shardsOf('kambar'), had - 10);
+      expect(after.data.heroReady('kambar'), isFalse);
+      final again = act(after.data.toJson(), 'hero_open', {'hero': 'kambar'});
+      expect(again.error, isNull);
+      expect(again.data.shardsOf('kambar'), had - 10);
+    });
+
+    test('şartı dolmayan açılmaz', () {
+      for (final (hero, n) in [('kambar', 40), ('tepegoz', 40), ('huma', 9)]) {
+        final out = act(
+          {
+            'manualOpen': true,
+            'shards': {hero: n},
+            'story': {'done': kambarAt, 'loot': kambarAt},
+          },
+          'hero_open',
+          {'hero': hero},
+        );
+        expect(out.error, 'cannot_open', reason: hero);
+        expect(out.data.owns(hero), isFalse);
+      }
+    });
+
+    test("Önsöz'dekiler kendiliğinden açılır", () {
+      final out = act(
+        {
+          'manualOpen': true,
+          'story': {'done': 3, 'loot': 3},
+        },
+        'chapter_done',
+        {'index': 3},
+      );
+      expect(out.result['opened'], unorderedEquals(['dagHani', 'tulpar']));
+      expect(out.data.readyHeroCount, 0);
+    });
+
+    test('eski kuralla kazanılmışlar geçişte yitmez', () {
+      final out = act({
+        'shards': {'dagHani': 5},
+        'story': {
+          'done': kambarAt + 1,
+          'loot': kambarAt + 1,
+          'side': {'itbarak': 3},
+        },
+      }, 'state');
+      for (final id in ['dagHani', 'tulpar', 'arcura', 'kambar', 'itbarak']) {
+        expect(out.data.owns(id), isTrue, reason: id);
+      }
+      expect(out.data.readyHeroCount, 0);
+    });
+
+    test('eski pakette kendiliğinden açılır; Edge eylemi modu bozmaz', () {
+      final state = {
+        'manualOpen': true,
+        'shards': {'kambar': 12},
+        'story': {'done': kambarAt + 1, 'loot': kambarAt + 1, 'lootV': 2},
+        'unlocked': ['dagHani', 'tulpar', 'arcura'],
+      };
+      final grant = act(state, 'iap_grant', {
+        'product': crystalPacks.first.id,
+        'quantity': 1,
+      }, false);
+      expect(grant.error, isNull);
+      expect(grant.data.owns('kambar'), isFalse);
+      expect(grant.data.manualOpen, isTrue);
+      final old = act(state, 'state', const {}, false);
+      expect(old.data.owns('kambar'), isTrue);
+      expect(old.data.shardsOf('kambar'), 2);
+    });
+
+    test('kademesi atlanabilen kahraman hazır sayılır', () {
+      final d = PlayerData()
+        ..manualOpen = true
+        ..storyDone = storyChapterIds.length
+        ..storyLooted = storyChapterIds.length
+        ..unlocked.add('itbarak')
+        ..stars['itbarak'] = 5
+        ..xp['itbarak'] = xpForLevel(20)
+        ..kamXp = kamXpForLevel(20)
+        ..side['itbarak'] = 1;
+      expect(d.heroReady('itbarak'), isFalse);
+      d.side['itbarak'] = 2;
+      expect(d.heroReady('itbarak'), isTrue);
+      d.promote('itbarak');
+      expect(d.heroReady('itbarak'), isFalse);
+    });
+  });
+
   test('yıldız parça + akçe harcar, kademe yolu sırayla açılır', () {
     final d = rich(shards: {'bozkurt': 70});
     d

@@ -22,6 +22,14 @@ abstract final class HeroProgress {
   /// Listede tanınır mı; değilse karanlık siluet görünür.
   static bool revealed(String id) => _s.data.revealed(id);
 
+  /// 10 parçası ve hikaye şartı tamam: oyuncu "Kahramanı aç" ile açabilir.
+  static bool canOpen(String id) => _s.data.canOpen(id);
+
+  /// Açılmayı ya da kademe atlamayı bekliyor mu (rozet).
+  static bool ready(String id) => _s.data.heroReady(id);
+
+  static int get readyCount => _s.data.readyHeroCount;
+
   static int level(String id) => _s.data.levelOf(id);
 
   /// Dolu yıldız (0-15).
