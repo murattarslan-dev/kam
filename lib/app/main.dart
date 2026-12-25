@@ -46,7 +46,7 @@ void _registerLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
       ['game-icons.net'],
-      'Icons by Lorc and Delapouite, https://game-icons.net\n'
+      'Some icons by Lorc, https://game-icons.net (recolored)\n'
       'Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/',
     );
     for (final (pkg, file) in [

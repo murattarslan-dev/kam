@@ -4,7 +4,7 @@
 görseller (16 Ara); son makyajda AYNI dosya adlarıyla değiştirilir, kod
 değişmez. Dosyası olmayan yuvada kodla çizilen yer tutucu görünür.
 
-İkonların çoğu game-icons.net (Lorc, Delapouite), CC BY 3.0. Atıf uygulamanın
+İkonların çoğu game-icons.net (Lorc), CC BY 3.0. Atıf uygulamanın
 Ayarlar ve Profil ekranında ve Lisanslar sayfasında var.
 
 ## Posta ikonları (20 Ara)

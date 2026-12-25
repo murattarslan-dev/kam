@@ -17,6 +17,7 @@ import 'package:kam/app/push/notice_settings.dart';
 import 'package:kam/app/ranking/power_ranking.dart';
 import 'package:kam/app/ranking/ranking_screen.dart';
 import 'package:kam/app/screens/coming_soon_screen.dart';
+import 'package:kam/app/screens/credits_screen.dart';
 import 'package:kam/app/screens/home_screen.dart';
 import 'package:kam/app/screens/profile_screen.dart';
 import 'package:kam/app/screens/settings_screen.dart';
@@ -86,6 +87,7 @@ void main() {
     'profil': () => const ProfileScreen(),
     'ayarlar': () => const SettingsScreen(),
     'bildirim ayarları': () => const NoticeSettingsScreen(),
+    'emeği geçenler': () => const CreditsScreen(),
     'lisanslar': () => const LicensesScreen(),
     'kahramanlar': () => const Scaffold(body: HeroesTab()),
     'kahraman detay (Bozkurt)': () => HeroDetailScreen(heroes: heroCatalog),
