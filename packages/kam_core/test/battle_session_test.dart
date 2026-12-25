@@ -254,6 +254,93 @@ void main() {
     expect(rw.heroes.keys, containsAll(['bozkurt', 'tulpar', 'abra']));
   });
 
+  group('yenilgide gelişim', () {
+    // İlk hamlede vurur, sonra hep pas geçip yenilir (hiç katkı vermeyen XP
+    // almaz); son hamlenin sonucunu ve verisini döndürür.
+    ActionOutcome lose(PlayerData d, Map<String, Object?> args) {
+      final start = handleAction(
+        state: d.toJson(),
+        action: 'battle_start',
+        args: args,
+        now: 0,
+        seed: 1,
+      );
+      expect(start.error, isNull);
+      final record = (start.result['record'] as Map).cast<String, Object?>();
+      final setup = BattleRecord.fromJson(record).setup();
+      final hit = Attack(
+        Side.a,
+        attackerId: Battle.start(setup).state.sideOf(Side.a).units.first.id,
+        targetId: Battle.start(setup).state.sideOf(Side.b).units.first.id,
+      );
+      final log = [
+        for (final m in start.result['moves'] as List) (m as Map)['m'],
+      ];
+      for (var guard = 0; guard < 300; guard++) {
+        final out = handleAction(
+          state: d.toJson(),
+          action: 'battle_move',
+          args: {
+            'record': record,
+            'log': log,
+            'action': encodeAction(guard == 0 ? hit : const Pass(Side.a)),
+            'n': log.length + 1,
+          },
+          now: 0,
+          seed: 1,
+        );
+        expect(out.error, isNull);
+        for (final m in out.result['moves'] as List) {
+          log.add((m as Map)['m']);
+        }
+        if (out.result['over'] == true) {
+          expect(out.result['winner'], 'b');
+          return out;
+        }
+      }
+      fail('savaş bitmedi');
+    }
+
+    PlayerData at(String chapter) => PlayerData()
+      ..granted.addAll(coreHeroById.keys)
+      ..storyDone = storyChapterIds.indexOf(chapter);
+    const story = {'kind': 'story', 'story': 'b1_yutpa'};
+
+    test('geçilmemiş bölümde yenilen de XP alır, ganimet almaz', () {
+      final d = at('b1_5');
+      final out = lose(d, story);
+      final rw = BattleRewards.fromJson(
+        (out.result['rewards'] as Map).cast<String, Object?>(),
+      );
+      expect(rw.heroes, isNotEmpty);
+      expect(rw.heroes.values.every((h) => h.gain.total > 0), isTrue);
+      expect(rw.kamGain, greaterThan(0));
+      expect(rw.loot.isEmpty, isTrue);
+      final after = out.data;
+      expect(after.kamXp, d.kamXp + rw.kamGain);
+      expect(after.storyDone, d.storyDone);
+    });
+
+    test('geçilmiş bölüm bir şey kazandırmaz', () {
+      final out = lose(at('b1_6'), story);
+      expect(out.result.containsKey('rewards'), isFalse);
+    });
+
+    test("Üç Dünya'da yenilen bir şey almaz", () {
+      final d = at('b1_5')..storyDone = storyChapterIds.length;
+      final out = lose(d, {
+        'kind': 'world',
+        'world': World.values.firstWhere((w) => !w.remainingHp).name,
+        'team': [
+          coreHeroById.values
+              .firstWhere(World.values.firstWhere((w) => !w.remainingHp).allows)
+              .id,
+        ],
+      });
+      expect(out.result.containsKey('rewards'), isFalse);
+    });
+  });
+
   test('ilk sıra bottaysa açılışta bot oynar', () {
     final d = PlayerData()..granted.addAll(['bozkurt']);
     final out = handleAction(

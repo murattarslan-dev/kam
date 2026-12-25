@@ -210,8 +210,8 @@ class StoryTarget {
   final int stars;
 }
 
-/// Savaş → geçtiği bölüm. Gelişim (XP, uyum) yalnız bölüm ilk kez
-/// geçilirken kazanılır.
+/// Savaş → geçtiği bölüm. Gelişim (XP, uyum) bölüm geçilene dek
+/// kazanılır; yenilen de alır, geçilmiş bölüm bir şey vermez.
 const Map<String, String> storyBattleChapter = {
   'p1_yilki': 'p1',
   'p2_sahmeran': 'p2',

@@ -211,14 +211,14 @@ class _BattleScreenState extends State<BattleScreen>
   Side get _foe => _me.other;
 
   /// Gelişime dokunmayan maç: hazırlık ya da ganimetsiz PvP. Hikayede
-  /// oyuncunun kendi kahramanları ilk geçişte, kazanınca gelişir (Murat
-  /// 22 Ara); hesabı savaş biterken sunucu yapar.
+  /// bölüm geçilene dek oyuncunun kendi kahramanları yenilse de gelişir
+  /// (Murat 25 Ara); hesabı savaş biterken sunucu yapar.
   bool get _noRewards {
     final room = _room;
     if (room != null) {
-      // Sıralama savaşında yenilgi de (az) kazandırır.
+      // Yalnız Üç Dünya'da yenilgi bir şey kazandırmaz.
       return !room.record.rewards ||
-          (!room.ranked && _s.outcome?.winner != _me);
+          (room.record.world != null && _s.outcome?.winner != _me);
     }
     return widget.practice || (_pvp != null && !_pvp!.rewards);
   }
