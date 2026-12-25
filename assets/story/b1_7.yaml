@@ -91,7 +91,16 @@ scenes:
       - sfx: akce
         tr: "Delikanlı akçeyi verir. Dumrul paraları avucunda tartar, sonra onu süzer."
         en: "The young man pays the coins. Dumrul weighs them in his palm, then looks him over."
+      - who: delikanli
+        face: 1
+        tr: "Kuru dereye köprü kurmuşsun. Senin hikâyen ne, dayı?"
+        en: "You've built a bridge over a dry stream. What's your story, uncle?"
       - who: dumrul
+        face: 2
+        tr: "Dayı ha! Kimse sormazdı bunu. Akçesini verir, geçer giderdi."
+        en: "Uncle, eh! No one ever asked me that. They'd pay their coins and be on their way."
+      - who: dumrul
+        face: 1
         tr: "Ben de bir zamanlar senin gibi gözü kara biriydim. Can alıcıya meydan okudum."
         en: "Once I was reckless like you. I challenged the taker of souls."
       - who: dumrul
