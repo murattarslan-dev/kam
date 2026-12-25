@@ -1,3 +1,5 @@
+import 'package:kam_core/kam_core.dart' show PlayerData;
+import 'package:kam/app/server/game_server.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -69,6 +71,8 @@ Widget _wrap(Widget child, Locale locale, double textScale) => AppScope(
 );
 
 void main() {
+  // Sohbet, boy ve sıralama Önsöz bitince açılır.
+  setUpAll(() => GameServer.instance.debugSetData(PlayerData()..storyDone = 4));
   // Ana menü müzik listesi tekil bir zamanlayıcı başlatır; testin sahte
   // zamanında başlarsa ilk ana sayfa testi "Timer still pending" ile düşer.
   // Burada gerçek zamanda başlatılır (testte ses eklentisi yok, hatası yutulur).

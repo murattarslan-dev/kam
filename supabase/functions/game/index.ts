@@ -53,6 +53,7 @@ import {
   saveState,
   seed,
   sql,
+  syncProfile,
   writeMoves,
 } from "./shared.ts";
 
@@ -329,9 +330,7 @@ Deno.serve(async (req) => {
                  set data = ${tx.json(res.state)}, rev = ${rev}, updated_at = now()
                  where player_id = ${uid}`;
       }
-      const power = res.public?.war_power ?? 0;
-      await tx`update public.profiles set war_power = ${power}
-               where id = ${uid} and war_power is distinct from ${power}`;
+      await syncProfile(tx, uid, res.state, res.public?.war_power ?? 0);
 
       if (!res.error && prizeMail) await closePrize(tx, prizeMail, now);
 

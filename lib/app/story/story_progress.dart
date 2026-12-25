@@ -25,6 +25,9 @@ class StoryProgress extends ChangeNotifier {
   int get total => storyChapters.length;
   bool get finished => done >= total;
 
+  /// Sohbet, boylar ve sıralama bundan sonra açılır (Murat 25 Ara).
+  bool get prologueDone => done >= core.prologueChapters;
+
   /// Sıradaki bölüm; hikaye bittiyse null.
   StoryChapter? get current => finished ? null : storyChapters[done];
 

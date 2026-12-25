@@ -10,11 +10,12 @@
 library;
 
 import 'player.dart';
+import 'story.dart';
 import 'tournament.dart';
 
 /// Davet edilenin sayılması için bitirmesi gereken bölüm (önsözün dördü).
 /// Yoldaş hediyesinin şartı da budur; davetin sayılması için ayrıca hesabını bağlamış olması gerekir.
-const inviteChaptersNeeded = 4;
+const inviteChaptersNeeded = prologueChapters;
 
 /// Oyuncu başkasının davet kodunu hesabı açıldıktan sonra bu kadar gün
 /// içinde girebilir.

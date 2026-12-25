@@ -17,6 +17,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/notice_badge.dart';
+import '../widgets/prologue_lock.dart';
 import '../arena/arena_screen.dart';
 import 'coming_soon_screen.dart';
 import 'inventory_panel.dart';
@@ -248,8 +249,6 @@ class _PushAsk extends StatefulWidget {
 }
 
 class _PushAskState extends State<_PushAsk> {
-  static final _prologue = storyChapters.where((c) => c.book == 0).length;
-
   @override
   void initState() {
     super.initState();
@@ -264,7 +263,7 @@ class _PushAskState extends State<_PushAsk> {
   }
 
   void _check() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted || StoryProgress.instance.done < _prologue) return;
+    if (!mounted || !StoryProgress.instance.prologueDone) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     unawaited(PushService.instance.maybeAsk(context, stage: 1));
   });
@@ -858,6 +857,7 @@ int _badgeOf(_Side s) {
       return FriendService.state.value.incoming.length +
           ChatUnread.instance.of(ChatBadge.private);
     case _Side.oba:
+      if (!StoryProgress.instance.prologueDone) return 0;
       // Gelen davetler ya da (yöneticiye) başvurular.
       final st = ObaService.state.value;
       if (st.oba == null) return st.invites.length;
@@ -1091,6 +1091,13 @@ class _SideMenuRow extends StatelessWidget {
                 ),
               ),
               if (badge > 0) NoticeBadge(badge),
+              if ((side == _Side.ranking || side == _Side.oba) &&
+                  !StoryProgress.instance.prologueDone)
+                const Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: KamColors.boneDim,
+                ),
             ],
           ),
         ),
@@ -1105,7 +1112,14 @@ class _ChatStrip extends StatelessWidget {
   const _ChatStrip();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: StoryProgress.instance,
+    builder: (context, _) => StoryProgress.instance.prologueDone
+        ? _messages()
+        : _build(context, const [], locked: true),
+  );
+
+  Widget _messages() {
     return ValueListenableBuilder<Map<String, String>>(
       valueListenable: ChatService.tags,
       builder: (context, tags, _) => ValueListenableBuilder<List<ChatMessage>>(
@@ -1118,7 +1132,11 @@ class _ChatStrip extends StatelessWidget {
     );
   }
 
-  Widget _build(BuildContext context, List<(String, String, String)> last) {
+  Widget _build(
+    BuildContext context,
+    List<(String, String, String)> last, {
+    bool locked = false,
+  }) {
     final l = L.of(context);
     const style = TextStyle(fontSize: 12, height: 1.3, color: KamColors.bone);
     return Semantics(
@@ -1145,7 +1163,7 @@ class _ChatStrip extends StatelessWidget {
                 Expanded(
                   child: last.isEmpty
                       ? Text(
-                          l.chatEmpty,
+                          locked ? prologueLockText() : l.chatEmpty,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: style.copyWith(color: KamColors.boneDim),

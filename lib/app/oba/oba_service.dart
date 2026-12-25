@@ -10,6 +10,7 @@ import '../economy/market.dart';
 import '../l10n/tx.dart';
 import '../push/push_service.dart';
 import '../server/game_server.dart';
+import '../widgets/prologue_lock.dart' show prologueLockText;
 
 /// Obadaki rol.
 enum ObaRole {
@@ -112,6 +113,7 @@ class ObaMember {
     this.san = baseSan,
     required this.role,
     required this.joinedAt,
+    this.prologueDone = true,
   });
 
   /// Her oyuncunun başladığı Şan.
@@ -123,6 +125,9 @@ class ObaMember {
   final int san;
   final ObaRole role;
   final DateTime joinedAt;
+
+  /// Önsöz'ü bitirmeyen üye sıralamada ve boy toplamlarında sayılmaz.
+  final bool prologueDone;
 }
 
 /// Başvuru ya da davet.
@@ -237,11 +242,13 @@ class ObaState {
   final List<ObaOffer> offers;
 
   /// Boy Gücü: üyelerin savaş gücü toplamı.
-  int get power => members.fold(0, (a, m) => a + m.power);
+  int get power => _ranked.fold(0, (a, m) => a + m.power);
+
+  Iterable<ObaMember> get _ranked => members.where((m) => m.prologueDone);
 
   /// Boy Şanı: üyelerin başlangıç Şan'ının üstünde kazandıklarının toplamı
   /// (sunucudaki boy_ranking ile aynı kural, game/ranking.ts).
-  int get san => members.fold(
+  int get san => _ranked.fold(
     0,
     (a, m) => a + (m.san > ObaMember.baseSan ? m.san - ObaMember.baseSan : 0),
   );
@@ -288,6 +295,11 @@ String obaErrorText(Object e) {
     'OB015' => tx(
       'Bu kısa ad alınmış, başka bir kısa ad seç.',
       'This tag is taken. Pick another tag.',
+    ),
+    'OB016' => prologueLockText(),
+    'OB017' => tx(
+      "Bu oyuncu henüz Önsöz'ü bitirmedi.",
+      'This player has not finished the Prologue yet.',
     ),
     _ => _noConnection(),
   };
@@ -418,7 +430,7 @@ class ObaService {
         });
   }
 
-  static Future<Map<String, (String, int, int)>> _profiles(
+  static Future<Map<String, (String, int, int, bool)>> _profiles(
     SupabaseClient db,
     Iterable<String> ids,
   ) async {
@@ -426,7 +438,7 @@ class ObaService {
     if (list.isEmpty) return const {};
     final rows = await db
         .from('profiles')
-        .select('id, display_name, war_power, san')
+        .select('id, display_name, war_power, san, prologue_done')
         .inFilter('id', list);
     return {
       for (final r in rows)
@@ -434,6 +446,7 @@ class ObaService {
           (r['display_name'] as String?) ?? '?',
           (r['war_power'] as num?)?.toInt() ?? 0,
           (r['san'] as num?)?.toInt() ?? ObaMember.baseSan,
+          r['prologue_done'] == true,
         ),
     };
   }
@@ -517,6 +530,7 @@ class ObaService {
                 san: names[r['player_id']]?.$3 ?? ObaMember.baseSan,
                 role: ObaRole.fromDb(r['role'] as String?),
                 joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
+                prologueDone: names[r['player_id']]?.$4 ?? false,
               ),
           ]..sort((a, b) {
             final r = a.role.index - b.role.index;
@@ -749,6 +763,7 @@ class ObaService {
             san: names[r['player_id']]?.$3 ?? ObaMember.baseSan,
             role: ObaRole.fromDb(r['role'] as String?),
             joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
+            prologueDone: names[r['player_id']]?.$4 ?? false,
           ),
       ]..sort((a, b) {
         final r = a.role.index - b.role.index;

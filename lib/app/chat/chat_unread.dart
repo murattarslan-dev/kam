@@ -7,13 +7,14 @@ import '../friends/friend_service.dart';
 import '../oba/oba_service.dart';
 import '../push/notice_prefs.dart';
 import '../server/game_server.dart';
+import '../story/story_progress.dart';
 import 'chat_service.dart';
 
 /// Sohbetlerin okunmamış sayıları (Murat 24 Ara). Genel ve boy sohbetinde
 /// en son görülen mesajın numarası sunucudaki ayarlarda durur; özel
 /// mesajlar kendi okundu bilgisini kullanır. Rozeti Ayarlar'dan kapatılan
 /// sohbet 0 sayılır. Kendi mesajların, sistem satırları ve engellediklerin
-/// sayılmaz.
+/// sayılmaz. Önsöz bitmeden sohbet kapalıdır, rozet de çıkmaz.
 class ChatUnread extends ChangeNotifier {
   ChatUnread._() {
     for (final l in <Listenable>[
@@ -59,6 +60,7 @@ class ChatUnread extends ChangeNotifier {
   }
 
   int _count(ChatBadge b) {
+    if (!StoryProgress.instance.prologueDone) return 0;
     if (b == ChatBadge.private) {
       return NoticePrefs.badge(b)
           ? DmService.unread.value.values.fold(0, (a, n) => a + n)

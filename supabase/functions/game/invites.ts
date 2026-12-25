@@ -9,12 +9,12 @@
 // kam_core'da (packages/kam_core/lib/src/invites.dart, invite_claim; davet
 // edilenin hediyesi invite_gift).
 
-import { Json, RuleError, sql, Tx } from "./shared.ts";
+import { Json, PROLOGUE_CHAPTERS, RuleError, sql, Tx } from "./shared.ts";
 
 export const INVITE_ACTIONS = new Set(["invite_info", "invite_use"]);
 
 /// kam_core invites.dart ile aynı: inviteChaptersNeeded, inviteWindowDays.
-const CHAPTERS = 4;
+const CHAPTERS = PROLOGUE_CHAPTERS;
 const WINDOW_DAYS = 7;
 
 /// Birbirine karışan 0/O, 1/I/L yok.

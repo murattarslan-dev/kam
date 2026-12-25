@@ -143,6 +143,11 @@ async function nameOf(tx: Tx, player: string): Promise<string> {
   return (p?.display_name as string | null) ?? "?";
 }
 
+async function prologueDone(tx: Tx, player: string): Promise<boolean> {
+  const [p] = await tx`select prologue_done from public.profiles where id = ${player}`;
+  return p?.prologue_done === true;
+}
+
 async function touch(tx: Tx, oba: number) {
   await tx`update public.obalar set
              member_count = (select count(*) from public.oba_members where oba_id = ${oba}),
@@ -307,6 +312,12 @@ async function run(
   action: string,
   a: Record<string, unknown>,
 ): Promise<Json> {
+  // Önsöz'ü bitirmeyen oyuncu boylarda yer almaz (Murat 25 Ara). Kuraldan
+  // önce girmiş üye boyda kalır, yalnız ayrılabilir.
+  if (action.startsWith("oba_") && action !== "oba_leave" &&
+    !(await prologueDone(tx, uid))) {
+    throw new RuleError("OB016");
+  }
   switch (action) {
     // ----------------------------------------------------------------- oba
     case "oba_create": {
@@ -451,6 +462,7 @@ async function run(
       const m = await staffOf(tx, uid);
       const [p] = await tx`select 1 from public.profiles where id = ${player}`;
       if (!p) throw new RuleError("OB008");
+      if (!(await prologueDone(tx, player))) throw new RuleError("OB017");
       if (await membership(tx, player)) throw new RuleError("OB001");
       const [blocked] = await tx`select 1 from public.player_blocks
                                  where blocker = ${player} and blocked = ${uid}`;

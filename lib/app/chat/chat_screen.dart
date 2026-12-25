@@ -18,6 +18,8 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
+import '../widgets/prologue_lock.dart';
+import '../story/story_progress.dart';
 import '../push/notice_prefs.dart';
 import '../push/notice_settings.dart';
 import 'chat_service.dart';
@@ -270,6 +272,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    if (!StoryProgress.instance.prologueDone) {
+      return PrologueLockPage(title: l.chatTitle);
+    }
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(

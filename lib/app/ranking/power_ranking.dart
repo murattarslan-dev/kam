@@ -184,7 +184,8 @@ class PowerRanking {
     required String? myId,
     RankBy by = RankBy.power,
   }) {
-    final sorted = [...members]
+    // Önsöz'ü bitirmeyen üye sıralanmaz (Murat 25 Ara).
+    final sorted = members.where((m) => m.prologueDone).toList()
       ..sort((a, b) {
         final power = b.power.compareTo(a.power);
         final san = b.san.compareTo(a.san);
@@ -230,6 +231,8 @@ class PowerRanking {
       final rows = await db
           .from('profiles')
           .select('id, display_name, war_power, san')
+          // Önsöz'ü bitirmeyen oyuncu sıralamada görünmez (Murat 25 Ara).
+          .eq('prologue_done', true)
           .order(column, ascending: false)
           .order('created_at', ascending: true)
           .limit(pageSize);
@@ -257,6 +260,7 @@ class PowerRanking {
         final above = await db
             .from('profiles')
             .select('id')
+            .eq('prologue_done', true)
             .gt(column, value)
             .count(CountOption.exact);
         final e = entry(above.count + 1, mine);

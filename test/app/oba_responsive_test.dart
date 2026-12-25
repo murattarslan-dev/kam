@@ -59,6 +59,8 @@ void main() {
     GameServer.instance.debugSetData(
       PlayerData.fromJson({
         'akce': 2450,
+        // Boy ve sohbet Önsöz bitince açılır.
+        'story': {'done': 4},
         'ore': {for (final e in HeroElement.values) e.name: 40},
       }),
     );

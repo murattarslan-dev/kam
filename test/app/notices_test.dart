@@ -46,7 +46,14 @@ void main() {
     }
   });
 
-  setUp(() => GameServer.instance.debugUseLocal());
+  // Sohbet Önsöz bitince açılır.
+  setUp(
+    () => GameServer.instance.debugUseLocal(
+      state: {
+        'story': {'done': 4},
+      },
+    ),
+  );
   tearDown(() {
     unread.show(null);
     ChatService.messages.value = const [];
