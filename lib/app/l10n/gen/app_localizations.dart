@@ -700,7 +700,7 @@ abstract class L {
   /// No description provided for @ch2_1.
   ///
   /// In tr, this message translates to:
-  /// **'Aralık kapı'**
+  /// **'Yeniden iz'**
   String get ch2_1;
 
   /// No description provided for @ch2_2.
