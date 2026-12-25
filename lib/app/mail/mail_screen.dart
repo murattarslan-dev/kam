@@ -368,6 +368,15 @@ class _DeleteBackground extends StatelessWidget {
         KamColors.bone,
       );
     case MailKind.system:
+      if (m.prize != null && m.note('title') != null) {
+        return (
+          m.note('title')!,
+          '${m.note('body') ?? ''} ${_prizeItems(m)}'.trim(),
+          UiAsset.iconAnnounce,
+          Icons.campaign_outlined,
+          KamColors.gold,
+        );
+      }
       if (m.prize != null) {
         return (
           tx('Turnuva ödülün geldi', 'Your tournament reward is here'),
@@ -389,8 +398,6 @@ class _DeleteBackground extends StatelessWidget {
 
 /// Ödül postasının metni: turnuva, bitirdiği yer ve ödüller.
 String _prizeText(MailItem m) {
-  final p = m.prize!;
-  final set = stickerSetById[p.sticker];
   final names = m.data['name'];
   final event = names is Map
       ? tx('${names['tr'] ?? ''}', '${names['en'] ?? names['tr'] ?? ''}')
@@ -401,6 +408,13 @@ String _prizeText(MailItem m) {
     null => tx('${m.rank}. oldun', 'you finished #${m.rank}'),
     final p => tourPlaceLabel(p),
   };
+  return '$event: $place. ${_prizeItems(m)}';
+}
+
+/// "Ödülün: 10 kristal, 500 akçe."
+String _prizeItems(MailItem m) {
+  final p = m.prize!;
+  final set = stickerSetById[p.sticker];
   final items = [
     if (p.crystals > 0) tx('${p.crystals} kristal', '${p.crystals} crystals'),
     if (p.akce > 0) '${kamNum(p.akce)} ${tx('akçe', 'akçe')}',
@@ -409,7 +423,7 @@ String _prizeText(MailItem m) {
     if (set != null) tx('çıkartma seti', 'sticker set'),
   ].join(', ');
   final state = m.claimed ? tx('Alındı', 'Claimed') : tx('Ödülün', 'Reward');
-  return '$event: $place. $state: $items.';
+  return '$state: $items.';
 }
 
 String _when(DateTime t) {

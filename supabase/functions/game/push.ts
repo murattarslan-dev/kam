@@ -125,19 +125,20 @@ export function fcmMessage(token: string, lang: string, n: Note, now: number): J
   };
 }
 
-async function deliver(n: Note) {
+/// Dönen sayı: Firebase'in kabul ettiği telefon.
+async function deliver(n: Note): Promise<number> {
   const a = account();
-  if (!a || !n.players.length) return;
+  if (!a || !n.players.length) return 0;
   const rows = await sql`
     select t.token, coalesce(s.data->'settings'->>'locale', t.lang) as lang
     from public.push_tokens t
     left join public.player_state s on s.player_id = t.player_id
     where t.player_id in ${sql(n.players)}
       and coalesce(s.data->'settings'->>${`push_${n.kind}`}::text, 'true') <> 'false'`;
-  if (!rows.length) return;
+  if (!rows.length) return 0;
   const auth = await accessToken(a);
   const now = Date.now();
-  await Promise.all(rows.map(async (r) => {
+  const done = await Promise.all(rows.map(async (r): Promise<number> => {
     const res = await fetch(
       `https://fcm.googleapis.com/v1/projects/${a.project_id}/messages:send`,
       {
@@ -146,7 +147,7 @@ async function deliver(n: Note) {
         body: JSON.stringify(fcmMessage(r.token, r.lang, n, now)),
       },
     );
-    if (res.ok) return;
+    if (res.ok) return 1;
     const text = await res.text();
     // Uygulama silinmiş ya da jeton yenilenmiş.
     if (res.status === 404 || text.includes("UNREGISTERED")) {
@@ -154,7 +155,9 @@ async function deliver(n: Note) {
     } else {
       console.error("push", res.status, text.slice(0, 300));
     }
+    return 0;
   }));
+  return done.reduce((a, b) => a + b, 0);
 }
 
 /// Gönderim anahtarını sınar; yalnız sonucu söyler, değeri asla. Kimseye
@@ -511,6 +514,8 @@ const ROUNDS: Text[] = [
   { tr: "Büyük final", en: "Grand final" },
 ];
 
+/// Zamanı gelenler. Elle hazırlanan bildirim `note` alanıyla yazılır
+/// (kind, title, body, open); ötekiler turnuva hatırlatmasıdır.
 async function sendDue() {
   const due = await sql`delete from public.push_queue where due_at <= now()
                         returning player_id, due_at, data`;
@@ -518,6 +523,19 @@ async function sendDue() {
     const d = r.data;
     // Geç kalan hatırlatma yanıltır.
     if (Date.now() - new Date(r.due_at).getTime() > 20 * 60_000) continue;
+    if (d.note) {
+      const sent = await deliver({
+        players: [r.player_id],
+        kind: d.note.kind,
+        title: d.note.title,
+        body: d.note.body,
+        data: { open: d.note.open },
+        tag: `not-${d.note.open}`,
+        ttl: 24 * 3600,
+      });
+      console.log("push note", d.note.kind, sent);
+      continue;
+    }
     const [open] = await sql`select 1 from public.tournament_bracket
       where event_id = ${d.event} and round = ${d.round} and leg = ${d.leg}
         and decided_by is null

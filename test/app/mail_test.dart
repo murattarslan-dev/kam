@@ -97,4 +97,30 @@ void main() {
     expect(find.text('Purchase confirmed'), findsOneWidget);
     expect(find.text("Battle results didn't match"), findsOneWidget);
   });
+
+  testWidgets('özel yazılmış ödüllü posta kendi başlığıyla görünür', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    MailService.debugSet([
+      MailItem(
+        id: 1,
+        kind: MailKind.system,
+        data: const {
+          'note': {
+            'title': {'tr': 'Deneme', 'en': 'Test'},
+            'body': {'tr': 'Merhaba.', 'en': 'Hello.'},
+          },
+          'prize': {'crystals': 10},
+        },
+        at: DateTime(2026, 12, 25),
+      ),
+    ]);
+    await tester.pumpWidget(_wrap(const MailScreen()));
+    await tester.pump();
+    expect(find.text('Deneme'), findsOneWidget);
+    expect(find.text('Merhaba. Ödülün: 10 kristal.'), findsOneWidget);
+  });
 }
