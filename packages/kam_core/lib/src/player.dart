@@ -297,7 +297,7 @@ class PlayerData {
       sideDone(s.id) < s.written &&
       !sideStoriesPaused(storyDone);
 
-  /// Savaşın geçtiği bölüm ilk kez mi oynanıyor (gelişim yalnız o zaman
+  /// Savaşın geçtiği bölüm henüz geçilmemiş mi (gelişim yalnız o zaman
   /// kazanılır).
   bool firstPlay(String chapterId) {
     final i = storyChapterIds.indexOf(chapterId);

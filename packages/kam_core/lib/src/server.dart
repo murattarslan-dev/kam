@@ -219,11 +219,11 @@ Map<String, Object?> _apply(
         d.applyBattleHp(out.battle.state, rec.humans.first, now);
         result['hp'] = true;
       }
-      // Hikayede gelişim yalnız kazanınca (yenilgi tekrarla kasılmasın).
+      // Hikayede yenilen de aynı gelişimi alır (Murat 25 Ara); geçilmiş
+      // bölümde rec.rewards zaten kapalı. Üç Dünya'da yalnız kazanan alır.
       if (o != null &&
           rec.rewards &&
-          ((rec.story == null && rec.world == null) ||
-              o.winner == rec.humans.first)) {
+          (rec.world == null || o.winner == rec.humans.first)) {
         result['rewards'] = settleBattle(
           d,
           rec,

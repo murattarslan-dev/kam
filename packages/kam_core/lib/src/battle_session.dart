@@ -133,7 +133,7 @@ class BattleRecord {
   final BotDifficulty difficulty;
   final bool tankFirst;
 
-  /// Oyuncuya bir şey kazandırıyor mu: hikayede ilk geçişte yalnız gelişim
+  /// Oyuncuya bir şey kazandırıyor mu: hikayede bölüm geçilene dek yalnız gelişim
   /// (ganimeti bölüm verir), hazırlıkta hiçbir şey.
   final bool rewards;
 
