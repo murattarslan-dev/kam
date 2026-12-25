@@ -43,10 +43,6 @@ enum MusicTrack {
   kayra('kayra'),
   veda('veda'),
 
-  /// Savaş hazırlığı (takım seçimi): Murat'ın verdiği "Iron Under Hoof"
-  /// parçasının girişinden 36 sn'lik döngü.
-  battlePrep('savas_hazirlik'),
-
   /// Savaş içi: Er Turan tarzı epik, 140 BPM dombra + kös/kam davulu/at nalı.
   battle('savas');
 

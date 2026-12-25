@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import 'credits_screen.dart';
 
 /// Ayarlar (profilin sağ üstündeki çarktan açılır): ses, görüntü, dil, hakkında.
 class SettingsScreen extends StatelessWidget {
@@ -129,6 +130,17 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              _LinkRow(
+                asset: UiAsset.iconFriends,
+                icon: Icons.groups_outlined,
+                label: tx('Emeği geçenler', 'Credits'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CreditsScreen(),
+                  ),
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 tx('Sürüm $kamVersion', 'Version $kamVersion'),
@@ -237,7 +249,7 @@ class _LinkRow extends StatelessWidget {
 }
 
 /// game-icons.net ikonları CC BY 3.0: atıf görünür olmalı.
-const iconCredit = 'Icons by Lorc and Delapouite, game-icons.net, CC BY 3.0';
+const iconCredit = 'Some icons by Lorc, game-icons.net, CC BY 3.0 (recolored)';
 
 /// Tam ekran temalı sayfa iskeleti (profil, ayarlar, lisanslar): profil
 /// arka planı, geri düğmesi, büyük harf altın başlık, ortalanmış ve en çok
@@ -250,7 +262,11 @@ class KamPage extends StatelessWidget {
     this.actions = const [],
     this.maxWidth = 560,
     this.background = UiAsset.profileBackground,
+    this.controller,
   });
+
+  /// İçeriği dışarıdan kaydırmak için (Emeği geçenler jenerik gibi akar).
+  final ScrollController? controller;
 
   /// Arka plan yuvası (varsayılan: Murat'ın kam yurdu görseli).
   final UiAsset background;
@@ -300,6 +316,7 @@ class KamPage extends StatelessWidget {
                     ? (box.maxWidth - maxWidth) / 2
                     : 16.0;
                 return ListView(
+                  controller: controller,
                   padding: EdgeInsets.fromLTRB(side, 12, side, 32),
                   children: children,
                 );
