@@ -107,9 +107,6 @@ scenes:
         face: 1
         tr: "Babası Tamag’da kalmıştır. Ama delikanlı artık orasının bir yer olduğunu bilir."
         en: "His father has stayed in Tamag. But now the young man knows that it is a place."
-      - sfx: tas_kapi
-        tr: "Arkasında kaya ağır ağır kapanır. Son bir parmak aralık kalır. Delikanlı görmez."
-        en: "Behind him the rock slowly closes. A finger's width is left open. The young man does not see it."
       - show: delikanli
         face: 3
         tr: "Şahmeran ise hâlâ bir yerlerdedir."

@@ -318,7 +318,7 @@ class LEn extends L {
   String get ch1_10 => 'The Exchange';
 
   @override
-  String get ch2_1 => 'The Door Left Ajar';
+  String get ch2_1 => 'The Trail Again';
 
   @override
   String get ch2_2 => 'The Father\'s Vision';

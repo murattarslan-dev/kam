@@ -318,7 +318,7 @@ class LTr extends L {
   String get ch1_10 => 'Yer değiştirme';
 
   @override
-  String get ch2_1 => 'Aralık kapı';
+  String get ch2_1 => 'Yeniden iz';
 
   @override
   String get ch2_2 => 'Babanın hayali';

@@ -1,4 +1,4 @@
-# İkinci Sezon 1 · Aralık kapı
+# İkinci Sezon 1 · Yeniden iz
 #
 # Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
 # Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
@@ -81,10 +81,8 @@ scenes:
         tr: "O zaman doğuya."
         en: "Then east it is."
       - sfx: tas_kapi
-        tr: "Yola çıkarlar. Arkalarında Tamag'ın kapısı ağır ağır kapanır, ama tam kapanmaz."
-        en: "They set out. Behind them the door of Tamag swings slowly shut, but not all the way."
-      - tr: "Kimse fark etmez; aralıktan ince, soğuk bir rüzgâr sızar."
-        en: "No one notices; a thin, cold wind seeps through the gap."
+        tr: "Yola çıkarlar. Arkalarında Tamag'ın kapısı ağır ağır kapanır."
+        en: "They set out. Behind them the door of Tamag swings slowly shut."
   - id: ilk_gece
     title: { tr: "İlk gece", en: "The First Night" }
     music: gergin
