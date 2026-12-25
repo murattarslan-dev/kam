@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 
+import 'game_player.dart';
+
 /// Telefon: her ses için bir just_audio oynatıcısı. Aynı ses yeniden
 /// çalınınca önceki kesilip baştan çalar, üst üste binmez (Murat 17 Ara).
 /// Farklı seslerin oynatıcıları ayrı olduğundan birlikte çalabilirler.
@@ -20,7 +22,7 @@ class SfxBackend {
     final pool = <AudioPlayer>[];
     try {
       for (var i = 0; i < _poolSize; i++) {
-        final p = AudioPlayer();
+        final p = gamePlayer();
         pool.add(p);
         await p.setAsset(asset);
       }

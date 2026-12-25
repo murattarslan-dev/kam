@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../server/game_server.dart';
 import 'music_backend.dart';
+import 'other_audio.dart';
 
 /// Oyundaki müzik parçaları. Hepsi ~30 sn'lik dikişsiz döngü: son örnek
 /// doğrudan ilk örneğe akar. Gerçek CC0 kayıtlar (Freesound: gırtlak, kam
@@ -20,6 +21,7 @@ enum MusicTrack {
   /// Ana menü: Murat'ın Gemini'de ürettiği parçadan 78,5 sn döngü
   /// (110 BPM, 36 ölçü; 21 Ara).
   mainMenu('ana_menu'),
+
   /// Sakin, mutlu, destansı: Murat'ın Gemini parçalarından döngüler (21 Ara).
   /// Sakin 94,5 sn ~122 BPM; destansı 33,3 sn 144 BPM (güçlü iki bölüm
   /// birleştirildi); mutlu 20 sn 144 BPM (destansı parçanın 1:42-2:02'si).
@@ -96,7 +98,8 @@ class MusicState {
 /// ya da denetim merkezi denetimi göstermez ([MusicBackend]).
 ///
 /// Çalma koşulu: müzik ayarı açık, bir parça seçili, üstte müziği susturan
-/// bir ekran yok ([suspend]/[resume]) ve uygulama ön planda.
+/// bir ekran yok ([suspend]/[resume]), uygulama ön planda ve telefonda başka
+/// bir uygulama müzik çalmıyor ([OtherAudio]).
 class Music extends ChangeNotifier with WidgetsBindingObserver {
   Music._();
 
@@ -143,6 +146,8 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> load() async {
     WidgetsBinding.instance.addObserver(this);
+    OtherAudio.instance.addListener(_sync);
+    await OtherAudio.instance.load();
     await _player.init(_volume * _level);
   }
 
@@ -264,11 +269,18 @@ class Music extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    _sync();
+    if (!_foreground) return _sync();
+    // Arkadayken başka müzik açılmış olabilir; önce ona bakılır.
+    unawaited(OtherAudio.instance.refresh().then((_) => _sync()));
   }
 
   void _sync() {
-    final should = _enabled && _track != null && _suspended == 0 && _foreground;
+    final should =
+        _enabled &&
+        _track != null &&
+        _suspended == 0 &&
+        _foreground &&
+        !OtherAudio.instance.playing;
     if (should && !_player.playing) {
       // play() çalma bitene dek tamamlanmaz; beklenmez. Tarayıcı reddederse
       // playing'i geri al ki sonraki dokunuşta yeniden denensin.

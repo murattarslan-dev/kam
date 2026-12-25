@@ -2,14 +2,16 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 
+import 'game_player.dart';
+
 /// Telefon: just_audio (Android ExoPlayer, iOS AVPlayer). MediaSession ya da
-/// Now Playing bilgisi kurulmaz, ses odağı istenmez; bu yüzden bildirimde,
-/// kilit ekranında ya da denetim merkezinde müzik görünmez.
+/// Now Playing bilgisi kurulmaz, ses odağı istenmez ([gamePlayer]); bu yüzden
+/// bildirimde, kilit ekranında ya da denetim merkezinde müzik görünmez.
 ///
 /// Parçalar arası yumuşak geçiş için iki oynatıcı sırayla kullanılır: yeni
 /// parça diğerinde sessiz başlar, sesler [fade] boyunca yer değiştirir.
 class MusicBackend {
-  final List<AudioPlayer> _players = [AudioPlayer(), AudioPlayer()];
+  final List<AudioPlayer> _players = [gamePlayer(), gamePlayer()];
   int _cur = 0;
   bool _playing = false;
   double _volume = 1;
