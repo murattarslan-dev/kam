@@ -13,8 +13,6 @@ import '../l10n/tx.dart';
 import '../session.dart';
 import '../events/events_screen.dart';
 import '../theme.dart';
-import '../moderation/moderation.dart';
-import '../moderation/moderation_screen.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
@@ -108,8 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
         account.playerId,
         AppScope.of(context).displayName,
       );
-      // Denetçi hesabıysa açık şikâyetler (Murat 25 Ara).
-      Moderation.instance.start(account.client, account.playerId);
       // Posta kutusu: okunmamış rozeti ve anlık yeni postalar.
       MailService.start(account.client, account.playerId);
       // Sunucu envanteri (oba takası için) ve obalar (Murat 20 Ara).
@@ -142,8 +138,6 @@ class _HomeScreenState extends State<HomeScreen> {
         unawaited(ChatScreen.openOba(context));
       case 'posta':
         push(const MailScreen());
-      case 'denetim':
-        push(const ModerationScreen());
       case 'ozel':
         final peer = data['peer'];
         if (peer is! String || peer.isEmpty) return;

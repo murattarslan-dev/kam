@@ -259,11 +259,14 @@ class AccountService {
         '1-${DisplayName.maxLength} karakter olmalı',
       );
     }
-    await _db
+    // Sunucu addaki küfrü yıldızlar; kaydedilen hâli döner.
+    final row = await _db
         .from('profiles')
         .update({'display_name': name})
-        .eq('id', _requirePlayerId());
-    return name;
+        .eq('id', _requirePlayerId())
+        .select('display_name')
+        .single();
+    return row['display_name'] as String;
   }
 
   Future<void> signOut() => _db.auth.signOut();

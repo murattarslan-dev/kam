@@ -8,8 +8,6 @@ import '../friends/friend_service.dart';
 import '../friends/friends_screen.dart' show CountBadge;
 import '../friends/report_dialog.dart';
 import '../l10n/gen/app_localizations.dart';
-import '../moderation/moderation.dart';
-import '../moderation/moderation_screen.dart';
 import '../oba/oba_screen.dart';
 import '../oba/oba_service.dart';
 import '../profile/player_avatar.dart';
@@ -23,6 +21,7 @@ import '../widgets/parchment.dart';
 import '../push/notice_prefs.dart';
 import '../push/notice_settings.dart';
 import 'chat_service.dart';
+import 'mute_note.dart';
 import 'chat_unread.dart';
 import 'package:kam_core/kam_core.dart' show stickerBody, stickerOf;
 
@@ -108,7 +107,6 @@ class _ChatScreenState extends State<ChatScreen> {
   });
 
   void _load(ChatTab t) {
-    unawaited(Moderation.instance.refresh());
     switch (t) {
       case ChatTab.genel:
         unawaited(ChatService.refresh());
@@ -281,7 +279,6 @@ class _ChatScreenState extends State<ChatScreen> {
           child: const KamBackButton(),
         ),
         actions: [
-          const ModerationButton(),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: KamIconButton(

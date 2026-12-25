@@ -286,6 +286,19 @@ async function friendCount(tx: Tx, player: string): Promise<number> {
   return n;
 }
 
+/// Addaki küfür yıldızlanır, baş harfi kalır (veritabanındaki kelime listesi).
+async function cleanName(tx: Tx, name: string): Promise<string> {
+  const [r] = await tx`select public.censor_name(${name}) as name`;
+  return r.name;
+}
+
+/// Kısa adda yıldız olamaz: küfürse kabul edilmez.
+async function cleanTag(tx: Tx, raw: unknown): Promise<string> {
+  const tag = normTag(raw);
+  if (await cleanName(tx, tag) !== tag) throw new RuleError("OB008");
+  return tag;
+}
+
 // ------------------------------------------------------------------ işlemler
 
 async function run(
@@ -297,9 +310,10 @@ async function run(
   switch (action) {
     // ----------------------------------------------------------------- oba
     case "oba_create": {
-      const name = str(a.name).trim();
-      if (name.length < 3 || name.length > 20) throw new RuleError("OB008");
-      const tag = normTag(a.tag);
+      const raw = str(a.name).trim();
+      if (raw.length < 3 || raw.length > 20) throw new RuleError("OB008");
+      const name = await cleanName(tx, raw);
+      const tag = await cleanTag(tx, a.tag);
       const f = checkObaFields(a, false);
       if (await membership(tx, uid)) throw new RuleError("OB001");
       const [taken] = await tx`select 1 from public.obalar
@@ -337,12 +351,14 @@ async function run(
       const m = await staffOf(tx, uid);
       const f = checkObaFields(a, true);
       // Adı ve kısa adı yalnız lider değiştirir.
-      const tag = a.tag == null ? null : normTag(a.tag);
+      const tag = a.tag == null ? null : await cleanTag(tx, a.tag);
       if (tag !== null) {
         if (m.role !== "lider") throw new RuleError("OB003");
         if (await tagTaken(tx, tag, Number(m.oba_id))) throw new RuleError("OB015");
       }
-      const name = a.name == null ? null : str(a.name).trim();
+      const name = a.name == null
+        ? null
+        : await cleanName(tx, str(a.name).trim());
       if (name !== null) {
         if (name.length < 3 || name.length > 20) throw new RuleError("OB008");
         if (m.role !== "lider") throw new RuleError("OB003");
