@@ -20,6 +20,7 @@ Map<String, Object?> _state({int? done, Map<String, Object?>? worlds}) => {
   'story': {
     'done': done ?? storyChapterIds.length,
     'loot': done ?? storyChapterIds.length,
+    'lootV': storyLootVersion,
   },
   if (worlds != null) 'worlds': worlds,
 };

@@ -86,8 +86,8 @@ abstract final class EconomyRules {
   static const sideStoryAkce = 1000;
 
   /// Her yan hikaye bölümünün verdiği kendi kahramanının parçası (Murat
-  /// 24 Ara).
-  static const int sideStoryShards = 2;
+  /// 25 Ara; önce 2 idi).
+  static const int sideStoryShards = 3;
 
   /// Pazar: her gün değişen bir kahramanın parçası, günde en çok 5, tanesi
   /// 150 akçe.

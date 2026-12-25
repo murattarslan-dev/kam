@@ -71,10 +71,10 @@ void main() {
     final d = PlayerData()..storyDone = storyChapterIds.indexOf('b1_4');
     expect(d.addShards({'kambar': 12}), isNot(contains('kambar')));
     expect(d.owns('kambar'), isFalse);
-    expect(d.shardsOf('kambar'), 12);
+    expect(d.shardsOf('kambar'), 13); // 12 + 1.3'teki karşılaşma
     final r = d.finishChapter(d.storyDone)!;
     expect(r.opened, contains('kambar'));
-    expect(d.shardsOf('kambar'), 12); // 12 + bölümün 10'u - 10
+    expect(d.shardsOf('kambar'), 13); // 13 + bölümün 10'u - 10
   });
 
   test('yan hikayesi oyunda olmayan kahraman parçayla açılmaz', () {
@@ -464,7 +464,11 @@ void main() {
 
   test('hikaye: sıradaki bölüm ilerler ve ilk bitiriş ödülü bir kez', () {
     final d = PlayerData();
-    expect(d.finishChapter(0)!.loot.shards, {'bozkurt': 1, 'itbarak': 1});
+    expect(d.finishChapter(0)!.loot.shards, {
+      'bozkurt': 1,
+      'dagHani': 1,
+      'itbarak': 1,
+    });
     expect(d.finishChapter(0), isNull);
     expect(d.akce, EconomyRules.chapterAkce);
     expect(d.shardsOf('itbarak'), 1);
@@ -552,7 +556,8 @@ void main() {
         'story': {'done': 5, 'loot': 5},
       });
       expect(d.normalize(), {'dagHani', 'tulpar', 'arcura'});
-      expect(d.shardsOf('dagHani'), 5);
+      // 5 + sonradan tabloya giren Ö1 ve Ö2 karşılaşmaları.
+      expect(d.shardsOf('dagHani'), 7);
     });
   });
 

@@ -4,8 +4,8 @@
 ///
 /// - Ekibe katılan kahraman ([chapterJoins]): 10 parça, yani kahraman
 ///   açılır; oyuncu ekibini hikayeden kurar.
-/// - Karşılaşılan ama katılmayan kahraman ([chapterMeets]): her karşılaşmada
-///   1 parça. Adı geçen rakibin yanındaki itbarak sürüsü ayrıca sayılmaz.
+/// - Karşılaşılan ama o bölümde katılmayan her kahraman ([chapterMeets]),
+///   rakip ya da misafir: 1 parça (Murat 25 Ara: her bölümde geçerli).
 /// - Kimsenin katılmadığı bölümde ayrıca cevher: Önsöz 15, 1. sezon 20,
 ///   2. sezon 25, 3. sezon 30. Sezonun büyük savaşı her cevherden verir.
 library;
@@ -32,13 +32,15 @@ String? joinChapterOf(String heroId) => chapterJoins.entries
     .firstOrNull
     ?.key;
 
-/// Bölüm → karşılaşılan ama ekibe katılmayan kahramanlar.
+/// Bölüm → karşılaşılan ama o bölümde ekibe katılmayan kahramanlar: savaşın
+/// rakipleri ve misafirleri ile sahnede görünenler (story_loot_test denetler).
 const Map<String, List<String>> chapterMeets = {
-  'p1': ['bozkurt', 'itbarak'],
-  'p2': ['bozkurt', 'sahmeran'],
+  'p1': ['bozkurt', 'dagHani', 'itbarak'],
+  'p2': ['bozkurt', 'dagHani', 'sahmeran'],
   'p3': ['bozkurt'],
   'p4': ['itbarak'],
   'b1_2': ['bayanay'],
+  'b1_3': ['kambar'],
   'b1_4': ['tepegoz'],
   'b1_5': ['yutpa', 'semruk'],
   'b1_6': ['semruk'],
@@ -48,20 +50,42 @@ const Map<String, List<String>> chapterMeets = {
   'b1_10': ['semruk'],
   'b2_1': ['itbarak'],
   'b2_2': ['itbarak'],
-  'b2_3': ['yelbegen'],
+  'b2_3': ['yelbegen', 'itbarak'],
   'b2_4': ['bayanay'],
   'b2_5': ['itbarak'],
-  'b2_6': ['yelbegen'],
+  'b2_6': ['yelbegen', 'itbarak'],
   'b2_7': ['sahmeran'],
-  'b2_8': ['yelbegen'],
+  'b2_8': ['yelbegen', 'itbarak'],
   'b2_9': ['alKarisi', 'sahmeran'],
-  'b3_3': ['yalcuk'],
+  'b3_3': ['yalcuk', 'itbarak'],
   'b3_4': ['itbarak'],
-  'b3_6': ['bayanay', 'itbarak', 'yelbegen', 'yalcuk'],
-  'b3_8': ['bozkurt', 'yelbegen'],
+  // Tulpar burada ve b3_10'da Tarkan'ın atıdır, ekipteki değil.
+  'b3_6': ['bayanay', 'tulpar', 'itbarak', 'yelbegen', 'yalcuk'],
+  'b3_8': ['bozkurt', 'yelbegen', 'itbarak'],
   'b3_9': ['bozkurt'],
-  'b3_10': ['bozkurt'],
+  'b3_10': ['bozkurt', 'tulpar'],
 };
+
+/// Ganimet tablosunun sürümü. Tablo büyüyünce artar; eski sürümle ödül almış
+/// oyuncu farkı bir kez alır ([PlayerData.normalize]).
+const int storyLootVersion = 2;
+
+/// 1. sürümde olmayan karşılaşma parçaları (Murat 25 Ara).
+const Map<String, List<String>> chapterMeetsAdded2 = {
+  'p1': ['dagHani'],
+  'p2': ['dagHani'],
+  'b1_3': ['kambar'],
+  'b2_3': ['itbarak'],
+  'b2_6': ['itbarak'],
+  'b2_8': ['itbarak'],
+  'b3_3': ['itbarak'],
+  'b3_6': ['tulpar'],
+  'b3_8': ['itbarak'],
+  'b3_10': ['tulpar'],
+};
+
+/// 1. sürümde yan hikaye bölümü 2 parça veriyordu.
+const int sideStoryShards1 = 2;
 
 Map<HeroElement, int> _all(int each) => {
   for (final e in HeroElement.values) e: each,

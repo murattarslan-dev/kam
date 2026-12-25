@@ -99,6 +99,9 @@ class PlayerData {
 
   /// Parça/cevher ganimeti verilmiş bölüm sayısı (bkz. [_settleStoryLoot]).
   int storyLooted = 0;
+
+  /// Verilmiş ganimetlerin tablo sürümü (bkz. [storyLootVersion]).
+  int storyLootV = storyLootVersion;
   final Map<String, int> side = {};
 
   /// Alınmış Hayat Ağacı araştırmaları.
@@ -179,6 +182,7 @@ class PlayerData {
     final story = j['story'] as Map? ?? const {};
     d.storyDone = i(story['done']).clamp(0, storyChapterIds.length);
     d.storyLooted = i(story['loot']).clamp(0, d.storyDone);
+    d.storyLootV = i(story['lootV'] ?? 1);
     d.storyDoubled = i(story['doubled']).clamp(0, d.storyDone);
     d.side.addAll(ints(story['side']));
     d.research.addAll([
@@ -239,6 +243,7 @@ class PlayerData {
     'story': {
       'done': storyDone,
       'loot': storyLooted,
+      'lootV': storyLootV,
       'doubled': storyDoubled,
       'side': side,
     },
@@ -615,8 +620,24 @@ class PlayerData {
   }
 
   /// Ganimet gelmeden (22 Ara öncesi) bitirilmiş bölümlerin parça ve
-  /// cevherini bir kez verir; akçeleri o gün verilmişti.
+  /// cevherini bir kez verir; akçeleri o gün verilmişti. Eski tabloyla ödül
+  /// almış bölümlerin eksik parçası da bir kez eklenir.
   void _settleStoryLoot() {
+    if (storyLootV < 2) {
+      void add(String h, int n) => shards[h] = shardsOf(h) + n;
+      for (final id in storyChapterIds.take(storyLooted)) {
+        for (final h in chapterMeetsAdded2[id] ?? const <String>[]) {
+          add(h, 1);
+        }
+      }
+      for (final s in sideStoryDefs) {
+        final n = sideDone(s.id);
+        if (n > 0) {
+          add(s.id, n * (EconomyRules.sideStoryShards - sideStoryShards1));
+        }
+      }
+    }
+    storyLootV = storyLootVersion;
     while (storyLooted < storyDone) {
       final loot = chapterLoot[storyChapterIds[storyLooted++]]!;
       for (final e in loot.shards.entries) {
@@ -867,6 +888,7 @@ class PlayerData {
     _need(s != null, 'bad_side');
     if (episode >= 0 && episode < sideDone(s!.id)) return null;
     _need(sidePlayable(s!) && episode == sideDone(s.id), 'side_closed');
+    _settleStoryLoot();
     side[s.id] = episode + 1;
     final loot = sideLoot(s, episode);
     akce += loot.akce;
