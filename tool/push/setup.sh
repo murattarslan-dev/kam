@@ -12,6 +12,7 @@ set -euo pipefail
 PROJECT="${1:-kam-1a8ab}"
 SA="kam-push@$PROJECT.iam.gserviceaccount.com"
 KEY="$(mktemp -d)/fcm.json"
+OUT="$HOME/kam-bildirim.txt"
 trap 'rm -rf "$(dirname "$KEY")"' EXIT
 
 gcloud services enable fcm.googleapis.com iam.googleapis.com --project="$PROJECT"
@@ -40,6 +41,9 @@ for k in $old; do
     --project="$PROJECT" --quiet
 done
 
-printf '\n== Aşağıdaki satırın TAMAMINI kopyala (bir parola gibidir, kimseye gönderme):\n\n'
-python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$KEY"
-printf '\n== Supabase > Edge Functions > Secrets: ad FCM_SERVICE_ACCOUNT, değer bu satır.\n'
+# Telefonda uçbirimden kopyalamak zor: anahtar dosya olarak iner.
+(umask 077; python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$KEY" >"$OUT")
+printf '\n== Anahtar hazır: %s (parola gibidir, kimseye gönderme).\n' "$OUT"
+if command -v cloudshell >/dev/null; then cloudshell download "$OUT"; fi
+printf 'İnen dosyayı aç, tamamını kopyala. Supabase > Edge Functions > Secrets:\n'
+printf 'ad FCM_SERVICE_ACCOUNT, değer bu metin. Sonra: rm %s\n' "$OUT"
