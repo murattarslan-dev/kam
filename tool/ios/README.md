@@ -22,4 +22,6 @@ onu Apple'dan okur.
 `.github/workflows/app-store.yml` (elle, Mac kullanmaz) TestFlight incelemesinin
 ve mağaza sayfasının durumunu günlüğe yazar. `gorseller` ve `hepsi` seçenekleri
 `tool/ios/listing` içindeki görüntüleri ve metinleri sayfanın taslağına koyar;
-uygulamayı yayına göndermez.
+uygulamayı yayına göndermez. `harici-test`, `paket`
+numarası verilen TestFlight paketini harici gruba açar ve beta incelemesine
+gönderir.
