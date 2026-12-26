@@ -40,23 +40,19 @@ class SideGate {
 /// Yan hikaye: kahraman başına üç bölüm. Bölümleri `y_<kahraman>_<n>`
 /// kimliğiyle assets/story'de durur.
 class SideStoryDef {
-  const SideStoryDef(this.id, this.gates, {this.ready = true});
+  const SideStoryDef(this.id, this.gates);
 
   /// Kahraman kimliği (yan hikaye o kahramanı verir).
   final String id;
 
-  /// Yazılmış bölümlerin koşulları, oynanış sırasıyla. Yazılmamış yan
-  /// hikayede yalnız haritadaki "yakında" pininin koşulu durur.
+  /// Yazılmış bölümlerin koşulları, oynanış sırasıyla.
   final List<SideGate> gates;
-
-  /// Metni oyunda mı.
-  final bool ready;
 
   int get episodes => 3;
 
   /// Metni oyunda olan bölüm sayısı. Yazılmamış bölüm oynanamaz ve
   /// bitirilemez, yani kahramanını da kademesini de açmaz.
-  int get written => ready ? gates.length : 0;
+  int get written => gates.length;
 
   /// [episode]. bölümün (0'dan) dosya kimliği.
   String episodeId(int episode) => 'y_${id}_${episode + 1}';
@@ -64,11 +60,10 @@ class SideStoryDef {
 
 /// Açılma koşulları: ilk bölümler Murat onayı 24-26 Ara; zincir (bir
 /// bölümün sonu sonraki kahramana işaret eder) Murat 26 Ara.
-/// Bozkurt'un metni yok; Ergenekon'da göründükten sonra açılır, yani pini
-/// Ergenekon'dan çıkınca (3.9) belirir (Murat 25 Ara).
+/// Bozkurt'un pini Ergenekon'dan çıkınca (3.9) belirir (Murat 25 Ara).
 const List<SideStoryDef> sideStoryDefs = [
-  SideStoryDef('bozkurt', [SideGate('b3_8')], ready: false),
-  SideStoryDef('itbarak', [SideGate('p4')]),
+  SideStoryDef('bozkurt', [SideGate('b3_9')]),
+  SideStoryDef('itbarak', [SideGate('p4'), SideGate('b3_4')]),
   SideStoryDef('dagHani', [
     SideGate('b1_2'),
     SideGate('b2_7', after: ('sahmeran', 1), away: true),
@@ -83,23 +78,33 @@ const List<SideStoryDef> sideStoryDefs = [
   ]),
   SideStoryDef('abra', [SideGate('b3_2')]),
   SideStoryDef('kambar', [SideGate('b1_4'), SideGate('b2_3')]),
-  SideStoryDef('huma', [SideGate('b2_5')]),
+  SideStoryDef('huma', [
+    SideGate('b2_5'),
+    SideGate('b2_9', after: ('alKarisi', 1)),
+  ]),
   SideStoryDef('semruk', [
     SideGate('b2_1', after: ('arcura', 1)),
     SideGate('b2_1'),
   ]),
-  SideStoryDef('tepegoz', [SideGate('b1_4', after: ('dagHani', 1))]),
+  SideStoryDef('tepegoz', [
+    SideGate('b1_4', after: ('dagHani', 1)),
+    SideGate('b2_5', after: ('huma', 1)),
+  ]),
   SideStoryDef('sahmeran', [SideGate('b2_7', away: true)]),
   SideStoryDef('bayanay', [
     SideGate('b2_7', after: ('sahmeran', 1), away: true),
   ]),
   SideStoryDef('merkut', [SideGate('b2_1', after: ('semruk', 1))]),
   SideStoryDef('talayHan', [SideGate('b2_3', after: ('kambar', 2))]),
+  SideStoryDef('alKarisi', [SideGate('b2_9')]),
+  SideStoryDef('yalcuk', [SideGate('b3_3', after: ('huma', 2))]),
+  SideStoryDef('yutpa', [SideGate('b3_3', after: ('yalcuk', 1))]),
+  SideStoryDef('yelbegen', [SideGate('b3_9', after: ('alKarisi', 1))]),
 ];
 
 /// Kahramanın oynanabilen yan hikayesi; yoksa null.
 SideStoryDef? readySideStoryOf(String heroId) =>
-    sideStoryDefs.where((s) => s.id == heroId && s.ready).firstOrNull;
+    sideStoryDefs.where((s) => s.id == heroId).firstOrNull;
 
 /// Kapalı yaylar (ilk ve son bölüm): delikanlı Tamag'da ya da
 /// Ergenekon'dayken yan hikayeye çıkılamaz; pinler yay bitene dek kilitli.

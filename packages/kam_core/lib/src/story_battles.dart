@@ -424,6 +424,14 @@ const Map<String, String> storyBattleChapter = {
   'y_orgu': 'y_tulpar_2',
   'y_kemend': 'y_kambar_2',
   'y_kisrak': 'y_talayHan_1',
+  'y_igne': 'y_alKarisi_1',
+  'y_kirk': 'y_huma_2',
+  'y_dolunay': 'y_yalcuk_1',
+  'y_bogaz': 'y_yutpa_1',
+  'y_zincir': 'y_itbarak_2',
+  'y_harac': 'y_tepegoz_2',
+  'y_bas': 'y_yelbegen_1',
+  'y_kaf': 'y_bozkurt_1',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -1860,6 +1868,274 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // Al Karısı 1: Yelbeğen'in kesilen yerleri her sıra kabarır (yenilenme),
+  // onun eli kapatır. Misafir Al Karısı düşerse kaybedilir.
+  'y_igne': _boss(
+    'Yelbeğen',
+    guests: const {'alKarisi'},
+    pace: const StoryPace(0.5, 1.6),
+    target: const StoryTarget(10, 3),
+    seed: 2419,
+    boss: _yelbegen(_yIgneScale),
+    field: const [
+      UnitSetup(
+        def: Roster.alKarisi,
+        id: 'a_alKarisi',
+        ownedTier: 2,
+        startTier: 2,
+      ),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'baslarKabarir',
+        when: RoundReached(1),
+        then: [
+          AddStatus('b0', StatusKind.regen, 0.08, 99, source: 'baslarKabarir'),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'alKarisiDustu',
+        when: UnitIsDead('a_alKarisi'),
+        then: [
+          ShowDialogue('Al Karısı düştü, kesilen başlar yeniden bitiyor'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'yelbegenGider',
+        when: UnitHpBelow('b0', 0.25),
+        then: [
+          ShowDialogue('Yelbeğen obadan uzaklaşır'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Hüma 2: okçunun geri çağırmadığı iki kartal. Hüma düşerse kaybedilir.
+  // Töz: Kırk Gün.
+  'y_kirk': _pack(
+    'Avcı kartallar',
+    locked: const {'huma'},
+    pace: const StoryPace(0.55, 1.6),
+    target: const StoryTarget(10, 3),
+    tankFirst: false,
+    seed: 2420,
+    field: [
+      _awake(Roster.huma),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.merkut,
+          baseStats: Roster.merkut.baseStats.scaled(_yKirkScale),
+        ),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'humaDustu',
+        when: UnitIsDead('a_huma'),
+        then: [
+          ShowDialogue('Hüma düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Yalçuk 1: Yutpa yarım kalan ayı almaya gelir. Dördüncü turda ay dolar,
+  // beşincinin başında Yutpa vazgeçer; Yalçuk düşerse kaybedilir.
+  'y_dolunay': _boss(
+    'Yutpa',
+    guests: const {'yalcuk'},
+    pace: const StoryPace(1, 1.4),
+    target: const StoryTarget(11, 3),
+    tankFirst: false,
+    seed: 2421,
+    boss: UnitSetup(
+      def: Roster.yutpa,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.yutpa.baseStats.scaled(_yDolunayScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.yalcuk, id: 'a_yalcuk', hpRatio: 0.6),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'yutpaDayanir',
+        when: RoundReached(1),
+        then: [AddStatus('b0', StatusKind.deathWard, 0, 99)],
+      ),
+      ScenarioEvent(
+        id: 'yalcukDustu',
+        when: UnitIsDead('a_yalcuk'),
+        then: [
+          ShowDialogue('Yalçuk düştü, ay karardı'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'ayDoldu',
+        when: RoundReached(5),
+        then: [
+          ShowDialogue('Ay doldu, Yutpa ışıktan kaçınır'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Yutpa 1: ışığın ardındaki aç sürü; misafir Yutpa düşerse kaybedilir.
+  'y_bogaz': _pack(
+    'Itbaraklar',
+    guests: const {'yutpa'},
+    pace: const StoryPace(0.5, 1.8),
+    target: const StoryTarget(11, 3),
+    seed: 2422,
+    field: const [
+      UnitSetup(def: Roster.yutpa, id: 'a_yutpa', ownedTier: 2, startTier: 2),
+      UnitSetup(def: Roster.abra),
+      UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [for (var i = 0; i < 3; i++) _itbarak(_yBogazScale)],
+    enemyBench: [_itbarak(_yBogazScale)],
+    scenario: const [
+      ScenarioEvent(
+        id: 'yutpaDustu',
+        when: UnitIsDead('a_yutpa'),
+        then: [
+          ShowDialogue('Yutpa düştü, ışık boğazında kaldı'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Itbarak 2: sürüyü satan kardeş ve iki adamı. Kardeş yıkılınca biter.
+  // Töz: Diş Geçirme.
+  'y_zincir': _pack(
+    'Kardeş',
+    locked: const {'itbarak'},
+    pace: const StoryPace(0.6, 1.6),
+    target: const StoryTarget(11, 3),
+    seed: 2423,
+    field: [
+      _awake(Roster.itbarak),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      _itbarak(_yZincirScale, tier: 3),
+      _itbarak(_yZincirSuruScale),
+      _itbarak(_yZincirSuruScale),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'kardesYikilir',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Kardeş sırtüstü yıkıldı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Tepegöz 2: onun adıyla haraç toplayan, ağaç boyu arçura. Töz: Haraç.
+  'y_harac': _boss(
+    'Boyalı göz',
+    locked: const {'tepegoz'},
+    pace: const StoryPace(0.45, 1.6),
+    target: const StoryTarget(8, 2),
+    seed: 2424,
+    boss: UnitSetup(
+      def: Roster.arcura,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.arcura.baseStats.scaled(_yHaracScale),
+    ),
+    field: [
+      _awake(Roster.tepegoz),
+      const UnitSetup(def: Roster.tulpar),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'boyaAkar',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Boyalı göz aktı, sahte dev küçülüyor'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Yelbeğen 1: dağın içinden çıkan dev. Yelbeğen'in kaybettiği her baş
+  // yanındakileri öfkelendirir; kendisi düşerse kaybedilir.
+  'y_bas': _boss(
+    'Dağın devi',
+    guests: const {'yelbegen'},
+    absent: const {'bozkurt'},
+    pace: const StoryPace(0.35, 2),
+    target: const StoryTarget(14, 4),
+    tankFirst: false,
+    seed: 2425,
+    boss: UnitSetup(
+      def: Roster.tepegoz,
+      ownedTier: 3,
+      startTier: 3,
+      baseStats: Roster.tepegoz.baseStats.scaled(_yBasScale),
+    ),
+    field: const [
+      UnitSetup(
+        def: Roster.yelbegen,
+        id: 'a_yelbegen',
+        ownedTier: 3,
+        startTier: 3,
+        hpRatio: 0.85,
+      ),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.kambar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'yelbegenDustu',
+        when: UnitIsDead('a_yelbegen'),
+        then: [
+          ShowDialogue('Yelbeğen\'in son başı da düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Bozkurt 1: yıllar önce Kaf Dağı'nda, adsız kurt ile babanın bağ kurduğu
+  // Hüma (delikanlı daha doğmamıştır).
+  'y_kaf': _pack(
+    'Itbaraklar',
+    openTeam: false,
+    guests: const {'bozkurt', 'huma'},
+    pace: const StoryPace(0.5, 1),
+    target: const StoryTarget(14, 4),
+    seed: 2426,
+    field: const [
+      UnitSetup(def: Roster.bozkurt, id: 'a_bozkurt'),
+      UnitSetup(def: Roster.huma, id: 'a_huma'),
+    ],
+    enemies: [for (var i = 0; i < 3; i++) _itbarak(_yKafScale)],
+    enemyBench: [_itbarak(_yKafScale)],
+    scenario: const [
+      ScenarioEvent(
+        id: 'kurtDustu',
+        when: UnitIsDead('a_bozkurt'),
+        then: [
+          ShowDialogue('Kurt düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -2026,3 +2302,12 @@ const double _yLokmaScale = 3.0;
 const double _yOrguScale = 2.5;
 const double _yKemendScale = 1.6;
 const double _yKisrakScale = 1.4;
+const double _yIgneScale = 1.42;
+const double _yKirkScale = 2.1;
+const double _yDolunayScale = 1.4;
+const double _yBogazScale = 1.4;
+const double _yZincirScale = 1.85;
+const double _yZincirSuruScale = 0.95;
+const double _yHaracScale = 3.6;
+const double _yBasScale = 1.4;
+const double _yKafScale = 1.3;

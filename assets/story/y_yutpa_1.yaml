@@ -1,0 +1,188 @@
+# Yutpa yan hikayesi 1 · Boğazda kalan
+#
+# Pasif: Doymayan Ağız. Ayın eksik parçası y_yalcuk_1'dendir. İnanış: yutulan
+# ışık geri verilince gök aydınlanır; halk davul döver.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yutpa_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    portrait: ../ui/heroes/hero_yutpa_1.webp
+    cutout: true
+    side: right
+  abra:
+    tr: "Abra"
+    en: "Abra"
+    hero: abra  # oyuncunun kademesiyle
+    side: left
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: right
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+
+scenes:
+  - id: yuruyen_isik
+    title: { tr: "Yürüyen ışık", en: "The Walking Light" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#141A2A'
+    lines:
+      - tr: "Gece nöbeti. Bozkırın ortasında bir ışık yürür. Bir çalının ardına girer, oradan da görünür."
+        en: "Night watch. A light is walking across the steppe. It slips behind a bush and can still be seen."
+      - tr: "Bir tavşan sürüsü yuvasından fırlar, kaçar. Işık onların ardından atılır, durur, söner gibi olur, yeniden yanar."
+        en: "A family of hares bolts from its burrow. The light lunges after them, stops, seems to go out and lights again."
+      - show: yutpa
+        sfx: dev_bogurme
+        tr: "Yutpa'dır bu. Pullarının altından, boğazının tam ortasından sarı bir ışık vurur. Kaburgaları sayılır."
+        en: "It is Yutpa. A yellow light shines through its scales from the very middle of its throat. Its ribs can be counted."
+      - who: yutpa
+        tr: "Beni görüyorlar. Hepsi görüyor! Kaç gecedir bir lokma..."
+        en: "They can see me. All of them can! For nights now, not one bite..."
+
+  - id: cikmiyor
+    title: { tr: "Çıkmıyor", en: "It Won't Come Out" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#1E2436'
+    lines:
+      - show: abra
+        tr: "Abra delikanlının yanına kıvrılır, eşine bakar. Uzun uzun."
+        en: "Abra curls up beside the young man and looks at its mate for a long time."
+      - who: yutpa
+        tr: "Gülme."
+        en: "Don't laugh."
+      - who: abra
+        tr: "Gülmüyorum."
+        en: "I am not laughing."
+      - tr: "Abra'nın gövdesi baştan kuyruğa titrer."
+        en: "Abra's body shakes from head to tail."
+      - who: yutpa
+        tr: "Ne yuttuysam indi. Irmak indi, gemi indi. Bu inmiyor. Çıkmıyor da."
+        en: "Everything I ever swallowed went down. The river went down, the ship went down. This won't. And it won't come up either."
+      - who: delikanli
+        tr: "O sana ait değil de ondan."
+        en: "Because it does not belong to you."
+      - who: yutpa
+        tr: "Hiçbiri değildi."
+        en: "None of them did."
+      - tr: "Küçük bir kız uykulu uykulu arabadan iner, ejderhanın önünde durur."
+        en: "A little girl climbs down from a wagon, half asleep, and stops in front of the dragon."
+      - who: kiz
+        tr: "Hıçkırık mı tuttu?"
+        en: "Has it got the hiccups?"
+
+  - id: davul
+    title: { tr: "Davul", en: "The Drum" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#1E2436'
+    lines:
+      - sfx: kam_davulu
+        tr: "Kız eline geçen ilk kazana vurur. Yutpa hık der. Işık boğazında bir parmak yukarı sıçrar."
+        en: "The girl hits the first cauldron she can find. Yutpa goes hic. The light in its throat jumps up by a finger."
+      - who: kiz
+        tr: "Oluyor!"
+        en: "It's working!"
+      - sfx: kam_davulu
+        tr: "Bir daha vurur. Hık. Bir daha."
+        en: "She hits it again. Hic. And again."
+      - who: abra
+        tr: "Boş mideyle çıkmaz. Güç ister."
+        en: "It won't come up on an empty stomach. That takes strength."
+      - who: yutpa
+        tr: "Doldur öyleyse!"
+        en: "Then fill it!"
+      - tr: "Kız kazanı bırakır. Işığın ucunda, karanlıkta, çift çift gözler parlar."
+        en: "The girl puts the cauldron down. At the edge of the light, in the dark, pairs of eyes are shining."
+      - show: itbarak
+        sfx: bozkurt_hirlama
+        tr: "Aç itbaraklar günlerdir bu ışığın ardındadır. Yutpa'nın önünden kaçan her şey onların ağzına koşmuştur."
+        en: "Hungry itbaraks have been following this light for days. Everything that fled from Yutpa has run straight into their mouths."
+      - who: itbarak
+        tr: "Avımızı bize süren ejderha. Artık koşamıyor. Yavaş yavaş yenir."
+        en: "The dragon that drove our prey to us. It can't run anymore. It will do for a slow meal."
+      - show: yutpa
+        tr: "Yutpa doğrulur. İlk kez kaçmayan bir şey görmüştür."
+        en: "Yutpa draws itself up. At last, something that does not run."
+      - who: yutpa
+        tr: "Bunlar kaçmıyor."
+        en: "These ones aren't running."
+      - battle: y_bogaz
+
+  - id: sari_parca
+    title: { tr: "Sarı parça", en: "The Yellow Sliver" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#2A3048'
+    lines:
+      - show: yutpa
+        sfx: kam_davulu
+        tr: "Kız son bir kez vurur. Yutpa'nın bütün gövdesi hık der."
+        en: "The girl strikes one last time. Yutpa's whole body goes hic."
+      - sfx: su_damlasi
+        fx: flash
+        tr: "Ağzından tırnak kadar sarı bir parça fırlar, kızın elindeki boş tasın içine düşer. Tas ağzına kadar ışık dolar."
+        en: "A yellow sliver the size of a fingernail flies from its mouth and lands in the empty bowl in the girl's hands. The bowl fills with light to the brim."
+      - tr: "Kız tası havaya kaldırır. Işık süzülür, yükselir. Ayın kıyısındaki çentik kapanır."
+        en: "The girl lifts the bowl. The light drifts up and away. The notch at the edge of the moon closes."
+      - tr: "Yutpa karanlıkta kalır. Rahat bir soluk alır. Sonra karnı guruldar."
+        en: "Yutpa is left in the dark. It lets out an easy breath. Then its stomach rumbles."
+      - show: delikanli
+        tr: "Kız arabaya koşar, elinde kendi akşam payıyla döner. Bir parça ekmek, bir parça kurut."
+        en: "The girl runs to the wagon and comes back with her own supper: a piece of bread, a piece of dried curd."
+      - who: kiz
+        tr: "Bunu yavaş ye. Yoksa yine tutar."
+        en: "Eat this slowly. Or you'll get them again."
+      - show: yutpa
+        tr: "Yutpa ekmeği ağzına alır. Herkes bekler. Ejderhanın çenesi bir kez oynar. Bir kez daha."
+        en: "Yutpa takes the bread in its mouth. Everyone waits. The dragon's jaw moves once. Then once more."
+      - who: delikanli
+        tr: "Çiğniyor."
+        en: "It's chewing."
+      - who: yutpa
+        tr: "Tadı varmış."
+        en: "So it has a taste."
+
+  - id: kapi
+    title: { tr: "Kapı", en: "The Gate" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#1A2032'
+    lines:
+      - tr: "Kız Yutpa'nın kuyruğuna yaslanıp uyumuştur. Yutpa kıpırdamaya korkar."
+        en: "The girl has fallen asleep against Yutpa's tail. Yutpa is afraid to move."
+      - show: abra
+        tr: "Abra başını toprağa dayar, dinler. Gövdesi gerilir."
+        en: "Abra lays its head to the ground and listens. Its body tenses."
+      - who: abra
+        tr: "Sen buradasın."
+        en: "You are here."
+      - who: yutpa
+        tr: "Buradayım."
+        en: "I am here."
+      - who: abra
+        tr: "Ben de buradayım."
+        en: "I am here too."
+      - tr: "İki ejderha birbirine bakar."
+        en: "The two dragons look at each other."
+      - who: abra
+        tr: "Aşağıdaki denizin kapısında kim var?"
+        en: "Then who is at the gate of the sea below?"

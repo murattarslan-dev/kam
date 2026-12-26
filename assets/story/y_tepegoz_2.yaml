@@ -1,0 +1,186 @@
+# Tepegöz yan hikayesi 2 · Haraç
+#
+# Töz: Haraç. Dede Korkut: günde iki adam, beş yüz koyun. Kuğu tüyü
+# y_tepegoz_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_tepegoz_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  tepegoz:
+    tr: "Tepegöz"
+    en: "Tepegöz"
+    portrait: ../ui/heroes/hero_tepegoz_2.webp
+    cutout: true
+    side: left
+  oglan:
+    tr: "Oğlan"
+    en: "The Boy"
+  coban:
+    tr: "Koyuncu"
+    en: "Shepherd"
+  boyali:
+    tr: "Boyalı göz"
+    en: "The Painted Eye"
+    portrait: ../ui/heroes/hero_arcura_2.webp
+    cutout: true
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    hero: huma  # oyuncunun kademesiyle
+    side: left
+
+scenes:
+  - id: bu_ayin_payi
+    title: { tr: "Bu ayın payı", en: "This Month's Share" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#3A342C'
+    lines:
+      - tr: "Sabah. Tepegöz'ün mağarasının önü koyun doludur. Koyunların arasında iki adam vardır; elleri kendi kuşaklarıyla bağlıdır."
+        en: "Morning. The ground before Tepegöz's cave is full of sheep. Among them stand two men, their hands tied with their own belts."
+      - show: tepegoz
+        tr: "Dev kapıya çıkar. Gözündeki kabuk incelmiştir; artık karaltıları seçer."
+        en: "The giant comes to the entrance. The scab over his eye has thinned; he can make out shapes now."
+      - who: tepegoz
+        tr: "Bu ne?"
+        en: "What is this?"
+      - who: coban
+        tr: "Bu ayın payı. Beş yüz baş. İki de biz."
+        en: "This month's share. Five hundred head. And the two of us."
+      - who: tepegoz
+        tr: "İstemedim."
+        en: "I didn't ask for it."
+      - tr: "Adamlar birbirine bakar."
+        en: "The men look at each other."
+      - who: coban
+        tr: "Geçen ay da öyle dedin. Gece gelip obayı ezdin."
+        en: "You said that last month too. Then you came at night and trampled the camp."
+      - show: delikanli
+        tr: "Yukarıdaki kayada oğlan yayını dizine koymuş oturur. Delikanlı ona bakar."
+        en: "The boy sits on the rock above with his bow on his knees. The young man looks at him."
+      - who: oglan
+        tr: "Geçen ay her gece buradaydım. Horladı."
+        en: "I was here every night last month. He snored."
+
+  - id: iki_goz
+    title: { tr: "Yanlış sayan", en: "The One Who Miscounts" }
+    music: gizemli
+    ambience: orman_sabah
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#3E4436'
+    lines:
+      - tr: "Koyunların izi iki yana gider. Biri buraya gelir. Öteki, daha eskisi, yanık bir ormanın içine girer."
+        en: "The sheep trail runs two ways. One leads here. The other, an older one, goes into a burnt forest."
+      - show: boyali
+        sfx: deprem
+        tr: "Kara gövdelerin arasında ağaç boyu bir dev oturur. Alnının ortasında kocaman, kömürle çizilmiş bir göz vardır. Önündeki sürüyü sayar."
+        en: "Among the blackened trunks sits a giant as tall as a tree. In the middle of its forehead is an enormous eye drawn in charcoal. It is counting the flock in front of it."
+      - who: boyali
+        tr: "Üç yüz bir. Üç yüz iki. Üç yüz... bir."
+        en: "Three hundred and one. Three hundred and two. Three hundred and... one."
+      - who: tepegoz
+        tr: "Yanlış saydın."
+        en: "You miscounted."
+      - tr: "Boyalı göz başını kaldırır. İki yanında, saçlarının altında, asıl iki gözü büyür."
+        en: "The painted eye looks up. On either side, beneath its hair, its two real eyes grow wide."
+      - who: boyali
+        tr: "Tepegöz benim! Hepsi benim payım!"
+        en: "I am Tepegöz! All of it is my share!"
+
+  - id: harac
+    title: { tr: "Haraç", en: "Tribute" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#2A2A28'
+    lines:
+      - show: tepegoz
+        tr: "Dev sahtesinin karşısına geçer. Boyu onun beline gelir."
+        en: "The giant plants himself before the impostor. He comes up to its waist."
+      - who: tepegoz
+        tr: "Günde iki adam, beş yüz koyun. Oğuz'la böyle kestik pazarlığı. Bunu ben koydum."
+        en: "Two men a day and five hundred sheep. That was the bargain I struck with the Oghuz. That was mine."
+      - who: boyali
+        tr: "Koydun, sonra kör oldun! Onlar korkmaya alışmış. Yazık olmasın dedim!"
+        en: "You struck it and then you went blind! They were used to being afraid. I thought, why let it go to waste!"
+      - tr: "Tepegöz elini uzatır. Avucu yukarı bakar."
+        en: "Tepegöz holds out his hand, palm up."
+      - who: tepegoz
+        tr: "Haraç ver."
+        en: "Pay tribute."
+      - who: boyali
+        tr: "Ne?"
+        en: "What?"
+      - who: tepegoz
+        tr: "Adımı kullandın. Haraç ver."
+        en: "You used my name. Pay tribute."
+      - battle: y_harac
+
+  - id: iki_karis
+    title: { tr: "İki karış", en: "Two Spans" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#3A3A34'
+    lines:
+      - show: boyali
+        tr: "Sahte dev küçülür. Ağaç boyundan insan boyuna, insan boyundan ot boyuna. Yanmış bir kütüğün dibinde, alnında akmış kömürle, iki karışlık bir arçura kalır."
+        en: "The false giant shrinks. From the height of a tree to the height of a man, from the height of a man to the height of the grass. At the foot of a burnt stump an archura two spans tall is left, charcoal running down its forehead."
+      - who: boyali
+        tr: "Ormanım yandı. Kapı kapı dolaştım. Ufakken taş attılar."
+        en: "My forest burned. I went from door to door. When I was small they threw stones."
+      - tr: "Burnunu çeker."
+        en: "It sniffs."
+      - who: boyali
+        tr: "Büyüyünce koyun verdiler."
+        en: "When I was big they gave me sheep."
+      - show: tepegoz
+        tr: "Tepegöz ona bakar. Sonra kendi eline."
+        en: "Tepegöz looks at it. Then at his own hand."
+      - tr: "Bir koyunu ensesinden tutar, küçüğün önüne bırakır."
+        en: "He picks up a sheep by the scruff and sets it down in front of the little one."
+      - who: tepegoz
+        tr: "Bunu ben verdim. Sayma."
+        en: "I gave you this. Don't count it."
+
+  - id: istenmemis
+    title: { tr: "İstenmemiş", en: "Not Asked For" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#4A4034'
+    lines:
+      - tr: "Akşam. İki adam sürüyü önüne katar. Dört yüz doksan dokuz baştır."
+        en: "Evening. The two men drive the flock before them. There are four hundred and ninety-nine."
+      - tr: "Koyuncu mağaranın önünde durur. Koynundan bir somun çıkarır, taşın üstüne koyar. Bir şey söylemez, gider."
+        en: "The shepherd stops before the cave. He takes a loaf from inside his coat, sets it on the rock and leaves without a word."
+      - show: tepegoz
+        tr: "Tepegöz ekmeği iki parmağıyla kaldırır. Altına bakar."
+        en: "Tepegöz lifts the bread between two fingers. He looks underneath it."
+      - who: tepegoz
+        tr: "Bunu kim istedi?"
+        en: "Who asked for this?"
+      - who: oglan
+        tr: "Kimse."
+        en: "No one."
+      - tr: "Dev ekmeği uzun süre yemez."
+        en: "For a long time the giant does not eat it."
+      - show: huma
+        tr: "Hüma delikanlının omzunda kanadını düzeltir. Karaltı Tepegöz'ün yarım gözüne düşer."
+        en: "On the young man's shoulder Hüma straightens a wing. Its shape falls across Tepegöz's half-healed eye."
+      - who: tepegoz
+        tr: "Ak kanatlı... Anam da böyle ak kanatlarla inerdi Uzun Pınar'a."
+        en: "White wings... My mother came down to the Long Spring on wings like these."
+      - tr: "Ekmeği ortadan böler. Bir yarısını taşın üstüne, geri bırakır."
+        en: "He breaks the bread in two. He puts one half back on the rock."
+      - sfx: kanat_cirpma
+        tr: "Başını kaldırdığında gökte bir kartal döner. Pençesinde avuç içi kadar bir ışık vardır. Üç gündür dönmektedir, inecek yer bulamaz."
+        en: "When he raises his head, an eagle is circling in the sky with a palm-sized light in its talons. It has been circling for three days and can find no place to land."

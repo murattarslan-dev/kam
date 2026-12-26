@@ -1,0 +1,182 @@
+# Hüma yan hikayesi 2 · Kırk gün
+#
+# Töz: Kırk Gün. İnanış: Hüma'yı vuran kırk günde ölür; lohusanın ve bebeğin
+# kırkı kırk kaşık suyla çıkarılır. Oba, ebe ve kız bebek y_huma_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_huma_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    hero: huma  # oyuncunun kademesiyle
+    side: left
+  okcu:
+    tr: "Okçu"
+    en: "The Archer"
+  ebe:
+    tr: "Ebe"
+    en: "The Midwife"
+  gelin:
+    tr: "Genç ana"
+    en: "Young Mother"
+  kartal:
+    tr: "Avcı kartal"
+    en: "Hunting Eagle"
+    portrait: ../ui/heroes/hero_merkut_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: otuz_dokuz
+    title: { tr: "Otuz dokuz", en: "Thirty-Nine" }
+    music: gizemli
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A2622'
+    lines:
+      - tr: "Akşam. Bir adam ateşin ışığına girer, delikanlıya bakmaz bile. Omzundaki kuşun önünde diz çöker."
+        en: "Evening. A man steps into the firelight and does not so much as glance at the young man. He kneels before the bird on his shoulder."
+      - who: okcu
+        tr: "Otuz dokuz."
+        en: "Thirty-nine."
+      - show: huma
+        tr: "Hüma başını kanadının altına sokar."
+        en: "Hüma tucks its head under its wing."
+      - tr: "Adam kucağına ince bir ok koyar. Ucunda kurumuş kan vardır, tüyü aktır. Sağ elinin parmakları kapkaradır."
+        en: "The man lays a thin arrow across his lap. There is dried blood on its tip and a white feather on its shaft. The fingers of his right hand are black."
+      - who: delikanli
+        face: 2
+        tr: "Kanadını sen mi kırdın?"
+        en: "Were you the one who broke that wing?"
+      - who: okcu
+        tr: "Bey istedi. Ben iyi atarım. Bir günde bitti sandım."
+        en: "The bey asked for it. I am a good shot. I thought it was over in a day."
+      - tr: "Parmaklarını kaldırır."
+        en: "He holds up his fingers."
+      - who: okcu
+        tr: "Onu vuran kırk gün yaşar derler. İlk gün güldüm. Her sabah biri uyuşuyor."
+        en: "They say whoever shoots it lives forty days. The first day I laughed. Every morning another one goes numb."
+      - who: delikanli
+        tr: "Yarın kırk."
+        en: "Tomorrow is forty."
+      - who: okcu
+        tr: "Yarın kırk."
+        en: "Tomorrow is forty."
+
+  - id: kasik
+    title: { tr: "Kırk kaşık", en: "Forty Spoons" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#4A4438'
+    lines:
+      - tr: "Sabah. Kapısında kırmızı ip olan çadırın önü kalabalıktır. Beyin torunu, kanadın kırıldığı gün doğan kız, bugün kırkını dolduracaktır."
+        en: "Morning. There is a crowd before the yurt with the red thread on its door. The bey's granddaughter, born the day the wing was broken, completes her forty days today."
+      - who: ebe
+        tr: "Kırk kaşık su, kırk çakıl. Dökülünce kapıda bekleyen çeker gider. Kim taşıyacak?"
+        en: "Forty spoons of water, forty pebbles. Once it is poured, whatever waits at the door goes away. Who will carry it?"
+      - tr: "Kimse ses etmez. Pınar uzaktır. Okçu elini kaldırır. Kara elini görünce öbürünü kaldırır."
+        en: "No one answers. The spring is far. The archer raises his hand. He sees that it is the black one and raises the other."
+      - who: okcu
+        tr: "Akşama kadar işim yok."
+        en: "I have nothing to do until evening."
+      - tr: "Kaşıkla gider, gelir. Her gelişinde ebe bir çakıl koyar. Suyun bir damlasını bile dökmez."
+        en: "He goes with the spoon and comes back. Each time, the midwife sets down a pebble. He does not spill a single drop."
+      - who: gelin
+        tr: "Bu adam niye bir kovayla getirmiyor?"
+        en: "Why doesn't he just use a bucket?"
+      - who: ebe
+        tr: "Sayıyor."
+        en: "He is counting."
+
+  - id: cagrilmayan
+    title: { tr: "Çağrılmayan", en: "Never Called Back" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3630'
+    lines:
+      - tr: "İkindi. Otuz dokuzuncu kaşık. Okçu pınarın başında donakalır. Gökte iki kara leke döner."
+        en: "Late afternoon. The thirty-ninth spoon. The archer freezes at the spring. Two black specks circle in the sky."
+      - who: okcu
+        tr: "Onları da ben saldım. O gün, okla birlikte. Geri çağırmadım."
+        en: "I loosed those too. That same day, with the arrow. I never called them back."
+      - sfx: kanat_cirpma
+        tr: "Islık çalar. Kartallar dönüp bakmaz. Kırk gündür tek bir ak kuşu ararlar."
+        en: "He whistles. The eagles do not turn their heads. For forty days they have been searching for one white bird."
+      - show: kartal
+        tr: "Biri kanatlarını toplar, delikanlının omzuna doğru iner. Pençesi Hüma'nın kanadını sıyırır."
+        en: "One of them folds its wings and drops toward the young man's shoulder. Its talon grazes Hüma's wing."
+      - tr: "Kuş bağırmaz. Kartal bağırır. Kanadı bir an tutmaz, taş gibi alçalır, güçlükle doğrulur."
+        en: "The bird does not cry out. The eagle does. For a moment its wing fails it; it falls like a stone and barely rights itself."
+      - who: okcu
+        tr: "Ona değen eksilir. Söyledim size, söyledim!"
+        en: "Whatever touches it is lessened. I told you, I told you!"
+      - show: huma
+        tr: "Hüma omuzdan havalanır. Kaçmaz. İki kartalın arasında, açıkta durur."
+        en: "Hüma lifts off the shoulder. It does not flee. It hangs in the open between the two eagles."
+      - battle: y_kirk
+
+  - id: aksam
+    title: { tr: "Akşam", en: "Evening" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A2C2A'
+    lines:
+      - tr: "Kartallar yorgun, kayaların üstüne konar. Okçu yanlarına gider. Kara eliyle başlarını okşar, ayaklarındaki köstekleri çözer."
+        en: "The eagles settle wearily on the rocks. The archer goes to them. He strokes their heads with his black hand and undoes the straps on their legs."
+      - who: okcu
+        tr: "Bitti. Hadi."
+        en: "It is over. Go on."
+      - tr: "Kaşığı yerden alır. İçinde hâlâ su vardır."
+        en: "He picks up the spoon. There is still water in it."
+      - tr: "Obanın kıyısına kadar yürür, orada oturur. Güneş kayaların ucuna değer. Okçu gözlerini yumar."
+        en: "He walks as far as the edge of the camp and sits down. The sun touches the tips of the rocks. The archer closes his eyes."
+      - show: huma
+        sfx: kanat_cirpma
+        tr: "Bir ağırlık dizindeki yaya konar. Yaşlı kiriş gerilir, gerilir, kopar."
+        en: "Something lands on the bow across his knees. The old string stretches, stretches and snaps."
+      - tr: "Karanlık iner. Bir baykuş öter. Okçu tek gözünü açar."
+        en: "Darkness falls. An owl hoots. The archer opens one eye."
+      - who: okcu
+        tr: "Hâlâ buradayım."
+        en: "I am still here."
+      - who: delikanli
+        tr: "Kırk bir."
+        en: "Forty-one."
+
+  - id: kirkinci
+    title: { tr: "Kırkıncı kaşık", en: "The Fortieth Spoon" }
+    music: sakin
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#3A2E26'
+    lines:
+      - who: ebe
+        tr: "Bir kaşık eksik kaldı!"
+        en: "We are one spoon short!"
+      - tr: "Okçu eşikte durur. Kaşığı iki eliyle tutar. Parmaklarının ucu pembeleşmiştir."
+        en: "The archer stands on the threshold, holding the spoon in both hands. The tips of his fingers have turned pink."
+      - who: gelin
+        tr: "Sen dök."
+        en: "You pour it."
+      - tr: "Su çocuğun başından süzülür. Çocuk yüzünü buruşturur, sonra güler. Okçu da yüzünü buruşturur."
+        en: "The water runs down the child's head. She screws up her face, then laughs. The archer screws up his face too."
+      - tr: "Dışarıda biri seslenir."
+        en: "Someone calls from outside."
+      - who: gelin
+        tr: "Bu gece ay dolacaktı."
+        en: "There should be a full moon tonight."
+      - show: huma
+        tr: "Hepsi göğe bakar. Yıldızlar yerindedir. Ayın olması gereken yerde kapkara, yuvarlak bir boşluk durur."
+        en: "They all look up. The stars are in their places. Where the moon should be there is a round, pitch-black hole."
+      - tr: "Kimseden ses çıkmaz."
+        en: "No one makes a sound."

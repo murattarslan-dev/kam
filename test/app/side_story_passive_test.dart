@@ -34,6 +34,11 @@ void main() {
     'y_pay': BattleRule.killReward,
     'y_davul': BattleRule.attackAura,
     'y_kisrak': BattleRule.critDampen,
+    'y_kaf': BattleRule.bloodFang,
+    'y_bas': BattleRule.headLost,
+    'y_bogaz': BattleRule.killStack,
+    'y_dolunay': BattleRule.fullMoon,
+    'y_igne': BattleRule.healCut,
   };
 
   // 2. bölümler 1. Töz'ü anlatır (Murat 26 Ara).
@@ -43,6 +48,9 @@ void main() {
     'y_lokma': ('semruk', 1),
     'y_orgu': ('tulpar', 1),
     'y_kemend': ('kambar', 1),
+    'y_harac': ('tepegoz', 1),
+    'y_zincir': ('itbarak', 1),
+    'y_kirk': ('huma', 1),
   };
 
   test(

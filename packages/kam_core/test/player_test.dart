@@ -77,24 +77,23 @@ void main() {
     expect(d.shardsOf('kambar'), 13); // 13 + bölümün 10'u - 10
   });
 
-  test('yan hikayesi oyunda olmayan kahraman parçayla açılmaz', () {
+  test('yan hikayesi bitmeyen kahraman parçayla açılmaz', () {
     final d = PlayerData()..storyDone = storyChapterIds.length;
     for (final h in coreHeroes) {
-      if (joinChapterOf(h.id) != null || readySideStoryOf(h.id) != null) {
-        continue;
-      }
+      expect(readySideStoryOf(h.id), isNotNull, reason: h.id);
+      if (joinChapterOf(h.id) != null) continue;
       expect(d.addShards({h.id: 40}), isNot(contains(h.id)), reason: h.id);
       expect(d.owns(h.id), isFalse, reason: h.id);
       expect(d.shardsOf(h.id), greaterThanOrEqualTo(40), reason: h.id);
-      expect(d.revealed(h.id), isFalse, reason: h.id);
     }
   });
 
-  test('hazır olmayan yan hikaye bitirilemez', () {
+  test('yazılmış son bölümden ötesi bitirilemez', () {
     final d = PlayerData()..storyDone = storyChapterIds.length;
-    for (final s in sideStoryDefs.where((s) => !s.ready)) {
+    for (final s in sideStoryDefs) {
+      d.side[s.id] = s.written;
       expect(
-        () => d.finishSideEpisode(s.id, 0),
+        () => d.finishSideEpisode(s.id, s.written),
         throwsA(isA<GameRuleError>()),
         reason: s.id,
       );
