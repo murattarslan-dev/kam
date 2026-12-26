@@ -19,54 +19,82 @@ const List<String> storyChapterIds = [
 /// supabase/functions/game/shared.ts PROLOGUE_CHAPTERS.
 const prologueChapters = 4;
 
+/// Bir yan bölümün açılma koşulu. Kahramanın önceki bölümü ayrıca aranır.
+class SideGate {
+  const SideGate(this.anchor, {this.after, this.away = false});
+
+  /// Geçilmiş olması gereken ana bölüm.
+  final String anchor;
+
+  /// Ayrıca bitmiş olması gereken başka bir yan hikayenin bölümü
+  /// (kahraman, kaçıncı bölüm).
+  final (String, int)? after;
+
+  /// Delikanlı bu bölümde yok: ana hikaye onu Kutlu Dağ yoluna
+  /// çıkardığında da oynanır ([sideStoriesPaused]).
+  final bool away;
+
+  int get anchorIndex => storyChapterIds.indexOf(anchor);
+}
+
 /// Yan hikaye: kahraman başına üç bölüm. Bölümleri `y_<kahraman>_<n>`
 /// kimliğiyle assets/story'de durur.
 class SideStoryDef {
-  const SideStoryDef(
-    this.id,
-    this.anchor,
-    this.episodes, {
-    this.written = 0,
-    this.after,
-  });
+  const SideStoryDef(this.id, this.gates, {this.ready = true});
 
   /// Kahraman kimliği (yan hikaye o kahramanı verir).
   final String id;
 
-  /// Geçilince yan hikayeyi açan ana bölüm.
-  final String anchor;
-  final int episodes;
+  /// Yazılmış bölümlerin koşulları, oynanış sırasıyla. Yazılmamış yan
+  /// hikayede yalnız haritadaki "yakında" pininin koşulu durur.
+  final List<SideGate> gates;
+
+  /// Metni oyunda mı.
+  final bool ready;
+
+  int get episodes => 3;
 
   /// Metni oyunda olan bölüm sayısı. Yazılmamış bölüm oynanamaz ve
   /// bitirilemez, yani kahramanını da kademesini de açmaz.
-  final int written;
-
-  /// Ayrıca 1. bölümü bitmiş olması gereken yan hikaye.
-  final String? after;
-
-  bool get ready => written > 0;
-
-  int get anchorIndex => storyChapterIds.indexOf(anchor);
+  int get written => ready ? gates.length : 0;
 
   /// [episode]. bölümün (0'dan) dosya kimliği.
   String episodeId(int episode) => 'y_${id}_${episode + 1}';
 }
 
-/// Açılma koşulları: Murat onayı 24 Ara ("Yan hikayeler: beş ilk bölüm").
+/// Açılma koşulları: ilk bölümler Murat onayı 24-26 Ara; zincir (bir
+/// bölümün sonu sonraki kahramana işaret eder) Murat 26 Ara.
 /// Bozkurt'un metni yok; Ergenekon'da göründükten sonra açılır, yani pini
 /// Ergenekon'dan çıkınca (3.9) belirir (Murat 25 Ara).
 const List<SideStoryDef> sideStoryDefs = [
-  SideStoryDef('bozkurt', 'b3_8', 3),
-  SideStoryDef('itbarak', 'p4', 3, written: 1),
-  SideStoryDef('dagHani', 'b1_2', 3, written: 1),
-  SideStoryDef('tulpar', 'b1_4', 3, written: 1),
-  SideStoryDef('arcura', 'b1_4', 3, written: 1, after: 'tulpar'),
-  SideStoryDef('abra', 'b3_2', 3, written: 1),
-  SideStoryDef('kambar', 'b1_4', 3, written: 1),
-  SideStoryDef('huma', 'b2_5', 3, written: 1),
-  SideStoryDef('semruk', 'b2_1', 3, written: 1, after: 'arcura'),
-  SideStoryDef('tepegoz', 'b1_4', 3, written: 1, after: 'dagHani'),
-  SideStoryDef('sahmeran', 'b2_7', 3, written: 1),
+  SideStoryDef('bozkurt', [SideGate('b3_8')], ready: false),
+  SideStoryDef('itbarak', [SideGate('p4')]),
+  SideStoryDef('dagHani', [
+    SideGate('b1_2'),
+    SideGate('b2_7', after: ('sahmeran', 1), away: true),
+  ]),
+  SideStoryDef('tulpar', [
+    SideGate('b1_4'),
+    SideGate('b2_1', after: ('merkut', 1)),
+  ]),
+  SideStoryDef('arcura', [
+    SideGate('b1_4', after: ('tulpar', 1)),
+    SideGate('b2_7', after: ('bayanay', 1)),
+  ]),
+  SideStoryDef('abra', [SideGate('b3_2')]),
+  SideStoryDef('kambar', [SideGate('b1_4'), SideGate('b2_3')]),
+  SideStoryDef('huma', [SideGate('b2_5')]),
+  SideStoryDef('semruk', [
+    SideGate('b2_1', after: ('arcura', 1)),
+    SideGate('b2_1'),
+  ]),
+  SideStoryDef('tepegoz', [SideGate('b1_4', after: ('dagHani', 1))]),
+  SideStoryDef('sahmeran', [SideGate('b2_7', away: true)]),
+  SideStoryDef('bayanay', [
+    SideGate('b2_7', after: ('sahmeran', 1), away: true),
+  ]),
+  SideStoryDef('merkut', [SideGate('b2_1', after: ('semruk', 1))]),
+  SideStoryDef('talayHan', [SideGate('b2_3', after: ('kambar', 2))]),
 ];
 
 /// Kahramanın oynanabilen yan hikayesi; yoksa null.
@@ -80,11 +108,17 @@ const List<(String, String)> _closedArcs = [
   ('b3_7', 'b3_9'),
 ];
 
-/// Sıradaki ana bölüm ([storyDone]) kapalı bir yayın içinde mi.
-bool sideStoriesPaused(int storyDone) => _closedArcs.any(
-  (a) =>
-      storyDone >= storyChapterIds.indexOf(a.$1) &&
-      storyDone <= storyChapterIds.indexOf(a.$2),
-);
+/// Delikanlı Aybüke'ye yetişmek için Kutlu Dağ'a koşar (2.7'nin sonu):
+/// yalnız onun olmadığı bölümler oynanır.
+const _hurryArc = ('b2_8', 'b2_9');
+
+/// Sıradaki ana bölüm ([storyDone]) kapalı bir yayın içinde mi. [away]:
+/// delikanlının sahnede olmadığı bölüm mü.
+bool sideStoriesPaused(int storyDone, {bool away = false}) =>
+    [..._closedArcs, if (!away) _hurryArc].any(
+      (a) =>
+          storyDone >= storyChapterIds.indexOf(a.$1) &&
+          storyDone <= storyChapterIds.indexOf(a.$2),
+    );
 
 enum SideStoryState { hidden, open, done }

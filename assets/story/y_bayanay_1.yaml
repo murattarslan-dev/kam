@@ -1,0 +1,137 @@
+# Bayanay yan hikayesi 1 · Avın payı
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). Delikanlı yoktur:
+# Bayanay, Şahmeran'ın mağarasından (y_sahmeran_1) ormanına döner.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_bayanay_1
+cast:
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    portrait: ../ui/heroes/hero_bayanay_1.webp
+    cutout: true
+    side: left
+  avci:
+    tr: "Yaşlı avcı"
+    en: "Old Hunter"
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: right
+  ses:
+    tr: "Ses"
+    en: "A Voice"
+
+scenes:
+  - id: tek_ok
+    title: { tr: "Tek ok", en: "One Arrow" }
+    music: sessiz
+    ambience: orman_sabah
+    bg: bg_p2_orman.jpg
+    tint: '#2A3A2E'
+    lines:
+      - show: bayanay
+        tr: "Şafak. Bayanay ormanına döner. Sadağında tek ok vardır."
+        en: "Dawn. Bayanay returns to her forest. One arrow is left in her quiver."
+      - tr: "Bir kütüğün önünde durur. Kütüğün üstünde bir parça kuru et durur; parmak kadar, kenarları kemirilmiş."
+        en: "She stops before a tree stump. On the stump lies a piece of dried meat, no bigger than a finger, gnawed at the edges."
+      - tr: "Yaşlı bir avcı kütüğün dibinde oturur. Bayanay'ı görmez. Elleri titrer, yayı dizinin üstündedir."
+        en: "An old hunter sits at the foot of the stump. He does not see Bayanay. His hands shake; his bow lies across his knees."
+      - who: avci
+        tr: "Kusura bakma, ana. Üç gündür av yok. Payın bu."
+        en: "Forgive me, mother. There has been no game for three days. This is your share."
+      - tr: "Eti biraz daha ortaya iter. Kalkar, gider."
+        en: "He pushes the meat a little closer to the middle. He gets up and leaves."
+      - show: bayanay
+        tr: "Bayanay eti eline alır. Üstünde diş izleri vardır. Yaşlı bir adamın, yarıda bıraktığı bir lokmanın izleri."
+        en: "Bayanay picks up the meat. There are teeth marks on it, the marks of an old man who stopped halfway through a bite."
+
+  - id: yenmemis
+    title: { tr: "Yenmemiş", en: "Uneaten" }
+    music: kederli
+    ambience: dere
+    bg: bg_p2_orman.jpg
+    tint: '#2A3A2E'
+    lines:
+      - show: bayanay
+        tr: "Bayanay kan kokusunu izler."
+        en: "Bayanay follows the smell of blood."
+      - tr: "Dere boyunda on bir maral yatar. Hiçbiri yenmemiştir."
+        en: "Eleven does lie along the stream. Not one of them has been eaten."
+      - tr: "Birinin yanına çömelir, gözlerini eliyle kapatır. Sonra ötekine geçer. On birinin de gözlerini kapatır."
+        en: "She crouches beside one and closes its eyes with her hand. Then she moves to the next. She closes the eyes of all eleven."
+      - tr: "On birincinin boynunda diş izi vardır. Bayanay izi parmağıyla ölçer."
+        en: "On the neck of the eleventh there is a bite. Bayanay measures it with her finger."
+      - who: bayanay
+        tr: "Aç değilmişler."
+        en: "They were not hungry."
+
+  - id: bes_golge
+    title: { tr: "Beş gölge", en: "Five Shadows" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p2_sis.jpg
+    tint: '#1E2A26'
+    lines:
+      - show: itbarak
+        sfx: bozkurt_hirlama
+        tr: "Çalılar aralanır. Bir itbarak çıkar, ağzında bir yavru maral. Diri. Onu yere bırakır, kaçmasını bekler, yeniden yakalar."
+        en: "The bushes part. An itbarak steps out with a fawn in its jaws. The fawn is alive. It sets the fawn down, waits for it to run and catches it again."
+      - tr: "Arkasında dördü daha durur. Seyrederler."
+        en: "Four more stand behind it, watching."
+      - who: itbarak
+        tr: "Avcı kadın. Sadağında bir ok var."
+        en: "Huntress. There is one arrow in your quiver."
+      - who: bayanay
+        tr: "Bir."
+        en: "One."
+      - who: itbarak
+        tr: "Biz beşiz."
+        en: "There are five of us."
+      - who: bayanay
+        tr: "Saydım."
+        en: "I counted."
+      - sfx: saldiri_tas
+        tr: "Yayını gerer. Ok gider. Yavru maral itbarağın ağzından düşer, ayağa kalkar, ağaçların arasına karışır."
+        en: "She draws her bow. The arrow flies. The fawn drops from the itbarak's jaws, finds its feet and vanishes among the trees."
+      - tr: "Okun saplandığı itbarak devrilir."
+        en: "The itbarak falls with the arrow in it."
+      - tr: "Düştüğü yerden ince bir dal sürer. Dümdüz, kalem gibi. Ucu sivrilir. Bayanay uzanır, dalı koparır, yayına koyar."
+        en: "Where it fell, a thin branch sprouts, straight as a reed. Its tip sharpens. Bayanay reaches out, breaks it off and sets it to her bow."
+      - who: bayanay
+        tr: "Dört."
+        en: "Four."
+      - battle: y_pay
+
+  - id: duz_yol
+    title: { tr: "Düz yol", en: "The Straight Road" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#26362C'
+    lines:
+      - show: bayanay
+        tr: "Kalan iki itbarak kaçar. Bayanay artlarından bakar, yayını germez."
+        en: "The last two itbaraks run. Bayanay watches them go and does not draw her bow."
+      - who: bayanay
+        tr: "Ormanımda uzağa gidemezler. Yollar eğridir burada."
+        en: "They will not get far in my forest. The roads here are crooked."
+      - tr: "Ama ağaçlar iki yana çekilir. İtbarakların önünde dümdüz bir yol açılır. İkisi de o yoldan gider, gözden kaybolur."
+        en: "But the trees draw aside. A perfectly straight road opens before the itbaraks. Both take it and pass out of sight."
+      - tr: "Bayanay yolun başına yürür. Dün burada bir çalılık vardı."
+        en: "Bayanay walks to where the road begins. Yesterday there was a thicket here."
+      - sfx: kahkaha
+        tr: "Uzaktan ince, uzun bir kahkaha gelir. Ardından bir ses, bir çocuğun misafir çağırdığı gibi:"
+        en: "From far away comes thin, long laughter. Then a voice, like a child calling in a guest:"
+      - who: ses
+        tr: "Bu taraftan! Bu taraftan!"
+        en: "This way! This way!"
+      - who: bayanay
+        tr: "Arçura..."
+        en: "Archura..."
+      - sfx: saldiri_tas
+        tr: "Son okunu yolun başındaki ağaca saplar."
+        en: "She drives her last arrow into the tree where the road begins."

@@ -667,9 +667,11 @@ const _faded = ColorFilter.matrix([
 
 /// Kilitli yan hikaye pinine dokununca çıkan yazı; [current] sıradaki ana
 /// bölüm.
-String sideLockNote(StoryChapter? current) => current?.book == 3
-    ? tx("Ergenekon'dan çıkınca", 'Once you leave Ergenekon')
-    : tx("Tamag'dan dönünce", 'Once you return from Tamag');
+String sideLockNote(StoryChapter? current) => switch (current?.book) {
+  3 => tx("Ergenekon'dan çıkınca", 'Once you leave Ergenekon'),
+  2 => tx("Kutlu Dağ'dan dönünce", 'Once you return from Kutlu Dag'),
+  _ => tx("Tamag'dan dönünce", 'Once you return from Tamag'),
+};
 
 /// Yan hikaye pini: portreli baklava ve köz noktası.
 class _Diamond extends StatelessWidget {

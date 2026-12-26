@@ -485,6 +485,105 @@ Map<String, BattleCoach> get _coaches => {
       ),
     },
   ),
+  // Bölümün kahramanı kendi pasifini ya da Töz'ünü kendisi anlatır.
+  'y_pay': _heroCoach(
+    'bayanay',
+    tx('Bayanay', 'Bayanay'),
+    [
+      tx(
+        'Üçü önümde, biri arkada bekliyor. İkisi düşerse kalanı kaçar.',
+        'Three in front of me, one waiting behind. If two fall, the rest will run.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.killReward, Side.a): tx(
+        'Orman payını geri verdi. Düşürdüğüm her av bana Kut bırakır.',
+        'The forest has given back my share. Every kill leaves me Kut.',
+      ),
+    },
+  ),
+  'y_cig': _heroCoach('dagHani', tx('Dağ iyesi', 'Mountain Spirit'), [
+    tx(
+      'Bu dağın sahibi var. Yelbeğen\'in gücünün yarısını kırarsam geri döner.',
+      'This mountain has an owner. If I break half of Yelbegen\'s strength, it will turn back.',
+    ),
+    tx(
+      'Kar kimseyi seçmez. Çığ\'ı salınca karşımda kim varsa hepsinin üstüne iner.',
+      'Snow does not choose. When I loose the Avalanche, it comes down on everyone in front of me.',
+    ),
+  ]),
+  'y_ev': _heroCoach('arcura', tx('Arçura', 'Archura'), [
+    tx(
+      'Kapıya varmasınlar. İkisi de düşünce iş biter.',
+      'Keep them from the door. Once both are down, it is over.',
+    ),
+    tx(
+      'Yol Şaşırtma\'yı yanında dostu olan düşmana yap: yolunu şaşırınca ilk vuruşunu kendi dostuna indirir.',
+      'Lead Astray works on an enemy with a friend beside it: once it loses its way, its first blow lands on its own friend.',
+    ),
+  ]),
+  'y_davul': _heroCoach(
+    'merkut',
+    tx('Merküt', 'Merküt'),
+    [
+      tx(
+        'Dokuzuncu vuruşa dek tepeyi tutun. Ben düşersem davul da susar.',
+        'Hold the hill until the ninth beat. If I fall, the drum falls silent too.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.attackAura, Side.a): tx(
+        'Ben üstünüzdeyken eliniz ağırlaşır. Sahada durduğum sürece dostlarım daha sert vurur.',
+        'While I am above you, your hands grow heavy. As long as I am on the field, my friends strike harder.',
+      ),
+    },
+  ),
+  'y_lokma': _heroCoach('semruk', tx('Semruk', 'Semruk'), [
+    tx(
+      'Yavrulara varmasın. Gücünün dörtte biri kalınca kaçar. Benim közüm bir kez yanar, iki kere düşürmeyin beni.',
+      'Keep it from the chicks. When only a quarter of its strength is left, it will flee. My ember burns only once; do not let me fall twice.',
+    ),
+    tx(
+      'Alev Kanat bir kere vurur, ateşi iki sıra daha yakar. Bırak, içinde yansın.',
+      'Flame Wing strikes once, and its fire burns for two more turns. Let it burn inside.',
+    ),
+  ]),
+  'y_orgu': _heroCoach('tulpar', tx('Tulpar', 'Tulpar'), [
+    tx(
+      'Onlara kıymayın. Gücü yarıya inenin örgüsü çözülür, savaşı bırakır.',
+      'Do not kill them. When half its strength is gone, a horse\'s braids come loose and it leaves the fight.',
+    ),
+    tx(
+      'Karanlıkta Kanat\'la bir sıra kaybolurum, kimse beni vuramaz. İndiğimde ilk vuruşum daha serttir.',
+      'With Wings in the Dark I vanish for a turn and no one can strike me. When I land, my first blow is harder.',
+    ),
+  ]),
+  'y_kemend': _heroCoach('kambar', tx('Kambar', 'Kambar'), [
+    tx(
+      'Ben ayakta kaldıkça tay güvende. Gücünün dörtte biri kalınca geri çekilir.',
+      'While I stand, the colt is safe. When only a quarter of its strength is left, it will back away.',
+    ),
+    tx(
+      'Kuruk kime inerse gözü benden ayrılmaz: sırası gelince yalnız bana vurur.',
+      'Whoever the Kuruk Lasso catches cannot look away from me: on its turn it can strike only me.',
+    ),
+  ]),
+  'y_kisrak': _heroCoach(
+    'talayHan',
+    tx('Talay Han', 'Talay Khan'),
+    [
+      tx(
+        'Ona kıymayın, yalnız yorun. Ben düşersem dalgayı tutan kalmaz.',
+        'Do not kill her, only tire her. If I fall, there is no one to hold the wave.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.critDampen, Side.a): tx(
+        'En büyük dalga bile yanımda alçalır. Ben sahadayken kritik vuruşlar dostlarımı daha az yaralar.',
+        'Even the greatest wave sinks beside me. While I am on the field, critical hits wound my friends less.',
+      ),
+    },
+  ),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -550,6 +649,22 @@ BattleCoach _delikanliCoach(
   ruleLines: ruleLines,
 );
 
+/// Yan bölümün kahramanı konuşur (kare yüz portresiyle).
+BattleCoach _heroCoach(
+  String id,
+  String name,
+  List<String> opening, {
+  Map<(BattleRule, Side), String> ruleLines = const {},
+}) => BattleCoach(
+  name: name,
+  portrait: 'assets/ui/heroes/portrait_${id}_1.webp',
+  portraitAspect: 1,
+  faceCenter: const Offset(0.5, 0.5),
+  faceSize: 1,
+  opening: opening,
+  ruleLines: ruleLines,
+);
+
 /// Kadrolar sunucuyla ortak (package:kam_core story_battles.dart).
 /// Sunucudaki Türkçe rakip adının uygulama dilindeki karşılığı.
 String _botName(String tr) => appIsTurkish
@@ -567,6 +682,9 @@ String _botName(String tr) => appIsTurkish
         'Küçük Arçura' => 'Little Archura',
         'Kardeş' => 'The Brother',
         'Talay Han' => 'Talay Khan',
+        'Itbaraklar' => 'Itbaraks',
+        'Örgülü atlar' => 'The Braided Horses',
+        'Göl kısrağı' => 'The Lake Mare',
         'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,
       };

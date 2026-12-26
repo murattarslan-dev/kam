@@ -287,22 +287,33 @@ class PlayerData {
 
   int sideDone(String sideId) => side[sideId] ?? 0;
 
+  /// Sıradaki bölümün koşulu; hepsi bittiyse ya da sıradaki yazılmadıysa
+  /// null.
+  SideGate? nextGate(SideStoryDef s) => s.gates.elementAtOrNull(sideDone(s.id));
+
+  /// Sıradaki bölüm açık mı. Yazılmamış bölüm açılmaz.
   SideStoryState sideState(SideStoryDef s) {
-    final a = s.anchorIndex;
-    if (a < 0 || storyDone <= a) return SideStoryState.hidden;
-    if (s.after case final o? when sideDone(o) < 1) {
+    if (sideDone(s.id) >= s.episodes) return SideStoryState.done;
+    final g = nextGate(s);
+    if (g == null || g.anchorIndex < 0 || storyDone <= g.anchorIndex) {
       return SideStoryState.hidden;
     }
-    if (sideDone(s.id) >= s.episodes) return SideStoryState.done;
+    if (g.after case (final o, final n)? when sideDone(o) < n) {
+      return SideStoryState.hidden;
+    }
     return SideStoryState.open;
   }
 
-  /// Sıradaki bölümü şimdi oynanabilir mi: açık, yazılmış ve ana hikaye
-  /// kapalı bir yayda ([sideStoriesPaused]) değil.
-  bool sidePlayable(SideStoryDef s) =>
+  /// Açık ve yazılmış ama ana hikaye kapalı bir yayda mı
+  /// ([sideStoriesPaused]).
+  bool sideLocked(SideStoryDef s) =>
+      s.ready &&
       sideState(s) == SideStoryState.open &&
-      sideDone(s.id) < s.written &&
-      !sideStoriesPaused(storyDone);
+      sideStoriesPaused(storyDone, away: nextGate(s)!.away);
+
+  /// Sıradaki bölümü şimdi oynanabilir mi.
+  bool sidePlayable(SideStoryDef s) =>
+      s.ready && sideState(s) == SideStoryState.open && !sideLocked(s);
 
   /// Savaşın geçtiği bölüm henüz geçilmemiş mi (gelişim yalnız o zaman
   /// kazanılır).
@@ -344,7 +355,8 @@ class PlayerData {
   bool revealed(String id) {
     if (owns(id) || storyAllows(id, 1)) return true;
     final s = readySideStoryOf(id);
-    return s != null && sideState(s) != SideStoryState.hidden;
+    return s != null &&
+        (sideDone(id) > 0 || sideState(s) != SideStoryState.hidden);
   }
 
   int bonusStarsOf(String id) =>

@@ -130,7 +130,7 @@ void main() {
       },
     );
     await open(tester, const Center(child: StarPath(heroId: 'dagHani')));
-    expect(find.text('Yan hikaye: 2. bölüm (yakında)'), findsOneWidget);
+    expect(find.text('Yan hikaye: 2. bölüm'), findsOneWidget);
     await shot(tester, 'kademe');
     await open(tester, const Center(child: StarPath(heroId: 'arcura')));
     expect(find.text('Hikaye: 1.1 bitince'), findsOneWidget);

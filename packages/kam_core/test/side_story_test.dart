@@ -49,6 +49,53 @@ void main() {
     expect(playable(after('b3_2')), contains('abra'));
   });
 
+  test('zincir: her bölüm kendi önceki bölümünü ve öteki kahramanı ister', () {
+    int next(PlayerData d, String id) =>
+        d.sidePlayable(def(id)) ? d.sideDone(id) + 1 : 0;
+    for (final (id, episode, chapter, need) in const [
+      ('bayanay', 1, 'b2_7', {'sahmeran': 1}),
+      ('dagHani', 2, 'b2_7', {'sahmeran': 1, 'dagHani': 1}),
+      ('arcura', 2, 'b2_9', {'bayanay': 1, 'arcura': 1}),
+      ('merkut', 1, 'b2_1', {'semruk': 1}),
+      ('semruk', 2, 'b2_1', {'semruk': 1}),
+      ('tulpar', 2, 'b2_1', {'merkut': 1, 'tulpar': 1}),
+      ('kambar', 2, 'b2_3', {'kambar': 1}),
+      ('talayHan', 1, 'b2_3', {'kambar': 2}),
+    ]) {
+      expect(next(after(chapter, need), id), episode, reason: '$id $episode');
+      for (final o in need.keys) {
+        final less = {...need, o: need[o]! - 1};
+        expect(
+          next(after(chapter, less), id),
+          isNot(episode),
+          reason: '$id $episode, $o eksik',
+        );
+      }
+    }
+    expect(next(after('b2_2', {'kambar': 1}), 'kambar'), 0);
+    // Birinci bölümü biten kahraman, ikincisi açılana dek silüete dönmez.
+    final d = after('b2_1', {'semruk': 1, 'merkut': 1});
+    expect(d.sidePlayable(def('merkut')), isFalse);
+    expect(d.revealed('merkut'), isTrue);
+  });
+
+  test("Kutlu Dağ yolunda yalnız delikanlının olmadığı bölümler oynanır", () {
+    const side = {'sahmeran': 1, 'arcura': 1, 'dagHani': 1, 'tulpar': 1};
+    for (final chapter in ['b2_7', 'b2_8']) {
+      final d = after(chapter, side);
+      expect(playable(d), {'bayanay', 'dagHani'}, reason: chapter);
+      expect(d.sideLocked(def('kambar')), isTrue);
+      expect(d.sideLocked(def('bayanay')), isFalse);
+      final e = after(chapter, {...side, 'bayanay': 1});
+      expect(e.sideLocked(def('arcura')), isTrue, reason: chapter);
+    }
+    expect(playable(after('b2_7')), {'sahmeran'});
+    expect(
+      playable(after('b2_9', {...side, 'bayanay': 1})),
+      containsAll(['arcura', 'dagHani', 'kambar']),
+    );
+  });
+
   test('Tamag ve Ergenekon sürerken hiçbiri oynanmaz, sonra döner', () {
     for (final (before, last) in const [('b1_6', 'b1_10'), ('b3_6', 'b3_9')]) {
       for (var n = at(before) + 1; n <= at(last); n++) {

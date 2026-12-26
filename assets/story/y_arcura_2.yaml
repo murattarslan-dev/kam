@@ -1,0 +1,238 @@
+# Arçura yan hikayesi 2 · Sıcak bir ev
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). Ağaçtaki ok
+# y_bayanay_1'in sonundaki oktur.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_arcura_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura  # oyuncunun kademesiyle
+    side: left
+  kucuk:
+    tr: "Küçük Arçura"
+    en: "Little Archura"
+    portrait: ../ui/heroes/hero_arcura_1.webp
+    cutout: true
+    side: right
+  oduncu:
+    tr: "Oduncu"
+    en: "The Woodcutter"
+  aysulu:
+    tr: "Aysulu"
+    en: "Aysulu"
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: right
+  itbarak2:
+    tr: "İkinci itbarak"
+    en: "Second Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: egri_olmayan
+    title: { tr: "Eğri olmayan", en: "Not Crooked" }
+    music: gizemli
+    ambience: orman_sabah
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#26362C'
+    lines:
+      - show: delikanli
+        tr: "Şaşırtan orman, akşamüstü. Delikanlı ormanda dümdüz yürür. Arçura arkada kalmıştır; bir ağaca, bir yola bakar."
+        en: "The bewildering forest, late afternoon. The young man walks straight ahead. Archura has fallen behind, looking now at a tree, now at the road."
+      - who: arcura
+        tr: "Burada üç kere dönmemiz gerekirdi."
+        en: "We should have turned three times by now."
+      - who: delikanli
+        tr: "Dönmedik."
+        en: "We didn't."
+      - who: arcura
+        tr: "İşte."
+        en: "Exactly."
+      - show: arcura
+        tr: "Yolun başındaki ağaçta bir ok saplıdır. Arçura oku koklar, ot boyuna iner."
+        en: "An arrow is stuck in the tree at the head of the road. Archura sniffs the arrow and shrinks to the height of the grass."
+      - who: arcura
+        tr: "Bayanay kızmış."
+        en: "Bayanay is angry."
+      - who: delikanli
+        tr: "Kime?"
+        en: "At whom?"
+      - who: arcura
+        tr: "Yola."
+        en: "At the road."
+
+  - id: kibar_yolcular
+    title: { tr: "Kibar yolcular", en: "Polite Travelers" }
+    music: mutlu
+    ambience: orman_sabah
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#2E3E2C'
+    lines:
+      - show: kucuk
+        tr: "Küçük Arçura bir mantarın üstünden atlar, parmaklarını tek tek açar."
+        en: "Little Archura hops over a mushroom and counts on its fingers, one by one."
+      - who: kucuk
+        tr: "Bir çoban! İki kaz! Bir kör at! Hepsini evine götürdüm!"
+        en: "One shepherd! Two geese! One blind horse! I took them all home!"
+      - who: arcura
+        tr: "Hiç mi şaşırtmadın?"
+        en: "You didn't lead anyone astray?"
+      - who: kucuk
+        tr: "Kazları. Birazcık."
+        en: "The geese. A little bit."
+      - tr: "Bir parmağı daha vardır. Onu da açar."
+        en: "There is one more finger. It opens that one too."
+      - who: kucuk
+        tr: "Az önce de iki yolcu geldi. Çok kibarlardı. Evimizi kaybettik, dediler."
+        en: "And just now two travelers came. They were very polite. They said they had lost their home."
+      - who: delikanli
+        tr: "Evleri neredeymiş?"
+        en: "Where was their home?"
+      - who: kucuk
+        tr: "Bilmiyorlardı. Sıcak bir ev, dediler. İçinde çocuk olan."
+        en: "They didn't know. A warm house, they said. One with a child in it."
+      - who: kucuk
+        tr: "Ben bir tane biliyorum."
+        en: "I know one like that."
+      - show: arcura
+        fx: shake
+        tr: "Arçura ağaç boyuna uzar."
+        en: "Archura shoots up to the height of the trees."
+
+  - id: oduncunun_kapisi
+    title: { tr: "Oduncunun kapısı", en: "The Woodcutter's Door" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p2_orman.jpg
+    tint: '#1A241E'
+    lines:
+      - show: itbarak
+        tr: "Gece. Oduncunun evi. İki itbarak kapının önündedir. Biri tırnağıyla tahtayı çizer. Yavaş yavaş."
+        en: "Night. The woodcutter's house. Two itbaraks stand at the door. One of them scratches the wood with a claw. Slowly."
+      - who: oduncu
+        tr: "Kim o?"
+        en: "Who's there?"
+      - who: itbarak
+        tr: "Kaybolduk."
+        en: "We are lost."
+      - tr: "İçeride Aysulu kapıya doğru bir adım atar. Oduncu onu kolundan tutar."
+        en: "Inside, Aysulu takes a step toward the door. The woodcutter catches her by the arm."
+      - who: kucuk
+        tr: "Ama bana da öyle dediler."
+        en: "But that's what they told me too."
+      - show: arcura
+        tr: "Arçura parmağını dudağına götürür. Sonra ağzını açar. Çıkan ses onun sesi değildir. Kapıdaki itbarağın sesidir, ve arkadaki ağaçlardan gelir:"
+        en: "Archura puts a finger to its lips. Then it opens its mouth. The voice that comes out is not its own. It is the voice of the itbarak at the door, and it comes from the trees behind:"
+      - who: arcura
+        tr: "Kız benim. Sana kemik kalır."
+        en: "The girl is mine. You get the bones."
+      - show: itbarak2
+        sfx: bozkurt_hirlama
+        tr: "İkinci itbarak kulaklarını diker. Yanındakine döner. Dişlerini gösterir."
+        en: "The second itbarak pricks up its ears. It turns to the one beside it and bares its teeth."
+      - who: itbarak2
+        tr: "Ne dedin?"
+        en: "What did you say?"
+      - who: itbarak
+        tr: "Bir şey demedim."
+        en: "I said nothing."
+      - who: arcura
+        tr: "Dedim."
+        en: "Yes, I did."
+      - tr: "İkinci itbarak atılır. Kapıya değil."
+        en: "The second itbarak lunges. Not at the door."
+      - battle: y_ev
+
+  - id: ucuncu_kez
+    title: { tr: "Üçüncü kez", en: "The Third Time" }
+    music: sakin
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#1E2A26'
+    lines:
+      - show: itbarak
+        tr: "İki itbarak yan yana yatar, soluk soluğa. Birbirlerine bakmazlar."
+        en: "The two itbaraks lie side by side, panting. They do not look at each other."
+      - who: itbarak
+        tr: "Yol ver, gidelim."
+        en: "Give us a road and we'll go."
+      - who: arcura
+        tr: "Yol orada."
+        en: "The road is there."
+      - tr: "Ağaçlar aralanır. İkisi topallayarak girer. Bir kırık ağacın yanından geçerler. Bir süre sonra yine aynı kırık ağacın yanından."
+        en: "The trees part. The two limp in. They pass a broken tree. After a while they pass the same broken tree again."
+      - show: kucuk
+        tr: "Küçük Arçura parmaklarıyla sayar."
+        en: "Little Archura counts on its fingers."
+      - who: kucuk
+        tr: "Evlerine mi gidiyorlar?"
+        en: "Are they going home?"
+      - who: arcura
+        tr: "Birazdan."
+        en: "In a while."
+      - tr: "Kırık ağacın yanından üçüncü kez geçerler."
+        en: "They pass the broken tree for the third time."
+      - who: kucuk
+        tr: "Ne zaman?"
+        en: "When?"
+      - show: kucuk
+        tr: "Arçura cevap vermez. Küçük Arçura'nın ağzının kenarı kıvrılır. Eliyle kapatır."
+        en: "Archura does not answer. The corner of Little Archura's mouth curls. It covers it with a hand."
+
+  - id: birazcik
+    title: { tr: "Birazcık", en: "A Little Bit" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p2_orman.jpg
+    tint: '#3A4632'
+    lines:
+      - tr: "Şafak. Orman uyanır. Kapı açılır. Aysulu eşikte durur, elinde bir dilim ekmek."
+        en: "Dawn. The forest wakes. The door opens. Aysulu stands on the threshold with a slice of bread in her hand."
+      - show: kucuk
+        tr: "Küçük Arçura kökün ardına saklanır. Küçülür, küçülür, neredeyse görünmez olur."
+        en: "Little Archura hides behind a root. It shrinks and shrinks until it can hardly be seen."
+      - who: aysulu
+        tr: "Bir daha?"
+        en: "Again?"
+      - tr: "Kökün ardından ses gelmez."
+        en: "No sound comes from behind the root."
+      - who: aysulu
+        tr: "Uykum yok bugün."
+        en: "I'm not sleepy today."
+      - tr: "Önce bir kulak görünür. Sonra bir göz."
+        en: "First an ear appears. Then an eye."
+      - show: arcura
+        tr: "Yolda delikanlı ile Arçura yan yana yürür."
+        en: "On the road, the young man and Archura walk side by side."
+      - who: delikanli
+        tr: "Hangisinin yolcu olduğunu nasıl anlayacak?"
+        en: "How will it know who is truly a traveler?"
+      - who: arcura
+        tr: "Ben de bir keresinde yanlış adamı şaşırttım."
+        en: "I led the wrong man astray once, too."
+      - who: delikanli
+        face: 2
+        tr: "Kimi?"
+        en: "Who?"
+      - show: arcura
+        sfx: kahkaha
+        tr: "Arçura ona bakar. Uzun, ince bir kahkaha atar."
+        en: "Archura looks at him. It lets out a long, thin laugh."
+      - tr: "Arkalarında yol bir kere bükülür. Bir tavşan bükümün ardında kaybolur. Peşindeki tilki dosdoğru gider."
+        en: "Behind them the road bends once. A hare disappears around the bend. The fox on its trail runs straight on."
+      - tr: "Ağaçtaki ok artık orada değildir."
+        en: "The arrow in the tree is no longer there."

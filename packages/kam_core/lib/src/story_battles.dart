@@ -163,12 +163,15 @@ class StoryBattleDef {
     UnitSetup pick(UnitSetup u) {
       final o = guests.contains(u.def.id) ? null : own[u.def.id];
       if (o == null) return u;
+      // Töz'ü anlatılan kahraman o Töz'ün kademesiyle girer ([_awake]).
+      final lent = u.startTier > o.ownedTier;
       return UnitSetup(
         def: u.def,
         id: u.id,
         hpRatio: u.hpRatio,
-        ownedTier: o.ownedTier,
-        bonusStars: o.bonusStars,
+        ownedTier: lent ? u.startTier : o.ownedTier,
+        startTier: u.startTier,
+        bonusStars: lent ? 0 : o.bonusStars,
         baseStats: o.baseStats,
         disobeyChance: o.disobeyChance,
         gear: o.gear,
@@ -413,6 +416,14 @@ const Map<String, String> storyBattleChapter = {
   'y_merkut': 'y_semruk_1',
   'y_oguz': 'y_tepegoz_1',
   'y_iz': 'y_sahmeran_1',
+  'y_pay': 'y_bayanay_1',
+  'y_cig': 'y_dagHani_2',
+  'y_ev': 'y_arcura_2',
+  'y_davul': 'y_merkut_1',
+  'y_lokma': 'y_semruk_2',
+  'y_orgu': 'y_tulpar_2',
+  'y_kemend': 'y_kambar_2',
+  'y_kisrak': 'y_talayHan_1',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -1590,6 +1601,265 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // --- Yan hikayelerin zinciri (Murat 26 Ara) ---
+  // Bayanay 1: dört itbaraka karşı tek başına (delikanlı orada değil).
+  // İkisi düşünce ötekiler kaçar.
+  'y_pay': _pack(
+    'Itbaraklar',
+    openTeam: false,
+    guests: const {'bayanay'},
+    pace: const StoryPace(0.6, 1),
+    target: const StoryTarget(8, 2),
+    seed: 2411,
+    field: const [UnitSetup(def: Roster.bayanay, id: 'a_bayanay')],
+    enemies: [for (var i = 0; i < 3; i++) _itbarak(_yPayScale)],
+    enemyBench: [_itbarak(_yPayScale)],
+    scenario: const [
+      ScenarioEvent(
+        id: 'suruKacar',
+        when: SideDeaths(Side.b, 2),
+        then: [
+          ShowDialogue('Kalan itbaraklar ormana kaçar'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Dağ iyesi 2: obasız kalanların önünde tek başına. Töz: Çığ.
+  'y_cig': _pack(
+    'Yelbeğen',
+    openTeam: false,
+    locked: const {'dagHani'},
+    pace: const StoryPace(0.6, 1),
+    target: const StoryTarget(8, 2),
+    seed: 2412,
+    field: [_awake(Roster.dagHani)],
+    enemies: [
+      _yelbegen(_yCigScale),
+      _itbarak(_yCigItbarakScale),
+      _itbarak(_yCigItbarakScale),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'yelbegenDevrilir',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Yelbeğen karın altında kaldı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Arçura 2: oduncunun kapısındaki iki itbarak. Töz: Yol Şaşırtma (yanında
+  // dostu olan düşmanda işler).
+  'y_ev': _pack(
+    'Itbaraklar',
+    locked: const {'arcura'},
+    pace: const StoryPace(0.8, 2),
+    target: const StoryTarget(9, 2),
+    seed: 2413,
+    field: [
+      _awake(Roster.arcura),
+      const UnitSetup(def: Roster.kambar),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [for (var i = 0; i < 2; i++) _itbarak(_yEvScale, tier: 2)],
+  ),
+  // Merküt 1: davulun sesine tırmanan üç itbarak; misafir Merküt düşerse
+  // kaybedilir.
+  'y_davul': _pack(
+    'Itbaraklar',
+    guests: const {'merkut'},
+    pace: const StoryPace(0.65, 2),
+    target: const StoryTarget(5, 0),
+    seed: 2414,
+    field: const [
+      UnitSetup(def: Roster.merkut, id: 'a_merkut', ownedTier: 3, startTier: 3),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [for (var i = 0; i < 3; i++) _itbarak(_yDavulScale)],
+    scenario: const [
+      ScenarioEvent(
+        id: 'merkutDustu',
+        when: UnitIsDead('a_merkut'),
+        then: [
+          ShowDialogue('Merküt düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Semruk 2: Yutpa yuvada. Köz bir kez yanar: Semruk ikinci kez düşerse
+  // kaybedilir. Töz: Alev Kanat.
+  'y_lokma': _boss(
+    'Yutpa',
+    locked: const {'semruk'},
+    pace: const StoryPace(0.6, 1.8),
+    target: const StoryTarget(5, 0),
+    seed: 2415,
+    boss: UnitSetup(
+      def: Roster.yutpa,
+      ownedTier: 2,
+      startTier: 2,
+      baseStats: Roster.yutpa.baseStats.scaled(_yLokmaScale),
+    ),
+    field: [
+      _awake(Roster.semruk),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'semrukDustu',
+        when: AllOf([UnitReborn('a_semruk'), UnitIsDead('a_semruk')]),
+        then: [
+          ShowDialogue('Semruk\'un közü söndü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'icindeYanar',
+        when: UnitHpBelow('b0', 0.25),
+        then: [
+          ShowDialogue('Yutpa\'nın içindeki ateş sönmüyor'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Tulpar 2: gece binenin iki örgülü atı. Ölmezler: canı yarıya inenin
+  // örgüsü çözülür, savaşı bırakır; ikisi de çözülünce biter. Töz:
+  // Karanlıkta Kanat.
+  'y_orgu': _pack(
+    'Örgülü atlar',
+    locked: const {'tulpar', 'kambar'},
+    pace: const StoryPace(0.7, 1.6),
+    target: const StoryTarget(6, 1),
+    seed: 2416,
+    field: [
+      _awake(Roster.tulpar),
+      const UnitSetup(def: Roster.kambar),
+      const UnitSetup(def: Roster.arcura),
+    ],
+    enemies: [
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.tulpar,
+          baseStats: Roster.tulpar.baseStats.scaled(_yOrguScale),
+        ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'atlarOlmez',
+        when: RoundReached(1),
+        then: [
+          AddStatus('b0', StatusKind.deathWard, 0, 99),
+          AddStatus('b1', StatusKind.deathWard, 0, 99),
+        ],
+      ),
+      const ScenarioEvent(
+        id: 'orgulerCozuldu',
+        when: AllOf([UnitHpBelow('b0', 0.5), UnitHpBelow('b1', 0.5)]),
+        then: [
+          ShowDialogue('İki atın da örgüsü çözüldü'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+      for (final b in const ['b0', 'b1'])
+        ScenarioEvent(
+          id: 'orguCozulur_$b',
+          when: UnitHpBelow(b, 0.5),
+          then: [
+            const ShowDialogue('Bir atın örgüsü çözüldü, savaşı bıraktı'),
+            AddStatus(b, StatusKind.rooted, 0, 99, source: 'orguCozuldu'),
+            AddStatus(b, StatusKind.untargetable, 0, 99, source: 'orguCozuldu'),
+          ],
+        ),
+    ],
+  ),
+  // Kambar 2: Yelbeğen'in gözü tayda; Kambar düşerse kaybedilir. Töz:
+  // Kuruk.
+  'y_kemend': _boss(
+    'Yelbeğen',
+    locked: const {'kambar'},
+    pace: const StoryPace(0.5, 1.8),
+    target: const StoryTarget(6, 1),
+    tankFirst: false,
+    seed: 2417,
+    boss: _yelbegen(_yKemendScale),
+    field: [
+      _awake(Roster.kambar),
+      const UnitSetup(def: Roster.tulpar),
+      const UnitSetup(def: Roster.arcura),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'kambarDustu',
+        when: UnitIsDead('a_kambar'),
+        then: [
+          ShowDialogue('Kambar düştü, kemend çözüldü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'yelbegenGeriler',
+        when: UnitHpBelow('b0', 0.25),
+        then: [
+          ShowDialogue('Yelbeğen göle doğru geriler'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Talay Han 1: zincire dolanmış göl kısrağı (su tulparı); vuruşlarının
+  // çoğu kritiktir, Talay Han onları yatıştırır. O düşerse kaybedilir.
+  'y_kisrak': _pack(
+    'Göl kısrağı',
+    guests: const {'talayHan'},
+    locked: const {'kambar'},
+    pace: const StoryPace(0.6, 1.2),
+    target: const StoryTarget(6, 1),
+    tankFirst: false,
+    seed: 2418,
+    field: const [
+      UnitSetup(
+        def: Roster.talayHan,
+        id: 'a_talayHan',
+        ownedTier: 2,
+        startTier: 2,
+      ),
+      UnitSetup(def: Roster.kambar),
+      UnitSetup(def: Roster.dagHani),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.tulpar,
+        ownedTier: 2,
+        startTier: 2,
+        baseStats: Roster.tulpar.baseStats.scaled(_yKisrakScale),
+        gear: const TozGear(critBonus: 0.6),
+      ),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'talayDustu',
+        when: UnitIsDead('a_talayHan'),
+        then: [
+          ShowDialogue('Talay Han düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'kisrakYorulur',
+        when: UnitHpBelow('b0', 0.25),
+        then: [
+          ShowDialogue('Kısrak yorulur, kıyıya yığılır'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -1638,6 +1908,8 @@ StoryBattleDef _pack(
   StoryPace pace = const StoryPace(),
   int? legacySeed,
   bool heavy = true,
+  bool openTeam = true,
+  bool tankFirst = true,
   required StoryTarget target,
   Set<String> guests = const {},
   Set<String> locked = const {},
@@ -1652,6 +1924,8 @@ StoryBattleDef _pack(
   pace: pace,
   legacySeed: legacySeed,
   heavy: heavy,
+  openTeam: openTeam,
+  tankFirst: tankFirst,
   botName: botName,
   target: target,
   guests: guests,
@@ -1665,6 +1939,16 @@ StoryBattleDef _pack(
     b: SideSetup(field: enemies, bench: enemyBench, miracles: const {}),
     scenario: scenario,
   ),
+);
+
+/// Töz'ü anlatılan kahraman: savaşa o Töz'ün kademesiyle girer. Kademeyi
+/// oyuncuya bölümün bitişi açar; daha yüksek kademesi varsa o geçerlidir.
+UnitSetup _awake(HeroDef h, {int tier = 2, double hpRatio = 1}) => UnitSetup(
+  def: h,
+  id: 'a_${h.id}',
+  ownedTier: tier,
+  startTier: tier,
+  hpRatio: hpRatio,
 );
 
 UnitSetup _itbarak(double scale, {int tier = 1}) => UnitSetup(
@@ -1733,3 +2017,12 @@ const double _yBeyScale = 1.02;
 const double _yMerkutScale = 2.4;
 const double _yOguzScale = 0.95;
 const double _yIzScale = 2.4;
+const double _yPayScale = 0.36;
+const double _yCigScale = 1.4;
+const double _yCigItbarakScale = 0.5;
+const double _yEvScale = 1.0;
+const double _yDavulScale = 1.12;
+const double _yLokmaScale = 3.0;
+const double _yOrguScale = 2.5;
+const double _yKemendScale = 1.6;
+const double _yKisrakScale = 1.4;
