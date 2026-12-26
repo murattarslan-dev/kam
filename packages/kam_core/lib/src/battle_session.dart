@@ -96,6 +96,7 @@ class BattleRecord {
     required this.kind,
     this.story,
     this.rules = 1,
+    this.lineup,
     this.world,
     this.setupJson,
     this.team = const [],
@@ -119,6 +120,9 @@ class BattleRecord {
   /// Hikaye savaşının kural sürümü ([storyRules]); kayıtta yoksa eski.
   final int rules;
 
+  /// Hikayede oyuncunun kurduğu diziliş; yoksa sahnenin kadrosu.
+  final StoryLineup? lineup;
+
   /// Üç Dünya bölümü: rakip (boss dahil) JSON'a yazılmaz, bölümden kurulur.
   final WorldRun? world;
   final Map<String, Object?>? setupJson;
@@ -141,7 +145,11 @@ class BattleRecord {
     if (story != null) {
       final def = storyBattleDefs[story];
       if (def == null) throw const GameRuleError('bad_story');
-      return def.setupWith({for (final u in team) u.def.id: u}, rules: rules);
+      return def.setupWith(
+        {for (final u in team) u.def.id: u},
+        rules: rules,
+        lineup: lineup,
+      );
     }
     if (world case final w?) {
       return worldSetup(
@@ -160,6 +168,7 @@ class BattleRecord {
     'kind': kind,
     if (story != null) 'story': story,
     if (rules > 1) 'rules': rules,
+    if (lineup != null) 'lineup': lineup!.toJson(),
     if (world != null) 'world': world!.toJson(),
     if (setupJson != null) 'setup': setupJson,
     if (team.isNotEmpty) 'team': [for (final u in team) encodeUnit(u)],
@@ -178,6 +187,7 @@ class BattleRecord {
       kind: j['kind'] as String? ?? 'hazirlik',
       story: j['story'] as String?,
       rules: (j['rules'] as num?)?.toInt() ?? 1,
+      lineup: StoryLineup.fromJson(j['lineup']),
       world: j['world'] is Map
           ? WorldRun.fromJson(Map<String, Object?>.from(j['world'] as Map))
           : null,
@@ -205,8 +215,9 @@ class BattleRecord {
   }
 }
 
-/// Savaşı kurar. Hikaye: kadroyu bölüm belirler, ekiptekiler oyuncunun
-/// kendi gelişimiyle ve tam canla girer. Hazırlık: oyuncunun
+/// Savaşı kurar. Hikaye: senaryonun kahramanları kilitli, kalan yerler
+/// oyuncunun seçimi (`team`; göndermeyen eski uygulamada sahnenin kadrosu);
+/// oyuncununkiler kendi gelişimiyle ve tam canla girer. Hazırlık: oyuncunun
 /// kahramanları gelişimiyle ama tam canla, rakip seçtiği kahramanlar
 /// seçtiği kademe/seviyeyle; bot rakip.
 BattleRecord startBattle(
@@ -220,14 +231,26 @@ BattleRecord startBattle(
     final id = args['story'];
     final def = storyBattleDefs[id];
     if (id is! String || def == null) throw const GameRuleError('bad_story');
+    StoryLineup? lineup;
+    if (args['team'] case final List picks) {
+      lineup = storyTeam(d, def).lineup([for (final h in picks) '$h']);
+      if (lineup == null) throw const GameRuleError('bad_team');
+    }
     final team = [
-      for (final h in def.teamIds)
-        if (d.owns(h)) _fullHp(d.unitSetup(coreHeroById[h]!, now)),
+      for (final h in {
+        ...?lineup?.field,
+        ...?lineup?.bench,
+        // Sahnenin kadrosu ya da savaş içinde gelenler.
+        ...lineup == null ? def.teamIds : def.spawnIds,
+      })
+        if (d.owns(h) && !def.guests.contains(h))
+          _fullHp(d.unitSetup(coreHeroById[h]!, now)),
     ];
     return BattleRecord(
       kind: 'hikaye',
       story: id,
       rules: ((args['rules'] as num?)?.toInt() ?? 1).clamp(1, storyRules),
+      lineup: lineup,
       team: team,
       rewards: team.isNotEmpty && d.firstPlay(storyBattleChapter[id]!),
       humans: {Side.a},
@@ -415,6 +438,13 @@ BattleRecord startBattle(
     difficulty: diff,
   );
 }
+
+/// Oyuncunun [def] savaşındaki kilitli ve seçilebilir kahramanları.
+StoryTeam storyTeam(PlayerData d, StoryBattleDef def) =>
+    StoryTeam(def, heroes: coreHeroById.keys, owns: d.owns);
+
+/// Oyuncunun son hikaye takımının adı (teams).
+const storyTeamKey = 'story';
 
 /// Aynı kurulum, tam canla.
 UnitSetup _fullHp(UnitSetup u) => UnitSetup(
