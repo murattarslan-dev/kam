@@ -409,6 +409,8 @@ const Map<String, String> storyBattleChapter = {
   'y_kardes': 'y_itbarak_1',
   'y_talay': 'y_kambar_1',
   'y_bey': 'y_huma_1',
+  'y_merkut': 'y_semruk_1',
+  'y_oguz': 'y_tepegoz_1',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -1461,6 +1463,90 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // Semruk 1: Merküt yaralı Semruk'un peşinde. Semruk düşüp küllerinden
+  // doğmadan savaş bitmez (Merküt o ana dek ölümcül vuruşu 1 canla atlatır);
+  // sonra Merküt'ün canı yarıya inince ateşin yargısını kabul eder. Köz bir
+  // kez yanar: Semruk ikinci kez düşerse savaş kaybedilir.
+  'y_merkut': _boss(
+    'Merküt',
+    pace: const StoryPace(0.7, 0.7),
+    target: const StoryTarget(5, 0),
+    tankFirst: false,
+    guests: const {'semruk'},
+    seed: 2408,
+    boss: UnitSetup(
+      def: Roster.merkut,
+      ownedTier: 3,
+      startTier: 3,
+      baseStats: Roster.merkut.baseStats.scaled(_yMerkutScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.semruk, id: 'a_semruk', hpRatio: 0.2),
+      UnitSetup(def: Roster.dagHani),
+      UnitSetup(def: Roster.tulpar),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'merkutDayanir',
+        when: RoundReached(1),
+        then: [AddStatus('b0', StatusKind.deathWard, 0, 99)],
+      ),
+      ScenarioEvent(
+        id: 'kozSicak',
+        when: UnitReborn('a_semruk'),
+        then: [
+          ShowDialogue('Köz hâlâ sıcak: Merküt Semruk\'a yaklaşamıyor'),
+          AddStatus(
+            'a_semruk',
+            StatusKind.damageReduction,
+            0.6,
+            3,
+            source: 'kozSicak',
+          ),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'semrukDustu',
+        when: AllOf([UnitReborn('a_semruk'), UnitIsDead('a_semruk')]),
+        then: [
+          ShowDialogue('Semruk\'un közü söndü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'merkutDurur',
+        when: AllOf([UnitReborn('a_semruk'), UnitHpBelow('b0', 0.5)]),
+        then: [
+          ShowDialogue('Merküt dala geri çekilir'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Tepegöz 1: oğlana gelen üç itbarak; misafir Tepegöz düşerse kaybedilir.
+  'y_oguz': _pack(
+    'Itbaraklar',
+    pace: const StoryPace(0.65, 2),
+    target: const StoryTarget(3, 0),
+    guests: const {'tepegoz'},
+    seed: 2409,
+    field: const [
+      UnitSetup(def: Roster.tepegoz, id: 'a_tepegoz'),
+      UnitSetup(def: Roster.arcura),
+      UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [for (var i = 0; i < 3; i++) _itbarak(_yOguzScale)],
+    scenario: const [
+      ScenarioEvent(
+        id: 'tepegozDustu',
+        when: UnitIsDead('a_tepegoz'),
+        then: [
+          ShowDialogue('Tepegöz düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -1599,3 +1685,5 @@ const double _yKardesScale = 1.2;
 const double _yItbarakScale = 0.8;
 const double _yTalayScale = 2.9;
 const double _yBeyScale = 1.02;
+const double _yMerkutScale = 2.4;
+const double _yOguzScale = 0.95;

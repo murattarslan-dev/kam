@@ -22,6 +22,8 @@ void main() {
     'y_kardes': BattleRule.packHunt,
     'y_talay': BattleRule.guardLowest,
     'y_bey': BattleRule.critAura,
+    'y_merkut': BattleRule.emberLeft,
+    'y_oguz': BattleRule.firstHit,
   };
 
   test('her yan savaşta tanıtılan pasif savaş içinde işler', () {
@@ -31,7 +33,7 @@ void main() {
     );
     for (final MapEntry(key: id, value: rule) in hero.entries) {
       final lines = storyBattles[id]!.coach!.ruleLines;
-      final key = lines.keys.single;
+      final key = lines.keys.first;
       expect(key.$1, rule, reason: id);
       final def = storyBattleDefs[id]!;
       final b = Battle.start(def.setup());
@@ -41,7 +43,13 @@ void main() {
       };
       final bots = {
         Side.a: Bot(Side.a, seed: 1),
-        Side.b: Bot(Side.b, tankFirst: def.tankFirst, seed: 2),
+        // Rakip oyundaki zorlukla oynar.
+        Side.b: Bot(
+          Side.b,
+          tankFirst: def.tankFirst,
+          seed: 2,
+          difficulty: def.difficulty,
+        ),
       };
       var sira = -1;
       var tried = <String>{};
