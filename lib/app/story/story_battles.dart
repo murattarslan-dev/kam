@@ -794,6 +794,96 @@ Map<String, BattleCoach> get _coaches => {
       'When I use Howl my wounds close, and those beside me strike harder for two turns.',
     ),
   ]),
+  'y_cati': _heroCoach('dagHani', tx('Dağ Hanı', 'Dağ Hanı'), [
+    tx(
+      'Altımda kırk kişi var. Ben çökersem çatı çöker.',
+      'There are forty people beneath me. If I give way, the roof comes down.',
+    ),
+    tx(
+      'Dağın Sığınağı\'nı açınca iki sıra boyunca hepiniz daha az yara alırsınız, benim yaram da kapanır. Ağır taş kalkarken aç.',
+      'When I raise Mountain\'s Shelter, you all take less harm for two turns and my own wounds close. Raise it as the heavy stone goes up.',
+    ),
+  ]),
+  'y_agiz': _heroCoach('tepegoz', tx('Tepegöz', 'Tepegöz'), [
+    tx(
+      'Arkamda anam var, oğlan var. Ben düşersem ağız açılır.',
+      'My mother is behind me, and the boy. If I fall, the mouth is open.',
+    ),
+    tx(
+      'Mağara Ağzı\'na oturunca size gelen her vuruşun yarısını ben alırım, derim de kalınlaşır.',
+      'When I sit in the Cave Mouth I take half of every blow meant for you, and my hide grows thicker.',
+    ),
+  ]),
+  'y_kurultay': _heroCoach('huma', tx('Hüma', 'Hüma'), [
+    tx(
+      'İkisi de keçeyi ister, ikisi de kovayı. İkisi de yere oturana dek bırakmayın.',
+      'Both want the felt and both want the bucket. Don\'t let up until both are sitting on the ground.',
+    ),
+    tx(
+      'Başa Konan Gölge\'yi en sert vuran dostuna ver: sonraki iki vuruşu kesin kritik olur.',
+      'Give Shadow on the Head to the friend who strikes hardest: its next two blows are certain criticals.',
+    ),
+  ]),
+  'y_dalis': _heroCoach('merkut', tx('Merküt', 'Merküt'), [
+    tx(
+      'Pulları kalın, vuruşlarınız kayar. Işık yere varmadan yarın onu.',
+      'Its scales are thick and your blows will slide off. Split it before the light reaches the ground.',
+    ),
+    tx(
+      'Gökten Dalış pul tanımaz. En kalın savunmayı bile yok sayarım.',
+      'Sky Dive knows no scales. I pass through even the thickest defense as if it were not there.',
+    ),
+  ]),
+  'y_ikincisu': _heroCoach('sahmeran', tx('Şahmeran', 'Shahmaran'), [
+    tx(
+      'Pehlivan kötü değil, korkmuş. Yorulana dek dayanın. Ben düşersem kâse dökülür.',
+      'The champion is not evil, only frightened. Hold until he tires. If I fall, the bowl spills.',
+    ),
+    tx(
+      'İkinci Su\'yu canı en az olana ver. Yarasını kapatır, iki sıra da korur.',
+      'Give the Second Broth to whoever is worst hurt. It closes the wound and shields them for two turns.',
+    ),
+  ]),
+  'y_sonok': _heroCoach('bayanay', tx('Bayanay', 'Bayanay'), [
+    tx(
+      'Kolay olmasın istedi. Olmayacak.',
+      'It asked me not to make it easy. I won\'t.',
+    ),
+    tx(
+      'Son Ok\'u en sona sakla: canı üçte birin altına inene üç kat vurur, acıtmadan bitirir.',
+      'Save the Last Arrow for the end: against one with less than a third of its life left it strikes threefold, and ends it without pain.',
+    ),
+  ]),
+  'y_binici': _heroCoach('tulpar', tx('Tulpar', 'Tulpar'), [
+    tx(
+      'Kız sırtımda. Ben düşersem o da düşer.',
+      'The girl is on my back. If I fall, so does she.',
+    ),
+    tx(
+      'Binicisini Kurtarır\'ı kime verirsem iki sıra boyunca ölmez; en ağır vuruşta bile ayakta kalır.',
+      'Whoever I give Saves Its Rider to cannot die for two turns; even the heaviest blow leaves them standing.',
+    ),
+  ]),
+  'y_dip': _heroCoach('abra', tx('Abra', 'Abra'), [
+    tx(
+      'Öndekiler oyalıyor. Oğlan arkadakilerde.',
+      'The ones in front are stalling. The ones behind have the boy.',
+    ),
+    tx(
+      'Dip Akıntısı kenarda dinleneni yakalar, öne sürükler. Kaçacak kıyı bırakmam.',
+      'Undertow catches whoever is resting at the back and drags it to the front. I leave no shore to flee to.',
+    ),
+  ]),
+  'y_tasima': _heroCoach('semruk', tx('Semruk', 'Semruk'), [
+    tx(
+      'Buradan yalnız bir yol çıkar, o da benim. Beni iki kere düşürmeyin.',
+      'There is only one way out of here, and it is me. Don\'t let me fall twice.',
+    ),
+    tx(
+      'Yeraltından Taşıma\'yla yaralı dostumu kanadıma alırım: bir sıra kimse ona dokunamaz, yarası da kapanır.',
+      'With Out of the Underworld I take a wounded friend under my wing: for one turn no one can touch them, and their wounds close.',
+    ),
+  ]),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -907,6 +997,15 @@ String _botName(String tr) => appIsTurkish
         'Kara albastı' => 'The Black Albasti',
         'Kuzgunlar' => 'Ravens',
         'Arçuralar' => 'Archuras',
+        'Boran devi' => 'The Blizzard Giant',
+        'Kuğu avcıları' => 'Swan Hunters',
+        'İki kardeş' => 'The Two Brothers',
+        'Bulut ejderi' => 'The Cloud Dragon',
+        'Beyin pehlivanı' => 'The Bey\'s Champion',
+        'Kocamış kurt' => 'The Old Wolf',
+        'Bozkır yangını' => 'The Steppe Fire',
+        'Eşik itleri' => 'The Threshold Hounds',
+        'Kör ejder' => 'The Blind Dragon',
         'Göl kısrağı' => 'The Lake Mare',
         'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,

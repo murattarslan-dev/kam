@@ -850,6 +850,17 @@ String scenarioLine(String tr) => appIsTurkish
         'Talay Han düştü' => 'Talay Khan has fallen',
         'Kısrak yorulur, kıyıya yığılır' =>
           'The mare tires and sinks down on the shore',
+        'Kör ejder karanlığa çekildi' =>
+          'The blind dragon withdrew into the dark',
+        'Yangın geri çekilir' => 'The fire draws back',
+        'Tulpar düştü' => 'Tulpar has fallen',
+        'Pehlivan soluk soluğa yere oturdu' => 'The champion sat down, gasping',
+        'Ejder yarıldı, yağmur boşaldı' =>
+          'The dragon split open and the rain poured out',
+        'Tepegöz düştü, mağaranın ağzı açıldı' =>
+          'Tepegöz has fallen; the mouth of the cave is open',
+        'Boran devi kara dağıldı' => 'The Blizzard Giant crumbled into snow',
+        'Dağ Hanı çöktü' => 'Dağ Hanı has given way',
         'Son baş da kapandı' => 'The last head has closed its eyes',
         'Al Karısı düştü, ciğer suya değdi' =>
           'Al Karısı has fallen; the liver touched the water',

@@ -1,0 +1,139 @@
+# Semruk yan hikayesi 3 · Kırk lokma
+#
+# Töz: Yeraltından Taşıma. Er Töştük: Semruk yiğidi yeraltından çıkarır; et
+# bitince yiğit baldırından keser, kuş lokmayı dilinin altında saklar.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_semruk_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    hero: semruk  # oyuncunun kademesiyle
+    side: left
+  cirak:
+    tr: "Çırak"
+    en: "The Apprentice"
+  ejder:
+    tr: "Kör ejder"
+    en: "The Blind Dragon"
+    portrait: ../ui/heroes/hero_abra_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: yarik
+    title: { tr: "Yarık", en: "The Crack" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b3_eriyen_yol.jpg
+    tint: '#2E201C'
+    lines:
+      - tr: "Eriyen dağın dibinde dar bir yarık. Erlik'in battığı yerdir. Bir demirci kıyısında diz çökmüş, aşağı bağırır."
+        en: "At the foot of the melted mountain, a narrow crack. It is where Erlik sank. A smith kneels at the edge, shouting down."
+      - tr: "Çırağı düşmüştür. İp yetmez. İki ip de yetmez."
+        en: "His apprentice has fallen in. The rope won't reach. Two ropes won't reach."
+      - tr: "Delikanlının heybesinde iki tüy birden ısınır."
+        en: "In the young man's saddlebag two feathers grow warm at once."
+      - show: semruk
+        sfx: kanat_cirpma
+        tr: "Semruk yarığın kıyısına iner."
+        en: "Semruk lands at the edge of the crack."
+      - who: semruk
+        tr: "İnmesi kolay. Çıkması kırk lokma."
+        en: "Going down is easy. Coming up is forty mouthfuls."
+      - tr: "Oba ne kadar eti varsa getirir. Otuz dokuz parça çıkar."
+        en: "The camp brings all the meat it has. It comes to thirty-nine pieces."
+
+  - id: dip
+    title: { tr: "Dip", en: "The Bottom" }
+    music: gizemli
+    ambience: yok
+    bg: bg_b1_tamag_yarik.jpg
+    tint: '#1E1418'
+    lines:
+      - tr: "Karanlığın dibinde bir oğlan oturur. Çekicini tutar, ağlamamaya çalışır."
+        en: "At the bottom of the dark sits a boy. He is holding his hammer and trying not to cry."
+      - who: cirak
+        tr: "Burada biri var. Nefes alıyor."
+        en: "There's someone here. It's breathing."
+      - show: ejder
+        sfx: ejderha_kukreme
+        tr: "Duvar sandıkları şey kımıldar. Gözleri hiç açılmamış, bembeyaz bir ejderdir."
+        en: "What they took for a wall stirs. It is a dragon, white as chalk, whose eyes have never opened."
+      - who: ejder
+        tr: "Yukarıdan düşen benimdir."
+        en: "What falls from above is mine."
+      - show: semruk
+        tr: "Semruk tek kanadını oğlanın üstüne kapatır. Ötekini delikanlıya uzatır."
+        en: "Semruk closes one wing over the boy. It holds out the other to the young man."
+      - who: semruk
+        tr: "Bin. Ben düşeni taşırım."
+        en: "Climb on. I carry the ones who fall."
+      - battle: y_tasima
+
+  - id: kirkinci_lokma
+    title: { tr: "Kırkıncı lokma", en: "The Fortieth Mouthful" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_tamag_yarik.jpg
+    tint: '#2A1A1E'
+    lines:
+      - tr: "Semruk yükselir. Her kat aşağı çekildikçe başını çevirir. Delikanlı ağzına bir parça et koyar. Otuz yedi. Otuz sekiz. Otuz dokuz."
+        en: "Semruk climbs. At each level it passes, it turns its head and the young man puts a piece of meat in its beak. Thirty-seven. Thirty-eight. Thirty-nine."
+      - tr: "Yarığın ağzı görünür. Bir avuç gün ışığı. Semruk'un kanadı ağırlaşır. Başını bir kez daha çevirir."
+        en: "The mouth of the crack comes into sight, a handful of daylight. Semruk's wing grows heavy. It turns its head once more."
+      - tr: "Heybe boştur."
+        en: "The bag is empty."
+      - show: delikanli
+        tr: "Delikanlı çırağa bakar. Oğlan yarı baygındır."
+        en: "The young man looks at the apprentice. The boy is half unconscious."
+      - sfx: kilic_cekme
+        tr: "Babasının bıçağını çeker. Pantolonunun paçasını sıyırır."
+        en: "He draws his father's knife. He rolls up his trouser leg."
+      - who: delikanli
+        face: 3
+        tr: "Al."
+        en: "Here."
+      - tr: "Semruk lokmayı alır. Bir an duraksar. Sonra kanadını bir daha çırpar."
+        en: "Semruk takes the mouthful. It hesitates for a moment. Then it beats its wings again."
+
+  - id: dilin_alti
+    title: { tr: "Dilinin altı", en: "Under the Tongue" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b3_eriyen_yol.jpg
+    tint: '#4A3A2E'
+    lines:
+      - tr: "Gün ışığı. Demirci çırağını kucağına alır, bırakmaz."
+        en: "Daylight. The smith takes his apprentice in his arms and will not let go."
+      - tr: "Delikanlı ayağa kalkar, bir adım atar, topallar."
+        en: "The young man stands, takes a step and limps."
+      - show: semruk
+        tr: "Semruk ona bakar."
+        en: "Semruk looks at him."
+      - who: semruk
+        tr: "Son lokmanın tadı başkaydı."
+        en: "The last mouthful tasted different."
+      - who: delikanli
+        tr: "Et bitmişti."
+        en: "There was no meat left."
+      - who: semruk
+        tr: "Yutmadım."
+        en: "I didn't swallow it."
+      - tr: "Dilinin altından lokmayı çıkarır. Delikanlının baldırına koyar, üstüne bir damla gözyaşı düşürür. Yara kapanır. Dumanı tüter."
+        en: "It takes the mouthful from under its tongue. It lays it on the young man's calf and lets a single tear fall on it. The wound closes. It steams."
+      - who: semruk
+        tr: "Yavrularıma anlatacağım. Çiğnemeden önce tadına bakılır."
+        en: "I will tell my chicks. Taste before you chew."
+      - tr: "Çırak bir şey uzatır. Yarığın dibinden, avucunda sıkıp getirmiştir. Islak, kara bir taş."
+        en: "The apprentice holds something out. He has carried it up from the bottom in his fist: a wet, black stone."
+      - who: cirak
+        tr: "Aşağıda su sesi vardı. Biri de, kim o, deyip duruyordu."
+        en: "I heard water down there. And someone kept saying, who goes there."

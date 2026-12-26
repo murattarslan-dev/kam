@@ -67,10 +67,12 @@ const List<SideStoryDef> sideStoryDefs = [
   SideStoryDef('dagHani', [
     SideGate('b1_2'),
     SideGate('b2_7', after: ('sahmeran', 1), away: true),
+    SideGate('b3_3', after: ('yalcuk', 2)),
   ]),
   SideStoryDef('tulpar', [
     SideGate('b1_4'),
     SideGate('b2_1', after: ('merkut', 1)),
+    SideGate('b3_10', after: ('merkut', 3)),
   ]),
   SideStoryDef('arcura', [
     SideGate('b1_4', after: ('tulpar', 1)),
@@ -79,31 +81,38 @@ const List<SideStoryDef> sideStoryDefs = [
   SideStoryDef('abra', [
     SideGate('b3_2'),
     SideGate('b3_3', after: ('yalcuk', 2)),
+    SideGate('b3_9', after: ('semruk', 3)),
   ]),
   SideStoryDef('kambar', [SideGate('b1_4'), SideGate('b2_3')]),
   SideStoryDef('huma', [
     SideGate('b2_5'),
     SideGate('b2_9', after: ('alKarisi', 1)),
+    SideGate('b3_3', after: ('tepegoz', 3)),
   ]),
   SideStoryDef('semruk', [
     SideGate('b2_1', after: ('arcura', 1)),
     SideGate('b2_1'),
+    SideGate('b3_9', after: ('bayanay', 3)),
   ]),
   SideStoryDef('tepegoz', [
     SideGate('b1_4', after: ('dagHani', 1)),
     SideGate('b2_5', after: ('huma', 1)),
+    SideGate('b3_3', after: ('dagHani', 3)),
   ]),
   SideStoryDef('sahmeran', [
     SideGate('b2_7', away: true),
     SideGate('b2_9', after: ('merkut', 2)),
+    SideGate('b3_3'),
   ]),
   SideStoryDef('bayanay', [
     SideGate('b2_7', after: ('sahmeran', 1), away: true),
     SideGate('b2_9', after: ('sahmeran', 2), away: true),
+    SideGate('b3_3', after: ('sahmeran', 3), away: true),
   ]),
   SideStoryDef('merkut', [
     SideGate('b2_1', after: ('semruk', 1)),
     SideGate('b2_5', after: ('tepegoz', 2)),
+    SideGate('b3_3', after: ('huma', 3)),
   ]),
   SideStoryDef('talayHan', [
     SideGate('b2_3', after: ('kambar', 2)),
