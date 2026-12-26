@@ -231,6 +231,8 @@ scenes:
       - show: dagiyesi
         tr: "Kayaların arasından güneye süzülür. Geçtiği yerde ince bir kan izi kalır. Dağ iyesi bir avuç toprak alır, izin üstüne serper."
         en: "She glides south between the rocks. Where she passes, a thin trail of blood remains. Mountain Spirit takes a handful of earth and scatters it over the trail."
+      - tr: "Güneye giden yolun başında durur. Sonra başını kaldırır, karlı doruğa çıkan patikaya sapar."
+        en: "It stops at the head of the road south. Then it raises its head and turns onto the path that climbs to the snowy peak."
       - sfx: at_nali
         tr: "Gün ağarınca obadan üç atlı gelir."
         en: "When the day brightens, three riders come from the clan."

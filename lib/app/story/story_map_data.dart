@@ -186,19 +186,25 @@ const List<SideStory> sideStories = [
     'dagHani',
     UiAsset.sideDagHani,
     [Offset(0.55, 0.72), Offset(0.76, 0.70), Offset(0.45, 0.76)],
-    titles: [('Sınır taşı', 'The Border Stone')],
+    titles: [
+      ('Sınır taşı', 'The Border Stone'),
+      ('Adı anılmayan', 'The Unspoken Name'),
+    ],
   ),
   SideStory(
     'tulpar',
     UiAsset.sideTulpar,
     [Offset(0.72, 0.47), Offset(0.62, 0.02), Offset(0.66, 0.38)],
-    titles: [('Ardından gelenler', 'Those Who Follow')],
+    titles: [
+      ('Ardından gelenler', 'Those Who Follow'),
+      ('Gece binen', 'The Night Rider'),
+    ],
   ),
   SideStory(
     'arcura',
     UiAsset.sideArcura,
     [Offset(0.40, 0.20), Offset(0.82, 0.20), Offset(0.30, 0.18)],
-    titles: [('Yankı', 'The Echo')],
+    titles: [('Yankı', 'The Echo'), ('Sıcak bir ev', 'A Warm House')],
   ),
   SideStory(
     'abra',
@@ -210,7 +216,10 @@ const List<SideStory> sideStories = [
     'kambar',
     UiAsset.sideKambar,
     [Offset(0.15, 0.78), Offset(0.47, 0.03), Offset(0.50, 0.86)],
-    titles: [('Sudan çıkan at', 'The Horse from the Water')],
+    titles: [
+      ('Sudan çıkan at', 'The Horse from the Water'),
+      ('İki ucu olan', 'Two Ends'),
+    ],
   ),
   SideStory(
     'huma',
@@ -222,7 +231,7 @@ const List<SideStory> sideStories = [
     'semruk',
     UiAsset.sideSemruk,
     [Offset(0.06, 0.22), Offset(0.08, 0.05), Offset(0.18, 0.43)],
-    titles: [('Külünden', 'From the Ashes')],
+    titles: [('Külünden', 'From the Ashes'), ('Dört lokma', 'Four Mouthfuls')],
   ),
   SideStory(
     'tepegoz',
@@ -235,6 +244,24 @@ const List<SideStory> sideStories = [
     UiAsset.sideSahmeran,
     [Offset(0.86, 0.58), Offset(0.15, 0.88), Offset(0.06, 0.96)],
     titles: [('En ağır olan', 'The Heaviest First')],
+  ),
+  SideStory(
+    'bayanay',
+    UiAsset.sideBayanay,
+    [Offset(0.50, 0.24), Offset(0.60, 0.05), Offset(0.33, 0.28)],
+    titles: [('Avın payı', "The Hunt's Share")],
+  ),
+  SideStory(
+    'merkut',
+    UiAsset.sideMerkut,
+    [Offset(0.15, 0.03), Offset(0.90, 0.50), Offset(0.15, 0.35)],
+    titles: [('Sekizinci vuruş', 'The Eighth Beat')],
+  ),
+  SideStory(
+    'talayHan',
+    UiAsset.sideTalayHan,
+    [Offset(0.85, 0.97), Offset(0.78, 0.86), Offset(0.95, 0.90)],
+    titles: [('İnen dalga', 'The Falling Wave')],
   ),
 ];
 

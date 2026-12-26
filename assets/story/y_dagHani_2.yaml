@@ -1,0 +1,205 @@
+# Dağ iyesi yan hikayesi 2 · Adı anılmayan
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). Delikanlı yoktur:
+# Dağ iyesi 2.7'deki mağaradan (y_sahmeran_1) çıkmış, ona yetişmeye gider.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_dagHani_2
+cast:
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  daghani:
+    tr: "Dağ Hanı"
+    en: "Mountain Khan"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  kadin:
+    tr: "Yaşlı kadın"
+    en: "Old Woman"
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: sut
+    title: { tr: "Süt", en: "Milk" }
+    music: sessiz
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#3A4048'
+    lines:
+      - tr: "Karlı bir dağın omzu, dar bir patika. Kırk kadar insan tek sıra tırmanır. Çocuklar sırtlarda, keçeler omuzlardadır. Keçelerin kenarı yanıktır."
+        en: "The shoulder of a snowy mountain, a narrow path. Some forty people climb in single file. Children ride on backs, felts on shoulders. The edges of the felts are burnt."
+      - tr: "Öndeki yaşlı kadın durur. Tulumundan karın üstüne biraz süt döker."
+        en: "The old woman in front stops. She pours a little milk from her skin onto the snow."
+      - who: kadin
+        tr: "Ulu, geçiyoruz. Ayağımız hafif, sesimiz alçak."
+        en: "Great one, we are passing. Our feet are light, our voices low."
+      - who: kiz
+        tr: "Kime söylüyorsun?"
+        en: "Who are you talking to?"
+      - who: kadin
+        tr: "Dağa."
+        en: "The mountain."
+      - who: kiz
+        tr: "Adı ne?"
+        en: "What is its name?"
+      - tr: "Yaşlı kadın kızın ağzını eliyle kapatır. Başını kaldırır, yamaca bakar. Yukarıda kar, bir çadır boyu kalınlığında, patikanın üstüne sarkmıştır."
+        en: "The old woman covers the girl's mouth with her hand. She lifts her head and looks up the slope. Above them the snow, as deep as a yurt is high, hangs over the path."
+      - show: dagiyesi
+        tr: "Patikanın kıyısındaki boz kaya, onlar geçerken gözlerini açar."
+        en: "As they pass, the grey rock beside the path opens its eyes."
+
+  - id: oyuk
+    title: { tr: "Oyuk", en: "The Hollow" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#3A4048'
+    lines:
+      - show: dagiyesi
+        tr: "Dağ iyesi yukarı bakar. Güneye giden yol aşağıdandır. O yukarı çıkar."
+        en: "Mountain Spirit looks up. The road south runs below. It climbs."
+      - tr: "Karın tam altında, kayanın içinde bir oyuk vardır. Bir sırt kadar geniş."
+        en: "Right beneath the snow there is a hollow in the rock, as wide as a back."
+      - sfx: tas_kapi
+        tr: "Dağ iyesi oyuğa yaslanır. Sırtı oturur, ama yanı boş kalır. Yanında bir kayalık yer daha vardır."
+        en: "Mountain Spirit leans into the hollow. Its back fits, but the place beside it stays empty. There is room there for one more rock."
+      - tr: "Omzunun üstünde kar inler, sonra susar."
+        en: "Above its shoulder the snow groans, then falls silent."
+      - tr: "Küçük kız peşinden gelmiştir."
+        en: "The little girl has followed it."
+      - who: kiz
+        tr: "Karı sen mi tutuyorsun?"
+        en: "Are you the one holding up the snow?"
+      - who: dagiyesi
+        tr: "Eskiden."
+        en: "I used to be."
+      - who: kiz
+        tr: "Sonra kim tuttu?"
+        en: "And who held it after that?"
+      - show: dagiyesi
+        tr: "Dağ iyesi kara bakar. Uzun uzun."
+        en: "Mountain Spirit looks at the snow for a long, long time."
+      - who: dagiyesi
+        tr: "Kimse."
+        en: "No one."
+
+  - id: bir_kere
+    title: { tr: "Bir kere", en: "Just Once" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#2A3038'
+    lines:
+      - sfx: bozkurt_hirlama
+        tr: "Aşağıdan bir uluma gelir. İnsanlar hızlanmak ister; patika dardır, hızlanamazlar."
+        en: "A howl rises from below. The people try to hurry, but the path is too narrow."
+      - show: yelbegen
+        sfx: ejderha_kukreme
+        tr: "Patikanın başında yedi başlı bir gölge belirir. Önünde iki itbarak koşar."
+        en: "A seven-headed shadow appears at the foot of the path. Two itbaraks run before it."
+      - who: yelbegen
+        tr: "Aşağıda sordum, bu dağın sahibi kim diye. Kimse cevap vermedi."
+        en: "I asked down below who owned this mountain. No one answered."
+      - show: dagiyesi
+        tr: "Dağ iyesi oyuktan çıkar, patikaya iner, insanlarla onun arasında durur."
+        en: "Mountain Spirit steps out of the hollow, comes down to the path and stands between them."
+      - who: dagiyesi
+        tr: "Uzaktaydım."
+        en: "I was away."
+      - who: dagiyesi
+        tr: "Taşın ardına girin. Hepiniz."
+        en: "Get behind the rock. All of you."
+      - tr: "Yaşlı kadın onun yüzüne bakar. Sonra dağa bakar. Sonra yine yüzüne. Dizleri bükülür."
+        en: "The old woman looks at its face. Then at the mountain. Then at its face again. Her knees give way."
+      - who: dagiyesi
+        tr: "Adımı bilen var mı?"
+        en: "Does anyone know my name?"
+      - who: kadin
+        tr: "Anılmaz."
+        en: "It is not to be spoken."
+      - who: dagiyesi
+        tr: "Bir kere."
+        en: "Just once."
+      - tr: "Yaşlı kadın eğilir, küçük kızın kulağına bir şey söyler. Kızın gözleri büyür."
+        en: "The old woman bends down and whispers something in the little girl's ear. The girl's eyes grow wide."
+      - tr: "Kız ciğerini doldurur, bağırır."
+        en: "The girl fills her lungs and shouts."
+      - sfx: deprem
+        fx: shake
+        tr: "Ne dediği duyulmaz. Dağ onun sesinden önce cevap vermiştir. Kar yerinden kopar, bembeyaz iner, patikayı ortasından siler."
+        en: "No one hears what she says. The mountain has answered before her voice could. The snow breaks loose, comes down white and wipes away the middle of the path."
+      - show: yelbegen
+        tr: "Yelbeğen karın içinden doğrulur. Üç başı dışarıdadır."
+        en: "Yelbegen rises out of the snow. Three of its heads are showing."
+      - battle: y_cig
+
+  - id: han
+    title: { tr: "Han", en: "Khan" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b1_sarp_yamac.jpg
+    tint: '#3A4048'
+    lines:
+      - tr: "Yelbeğen yamaçtan aşağı yuvarlanır, sisin içinde kaybolur."
+        en: "Yelbegen tumbles down the slope and is lost in the mist."
+      - tr: "Taşın ardından önce küçük kız çıkar."
+        en: "The little girl is the first to come out from behind the rock."
+      - who: kiz
+        tr: "Bir daha söyleyeyim mi?"
+        en: "Shall I say it again?"
+      - who: dagiyesi
+        tr: "Söyleme."
+        en: "Don't."
+      - tr: "İnsanlar tek sıra yürür. Her geçen Dağ iyesinin önünde bir taş bırakır."
+        en: "The people walk on in single file. Each one leaves a stone in front of Mountain Spirit."
+      - who: kadin
+        tr: "Yolun açık olsun, han."
+        en: "May your road be open, khan."
+      - tr: "Arkadaki de öyle der. Onun arkasındaki de."
+        en: "The one behind her says the same. So does the one after."
+      - show: dagiyesi
+        tr: "Dağ iyesi dönüp ardına bakar. Ardında kimse yoktur."
+        en: "Mountain Spirit turns to look behind it. There is no one there."
+
+  - id: dere
+    title: { tr: "Dere", en: "The Stream" }
+    music: gizemli
+    ambience: dere
+    bg: bg_b1_kuru_dere.jpg
+    tint: '#3A3428'
+    lines:
+      - who: kadin
+        tr: "Yerin burasıymış. Kalmayacak mısın?"
+        en: "So this is your place. Won't you stay?"
+      - who: daghani
+        tr: "Yolda bir oğlan var."
+        en: "There is a boy on the road."
+      - who: kadin
+        tr: "Ya biz bir daha geçersek?"
+        en: "And if we pass this way again?"
+      - who: daghani
+        tr: "Dağ nereye gitsin?"
+        en: "Where would a mountain go?"
+      - show: daghani
+        tr: "Patikadan iner. Bu kez doğru yoldan, güneye. Aşağıda bir dere yatağının başında durur. İnen kar dereyi kesmiştir. Bir balık çamurda çırpınır."
+        en: "He comes down the path. This time he takes the right road, south. Below, he stops at the head of a streambed. The fallen snow has cut off the stream. A fish thrashes in the mud."
+      - sfx: darbe
+        tr: "Vadinin çok ötesinden, kayaya vuran bir dalga sesi gelir. Bir kere. Sonra bir kere daha. Birisi kapıyı çalar gibi."
+        en: "From far beyond the valley comes the sound of a wave striking rock. Once. Then once more. As if someone were knocking at a door."
+      - sfx: su_damlasi
+        tr: "Dağ Hanı eğilir, kardan bir parça söker. Altından ince bir su yürür, balığı alır, götürür."
+        en: "Mountain Khan bends down and pulls away a piece of the snow. A thin stream runs out from under it, picks up the fish and carries it off."
+      - who: daghani
+        tr: "Sabırlı ol, kardeş. Geliyor."
+        en: "Patience, brother. It is coming."

@@ -3,11 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/story/story_battles.dart';
 import 'package:kam/app/ui_assets.dart';
 import 'package:kam/sandbox/battle_screen.dart';
+import 'package:kam/sandbox/texts.dart' show tozNameTr;
 import 'package:kam_core/kam_core.dart' show storyBattleDefs;
 import 'package:kam_engine/kam_engine.dart';
 
 /// Yan hikayelerin ilk bölümleri kahramanın pasifini tanıtır (Murat 24 Ara):
 /// pasif savaşta işler ve ilk işlediğinde delikanlı onu söyler.
+String _tozId(String hero, int n) {
+  final h = Roster.all.firstWhere((h) => h.id == hero);
+  return (n == 1 ? h.toz1 : h.toz2)!.id;
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,13 +31,54 @@ void main() {
     'y_merkut': BattleRule.emberLeft,
     'y_oguz': BattleRule.firstHit,
     'y_iz': BattleRule.healLowest,
+    'y_pay': BattleRule.killReward,
+    'y_davul': BattleRule.attackAura,
+    'y_kisrak': BattleRule.critDampen,
   };
 
+  // 2. bölümler 1. Töz'ü anlatır (Murat 26 Ara).
+  const toz = {
+    'y_cig': ('dagHani', 1),
+    'y_ev': ('arcura', 1),
+    'y_lokma': ('semruk', 1),
+    'y_orgu': ('tulpar', 1),
+    'y_kemend': ('kambar', 1),
+  };
+
+  test(
+    'Töz bölümünün savaşında o Töz kademesi olmayan oyuncuya da açıktır',
+    () {
+      for (final MapEntry(key: id, value: (hero, n)) in toz.entries) {
+        final def = storyBattleDefs[id]!;
+        for (final own in [
+          const <String, UnitSetup>{},
+          {
+            hero: UnitSetup(
+              def: Roster.all.firstWhere((h) => h.id == hero),
+              bonusStars: 3,
+            ),
+          },
+        ]) {
+          final u = Battle.start(
+            def.setupWith(own),
+          ).state.sideOf(Side.a).units.firstWhere((u) => u.def.id == hero);
+          expect(u.tozUnlocked(n), isTrue, reason: id);
+          expect(u.onField, isTrue, reason: id);
+        }
+        expect(
+          storyBattles[id]!.coach!.opening.last,
+          contains(tozNameTr(_tozId(hero, n))),
+          reason: id,
+        );
+      }
+    },
+  );
+
   test('her yan savaşta tanıtılan pasif savaş içinde işler', () {
-    expect(
-      hero.keys.toSet(),
-      storyBattleDefs.keys.where((k) => k.startsWith('y_')).toSet(),
-    );
+    expect({
+      ...hero.keys,
+      ...toz.keys,
+    }, storyBattleDefs.keys.where((k) => k.startsWith('y_')).toSet());
     for (final MapEntry(key: id, value: rule) in hero.entries) {
       final lines = storyBattles[id]!.coach!.ruleLines;
       final key = lines.keys.first;

@@ -835,5 +835,20 @@ String scenarioLine(String tr) => appIsTurkish
         'Merküt dala geri çekilir' => 'Merküt draws back to the branch',
         'Tepegöz düştü' => 'Tepegöz has fallen',
         'Dağ iyesi düştü' => 'Mountain Spirit has fallen',
+        'Kalan itbaraklar ormana kaçar' =>
+          'The last itbaraks flee into the forest',
+        'Yelbeğen karın altında kaldı' => 'Yelbegen is buried under the snow',
+        'Merküt düştü' => 'Merküt has fallen',
+        'Yutpa\'nın içindeki ateş sönmüyor' =>
+          'The fire inside Yutpa will not go out',
+        'İki atın da örgüsü çözüldü' => 'Both horses are free of their braids',
+        'Bir atın örgüsü çözüldü, savaşı bıraktı' =>
+          'One horse is free of its braids and leaves the fight',
+        'Kambar düştü, kemend çözüldü' =>
+          'Kambar has fallen and the lasso came loose',
+        'Yelbeğen göle doğru geriler' => 'Yelbegen backs away toward the lake',
+        'Talay Han düştü' => 'Talay Khan has fallen',
+        'Kısrak yorulur, kıyıya yığılır' =>
+          'The mare tires and sinks down on the shore',
         _ => tr,
       };

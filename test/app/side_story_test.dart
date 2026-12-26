@@ -149,6 +149,15 @@ void main() {
     expect(locked(), isEmpty);
     expect(pins(), containsAll(tamag));
 
+    // 2.7'nin sonunda delikanlı koşar; Şahmeran'ın bölümünde o yoktur.
+    await openMap(tester, 'b2_7', side: {'itbarak': 1});
+    expect(locked(), {...tamag, 'huma'});
+    expect(pins(), {...tamag, 'huma', 'sahmeran'});
+    expect(
+      sideLockNote(StoryProgress.instance.current),
+      "Kutlu Dağ'dan dönünce",
+    );
+
     await openMap(tester, 'b3_8', side: {'tulpar': 1});
     expect(locked(), {
       'itbarak',
