@@ -18,3 +18,6 @@ Anahtarın rolü **Admin** olmalı: Xcode bulut imzası daha düşük rolde dağ
 sertifikasına erişemiyor. Bu rol hesaptaki bütün uygulamaları kapsar; anahtar
 sızarsa aynı sayfadan iptal edilir. Takım kimliği ayrıca istenmez, `team.py`
 onu Apple'dan okur.
+
+`.github/workflows/app-store.yml` (elle, Mac kullanmaz) TestFlight incelemesinin
+ve mağaza sayfasının durumunu günlüğe yazar; bir şey değiştirmez.

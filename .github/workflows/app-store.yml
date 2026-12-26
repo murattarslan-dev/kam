@@ -1,0 +1,23 @@
+name: App Store
+
+# Yalnız elle çalıştırılır ve Mac kullanmaz. App Store Connect'teki durumu okur,
+# bir şey değiştirmez.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  durum:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip -q install 'pyjwt[crypto]==2.*'
+      - name: Durum
+        env:
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: python3 tool/ios/store_status.py
