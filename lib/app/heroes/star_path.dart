@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kam_core/kam_core.dart' show joinChapterOf, readySideStoryOf;
+import 'package:kam_core/kam_core.dart' show joinChapterOf;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../economy/economy_rules.dart';
@@ -354,13 +354,9 @@ class _StoryCond extends StatelessWidget {
           ? tx('Önsöz ${c.index}', 'Prologue ${c.index}')
           : '${c.book}.${c.index}';
       text = tx('Hikaye: $name bitince', 'Story: finish $name');
-    } else if ((readySideStoryOf(heroId)?.written ?? 0) >= tier) {
-      text = tx('Yan hikaye: $tier. bölüm', 'Side story: episode $tier');
     } else {
-      text = tx(
-        'Yan hikaye: $tier. bölüm (yakında)',
-        'Side story: episode $tier (coming soon)',
-      );
+      // On sekiz kahramanın üç yan hikaye bölümü de oyunda.
+      text = tx('Yan hikaye: $tier. bölüm', 'Side story: episode $tier');
     }
     return _Cond(text, HeroProgress.storyAllows(heroId, tier));
   }

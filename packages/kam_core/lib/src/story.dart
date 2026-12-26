@@ -62,8 +62,16 @@ class SideStoryDef {
 /// bölümün sonu sonraki kahramana işaret eder) Murat 26 Ara.
 /// Bozkurt'un pini Ergenekon'dan çıkınca (3.9) belirir (Murat 25 Ara).
 const List<SideStoryDef> sideStoryDefs = [
-  SideStoryDef('bozkurt', [SideGate('b3_9'), SideGate('b3_9')]),
-  SideStoryDef('itbarak', [SideGate('p4'), SideGate('b3_4')]),
+  SideStoryDef('bozkurt', [
+    SideGate('b3_9'),
+    SideGate('b3_9'),
+    SideGate('b3_10', after: ('itbarak', 3)),
+  ]),
+  SideStoryDef('itbarak', [
+    SideGate('p4'),
+    SideGate('b3_4'),
+    SideGate('b3_10', after: ('arcura', 3)),
+  ]),
   SideStoryDef('dagHani', [
     SideGate('b1_2'),
     SideGate('b2_7', after: ('sahmeran', 1), away: true),
@@ -77,13 +85,18 @@ const List<SideStoryDef> sideStoryDefs = [
   SideStoryDef('arcura', [
     SideGate('b1_4', after: ('tulpar', 1)),
     SideGate('b2_7', after: ('bayanay', 1)),
+    SideGate('b3_9', after: ('bozkurt', 2)),
   ]),
   SideStoryDef('abra', [
     SideGate('b3_2'),
     SideGate('b3_3', after: ('yalcuk', 2)),
     SideGate('b3_9', after: ('semruk', 3)),
   ]),
-  SideStoryDef('kambar', [SideGate('b1_4'), SideGate('b2_3')]),
+  SideStoryDef('kambar', [
+    SideGate('b1_4'),
+    SideGate('b2_3'),
+    SideGate('b3_10', after: ('tulpar', 3)),
+  ]),
   SideStoryDef('huma', [
     SideGate('b2_5'),
     SideGate('b2_9', after: ('alKarisi', 1)),
@@ -117,22 +130,27 @@ const List<SideStoryDef> sideStoryDefs = [
   SideStoryDef('talayHan', [
     SideGate('b2_3', after: ('kambar', 2)),
     SideGate('b3_3', after: ('abra', 2)),
+    SideGate('b3_9', after: ('abra', 3)),
   ]),
   SideStoryDef('alKarisi', [
     SideGate('b2_9'),
     SideGate('b3_3', after: ('yutpa', 2)),
+    SideGate('b3_9', after: ('yalcuk', 3)),
   ]),
   SideStoryDef('yalcuk', [
     SideGate('b3_3', after: ('huma', 2)),
     SideGate('b3_3', after: ('bayanay', 2)),
+    SideGate('b3_9', after: ('yutpa', 3)),
   ]),
   SideStoryDef('yutpa', [
     SideGate('b3_3', after: ('yalcuk', 1)),
     SideGate('b3_3', after: ('talayHan', 2)),
+    SideGate('b3_9', after: ('talayHan', 3)),
   ]),
   SideStoryDef('yelbegen', [
     SideGate('b3_9', after: ('alKarisi', 1)),
     SideGate('b3_9', after: ('alKarisi', 2)),
+    SideGate('b3_9', after: ('alKarisi', 3)),
   ]),
 ];
 

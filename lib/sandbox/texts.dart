@@ -850,6 +850,10 @@ String scenarioLine(String tr) => appIsTurkish
         'Talay Han düştü' => 'Talay Khan has fallen',
         'Kısrak yorulur, kıyıya yığılır' =>
           'The mare tires and sinks down on the shore',
+        'Yaşlı arçura gülmekten yere oturdu' =>
+          'The old archura sat down laughing',
+        'Bekçi kalkanını bırakıp kaçtı' =>
+          'The guard dropped his shield and fled',
         'Kör ejder karanlığa çekildi' =>
           'The blind dragon withdrew into the dark',
         'Yangın geri çekilir' => 'The fire draws back',

@@ -884,6 +884,93 @@ Map<String, BattleCoach> get _coaches => {
       'With Out of the Underworld I take a wounded friend under my wing: for one turn no one can touch them, and their wounds close.',
     ),
   ]),
+  'y_kirbac': _heroCoach('talayHan', tx('Talay Han', 'Talay Khan'), [
+    tx(
+      'Çocuk arkamda. Ben düşersem açıkta kalır.',
+      'The boy is behind me. If I fall, he lies in the open.',
+    ),
+    tx(
+      'Kabaran Deniz\'i açınca iki sıra boyunca size vuran, vurduğunun beşte birini kendi sırtında bulur.',
+      'When I raise the Swelling Sea, for two turns whoever strikes you finds a fifth of the blow on their own back.',
+    ),
+  ]),
+  'y_tutulma': _heroCoach('yutpa', tx('Yutpa', 'Yutpa'), [
+    tx('Ağzım dolu. Çabuk olun!', 'My mouth ith full. Hurry!'),
+    tx(
+      'Gün Tutulması\'nda rakiplerin hepsi bir sıra boyunca karanlıkta kalır; her üç vuruştan biri boşa gider.',
+      'In an Eclipse every enemy is in the dark for a turn; one blow in three hits nothing.',
+    ),
+  ]),
+  'y_ayisigi': _heroCoach('yalcuk', tx('Yalçuk', 'Yalchuk'), [
+    tx(
+      'Dostların yaralı. Hepsi sabahı görecek.',
+      'Your friends are wounded. They will all see the morning.',
+    ),
+    tx(
+      'Ay Işığı herkesin üstüne birden düşer: üç sıra boyunca yaraları azar azar kapanır. Erken aç.',
+      'Moonlight falls on everyone at once: for three turns their wounds close little by little. Open it early.',
+    ),
+  ]),
+  'y_binis': _heroCoach('alKarisi', tx('Al Karısı', 'Al Karısı'), [
+    tx(
+      'Üçü uyanık. Uyutmayacağım, yoracağım.',
+      'Three are awake. I won\'t put them to sleep. I\'ll tire them out.',
+    ),
+    tx(
+      'Gece Binişi\'nde sırtına bindiğimin yetenekleri iki sıra gecikir, vuruşu da iki sıra hafifler. En sert vurana bineyim.',
+      'With Night Ride, whoever I ride has its skills set back two turns and strikes more weakly for two. Let me ride the one that hits hardest.',
+    ),
+  ]),
+  'y_baslik': _heroCoach('yelbegen', tx('Yelbeğen', 'Yelbegen'), [
+    tx(
+      'En sevdiğimiz başı kesti. Çok ayıp.',
+      'He cut off our favorite head. Very rude.',
+    ),
+    tx(
+      'Yeniden Biten Baş hem yaramızı kapatır hem hepinize iki sıra güç verir. Yaralanınca kullan.',
+      'Regrown Head closes our wound and gives all of you strength for two turns. Use it when we are hurt.',
+    ),
+  ]),
+  'y_yilki': _heroCoach('kambar', tx('Kambar', 'Kambar'), [
+    tx(
+      'Zincir üç gölge oldu. Dağılmasınlar, hepsine birden basın.',
+      'The chain has become three shades. Hit them all at once.',
+    ),
+    tx(
+      'Yılkı Akını\'yla sürü hepsinin üstünden geçer; ezilenler bir sıra zayıf vurur.',
+      'In a Stampede of the Herd the horses run over every one of them; those trampled strike weakly for a turn.',
+    ),
+  ]),
+  'y_gidik': _heroCoach('arcura', tx('Arçura', 'Archura'), [
+    tx(
+      'Kökü çok, öfkesi eski. Gülene kadar uğraşacağız.',
+      'It has many roots and an old anger. We keep at it until it laughs.',
+    ),
+    tx(
+      'Gıdıklama üç kez üst üste değer. Üç küçük vuruş, kocaman bir ağacı oturtur.',
+      'Tickle lands three times in a row. Three small touches can sit a great tree down.',
+    ),
+  ]),
+  'y_suru': _heroCoach('itbarak', tx('Itbarak', 'Itbarak'), [
+    tx(
+      'Kardeşim direkte. Zinciri tutanlar bunlar.',
+      'My brother is at the post. These are the ones holding the chain.',
+    ),
+    tx(
+      'Sürü Saldırısı\'nda yalnız ben ısırmam: sahadaki herkes aynı hedefe birlikte vurur.',
+      'In a Pack Assault I don\'t bite alone: everyone on the field strikes the same target together.',
+    ),
+  ]),
+  'y_boru': _heroCoach('bozkurt', tx('Gökbörü', 'Gökbörü'), [
+    tx(
+      'Arkamda bir çocuk vardı. Hepsi bana gelsin istedim.',
+      'There was a child behind me. I wanted all of them to come at me.',
+    ),
+    tx(
+      'Börü Yüreği\'ni açınca iki sıra herkes bana vurur; vuruşun yarısı bana değmeden söner, yarısı da vurana döner.',
+      'When I bare my Wolf Heart everyone strikes at me for two turns; half of each blow dies before it reaches me, and half goes back to the one who struck.',
+    ),
+  ]),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -1006,6 +1093,14 @@ String _botName(String tr) => appIsTurkish
         'Bozkır yangını' => 'The Steppe Fire',
         'Eşik itleri' => 'The Threshold Hounds',
         'Kör ejder' => 'The Blind Dragon',
+        'Kırbaççılar' => 'The Floggers',
+        'Akıncı okçular' => 'Raider Archers',
+        'Kara humma' => 'The Black Fever',
+        'Gece nöbetçileri' => 'The Night Guards',
+        'Boynuzlu bekçi' => 'The Horned Guard',
+        'Demir gölgeler' => 'The Iron Shades',
+        'Yaşlı arçura' => 'The Old Archura',
+        'Yek' => 'The Yek',
         'Göl kısrağı' => 'The Lake Mare',
         'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,

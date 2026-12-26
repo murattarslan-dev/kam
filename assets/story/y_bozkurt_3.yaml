@@ -1,0 +1,169 @@
+# Bozkurt yan hikayesi 3 · Göç yolu
+#
+# Töz: Börü Yüreği. "Kök Börü'nün anıları" taslağının üçüncü anısı. Ak
+# melek ve hediye, taslaktaki gibi yalnız sezdirilir. Savaş anıdadır.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_bozkurt_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+  genckurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: left
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.webp
+    faces: 3
+    side: right
+  kadin:
+    tr: "Göçteki kadın"
+    en: "The Woman on the Road"
+  yek:
+    tr: "Yek"
+    en: "The Yek"
+    portrait: ../ui/heroes/hero_alKarisi_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: neden
+    title: { tr: "Neden", en: "Why" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b1_kervan.jpg
+    tint: '#46423A'
+    lines:
+      - show: genckurt
+        tr: "Yıllar önce, bir akşam. Kurt ile adam yolda yan yana yürür. Hüma adamın omzunda uyuklar."
+        en: "Years ago, one evening. The wolf and the man are walking side by side along a road. Hüma is dozing on the man's shoulder."
+      - who: genckurt
+        tr: "İnsanlar sana ekmek verir, ocak başında yer verir. Biz sana ne verebiliriz? Neden bu yol?"
+        en: "People would give you bread and a place by the fire. What can we give you? Why this road?"
+      - tr: "Adam bir süre cevap vermez."
+        en: "For a while the man does not answer."
+      - who: baba
+        face: 1
+        tr: "Bir gece ak bir melek gördüm. Bana bir öğüt verdi. Bir de hediye."
+        en: "One night I saw a white angel. She gave me a piece of advice. And a gift."
+      - who: genckurt
+        tr: "Ne öğüdü?"
+        en: "What advice?"
+      - who: baba
+        face: 1
+        tr: "Kimsenin görmediği yerde iyi ol."
+        en: "Be good where no one sees."
+      - who: genckurt
+        tr: "Hediye neydi?"
+        en: "What was the gift?"
+      - tr: "Adam güler. Cevap vermez."
+        en: "The man laughs. He does not answer."
+
+  - id: kagni
+    title: { tr: "Kağnı", en: "The Ox-Cart" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b1_kervan.jpg
+    tint: '#34302E'
+    lines:
+      - tr: "Yol kıyısında tek bir kağnı durur. Kervan gitmiştir. Bir kadın kucağındaki çocuğu sallar."
+        en: "A single ox-cart stands by the road. The caravan has gone on. A woman is rocking the child in her arms."
+      - who: kadin
+        tr: "Umay Ana, yavrumu bana bağışla. Umay Ana..."
+        en: "Mother Umay, spare my little one. Mother Umay..."
+      - show: baba
+        tr: "Adam olduğu yerde durur. Kurt onun yüzünde bir şey görür. Ne olduğunu bilmez."
+        en: "The man stops where he is. The wolf sees something in his face. It does not know what it is."
+      - tr: "Sonra adam kağnıya yürür."
+        en: "Then the man walks to the cart."
+
+  - id: yek
+    title: { tr: "Yek", en: "The Yek" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_kervan.jpg
+    tint: '#1C1A24'
+    lines:
+      - tr: "Çocuk ateşler içindedir. Göğsünün üstünde kara bir şey oturur, soluğunu yudum yudum içer. Kadın onu görmez."
+        en: "The child is burning with fever. Something black is sitting on his chest, drinking his breath sip by sip. The woman does not see it."
+      - show: baba
+        tr: "Adam ıslık çalar."
+        en: "The man whistles."
+      - show: yek
+        sfx: fisilti
+        tr: "Kara şey başını kaldırır, görünür olur. Kadın çığlık atar. Kağnının çevresinde başka gölgeler doğrulur."
+        en: "The black thing raises its head and becomes visible. The woman screams. Around the cart other shadows rise."
+      - who: yek
+        tr: "Bir solukluk işti. Şimdi üç kişisiniz."
+        en: "It was one breath's work. Now there are three of you."
+      - show: genckurt
+        tr: "Kurt kağnının önüne geçer. Çocuğun, kadının, adamın. Ayaklarını toprağa basar."
+        en: "The wolf moves in front of the cart. In front of the child, the woman, the man. It plants its feet in the earth."
+      - who: genckurt
+        tr: "Bana."
+        en: "Me."
+      - tr: "İlk gölge vurur. Kurt kıpırdamaz. Vuran elini tutup bağırır."
+        en: "The first shadow strikes. The wolf does not move. The one that struck clutches its hand and howls."
+      - battle: y_boru
+
+  - id: bakis
+    title: { tr: "Bakış", en: "The Look" }
+    music: kederli
+    ambience: orman_sabah
+    bg: bg_b1_kervan.jpg
+    tint: '#4A463E'
+    lines:
+      - tr: "Şafak. Gölgeler dağılmıştır. Çocuk gözlerini açar, su ister."
+        en: "Dawn. The shadows are gone. The child opens his eyes and asks for water."
+      - tr: "Kadın onu bağrına basar. Sonra kurda bakar. Kanlı ağzına, dişlerine. Çocuğun yüzünü eliyle kapatır, geri çekilir."
+        en: "The woman hugs him to her. Then she looks at the wolf, at its bloody mouth, its teeth. She covers the child's face with her hand and backs away."
+      - show: genckurt
+        tr: "Kurt başını indirir."
+        en: "The wolf lowers its head."
+      - show: baba
+        tr: "Adam bir şey demez. Elini kurdun başına koyar, uzun uzun bakar ona. Yola düşerler."
+        en: "The man says nothing. He lays his hand on the wolf's head and looks at it for a long time. They take to the road."
+      - tr: "Kağnının arkasından küçük bir el uzanır. Çocuk, annesinin parmaklarının arasından, kurda el sallar."
+        en: "A small hand reaches out from behind the cart. Through his mother's fingers, the child waves to the wolf."
+
+  - id: hediye
+    title: { tr: "Hediye", en: "The Gift" }
+    music: sessiz
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2E241E'
+    lines:
+      - tr: "Ateş közleşmiştir."
+        en: "The fire has burned down to embers."
+      - who: delikanli
+        tr: "Hediye neydi?"
+        en: "What was the gift?"
+      - show: bozkurt
+        tr: "Gökbörü bir süre ona bakar. Daha önce ona hiç böyle bakmamıştır."
+        en: "Gökbörü looks at him for a while. It has never looked at him like that before."
+      - who: bozkurt
+        tr: "Söylemedi. Ama baban o geceden sonra hiç yalnız yürümedi."
+        en: "He never said. But after that night your father never walked alone."
+      - tr: "Delikanlının elleri dizlerinin üstünde durur. Közlere bakar."
+        en: "The young man's hands lie still on his knees. He looks at the embers."
+      - tr: "Hüma omzunda kıpırdar, bir kanadını açar, onun sırtına örter."
+        en: "On his shoulder Hüma stirs, opens a wing and lays it across his back."
+      - who: bozkurt
+        tr: "Yat. Yol uzun."
+        en: "Sleep. The road is long."
+      - tr: "Kurt yanına gelir, başını avucuna bırakır. Bütün ağırlığıyla."
+        en: "The wolf comes to his side and lets its head fall into his palm, with its whole weight."

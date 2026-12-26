@@ -1,0 +1,158 @@
+# Yutpa yan hikayesi 3 · Ağızda tutmak
+#
+# Töz: Gün Tutulması. İnanış: tutulmada Yutpa güneşi yutar, halk davulla
+# kovar. Küçük kız ve hıçkırık y_yutpa_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yutpa_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    hero: yutpa  # oyuncunun kademesiyle
+    side: right
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+  okcu:
+    tr: "Okçubaşı"
+    en: "The Archer Captain"
+    portrait: ../ui/heroes/hero_bayanay_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: isirik
+    title: { tr: "Isırık", en: "The Bite" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#4E4630'
+    lines:
+      - show: yutpa
+        tr: "Yutpa bir tepenin ardına saklanmıştır. Bıyıklarından duman tüter."
+        en: "Yutpa is hiding behind a hill. Its whiskers are smoking."
+      - who: delikanli
+        tr: "Güneşi mi ısırdın?"
+        en: "Did you bite the sun?"
+      - who: yutpa
+        tr: "Tadına baktım. Yutmadım. Çiğnemedim bile."
+        en: "I tasted it. I didn't swallow. I didn't even chew."
+      - who: kiz
+        tr: "Nasılmış?"
+        en: "How was it?"
+      - who: yutpa
+        tr: "Sıcak."
+        en: "Hot."
+      - tr: "Dilini çıkarır. Ucu kabarmıştır."
+        en: "It sticks out its tongue. The tip is blistered."
+
+  - id: ogle
+    title: { tr: "Öğle", en: "Noon" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#4A4028'
+    lines:
+      - show: okcu
+        tr: "Karşı sırtta üç yüz okçu dizilir. Güneş arkalarındadır. Aşağıda, düz bozkırda bir göç kervanı vardır. Saklanacak tek bir taş yoktur."
+        en: "Three hundred archers line the opposite ridge with the sun at their backs. Below them, on the flat steppe, a caravan is on the move. There is not one stone to hide behind."
+      - who: okcu
+        tr: "Gözleri kamaşır, bizi görmezler. Yavaş yavaş nişan alın."
+        en: "They'll be dazzled. They won't see us. Take your time and aim."
+      - tr: "Kervanda çocuklar elleriyle gözlerini siper eder."
+        en: "In the caravan children shade their eyes with their hands."
+      - who: kiz
+        tr: "Yutpa."
+        en: "Yutpa."
+      - who: yutpa
+        tr: "Olmaz. Yutarsam ne olacağını biliyorsun."
+        en: "No. You know what happens if I swallow."
+      - who: kiz
+        tr: "Yutma. Ağzında tut."
+        en: "Don't swallow. Hold it in your mouth."
+
+  - id: tutulma
+    title: { tr: "Tutulma", en: "Eclipse" }
+    music: gergin
+    ambience: yok
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#12101C'
+    lines:
+      - show: yutpa
+        fx: flash
+        tr: "Yutpa havalanır. Ağzını açar, bütün göğü alacak kadar. Kapatır."
+        en: "Yutpa rises. It opens its mouth wide enough for the whole sky. It closes it."
+      - tr: "Öğle ortası gece olur. Yıldızlar çıkar. Bir yerde bir horoz şaşkın şaşkın öter."
+        en: "Noon turns to night. The stars come out. Somewhere a rooster crows, bewildered."
+      - show: okcu
+        tr: "Üç yüz ok karanlığa gider. Kimse nereye düştüğünü bilmez."
+        en: "Three hundred arrows fly into the dark. No one knows where they land."
+      - tr: "Yutpa'nın dişlerinin arasından ışık sızar. Gözlerinden yaş akar."
+        en: "Light leaks between Yutpa's teeth. Tears run from its eyes."
+      - who: kiz
+        tr: "Say! İçinden say!"
+        en: "Count! Count in your head!"
+      - battle: y_tutulma
+
+  - id: birak
+    title: { tr: "Bırak", en: "Let Go" }
+    music: destansi
+    ambience: yok
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#1A1626'
+    lines:
+      - tr: "Okçular birbirlerine çarparak kaçar. Kervan karşı yamacı aşmıştır."
+        en: "The archers flee, stumbling into each other. The caravan is over the far slope."
+      - who: delikanli
+        tr: "Geçtiler! Bırak artık!"
+        en: "They're through! Let it go now!"
+      - show: yutpa
+        tr: "Yutpa ağzını açmaz. Gözleri büyür. Boğazı bir kez iner."
+        en: "Yutpa does not open its mouth. Its eyes widen. Its throat goes down once."
+      - who: delikanli
+        face: 3
+        tr: "Yutma!"
+        en: "Don't swallow!"
+      - tr: "Kız koşar, eline geçen ilk şeye, bir kazan kapağına vurur."
+        en: "The girl runs and strikes the first thing within reach, the lid of a cooking pot."
+      - sfx: kam_davulu
+        fx: flash
+        tr: "Hık."
+        en: "Hic."
+      - tr: "Gün geri gelir."
+        en: "Day comes back."
+
+  - id: dil
+    title: { tr: "Dil", en: "Tongue" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#5A5234'
+    lines:
+      - show: yutpa
+        tr: "Yutpa dilini bir yalağın içine sokmuş yatar. Su cızırdar."
+        en: "Yutpa lies with its tongue in a trough. The water sizzles."
+      - who: yutpa
+        tr: "Boğajıma kaday geydi."
+        en: "Ik got ath far ath my throat."
+      - who: kiz
+        tr: "Ama yutmadın."
+        en: "But you didn't swallow it."
+      - who: yutpa
+        tr: "Yutmadım."
+        en: "I dinnt."
+      - tr: "Kız ona bir parça kurut uzatır. Yutpa başını sallar, ilk kez."
+        en: "The girl holds out a piece of dried curd. For the first time ever Yutpa shakes its head."
+      - who: yutpa
+        tr: "Doydum."
+        en: "I'm full."
+      - show: delikanli
+        tr: "Delikanlı göğe bakar. Güneşin hemen yanında, gündüz gözüyle, solgun bir hilal durur. Acele etmiş de yetişememiş gibi."
+        en: "The young man looks at the sky. Right beside the sun, in broad daylight, hangs a pale crescent, as if it had hurried and come too late."
