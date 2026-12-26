@@ -189,6 +189,7 @@ const List<SideStory> sideStories = [
     titles: [
       ('Sınır taşı', 'The Border Stone'),
       ('Adı anılmayan', 'The Unspoken Name'),
+      ('Çatı', 'The Roof'),
     ],
   ),
   SideStory(
@@ -198,6 +199,7 @@ const List<SideStory> sideStories = [
     titles: [
       ('Ardından gelenler', 'Those Who Follow'),
       ('Gece binen', 'The Night Rider'),
+      ('Binici', 'The Rider'),
     ],
   ),
   SideStory(
@@ -213,6 +215,7 @@ const List<SideStory> sideStories = [
     titles: [
       ('Kuyunun soluğu', 'The Breath of the Well'),
       ('Boş gömlek', 'The Empty Skin'),
+      ('Külahın sahibi', 'The Cap\'s Owner'),
     ],
   ),
   SideStory(
@@ -228,19 +231,31 @@ const List<SideStory> sideStories = [
     'huma',
     UiAsset.sideHuma,
     [Offset(0.06, 0.30), Offset(0.85, 0.30), Offset(0.70, 0.30)],
-    titles: [('Kimin başına', 'On Whose Head'), ('Kırk gün', 'Forty Days')],
+    titles: [
+      ('Kimin başına', 'On Whose Head'),
+      ('Kırk gün', 'Forty Days'),
+      ('Kurultay', 'The Gathering'),
+    ],
   ),
   SideStory(
     'semruk',
     UiAsset.sideSemruk,
     [Offset(0.06, 0.22), Offset(0.08, 0.05), Offset(0.18, 0.43)],
-    titles: [('Külünden', 'From the Ashes'), ('Dört lokma', 'Four Mouthfuls')],
+    titles: [
+      ('Külünden', 'From the Ashes'),
+      ('Dört lokma', 'Four Mouthfuls'),
+      ('Kırk lokma', 'Forty Mouthfuls'),
+    ],
   ),
   SideStory(
     'tepegoz',
     UiAsset.sideTepegoz,
     [Offset(0.20, 0.26), Offset(0.90, 0.05), Offset(0.36, 0.08)],
-    titles: [('İlk ok', 'The First Arrow'), ('Haraç', 'Tribute')],
+    titles: [
+      ('İlk ok', 'The First Arrow'),
+      ('Haraç', 'Tribute'),
+      ('Mağaranın ağzı', 'The Mouth of the Cave'),
+    ],
   ),
   SideStory(
     'sahmeran',
@@ -249,6 +264,7 @@ const List<SideStory> sideStories = [
     titles: [
       ('En ağır olan', 'The Heaviest First'),
       ('İlk su', 'The First Water'),
+      ('İkinci su', 'The Second Water'),
     ],
   ),
   SideStory(
@@ -258,6 +274,7 @@ const List<SideStory> sideStories = [
     titles: [
       ('Avın payı', "The Hunt's Share"),
       ('Yarım av', 'The Unfinished Hunt'),
+      ('Son ok', 'The Last Arrow'),
     ],
   ),
   SideStory(
@@ -267,6 +284,7 @@ const List<SideStory> sideStories = [
     titles: [
       ('Sekizinci vuruş', 'The Eighth Beat'),
       ('Konacak yer', 'A Place to Land'),
+      ('Düşen', 'The One Who Fell'),
     ],
   ),
   SideStory(

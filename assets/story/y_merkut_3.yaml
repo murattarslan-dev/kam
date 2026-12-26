@@ -1,0 +1,147 @@
+# Merküt yan hikayesi 3 · Düşen
+#
+# Töz: Gökten Dalış. Kam göğün katlarına davulla çıkar; Selcen'in ustasını
+# yıllar önce Merküt düşürmüştü (y_merkut_1).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_merkut_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  merkut:
+    tr: "Merküt"
+    en: "Merküt"
+    hero: merkut  # oyuncunun kademesiyle
+    side: left
+  selcen:
+    tr: "Selcen"
+    en: "Selcen"
+  ejder:
+    tr: "Bulut ejderi"
+    en: "The Cloud Dragon"
+    portrait: ../ui/heroes/hero_yutpa_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: ilk_cikis
+    title: { tr: "İlk çıkış", en: "The First Ascent" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b3_tepe.jpg
+    tint: '#2E3444'
+    lines:
+      - tr: "Çıplak tepe. Mezarın yanına dokuz çentikli bir kayın dikilmiştir. Selcen ilk çentiğe ayağını koyar."
+        en: "The bare hill. Beside the grave stands a birch with nine notches cut in it. Selcen puts her foot in the first notch."
+      - who: delikanli
+        tr: "Kim için çıkıyorsun?"
+        en: "Who are you going up for?"
+      - who: selcen
+        tr: "Üç obanın yağmuru yok. İstemeye gidiyorum."
+        en: "Three clans have no rain. I'm going to ask for it."
+      - show: merkut
+        tr: "Merküt mezarın üstünde durur. Sırtını kıza döner, kanadını yere indirir."
+        en: "Merküt stands on the grave. It turns its back to the girl and lowers a wing."
+      - tr: "Selcen binmez."
+        en: "Selcen does not climb on."
+      - who: selcen
+        tr: "Kendim çıkacağım."
+        en: "I'll go up by myself."
+      - who: merkut
+        tr: "Biliyorum."
+        en: "I know."
+
+  - id: yedi_kat
+    title: { tr: "Yedinci kat", en: "The Seventh Sky" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_firtina.jpg
+    tint: '#2A3850'
+    lines:
+      - tr: "Bedeni kayının dibinde titrer. Davul kendiliğinden vurur. Yukarıda, bulutların arasında, küçük bir ışık basamak basamak yükselir."
+        en: "Her body trembles at the foot of the birch. The drum beats of itself. High up among the clouds a small light climbs step by step."
+      - tr: "Bir. İki. Üç. Delikanlı aşağıdan sayar. Yedi."
+        en: "One. Two. Three. The young man counts from below. Seven."
+      - show: merkut
+        tr: "Merküt ışığın çok gerisinde, ona görünmeden uçar."
+        en: "Merküt flies far behind the light, keeping out of its sight."
+      - tr: "Sekizinci basamakta ışık durur."
+        en: "At the eighth step the light stops."
+
+  - id: sekizinci
+    title: { tr: "Sekizinci kat", en: "The Eighth Sky" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_firtina.jpg
+    tint: '#1A2236'
+    lines:
+      - show: ejder
+        sfx: ejderha_kukreme
+        tr: "Bulutlar kabarır, pul pul olur. Yağmurun hepsi bir ejderin karnındadır."
+        en: "The clouds swell and turn to scales. All the rain is in the belly of a dragon."
+      - who: ejder
+        tr: "Yağmuru isteyen kim? Bu kadarcık mı?"
+        en: "Who is asking for rain? This little thing?"
+      - tr: "Kuyruğu ışığı basamaktan süpürür."
+        en: "Its tail sweeps the light from its step."
+      - fx: shake
+        tr: "Işık düşer. Aşağıda Selcen'in eli davulun kenarını bırakır. Avucu kapanır."
+        en: "The light falls. Down below, Selcen's hand lets go of the drum's rim. Her palm closes."
+      - show: merkut
+        tr: "Merküt onu görür. Dokuz yıl önce gördüğü şeyi."
+        en: "Merküt sees it. The very thing it saw nine years ago."
+      - tr: "Kanatlarını kapatır."
+        en: "It folds its wings."
+      - battle: y_dalis
+
+  - id: tutan
+    title: { tr: "Tutan", en: "The One Who Caught" }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_b2_firtina.jpg
+    tint: '#3A4A62'
+    lines:
+      - tr: "Ejder yarılır. Yağmur bir anda boşalır. Yağmurla birlikte ışık da düşer, damlaların arasında bir damla gibi."
+        en: "The dragon splits open. The rain comes down all at once. The light falls with it, one drop among the drops."
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Merküt dimdik iner. Yağmurdan hızlı, sesten hızlı. Toprağa bir karış kala kanatlarını açar."
+        en: "Merküt comes straight down, faster than the rain, faster than sound. A span above the earth it opens its wings."
+      - tr: "Işık sırtındadır."
+        en: "The light is on its back."
+      - tr: "Mezarın üstündeki taşlardan biri usulca yuvarlanır, durur."
+        en: "One of the stones on the grave rolls gently and stops."
+
+  - id: avuc
+    title: { tr: "Açık avuç", en: "The Open Palm" }
+    music: sakin
+    ambience: dere
+    bg: bg_b3_tepe.jpg
+    tint: '#40505A'
+    lines:
+      - tr: "Selcen gözlerini açar. Yağmur yüzüne vurur. Avucunu açar; içi boştur."
+        en: "Selcen opens her eyes. Rain strikes her face. She opens her palm; there is nothing in it."
+      - who: selcen
+        tr: "Düştüm."
+        en: "I fell."
+      - who: merkut
+        tr: "Düştün."
+        en: "You fell."
+      - who: selcen
+        tr: "Tuttun mu?"
+        en: "Did you catch me?"
+      - show: merkut
+        tr: "Merküt kanadını silkeler. Sırtındaki tüylerden biri çocuk eli biçiminde kararmıştır."
+        en: "Merküt shakes out its wing. On its back one patch of feathers is singed in the shape of a child's hand."
+      - who: merkut
+        tr: "Bu kez tutundun."
+        en: "This time you held on."
+      - tr: "Kız davulunu kucaklar. Silik kanadın üstünden parmağıyla bir daha geçer, çizgisini tamamlar."
+        en: "The girl hugs her drum. She runs her finger over the faded wing once more and completes its line."
+      - sfx: yanma
+        tr: "Uzakta, yağmurun ulaşmadığı yerde, ufuk kızıldır. Bozkır yanmaktadır. Alevlerin önünde bir at koşar."
+        en: "Far off, where the rain has not reached, the horizon is red. The steppe is burning. A horse runs before the flames."

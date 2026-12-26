@@ -1,0 +1,156 @@
+# Tulpar yan hikayesi 3 · Binici
+#
+# Töz: Binicisini Kurtarır. İnanış: Akbuzat binicisini ölümden kaçırır;
+# tulpar kanadını yalnız binicisi için açar. İki kanatsız at
+# y_tulpar_2'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_tulpar_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  tulpar:
+    tr: "Tulpar"
+    en: "Tulpar"
+    hero: tulpar  # oyuncunun kademesiyle
+    side: left
+  kiz:
+    tr: "Ulak kız"
+    en: "The Messenger Girl"
+  yangin:
+    tr: "Bozkır yangını"
+    en: "The Steppe Fire"
+    portrait: ../ui/heroes/hero_semruk_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: yanan
+    title: { tr: "Ufuk", en: "The Horizon" }
+    music: gergin
+    ambience: yangin
+    bg: bg_b2_yanan_oba.jpg
+    tint: '#4A2A1A'
+    lines:
+      - tr: "Otlar yanar. Bir at alevlerin önünde koşar, köpük içinde. Sırtında on yaşlarında bir kız vardır."
+        en: "The grass is burning. A horse gallops before the flames, covered in foam. On its back is a girl of about ten."
+      - tr: "At tökezler, düşer. Kız yuvarlanır, kalkar, koşmaya devam eder."
+        en: "The horse stumbles and falls. The girl rolls, gets up and goes on running."
+      - who: kiz
+        tr: "Aşağı oba uyuyor! Rüzgâr döndü! Haber vermem lazım!"
+        en: "The lower camp is asleep! The wind has turned! I have to warn them!"
+      - show: tulpar
+        tr: "Tulpar yere çöker. Hiç kimse ona söylemeden."
+        en: "Tulpar kneels. No one has told him to."
+      - who: tulpar
+        tr: "Bin."
+        en: "Get on."
+
+  - id: iki_yolcu
+    title: { tr: "Kanat", en: "The Wing" }
+    music: gergin
+    ambience: yangin
+    bg: bg_b2_yanan_oba.jpg
+    tint: '#4A2616'
+    lines:
+      - tr: "Delikanlı kızı önüne alır. Tulpar koşar. Alev iki yanlarından geçer, önlerinde birleşir."
+        en: "The young man takes the girl in front of him. Tulpar runs. The fire passes on both sides and closes in ahead of them."
+      - who: kiz
+        tr: "Yol yok!"
+        en: "There's no way through!"
+      - tr: "Tulpar'ın omuzlarında, görünmeyen bir şey açılır. Rüzgâr yön değiştirir. Toynakların sesi kesilir."
+        en: "At Tulpar's shoulders something unseen opens. The wind shifts. The sound of hooves stops."
+      - who: kiz
+        tr: "Uçuyoruz!"
+        en: "We're flying!"
+      - who: delikanli
+        tr: "Aşağı bakma."
+        en: "Don't look down."
+      - tr: "Kız aşağı bakar. Güler."
+        en: "The girl looks down. She laughs."
+
+  - id: dusen
+    title: { tr: "Düşen", en: "The Fall" }
+    music: gergin
+    ambience: yangin
+    bg: bg_b2_yanan_oba.jpg
+    tint: '#3A1A12'
+    lines:
+      - show: yangin
+        sfx: yanma
+        fx: flash
+        tr: "Alevlerin içinden iki kanat kalkar. Yangının kendi başı, kendi gagası vardır."
+        en: "Two wings rise out of the flames. The fire has a head of its own and a beak."
+      - tr: "Alev Tulpar'ın böğrünü yalar. Tulpar yana yatar. Kız delikanlının kollarından kayar."
+        en: "Flame licks Tulpar's flank. He tilts. The girl slips from the young man's arms."
+      - show: tulpar
+        tr: "Tulpar kanatlarını kapatır. Düşen kızdan önce yere varır, sırtını ona tutar."
+        en: "Tulpar folds his wings. He reaches the ground before the falling girl does and holds his back out to her."
+      - tr: "Kız onun üstüne düşer. Bacağının kırılma sesi duyulur. Kızın değil."
+        en: "The girl lands on him. There is the sound of a leg breaking. It is not the girl's."
+      - who: delikanli
+        face: 3
+        tr: "Tulpar!"
+        en: "Tulpar!"
+      - who: tulpar
+        tr: "Binicim yerde değil. Daha düşmedim."
+        en: "My rider is not on the ground. I have not fallen yet."
+      - battle: y_binici
+
+  - id: iki_at
+    title: { tr: "İki at", en: "Two Horses" }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#3E2E26'
+    lines:
+      - tr: "Yangın geri çekilir ama sönmez. Aşağı oba hâlâ uyur. Tulpar kalkmaya çalışır. Bacağı tutmaz."
+        en: "The fire draws back but does not die. The lower camp is still asleep. Tulpar tries to rise. His leg will not hold him."
+      - sfx: kanat_cirpma
+        tr: "Yukarıdan rüzgâr iner. İki at, yan yana. Yeleleri dağınıktır; örgü yoktur. Kanatları vardır."
+        en: "Wind comes down from above. Two horses, side by side. Their manes are loose; there are no braids. They have wings."
+      - who: delikanli
+        face: 2
+        tr: "Bakmadan açılmış."
+        en: "They opened without anyone looking."
+      - tr: "Atlardan biri kızın önünde diz çöker."
+        en: "One of them kneels before the girl."
+      - who: kiz
+        tr: "Beni de düşürür mü?"
+        en: "Will it drop me?"
+      - show: tulpar
+        tr: "Tulpar burnuyla kızın sırtını iter."
+        en: "Tulpar nudges the girl's back with his nose."
+      - who: tulpar
+        tr: "Biz düşürmeyiz."
+        en: "We don't drop anyone."
+
+  - id: yem
+    title: { tr: "Önce sen", en: "You First" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#4A4636'
+    lines:
+      - tr: "Sabah. Aşağı oba tepededir, hepsi. Otları yanmıştır, çocukları yanmamıştır."
+        en: "Morning. The lower camp is up on the hill, every one of them. Their grass has burned; their children have not."
+      - tr: "Tulpar yan yatar, bacağı sarılıdır. Delikanlı bir torba arpa getirir. Kendisi iki gündür yememiştir."
+        en: "Tulpar lies on his side with his leg bound. The young man brings a bag of barley. He himself has not eaten for two days."
+      - who: tulpar
+        tr: "Önce sen."
+        en: "You first."
+      - who: delikanli
+        tr: "Olmaz. Babam öyle öğretti. Önce at."
+        en: "No. That's how my father taught me. The horse first."
+      - tr: "Tulpar arpaya burnunu sokar. Yarısını bırakır."
+        en: "Tulpar puts his nose in the barley. He leaves half."
+      - show: kiz
+        tr: "Kız koşarak gelir."
+        en: "The girl comes running."
+      - who: kiz
+        tr: "Yılkılar kaçmış! Bozkırda ne kadar at varsa! Kuzeye, buza doğru gidiyorlar!"
+        en: "The herds have bolted! Every horse on the steppe! They're heading north, for the ice!"

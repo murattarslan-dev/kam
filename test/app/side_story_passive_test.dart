@@ -41,13 +41,22 @@ void main() {
     'y_igne': BattleRule.healCut,
   };
 
-  // 2. bölümler 1. Töz'ü anlatır (Murat 26 Ara).
+  // 2. bölümler 1. Töz'ü, 3. bölümler 2. Töz'ü anlatır (Murat 26 Ara).
   const toz = {
     'y_cig': ('dagHani', 1),
     'y_ev': ('arcura', 1),
     'y_lokma': ('semruk', 1),
     'y_orgu': ('tulpar', 1),
     'y_kemend': ('kambar', 1),
+    'y_tasima': ('semruk', 2),
+    'y_dip': ('abra', 2),
+    'y_binici': ('tulpar', 2),
+    'y_sonok': ('bayanay', 2),
+    'y_ikincisu': ('sahmeran', 2),
+    'y_dalis': ('merkut', 2),
+    'y_kurultay': ('huma', 2),
+    'y_agiz': ('tepegoz', 2),
+    'y_cati': ('dagHani', 2),
     'y_uluma': ('bozkurt', 1),
     'y_nobet': ('yelbegen', 1),
     'y_ciger': ('alKarisi', 1),

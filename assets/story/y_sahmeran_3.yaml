@@ -1,0 +1,172 @@
+# Şahmeran yan hikayesi 3 · İkinci su
+#
+# Töz: İkinci Su. Camasb inanışta Lokman Hekim'in hocası sayılır. İlk suyu
+# içen vezir y_sahmeran_2'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_sahmeran_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  sahmeran:
+    tr: "Şahmeran"
+    en: "Shahmaran"
+    hero: sahmeran  # oyuncunun kademesiyle
+    side: left
+  camasb:
+    tr: "Camasb"
+    en: "Jamasb"
+  vezir:
+    tr: "Vezir"
+    en: "The Vizier"
+  pehlivan:
+    tr: "Beyin pehlivanı"
+    en: "The Bey's Champion"
+    portrait: ../ui/heroes/hero_tepegoz_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: ucuncu_gun
+    title: { tr: "Üçüncü gün", en: "The Third Day" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_b2_sahmeran_magara.jpg
+    tint: '#24301E'
+    lines:
+      - tr: "Bir taş kâsede su üç gündür durur. Şahmeran üstüne eğilir, pulunu gezdirir. Su bulanır, durulur."
+        en: "For three days water has stood in a stone bowl. Shahmaran bends over it and passes a scale through it. The water clouds and clears."
+      - who: camasb
+        tr: "Kimin için?"
+        en: "Who is it for?"
+      - who: sahmeran
+        tr: "Soran için."
+        en: "For whoever asks."
+      - tr: "Camasb kâsenin yanına bir ot dizer, sonra bir ot daha. Hangisinin ne dediğini sorar, bir tahtaya çizer."
+        en: "Jamasb lays a herb beside the bowl, then another. He asks what each one says and scratches it on a board."
+      - show: delikanli
+        tr: "Delikanlı kapıda durur. Tahtadaki çizgilere bakar."
+        en: "The young man stands at the entrance. He looks at the marks on the board."
+      - who: delikanli
+        tr: "Bunları biri öğrenseydi..."
+        en: "If someone had only learned these..."
+      - tr: "Sözünü bitirmez. Şahmeran da sormaz."
+        en: "He does not finish. Shahmaran does not ask him to."
+
+  - id: yaya
+    title: { tr: "Yaya", en: "On Foot" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#302E28'
+    lines:
+      - tr: "Vezir yaya gelir. İpek kuşağı yoktur. İki kolu da omzuna kadar karadır."
+        en: "The vizier comes on foot. His silk sash is gone. Both arms are black to the shoulder."
+      - who: vezir
+        tr: "Atlılarım kaçtı. Bulaşır sandılar."
+        en: "My riders fled. They thought it was catching."
+      - tr: "Mağaranın önünde dizlerinin üstüne düşer."
+        en: "He falls to his knees before the cave."
+      - who: vezir
+        tr: "Doğru söylemiştin."
+        en: "You told me the truth."
+      - show: sahmeran
+        tr: "Şahmeran'ın kuyruğu kâsenin çevresine dolanır."
+        en: "Shahmaran's tail coils around the bowl."
+      - who: sahmeran
+        tr: "Kuyuyu taşla dolduracaktın."
+        en: "You were going to fill the well with stones."
+      - who: vezir
+        tr: "Dolduracaktım."
+        en: "I was."
+
+  - id: iki_kase
+    title: { tr: "Tek kâse", en: "One Bowl" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#26241E'
+    lines:
+      - show: pehlivan
+        sfx: at_nali
+        tr: "Ardından bey gelir, bir sedyede, yüzü balmumu gibi. Önünde koca bir pehlivan yürür."
+        en: "Behind him comes the bey on a litter, his face like wax. A huge wrestler walks before him."
+      - who: pehlivan
+        tr: "Beyimin suyu nerede?"
+        en: "Where is my bey's water?"
+      - who: sahmeran
+        tr: "Bir kişiliktir."
+        en: "There is enough for one."
+      - tr: "Pehlivan veziri ayağıyla kenara iter. Vezir ses etmez."
+        en: "The champion shoves the vizier aside with his foot. The vizier makes no sound."
+      - who: pehlivan
+        tr: "Bu zaten ölmüş."
+        en: "This one's dead already."
+      - tr: "Camasb vezirin önüne geçer. Kollarını açar. İnce, bal kokan bir oğlandır. Pehlivanın gölgesi onu bütünüyle örter."
+        en: "Jamasb steps in front of the vizier and spreads his arms. He is a thin boy who smells of honey. The champion's shadow covers him completely."
+      - show: sahmeran
+        tr: "Şahmeran kâseyi alır, yaralananın ağzına tutar. Bir yudum. Kâsede su eksilmez."
+        en: "Shahmaran takes the bowl and holds it to the lips of the wounded. One sip. The water in the bowl does not go down."
+      - battle: y_ikincisu
+
+  - id: bir_kisilik
+    title: { tr: "Bir kişilik", en: "Enough for One" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#302E26'
+    lines:
+      - tr: "Pehlivan oturur, soluk soluğa. Beyin sedyesinden incecik bir ses gelir."
+        en: "The champion sits down, gasping. A thread of a voice comes from the bey's litter."
+      - tr: "Şahmeran iki adamın arasında durur. Kâse elindedir. İkisi de ona bakar."
+        en: "Shahmaran stands between the two men with the bowl in her hands. Both are looking at her."
+      - who: vezir
+        tr: "Beyime ver."
+        en: "Give it to my bey."
+      - tr: "Şahmeran ona uzun uzun bakar."
+        en: "Shahmaran looks at him for a long time."
+      - who: sahmeran
+        tr: "En ağır olan sensin."
+        en: "You are the one worst hurt."
+      - tr: "Kâseyi vezirin ağzına dayar. Kara, kollarından omzuna, omzundan göğsüne çekilir, bir ter damlası olur, düşer."
+        en: "She puts the bowl to the vizier's lips. The black draws from his arms to his shoulders, from his shoulders to his chest, becomes a single bead of sweat and falls."
+      - tr: "Beyin gözleri kapanır."
+        en: "The bey's eyes close."
+      - show: camasb
+        tr: "Camasb tahtasına bakar. Koşar, üç ot koparır, ezer, beyin diline koyar. Bekler."
+        en: "Jamasb looks at his board. He runs, picks three herbs, crushes them and lays them on the bey's tongue. He waits."
+      - tr: "Bey öksürür."
+        en: "The bey coughs."
+
+  - id: tahta
+    title: { tr: "Tahta", en: "The Board" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b2_sahmeran_magara.jpg
+    tint: '#3E4430'
+    lines:
+      - who: camasb
+        tr: "Ben yaptım! Ot söyledi, ben yaptım!"
+        en: "I did it! The herb told me and I did it!"
+      - show: sahmeran
+        tr: "Şahmeran gülümser. Delikanlı onun gülümsediğini hiç görmemiştir."
+        en: "Shahmaran smiles. The young man has never seen her smile."
+      - who: sahmeran
+        tr: "Artık git. Sen gidersen herkes sorabilir."
+        en: "Go now. If you go, everyone can ask."
+      - tr: "Vezir oğlanın heybesini taşır. Yolda sorulunca kimseye bir şey söylemez."
+        en: "The vizier carries the boy's saddlebag. When they are questioned on the road he tells no one anything."
+      - tr: "Mağara boşalır. Camasb'ın bir tahtası taşın üstünde kalmıştır. Üstünde tek bir ot vardır; boz taşın üstüne sürülen, karalığı çeken ot."
+        en: "The cave empties. One of Jamasb's boards is still lying on the stone. There is a single herb on it: the one that is pressed on grey stone and draws the blackness out."
+      - show: sahmeran
+        tr: "Delikanlı tahtaya uzanır. Şahmeran'ın eli ondan önce oradadır."
+        en: "The young man reaches for the board. Shahmaran's hand is there before his."
+      - who: sahmeran
+        tr: "O yarım kalmış."
+        en: "That one isn't finished."
+      - tr: "Dışarıdan bir boru sesi gelir. Yaşlı bir avcı ormana son kez iner."
+        en: "Outside a horn sounds. An old hunter is going down to the forest for the last time."
