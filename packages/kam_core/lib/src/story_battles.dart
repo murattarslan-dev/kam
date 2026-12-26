@@ -1,9 +1,11 @@
 /// Hikaye savaşlarının kadroları (sunucu ve istemci aynı kurulumu kurar).
 ///
-/// Kimin savaşacağını sahne belirler; ama ekipteki kahramanlar oyuncunun
-/// KENDİ kahramanlarıdır ve onun geliştirdiği seviye, yıldız ve kademeyle
-/// girer (Murat 22 Ara). Yalnız misafirler ([StoryBattleDef.guests]) ve
-/// henüz ekibe katılmamış kahramanlar buradaki kurulumla savaşır. Rakipler
+/// Senaryonun gerektirdiği kahramanlar kilitlidir ([StoryBattleDef.guests]
+/// ve [StoryBattleDef.locked]), kalan yerlere oyuncu kendi kahramanlarını
+/// seçer (Murat 26 Ara; bkz. [StoryTeam]). Oyuncunun kahramanları onun
+/// geliştirdiği seviye, yıldız ve kademeyle girer (Murat 22 Ara); misafirler
+/// ve sahip olunmayanlar buradaki kurulumla savaşır. Seçim bildirmeyen eski
+/// uygulamalar sahnenin kendi kadrosuyla oynar. Rakipler
 /// [StoryBattleDef.target] gelişimine göre güçlenir. Öğretici ve koç
 /// sözleri istemcide (lib/app/story/story_battles.dart).
 library;
@@ -27,6 +29,9 @@ class StoryBattleDef {
     this.scriptedLoss = false,
     this.bot = const BotPersonality(),
     this.guests = const {},
+    this.locked = const {},
+    this.absent = const {},
+    this.openTeam = true,
     this.target = const StoryTarget(1, 0),
     this.tankFirst = true,
     this.tactics = true,
@@ -108,6 +113,17 @@ class StoryBattleDef {
   /// buradaki kurulumla savaşırlar.
   final Set<String> guests;
 
+  /// Metinde savaş anında adı geçen, bu yüzden takımdan çıkarılamayan
+  /// kahramanlar; oyuncunun kendi gelişimiyle savaşırlar (Murat 26 Ara).
+  final Set<String> locked;
+
+  /// Bu savaşta seçilemeyenler: karşıdaki kahramanın kendisi ya da metnin
+  /// o anda başka yerde gösterdiği kahraman.
+  final Set<String> absent;
+
+  /// Oyuncu takım kurabilir mi (babanın iki öğretici savaşında hayır).
+  final bool openTeam;
+
   /// Rakibin ayarlandığı ekip gelişimi (yenilince oyuncuya önerilir).
   final StoryTarget target;
 
@@ -124,6 +140,9 @@ class StoryBattleDef {
     };
   }
 
+  /// Savaş içinde oyuncunun yanına gelenler.
+  Set<String> get spawnIds => {for (final u in _spawns(scene())) u.def.id};
+
   static Iterable<UnitSetup> _spawns(BattleSetup st) => [
     for (final e in st.scenario)
       for (final o in e.then)
@@ -131,10 +150,15 @@ class StoryBattleDef {
   ];
 
   /// [own]: oyuncunun kahramanları (kimlik → gelişimiyle kurulumu).
-  /// Listede olmayan kahraman sahnenin kurulumuyla girer.
-  BattleSetup setupWith(Map<String, UnitSetup> own, {int rules = storyRules}) {
+  /// Listede olmayan kahraman sahnenin kurulumuyla girer. [lineup]:
+  /// oyuncunun kurduğu diziliş; yoksa sahnenin kendi kadrosu.
+  BattleSetup setupWith(
+    Map<String, UnitSetup> own, {
+    int rules = storyRules,
+    StoryLineup? lineup,
+  }) {
     final st = setup(rules: rules);
-    if (own.isEmpty) return st;
+    if (own.isEmpty && lineup == null) return st;
     UnitSetup pick(UnitSetup u) {
       final o = guests.contains(u.def.id) ? null : own[u.def.id];
       if (o == null) return u;
@@ -150,14 +174,25 @@ class StoryBattleDef {
       );
     }
 
+    final cast = {
+      for (final u in [...st.a.field, ...st.a.bench]) u.def.id: u,
+    };
+    List<UnitSetup> side(List<String>? ids, List<UnitSetup> scene) => [
+      if (ids == null)
+        for (final u in scene) pick(u)
+      else
+        for (final id in ids)
+          if (cast[id] case final u?) pick(u) else own[id]!,
+    ];
+
     return BattleSetup(
       mode: st.mode,
       seed: st.seed,
       firstSide: st.firstSide,
       gentleman: st.gentleman,
       a: SideSetup(
-        field: [for (final u in st.a.field) pick(u)],
-        bench: [for (final u in st.a.bench) pick(u)],
+        field: side(lineup?.field, st.a.field),
+        bench: side(lineup?.bench, st.a.bench),
         miracles: st.a.miracles,
       ),
       b: st.b,
@@ -188,6 +223,135 @@ class StoryBattleDef {
 
   /// Rakip botun kişiliği.
   final BotPersonality bot;
+}
+
+/// Oyuncunun kurduğu takımın dizilişi (kahraman kimlikleri).
+class StoryLineup {
+  const StoryLineup(this.field, this.bench);
+
+  final List<String> field;
+  final List<String> bench;
+
+  Map<String, Object?> toJson() => {'field': field, 'bench': bench};
+
+  static StoryLineup? fromJson(Object? j) => j is! Map
+      ? null
+      : StoryLineup(
+          [for (final id in j['field'] as List? ?? const []) '$id'],
+          [for (final id in j['bench'] as List? ?? const []) '$id'],
+        );
+}
+
+/// Bir hikaye savaşında kimin kilitli, kimin seçilebilir olduğu (Murat
+/// 26 Ara: senaryonun gerektirdiği kahraman kilitli, gerisini oyuncu seçer).
+///
+/// Oyuncunun seçebileceği kahramanlar sahnenin kadrosunu dolduramıyorsa eksik
+/// yerlere sahnenin sahip olunmayan kahramanları kendiliğinden girer; ekibe
+/// yeni katılan ama henüz açılmamış kahraman yüzünden savaş zorlaşmasın.
+class StoryTeam {
+  factory StoryTeam(
+    StoryBattleDef def, {
+    required Iterable<String> heroes,
+    required bool Function(String id) owns,
+  }) {
+    final st = def.scene();
+    final field = [for (final u in st.a.field) u.def.id];
+    final cast = [...field, for (final u in st.a.bench) u.def.id];
+    final spawns = {for (final u in StoryBattleDef._spawns(st)) u.def.id};
+    final fixed = {
+      for (final id in cast)
+        if (!def.openTeam || def.guests.contains(id) || def.locked.contains(id))
+          id,
+    };
+    final choices = [
+      if (def.openTeam)
+        for (final id in heroes)
+          if (owns(id) &&
+              !fixed.contains(id) &&
+              !def.guests.contains(id) &&
+              !def.absent.contains(id) &&
+              !spawns.contains(id))
+            id,
+    ];
+    final missing = cast.length - fixed.length - choices.length;
+    if (missing > 0) {
+      fixed.addAll(
+        cast
+            .where((id) => !fixed.contains(id) && !owns(id))
+            .take(missing)
+            .toList(),
+      );
+    }
+    return StoryTeam._(
+      field,
+      cast,
+      fixed,
+      choices,
+      def.openTeam
+          ? Rules.fieldSlots + Rules.benchSize - fixed.length - spawns.length
+          : 0,
+    );
+  }
+
+  const StoryTeam._(
+    this._field,
+    this._cast,
+    this.fixed,
+    this.choices,
+    this.places,
+  );
+
+  final List<String> _field;
+  final List<String> _cast;
+
+  /// Takımdan çıkarılamayanlar.
+  final Set<String> fixed;
+
+  /// Oyuncunun seçebileceği kendi kahramanları.
+  final List<String> choices;
+
+  /// Oyuncunun doldurabileceği en çok yer (savaş içinde gelecek kahramana
+  /// yer ayrılır).
+  final int places;
+
+  /// Seçecek bir şey var mı: seçilebilenlerin hepsi zaten sahnenin
+  /// sahasındaysa takım ekranı açılmaz.
+  bool get hasChoice => choices.any((id) => !_field.contains(id));
+
+  /// Önerilen seçim: son hikaye takımı, sahnenin kadrosu, sonra ötekiler.
+  List<String> suggest(Iterable<String> last) => {
+    for (final id in [...last, ..._cast, ...choices])
+      if (choices.contains(id)) id,
+  }.take(places).toList();
+
+  /// Savaş alanındaki beş yer (ilk üçü saha): kilitliler sahnedeki yerinde,
+  /// [picks] sırayla boş kalan yerlerde.
+  List<String?> slots(List<String> picks) {
+    final out = List<String?>.filled(Rules.fieldSlots + Rules.benchSize, null);
+    var bench = out.length;
+    for (final id in _cast.where(fixed.contains)) {
+      final i = _field.indexOf(id);
+      out[i >= 0 ? i : --bench] = id;
+    }
+    final rest = picks.iterator;
+    for (var i = 0; i < out.length; i++) {
+      if (out[i] == null && rest.moveNext()) out[i] = rest.current;
+    }
+    return out;
+  }
+
+  /// Geçersiz seçimde null.
+  StoryLineup? lineup(List<String> picks) {
+    if (picks.length > places ||
+        picks.toSet().length != picks.length ||
+        !picks.every(choices.contains)) {
+      return null;
+    }
+    final s = slots(picks);
+    final field = s.take(Rules.fieldSlots).nonNulls.toList();
+    if (field.isEmpty) return null;
+    return StoryLineup(field, s.skip(Rules.fieldSlots).nonNulls.toList());
+  }
 }
 
 /// Savaşın temposu (Murat 24 Ara: savaşlar kısa ve sert olsun): rakibin canı
@@ -261,6 +425,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // sonra kalanlar ölümcül vuruşu 1 canla atlatır; böylece yaralı hep
   // sağ kalır.
   'p1_yilki': StoryBattleDef(
+    openTeam: false,
     tactics: false,
     heavy: false,
     guests: const {'bozkurt', 'dagHani'},
@@ -327,6 +492,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // hep iyileştiriyor, savaş uzamasın). Hikaye yenilgiyle devam eder (baba
   // araya girer).
   'p2_sahmeran': StoryBattleDef(
+    openTeam: false,
     tactics: false,
     heavy: false,
     guests: const {'bozkurt', 'dagHani'},
@@ -375,6 +541,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Kendi bağladığı iki yaratık (dağ iyesi, yel ruhu), ilk kademeleriyle.
   // Murat 20 Ara: kara su gölgesi (Abra) çıktı.
   'p4_agil': StoryBattleDef(
+    locked: const {'dagHani', 'tulpar'},
     pace: const StoryPace(0.6, 2.2),
     botName: 'Itbarak sürüsü',
     scene: () => BattleSetup(
@@ -440,6 +607,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // katıldığı gibi ilk kademesindedir (Murat 22 Ara).
   'b1_kambar': _boss(
     'Kara kamın Kambar\'ı',
+    locked: const {'dagHani', 'tulpar', 'arcura'},
     pace: const StoryPace(0.38, 1.8),
     target: const StoryTarget(2, 0),
     seed: 2103,
@@ -512,6 +680,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   ),
   // B7: Tamag eşiğinin köpek başlı bekçileri (Ö4'tekilerden güçlü).
   'b1_esik': StoryBattleDef(
+    locked: const {'dagHani'},
     pace: const StoryPace(0.4, 2.6),
     target: const StoryTarget(3, 0),
     botName: 'Eşik bekçileri',
@@ -652,6 +821,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B1: aralık kalan Tamag kapısından sızan itbaraklar.
   'b2_kapi': _pack(
     'Itbarak sürüsü',
+    locked: const {'kambar'},
     pace: const StoryPace(0.55, 2),
     target: const StoryTarget(5, 1),
     // 2201 yeni tempoda dengesizdi; eski uygulamalar onunla açar.
@@ -789,6 +959,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B8: Kutlu Dağ yolunu kesen Yelbeğen ve üç itbarak (Dağ Hanı yok).
   'b2_yol': _pack(
     'Yelbeğen',
+    locked: const {'tulpar'},
+    absent: const {'dagHani'},
     pace: const StoryPace(0.7, 2),
     target: const StoryTarget(9, 2),
     seed: 2208,
@@ -812,6 +984,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Hanı bu savaşta yok (Murat 21 Ara: "taşların efendisi kayayı onarsa
   // ya" sorusu doğmasın).
   'b2_albasti': StoryBattleDef(
+    absent: const {'dagHani', 'alKarisi'},
     pace: const StoryPace(0.35, 1.6),
     target: const StoryTarget(10, 3),
     guests: const {'sahmeran'},
@@ -929,6 +1102,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // B4: hain beyin yağmacıları; zincirle zorla bağlanmış itbaraklar.
   'b3_yagmaci': _pack(
     'Yağmacılar',
+    locked: const {'dagHani'},
     pace: const StoryPace(0.4, 2.4),
     target: const StoryTarget(12, 4),
     seed: 2304,
@@ -1076,6 +1250,9 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // sökülmezse sadağı boşalır, yayını indirir.
   'y_bayanay': _boss(
     'Bayanay',
+    locked: const {'dagHani'},
+    // Arçura saklanır: "Ona el kaldıramam. Dağa da kaldıramam."
+    absent: const {'arcura'},
     // Dağ iyesi zaten sekiz tur dayanmaya çalışır.
     heavy: false,
     target: const StoryTarget(2, 0),
@@ -1111,6 +1288,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Tulpar 1: oyuncu kendi tayını yarın kıyısında durdurur.
   'y_tulpar': _boss(
     'Tulpar',
+    locked: const {'kambar'},
     pace: const StoryPace(0.62, 1.25),
     target: const StoryTarget(3, 0),
     seed: 2402,
@@ -1137,6 +1315,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Arçura 1: Küçük Arçura (b0) ile yankısı; o yenilince yankı dağılır.
   'y_yanki': _pack(
     'Küçük Arçura',
+    locked: const {'arcura'},
     pace: const StoryPace(0.6, 2),
     target: const StoryTarget(3, 0),
     seed: 2403,
@@ -1169,6 +1348,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Abra 1: kuyunun dibinde Yutpa; yuttuğu suyu tutamayınca biter.
   'y_yutpa': _boss(
     'Yutpa',
+    locked: const {'abra'},
     pace: const StoryPace(0.5, 2.2),
     target: const StoryTarget(12, 3),
     seed: 2404,
@@ -1232,6 +1412,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Arçura yaralı başlar: Yılkı Piri onu kollar.
   'y_talay': _boss(
     'Talay Han',
+    locked: const {'kambar', 'dagHani', 'arcura'},
     pace: const StoryPace(0.5, 2.2),
     target: const StoryTarget(3, 0),
     tankFirst: false,
@@ -1259,6 +1440,7 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // Hüma 1: beyin zincirli üç itbarakı; Hüma düşerse savaş kaybedilir.
   'y_bey': _pack(
     'Beyin itbarakları',
+    locked: const {'huma', 'kambar'},
     pace: const StoryPace(0.65, 2),
     target: const StoryTarget(7, 2),
     seed: 2407,
@@ -1375,6 +1557,8 @@ StoryBattleDef _boss(
   bool heavy = true,
   required StoryTarget target,
   Set<String> guests = const {},
+  Set<String> locked = const {},
+  Set<String> absent = const {},
   required int seed,
   required UnitSetup boss,
   required List<UnitSetup> field,
@@ -1389,6 +1573,8 @@ StoryBattleDef _boss(
   botName: botName,
   target: target,
   guests: guests,
+  locked: locked,
+  absent: {...absent, boss.def.id},
   difficulty: difficulty,
   scene: () => BattleSetup(
     mode: BattleMode.practice,
@@ -1409,6 +1595,8 @@ StoryBattleDef _pack(
   bool heavy = true,
   required StoryTarget target,
   Set<String> guests = const {},
+  Set<String> locked = const {},
+  Set<String> absent = const {},
   required int seed,
   required List<UnitSetup> field,
   List<UnitSetup> bench = const [],
@@ -1422,6 +1610,8 @@ StoryBattleDef _pack(
   botName: botName,
   target: target,
   guests: guests,
+  locked: locked,
+  absent: absent,
   scene: () => BattleSetup(
     mode: BattleMode.practice,
     seed: seed,

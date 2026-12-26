@@ -103,14 +103,7 @@ void main() {
     await openMap(tester, 'b1_4', side: {'tulpar': 1, 'itbarak': 1});
     expect(pins(), {'dagHani', 'arcura', 'kambar'});
     await openMap(tester, 'b3_2', side: {'tulpar': 1});
-    expect(pins(), {
-      'itbarak',
-      'dagHani',
-      'arcura',
-      'abra',
-      'kambar',
-      'huma',
-    });
+    expect(pins(), {'itbarak', 'dagHani', 'arcura', 'abra', 'kambar', 'huma'});
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -206,7 +199,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         continue;
       }
-      await tester.tapAt(const Offset(195, 340));
+      // Dağ iyesi kilitli; kalan yerleri önerilen takım doldurur.
+      final fight = find.text('SAVAŞA BAŞLA');
+      if (fight.evaluate().isNotEmpty) {
+        await tester.tap(fight);
+      } else {
+        await tester.tapAt(const Offset(195, 340));
+      }
       // Savaş odası ve dosyalar gerçek zamanda açılır.
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 5)),

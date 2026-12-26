@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:kam_core/kam_core.dart' show maxedUnit;
+import 'package:kam_core/kam_core.dart' show StoryTeam, maxedUnit;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/sfx.dart';
@@ -34,7 +34,7 @@ enum FirstMove { me, rival, random }
 
 /// PvP takım seçimi: dostluk ganimetsizdir (tam can), meydan okuma
 /// ve sıralama savaşı ganimetli (kalan canla). [world]/[worldTired]: Üç
-/// Dünya (tam canla / Bozkır'da kalan canla).
+/// Dünya (tam canla / Bozkır'da kalan canla). [story]: hikaye savaşı.
 enum PvpPick {
   none,
   friendly,
@@ -43,6 +43,7 @@ enum PvpPick {
   ranked,
   world,
   worldTired,
+  story,
 }
 
 class SetupScreen extends StatefulWidget {
@@ -52,6 +53,7 @@ class SetupScreen extends StatefulWidget {
     this.pvp = PvpPick.none,
     this.allow,
     this.initial = const [],
+    this.story,
     this.maxed = false,
     this.onMaxed,
   });
@@ -66,6 +68,9 @@ class SetupScreen extends StatefulWidget {
 
   /// Önceden seçili takım (son kullanılan).
   final List<String> initial;
+
+  /// Hikaye savaşı: senaryonun kahramanları kilitli, kalan yerler seçimlik.
+  final StoryTeam? story;
 
   /// Turnuva kısıtı (takım/element): yalnız uyan kahramanlar listelenir.
   final bool Function(HeroDef def)? allow;
@@ -131,6 +136,7 @@ class _SetupScreenState extends State<SetupScreen> {
       ? [
           for (final h in sandboxHeroes)
             if (HeroProgress.owns(h.def.id) &&
+                (widget.story?.choices.contains(h.def.id) ?? true) &&
                 (widget.allow?.call(h.def) ?? true))
               h,
         ]
@@ -146,6 +152,14 @@ class _SetupScreenState extends State<SetupScreen> {
   final _rnd = Random();
 
   List<String> get _current => _picks[_editing]!;
+
+  /// Doldurulabilecek yer sayısı.
+  int get _places => widget.story?.places ?? 5;
+
+  /// Dizilimdeki beş yer (ilk üçü saha).
+  List<String?> get _slots =>
+      widget.story?.slots(_current) ??
+      [for (var i = 0; i < 5; i++) i < _current.length ? _current[i] : null];
 
   /// Arkası dönük (özellikleri görünen) kartlar; oyuncu karşılaştırma
   /// yapabilsin diye birden çok kart açık kalabilir (Murat 19 Ara).
@@ -166,7 +180,7 @@ class _SetupScreenState extends State<SetupScreen> {
     HeroProgress.listenable.addListener(_onProgress);
     if (_pvpPick) {
       final ids = {for (final h in _grid) h.def.id};
-      _picks[Side.a]!.addAll(widget.initial.where(ids.contains).take(5));
+      _picks[Side.a]!.addAll(widget.initial.where(ids.contains).take(_places));
     }
     if (_practice) {
       _opponent = Opponent.bot;
@@ -233,7 +247,7 @@ class _SetupScreenState extends State<SetupScreen> {
     setState(() {
       if (_current.contains(id)) {
         _current.remove(id);
-      } else if (_current.length < 5) {
+      } else if (_current.length < _places) {
         _current.add(id);
       }
     });
@@ -290,7 +304,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _randomize(Side side) {
     final ids = [for (final h in _gridOf(side)) h.def.id]..shuffle(_rnd);
-    setState(() => _picks[side] = ids.take(5).toList());
+    setState(() => _picks[side] = ids.take(_places).toList());
   }
 
   Future<void> _start() async {
@@ -383,8 +397,11 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final slots = _slots;
     final canStart =
-        _picks[Side.a]!.isNotEmpty &&
+        (widget.story == null
+            ? _picks[Side.a]!.isNotEmpty
+            : widget.story!.lineup(_picks[Side.a]!) != null) &&
         (_opponent == Opponent.bot || _picks[Side.b]!.isNotEmpty);
     final canPop = Navigator.of(context).canPop();
     return Scaffold(
@@ -425,14 +442,21 @@ class _SetupScreenState extends State<SetupScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
                           child: Text(
-                            tx(
-                              'Dokun: özellikler · çift dokun: takıma al · '
-                                  'ilk 3 sahaya, sonraki 2 yedeğe'
-                                  '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
-                              'Tap: details · double tap: add to team · '
-                                  'first 3 to the field, next 2 to the bench'
-                                  '${_editing == Side.b && _opponent == Opponent.bot ? ' · leave it empty for a random rival' : ''}',
-                            ),
+                            widget.story != null
+                                ? tx(
+                                    'Kilitliler hikayenin parçası, kalan yerler '
+                                        'senin · çift dokun: takıma al',
+                                    'Locked heroes are part of the story, the '
+                                        'rest is yours · double tap: add',
+                                  )
+                                : tx(
+                                    'Dokun: özellikler · çift dokun: takıma al · '
+                                        'ilk 3 sahaya, sonraki 2 yedeğe'
+                                        '${_editing == Side.b && _opponent == Opponent.bot ? ' · boş bırakırsan rakip rastgele seçilir' : ''}',
+                                    'Tap: details · double tap: add to team · '
+                                        'first 3 to the field, next 2 to the bench'
+                                        '${_editing == Side.b && _opponent == Opponent.bot ? ' · leave it empty for a random rival' : ''}',
+                                  ),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 11.5,
@@ -473,7 +497,9 @@ class _SetupScreenState extends State<SetupScreen> {
                           itemCount: _grid.length,
                           itemBuilder: (context, i) {
                             final h = _grid[i];
-                            final order = _current.indexOf(h.def.id);
+                            final order = _current.contains(h.def.id)
+                                ? slots.indexOf(h.def.id)
+                                : -1;
                             return _HeroPickCard(
                               hero: h,
                               def: currentDef(h.def.id),
@@ -534,6 +560,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       PvpPick.world ||
                       PvpPick.worldTired => tx('ÜÇ DÜNYA', 'THREE WORLDS'),
                       PvpPick.ranked => tx('SIRALAMA SAVAŞI', 'RANKED BATTLE'),
+                      PvpPick.story => tx('HİKAYE SAVAŞI', 'STORY BATTLE'),
                       PvpPick.none =>
                         widget.practice
                             ? tx('HAZIRLIK MAÇI', 'PRACTICE MATCH')
@@ -567,7 +594,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       'Turnuva takımın · kopyan da bununla savaşır, herkes tam canla',
                       'Your tournament team · your copy fights with it too, everyone at full health',
                     ),
-                    PvpPick.world => tx(
+                    PvpPick.world || PvpPick.story => tx(
                       'Takımını kur · herkes tam canla',
                       'Build your team · everyone at full health',
                     ),
@@ -706,8 +733,10 @@ class _SetupScreenState extends State<SetupScreen> {
   /// Seçilen dizilim: 3 saha + 2 yedek yuvası (savaşın yedek yuvası
   /// çerçeveleri). Dolu yuvaya dokununca kahraman çıkar.
   Widget _lineup() {
+    final slots = _slots;
     Widget slot(int i) {
-      final id = i < _current.length ? _current[i] : null;
+      final id = slots[i];
+      final locked = id != null && (widget.story?.fixed.contains(id) ?? false);
       final frame =
           uiImage(
             id == null ? UiAsset.benchSlotResting : UiAsset.benchSlotNormal,
@@ -721,7 +750,11 @@ class _SetupScreenState extends State<SetupScreen> {
           );
       final art = id == null ? null : _artOf(id);
       return GestureDetector(
-        onTap: id == null ? null : () => _remove(id),
+        onTap: id == null
+            ? null
+            : locked
+            ? () => _showInfo(id)
+            : () => _remove(id),
         child: SizedBox.square(
           dimension: 54,
           child: Stack(
@@ -753,6 +786,17 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
               Opacity(opacity: id == null ? 0.55 : 1, child: frame),
+              if (locked)
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: HudMark(
+                    Icons.lock,
+                    tooltip: tx(
+                      'Bu savaşın hikayesinde var, çıkarılamaz',
+                      'Part of this battle\'s story, cannot be removed',
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -911,21 +955,17 @@ class _SetupScreenState extends State<SetupScreen> {
                             () => _rivalLevel = cycle(_levelSteps, _rivalLevel),
                           ),
                         ],
-                        option(
-                          tx('İLK HAMLE', 'FIRST MOVE'),
-                          switch (_first) {
-                            FirstMove.me => tx('SEN', 'YOU'),
-                            FirstMove.rival => tx('RAKİP', 'RIVAL'),
-                            FirstMove.random => tx('RASTGELE', 'RANDOM'),
-                          },
-                          () => _first = cycle(FirstMove.values, _first),
-                        ),
+                        option(tx('İLK HAMLE', 'FIRST MOVE'), switch (_first) {
+                          FirstMove.me => tx('SEN', 'YOU'),
+                          FirstMove.rival => tx('RAKİP', 'RIVAL'),
+                          FirstMove.random => tx('RASTGELE', 'RANDOM'),
+                        }, () => _first = cycle(FirstMove.values, _first)),
                       ],
                     ),
                   ),
                 const SizedBox(height: 8),
                 KamButton(
-                  label: _pvpPick
+                  label: _pvpPick && widget.story == null
                       ? tx('Hazırım', 'Ready')
                       : tx('Savaşa başla', 'Start battle'),
                   icon: Icons.flash_on,

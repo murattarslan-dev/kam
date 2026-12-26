@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:kam_core/kam_core.dart' show ChapterReward;
+import 'package:kam_core/kam_core.dart'
+    show ChapterReward, StoryTeam, storyBattleDefs, storyTeam, storyTeamKey;
 
 import '../ads/ads.dart';
 import '../ads/watch_ad.dart';
@@ -14,6 +16,7 @@ import '../heroes/hero_catalog.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../profile/story_avatars.dart';
 import '../server/battle_room.dart';
+import '../server/game_server.dart';
 import '../theme.dart';
 import '../widgets/kam_dialog.dart';
 import '../widgets/kam_widgets.dart';
@@ -21,6 +24,7 @@ import '../l10n/tx.dart';
 import '../widgets/parchment.dart';
 import '../widgets/reward_tile.dart';
 import '../../sandbox/battle_screen.dart';
+import '../../sandbox/setup_screen.dart';
 import 'bond_ritual.dart';
 import 'chapter_script.dart';
 import 'story_battles.dart';
@@ -233,8 +237,23 @@ class _StoryPlayerState extends State<StoryPlayer>
     // Yarım kalmışsa kaldığı yerden sürer (Murat 23 Ara).
     final paused = _resume?.record.story == id ? _resume : null;
     _resume = null;
+    List<String>? team;
+    if (paused == null) {
+      final roles = storyTeam(GameServer.instance.data, storyBattleDefs[id]!);
+      if (roles.hasChoice) {
+        team = await _pickTeam(roles);
+        if (!mounted) return;
+        if (team == null) {
+          // Takım kurmadan geri döndü: bölüm yarıda kalır.
+          _inBattle = false;
+          Navigator.of(context).pop(StoryEnd.closed);
+          return;
+        }
+      }
+    }
     final room =
-        paused ?? await BattleRoom.start({'kind': 'story', 'story': id});
+        paused ??
+        await BattleRoom.start({'kind': 'story', 'story': id, 'team': ?team});
     if (!mounted) return;
     if (room == null) {
       _inBattle = false;
@@ -308,6 +327,33 @@ class _StoryPlayerState extends State<StoryPlayer>
       }
       Navigator.of(context).pop(StoryEnd.closed);
     }
+  }
+
+  /// Kilitli olmayan yerleri oyuncu doldurur (Murat 26 Ara); seçim sonraki
+  /// savaşta hatırlanır. Geri dönerse null.
+  Future<List<String>?> _pickTeam(StoryTeam roles) async {
+    final server = GameServer.instance;
+    final last = server.data.teams[storyTeamKey] ?? const <String>[];
+    final ids = await Navigator.of(context).push<List<String>>(
+      MaterialPageRoute(
+        builder: (_) => SetupScreen(
+          pvp: PvpPick.story,
+          story: roles,
+          initial: roles.suggest(last),
+        ),
+      ),
+    );
+    if (ids == null) return null;
+    final team = [
+      for (final id in roles.slots(ids).nonNulls)
+        if (server.data.owns(id)) id,
+    ];
+    if (!listEquals(team, last)) {
+      unawaited(
+        server.call('set_team', {'kind': storyTeamKey, 'heroes': team}),
+      );
+    }
+    return ids;
   }
 
   /// Çıkılamayan bölümde savaş açılamadı ya da kazanılamadı: baştan açılır.

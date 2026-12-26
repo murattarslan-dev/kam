@@ -436,8 +436,8 @@ Map<String, BattleCoach> get _coaches => {
   'y_kardes': _delikanliCoach(
     [
       tx(
-        'Önce Tulpar\'la vur. Ardından aynı düşmana Itbarak\'la vur.',
-        'Strike first with Tulpar. Then strike the same enemy with Itbarak.',
+        'Önce bir dostunla vur. Ardından aynı düşmana Itbarak\'la vur.',
+        'Strike first with an ally. Then strike the same enemy with Itbarak.',
       ),
     ],
     ruleLines: {
@@ -477,10 +477,10 @@ Map<String, BattleCoach> get _coaches => {
   ]),
   'b1_yutpa': _delikanliCoach([
     tx(
-      'Pulları kalın, ama yavrular bekliyor. Arçura yedekte; gerekirse '
+      'Pulları kalın, ama yavrular bekliyor. Yorulanı çek, yedektekini '
           'çağır.',
-      'Its scales are thick, but the chicks are waiting. Archura is on the '
-          'bench; call her if needed.',
+      'Its scales are thick, but the chicks are waiting. Pull back whoever '
+          'tires and call in the bench.',
     ),
   ]),
   'b2_huma': _delikanliCoach([
