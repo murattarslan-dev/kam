@@ -29,6 +29,18 @@ void main() {
       'arcura',
       'kambar',
     });
+    expect(playable(after('b1_4')), isNot(contains('tepegoz')));
+    expect(playable(after('b1_3', {'dagHani': 1})), isNot(contains('tepegoz')));
+    expect(playable(after('b1_4', {'dagHani': 1})), contains('tepegoz'));
+    expect(playable(after('b2_1')), isNot(contains('semruk')));
+    expect(
+      playable(after('b1_10', {'tulpar': 1, 'arcura': 1})),
+      isNot(contains('semruk')),
+    );
+    expect(
+      playable(after('b2_1', {'tulpar': 1, 'arcura': 1})),
+      contains('semruk'),
+    );
     expect(playable(after('b2_4')), isNot(contains('huma')));
     expect(playable(after('b2_5')), contains('huma'));
     expect(playable(after('b3_1')), isNot(contains('abra')));

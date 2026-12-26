@@ -157,6 +157,13 @@ class UnitIsDead extends ScenarioCondition {
   final String unitId;
 }
 
+/// Kahraman küllerinden doğmuş (Semruk; sonradan yeniden düşse de sayılır).
+class UnitReborn extends ScenarioCondition {
+  const UnitReborn(this.unitId);
+
+  final String unitId;
+}
+
 /// [side] tarafında en az [count] kahraman öldü.
 class SideDeaths extends ScenarioCondition {
   const SideDeaths(this.side, this.count);

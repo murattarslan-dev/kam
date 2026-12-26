@@ -401,6 +401,38 @@ Map<String, BattleCoach> get _coaches => {
       ),
     },
   ),
+  'y_merkut': _delikanliCoach(
+    [
+      tx(
+        'Merküt yalnız Semruk\'u istiyor. Dayanabildiğimiz kadar dayanalım.',
+        'Merküt wants only Semruk. Let\'s hold out as long as we can.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.emberLeft, Side.a): tx(
+        'Yavrular sustu... Durun. Külün içinde bir köz var. Sıramız gelince kalkacak.',
+        'The chicks have gone quiet... Wait. There is an ember in the ash. It will rise when our turn comes.',
+      ),
+      (BattleRule.reborn, Side.a): tx(
+        'Küllerinden doğdu! Ama o köz bir kez yanar. Bir daha düşerse kalkamaz, onu koruyun.',
+        'Semruk rose from the ashes! But that ember burns only once. If Semruk falls again, it cannot rise. Protect it.',
+      ),
+    },
+  ),
+  'y_oguz': _delikanliCoach(
+    [
+      tx(
+        'Hepsi Tepegöz\'ün üstüne geliyor. O düşerse oğlana varırlar; onu ayakta tutun.',
+        'They are all coming for Tepegöz. If he falls, they will reach the boy; keep him standing.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.firstHit, Side.a): tx(
+        'Yüzük ilk darbeyi tuttu. Sıra dönene dek bir daha tutmaz; ötekileri biz karşılayalım.',
+        'The ring stopped the first blow. It will not hold again until the turn comes round; let us meet the others.',
+      ),
+    },
+  ),
   'y_kardes': _delikanliCoach(
     [
       tx(

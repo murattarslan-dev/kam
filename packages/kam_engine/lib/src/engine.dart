@@ -2754,6 +2754,7 @@ class Battle {
       final u = state.unitById(d.unitId);
       return u != null && !u.isAlive;
     }(),
+    UnitReborn r => state.unitById(r.unitId)?.reborn ?? false,
     SideDeaths d =>
       state.sideOf(d.side).units.where((u) => !u.isAlive).length >= d.count,
     AnyOf a => a.conditions.any(_conditionMet),

@@ -1,0 +1,214 @@
+# Semruk yan hikayesi 1 · Külünden
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_semruk_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  # Yanmış ve küçülmüş: 1. kademe (1.5'teki ulu Semruk 3. kademeydi).
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_1.webp
+    cutout: true
+    side: left
+  merkut:
+    tr: "Merküt"
+    en: "Merküt"
+    portrait: ../ui/heroes/hero_merkut_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: uc_agiz
+    title: { tr: "Üç ağız", en: "Three Mouths" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_yuva.jpg
+    tint: '#2A2A34'
+    lines:
+      - sfx: civciv_cigligi
+        tr: "Gece, Semruk'un yuvasının yamacı. Yukarıdan ince bir çığlık gelir. Kesilir, yeniden başlar. Delikanlı bu sesi tanır, dev ağaca tırmanır."
+        en: "Night, on the slope below Semruk's nest. A thin cry comes from above. It stops, then starts again. The young man knows that voice. He climbs the giant tree."
+      - tr: "Yuvada üç yavru birbirine sokulmuştur. Semruk yaşlı hükümdarı göğe taşımaya gitmiş, daha dönmemiştir."
+        en: "In the nest three chicks huddle together. Semruk went to carry the old ruler to the sky and has not yet returned."
+      - show: delikanli
+        tr: "Yavrular delikanlıyı görünce üçü birden ağzını açar."
+        en: "When the chicks see the young man, all three open their mouths at once."
+      - who: delikanli
+        tr: "Ben anneniz değilim."
+        en: "I'm not your mother."
+      - tr: "Ağızlar kapanmaz."
+        en: "The mouths do not close."
+      - tr: "Delikanlı heybesindeki son kuru eti üçe böler. İkisi kendi payını hemen yutar. En küçüğü yutmaz. Eti dilinin altına saklar, göğe bakar."
+        en: "The young man splits the last dried meat in his saddlebag into three. Two of them swallow their share at once. The smallest does not. It hides the meat under its tongue and looks up at the sky."
+      - who: delikanli
+        face: 2
+        tr: "Ona mı ayırdın?"
+        en: "Are you saving it for her?"
+
+  - id: yol_sicakti
+    title: { tr: "Yol sıcaktı", en: "The Road Was Hot" }
+    music: sessiz
+    ambience: ruzgar
+    bg: bg_b1_yuva.jpg
+    tint: '#2A2A34'
+    lines:
+      - tr: "Göğün ortasında kızıl bir çizgi belirir. Bir yıldız gibi kayar, ama sönmez. Ormanın üstünden geçer, ardında ince bir duman bırakır."
+        en: "A red line appears in the middle of the sky. It falls like a star, but it does not go out. It passes over the forest and leaves a thin smoke behind."
+      - show: semruk
+        sfx: deprem
+        fx: shake
+        tr: "Semruk yuvasına düşer. Bir zamanlar bütün vadiyi örten kanatları şimdi bir çadırı bile örtmez. Uçları kömür olmuştur."
+        en: "Semruk crashes into the nest. The wings that once covered the whole valley would not cover a single yurt now. Their tips have turned to charcoal."
+      - who: delikanli
+        face: 2
+        tr: "Kanatların..."
+        en: "Your wings..."
+      - who: semruk
+        tr: "Hükümdarını Uçmağ'a bıraktım. Yük ağır değildi, yiğit. Yol sıcaktı."
+        en: "I left your ruler in Uchmag. The load was not heavy, brave one. The road was hot."
+      - tr: "Yanmış bir tüy kopar, delikanlının avucuna düşer. Dokunduğu yerde dağılır, kül olur. Külün ortasında küçücük bir köz kalır."
+        en: "A burnt feather breaks off and falls into the young man's palm. It crumbles where it lands and turns to ash. In the middle of the ash a tiny ember remains."
+      - sfx: yanma
+        tr: "En küçük yavru eğilir, köze üfler. Külün içinden incecik, yepyeni bir tüy çıkar."
+        en: "The smallest chick leans down and blows on the ember. Out of the ash comes a feather, thin and brand new."
+      - who: semruk
+        tr: "Köz kaldıysa bitmemiştir."
+        en: "If an ember is left, it is not over."
+
+  - id: tamagin_kokusu
+    title: { tr: "Tamag'ın kokusu", en: "The Smell of Tamag" }
+    music: gergin
+    ambience: yok
+    bg: bg_b1_yuva.jpg
+    tint: '#2A2A34'
+    lines:
+      - tr: "Rüzgâr birden durur. Yavrular başlarını yuvanın dibine sokar."
+        en: "The wind stops all at once. The chicks bury their heads in the bottom of the nest."
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Merküt iner, karşıdaki dala konar. Dal kımıldamaz. Delikanlı onu tanır. Tamag'da gökten inen okun ardından gelmiş, Erlik'e karşı yanında savaşmıştır."
+        en: "Merküt descends and settles on the branch across from them. The branch does not stir. The young man knows the eagle. In Tamag it came down behind the arrow from the sky and fought beside him against Erlik."
+      - who: delikanli
+        tr: "Seninle omuz omuza savaştık."
+        en: "We fought shoulder to shoulder, you and I."
+      - who: merkut
+        tr: "O gün Erlik için indim. Bu gece onun kokusu için."
+        en: "That day I came down for Erlik. Tonight I came for his smell."
+      - who: merkut
+        tr: "Bu kuş göğe Tamag'ın kokusunu taşıdı. Uçmağ'ın eşiğinde kara bir iz var."
+        en: "This bird carried the smell of Tamag into the sky. There is a black mark on the threshold of Uchmag."
+      - who: delikanli
+        tr: "Taşıdığı ruhun yeri orasıydı."
+        en: "The soul it carried belonged there."
+      - who: merkut
+        tr: "Ruha sözüm yok. Yola var. Aşağıdan yukarı bir yol açılırsa, ardından kim çıkar, bilir misin?"
+        en: "I have no quarrel with the soul. My quarrel is with the road. If a road opens from below, do you know who will climb it next?"
+      - show: semruk
+        tr: "Semruk kalkmaya çalışır. Yanık kanadını yavrularının üstüne gerer. Kanat titrer."
+        en: "Semruk tries to rise. It stretches a burnt wing over its chicks. The wing trembles."
+      - who: semruk
+        tr: "Yol sırtımdı. İzi de kanadımda kaldı."
+        en: "The road was my back. Its mark stayed on my wings."
+      - who: merkut
+        tr: "Öyleyse o kanat bir daha göğe çıkmasın."
+        en: "Then let those wings never rise to the sky again."
+      - show: delikanli
+        face: 3
+        tr: "Delikanlı ikisinin arasına girer."
+        en: "The young man steps between them."
+      - who: delikanli
+        tr: "Tüyü ben yaktım. Onu ben çağırdım. Birini yargılayacaksan benden başla."
+        en: "I burned the feather. I called Semruk. If you must judge someone, start with me."
+      - who: merkut
+        tr: "Sıra sana da gelir, kam."
+        en: "Your turn will come too, shaman."
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Merküt kanatlarını açar. Ay görünmez olur."
+        en: "Merküt spreads its wings. The moon disappears."
+      - battle: y_merkut
+
+  - id: yargi
+    title: { tr: "Yargı", en: "Judgment" }
+    music: sessiz
+    ambience: ruzgar
+    bg: bg_b1_yuva.jpg
+    tint: '#2A2A34'
+    lines:
+      - show: merkut
+        tr: "Merküt dala geri çekilir. Göğsündeki tüyler kavrulmuştur."
+        en: "Merküt draws back to the branch. The feathers on its chest are scorched."
+      - show: semruk
+        tr: "Semruk yuvanın kenarında durur. Kanatlarında tek bir yanık kalmamıştır."
+        en: "Semruk stands at the edge of the nest. There is not a single burn left on its wings."
+      - show: merkut
+        tr: "Merküt başını uzatır, havayı koklar. Bir daha koklar."
+        en: "Merküt stretches out its head and smells the air. Then it smells it again."
+      - who: delikanli
+        tr: "Hâlâ Tamag mı kokuyor?"
+        en: "Does it still smell of Tamag?"
+      - who: merkut
+        tr: "Ateş kokuyor."
+        en: "It smells of fire."
+      - tr: "Merküt kanadını indirir."
+        en: "Merküt lowers its wing."
+      - who: merkut
+        tr: "Ateş onu benden önce yargılamış."
+        en: "The fire has judged it before me."
+      - who: delikanli
+        face: 2
+        tr: "Sen hiç birini taşıdın mı?"
+        en: "Have you ever carried anyone?"
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Merküt cevap vermez. Havalanır. Ay yeniden görünür."
+        en: "Merküt does not answer. It takes flight. The moon can be seen again."
+
+  - id: yeni_tuy
+    title: { tr: "Yeni tüy", en: "A New Feather" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b1_yuva.jpg
+    tint: '#4A3A30'
+    lines:
+      - show: semruk
+        tr: "Şafakta Semruk yavrularını kanadının altına alır. Kanat artık ancak üçüne yeter."
+        en: "At dawn Semruk gathers its chicks under its wing. The wing is now just big enough for the three of them."
+      - tr: "En küçüğü gagasını açar. Akşamki et hâlâ dilinin altındadır. Onu Semruk'un önüne bırakır."
+        en: "The smallest opens its beak. Last night's meat is still under its tongue. It lays the meat in front of Semruk."
+      - tr: "Semruk eti ikiye böler, yarısını yavruya geri verir."
+        en: "Semruk splits the meat in two and gives half back to the chick."
+      - tr: "Sonra kanadından bir tüy koparır, delikanlıya uzatır. İlk tüyden küçüktür, hâlâ sıcaktır."
+        en: "Then it plucks a feather from its wing and holds it out to the young man. It is smaller than the first one, and still warm."
+      - who: semruk
+        tr: "Yak, gelirim."
+        en: "Burn it, and I will come."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı tüye bakar, almaz."
+        en: "The young man looks at the feather. He does not take it."
+      - who: delikanli
+        tr: "Seni bir daha yakmam."
+        en: "I won't burn you again."
+      - who: semruk
+        tr: "Beni sen yakmadın. Her taşıdığım ruh beni bir kez yakar."
+        en: "It was not you who burned me. Every soul I carry burns me once."
+      - who: delikanli
+        tr: "Yanacağını bile bile neden taşıyorsun?"
+        en: "Why do you carry them, knowing you will burn?"
+      - who: semruk
+        tr: "Sen babanın peşinden inerken döneceğini biliyor muydun?"
+        en: "When you went down after your father, did you know you would return?"
+      - show: delikanli
+        tr: "Delikanlı cevap vermez. İkisi de bilir cevabı."
+        en: "The young man does not answer. They both know the answer."
+      - tr: "Tüyü alır."
+        en: "He takes the feather."
