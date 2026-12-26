@@ -1,0 +1,190 @@
+# Yalçuk yan hikayesi 1 · Dolunay
+#
+# Pasif: Dolunay. 3.3'teki karanlık Yalçuk'un neden karardığı. İnanış:
+# tutulmada halk gürültü eder, yutan canavarı kovar.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yalcuk_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yalcuk:
+    tr: "Yalçuk"
+    en: "Yalchuk"
+    portrait: ../ui/heroes/hero_yalcuk_1.webp
+    cutout: true
+    side: left
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    hero: huma  # oyuncunun kademesiyle
+    side: left
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    portrait: ../ui/heroes/hero_yutpa_2.webp
+    cutout: true
+    side: right
+  gebe:
+    tr: "Gebe kadın"
+    en: "The Expectant Mother"
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.webp
+    faces: 3
+    side: left
+
+scenes:
+  - id: dugum
+    title: { tr: "Düğüm", en: "The Knot" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#1A1E2E'
+    lines:
+      - tr: "Gece, konak yeri. Gebe bir kadının bileğinde dokuz düğümlü bir ip vardır. Her dolunayda birini çözer. Bir tane kalmıştır."
+        en: "Night, the camp. An expectant mother wears a cord with nine knots on her wrist. She undoes one at every full moon. One is left."
+      - who: gebe
+        tr: "Üç gecedir çıkmıyor. Ay gelmezse bu çocuk vaktini nereden bilecek?"
+        en: "It has not risen for three nights. If the moon doesn't come, how will this child know its time?"
+      - who: yasli
+        face: 3
+        tr: "Ay yiyeni sen yendin, kam. Geri vermedi mi?"
+        en: "You beat the moon-eater, kam. Didn't it give the moon back?"
+      - show: huma
+        tr: "Hüma delikanlının omzundan kalkar. Güneş girmeyen geçide doğru uçar."
+        en: "Hüma lifts off the young man's shoulder and flies toward the pass where the sun never enters."
+
+  - id: yarim
+    title: { tr: "Yarım", en: "Half" }
+    music: kederli
+    ambience: yok
+    bg: bg_b3_gecit.jpg
+    tint: '#141826'
+    lines:
+      - show: yalcuk
+        tr: "Geçidin dibinde Yalçuk yatar. Boynuzlarının biri soluk soluk yanar. Öbürü sönmüştür. Yüzünün yarısı görünmez."
+        en: "Yalchuk lies at the bottom of the pass. One of her horns glows faintly. The other has gone out. Half of her face cannot be seen."
+      - who: yalcuk
+        tr: "Geri geldin. Bitir."
+        en: "You came back. Finish it."
+      - who: delikanli
+        tr: "Ayı neden yedin?"
+        en: "Why did you eat the moon?"
+      - tr: "Yalçuk'un yarım ağzı güler."
+        en: "Half a mouth laughs."
+      - who: yalcuk
+        tr: "Bana bak, kam. İyi bak."
+        en: "Look at me, kam. Look closely."
+      - tr: "Delikanlı bakar. Boynuzların arasındaki yuvarlaklığı, solgun yanağındaki lekeleri tanır. Onları her gece görmüştür."
+        en: "He looks. He knows that roundness between the horns, the pale marks on that cheek. He has seen them every night."
+      - who: delikanli
+        face: 2
+        tr: "Sen..."
+        en: "You are..."
+      - who: yalcuk
+        tr: "Beni yuttu. Tadımı beğenmedi, tükürdü. Yutulan ışık karanlık çıkar."
+        en: "It swallowed me. It did not like my taste and spat me out. Light that has been swallowed comes out dark."
+      - who: delikanli
+        tr: "Kim?"
+        en: "Who did?"
+      - who: yalcuk
+        tr: "Eskiden biri dişini bana değdirse bütün bozkır ayağa kalkardı. Davullar, kazanlar, oklar. O gece dinledim."
+        en: "Once, if a tooth so much as touched me, the whole steppe would rise. Drums, cauldrons, arrows. That night I listened."
+      - tr: "Susar."
+        en: "She falls silent."
+      - who: yalcuk
+        tr: "Çıt çıkmadı."
+        en: "Not a sound."
+      - show: delikanli
+        tr: "Delikanlı o geceyi hatırlar. Bütün oba başını göğe kaldırmıştı. O da susmuştu."
+        en: "The young man remembers that night. The whole camp had looked up at the sky. He too had said nothing."
+
+  - id: dorduncu
+    title: { tr: "Dördüncü gece", en: "The Fourth Night" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b3_gecit.jpg
+    tint: '#10141F'
+    lines:
+      - who: delikanli
+        tr: "Yeniden dolman ne kadar sürer?"
+        en: "How long until you are full again?"
+      - who: yalcuk
+        tr: "Dört. Beni dörde kadar tut."
+        en: "Four. Hold me until four."
+      - show: yutpa
+        sfx: yilan_tislama
+        tr: "Geçidin üstündeki yıldızlar birer birer söner. Yeşil pullu bir baş kayaların arasından aşağı uzanır."
+        en: "One by one the stars above the pass go out. A green-scaled head reaches down between the rocks."
+      - who: yutpa
+        tr: "Yarısı kalmıştı."
+        en: "I had left half."
+      - tr: "Yalçuk'un yanan boynuzu titrer. Işığı bir parmak büyür, bir parmak küçülür."
+        en: "Yalchuk's glowing horn flickers. Its light grows by a finger and shrinks by a finger."
+      - who: delikanli
+        face: 3
+        tr: "Bir!"
+        en: "One!"
+      - battle: y_dolunay
+
+  - id: gurultu
+    title: { tr: "Gürültü", en: "The Noise" }
+    music: destansi
+    ambience: yok
+    bg: bg_b3_gecit.jpg
+    tint: '#1E2438'
+    lines:
+      - show: yutpa
+        tr: "Yutpa bir kez daha atılmak için gerilir."
+        en: "Yutpa coils to lunge once more."
+      - sfx: darbe
+        tr: "Geçidin ağzından bir ses gelir. Teneke gibi, çatlak. Bir kepçe bir kazana iner."
+        en: "A sound comes from the mouth of the pass, tinny and cracked. A ladle has struck a cauldron."
+      - show: yasli
+        tr: "Gebe kadın bir elinde kepçe, bir elinde kazan, en önde yürür. Ardında yaşlı bir davulla, çocuklar taşlarla, bir adam iki nalla gelir."
+        en: "The expectant mother walks in front, a ladle in one hand, a cauldron in the other. Behind her come the elder with a drum, children with stones, a man with two horseshoes."
+      - who: gebe
+        tr: "Bırak onu! Benim günüm onunla!"
+        en: "Let her go! My day comes with her!"
+      - sfx: kam_davulu
+        fx: shake
+        tr: "Dar geçit gürültüyü alır, büyütür, yüz kat geri verir. Yutpa başını iki yana sallar, kulaklarını kayalara sürter."
+        en: "The narrow pass takes the noise, swells it and gives it back a hundredfold. Yutpa shakes its head from side to side and rubs its ears against the rocks."
+      - tr: "Ejderha göğe kaçar. Kaçarken boğazında küçük, sarı bir ışık parlayıp söner."
+        en: "The dragon flees into the sky. As it goes, a small yellow light flashes in its throat and goes out."
+
+  - id: son_dugum
+    title: { tr: "Son düğüm", en: "The Last Knot" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_gecit.jpg
+    tint: '#2A3048'
+    lines:
+      - show: yalcuk
+        fx: flash
+        tr: "Yalçuk doğrulur. İki boynuzu birden yanar. Geçidin dibine, belki ilk kez, ışık iner."
+        en: "Yalchuk rises. Both her horns burn. Light reaches the bottom of the pass, perhaps for the first time ever."
+      - who: yalcuk
+        tr: "Geç kaldınız."
+        en: "You are late."
+      - who: gebe
+        tr: "Korktuk."
+        en: "We were afraid."
+      - tr: "Yalçuk ona yaklaşır, bileğindeki ipe bakar. Kadın son düğümü çözer. İp düzleşir."
+        en: "Yalchuk comes close and looks at the cord on her wrist. The woman undoes the last knot. The cord falls straight."
+      - who: yalcuk
+        tr: "Vakti geldi. Söyledim ona."
+        en: "It is time. I have told the child."
+      - tr: "Kadının eli karnına gider. Yüzü değişir."
+        en: "The woman's hand goes to her belly. Her face changes."
+      - who: gebe
+        tr: "Şimdi mi?"
+        en: "Now?"
+      - tr: "Kadınlar koşuşur. Yalçuk yükselir. Dolunay kayaların üstüne çıkar; ama kıyısından incecik bir parça, bir tırnak kadar, eksiktir."
+        en: "The women break into a run. Yalchuk rises. The full moon climbs above the rocks; but at its edge a sliver no bigger than a fingernail is missing."

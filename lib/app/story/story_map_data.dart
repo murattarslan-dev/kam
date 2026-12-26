@@ -168,19 +168,19 @@ class SideStory {
       : null;
 }
 
-/// Pin yerleri Murat'ın onayladığı tablodan (22 Ara); Bozkurt'unkiler
-/// geçici.
+/// Pin yerleri Murat'ın onayladığı tablodan (22 Ara).
 const List<SideStory> sideStories = [
-  SideStory('bozkurt', UiAsset.portraitBozkurt, [
-    Offset(0.43, 0.22),
-    Offset(0.64, 0.64),
-    Offset(0.14, 0.76),
-  ]),
+  SideStory(
+    'bozkurt',
+    UiAsset.portraitBozkurt,
+    [Offset(0.60, 0.45), Offset(0.82, 0.10), Offset(0.27, 0.44)],
+    titles: [('Kaf Dağı', 'Mount Kaf')],
+  ),
   SideStory(
     'itbarak',
     UiAsset.sideItbarak,
     [Offset(0.90, 0.28), Offset(0.22, 0.70), Offset(0.66, 0.60)],
-    titles: [('Aman', 'Mercy')],
+    titles: [('Aman', 'Mercy'), ('Zincir', 'The Chain')],
   ),
   SideStory(
     'dagHani',
@@ -225,7 +225,7 @@ const List<SideStory> sideStories = [
     'huma',
     UiAsset.sideHuma,
     [Offset(0.06, 0.30), Offset(0.85, 0.30), Offset(0.70, 0.30)],
-    titles: [('Kimin başına', 'On Whose Head')],
+    titles: [('Kimin başına', 'On Whose Head'), ('Kırk gün', 'Forty Days')],
   ),
   SideStory(
     'semruk',
@@ -237,7 +237,7 @@ const List<SideStory> sideStories = [
     'tepegoz',
     UiAsset.sideTepegoz,
     [Offset(0.20, 0.26), Offset(0.90, 0.05), Offset(0.36, 0.08)],
-    titles: [('İlk ok', 'The First Arrow')],
+    titles: [('İlk ok', 'The First Arrow'), ('Haraç', 'Tribute')],
   ),
   SideStory(
     'sahmeran',
@@ -262,6 +262,30 @@ const List<SideStory> sideStories = [
     UiAsset.sideTalayHan,
     [Offset(0.85, 0.97), Offset(0.78, 0.86), Offset(0.95, 0.90)],
     titles: [('İnen dalga', 'The Falling Wave')],
+  ),
+  SideStory(
+    'alKarisi',
+    UiAsset.sideAlKarisi,
+    [Offset(0.57, 0.97), Offset(0.74, 0.12), Offset(0.62, 0.88)],
+    titles: [('İğne', 'The Needle')],
+  ),
+  SideStory(
+    'yalcuk',
+    UiAsset.sideYalcuk,
+    [Offset(0.93, 0.62), Offset(0.08, 0.60), Offset(0.65, 0.70)],
+    titles: [('Dolunay', 'Full Moon')],
+  ),
+  SideStory(
+    'yutpa',
+    UiAsset.sideYutpa,
+    [Offset(0.88, 0.72), Offset(0.25, 0.15), Offset(0.86, 0.78)],
+    titles: [('Boğazda kalan', 'Stuck in the Throat')],
+  ),
+  SideStory(
+    'yelbegen',
+    UiAsset.sideYelbegen,
+    [Offset(0.38, 0.72), Offset(0.95, 0.48), Offset(0.50, 0.04)],
+    titles: [('Uyanık baş', 'The Wakeful Head')],
   ),
 ];
 

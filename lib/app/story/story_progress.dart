@@ -39,18 +39,11 @@ class StoryProgress extends ChangeNotifier {
 
   bool sidePlayable(SideStory s) => _s.data.sidePlayable(s.def);
 
-  /// Sıradaki yan hikaye bölümünün pini. Hiç yazılmamış yan hikayenin pini
-  /// durur ("yakında"); başlamış hikayenin sonraki bölümü açılana dek pin
+  /// Sıradaki yan hikaye bölümünün pini. Sonraki bölümü açılana dek pin
   /// yok. Ana hikaye kapalı bir yaydayken oynanabilecekler kilitli durur
   /// ([sideLocked]).
   Offset? sidePin(SideStory s) =>
-      sidePlayable(s) ||
-          sideLocked(s) ||
-          !s.def.ready &&
-              sideState(s) == core.SideStoryState.open &&
-              !core.sideStoriesPaused(done)
-      ? s.episodes[sideDone(s)]
-      : null;
+      sidePlayable(s) || sideLocked(s) ? s.episodes[sideDone(s)] : null;
 
   /// Açık ve yazılmış ama ana hikaye kapalı bir yayda (Tamag, Kutlu Dağ
   /// yolu, Ergenekon): pin soluk ve kilitli durur (Murat 25 Ara).

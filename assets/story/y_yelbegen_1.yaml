@@ -1,0 +1,192 @@
+# Yelbeğen yan hikayesi 1 · Uyanık baş
+#
+# Pasif: Kesilen Baş. İnanış: kesilen baş yeniden biter, başlardan biri hep
+# uyanıktır. O baş, y_kambar_2'de zincire vurulan baştır. 3.8'den sonra.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yelbegen_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+  uyanik:
+    tr: "Uyanık baş"
+    en: "The Wakeful Head"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+  dev:
+    tr: "Dağın devi"
+    en: "The Giant in the Mountain"
+    portrait: ../ui/heroes/hero_tepegoz_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: alti_horultu
+    title: { tr: "Altı horultu", en: "Six Snores" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b3_eriyen_yol.jpg
+    tint: '#3A2A26'
+    lines:
+      - tr: "Ergenekon'dan çıkan yolun ağzı. Demir daha ılıktır. Geride kalan son arabalar geçer, sayılır. Bir çocuk eksiktir."
+        en: "The mouth of the road out of Ergenekon. The iron is still warm. The last wagons pass through and are counted. One child is missing."
+      - show: delikanli
+        tr: "Delikanlı kayaların arasından bir horultu duyar. Bir değil, altı tane. Hiçbiri ötekine uymaz."
+        en: "The young man hears snoring among the rocks. Not one snore but six, none in time with the others."
+      - show: yelbegen
+        tr: "Yelbeğen ılık demirin üstüne serilmiş uyur. Yanık içindedir. Küçük kız onun boyunlarının arasında oturur."
+        en: "Yelbegen lies asleep, sprawled on the warm iron and covered in burns. The little girl is sitting among its necks."
+      - show: uyanik
+        tr: "Yedinci baş uyanıktır. Boynunda eski bir zincirin izi vardır."
+        en: "The seventh head is awake. Around its neck is the mark of an old chain."
+      - who: uyanik
+        tr: "Sus. Uyanırlar."
+        en: "Hush. They'll wake."
+
+  - id: masal
+    title: { tr: "Masal", en: "The Tale" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_eriyen_yol.jpg
+    tint: '#3E302A'
+    lines:
+      - who: kiz
+        tr: "Sen niye uyumuyorsun?"
+        en: "Why aren't you asleep?"
+      - who: uyanik
+        tr: "Birimiz hep uyanık durur. Eskiden sırayla dururduk."
+        en: "One of us always stays awake. We used to take turns."
+      - who: kiz
+        tr: "Şimdi?"
+        en: "And now?"
+      - who: uyanik
+        tr: "Bir adam boynuma demir vurdu. Dur dedi, ben durdum. Onlar durmadı. O günden beri bana acıkmayı unuttum gibi geliyor."
+        en: "A man put iron on my neck. He said stop, and I stopped. They didn't. Since that day it feels as if I have forgotten how to be hungry."
+      - tr: "Kız bir düşünür."
+        en: "The girl thinks about it."
+      - who: kiz
+        tr: "Masal bilir misin?"
+        en: "Do you know any stories?"
+      - who: uyanik
+        tr: "Hepsinin sonunda bir yiğit başımı keser."
+        en: "In all of them a hero cuts off my head at the end."
+      - who: kiz
+        tr: "Öbürünü anlat."
+        en: "Tell me a different one."
+      - show: delikanli
+        tr: "Delikanlı kıza elini uzatır. Kız parmağını dudağına götürür. Çok geçtir. Bir horultu kesilir."
+        en: "The young man reaches for the girl. She puts a finger to her lips. It is too late. One of the snores stops."
+      - show: yelbegen
+        tr: "Altı çift göz açılır."
+        en: "Six pairs of eyes open."
+      - who: yelbegen
+        tr: "Benim! Ben gördüm! Hayır, ben! Yarısı benim!"
+        en: "Mine! I saw it first! No, me! Half is mine!"
+      - who: uyanik
+        tr: "Bu benim."
+        en: "This one is mine."
+      - tr: "Altı baş susar. O baş yıllardır hiçbir şeye benim dememiştir."
+        en: "The six heads fall silent. That head has not called anything its own for years."
+
+  - id: erimeyen
+    title: { tr: "Erimeyen", en: "What Did Not Melt" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b3_eriyen_yol.jpg
+    tint: '#2E1C18'
+    lines:
+      - sfx: deprem
+        fx: shake
+        tr: "Yer sarsılır. Eriyen dağın böğründen bir el çıkar. Demirdendir, ucundan kor damlar."
+        en: "The ground shakes. A hand comes out of the side of the melted mountain. It is made of iron and embers drip from its fingers."
+      - show: dev
+        tr: "Ardından bir omuz, bir baş, tek bir göz. Dört yüz yıldır dağın içinde uyuyan bir dev. Yolun ağzında dikilir."
+        en: "After it come a shoulder, a head, a single eye. A giant that has slept inside the mountain for four hundred years. It stands astride the mouth of the road."
+      - who: dev
+        tr: "Evimi kim eritti?"
+        en: "Who melted my house?"
+      - tr: "Arabalar durur. Yolun başka çıkışı yoktur."
+        en: "The wagons stop. There is no other way out."
+      - show: uyanik
+        tr: "Kız uyanık başın bıyığına yapışır. Baş ona bakar, sonra altı kardeşine."
+        en: "The girl clings to the wakeful head's whiskers. The head looks at her, then at its six brothers."
+      - who: uyanik
+        tr: "Aç mısınız?"
+        en: "Are you hungry?"
+      - who: yelbegen
+        tr: "Hep!"
+        en: "Always!"
+      - who: uyanik
+        tr: "Demir sevmezsiniz."
+        en: "You don't like iron."
+      - who: yelbegen
+        tr: "Kim demiş?"
+        en: "Says who?"
+      - tr: "Uyanık baş hepsinin önüne uzanır, devin eline doğru."
+        en: "The wakeful head stretches out in front of them all, toward the giant's hand."
+      - who: uyanik
+        tr: "Önce benimkini kesersin. Ondan sonrasını kimse tutamaz."
+        en: "You will cut mine first. After that no one can hold them."
+      - battle: y_bas
+
+  - id: yedi_lokma
+    title: { tr: "Yedi lokma", en: "Seven Pieces" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b3_eriyen_yol.jpg
+    tint: '#2A2420'
+    lines:
+      - tr: "Dev yıkılır, soğur, yolun kıyısında bir kaya olur. Arabalar yanından geçer."
+        en: "The giant falls, cools and becomes a rock by the side of the road. The wagons roll past it."
+      - show: yelbegen
+        tr: "Yelbeğen'in üç başı yoktur. Kesik yerlerden buhar çıkar. Gece boyu ikisi yeniden biter. Üçüncüsü bitmez."
+        en: "Three of Yelbegen's heads are gone. Steam rises from the stumps. During the night two of them grow back. The third does not."
+      - tr: "Kız gitmez. Yanında oturur, dizine bir ekmek koyar, yediye böler."
+        en: "The girl will not leave. She sits beside it, puts a loaf on her knee and breaks it into seven."
+      - who: yelbegen
+        tr: "Biz altıyız."
+        en: "There are six of us."
+      - who: kiz
+        tr: "Saymayı bilmiyorsun."
+        en: "You can't count."
+      - tr: "Altı baş lokmasını yutar. Yedinci lokma kızın avucunda durur. Şafak söker."
+        en: "Six heads swallow their pieces. The seventh stays in the girl's palm. Dawn breaks."
+      - tr: "Kesik yer kabarır. Küçük, kırışık, sersem bir baş çıkar. Tek gözünü açar. Boynunda zincir izi yoktur."
+        en: "The stump swells. A small, wrinkled, dazed head comes out. It opens one eye. There is no chain mark on its neck."
+      - who: uyanik
+        tr: "Masal nerede kalmıştı?"
+        en: "Where were we in the story?"
+      - who: kiz
+        tr: "Başını kesmişlerdi."
+        en: "They had cut off your head."
+      - who: uyanik
+        tr: "Sonra?"
+        en: "And then?"
+      - tr: "Kız lokmayı uzatır. Baş koklar, yanındakine bakar. Sonra ilk kez kendi yer."
+        en: "The girl holds out the piece. The head sniffs it and looks at the one beside it. Then, for the first time, it eats its own share."
+      - show: uyanik
+        tr: "Çiğnerken yüzünü buruşturur."
+        en: "It makes a face as it chews."
+      - who: uyanik
+        tr: "Bir kadın bana dokunmuştu, eli buz gibi. Başım o gün hiç bitmeyecek sandım. Onu bulsam sorardım."
+        en: "A woman touched me once, with a hand like ice. That day I thought my head would never grow back. If I found her I would ask her something."
+      - who: delikanli
+        tr: "Ne sorardın?"
+        en: "What would you ask?"
+      - who: uyanik
+        tr: "Nasıl durabildiğini."
+        en: "How she managed to stop."

@@ -111,6 +111,7 @@ void main() {
       'kambar',
       'huma',
       'sahmeran',
+      'alKarisi',
     });
     await tester.pumpWidget(const SizedBox());
   });
@@ -167,6 +168,7 @@ void main() {
       'kambar',
       'huma',
       'sahmeran',
+      'alKarisi',
     });
     expect(
       sideLockNote(StoryProgress.instance.current),
@@ -175,7 +177,7 @@ void main() {
     expect(pins(), isNot(contains('bozkurt')));
     await openMap(tester, 'b3_9', side: {'tulpar': 1});
     expect(locked(), isEmpty);
-    // Bozkurt 3.8'de görünür, pini Ergenekon'dan çıkınca belirir.
+    // Bozkurt'un pini Ergenekon'dan çıkınca belirir.
     expect(pins(), contains('bozkurt'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 13));

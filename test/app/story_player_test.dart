@@ -98,6 +98,14 @@ void main() {
     'y_kambar_1', 'y_huma_1', 'y_semruk_1', 'y_tepegoz_1',
     'y_sahmeran_1', 'y_bayanay_1', 'y_dagHani_2', 'y_arcura_2',
     'y_merkut_1', 'y_semruk_2', 'y_tulpar_2', 'y_kambar_2', 'y_talayHan_1',
+    'y_alKarisi_1',
+    'y_huma_2',
+    'y_yalcuk_1',
+    'y_yutpa_1',
+    'y_itbarak_2',
+    'y_tepegoz_2',
+    'y_yelbegen_1',
+    'y_bozkurt_1',
   ])
     for (final size in const [Size(320, 568), Size(430, 932)]) {
       for (final locale in const [Locale('tr'), Locale('en')]) {

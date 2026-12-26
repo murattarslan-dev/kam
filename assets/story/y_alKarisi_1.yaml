@@ -1,0 +1,234 @@
+# Al Karısı yan hikayesi 1 · İğne
+#
+# Pasif: Al Basması. 2.9'da Aybüke'nin bedeninden kopan Al Karısı. Halk
+# inanışı: iğne ya da saç teliyle kul olur, denilenin tersini yapar. Kırmızı
+# ip y_tulpar_2'dendir, ebe y_huma_1'den.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_alKarisi_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  alkarisi:
+    tr: "Al Karısı"
+    en: "Al Karısı"
+    portrait: ../ui/heroes/hero_alKarisi_1.webp
+    cutout: true
+    side: left
+  tulpar:
+    tr: "Tulpar"
+    en: "Tulpar"
+    hero: tulpar  # oyuncunun kademesiyle
+    side: left
+  ebe:
+    tr: "Ebe"
+    en: "The Midwife"
+  gelin:
+    tr: "Gelin"
+    en: "The Young Mother"
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: isinmayan_su
+    title: { tr: "Isınmayan su", en: "Water That Won't Warm" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p1_cadir.jpg
+    tint: '#2A2024'
+    lines:
+      - tr: "Gece. Kapısında kırmızı bir kurdele asılı bir çadır. Ebe kazanın altına bir odun daha atar. Ateş gürler, su buz gibi durur."
+        en: "Night. A yurt with a red ribbon hung on its door. The midwife puts another log under the cauldron. The fire roars; the water stays cold as ice."
+      - tr: "Döşekte bir gelin yatar. Kucağında iki günlük oğlu vardır. İkisi de ateşler içindedir."
+        en: "A young mother lies on the bedding with her two-day-old son in her arms. Both are burning with fever."
+      - show: tulpar
+        tr: "Dışarıda Tulpar çadırın kapısında durur, bir adım daha atmaz. Bütün gövdesi titrer."
+        en: "Outside, Tulpar stops at the door and will not take another step. His whole body trembles."
+      - who: tulpar
+        tr: "Bu ağırlığı bilirim."
+        en: "I know this weight."
+      - show: delikanli
+        tr: "Delikanlının heybesinde bir şey kıpırdar. Ateşin yakmadığı kırmızı ip kendini çözer, bir solucan gibi çadırın içine doğru uzanır."
+        en: "Something stirs in the young man's saddlebag. The red thread that fire would not burn uncoils itself and stretches toward the yurt like a worm."
+
+  - id: igne
+    title: { tr: "İğne", en: "The Needle" }
+    music: gergin
+    ambience: yok
+    bg: bg_p1_cadir.jpg
+    tint: '#1E161C'
+    lines:
+      - show: alkarisi
+        sfx: fisilti
+        tr: "İp gelinin başucunda durur. Orada ince bir karaltı eğilmiştir. Saçları yere iner. Eli gelinin göğsünün üstünde gezer, bir türlü değemez."
+        en: "The thread stops at the head of the bed. A thin shadow is bent over it. Its hair falls to the ground. Its hand hovers above the mother's chest and cannot quite touch."
+      - who: alkarisi
+        tr: "Ne sıcak..."
+        en: "So warm..."
+      - who: delikanli
+        face: 3
+        tr: "Sen!"
+        en: "You!"
+      - tr: "Delikanlı bıçağını çeker. Karaltı demiri görünce duvara yapışır. İçinden arkasındaki keçe görünür."
+        en: "The young man draws his knife. At the sight of iron the shadow flattens against the wall. The felt behind it shows through."
+      - who: alkarisi
+        tr: "O kızın içinden beni söktün. Rüzgâr dağıttı. Bir saç telim kaldı, ona tutundum. Üşüyorum, yiğit."
+        en: "You tore me out of that girl. The wind scattered me. One strand of my hair was left and I clung to it. I am cold, brave one."
+      - who: delikanli
+        face: 3
+        tr: "Kayayı ona sen kırdırdın!"
+        en: "You made her break the rock!"
+      - who: ebe
+        tr: "Bıçağı indir. Vurursan dağılır, yarın başka kapıda toplanır."
+        en: "Put the knife down. Strike it and it scatters, and tomorrow it gathers at another door."
+      - tr: "Ebe yakasından bir iğne çeker. Yetmiş yaşında bir kadından beklenmeyecek kadar hızlıdır. İğneyi karaltının yakasına saplar."
+        en: "The midwife pulls a needle from her collar. She is quicker than any woman of seventy should be. She drives the needle into the shadow's collar."
+      - show: alkarisi
+        fx: flash
+        tr: "Karaltı kalınlaşır. Ayakları yere değer; topukları öndedir. Al Karısı ilk kez kendi ağırlığını duyar, sendeler."
+        en: "The shadow thickens. Its feet touch the ground, heels first. For the first time Al Karısı feels her own weight and staggers."
+      - who: alkarisi
+        tr: "Çıkar onu."
+        en: "Take it out."
+      - who: ebe
+        tr: "Takan çıkarır. Şimdi git, su getir."
+        en: "Whoever put it in takes it out. Now go and fetch water."
+
+  - id: ters
+    title: { tr: "Ters", en: "Backwards" }
+    music: mutlu
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#4A4434'
+    lines:
+      - tr: "Sabah. Oba halkı uzaktan bakar. Al Karısı elinde kovayla dereden gelir, ebenin önünde durur ve kovayı yere boşaltır."
+        en: "Morning. The clan watches from a distance. Al Karısı comes up from the stream with a bucket, stops before the midwife and empties it on the ground."
+      - who: ebe
+        tr: "Su getirme!"
+        en: "Don't fetch water!"
+      - tr: "Al Karısı döner. Akşama kadar getirir. Bütün kazanlar, tulumlar, bir çocuğun çizmesi suyla dolar."
+        en: "Al Karısı turns around. She fetches until evening. Every cauldron, every skin and one child's boot is full of water."
+      - who: delikanli
+        tr: "Tersini mi yapıyor?"
+        en: "She does the opposite?"
+      - who: ebe
+        tr: "İğne ondan tersini duyar. Odun kırma, kızım!"
+        en: "The needle makes her hear it backwards. Don't chop any wood, girl!"
+      - sfx: saldiri_sopa
+        tr: "Çadırın arkasından balta sesi gelir."
+        en: "From behind the yurt comes the sound of an axe."
+      - show: delikanli
+        tr: "Delikanlı gülmez. Al Karısı'nın kucağında odunla geçişini izler."
+        en: "The young man does not laugh. He watches Al Karısı pass with an armful of wood."
+      - who: delikanli
+        tr: "Aybüke'nin elleri uzun süre ısınmadı."
+        en: "It was a long time before Aybüke's hands were warm again."
+      - tr: "Al Karısı durur. Odunları indirmez."
+        en: "Al Karısı stops. She does not put the wood down."
+      - who: alkarisi
+        tr: "O soğuk benimdi."
+        en: "That cold was mine."
+
+  - id: biten_bas
+    title: { tr: "Biten baş", en: "The Head That Grows Back" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#161C2A'
+    lines:
+      - show: yelbegen
+        sfx: ejderha_kukreme
+        tr: "Gece köpekler susar. Obanın ucunda yedi baş ayın önüne dizilir. Burunları havadadır; süt kokusu almışlardır."
+        en: "That night the dogs fall silent. At the edge of the camp seven heads line up against the moon. Their noses are in the air; they have caught the smell of milk."
+      - sfx: kilic_cekme
+        tr: "Obanın erkekleri baltalarla koşar. Biri vurur. Bir baş yere düşer. Kesik yerden buhar çıkar, et kabarır, yeni bir ağız açılır."
+        en: "The men of the clan run out with axes. One of them strikes. A head falls. Steam rises from the stump, the flesh swells and a new mouth opens."
+      - who: yelbegen
+        tr: "Vurun. Yenisi daha aç uyanır."
+        en: "Strike. The new one always wakes hungrier."
+      - show: alkarisi
+        tr: "Al Karısı elinde kovayla çadırın kapısında durur. Ebe arkasından seslenir."
+        en: "Al Karısı stands at the door of the yurt with her bucket. The midwife calls from behind her."
+      - who: ebe
+        tr: "Sakın ona dokunma, kızım."
+        en: "Don't you dare touch it, girl."
+      - tr: "Al Karısı'nın dudağının kenarı kıvrılır. Kovayı yere koyar."
+        en: "The corner of Al Karısı's lip curls. She sets the bucket down."
+      - tr: "Yürür, elini kabaran ete koyar. Buhar kesilir. Et morarır, büzülür. Yeni ağız açılmadan kapanır."
+        en: "She walks up and lays her hand on the swelling flesh. The steam stops. The flesh turns blue and shrivels. The new mouth closes before it can open."
+      - who: yelbegen
+        tr: "Elin... buz gibi."
+        en: "Your hand... is ice."
+      - who: alkarisi
+        tr: "Bilirim."
+        en: "I know."
+      - battle: y_igne
+
+  - id: soguk_el
+    title: { tr: "Soğuk el", en: "A Cold Hand" }
+    music: sessiz
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#2E2622'
+    lines:
+      - tr: "Yelbeğen gider. Çadırda gelinin ateşi düşmüştür. Oğlanınki düşmez. Küçücük göğsü hızlı hızlı inip kalkar."
+        en: "Yelbegen goes. In the yurt the mother's fever has broken. The boy's has not. His tiny chest rises and falls, fast."
+      - show: alkarisi
+        tr: "Al Karısı beşiğin başındadır. Elini uzatır. Delikanlı bıçağına davranır. Gelin onun bileğini tutar."
+        en: "Al Karısı stands over the cradle. She reaches out. The young man goes for his knife. The mother catches him by the wrist."
+      - who: gelin
+        tr: "Bekle."
+        en: "Wait."
+      - tr: "El çocuğun alnına iner. Soğuk, ince, ölü gibi bir el. Çocuk ürperir. Sonra soluğu yavaşlar. Yanaklarının kızılı çekilir."
+        en: "The hand comes down on the child's forehead. A cold, thin hand, like a dead woman's. The child shivers. Then his breathing slows. The red drains from his cheeks."
+      - tr: "Çocuk uykusunda o elin bir parmağını kavrar."
+        en: "In his sleep the child closes his fist around one of the fingers."
+      - show: alkarisi
+        tr: "Al Karısı kımıldamaz. Sabaha kadar öyle durur."
+        en: "Al Karısı does not move. She stands like that until morning."
+
+  - id: kirk
+    title: { tr: "Kırk", en: "Forty" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#4A4438'
+    lines:
+      - who: ebe
+        tr: "Kapısında kırmızı ip olan çadıra girmeyeceksin. Söz ver."
+        en: "You will not enter a yurt with red thread on its door. Give your word."
+      - who: alkarisi
+        tr: "Girerim."
+        en: "I will enter."
+      - tr: "Ebe güler, iğneyi yakasından çeker."
+        en: "The midwife laughs and draws the needle from her collar."
+      - who: ebe
+        tr: "Bir daha söyle."
+        en: "Say it again."
+      - who: alkarisi
+        tr: "Girmem."
+        en: "I will not."
+      - tr: "Ebe iğneyi delikanlının avucuna koyar."
+        en: "The midwife puts the needle in the young man's palm."
+      - who: ebe
+        tr: "Sende dursun. Belli olmaz."
+        en: "You keep it. One never knows."
+      - show: alkarisi
+        tr: "Al Karısı eşikten beşiğe bakar. Parmağını avucunun içine saklamıştır."
+        en: "From the threshold Al Karısı looks at the cradle. She has folded her finger into her palm."
+      - who: alkarisi
+        tr: "Kırk günü dolmadı daha, ebe. Ben gelmem. Ama o kapıya kırk gün boyunca biri hep gelir."
+        en: "His forty days are not up yet, midwife. I will not come. But for forty days something always comes to that door."
+      - tr: "Göğe bakar. Çok yukarıda ak bir kanat bir kez döner."
+        en: "She looks at the sky. High above, a white wing turns once."
+      - who: alkarisi
+        tr: "Onu vuran da kırk gün sayar."
+        en: "Whoever shoots that one counts forty days too."

@@ -307,13 +307,12 @@ class PlayerData {
   /// Açık ve yazılmış ama ana hikaye kapalı bir yayda mı
   /// ([sideStoriesPaused]).
   bool sideLocked(SideStoryDef s) =>
-      s.ready &&
       sideState(s) == SideStoryState.open &&
       sideStoriesPaused(storyDone, away: nextGate(s)!.away);
 
   /// Sıradaki bölümü şimdi oynanabilir mi.
   bool sidePlayable(SideStoryDef s) =>
-      s.ready && sideState(s) == SideStoryState.open && !sideLocked(s);
+      sideState(s) == SideStoryState.open && !sideLocked(s);
 
   /// Savaşın geçtiği bölüm henüz geçilmemiş mi (gelişim yalnız o zaman
   /// kazanılır).

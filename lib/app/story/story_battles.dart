@@ -584,6 +584,116 @@ Map<String, BattleCoach> get _coaches => {
       ),
     },
   ),
+  'y_igne': _heroCoach(
+    'alKarisi',
+    tx('Al Karısı', 'Al Karısı'),
+    [
+      tx(
+        'Gücünün dörtte biri kalınca gider. Ben düşersem başlarını kapatan kalmaz.',
+        'When only a quarter of its strength is left, it will go. If I fall, no one is left to close its wounds.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.healCut, Side.a): tx(
+        'Bitme, küçük baş. Ben sahadayken karşımdakiler eskisi kadar iyileşemez.',
+        'Do not grow, little head. While I am on the field, those before me cannot heal as they used to.',
+      ),
+    },
+  ),
+  'y_kirk': _heroCoach('huma', tx('Hüma', 'Hüma'), [
+    tx(
+      'Kartalların suçu yok, kimse onları geri çağırmadı. İkisini de yorun. Ben düşersem av biter.',
+      'The eagles are not to blame; no one called them back. Tire them both. If I fall, their hunt is over.',
+    ),
+    tx(
+      'Kırk Gün\'ü açınca bana vuranın eli zayıflar. Bırakın bana gelsinler.',
+      'Once I call down Forty Days, whoever strikes me grows weaker. Let them come to me.',
+    ),
+  ]),
+  'y_dolunay': _heroCoach(
+    'yalcuk',
+    tx('Yalçuk', 'Yalchuk'),
+    [
+      tx(
+        'Dördüncü turda dolarım. Beni o vakte dek ayakta tutun.',
+        'On the fourth round I will be full. Keep me standing until then.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.fullMoon, Side.a): tx(
+        'Doldum. Dolunay turunda ışığım üstünüzdedir: hepimiz daha az yara alırız.',
+        'I am full. On the full-moon round my light is over you: we all take less harm.',
+      ),
+    },
+  ),
+  'y_bogaz': _heroCoach(
+    'yutpa',
+    tx('Yutpa', 'Yutpa'),
+    [
+      tx(
+        'Kaçmayan yemek! Son vuruşları bana bırak. Ben düşersem bu ışık boğazımda kalır.',
+        'Food that does not run! Leave the last blows to me. If I fall, this light stays in my throat.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.killStack, Side.a): tx(
+        'Bir tane daha! Düşürdüğüm her düşmanda daha sert vururum.',
+        'One more! With every enemy I bring down, I strike harder.',
+      ),
+    },
+  ),
+  'y_zincir': _heroCoach('itbarak', tx('Itbarak', 'Itbarak'), [
+    tx(
+      'Ötekiler emir kulu. Kardeşim yıkılınca hepsi durur.',
+      'The others only follow orders. Once my brother is down, they will all stop.',
+    ),
+    tx(
+      'Diş Geçirme\'yle ısırdığımı bırakmam: iki sıra yerinden kıpırdayamaz.',
+      'With Sink the Teeth I do not let go of what I bite: it cannot move for two turns.',
+    ),
+  ]),
+  'y_harac': _heroCoach('tepegoz', tx('Tepegöz', 'Tepegöz'), [
+    tx(
+      'Boyu yalan, kabuğu yalan. Boyası akana dek vurun.',
+      'Its height is a lie, its bark is a lie. Strike until the paint runs.',
+    ),
+    tx(
+      'Haraç alınca Kut\'unun ikisi bana geçer. Verecek Kut\'u yoksa canıyla öder.',
+      'When I take Tribute, two of its Kut pass to me. If it has no Kut to give, it pays with its flesh.',
+    ),
+  ]),
+  'y_bas': _heroCoach(
+    'yelbegen',
+    tx('Yelbeğen', 'Yelbegen'),
+    [
+      tx(
+        'Önce bizim başlarımızı kessin. Hepsi düşerse yol kapanır.',
+        'Let it cut our heads first. If they all fall, the road is closed.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.headLost, Side.a): tx(
+        'Bir baş gitti! Kaybettiğim her başta yanımdakiler savaşın sonuna dek daha sert vurur.',
+        'One head gone! With every head I lose, those beside me strike harder until the battle ends.',
+      ),
+    },
+  ),
+  'y_kaf': _heroCoach(
+    'bozkurt',
+    tx('Kurt', 'The Wolf'),
+    [
+      tx(
+        'Kuş önlerini kesiyor. Arkaları bana kaldı. Ben düşersem yuva düşer.',
+        'The bird holds their front. Their rear is mine. If I fall, the nest falls.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.bloodFang, Side.a): tx(
+        'Kan durdurmuyor, sürüyor. Birini düşürünce hemen bir daha vururum.',
+        'The blood does not stop me, it drives me. When I bring one down, I strike again at once.',
+      ),
+    },
+  ),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -684,6 +794,9 @@ String _botName(String tr) => appIsTurkish
         'Talay Han' => 'Talay Khan',
         'Itbaraklar' => 'Itbaraks',
         'Örgülü atlar' => 'The Braided Horses',
+        'Avcı kartallar' => 'Hunting Eagles',
+        'Boyalı göz' => 'The Painted Eye',
+        'Dağın devi' => 'The Giant in the Mountain',
         'Göl kısrağı' => 'The Lake Mare',
         'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,

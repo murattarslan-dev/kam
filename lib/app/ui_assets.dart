@@ -191,6 +191,10 @@ enum UiAsset {
   sideBayanay('heroes/portrait_bayanay_1.webp'),
   sideMerkut('heroes/portrait_merkut_1.webp'),
   sideTalayHan('heroes/portrait_talayHan_1.webp'),
+  sideAlKarisi('heroes/portrait_alKarisi_1.webp'),
+  sideYalcuk('heroes/portrait_yalcuk_1.webp'),
+  sideYutpa('heroes/portrait_yutpa_1.webp'),
+  sideYelbegen('heroes/portrait_yelbegen_1.webp'),
   // Hikaye oynatıcı (Murat'ın Nano Banana görselleri, yeşil zemin silindi).
   // Konuşma kutusu: iki ucu kemik topuzlu rulo parşömen, 1600×598. Rulolar
   // ~100 px, üst/alt kilim şeritleri ~140 px; orta düz parşömen esner.

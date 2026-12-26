@@ -47,6 +47,10 @@ void main() {
     expect(playable(after('b2_7')), contains('sahmeran'));
     expect(playable(after('b3_1')), isNot(contains('abra')));
     expect(playable(after('b3_2')), contains('abra'));
+    expect(playable(after('b2_8')), isNot(contains('alKarisi')));
+    expect(playable(after('b2_9')), contains('alKarisi'));
+    expect(playable(after('b3_8')), isNot(contains('bozkurt')));
+    expect(playable(after('b3_9')), contains('bozkurt'));
   });
 
   test('zincir: her bölüm kendi önceki bölümünü ve öteki kahramanı ister', () {
@@ -61,6 +65,12 @@ void main() {
       ('tulpar', 2, 'b2_1', {'merkut': 1, 'tulpar': 1}),
       ('kambar', 2, 'b2_3', {'kambar': 1}),
       ('talayHan', 1, 'b2_3', {'kambar': 2}),
+      ('huma', 2, 'b2_9', {'alKarisi': 1, 'huma': 1}),
+      ('tepegoz', 2, 'b2_5', {'huma': 1, 'tepegoz': 1}),
+      ('itbarak', 2, 'b3_4', {'itbarak': 1}),
+      ('yalcuk', 1, 'b3_3', {'huma': 2}),
+      ('yutpa', 1, 'b3_3', {'yalcuk': 1}),
+      ('yelbegen', 1, 'b3_9', {'alKarisi': 1}),
     ]) {
       expect(next(after(chapter, need), id), episode, reason: '$id $episode');
       for (final o in need.keys) {
@@ -173,6 +183,5 @@ void main() {
       for (final s in sideStoryDefs)
         for (var e = 0; e < s.written; e++) s.episodeId(e),
     });
-    expect(def('bozkurt').ready, isFalse);
   });
 }
