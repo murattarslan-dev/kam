@@ -333,13 +333,26 @@ class ArenaView extends StatelessWidget {
                     ],
                   ],
                 ),
-                Text(
-                  kamNum(v.hp),
-                  style: const TextStyle(
-                    fontFamily: KamFonts.title,
-                    fontSize: 9,
-                    color: Colors.white70,
-                    shadows: [Shadow(blurRadius: 3)],
+                // Zemin her renk olabilir (kar, ateş, parlama): sayı koyu
+                // bir plakada durur.
+                Container(
+                  margin: const EdgeInsets.only(top: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xB3000000),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    kamNum(v.hp),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      fontFamily: KamFonts.title,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                      height: 1.15,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
