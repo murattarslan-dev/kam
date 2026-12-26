@@ -451,6 +451,15 @@ const Map<String, String> storyBattleChapter = {
   'y_binici': 'y_tulpar_3',
   'y_dip': 'y_abra_3',
   'y_tasima': 'y_semruk_3',
+  'y_kirbac': 'y_talayHan_3',
+  'y_tutulma': 'y_yutpa_3',
+  'y_ayisigi': 'y_yalcuk_3',
+  'y_binis': 'y_alKarisi_3',
+  'y_baslik': 'y_yelbegen_3',
+  'y_yilki': 'y_kambar_3',
+  'y_gidik': 'y_arcura_3',
+  'y_suru': 'y_itbarak_3',
+  'y_boru': 'y_bozkurt_3',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -2790,6 +2799,259 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // Talay Han 3: gölü döven iki kırbaççı. Talay Han düşerse sırtının
+  // ardındaki çocuk açıkta kalır. Töz: Kabaran Deniz.
+  'y_kirbac': _pack(
+    'Kırbaççılar',
+    locked: const {'talayHan'},
+    absent: const {'tepegoz'},
+    pace: const StoryPace(0.4, 1.9),
+    target: const StoryTarget(12, 4),
+    seed: 2446,
+    field: [
+      _awake(Roster.talayHan, tier: 3),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.tepegoz,
+          baseStats: Roster.tepegoz.baseStats.scaled(_yKirbacScale),
+        ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'talayHanDustu',
+        when: UnitIsDead('a_talayHan'),
+        then: [
+          ShowDialogue('Talay Han düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Yutpa 3: güneşi arkasına alan okçular. Töz: Gün Tutulması.
+  'y_tutulma': _pack(
+    'Akıncı okçular',
+    locked: const {'yutpa'},
+    absent: const {'bayanay'},
+    pace: const StoryPace(0.45, 1.8),
+    target: const StoryTarget(12, 4),
+    seed: 2447,
+    field: [
+      _awake(Roster.yutpa, tier: 3),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++)
+        UnitSetup(
+          def: Roster.bayanay,
+          baseStats: Roster.bayanay.baseStats.scaled(_yTutulmaScale),
+        ),
+    ],
+  ),
+  // Yalçuk 3: yataktan yatağa geçen iki humma; dostlar yaralı girer.
+  // Töz: Ay Işığı.
+  'y_ayisigi': _pack(
+    'Kara humma',
+    locked: const {'yalcuk'},
+    absent: const {'alKarisi'},
+    pace: const StoryPace(0.45, 1.8),
+    target: const StoryTarget(12, 4),
+    seed: 2448,
+    field: [
+      _awake(Roster.yalcuk, tier: 3),
+      const UnitSetup(def: Roster.dagHani, hpRatio: 0.7),
+      const UnitSetup(def: Roster.kambar, hpRatio: 0.7),
+    ],
+    enemies: [
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.alKarisi,
+          baseStats: Roster.alKarisi.baseStats.scaled(_yAyIsigiScale),
+        ),
+    ],
+  ),
+  // Al Karısı 3: ordugâhın üç gece nöbetçisi; yalnız Al Karısı ile
+  // Tulpar. Töz: Gece Binişi.
+  'y_binis': _pack(
+    'Gece nöbetçileri',
+    openTeam: false,
+    locked: const {'alKarisi', 'tulpar'},
+    pace: const StoryPace(0.35, 1.2),
+    target: const StoryTarget(12, 4),
+    seed: 2449,
+    field: [
+      _awake(Roster.alKarisi, tier: 3),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++)
+        UnitSetup(
+          def: Roster.kambar,
+          baseStats: Roster.kambar.baseStats.scaled(_yBinisScale),
+        ),
+    ],
+  ),
+  // Yelbeğen 3: kayınbabanın boynuzlu bekçisi. Töz: Yeniden Biten Baş.
+  'y_baslik': _pack(
+    'Boynuzlu bekçi',
+    locked: const {'yelbegen'},
+    absent: const {'kambar'},
+    pace: const StoryPace(0.45, 1.8),
+    target: const StoryTarget(12, 4),
+    seed: 2450,
+    field: [
+      _awake(Roster.yelbegen, tier: 3, hpRatio: 0.7),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.kambar,
+        ownedTier: 3,
+        startTier: 3,
+        baseStats: Roster.kambar.baseStats.scaled(_yBaslikScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'bekciKacar',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Bekçi kalkanını bırakıp kaçtı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Kambar 3: zincirden doğan üç demir gölge. Töz: Yılkı Akını.
+  'y_yilki': _pack(
+    'Demir gölgeler',
+    locked: const {'kambar', 'tulpar'},
+    absent: const {'arcura'},
+    pace: const StoryPace(0.45, 1.8),
+    target: const StoryTarget(12, 4),
+    seed: 2451,
+    field: [
+      _awake(Roster.kambar, tier: 3),
+      const UnitSetup(def: Roster.tulpar),
+      const UnitSetup(def: Roster.dagHani),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++)
+        UnitSetup(
+          def: Roster.arcura,
+          ownedTier: 2,
+          startTier: 2,
+          baseStats: Roster.arcura.baseStats.scaled(_yYilkiScale),
+        ),
+    ],
+  ),
+  // Arçura 3: Gökbörü'yü tanıyan yaşlı arçura. Töz: Gıdıklama.
+  'y_gidik': _pack(
+    'Yaşlı arçura',
+    guests: const {'bozkurt'},
+    locked: const {'arcura'},
+    pace: const StoryPace(0.75, 1.3),
+    target: const StoryTarget(12, 4),
+    seed: 2452,
+    field: [
+      _awake(Roster.arcura, tier: 3),
+      const UnitSetup(
+        def: Roster.bozkurt,
+        id: 'a_bozkurt',
+        ownedTier: 3,
+        startTier: 3,
+        hpRatio: 0.7,
+      ),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.arcura,
+        ownedTier: 3,
+        startTier: 3,
+        baseStats: Roster.arcura.baseStats.scaled(_yGidikScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'yasliGuler',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Yaşlı arçura gülmekten yere oturdu'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Itbarak 3: kardeşi zincire vuran yağmacılar. Töz: Sürü Saldırısı.
+  'y_suru': _pack(
+    'Yağmacılar',
+    guests: const {'bozkurt'},
+    locked: const {'itbarak'},
+    absent: const {'kambar'},
+    pace: const StoryPace(0.45, 1.8),
+    target: const StoryTarget(12, 4),
+    seed: 2453,
+    field: [
+      _awake(Roster.itbarak, tier: 3),
+      const UnitSetup(
+        def: Roster.bozkurt,
+        id: 'a_bozkurt',
+        ownedTier: 3,
+        startTier: 3,
+      ),
+      const UnitSetup(def: Roster.dagHani),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++)
+        UnitSetup(
+          def: Roster.kambar,
+          baseStats: Roster.kambar.baseStats.scaled(_ySuruScale),
+        ),
+    ],
+  ),
+  // Bozkurt 3: çocuğun göğsündeki yek ile iki gölge; yalnız kurt ile
+  // babanın Hüma'sı. Töz: Börü Yüreği.
+  'y_boru': _pack(
+    'Yek',
+    openTeam: false,
+    guests: const {'bozkurt', 'huma'},
+    pace: const StoryPace(0.5, 1.2),
+    target: const StoryTarget(14, 4),
+    seed: 2454,
+    field: [
+      _awake(Roster.bozkurt, tier: 3),
+      const UnitSetup(def: Roster.huma, id: 'a_huma'),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.alKarisi,
+        ownedTier: 2,
+        startTier: 2,
+        baseStats: Roster.alKarisi.baseStats.scaled(_yBoruScale),
+      ),
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.alKarisi,
+          baseStats: Roster.alKarisi.baseStats.scaled(_yBoruScale),
+        ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'bozkurtDustu',
+        when: UnitIsDead('a_bozkurt'),
+        then: [
+          ShowDialogue('Kurt düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -2984,3 +3246,12 @@ const double _ySonOkScale = 1.4;
 const double _yBiniciScale = 2.2;
 const double _yDipScale = 1.2;
 const double _yTasimaScale = 2.6;
+const double _yKirbacScale = 1.55;
+const double _yTutulmaScale = 1.9;
+const double _yAyIsigiScale = 2.3;
+const double _yBinisScale = 1.3;
+const double _yBaslikScale = 2.1;
+const double _yYilkiScale = 1.15;
+const double _yGidikScale = 1.9;
+const double _ySuruScale = 1.85;
+const double _yBoruScale = 0.62;

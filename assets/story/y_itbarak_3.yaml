@@ -1,0 +1,180 @@
+# Itbarak yan hikayesi 3 · Kurt ile it
+#
+# Töz: Sürü Saldırısı. Gökbörü ile Itbarak ağıl gecesinden (p1) beri ilk kez
+# yan yana. Kardeş y_itbarak_2'de tek başına gitmişti.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_itbarak_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    hero: itbarak  # oyuncunun kademesiyle
+    side: left
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+  kardes:
+    tr: "Kardeş"
+    en: "The Brother"
+    portrait: ../ui/heroes/hero_itbarak_3.webp
+    cutout: true
+    side: right
+  yagmaci:
+    tr: "Yağmacı başı"
+    en: "The Raider Chief"
+    portrait: portrait_yagmaci_{face}.webp
+    faces: 3
+    side: right
+
+scenes:
+  - id: on_adim
+    title: { tr: "On adım", en: "Ten Paces" }
+    music: gergin
+    ambience: dere
+    bg: bg_b3_irmak.jpg
+    tint: '#2E3A44'
+    lines:
+      - tr: "Irmak kıyısı. Itbarak ateşten on adım ötede durur. Ardında on iki genç, birbirine sokulmuş."
+        en: "The riverbank. Itbarak stands ten paces from the fire. Behind it twelve young ones huddle together."
+      - show: bozkurt
+        sfx: bozkurt_hirlama
+        tr: "Gökbörü ayağa kalkar."
+        en: "Gökbörü gets to its feet."
+      - who: bozkurt
+        tr: "O gece dişim boynundaydı."
+        en: "That night my teeth were at your neck."
+      - who: itbarak
+        tr: "Biliyorum. Adam, bırak onu, dedi."
+        en: "I know. The man said, let him go."
+      - who: bozkurt
+        tr: "O dedi. Ben demedim."
+        en: "He said it. I did not."
+      - show: itbarak
+        tr: "Itbarak boynunu uzatmaz bu kez. Başını da eğmez."
+        en: "This time Itbarak does not bare its neck. It does not lower its head either."
+      - who: itbarak
+        tr: "Yardıma geldim. İstemeye."
+        en: "I came for help. To ask for it."
+
+  - id: zincirin_ucu
+    title: { tr: "Zincirin ucu", en: "The End of the Chain" }
+    music: kederli
+    ambience: dere
+    bg: bg_b3_irmak.jpg
+    tint: '#28343E'
+    lines:
+      - who: itbarak
+        tr: "Yağmacılar kardeşimi tuttu. Satacak sürüsü kalmamış. Onu zincire vurdular."
+        en: "The raiders have my brother. He had no pack left to sell. They put him on the chain."
+      - who: delikanli
+        face: 3
+        tr: "O seni kaç kere sattı!"
+        en: "He sold you I don't know how many times!"
+      - who: itbarak
+        tr: "Sattı."
+        en: "He did."
+      - tr: "Gençlerden biri inler. Boynundaki tüyler halkanın yerinde hâlâ çıkmamıştır."
+        en: "One of the young ones whimpers. Where the collar was, its fur has still not grown back."
+      - who: bozkurt
+        tr: "O kaçtı. O gece. Ardından ben koştum, yetişemedim."
+        en: "He ran. That night. I went after him and couldn't catch him."
+      - who: itbarak
+        tr: "Şimdi kaçamıyor."
+        en: "He can't run now."
+      - tr: "Gökbörü ateşe bakar. Uzun uzun."
+        en: "Gökbörü looks into the fire for a long time."
+      - who: bozkurt
+        tr: "Sürü önce kimi ısırır?"
+        en: "Who does the pack bite first?"
+      - who: itbarak
+        tr: "Beraber ısırır."
+        en: "It bites together."
+
+  - id: iki_uluma
+    title: { tr: "Kurt ile it", en: "Wolf and Hound" }
+    music: destansi
+    ambience: gece_orman
+    bg: bg_b1_kervan.jpg
+    tint: '#1E1C26'
+    lines:
+      - tr: "Gece. Yağmacı ordugâhı. Kardeş bir direğe bağlıdır. İki yağmacı ona taş atar, güler."
+        en: "Night. The raiders' camp. The brother is chained to a post. Two raiders throw stones at him and laugh."
+      - show: yagmaci
+        tr: "Ulumalar başlar. Kuzeyden bir kurt, güneyden bir it. Yağmacılar iki yana birden döner."
+        en: "The howling begins. A wolf from the north, a hound from the south. The raiders turn both ways at once."
+      - who: yagmaci
+        tr: "Kaç kişiler?"
+        en: "How many are there?"
+      - show: kardes
+        tr: "Kardeş başını kaldırır. Bu ulumanın birini bilir."
+        en: "The brother raises its head. It knows one of those howls."
+      - show: itbarak
+        tr: "Karanlıktan bir sağlam basış, bir sürtme gelir. On iki kez daha: bir basış, bir sürtme."
+        en: "Out of the dark comes one sound step, one drag. And twelve times more: a step, a drag."
+      - battle: y_suru
+
+  - id: aman
+    title: { tr: "Aman", en: "Mercy" }
+    music: kederli
+    ambience: gece_orman
+    bg: bg_b1_kervan.jpg
+    tint: '#24202A'
+    lines:
+      - sfx: zincir_kirilma
+        tr: "Itbarak dişleriyle halkayı kırar. Kardeş yere çöker."
+        en: "Itbarak breaks the collar with its teeth. The brother sinks to the ground."
+      - show: kardes
+        tr: "Gökbörü tepesine dikilir. Dişleri kardeşin boynundadır, tam o gece varamadığı yerde."
+        en: "Gökbörü stands over it. Its teeth are at the brother's neck, exactly where they could not reach that night."
+      - tr: "Kimse bir şey söylemez. Itbarak da söylemez."
+        en: "No one says anything. Neither does Itbarak."
+      - who: kardes
+        tr: "Aman."
+        en: "Mercy."
+      - tr: "Çok kısık bir sestir. Yine de on iki genç de duyar."
+        en: "It is a very small sound. All twelve of the young ones hear it all the same."
+      - show: bozkurt
+        tr: "Kurt dişlerini çeker."
+        en: "The wolf takes away its teeth."
+      - who: bozkurt
+        tr: "Aman dileyene diş geçirilmez."
+        en: "You don't sink your teeth into one who begs for mercy."
+      - tr: "Bu kez bunu ona kimse söylememiştir."
+        en: "This time no one has told it so."
+
+  - id: yan_yana
+    title: { tr: "Yan yana", en: "Side by Side" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b3_irmak.jpg
+    tint: '#4A5648'
+    lines:
+      - tr: "Şafak. Sürü ırmaktan su içer. Kardeş en arkadadır, kimseye bakmaz. En küçük yavru gelir, onun yanında içer."
+        en: "Dawn. The pack drinks from the river. The brother is last of all and looks at no one. The smallest pup comes and drinks beside it."
+      - show: itbarak
+        tr: "Itbarak ile Gökbörü kıyıda yan yana oturur. Aralarında bir kol boyu vardır."
+        en: "Itbarak and Gökbörü sit side by side on the bank, an arm's length apart."
+      - who: bozkurt
+        tr: "O adam ne dedi sana? Giderken?"
+        en: "What did that man say to you? When you left?"
+      - who: itbarak
+        tr: "Bir şey demedi. Arkamdan baktı."
+        en: "Nothing. He watched me go."
+      - tr: "Kurdun kulağı seğirir."
+        en: "The wolf's ear twitches."
+      - who: bozkurt
+        tr: "Bana da bir gece öyle baktı. Göç yolunda."
+        en: "One night he looked at me like that too. On the migration road."
+      - who: delikanli
+        tr: "Anlat."
+        en: "Tell me."

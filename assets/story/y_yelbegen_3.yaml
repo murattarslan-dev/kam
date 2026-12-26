@@ -1,0 +1,189 @@
+# Yelbeğen yan hikayesi 3 · Başlık
+#
+# Töz: Yeniden Biten Baş. Masal ve küçük kız y_yelbegen_1'dendir. Başlık
+# olarak dev başı istemek masallarda sık geçer.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yelbegen_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    hero: yelbegen  # oyuncunun kademesiyle
+    side: left
+  uyanik:
+    tr: "Uyanık baş"
+    en: "The Wakeful Head"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+  obur:
+    tr: "Obur baş"
+    en: "The Greedy Head"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+  yigit:
+    tr: "Damat"
+    en: "The Bridegroom"
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+  boga:
+    tr: "Boynuzlu bekçi"
+    en: "The Horned Guard"
+    portrait: ../ui/heroes/hero_kambar_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: balta
+    title: { tr: "Balta", en: "The Axe" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_p1_aciklik.jpg
+    tint: '#4A4C3A'
+    lines:
+      - tr: "Bir yiğit baltasını kaldırır. Elleri titrer. Karşısında yedi baş ona ilgiyle bakar."
+        en: "A youth raises his axe. His hands are shaking. Seven heads look at him with interest."
+      - who: yigit
+        tr: "Yelbeğen! Başını almaya geldim!"
+        en: "Yelbegen! I have come for your head!"
+      - who: yelbegen
+        tr: "Hangisini?"
+        en: "Which one?"
+      - tr: "Yiğit bunu düşünmemiştir."
+        en: "The youth had not thought about that."
+      - who: kiz
+        tr: "Masaldaki bu!"
+        en: "He's the one from the story!"
+      - who: uyanik
+        tr: "Ne için istiyorsun?"
+        en: "What do you want it for?"
+      - who: yigit
+        tr: "Kayınbabam istedi. Başlık parası. Başka bir şeyim yok benim."
+        en: "My father-in-law asked for it. As the bride price. I have nothing else."
+
+  - id: hangi_bas
+    title: { tr: "Hangi baş", en: "Which Head" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_p1_aciklik.jpg
+    tint: '#4C4A38'
+    lines:
+      - tr: "Yedi baş bir araya eğilir, fısıldaşır. Fısıltıları çok yüksektir."
+        en: "Seven heads lean together and whisper. They whisper very loudly."
+      - who: obur
+        tr: "Benimkini vermem. Yemek yiyorum ben onunla."
+        en: "Not mine. I eat with it."
+      - who: uyanik
+        tr: "Geçen sefer hep benimki gitti."
+        en: "Last time it was always mine."
+      - who: kiz
+        tr: "Yeniden çıkıyor mu?"
+        en: "Does it grow back?"
+      - who: uyanik
+        tr: "Çıkıyor. Ama biraz şaşkın çıkıyor."
+        en: "It does. But it comes out a little dazed."
+      - tr: "Yiğit baltasını yere indirir, üstüne oturur."
+        en: "The youth lowers his axe and sits down on it."
+      - who: yigit
+        tr: "Boş verin. Zaten vuramazdım."
+        en: "Never mind. I couldn't have done it anyway."
+      - tr: "Yedi baş susar."
+        en: "Seven heads go quiet."
+      - who: obur
+        tr: "Seviyor musun kızı?"
+        en: "Do you love her?"
+
+  - id: bekci
+    title: { tr: "Boynuzlu bekçi", en: "The Horned Guard" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_p1_aciklik.jpg
+    tint: '#34302A'
+    lines:
+      - show: boga
+        sfx: deprem
+        fx: shake
+        tr: "Yer sarsılır. Tepeden dört nala boynuzlu bir bekçi iner; mızrağı ağaç boyundadır."
+        en: "The ground shakes. A horned guard gallops down the hill with a spear as long as a tree."
+      - who: yigit
+        tr: "Kayınbabamın bekçisi. Eli boş dönersem kapıdan sokmayacaktı. Bekleyememiş."
+        en: "My father-in-law's guard. He was to turn me away if I came back empty-handed. He couldn't wait."
+      - tr: "Bekçi yiğidin üstüne sürer. Obur baş önüne uzanır."
+        en: "The guard charges the youth. The greedy head stretches out in front of him."
+      - sfx: darbe
+        tr: "Mızrak iner. Obur baş yere düşer."
+        en: "The spear comes down. The greedy head falls to the ground."
+      - show: yelbegen
+        tr: "Altı baş kesik yere bakar. Sonra bekçiye."
+        en: "Six heads look at the stump. Then at the guard."
+      - who: yelbegen
+        tr: "O bizim en sevdiğimizdi!"
+        en: "He was our favorite!"
+      - tr: "Et kabarır. Yeni bir ağız açılır."
+        en: "The flesh swells. A new mouth opens."
+      - battle: y_baslik
+
+  - id: hediye
+    title: { tr: "Hediye", en: "The Gift" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_p1_aciklik.jpg
+    tint: '#4E4A3A'
+    lines:
+      - tr: "Bekçi kalkanını bırakıp kaçar. Yerde kocaman bir baş yatar."
+        en: "The guard drops his shield and flees. An enormous head lies on the ground."
+      - show: uyanik
+        tr: "Uyanık baş onu burnuyla yiğide iter."
+        en: "The wakeful head nudges it toward the youth with its nose."
+      - who: uyanik
+        tr: "Al. Nasılsa düştü."
+        en: "Take it. It came off anyway."
+      - who: yigit
+        tr: "Ama ben kesmedim."
+        en: "But I didn't cut it off."
+      - who: uyanik
+        tr: "Masalda öyle anlatırsın."
+        en: "Tell it that way in the story."
+      - who: kiz
+        tr: "Hayır. Doğrusunu anlat."
+        en: "No. Tell it the way it was."
+      - tr: "Kesik yerden küçük, buruşuk, sersem bir baş çıkar. Çevresine bakınır."
+        en: "From the stump comes a small, wrinkled, dazed head. It looks around."
+      - who: obur
+        tr: "Yemek var mı?"
+        en: "Is there any food?"
+      - tr: "Altı baş birden rahat bir soluk alır."
+        en: "Six heads breathe a sigh of relief."
+
+  - id: dugun
+    title: { tr: "Düğün", en: "The Wedding" }
+    music: mutlu
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#4A3428'
+    lines:
+      - tr: "Kırk gün sonra, bir düğün ateşi. En uzakta, karanlığın kıyısında yedi baş dizilmiştir. Kimse kaçmaz."
+        en: "Forty days later, a wedding fire. At the far edge, where the dark begins, seven heads are lined up in a row. No one runs away."
+      - tr: "Gelin elinde kocaman bir kazanla gelir, önlerine koyar. Yedi kaşık vardır içinde."
+        en: "The bride comes with an enormous cauldron and sets it before them. There are seven spoons in it."
+      - who: kiz
+        tr: "Masalın sonunu buldum."
+        en: "I've found the end of the story."
+      - who: uyanik
+        tr: "Başımızı kesiyorlar mı?"
+        en: "Do they cut off our heads?"
+      - who: kiz
+        tr: "Hayır. Yemeğe çağırıyorlar."
+        en: "No. They invite you to dinner."
+      - show: yelbegen
+        tr: "Bu kez bütün başlar aynı anda çiğner."
+        en: "This time all the heads chew at once."

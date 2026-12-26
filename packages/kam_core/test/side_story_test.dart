@@ -90,6 +90,15 @@ void main() {
       ('bayanay', 3, 'b3_3', {'sahmeran': 3, 'bayanay': 2}),
       ('semruk', 3, 'b3_9', {'bayanay': 3, 'semruk': 2}),
       ('abra', 3, 'b3_9', {'semruk': 3, 'abra': 2}),
+      ('talayHan', 3, 'b3_9', {'abra': 3, 'talayHan': 2}),
+      ('yutpa', 3, 'b3_9', {'talayHan': 3, 'yutpa': 2}),
+      ('yalcuk', 3, 'b3_9', {'yutpa': 3, 'yalcuk': 2}),
+      ('alKarisi', 3, 'b3_9', {'yalcuk': 3, 'alKarisi': 2}),
+      ('yelbegen', 3, 'b3_9', {'alKarisi': 3, 'yelbegen': 2}),
+      ('kambar', 3, 'b3_10', {'tulpar': 3, 'kambar': 2}),
+      ('arcura', 3, 'b3_9', {'bozkurt': 2, 'arcura': 2}),
+      ('itbarak', 3, 'b3_10', {'arcura': 3, 'itbarak': 2}),
+      ('bozkurt', 3, 'b3_10', {'itbarak': 3, 'bozkurt': 2}),
     ]) {
       expect(next(after(chapter, need), id), episode, reason: '$id $episode');
       for (final o in need.keys) {
