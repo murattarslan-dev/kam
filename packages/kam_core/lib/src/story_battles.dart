@@ -432,6 +432,16 @@ const Map<String, String> storyBattleChapter = {
   'y_harac': 'y_tepegoz_2',
   'y_bas': 'y_yelbegen_1',
   'y_kaf': 'y_bozkurt_1',
+  'y_isik': 'y_merkut_2',
+  'y_ilksu': 'y_sahmeran_2',
+  'y_yarim': 'y_bayanay_2',
+  'y_hilal': 'y_yalcuk_2',
+  'y_gomlek': 'y_abra_2',
+  'y_med': 'y_talayHan_2',
+  'y_muska': 'y_yutpa_2',
+  'y_ciger': 'y_alKarisi_2',
+  'y_nobet': 'y_yelbegen_2',
+  'y_uluma': 'y_bozkurt_2',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -2136,6 +2146,347 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // Merküt 2: düşen kutu fener edinen iki yanık arçura. Töz: Kut Taşıyan.
+  'y_isik': _pack(
+    'Yanık arçuralar',
+    locked: const {'merkut', 'kambar'},
+    pace: const StoryPace(0.6, 1.6),
+    target: const StoryTarget(8, 2),
+    seed: 2427,
+    field: [
+      _awake(Roster.merkut),
+      const UnitSetup(def: Roster.kambar),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.arcura,
+          baseStats: Roster.arcura.baseStats.scaled(_yIsikScale),
+        ),
+    ],
+  ),
+  // Şahmeran 2: vezirin iki yılan kartalı; Şahmeran düşerse kaybedilir.
+  // Töz: İlk Su.
+  'y_ilksu': _pack(
+    'Yılan kartalları',
+    locked: const {'sahmeran'},
+    pace: const StoryPace(0.45, 1.8),
+    target: const StoryTarget(10, 3),
+    seed: 2428,
+    field: [
+      _awake(Roster.sahmeran),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      for (var i = 0; i < 2; i++)
+        UnitSetup(
+          def: Roster.merkut,
+          baseStats: Roster.merkut.baseStats.scaled(_yIlkSuScale),
+        ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'sahmeranDustu',
+        when: UnitIsDead('a_sahmeran'),
+        then: [
+          ShowDialogue('Şahmeran düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Bayanay 2: gözünden vurulmuş, acıdan kör arçura; yarısına inince
+  // demir düşer. Delikanlı orada değil. Töz: Av İzi.
+  'y_yarim': _pack(
+    'Kör arçura',
+    openTeam: false,
+    locked: const {'bayanay', 'arcura'},
+    pace: const StoryPace(0.7, 1),
+    target: const StoryTarget(10, 3),
+    seed: 2429,
+    field: [
+      _awake(Roster.bayanay),
+      const UnitSetup(def: Roster.arcura),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.arcura,
+        ownedTier: 3,
+        startTier: 3,
+        baseStats: Roster.arcura.baseStats.scaled(_yYarimScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'demirDuser',
+        when: UnitHpBelow('b0', 0.4),
+        then: [
+          ShowDialogue('Demir yerinden çıktı, dev duruldu'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Yalçuk 2: saçısı unutulmuş, savunması kalın dağ. Töz: Hilal Boynuz.
+  'y_hilal': _pack(
+    'Küsen dağ',
+    locked: const {'yalcuk'},
+    absent: const {'dagHani'},
+    pace: const StoryPace(0.35, 1.9),
+    target: const StoryTarget(11, 3),
+    seed: 2430,
+    field: [
+      _awake(Roster.yalcuk),
+      const UnitSetup(def: Roster.kambar),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.dagHani,
+        ownedTier: 2,
+        startTier: 2,
+        baseStats: Roster.dagHani.baseStats.scaled(_yHilalScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'kabukYarilir',
+        when: UnitHpBelow('b0', 0.25),
+        then: [
+          ShowDialogue('Dağın kabuğu yarıldı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Abra 2: kapıda bıraktığı kendi derisi. Töz: Girdap.
+  'y_gomlek': _pack(
+    'Boş gömlek',
+    locked: const {'abra'},
+    pace: const StoryPace(0.4, 1.8),
+    target: const StoryTarget(11, 3),
+    seed: 2431,
+    field: [
+      _awake(Roster.abra),
+      const UnitSetup(def: Roster.kambar),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.abra,
+        ownedTier: 2,
+        startTier: 2,
+        baseStats: Roster.abra.baseStats.scaled(_yGomlekScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'gomlekBosalir',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Gömleğin içindeki deniz boşaldı'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Talay Han 2: kayıkları ateşle çağıran dev; Kambar yaralı başlar.
+  // Talay Han düşerse kaybedilir. Töz: Gelgit.
+  'y_med': _pack(
+    'Fener devi',
+    locked: const {'talayHan', 'kambar'},
+    absent: const {'tepegoz'},
+    pace: const StoryPace(0.4, 1.8),
+    target: const StoryTarget(11, 3),
+    seed: 2432,
+    field: [
+      _awake(Roster.talayHan),
+      const UnitSetup(def: Roster.kambar, hpRatio: 0.6),
+      const UnitSetup(def: Roster.tulpar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.tepegoz,
+        ownedTier: 2,
+        startTier: 2,
+        baseStats: Roster.tepegoz.baseStats.scaled(_yMedScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'talayHanDustu',
+        when: UnitIsDead('a_talayHan'),
+        then: [
+          ShowDialogue('Talay Han düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      const ScenarioEvent(
+        id: 'fenerDuser',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Devin feneri kuma düştü'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Yutpa 2: kara kamın muskalı aygırı. Muskalar 1., 3., 5. turda
+  // parlar; Bir Lokma hepsini siler. Töz: Bir Lokma.
+  'y_muska': _pack(
+    'Muskalı aygır',
+    locked: const {'yutpa', 'kambar'},
+    pace: const StoryPace(0.42, 1.4),
+    target: const StoryTarget(11, 3),
+    seed: 2433,
+    field: [
+      _awake(Roster.yutpa),
+      const UnitSetup(def: Roster.kambar),
+      const UnitSetup(def: Roster.abra),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.kambar,
+        ownedTier: 2,
+        startTier: 2,
+        baseStats: Roster.kambar.baseStats.scaled(_yMuskaScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'muska1',
+        when: RoundReached(1),
+        then: [
+          ShowDialogue('Muskalar parlıyor: aygır sert vuruyor, az yaralanıyor'),
+          AddStatus('b0', StatusKind.attackBuff, 0.3, 99, source: 'muska'),
+          AddStatus('b0', StatusKind.damageReduction, 0.3, 99, source: 'muska'),
+        ],
+      ),
+      const ScenarioEvent(
+        id: 'muska3',
+        when: RoundReached(3),
+        then: [
+          ShowDialogue('Muskalar parlıyor: aygır sert vuruyor, az yaralanıyor'),
+          AddStatus('b0', StatusKind.attackBuff, 0.3, 99, source: 'muska'),
+          AddStatus('b0', StatusKind.damageReduction, 0.3, 99, source: 'muska'),
+        ],
+      ),
+      const ScenarioEvent(
+        id: 'muska5',
+        when: RoundReached(5),
+        then: [
+          ShowDialogue('Muskalar parlıyor: aygır sert vuruyor, az yaralanıyor'),
+          AddStatus('b0', StatusKind.attackBuff, 0.3, 99, source: 'muska'),
+          AddStatus('b0', StatusKind.damageReduction, 0.3, 99, source: 'muska'),
+        ],
+      ),
+      const ScenarioEvent(
+        id: 'sonKese',
+        when: UnitHpBelow('b0', 0.2),
+        then: [
+          ShowDialogue('Son muska da koptu'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
+  // Al Karısı 2: ciğeri dereye götüren kara albastı. Al Karısı düşerse
+  // kaybedilir. Töz: Ciğer Çalma.
+  'y_ciger': _pack(
+    'Kara albastı',
+    locked: const {'alKarisi'},
+    pace: const StoryPace(0.55, 1.8),
+    target: const StoryTarget(11, 3),
+    seed: 2434,
+    field: [
+      _awake(Roster.alKarisi),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      UnitSetup(
+        def: Roster.alKarisi,
+        ownedTier: 3,
+        startTier: 3,
+        baseStats: Roster.alKarisi.baseStats.scaled(_yCigerScale),
+      ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'alKarisiDustu',
+        when: UnitIsDead('a_alKarisi'),
+        then: [
+          ShowDialogue('Al Karısı düştü, ciğer suya değdi'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Yelbeğen 2: uyuyan başlara inen kuzgunlar. Yelbeğen düşerse
+  // kaybedilir. Töz: Yedi Ağız.
+  'y_nobet': _pack(
+    'Kuzgunlar',
+    locked: const {'yelbegen'},
+    pace: const StoryPace(0.5, 1.6),
+    target: const StoryTarget(14, 4),
+    tankFirst: false,
+    seed: 2435,
+    field: [
+      _awake(Roster.yelbegen, tier: 3),
+      const UnitSetup(def: Roster.dagHani),
+      const UnitSetup(def: Roster.kambar),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++)
+        UnitSetup(
+          def: Roster.merkut,
+          baseStats: Roster.merkut.baseStats.scaled(_yNobetScale),
+        ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'yelbegenDustu',
+        when: UnitIsDead('a_yelbegen'),
+        then: [
+          ShowDialogue('Son baş da kapandı'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
+  // Bozkurt 2: çukuru saran üç arçura, yaralı kurt ile babanın Hüma'sı.
+  // Töz: Uluma.
+  'y_uluma': _pack(
+    'Arçuralar',
+    openTeam: false,
+    guests: const {'bozkurt', 'huma'},
+    pace: const StoryPace(0.5, 1),
+    target: const StoryTarget(14, 4),
+    seed: 2436,
+    field: [
+      _awake(Roster.bozkurt, hpRatio: 0.6),
+      const UnitSetup(def: Roster.huma, id: 'a_huma'),
+    ],
+    enemies: [
+      for (var i = 0; i < 3; i++)
+        UnitSetup(
+          def: Roster.arcura,
+          baseStats: Roster.arcura.baseStats.scaled(_yUlumaScale),
+        ),
+    ],
+    scenario: [
+      const ScenarioEvent(
+        id: 'bozkurtDustu',
+        when: UnitIsDead('a_bozkurt'),
+        then: [
+          ShowDialogue('Kurt düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -2311,3 +2662,13 @@ const double _yZincirSuruScale = 0.95;
 const double _yHaracScale = 3.6;
 const double _yBasScale = 1.4;
 const double _yKafScale = 1.3;
+const double _yIsikScale = 1.6;
+const double _yIlkSuScale = 2.0;
+const double _yYarimScale = 1.6;
+const double _yHilalScale = 2.6;
+const double _yGomlekScale = 3.3;
+const double _yMedScale = 1.9;
+const double _yMuskaScale = 2.8;
+const double _yCigerScale = 2.3;
+const double _yNobetScale = 1.85;
+const double _yUlumaScale = 0.95;

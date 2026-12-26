@@ -850,6 +850,19 @@ String scenarioLine(String tr) => appIsTurkish
         'Talay Han düştü' => 'Talay Khan has fallen',
         'Kısrak yorulur, kıyıya yığılır' =>
           'The mare tires and sinks down on the shore',
+        'Son baş da kapandı' => 'The last head has closed its eyes',
+        'Al Karısı düştü, ciğer suya değdi' =>
+          'Al Karısı has fallen; the liver touched the water',
+        'Son muska da koptu' => 'The last charm has come off',
+        'Muskalar parlıyor: aygır sert vuruyor, az yaralanıyor' =>
+          'The charms flare: the stallion strikes harder and is hurt less',
+        'Devin feneri kuma düştü' => 'The giant\'s lantern fell on the sand',
+        'Gömleğin içindeki deniz boşaldı' =>
+          'The sea inside the skin has drained away',
+        'Dağın kabuğu yarıldı' => 'The mountain\'s shell has split',
+        'Demir yerinden çıktı, dev duruldu' =>
+          'The iron came loose; the giant grew calm',
+        'Şahmeran düştü' => 'Shahmaran has fallen',
         'Kurt düştü' => 'The wolf has fallen',
         'Yelbeğen\'in son başı da düştü' => 'Yelbegen\'s last head has fallen',
         'Boyalı göz aktı, sahte dev küçülüyor' =>

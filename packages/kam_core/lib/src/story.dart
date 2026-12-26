@@ -62,7 +62,7 @@ class SideStoryDef {
 /// bölümün sonu sonraki kahramana işaret eder) Murat 26 Ara.
 /// Bozkurt'un pini Ergenekon'dan çıkınca (3.9) belirir (Murat 25 Ara).
 const List<SideStoryDef> sideStoryDefs = [
-  SideStoryDef('bozkurt', [SideGate('b3_9')]),
+  SideStoryDef('bozkurt', [SideGate('b3_9'), SideGate('b3_9')]),
   SideStoryDef('itbarak', [SideGate('p4'), SideGate('b3_4')]),
   SideStoryDef('dagHani', [
     SideGate('b1_2'),
@@ -76,7 +76,10 @@ const List<SideStoryDef> sideStoryDefs = [
     SideGate('b1_4', after: ('tulpar', 1)),
     SideGate('b2_7', after: ('bayanay', 1)),
   ]),
-  SideStoryDef('abra', [SideGate('b3_2')]),
+  SideStoryDef('abra', [
+    SideGate('b3_2'),
+    SideGate('b3_3', after: ('yalcuk', 2)),
+  ]),
   SideStoryDef('kambar', [SideGate('b1_4'), SideGate('b2_3')]),
   SideStoryDef('huma', [
     SideGate('b2_5'),
@@ -90,16 +93,38 @@ const List<SideStoryDef> sideStoryDefs = [
     SideGate('b1_4', after: ('dagHani', 1)),
     SideGate('b2_5', after: ('huma', 1)),
   ]),
-  SideStoryDef('sahmeran', [SideGate('b2_7', away: true)]),
+  SideStoryDef('sahmeran', [
+    SideGate('b2_7', away: true),
+    SideGate('b2_9', after: ('merkut', 2)),
+  ]),
   SideStoryDef('bayanay', [
     SideGate('b2_7', after: ('sahmeran', 1), away: true),
+    SideGate('b2_9', after: ('sahmeran', 2), away: true),
   ]),
-  SideStoryDef('merkut', [SideGate('b2_1', after: ('semruk', 1))]),
-  SideStoryDef('talayHan', [SideGate('b2_3', after: ('kambar', 2))]),
-  SideStoryDef('alKarisi', [SideGate('b2_9')]),
-  SideStoryDef('yalcuk', [SideGate('b3_3', after: ('huma', 2))]),
-  SideStoryDef('yutpa', [SideGate('b3_3', after: ('yalcuk', 1))]),
-  SideStoryDef('yelbegen', [SideGate('b3_9', after: ('alKarisi', 1))]),
+  SideStoryDef('merkut', [
+    SideGate('b2_1', after: ('semruk', 1)),
+    SideGate('b2_5', after: ('tepegoz', 2)),
+  ]),
+  SideStoryDef('talayHan', [
+    SideGate('b2_3', after: ('kambar', 2)),
+    SideGate('b3_3', after: ('abra', 2)),
+  ]),
+  SideStoryDef('alKarisi', [
+    SideGate('b2_9'),
+    SideGate('b3_3', after: ('yutpa', 2)),
+  ]),
+  SideStoryDef('yalcuk', [
+    SideGate('b3_3', after: ('huma', 2)),
+    SideGate('b3_3', after: ('bayanay', 2)),
+  ]),
+  SideStoryDef('yutpa', [
+    SideGate('b3_3', after: ('yalcuk', 1)),
+    SideGate('b3_3', after: ('talayHan', 2)),
+  ]),
+  SideStoryDef('yelbegen', [
+    SideGate('b3_9', after: ('alKarisi', 1)),
+    SideGate('b3_9', after: ('alKarisi', 2)),
+  ]),
 ];
 
 /// Kahramanın oynanabilen yan hikayesi; yoksa null.

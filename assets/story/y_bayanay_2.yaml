@@ -1,0 +1,171 @@
+# Bayanay yan hikayesi 2 · Yarım av
+#
+# Töz: Av İzi. İnanış: vurduğunu yaralı bırakan avcının kısmeti kesilir;
+# avda iyenin adı yüksek sesle söylenmez. Delikanlı bu bölümde yoktur.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_bayanay_2
+cast:
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    hero: bayanay  # oyuncunun kademesiyle
+    side: left
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura  # oyuncunun kademesiyle
+    side: left
+  avci:
+    tr: "Kısa boylu avcı"
+    en: "The Short Hunter"
+  avci2:
+    tr: "Uzun boylu avcı"
+    en: "The Tall Hunter"
+  kor:
+    tr: "Kör arçura"
+    en: "The Blind Archura"
+    portrait: ../ui/heroes/hero_arcura_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: otuz_dokuz
+    title: { tr: "Otuz dokuz", en: "Thirty-Nine" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p2_orman.jpg
+    tint: '#26301E'
+    lines:
+      - tr: "İki avcı bir kütüğün üstüne geyik dili dizer. Yalnız dillerini almışlardır."
+        en: "Two hunters are lining up deer tongues on a log. The tongues are all they have taken."
+      - who: avci
+        tr: "Otuz dokuz."
+        en: "Thirty-nine."
+      - who: avci2
+        tr: "Kırkıncıyı da vurduk ya. Koşarak gitti."
+        en: "We hit the fortieth too. It ran off."
+      - who: avci
+        tr: "Peşinden gidelim."
+        en: "Let's go after it."
+      - who: avci2
+        tr: "Karanlıkta mı? Bırak, bir yerde düşer."
+        en: "In the dark? Leave it, it'll drop somewhere."
+      - tr: "Ormana doğru döner, ellerini ağzına götürür."
+        en: "He turns to the forest and cups his hands around his mouth."
+      - who: avci2
+        tr: "Bayanay! Payını gel de al!"
+        en: "Bayanay! Come and get your share!"
+      - tr: "Bütün kuşlar susar."
+        en: "Every bird falls silent."
+
+  - id: iz
+    title: { tr: "İz", en: "The Trail" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p2_sis.jpg
+    tint: '#222A22'
+    lines:
+      - show: bayanay
+        tr: "Bayanay yerdeki kana eğilir. Parmağının ucuna alır, koklar. Kan değildir. Koyu, yapışkan, çam kokan bir şeydir."
+        en: "Bayanay bends over the blood on the ground. She takes a little on her fingertip and smells it. It is not blood. It is dark and sticky and smells of pine."
+      - show: arcura
+        tr: "Çalılar aralanır. Arçura ot boyundadır, konuşurken dişleri birbirine vurur."
+        en: "The bushes part. Archura is no taller than the grass and its teeth chatter as it speaks."
+      - who: arcura
+        tr: "Ormanın kocasını vurdular. Gözünden."
+        en: "They shot the Old One of the forest. In the eye."
+      - tr: "Uzakta bir ağaç devrilir. Sonra bir ağaç daha."
+        en: "Far off a tree falls. Then another."
+      - who: arcura
+        tr: "Önüne geleni eziyor. Yavruları da. Beni de tanımadı."
+        en: "It crushes whatever is in its way. The young ones too. It didn't know me either."
+      - who: bayanay
+        tr: "Demir hâlâ içinde mi?"
+        en: "Is the iron still in there?"
+      - who: arcura
+        tr: "İçinde."
+        en: "It is."
+
+  - id: isaret
+    title: { tr: "İşaret", en: "The Mark" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#1E261E'
+    lines:
+      - show: kor
+        sfx: deprem
+        fx: shake
+        tr: "Ağaçların üstünden bir baş çıkar. Bir gözünden bir ok sapı sarkar. Öbür gözü acıdan yumuludur."
+        en: "A head rises above the trees. An arrow shaft hangs from one eye. The other is squeezed shut with pain."
+      - tr: "İki avcı bir kütüğün altına sığınmıştır. Dev ayağını onların üstüne kaldırır."
+        en: "The two hunters have crawled beneath a log. The giant lifts its foot above them."
+      - show: bayanay
+        tr: "Bayanay yayını gerer. Ok gider, devin alnına, demirin tam üstüne değer. Batmaz. Orada küçük, kızıl bir ışık bırakır."
+        en: "Bayanay draws her bow. The arrow flies and touches the giant's brow just above the iron. It does not pierce. It leaves a small red light there."
+      - who: bayanay
+        tr: "Oraya vur. Yalnız oraya."
+        en: "Strike there. Only there."
+      - who: arcura
+        tr: "Kocayı mı vuracağım?"
+        en: "You want me to strike the Old One?"
+      - who: bayanay
+        tr: "Demiri vuracaksın."
+        en: "You will strike the iron."
+      - battle: y_yarim
+
+  - id: demir
+    title: { tr: "Demir", en: "The Iron" }
+    music: sessiz
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#263024'
+    lines:
+      - sfx: vurus
+        fx: flash
+        tr: "Son vuruşta ok sapı yerinden fırlar. Bir avuç reçine boşalır."
+        en: "At the last blow the shaft flies loose. A handful of resin pours out."
+      - show: kor
+        tr: "Dev olduğu yere çöker. Küçülür. İnsan boyuna iner, sonra bir ağaca yaslanır. Tek gözünü açar."
+        en: "The giant sinks down where it stands. It shrinks to the height of a man and leans against a tree. It opens one eye."
+      - who: kor
+        tr: "Kimin eli bu?"
+        en: "Whose hand is this?"
+      - who: arcura
+        tr: "Benim, koca. Ot boyundakiyim."
+        en: "Mine, Old One. I'm the one the size of the grass."
+      - tr: "Devin parmağı onun başını bulur, orada durur."
+        en: "The giant's finger finds its head and rests there."
+
+  - id: pay
+    title: { tr: "Pay", en: "The Share" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p2_orman.jpg
+    tint: '#3A4430'
+    lines:
+      - show: bayanay
+        tr: "Şafak. Bayanay oku iki avcının önüne bırakır. Demirinde reçine vardır."
+        en: "Dawn. Bayanay drops the arrow in front of the two hunters. There is resin on the iron."
+      - who: bayanay
+        tr: "Bu senin."
+        en: "This is yours."
+      - tr: "Uzun boylu avcı oku almaz. Kısa boylu alır. Sonra kütüğün üstündeki dillere bakar, kızarır."
+        en: "The tall hunter does not take it. The short one does. Then he looks at the tongues on the log and turns red."
+      - who: avci
+        tr: "Otuz dokuzunu gömsek..."
+        en: "If we buried the thirty-nine..."
+      - who: bayanay
+        tr: "Yüzün. Tütsüleyin. Kışın aç kalacak obalar var. Otuz dokuzunu da siz taşıyacaksınız."
+        en: "Skin them. Smoke them. There are camps that will go hungry this winter. You will carry all thirty-nine yourselves."
+      - tr: "İki avcı işe koyulur. Akşama kadar ancak dördünü bitirirler."
+        en: "The two hunters set to work. By evening they have finished only four."
+      - tr: "Karanlık çöker. Ağaçların arasından incecik bir hilal görünür. Kısa boylu avcı başını eğer, avucunu göğe açar."
+        en: "Darkness falls. A thread of a crescent shows between the trees. The short hunter bows his head and opens his palm to the sky."
+      - who: avci2
+        tr: "Ne diliyorsun?"
+        en: "What are you wishing for?"
+      - who: avci
+        tr: "Anam hep eğilirdi. Ne dilediğini hiç söylemedi."
+        en: "My mother always bowed to it. She never said what she wished for."
