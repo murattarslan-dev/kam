@@ -1049,7 +1049,11 @@ class _StageFigure extends StatelessWidget {
             duration: dur,
             layoutBuilder: (current, previous) => Stack(
               alignment: Alignment.bottomCenter,
-              children: [...previous, ?current],
+              // Hızlı geçilince (A, B, yine A) aynı portre hem solarken hem
+              // yeniden belirirken iki kez durmasın.
+              children: {
+                for (final w in [...previous, ?current]) w.key: w,
+              }.values.toList(),
             ),
             child: ConstrainedBox(
               key: ValueKey(path),

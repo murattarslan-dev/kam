@@ -43,6 +43,8 @@ void main() {
     );
     expect(playable(after('b2_4')), isNot(contains('huma')));
     expect(playable(after('b2_5')), contains('huma'));
+    expect(playable(after('b2_6')), isNot(contains('sahmeran')));
+    expect(playable(after('b2_7')), contains('sahmeran'));
     expect(playable(after('b3_1')), isNot(contains('abra')));
     expect(playable(after('b3_2')), contains('abra'));
   });

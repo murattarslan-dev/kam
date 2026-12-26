@@ -137,6 +137,16 @@ void main() {
     expect(a.field.map((u) => u.def.id), ['dagHani', 'arcura', 'kambar']);
   });
 
+  test('delikanlının olmadığı savaşta yalnız Dağ iyesi ve Şahmeran var', () {
+    final t = team('y_iz', all);
+    expect((t.places, t.hasChoice), (0, false));
+    expect(start(all, 'y_iz', ['merkut']).error, 'bad_team');
+    final a = record(start(all, 'y_iz', const [])).setup().a;
+    expect(a.field.map((u) => u.def.id), ['dagHani', 'sahmeran']);
+    expect(a.bench, isEmpty);
+    expect(a.field.first.hpRatio, 0.4);
+  });
+
   test('önerilen takım: son takım, sahnenin kadrosu, ötekiler', () {
     final t = team('b2_oba', {'dagHani', 'arcura', 'kambar', 'tulpar', 'abra'});
     expect(t.suggest(const []), [

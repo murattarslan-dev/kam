@@ -121,7 +121,8 @@ class StoryBattleDef {
   /// o anda başka yerde gösterdiği kahraman.
   final Set<String> absent;
 
-  /// Oyuncu takım kurabilir mi (babanın iki öğretici savaşında hayır).
+  /// Oyuncu takım kurabilir mi (babanın iki öğretici savaşında ve
+  /// delikanlının orada olmadığı y_iz'de hayır).
   final bool openTeam;
 
   /// Rakibin ayarlandığı ekip gelişimi (yenilince oyuncuya önerilir).
@@ -411,6 +412,7 @@ const Map<String, String> storyBattleChapter = {
   'y_bey': 'y_huma_1',
   'y_merkut': 'y_semruk_1',
   'y_oguz': 'y_tepegoz_1',
+  'y_iz': 'y_sahmeran_1',
 };
 
 /// Ö1 itbarakları (üç tane; savaş biri ölüp biri ~%10'a inince biter).
@@ -927,6 +929,8 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
   // yere yığılır, savaşı biz kazanırız.
   'b2_sahmeran': _boss(
     'Şahmeran',
+    // Şahmeran 1. bölümünde yaralı Dağ iyesi bu mağarada kalır.
+    locked: const {'dagHani'},
     pace: const StoryPace(0.95, 1.8),
     target: const StoryTarget(8, 2),
     seed: 2207,
@@ -1547,6 +1551,45 @@ final Map<String, StoryBattleDef> storyBattleDefs = {
       ),
     ],
   ),
+  // Şahmeran 1: kan izini süren Bayanay'a karşı yalnız Şahmeran ile yaralı
+  // Dağ iyesi (Murat 26 Ara: delikanlı orada olmadığı için oyuncunun öteki
+  // kahramanları da olmaz). Dağ iyesi düşerse kaybedilir; Bayanay'ın canı
+  // yarıya inince yayını indirir.
+  'y_iz': _boss(
+    'Bayanay',
+    openTeam: false,
+    guests: const {'sahmeran'},
+    locked: const {'dagHani'},
+    pace: const StoryPace(0.7, 1.5),
+    target: const StoryTarget(8, 2),
+    seed: 2410,
+    boss: UnitSetup(
+      def: Roster.bayanay,
+      baseStats: Roster.bayanay.baseStats.scaled(_yIzScale),
+    ),
+    field: const [
+      UnitSetup(def: Roster.dagHani, id: 'a_dagHani', hpRatio: 0.4),
+      UnitSetup(def: Roster.sahmeran, ownedTier: 3, startTier: 3, hpRatio: 0.7),
+    ],
+    scenario: const [
+      ScenarioEvent(
+        id: 'dagDuser',
+        when: UnitIsDead('a_dagHani'),
+        then: [
+          ShowDialogue('Dağ iyesi düştü'),
+          EndBattle(winner: Side.b),
+        ],
+      ),
+      ScenarioEvent(
+        id: 'avciDurur',
+        when: UnitHpBelow('b0', 0.5),
+        then: [
+          ShowDialogue('Bayanay yayını indirir'),
+          EndBattle(winner: Side.a),
+        ],
+      ),
+    ],
+  ),
 };
 
 /// Tek düşmanlı hikaye savaşı: oyuncu kadrosu [field] + [bench], rakipte
@@ -1555,6 +1598,7 @@ StoryBattleDef _boss(
   String botName, {
   StoryPace pace = const StoryPace(),
   bool heavy = true,
+  bool openTeam = true,
   required StoryTarget target,
   Set<String> guests = const {},
   Set<String> locked = const {},
@@ -1569,6 +1613,7 @@ StoryBattleDef _boss(
 }) => StoryBattleDef(
   pace: pace,
   heavy: heavy,
+  openTeam: openTeam,
   tankFirst: tankFirst,
   botName: botName,
   target: target,
@@ -1687,3 +1732,4 @@ const double _yTalayScale = 2.9;
 const double _yBeyScale = 1.02;
 const double _yMerkutScale = 2.4;
 const double _yOguzScale = 0.95;
+const double _yIzScale = 2.4;
