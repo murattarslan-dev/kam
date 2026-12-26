@@ -829,5 +829,10 @@ String scenarioLine(String tr) => appIsTurkish
           'Yutpa can no longer hold the water it swallowed',
         'Kardeş kuyruğunu kıstırıp karanlığa kaçtı' =>
           'The brother tucked his tail and fled into the dark',
+        'Köz hâlâ sıcak: Merküt Semruk\'a yaklaşamıyor' =>
+          'The ember is still hot: Merküt cannot get near Semruk',
+        'Semruk\'un közü söndü' => 'Semruk\'s ember has gone out',
+        'Merküt dala geri çekilir' => 'Merküt draws back to the branch',
+        'Tepegöz düştü' => 'Tepegöz has fallen',
         _ => tr,
       };
