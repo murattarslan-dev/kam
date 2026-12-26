@@ -834,5 +834,6 @@ String scenarioLine(String tr) => appIsTurkish
         'Semruk\'un közü söndü' => 'Semruk\'s ember has gone out',
         'Merküt dala geri çekilir' => 'Merküt draws back to the branch',
         'Tepegöz düştü' => 'Tepegöz has fallen',
+        'Dağ iyesi düştü' => 'Mountain Spirit has fallen',
         _ => tr,
       };

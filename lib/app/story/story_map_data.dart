@@ -230,6 +230,12 @@ const List<SideStory> sideStories = [
     [Offset(0.20, 0.26), Offset(0.90, 0.05), Offset(0.36, 0.08)],
     titles: [('İlk ok', 'The First Arrow')],
   ),
+  SideStory(
+    'sahmeran',
+    UiAsset.sideSahmeran,
+    [Offset(0.86, 0.58), Offset(0.15, 0.88), Offset(0.06, 0.96)],
+    titles: [('En ağır olan', 'The Heaviest First')],
+  ),
 ];
 
 /// Haritadaki önemli yer (Murat 21 Ara): zeminde yalnız arazi var; yer

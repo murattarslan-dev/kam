@@ -66,6 +66,7 @@ const List<SideStoryDef> sideStoryDefs = [
   SideStoryDef('huma', 'b2_5', 3, written: 1),
   SideStoryDef('semruk', 'b2_1', 3, written: 1, after: 'arcura'),
   SideStoryDef('tepegoz', 'b1_4', 3, written: 1, after: 'dagHani'),
+  SideStoryDef('sahmeran', 'b2_7', 3, written: 1),
 ];
 
 /// Kahramanın oynanabilen yan hikayesi; yoksa null.

@@ -433,6 +433,29 @@ Map<String, BattleCoach> get _coaches => {
       ),
     },
   ),
+  // Delikanlı orada değil: sözler Şahmeran'ın.
+  'y_iz': BattleCoach(
+    name: tx('Şahmeran', 'Shahmaran'),
+    portrait: 'assets/ui/heroes/hero_sahmeran_3.webp',
+    portraitAspect: 1200 / 905,
+    faceCenter: const Offset(0.5, 0.165),
+    faceSize: 0.32,
+    opening: [
+      tx(
+        'Taşın yarısı hâlâ kara. O düşerse avcı bana varır; ayakta kalsın. '
+            'Avcının gücü yarıya inerse yayını indirir.',
+        'Half the stone is still black. If it falls, the hunter reaches me; '
+            'keep it standing. Once half her strength is gone, the hunter '
+            'will lower her bow.',
+      ),
+    ],
+    ruleLines: {
+      (BattleRule.healLowest, Side.a): tx(
+        'Otlar en ağır yaralıyı söyledi. Her sıramızın başında onun yarası biraz kapanır.',
+        'The herbs have named the most wounded. At the start of each of our turns, that wound will close a little.',
+      ),
+    },
+  ),
   'y_kardes': _delikanliCoach(
     [
       tx(

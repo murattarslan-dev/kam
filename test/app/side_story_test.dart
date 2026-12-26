@@ -103,7 +103,15 @@ void main() {
     await openMap(tester, 'b1_4', side: {'tulpar': 1, 'itbarak': 1});
     expect(pins(), {'dagHani', 'arcura', 'kambar'});
     await openMap(tester, 'b3_2', side: {'tulpar': 1});
-    expect(pins(), {'itbarak', 'dagHani', 'arcura', 'abra', 'kambar', 'huma'});
+    expect(pins(), {
+      'itbarak',
+      'dagHani',
+      'arcura',
+      'abra',
+      'kambar',
+      'huma',
+      'sahmeran',
+    });
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -149,6 +157,7 @@ void main() {
       'abra',
       'kambar',
       'huma',
+      'sahmeran',
     });
     expect(
       sideLockNote(StoryProgress.instance.current),

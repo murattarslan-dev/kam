@@ -24,6 +24,7 @@ void main() {
     'y_bey': BattleRule.critAura,
     'y_merkut': BattleRule.emberLeft,
     'y_oguz': BattleRule.firstHit,
+    'y_iz': BattleRule.healLowest,
   };
 
   test('her yan savaşta tanıtılan pasif savaş içinde işler', () {
