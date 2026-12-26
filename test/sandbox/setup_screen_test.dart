@@ -123,6 +123,9 @@ void main() {
       await open(tester, const SetupScreen(practice: true), size: size);
       final info = find.bySemanticsLabel(RegExp('^Bozkurt: pasif'));
       await shoot(tester, 'bilgi_${name}_kart');
+      // Küçük telefonda kartın altı listenin görünen kısmının dışında kalır.
+      await tester.ensureVisible(find.text('TULPAR'));
+      await tester.pump();
       await tester.tap(find.text('TULPAR'));
       await tester.pump(const Duration(seconds: 1));
       // Kart dönmez: arkadaki özellikler görünmeden pencere açılır.

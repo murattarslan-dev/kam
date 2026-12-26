@@ -1074,7 +1074,11 @@ class HeroFrameCard extends StatelessWidget {
     this.placeholder,
     this.focus,
     this.veiled = false,
+    this.locked = false,
   });
+
+  /// Sahip olunmayan kahraman: kart gri ve soluk, plakadaki yazı tam parlak.
+  final bool locked;
 
   /// Henüz tanınmayan kahraman: görsel karanlık siluet, rozetler gizli.
   final bool veiled;
@@ -1116,6 +1120,23 @@ class HeroFrameCard extends StatelessWidget {
 
   static bool get available => UiAssets.instance.has(UiAsset.cardFrameYer);
 
+  /// Plakadaki yazı: Gök çerçevesinin plakası açık renk, orada koyu mürekkep.
+  static Color plateInk(Team t, {bool locked = false}) =>
+      t == Team.gok && !locked ? KamColors.ink : Hud.bone;
+
+  static Widget _dim(Widget card) => Opacity(
+    opacity: 0.55,
+    child: ColorFiltered(
+      colorFilter: const ColorFilter.matrix([
+        0.33, 0.33, 0.33, 0, 0, //
+        0.33, 0.33, 0.33, 0, 0, //
+        0.33, 0.33, 0.33, 0, 0, //
+        0, 0, 0, 1, 0, //
+      ]),
+      child: card,
+    ),
+  );
+
   Widget _veil(Widget art) => !veiled
       ? art
       : ColorFiltered(
@@ -1128,6 +1149,11 @@ class HeroFrameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = plateInk(team, locked: locked);
+    // Gölge yalnız açık yazıda; koyu yazıyı bulanıklaştırır.
+    final inkShadows = ink == Hud.bone
+        ? const [Shadow(blurRadius: 3), Shadow(blurRadius: 2)]
+        : null;
     final frame = uiImage(frameAsset(team), fit: BoxFit.fill, cacheWidth: 400);
     return LayoutBuilder(
       builder: (context, c) {
@@ -1135,7 +1161,63 @@ class HeroFrameCard extends StatelessWidget {
         final h = c.maxHeight;
         final badge = compact ? 15.0 : 19.0;
         final glow = glowColor;
-        return Stack(
+        final plate = Positioned(
+          left: w * (hpRatio == null ? 0.165 : 0.15),
+          right: w * (hpRatio == null ? 0.165 : 0.15),
+          // Gök çerçevesinin plakası biraz aşağıda: ad kenara binmesin.
+          top: h * (team == Team.gok ? 0.807 : 0.795),
+          bottom: h * (team == Team.gok ? 0.083 : 0.095),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: hpRatio == null
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: hpRatio == null
+                      ? Alignment.center
+                      : Alignment.centerLeft,
+                  child: Text(
+                    name.toUpperCase(),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'Cinzel',
+                      fontWeight: FontWeight.w900,
+                      fontSize: compact ? 11 : 14,
+                      height: 1.05,
+                      color: ink,
+                      shadows: inkShadows,
+                    ),
+                  ),
+                ),
+              ),
+              if (hpRatio case final r?) ...[
+                SizedBox(height: compact ? 2 : 3),
+                HpBar(r, height: compact ? 4 : 5),
+              ] else if (subtitle case final st?)
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      st,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: KamFonts.title,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11.5,
+                        height: 1.05,
+                        color: ink,
+                        shadows: inkShadows,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+        final card = Stack(
           clipBehavior: Clip.none,
           children: [
             // Seçim/hedef parıltısı çerçevenin kendi şeklini izler.
@@ -1185,61 +1267,7 @@ class HeroFrameCard extends StatelessWidget {
               ),
             ),
             ?frame,
-            Positioned(
-              left: w * 0.15,
-              right: w * 0.15,
-              top: h * 0.795,
-              bottom: h * 0.095,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: hpRatio == null
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: hpRatio == null
-                          ? Alignment.center
-                          : Alignment.centerLeft,
-                      child: Text(
-                        name.toUpperCase(),
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontFamily: 'Cinzel',
-                          fontWeight: FontWeight.w900,
-                          fontSize: compact ? 11 : 14,
-                          color: Hud.bone,
-                          shadows: const [
-                            Shadow(blurRadius: 3),
-                            Shadow(blurRadius: 2),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (hpRatio case final r?) ...[
-                    SizedBox(height: compact ? 2 : 3),
-                    HpBar(r, height: compact ? 4 : 5),
-                  ] else if (subtitle case final st?)
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          st,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontFamily: KamFonts.title,
-                            fontSize: 10.5,
-                            color: Hud.bone,
-                            shadows: [Shadow(blurRadius: 3)],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            if (!locked) plate,
             if (!veiled) ...[
               Positioned(
                 top: h * 0.085,
@@ -1290,6 +1318,12 @@ class HeroFrameCard extends StatelessWidget {
                 ),
               ),
           ],
+        );
+        if (!locked) return card;
+        return Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: [_dim(card), plate],
         );
       },
     );

@@ -449,6 +449,7 @@ class HeroCard extends StatelessWidget {
         focus: art == null ? null : focus,
         subtitle: subtitle ?? roleLabel(l, hero.role),
         placeholder: _ArtPlaceholder(hero: hero, compact: true),
+        locked: !owned,
       );
       if (!owned) card = _Locked(ready: ready, child: card);
       if (ready) {
@@ -729,18 +730,7 @@ class _Locked extends StatelessWidget {
     return Stack(
       fit: StackFit.passthrough,
       children: [
-        Opacity(
-          opacity: 0.55,
-          child: ColorFiltered(
-            colorFilter: const ColorFilter.matrix([
-              0.33, 0.33, 0.33, 0, 0, //
-              0.33, 0.33, 0.33, 0, 0, //
-              0.33, 0.33, 0.33, 0, 0, //
-              0, 0, 0, 1, 0, //
-            ]),
-            child: child,
-          ),
-        ),
+        child,
         Positioned.fill(
           child: Center(
             child: Icon(
