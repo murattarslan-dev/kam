@@ -1,0 +1,169 @@
+# Abra yan hikayesi 2 · Boş gömlek
+#
+# Töz: Girdap. İnanış: Abra ile Yutpa yeraltı denizinin bekçileridir; öteki
+# dünyaya inen kam o denizi geçer. Talay Han'ın "Biri içiyor" dediği ses
+# açık kalan kapıdır. Külah y_abra_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_abra_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  abra:
+    tr: "Abra"
+    en: "Abra"
+    hero: abra  # oyuncunun kademesiyle
+    side: left
+  gomlek:
+    tr: "Boş gömlek"
+    en: "The Empty Skin"
+    portrait: ../ui/heroes/hero_abra_2.webp
+    cutout: true
+    side: right
+  oglan:
+    tr: "Oğlan"
+    en: "The Boy"
+
+scenes:
+  - id: yukselen
+    title: { tr: "Yükselen", en: "What Rises" }
+    music: gizemli
+    ambience: dere
+    bg: bg_b3_pinar.jpg
+    tint: '#243040'
+    lines:
+      - tr: "Oğlanın kuyusu taşmıştır. Su çadırların eteğine kadar gelir. Oğlan suyun içinde, dizlerine kadar, külahını arar."
+        en: "The boy's well has overflowed. The water has come up to the hems of the yurts. The boy stands in it to his knees, looking for his cap."
+      - who: oglan
+        tr: "Bu sefer tuzlu."
+        en: "This time it's salty."
+      - show: abra
+        tr: "Abra başını suya sokar, uzun süre çıkarmaz."
+        en: "Abra puts its head under the water and does not raise it for a long time."
+      - who: abra
+        tr: "Bir yerde göller iniyor. Bir yerde kuyular taşıyor."
+        en: "Somewhere the lakes are sinking. Somewhere the wells are overflowing."
+      - who: delikanli
+        tr: "Kapı."
+        en: "The gate."
+      - who: abra
+        tr: "Açık kalmış. Deniz bir içiyor, bir kusuyor."
+        en: "It was left open. The sea drinks and then it spews."
+
+  - id: inis
+    title: { tr: "İniş", en: "The Way Down" }
+    music: gizemli
+    ambience: yok
+    bg: bg_b1_magara.jpg
+    tint: '#141E2C'
+    lines:
+      - tr: "Delikanlı Abra'nın boynuna tutunur. Aşağı inerler. Işık bir iğne başı kadar kalır, sonra o da kalmaz."
+        en: "The young man clings to Abra's neck. They go down. The light shrinks to a pinhead, and then there is none."
+      - tr: "Karanlıkta bir kıyı. Kıyısı görünmeyen, kara, durgun bir su. İki taş direk. Aralarında bir gövde kıvrılmış yatar."
+        en: "A shore in the dark. Black, still water with no far side. Two pillars of stone. Between them lies a coiled body."
+      - show: gomlek
+        tr: "Pulları Abra'nın pullarıdır. Başı Abra'nın başıdır. Göz yuvaları boştur."
+        en: "Its scales are Abra's scales. Its head is Abra's head. Its eye sockets are empty."
+      - who: delikanli
+        face: 3
+        tr: "Bu sensin."
+        en: "That's you."
+      - who: abra
+        tr: "Deri değiştirmiştim. Giderken burada bıraktım."
+        en: "I had shed my skin. I left it here when I went."
+
+  - id: kim_o
+    title: { tr: "Kim o", en: "Who Goes There" }
+    music: gergin
+    ambience: yok
+    bg: bg_b1_magara.jpg
+    tint: '#101826'
+    lines:
+      - show: gomlek
+        sfx: yilan_tislama
+        tr: "Boş gömlek doğrulur. İçinde su çalkalanır."
+        en: "The empty skin rises. Water sloshes inside it."
+      - who: gomlek
+        tr: "Kim o?"
+        en: "Who goes there?"
+      - who: abra
+        tr: "Benim."
+        en: "It is I."
+      - who: gomlek
+        tr: "Ben buradayım."
+        en: "I am here."
+      - tr: "Abra bir adım yaklaşır. Gömlek ağzını açar, deniz ağzından dışarı fışkırır."
+        en: "Abra comes a step closer. The skin opens its mouth and the sea gushes out."
+      - who: gomlek
+        tr: "Kapıda bekçi var. Bekçi gitmez. Giden bekçi değildir."
+        en: "There is a guard at the gate. The guard does not leave. One who leaves is not the guard."
+      - show: abra
+        tr: "Abra'nın çevresindeki su dönmeye başlar. Önce yavaş. Taşlar yerinden kalkar, dönüşe katılır."
+        en: "The water around Abra begins to turn. Slowly at first. Stones lift from the bottom and join the spin."
+      - who: abra
+        tr: "Tutunacak bir yer bul, kam."
+        en: "Find something to hold on to, kam."
+      - battle: y_gomlek
+
+  - id: kulah
+    title: { tr: "Külah", en: "The Cap" }
+    music: mutlu
+    ambience: yok
+    bg: bg_b1_magara.jpg
+    tint: '#1E2C3C'
+    lines:
+      - tr: "Girdap durulur. Gömlek kıyıya serilir, kıpırdamaz. Deniz bir adım çekilir."
+        en: "The whirlpool settles. The skin lies spread on the shore and does not move. The sea draws back a step."
+      - show: abra
+        tr: "Abra iki direğin arasına bakar. Uzun uzun."
+        en: "Abra looks at the space between the two pillars for a long time."
+      - who: delikanli
+        tr: "Kalacak mısın?"
+        en: "Will you stay?"
+      - who: abra
+        tr: "Kaç bin yıl kaldım. Kimse kapıyı çalmadı."
+        en: "I stayed for thousands of years. No one ever knocked."
+      - tr: "Gömleği ağzıyla kaldırır, direklerin arasına oturtur. İçine derin bir soluk üfler. Gömlek dolar, doğrulur."
+        en: "It lifts the skin in its mouth and sets it between the pillars. It breathes a deep breath into it. The skin fills and straightens."
+      - tr: "Bir şey eksiktir. Delikanlı koynundan küçük, ıslak bir külah çıkarır."
+        en: "Something is missing. The young man takes a small, wet cap from inside his coat."
+      - who: delikanli
+        tr: "Oğlan verdi. Belki lazım olur, dedi."
+        en: "The boy gave it to me. He said it might come in useful."
+      - tr: "Külahı gömleğin başına koyar."
+        en: "He puts it on the head of the skin."
+      - show: gomlek
+        tr: "Boş göz yuvaları denize döner. Bir dalga gelir, onun önünde durur, geri gider."
+        en: "The empty sockets turn to the sea. A wave comes, stops before it and goes back."
+      - who: gomlek
+        tr: "Kim o?"
+        en: "Who goes there?"
+      - who: abra
+        tr: "Aferin."
+        en: "Good."
+
+  - id: tas
+    title: { tr: "Tas", en: "The Bowl" }
+    music: gizemli
+    ambience: yok
+    bg: bg_b1_magara.jpg
+    tint: '#1A2636'
+    lines:
+      - tr: "Dönerken delikanlının ayağı bir şeye takılır. Direğin dibinde bir yığın tahta tas vardır. Hepsi yukarıdan, sularla gelmiştir. Hepsi doludur."
+        en: "On the way back the young man's foot catches on something. At the foot of the pillar is a heap of wooden bowls. All of them came down from above with the water. All of them are full."
+      - show: abra
+        tr: "Abra birini koklar."
+        en: "Abra sniffs one."
+      - who: abra
+        tr: "Süt. Denizciler Talay Han'a döker. Yolum açık olsun diye."
+        en: "Milk. Sailors pour it for Talay Khan, for a safe road."
+      - who: delikanli
+        tr: "Neden burada?"
+        en: "Why is it here?"
+      - who: abra
+        tr: "İçen olmamış."
+        en: "No one was there to drink it."

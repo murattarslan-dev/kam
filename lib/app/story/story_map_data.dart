@@ -174,7 +174,7 @@ const List<SideStory> sideStories = [
     'bozkurt',
     UiAsset.portraitBozkurt,
     [Offset(0.60, 0.45), Offset(0.82, 0.10), Offset(0.27, 0.44)],
-    titles: [('Kaf Dağı', 'Mount Kaf')],
+    titles: [('Kaf Dağı', 'Mount Kaf'), ('Ad', 'The Name')],
   ),
   SideStory(
     'itbarak',
@@ -210,7 +210,10 @@ const List<SideStory> sideStories = [
     'abra',
     UiAsset.sideAbra,
     [Offset(0.78, 0.80), Offset(0.05, 0.66), Offset(0.52, 0.62)],
-    titles: [('Kuyunun soluğu', 'The Breath of the Well')],
+    titles: [
+      ('Kuyunun soluğu', 'The Breath of the Well'),
+      ('Boş gömlek', 'The Empty Skin'),
+    ],
   ),
   SideStory(
     'kambar',
@@ -243,49 +246,58 @@ const List<SideStory> sideStories = [
     'sahmeran',
     UiAsset.sideSahmeran,
     [Offset(0.86, 0.58), Offset(0.15, 0.88), Offset(0.06, 0.96)],
-    titles: [('En ağır olan', 'The Heaviest First')],
+    titles: [
+      ('En ağır olan', 'The Heaviest First'),
+      ('İlk su', 'The First Water'),
+    ],
   ),
   SideStory(
     'bayanay',
     UiAsset.sideBayanay,
     [Offset(0.50, 0.24), Offset(0.60, 0.05), Offset(0.33, 0.28)],
-    titles: [('Avın payı', "The Hunt's Share")],
+    titles: [
+      ('Avın payı', "The Hunt's Share"),
+      ('Yarım av', 'The Unfinished Hunt'),
+    ],
   ),
   SideStory(
     'merkut',
     UiAsset.sideMerkut,
     [Offset(0.15, 0.03), Offset(0.90, 0.50), Offset(0.15, 0.35)],
-    titles: [('Sekizinci vuruş', 'The Eighth Beat')],
+    titles: [
+      ('Sekizinci vuruş', 'The Eighth Beat'),
+      ('Konacak yer', 'A Place to Land'),
+    ],
   ),
   SideStory(
     'talayHan',
     UiAsset.sideTalayHan,
     [Offset(0.85, 0.97), Offset(0.78, 0.86), Offset(0.95, 0.90)],
-    titles: [('İnen dalga', 'The Falling Wave')],
+    titles: [('İnen dalga', 'The Falling Wave'), ('Med', 'High Tide')],
   ),
   SideStory(
     'alKarisi',
     UiAsset.sideAlKarisi,
     [Offset(0.57, 0.97), Offset(0.74, 0.12), Offset(0.62, 0.88)],
-    titles: [('İğne', 'The Needle')],
+    titles: [('İğne', 'The Needle'), ('Suya varmadan', 'Before the Water')],
   ),
   SideStory(
     'yalcuk',
     UiAsset.sideYalcuk,
     [Offset(0.93, 0.62), Offset(0.08, 0.60), Offset(0.65, 0.70)],
-    titles: [('Dolunay', 'Full Moon')],
+    titles: [('Dolunay', 'Full Moon'), ('Hilal', 'The Crescent')],
   ),
   SideStory(
     'yutpa',
     UiAsset.sideYutpa,
     [Offset(0.88, 0.72), Offset(0.25, 0.15), Offset(0.86, 0.78)],
-    titles: [('Boğazda kalan', 'Stuck in the Throat')],
+    titles: [('Boğazda kalan', 'Stuck in the Throat'), ('Muska', 'The Charm')],
   ),
   SideStory(
     'yelbegen',
     UiAsset.sideYelbegen,
     [Offset(0.38, 0.72), Offset(0.95, 0.48), Offset(0.50, 0.04)],
-    titles: [('Uyanık baş', 'The Wakeful Head')],
+    titles: [('Uyanık baş', 'The Wakeful Head'), ('Nöbet', 'The Watch')],
   ),
 ];
 

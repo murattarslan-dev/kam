@@ -694,6 +694,106 @@ Map<String, BattleCoach> get _coaches => {
       ),
     },
   ),
+  'y_isik': _heroCoach('merkut', tx('Merküt', 'Merküt'), [
+    tx(
+      'Işığı fener sanıyorlar. Yıkmak yok, bırakana dek yorun.',
+      'They think the light is a lantern. No need to destroy them; tire them until they let go.',
+    ),
+    tx(
+      'Kut Taşıyan\'ı Töz\'ünü harcamış bir dostuma veririm: bütün bekleme süreleri silinir, hemen yeniden kullanır.',
+      'I give Kut Bearer to a friend who has spent its Töz: every cooldown is wiped away and it can act again at once.',
+    ),
+  ]),
+  'y_ilksu': _heroCoach('sahmeran', tx('Şahmeran', 'Shahmaran'), [
+    tx(
+      'Kartallar yılan için eğitilmiş, bana inecekler. Ben düşersem ikinci suyu yapacak kimse kalmaz.',
+      'The eagles are trained for snakes; they will come for me. If I fall, no one is left to make the second water.',
+    ),
+    tx(
+      'İlk Su\'yu içen üç sıra boyunca her sıra canından yitirir. Ver ve bekle.',
+      'Whoever drinks the First Broth loses some of its life every turn for three turns. Give it, and wait.',
+    ),
+  ]),
+  'y_yarim': _heroCoach('bayanay', tx('Bayanay', 'Bayanay'), [
+    tx(
+      'Öldürmek yok. Demir çıkınca kendine gelir.',
+      'No killing. Once the iron is out, it will come to itself.',
+    ),
+    tx(
+      'Av İzi\'ni koyduğum yere iki sıra boyunca kim vurursa daha derine işler. Önce iz, sonra vuruş.',
+      'Where I set the Hunter\'s Mark, every blow lands deeper for two turns. The mark first, then the strike.',
+    ),
+  ]),
+  'y_hilal': _heroCoach('yalcuk', tx('Yalçuk', 'Yalchuk'), [
+    tx(
+      'Kabuğu kalın, vuruşlarınız kayar. Dörtte biri kalınca yarılır.',
+      'Its shell is thick and your blows will slide off. When only a quarter is left, it will split.',
+    ),
+    tx(
+      'Hilal Boynuz\'la kabuğunu inceltirim: iki sıra boyunca hepinizin vuruşu daha derine girer.',
+      'With Crescent Horn I thin its shell: for two turns every blow of yours goes deeper.',
+    ),
+  ]),
+  'y_gomlek': _heroCoach('abra', tx('Abra', 'Abra'), [
+    tx(
+      'Benim derim, benim gücüm. İçindeki denizi boşaltın, yeter.',
+      'My skin, my strength. Empty the sea out of it, that is enough.',
+    ),
+    tx(
+      'Girdap\'a tutulan sırası gelince vuramaz. En ağır vuruşunun önüne koy.',
+      'Whoever is caught in the Whirlpool cannot strike on its turn. Use it just before its heaviest blow.',
+    ),
+  ]),
+  'y_med': _heroCoach('talayHan', tx('Talay Han', 'Talay Khan'), [
+    tx(
+      'Kambar yaralı. Onu ayakta tutacağım, siz de beni. Ben düşersem deniz geri gelmez.',
+      'Kambar is wounded. I will keep him standing, and you keep me. If I fall, the sea does not return.',
+    ),
+    tx(
+      'Gelgit\'le kendi canımdan veririm; verdiğim, dostuma daha çok olarak varır.',
+      'With Tide I give of my own life; what I give reaches my friend as more.',
+    ),
+  ]),
+  'y_muska': _heroCoach('yutpa', tx('Yutpa', 'Yutpa'), [
+    tx(
+      'Muskalar her iki turda bir parlar: hem sert vurur hem az yaralanır. Benim için sofra kurulmuş gibi.',
+      'The charms flare every other round: it strikes harder and is hurt less. As if someone had laid the table for me.',
+    ),
+    tx(
+      'Bir Lokma\'yla üstünde ne güç varsa yerim. Muskalar parlayınca bana bırak.',
+      'With One Bite I eat whatever power it wears. When the charms flare, leave it to me.',
+    ),
+  ]),
+  'y_ciger': _heroCoach('alKarisi', tx('Al Karısı', 'Al Karısı'), [
+    tx(
+      'O benden eski, benden aç. Ben düşersem ciğer suya değer.',
+      'She is older than I am, and hungrier. If I fall, the liver touches the water.',
+    ),
+    tx(
+      'Ciğer Çalma\'yla onun canından alırım, aldığım bana kalır. Yaralanınca kullan.',
+      'With Liver Theft I take from her life, and what I take is mine. Use it when I am wounded.',
+    ),
+  ]),
+  'y_nobet': _heroCoach('yelbegen', tx('Obur baş', 'The Greedy Head'), [
+    tx(
+      'Kuzular sayılı! Hepimiz düşersek sabah ne derim?',
+      'The lambs are counted! If we all fall, what do I say in the morning?',
+    ),
+    tx(
+      'Yedi Ağız açıkken bize vuran ısırılır. Bırak insinler.',
+      'While the Seven Maws are open, whoever strikes us gets bitten. Let them come down.',
+    ),
+  ]),
+  'y_uluma': _heroCoach('bozkurt', tx('Kurt', 'The Wolf'), [
+    tx(
+      'Odun kanamaz, ama yorulur. Ben düşersem çukur kapanır.',
+      'Wood does not bleed, but it tires. If I fall, the pit closes.',
+    ),
+    tx(
+      'Uluma\'yla yaralarım kapanır, yanımdakiler iki sıra daha sert vurur.',
+      'When I use Howl my wounds close, and those beside me strike harder for two turns.',
+    ),
+  ]),
   'b1_tepegoz': _delikanliCoach([
     tx(
       'Yüzüğü ilk vuruşu yutuyor. Önce küçük vuruşlarla yüzüğünü yor, ağır '
@@ -797,6 +897,16 @@ String _botName(String tr) => appIsTurkish
         'Avcı kartallar' => 'Hunting Eagles',
         'Boyalı göz' => 'The Painted Eye',
         'Dağın devi' => 'The Giant in the Mountain',
+        'Yanık arçuralar' => 'The Scorched Archuras',
+        'Yılan kartalları' => 'Snake-Eagles',
+        'Kör arçura' => 'The Blind Archura',
+        'Küsen dağ' => 'The Sulking Mountain',
+        'Boş gömlek' => 'The Empty Skin',
+        'Fener devi' => 'The Lantern Giant',
+        'Muskalı aygır' => 'The Charmed Stallion',
+        'Kara albastı' => 'The Black Albasti',
+        'Kuzgunlar' => 'Ravens',
+        'Arçuralar' => 'Archuras',
         'Göl kısrağı' => 'The Lake Mare',
         'Beyin itbarakları' => 'The Bey\'s Itbaraks',
         _ => tr,

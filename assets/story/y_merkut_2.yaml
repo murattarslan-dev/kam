@@ -1,0 +1,173 @@
+# Merküt yan hikayesi 2 · Konacak yer
+#
+# Töz: Kut Taşıyan. İnanış: korkunca insanın kutu kaçar, oturur ama boş
+# bakar; kut geri kuyulur. Işık y_tepegoz_2'nin sonundandır.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_merkut_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  merkut:
+    tr: "Merküt"
+    en: "Merküt"
+    hero: merkut  # oyuncunun kademesiyle
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  kari:
+    tr: "Sakine"
+    en: "Sakine"
+  adam:
+    tr: "Boş bakan adam"
+    en: "The Empty-Eyed Man"
+  yanik:
+    tr: "Yanık arçura"
+    en: "The Scorched Archura"
+    portrait: ../ui/heroes/hero_arcura_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: ucuncu_gun
+    title: { tr: "Üçüncü gün", en: "The Third Day" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3E48'
+    lines:
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Merküt üç gündür aynı çadırın üstünde döner. Pençesinde avuç içi kadar bir ışık vardır. Alçalır, durur, yeniden yükselir."
+        en: "For three days Merküt has circled above the same yurt, a palm-sized light in its talons. It drops, stops and climbs again."
+      - who: delikanli
+        tr: "Neden inmiyorsun?"
+        en: "Why don't you land?"
+      - who: merkut
+        tr: "Konacak yer kapalı."
+        en: "The place to land is shut."
+      - tr: "Çadırın duman deliği keçeyle örtülmüştür. Üstüne taş konmuştur."
+        en: "The smoke hole of the yurt is covered with felt. There are stones on top."
+      - who: delikanli
+        tr: "Kimin ışığı bu?"
+        en: "Whose light is it?"
+      - who: merkut
+        tr: "Yaşayan birinin."
+        en: "Someone who is still alive."
+
+  - id: bos
+    title: { tr: "Boş", en: "Empty" }
+    music: kederli
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#2A2622'
+    lines:
+      - tr: "Çadırda bir adam oturur. Gözleri açıktır. Karısı kaşığı ağzına götürür, çorba çenesinden akar."
+        en: "A man sits in the yurt. His eyes are open. His wife lifts a spoon to his mouth and the soup runs down his chin."
+      - who: kari
+        tr: "Bir gece ormandan koşarak geldi. Oturdu. O gün bugün oturuyor."
+        en: "One night he came running out of the forest. He sat down. He has been sitting ever since."
+      - tr: "Adamın eli dizinin üstünde durur. Bir ipi tutar gibi kapalıdır."
+        en: "The man's hand rests on his knee, closed as if around a rope."
+      - who: delikanli
+        tr: "Duman deliğini neden örttünüz?"
+        en: "Why did you cover the smoke hole?"
+      - who: kari
+        tr: "Geceleri yukarıda bir şey dönüyor."
+        en: "At night something circles up there."
+      - tr: "Delikanlı başını kaldırır. Keçenin kenarından ince bir ışık sızar, adamın yüzüne değer. Adamın gözbebeği bir an kıpırdar."
+        en: "The young man looks up. A thin light seeps in at the edge of the felt and touches the man's face. For a moment his pupil moves."
+      - who: delikanli
+        tr: "Açın."
+        en: "Open it."
+
+  - id: fener
+    title: { tr: "Fener", en: "The Lantern" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p4_oba.jpg
+    tint: '#1E1E26'
+    lines:
+      - tr: "Gece. Kadın taşları birer birer indirir. Merküt alçalır."
+        en: "Night. The woman takes the stones down one by one. Merküt comes lower."
+      - show: yanik
+        sfx: deprem
+        tr: "Obanın kıyısında iki kara gövde doğrulur. Kabukları kömürdür. Biri titrer."
+        en: "At the edge of the camp two black trunks straighten up. Their bark is charcoal. One of them is shivering."
+      - who: yanik
+        tr: "O ışık bizim. Biz bulduk. Ormanda yere düştü."
+        en: "That light is ours. We found it. It fell on the ground in the forest."
+      - who: merkut
+        tr: "Düşen kutu bulan geri verir."
+        en: "Whoever finds a fallen kut gives it back."
+      - who: yanik
+        tr: "Ormanımız yandı. O gün bugündür tek sıcak şey oydu."
+        en: "Our forest burned. Since that day it was the only warm thing we had."
+      - tr: "Kambar kemendini kaldırır, ama kolu düşer. Bütün gün tepeden taş taşımıştır."
+        en: "Kambar raises his lasso, but his arm drops. He has been hauling stones down the hill all day."
+      - show: merkut
+        fx: flash
+        tr: "Merküt onun üstünden alçak geçer. Işık Kambar'ın omzuna değer. Kol kalkar, kemend yeniden ıslık çalar."
+        en: "Merküt passes low over him. The light touches Kambar's shoulder. The arm rises and the lasso whistles again."
+      - who: kambar
+        tr: "Bir daha geçme. Yerini şaşırırım."
+        en: "Don't do that again. I'll forget my own weight."
+      - battle: y_isik
+
+  - id: avuc
+    title: { tr: "Avuç", en: "The Palm" }
+    music: sakin
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#3A2E24'
+    lines:
+      - show: merkut
+        tr: "Merküt duman deliğinden içeri uzanır, ışığı adamın başının üstüne bırakır. Işık saçlarının arasında kaybolur."
+        en: "Merküt reaches in through the smoke hole and lets the light go above the man's head. It vanishes into his hair."
+      - tr: "Hiçbir şey olmaz."
+        en: "Nothing happens."
+      - tr: "Kadın kaşığı yeniden doldurur. Adam kaşığa bakar. Sonra kadına."
+        en: "The woman fills the spoon again. The man looks at the spoon. Then at her."
+      - who: adam
+        tr: "Soğumuş bu."
+        en: "This has gone cold."
+      - tr: "Kadın güler. Sonra yüzünü önlüğüne gömer."
+        en: "The woman laughs. Then she buries her face in her apron."
+      - tr: "Dışarıda iki yanık arçura karanlığa döner. Sakine kapıya çıkar, ocaktan bir tencere köz uzatır."
+        en: "Outside, the two scorched archuras turn back into the dark. Sakine comes to the door and holds out a pot of embers from the hearth."
+      - who: kari
+        tr: "Kapağını açık tutun. Yoksa söner."
+        en: "Keep the lid open or it will go out."
+
+  - id: ip
+    title: { tr: "İp", en: "The Rope" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p1_cadir.jpg
+    tint: '#241E22'
+    lines:
+      - tr: "Adam avucuna bakar. Parmaklarını tek tek açar. Avucunda bir ipin izi vardır."
+        en: "The man looks at his fist. He opens his fingers one by one. Across his palm runs the mark of a rope."
+      - who: adam
+        tr: "Dört kişiydik. Kuyuda bal bulduk. Oğlanı indirdik, testileri çektik."
+        en: "There were four of us. We found honey in a well. We lowered the boy and pulled up the jars."
+      - tr: "Susar."
+        en: "He falls silent."
+      - who: delikanli
+        tr: "Sonra?"
+        en: "And then?"
+      - who: adam
+        tr: "Son testi çıktı. İpi ötekiler kesti. Ben ucunu tutuyordum."
+        en: "The last jar came up. The others cut the rope. I was holding the end of it."
+      - tr: "Gözleri dolar. Bu kez boş değildir."
+        en: "His eyes fill. This time they are not empty."
+      - who: adam
+        tr: "Aşağıdan bir ses, kapağı kapatma, dedi. Oğlanın sesi değildi."
+        en: "A voice from below said, don't close the lid. It was not the boy's voice."
