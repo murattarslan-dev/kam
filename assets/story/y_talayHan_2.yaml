@@ -25,6 +25,10 @@ cast:
   reis:
     tr: "Reis"
     en: "The Skipper"
+    portrait: portrait_reis_{face}.webp
+    faces: 2
+    size: 0.95
+    side: right
   dev:
     tr: "Fener devi"
     en: "The Lantern Giant"
@@ -64,12 +68,13 @@ scenes:
     title: { tr: "Fener", en: "The Lantern" }
     music: gizemli
     ambience: gece_orman
-    bg: bg_b1_irmak_ates.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1E1C28'
     lines:
       - tr: "Gece. Uzakta, eski deniz dibinin ortasında bir ateş yanar. Bir fener gibi, yukarıda."
         en: "Night. Far off, in the middle of the old seabed, a fire is burning. High up, like a lighthouse."
       - who: reis
+        face: 2
         tr: "Oğlum! Kayıkla açıktaydı deniz çekilirken. Ateşi o yaktı!"
         en: "My son! He was out in his boat when the sea drew back. He lit that fire!"
       - tr: "Kum üstünde yürürler. Ateşin çevresinde kayıklar vardır. Kırk kayık. Hepsi kırık, hepsi boş."
@@ -87,7 +92,7 @@ scenes:
     title: { tr: "Veren", en: "The Giver" }
     music: gergin
     ambience: gece_orman
-    bg: bg_b1_irmak_ates.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1A1A28'
     lines:
       - show: kambar
@@ -110,7 +115,7 @@ scenes:
     title: { tr: "Taşan", en: "Brimming Over" }
     music: destansi
     ambience: dere
-    bg: bg_b2_firtina.jpg
+    bg: bg_gol_gece.jpg
     tint: '#2A3A4C'
     lines:
       - tr: "Dev yıkılır. Ateşi kuma düşer, ama sönmez."
@@ -129,6 +134,7 @@ scenes:
       - tr: "Bir daha içer. Tas taşar. Reisin elleri ıslanır. Ayakları ıslanır. Arkalarında kum koyulaşır, parlar, kıpırdar."
         en: "He drinks again. The bowl spills over. The skipper's hands are wet. His feet are wet. Behind them the sand darkens, gleams and begins to move."
       - who: reis
+        face: 2
         tr: "Koşun!"
         en: "Run!"
 
@@ -136,7 +142,7 @@ scenes:
     title: { tr: "Sönmeyen", en: "What Won't Go Out" }
     music: sakin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#34464E'
     lines:
       - tr: "Sabah. On yedi kayık birer birer doğrulur."

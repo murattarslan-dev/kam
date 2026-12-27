@@ -27,6 +27,10 @@ cast:
   kiz:
     tr: "Küçük kız"
     en: "Little Girl"
+    portrait: portrait_yelbegenkiz_{face}.webp
+    faces: 3
+    size: 0.8
+    side: right
   dev:
     tr: "Dağın devi"
     en: "The Giant in the Mountain"
@@ -161,6 +165,7 @@ scenes:
         tr: "Biz altıyız."
         en: "There are six of us."
       - who: kiz
+        face: 2
         tr: "Saymayı bilmiyorsun."
         en: "You can't count."
       - tr: "Altı baş lokmasını yutar. Yedinci lokma kızın avucunda durur. Şafak söker."
@@ -171,6 +176,7 @@ scenes:
         tr: "Masal nerede kalmıştı?"
         en: "Where were we in the story?"
       - who: kiz
+        face: 3
         tr: "Başını kesmişlerdi."
         en: "They had cut off your head."
       - who: uyanik

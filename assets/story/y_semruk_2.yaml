@@ -30,7 +30,7 @@ scenes:
     title: { tr: "Isınan tüy", en: "The Warming Feather" }
     music: sessiz
     ambience: ocak
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#2A2A34'
     lines:
       - show: delikanli
@@ -52,7 +52,7 @@ scenes:
     title: { tr: "Üşüyen", en: "The Cold One" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#2E2A2A'
     lines:
       - sfx: kanat_cirpma
@@ -80,7 +80,7 @@ scenes:
     title: { tr: "Tadı yok", en: "No Taste" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#1A1C28'
     lines:
       - tr: "Yıldızlar gökyüzünün bir köşesinden sönmeye başlar."
@@ -125,7 +125,7 @@ scenes:
     title: { tr: "İlk kıvılcım", en: "The First Spark" }
     music: sessiz
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#1A1C28'
     lines:
       - show: yutpa
@@ -162,7 +162,7 @@ scenes:
     title: { tr: "Tırnak kadar", en: "No Bigger Than a Fingernail" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#3A3430'
     lines:
       - tr: "Şafak. En küçük yavru yanan kanadına bakar. Acımasını bekler. Bir süre daha bekler."

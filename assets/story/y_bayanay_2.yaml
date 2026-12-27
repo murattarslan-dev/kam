@@ -19,9 +19,17 @@ cast:
   avci:
     tr: "Kısa boylu avcı"
     en: "The Short Hunter"
+    portrait: portrait_kisaavci_{face}.webp
+    faces: 2
+    size: 1.05
+    side: right
   avci2:
     tr: "Uzun boylu avcı"
     en: "The Tall Hunter"
+    portrait: portrait_uzunavci_{face}.webp
+    faces: 2
+    size: 0.96
+    side: left
   kor:
     tr: "Kör arçura"
     en: "The Blind Archura"
@@ -34,7 +42,7 @@ scenes:
     title: { tr: "Otuz dokuz", en: "Thirty-Nine" }
     music: gergin
     ambience: gece_orman
-    bg: bg_p2_orman.jpg
+    bg: bg_orman_karsiz.jpg
     tint: '#26301E'
     lines:
       - tr: "İki avcı bir kütüğün üstüne geyik dili dizer. Yalnız dillerini almışlardır."
@@ -63,7 +71,7 @@ scenes:
     title: { tr: "İz", en: "The Trail" }
     music: gizemli
     ambience: gece_orman
-    bg: bg_p2_sis.jpg
+    bg: bg_orman_karsiz.jpg
     tint: '#222A22'
     lines:
       - show: bayanay
@@ -91,7 +99,7 @@ scenes:
     title: { tr: "İşaret", en: "The Mark" }
     music: gergin
     ambience: gece_orman
-    bg: bg_b1_sasirtan_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#1E261E'
     lines:
       - show: kor
@@ -119,7 +127,7 @@ scenes:
     title: { tr: "Demir", en: "The Iron" }
     music: sessiz
     ambience: gece_orman
-    bg: bg_b1_sasirtan_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#263024'
     lines:
       - sfx: vurus
@@ -142,7 +150,7 @@ scenes:
     title: { tr: "Pay", en: "The Share" }
     music: sakin
     ambience: orman_sabah
-    bg: bg_p2_orman.jpg
+    bg: bg_orman_karsiz.jpg
     tint: '#3A4430'
     lines:
       - show: bayanay
@@ -154,6 +162,7 @@ scenes:
       - tr: "Uzun boylu avcı oku almaz. Kısa boylu alır. Sonra kütüğün üstündeki dillere bakar, kızarır."
         en: "The tall hunter does not take it. The short one does. Then he looks at the tongues on the log and turns red."
       - who: avci
+        face: 2
         tr: "Otuz dokuzunu gömsek..."
         en: "If we buried the thirty-nine..."
       - who: bayanay
@@ -164,8 +173,10 @@ scenes:
       - tr: "Karanlık çöker. Ağaçların arasından incecik bir hilal görünür. Kısa boylu avcı başını eğer, avucunu göğe açar."
         en: "Darkness falls. A thread of a crescent shows between the trees. The short hunter bows his head and opens his palm to the sky."
       - who: avci2
+        face: 2
         tr: "Ne diliyorsun?"
         en: "What are you wishing for?"
       - who: avci
+        face: 2
         tr: "Anam hep eğilirdi. Ne dilediğini hiç söylemedi."
         en: "My mother always bowed to it. She never said what she wished for."

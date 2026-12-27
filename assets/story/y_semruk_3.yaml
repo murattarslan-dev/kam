@@ -20,6 +20,9 @@ cast:
   cirak:
     tr: "Çırak"
     en: "The Apprentice"
+    portrait: portrait_cirak_{face}.webp
+    size: 0.84
+    side: right
   ejder:
     tr: "Kör ejder"
     en: "The Blind Dragon"

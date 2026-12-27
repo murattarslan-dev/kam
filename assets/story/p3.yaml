@@ -95,7 +95,7 @@ scenes:
   - id: yug
     title: { tr: Yuğ, en: The funeral }
     ambience: atlar
-    bg: bg_p3_yug.jpg
+    bg: bg_mezar_kisli.jpg
     tint: '#3A3A40'
     lines:
       - tr: Yuğ günü obanın bütün çadırları babanın çadırının önünde toplanır.

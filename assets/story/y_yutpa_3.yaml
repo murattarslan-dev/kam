@@ -20,11 +20,15 @@ cast:
   kiz:
     tr: "Küçük kız"
     en: "Little Girl"
+    portrait: portrait_yelbegenkiz_{face}.webp
+    faces: 3
+    size: 0.8
+    side: left
   okcu:
     tr: "Okçubaşı"
     en: "The Archer Captain"
-    portrait: ../ui/heroes/hero_bayanay_1.webp
-    cutout: true
+    portrait: portrait_okcubasi_{face}.webp
+    size: 1.01
     side: right
 
 scenes:
@@ -97,6 +101,7 @@ scenes:
       - tr: "Yutpa'nın dişlerinin arasından ışık sızar. Gözlerinden yaş akar."
         en: "Light leaks between Yutpa's teeth. Tears run from its eyes."
       - who: kiz
+        face: 3
         tr: "Say! İçinden say!"
         en: "Count! Count in your head!"
       - battle: y_tutulma
@@ -143,6 +148,7 @@ scenes:
         tr: "Boğajıma kaday geydi."
         en: "Ik got ath far ath my throat."
       - who: kiz
+        face: 2
         tr: "Ama yutmadın."
         en: "But you didn't swallow it."
       - who: yutpa

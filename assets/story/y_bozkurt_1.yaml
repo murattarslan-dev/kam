@@ -76,7 +76,7 @@ scenes:
     title: { tr: "Ak tüy", en: "The White Feather" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_karli_dag.jpg
     tint: '#3E4A54'
     lines:
       - show: genckurt
@@ -97,7 +97,7 @@ scenes:
     title: { tr: "Yuva", en: "The Nest" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b3_kaya_tepe.jpg
+    bg: bg_karli_dag.jpg
     tint: '#46525E'
     lines:
       - show: huma
@@ -138,7 +138,7 @@ scenes:
     title: { tr: "Buz", en: "The Ice" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b3_kaya_tepe.jpg
+    bg: bg_karli_dag.jpg
     tint: '#2A3440'
     lines:
       - tr: "Hüma'nın kanatları sürünün önünü keser. Arkasını kesemez. Dişler tüylerine varır."
@@ -161,7 +161,7 @@ scenes:
     title: { tr: "Gitmeyen", en: "The One Who Did Not Leave" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b3_kaya_tepe.jpg
+    bg: bg_karli_dag.jpg
     tint: '#5A6470'
     lines:
       - tr: "Sabah buzun üstünde ayakta itbarak kalmamıştır."

@@ -24,6 +24,10 @@ cast:
   demirci:
     tr: "Demirci"
     en: "The Blacksmith"
+    portrait: portrait_demirci_{face}.webp
+    faces: 3
+    size: 1.14
+    side: right
   talay:
     tr: "Talay Han"
     en: "Talay Khan"
@@ -36,7 +40,7 @@ scenes:
     title: { tr: "Göl kıyısı", en: "The Lakeshore" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Bir obanın atları göle inmiştir, ama hiçbiri su içmez. Hepsi aynı yere, sisin içine bakar."
@@ -67,6 +71,7 @@ scenes:
       - tr: "Obanın bütün çocukları tayın peşindedir. Bir demirci onları iter, tayın boynuna ip atar."
         en: "All the children of the clan are running after the colt. A blacksmith pushes them aside and throws a rope around its neck."
       - who: demirci
+        face: 2
         tr: "Sudan çıkan aygırın soyu olur! Bunu bağlayan bir daha yoksulluk görmez!"
         en: "A stallion from the water founds a bloodline! Whoever ties this one down will never be poor again!"
       - show: kambar
@@ -80,6 +85,7 @@ scenes:
         tr: "Bu demirin sesini bilirim. Üç kış boynumda taşıdım."
         en: "I know the sound of that iron. I wore it around my neck for three winters."
       - who: demirci
+        face: 1
         tr: "Demir demirdir. Bir kayanın üstünde buldum, kırık bir halkaydı. Dövdüm, gem yaptım."
         en: "Iron is iron. I found it on a rock, a broken link. I hammered it into a bit."
       - sfx: kisneme
@@ -94,7 +100,7 @@ scenes:
     title: { tr: "Su geri alır", en: "The Water Takes Back" }
     music: gergin
     ambience: dere
-    bg: bg_p4_oba.jpg
+    bg: bg_gece_oba.jpg
     tint: '#3A3A30'
     lines:
       - fx: shake
@@ -108,6 +114,7 @@ scenes:
         tr: "Sürümden bir tay eksik."
         en: "A colt is missing from my herd."
       - who: demirci
+        face: 2
         tr: "Kıyıya çıkan benimdir!"
         en: "What comes ashore is mine!"
       - who: talay
@@ -153,12 +160,13 @@ scenes:
     title: { tr: "Ağzını açmak", en: "Opening Its Mouth" }
     music: sessiz
     ambience: dere
-    bg: bg_p4_oba.jpg
+    bg: bg_gece_oba.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Su diz boyuna iner. Tay ortada durur, başı hâlâ eğiktir. Demirci gemi çözmeye uğraşır, çözemez."
         en: "The water sinks to the knee. The colt stands in the middle of it, its head still bowed. The blacksmith struggles to undo the bit and cannot."
       - who: demirci
+        face: 3
         tr: "Açılmıyor. Kendim yaptım, açılmıyor!"
         en: "It won't open. I made it myself, and it won't open!"
       - show: kambar
@@ -187,7 +195,7 @@ scenes:
     title: { tr: "İki sürü", en: "Two Herds" }
     music: sakin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#3A3A30'
     lines:
       - show: talay
@@ -208,12 +216,14 @@ scenes:
       - tr: "Göl kapanır. Demirci dizlerinin üstüne çöker, kırık gemi yerden alır, Kambar'a uzatır."
         en: "The lake closes over. The blacksmith falls to his knees, picks up the broken bit and holds it out to Kambar."
       - who: demirci
+        face: 3
         tr: "Bilmiyordum."
         en: "I didn't know."
       - who: kambar
         tr: "Kayanın üstünde kaç halka vardı?"
         en: "How many links were on the rock?"
       - who: demirci
+        face: 3
         tr: "Bir bu vardı. Ötekileri benden önce biri toplamış. Toprakta izi duruyordu; tek tek, eğile eğile."
         en: "Only this one. Someone had gathered the others before me. His tracks were still in the earth; one by one, stooping for each."
       - show: kambar

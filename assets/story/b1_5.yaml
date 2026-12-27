@@ -64,7 +64,7 @@ scenes:
     title: { tr: "Yuva", en: "The nest" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine kızıl pullu, boynuzlu bir ejderha sarılmıştır."
@@ -116,7 +116,7 @@ scenes:
     title: { tr: "Semruk", en: "Semruk" }
     music: destansi
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, bulutların arasına süzülüp kaçar."

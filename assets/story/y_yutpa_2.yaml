@@ -25,6 +25,10 @@ cast:
   karakam:
     tr: "Kara kam"
     en: "The Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
+    side: left
   aygir:
     tr: "Muskalı aygır"
     en: "The Charmed Stallion"
@@ -37,7 +41,7 @@ scenes:
     title: { tr: "Dokuz kese", en: "Nine Pouches" }
     music: gizemli
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#24202A'
     lines:
       - tr: "Pazar yeri, gece. Kara kamın tezgâhında deri keseler asılıdır. Biri vurulmamak için, biri yorulmamak için, biri korkmamak için."
@@ -59,7 +63,7 @@ scenes:
     title: { tr: "Tadımlık", en: "Just a Taste" }
     music: mutlu
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#2A2430'
     lines:
       - show: yutpa
@@ -87,10 +91,11 @@ scenes:
     title: { tr: "Süs", en: "Ornaments" }
     music: gergin
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#1C1822'
     lines:
       - who: karakam
+        face: 2
         tr: "Dokunma onlara!"
         en: "Don't touch those!"
       - tr: "Parmağını şıklatır. Aygır döner. Keselerin düğümleri birer birer kızarır."
@@ -99,6 +104,7 @@ scenes:
         tr: "Kambar'ın kemendi aygırın boynuna iner, kayar, düşer. Bir daha atar. Düşer."
         en: "Kambar's lasso drops around the stallion's neck, slips and falls. He throws again. It falls."
       - who: karakam
+        face: 1
         tr: "Vuramazsın. Yoramazsın. Korkutamazsın."
         en: "You can't strike it. You can't tire it. You can't frighten it."
       - show: yutpa
@@ -113,7 +119,7 @@ scenes:
     title: { tr: "Çıplak", en: "Bare" }
     music: kederli
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#2A2228'
     lines:
       - show: aygir
@@ -142,7 +148,7 @@ scenes:
     title: { tr: "Saç", en: "Hair" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#2A2630'
     lines:
       - tr: "Kara kam kaçmıştır. Kambar aygırın yaralarını yıkar."

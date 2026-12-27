@@ -20,6 +20,10 @@ cast:
   karakam:
     tr: "Kara kam"
     en: "Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
+    side: right
   yelbegen:
     tr: "Yelbeğen"
     en: "Yelbegen"
@@ -32,7 +36,7 @@ scenes:
     title: { tr: "Yedi", en: "Seven" }
     music: gizemli
     ambience: atlar
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#3A3428'
     lines:
       - show: kambar
@@ -56,7 +60,7 @@ scenes:
     title: { tr: "Yem", en: "The Bait" }
     music: gergin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gece.jpg
     tint: '#1A2430'
     lines:
       - tr: "Gece, göl kıyısı. Boz tay kıyıda bir kazığa bağlıdır. Suya doğru kişner, susar, yine kişner."
@@ -97,7 +101,7 @@ scenes:
     title: { tr: "Kemendin ucu", en: "The End of the Lasso" }
     music: gergin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gece.jpg
     tint: '#141C28'
     lines:
       - show: yelbegen
@@ -106,6 +110,7 @@ scenes:
         tr: "Yelbeğen ışığa çıkar. Zincir bir boynundadır; o baş yere eğiktir. Öteki altısı tayın kokusunu alır."
         en: "Yelbegen steps into the light. The chain is around one of its necks; that head is bowed to the ground. The other six catch the scent of the colt."
       - who: karakam
+        face: 2
         tr: "Dur!"
         en: "Stop!"
       - tr: "Bir baş durur. Altısı durmaz."
@@ -122,6 +127,7 @@ scenes:
       - tr: "Yedi baş birden ona döner."
         en: "All seven heads turn to him."
       - who: karakam
+        face: 3
         tr: "Sen de zincir attın işte."
         en: "There, you have thrown a chain too."
       - who: kambar
@@ -139,7 +145,7 @@ scenes:
     title: { tr: "Kısa zincir", en: "The Short Chain" }
     music: sessiz
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gece.jpg
     tint: '#1A2430'
     lines:
       - show: yelbegen
@@ -166,7 +172,7 @@ scenes:
     title: { tr: "Demir kokusu", en: "The Smell of Iron" }
     music: kederli
     ambience: yok
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#3A3E44'
     lines:
       - tr: "Şafak. Tay kıyıya iner. Suya doğru kişner."

@@ -20,18 +20,22 @@ cast:
   bey1:
     tr: "Büyük kardeş"
     en: "The Elder Brother"
-    portrait: ../ui/heroes/hero_tepegoz_1.webp
-    cutout: true
+    portrait: portrait_buyukkardes_{face}.webp
+    size: 1.15
     side: right
   bey2:
     tr: "Küçük kardeş"
     en: "The Younger Brother"
-    portrait: ../ui/heroes/hero_kambar_1.webp
-    cutout: true
+    portrait: portrait_kucukkardes_{face}.webp
+    size: 1.12
     side: right
   kuyucu:
     tr: "Kuyucu kadın"
     en: "The Well-Digger"
+    portrait: portrait_kuyucu_{face}.webp
+    faces: 2
+    size: 0.92
+    side: right
   yasli:
     tr: "Obanın yaşlısı"
     en: "The Clan Elder"
@@ -78,6 +82,7 @@ scenes:
       - tr: "Bütün ova susar."
         en: "The whole plain goes silent."
       - who: kuyucu
+        face: 2
         tr: "Ne var?"
         en: "What?"
 
@@ -120,6 +125,7 @@ scenes:
         tr: "Çık, kızım."
         en: "Step up, my girl."
       - who: kuyucu
+        face: 2
         tr: "Çizmem çamur."
         en: "My boots are muddy."
       - who: yasli
@@ -128,6 +134,7 @@ scenes:
       - tr: "Kadın kovayı bırakmadan keçeye çıkar. Onu havaya kaldırırlar. Bir kez. İki kez. Üçüncüde yukarıdan bütün ovayı görür."
         en: "Still holding the bucket, the woman steps onto the felt. They lift her into the air. Once. Twice. The third time she sees the whole plain from above."
       - who: kuyucu
+        face: 1
         tr: "Şu iki kardeşi kuyuya getirin!"
         en: "Bring those two brothers to the well!"
       - tr: "Kalabalık uğuldar."

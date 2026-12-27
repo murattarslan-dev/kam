@@ -32,9 +32,17 @@ cast:
   yigit:
     tr: "Damat"
     en: "The Bridegroom"
+    portrait: portrait_damat_{face}.webp
+    faces: 2
+    size: 0.99
+    side: right
   kiz:
     tr: "Küçük kız"
     en: "Little Girl"
+    portrait: portrait_yelbegenkiz_{face}.webp
+    faces: 3
+    size: 0.8
+    side: right
   boga:
     tr: "Boynuzlu bekçi"
     en: "The Horned Guard"
@@ -47,7 +55,7 @@ scenes:
     title: { tr: "Balta", en: "The Axe" }
     music: mutlu
     ambience: ruzgar
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#4A4C3A'
     lines:
       - tr: "Bir yiğit baltasını kaldırır. Elleri titrer. Karşısında yedi baş ona ilgiyle bakar."
@@ -61,6 +69,7 @@ scenes:
       - tr: "Yiğit bunu düşünmemiştir."
         en: "The youth had not thought about that."
       - who: kiz
+        face: 2
         tr: "Masaldaki bu!"
         en: "He's the one from the story!"
       - who: uyanik
@@ -74,7 +83,7 @@ scenes:
     title: { tr: "Hangi baş", en: "Which Head" }
     music: mutlu
     ambience: ruzgar
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#4C4A38'
     lines:
       - tr: "Yedi baş bir araya eğilir, fısıldaşır. Fısıltıları çok yüksektir."
@@ -94,6 +103,7 @@ scenes:
       - tr: "Yiğit baltasını yere indirir, üstüne oturur."
         en: "The youth lowers his axe and sits down on it."
       - who: yigit
+        face: 2
         tr: "Boş verin. Zaten vuramazdım."
         en: "Never mind. I couldn't have done it anyway."
       - tr: "Yedi baş susar."
@@ -106,7 +116,7 @@ scenes:
     title: { tr: "Boynuzlu bekçi", en: "The Horned Guard" }
     music: gergin
     ambience: ruzgar
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#34302A'
     lines:
       - show: boga
@@ -115,6 +125,7 @@ scenes:
         tr: "Yer sarsılır. Tepeden dört nala boynuzlu bir bekçi iner; mızrağı ağaç boyundadır."
         en: "The ground shakes. A horned guard gallops down the hill with a spear as long as a tree."
       - who: yigit
+        face: 2
         tr: "Kayınbabamın bekçisi. Eli boş dönersem kapıdan sokmayacaktı. Bekleyememiş."
         en: "My father-in-law's guard. He was to turn me away if I came back empty-handed. He couldn't wait."
       - tr: "Bekçi yiğidin üstüne sürer. Obur baş önüne uzanır."
@@ -136,7 +147,7 @@ scenes:
     title: { tr: "Hediye", en: "The Gift" }
     music: mutlu
     ambience: ruzgar
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#4E4A3A'
     lines:
       - tr: "Bekçi kalkanını bırakıp kaçar. Yerde kocaman bir baş yatar."
@@ -148,6 +159,7 @@ scenes:
         tr: "Al. Nasılsa düştü."
         en: "Take it. It came off anyway."
       - who: yigit
+        face: 2
         tr: "Ama ben kesmedim."
         en: "But I didn't cut it off."
       - who: uyanik
@@ -176,12 +188,14 @@ scenes:
       - tr: "Gelin elinde kocaman bir kazanla gelir, önlerine koyar. Yedi kaşık vardır içinde."
         en: "The bride comes with an enormous cauldron and sets it before them. There are seven spoons in it."
       - who: kiz
+        face: 2
         tr: "Masalın sonunu buldum."
         en: "I've found the end of the story."
       - who: uyanik
         tr: "Başımızı kesiyorlar mı?"
         en: "Do they cut off our heads?"
       - who: kiz
+        face: 2
         tr: "Hayır. Yemeğe çağırıyorlar."
         en: "No. They invite you to dinner."
       - show: yelbegen

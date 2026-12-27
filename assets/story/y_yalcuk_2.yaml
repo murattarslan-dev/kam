@@ -20,6 +20,10 @@ cast:
   ana:
     tr: "Yaşlı ana"
     en: "The Old Mother"
+    portrait: portrait_yaliana_{face}.webp
+    faces: 2
+    size: 0.93
+    side: left
   dag:
     tr: "Küsen dağ"
     en: "The Sulking Mountain"
@@ -78,6 +82,7 @@ scenes:
       - tr: "Kadın eteğindeki taşları döker. On bir ayın taşı."
         en: "The woman empties her skirt. Eleven months of stones."
       - who: ana
+        face: 2
         tr: "Hepsi burada!"
         en: "They're all here!"
       - who: dag

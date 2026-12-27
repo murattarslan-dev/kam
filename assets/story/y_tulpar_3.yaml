@@ -21,6 +21,10 @@ cast:
   kiz:
     tr: "Ulak kız"
     en: "The Messenger Girl"
+    portrait: portrait_ulakkiz_{face}.webp
+    faces: 2
+    size: 0.97
+    side: right
   yangin:
     tr: "Bozkır yangını"
     en: "The Steppe Fire"
@@ -65,6 +69,7 @@ scenes:
       - tr: "Tulpar'ın omuzlarında, görünmeyen bir şey açılır. Rüzgâr yön değiştirir. Toynakların sesi kesilir."
         en: "At Tulpar's shoulders something unseen opens. The wind shifts. The sound of hooves stops."
       - who: kiz
+        face: 2
         tr: "Uçuyoruz!"
         en: "We're flying!"
       - who: delikanli
@@ -149,8 +154,10 @@ scenes:
       - tr: "Tulpar arpaya burnunu sokar. Yarısını bırakır."
         en: "Tulpar puts his nose in the barley. He leaves half."
       - show: kiz
+        face: 2
         tr: "Kız koşarak gelir."
         en: "The girl comes running."
       - who: kiz
+        face: 1
         tr: "Yılkılar kaçmış! Bozkırda ne kadar at varsa! Kuzeye, buza doğru gidiyorlar!"
         en: "The herds have bolted! Every horse on the steppe! They're heading north, for the ice!"

@@ -41,7 +41,7 @@ scenes:
     title: { tr: "Kırık kaya", en: "The Broken Rock" }
     music: kederli
     ambience: ruzgar
-    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    bg: bg_kaya_paramparca.jpg
     tint: '#4A3A3A'
     lines:
       - tr: "Delikanlı vardığında her şey bitmiştir."

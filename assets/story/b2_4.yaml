@@ -42,7 +42,7 @@ scenes:
     title: { tr: "Gizli ders", en: "The Secret Lesson" }
     music: sakin
     ambience: orman_sabah
-    bg: bg_p1_aciklik.jpg
+    bg: bg_orman_karsiz.jpg
     tint: '#4A5A3A'
     lines:
       - who: delikanli

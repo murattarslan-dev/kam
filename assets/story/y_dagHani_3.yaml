@@ -20,9 +20,17 @@ cast:
   yasli:
     tr: "Yaşlı kadın"
     en: "The Old Woman"
+    portrait: portrait_yaslikadin_{face}.webp
+    faces: 3
+    size: 1.11
+    side: right
   kiz:
     tr: "Küçük kız"
     en: "Little Girl"
+    portrait: portrait_daghanikiz_{face}.webp
+    faces: 3
+    size: 0.85
+    side: right
   dev:
     tr: "Boran devi"
     en: "The Blizzard Giant"
@@ -35,7 +43,7 @@ scenes:
     title: { tr: "Dönüş", en: "The Way Back" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_karli_dag.jpg
     tint: '#46525E'
     lines:
       - tr: "Aynı karlı omuz, aynı dar patika. Kırk kadar insan tek sıra tırmanır. Bu kez ters yöne giderler."
@@ -77,7 +85,7 @@ scenes:
     title: { tr: "Çatı", en: "The Roof" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_karli_dag.jpg
     tint: '#2A323C'
     lines:
       - show: dev
@@ -98,6 +106,7 @@ scenes:
       - tr: "Kız altından yukarı bakar."
         en: "From beneath him the girl looks up."
       - who: kiz
+        face: 3
         tr: "Geç kaldın."
         en: "You're late."
       - who: dag
@@ -111,12 +120,13 @@ scenes:
     title: { tr: "Ekmek", en: "Bread" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_karli_dag.jpg
     tint: '#4A5058'
     lines:
       - tr: "Dev dağılır, doruğa kar olarak yağar. Dağ Hanı yerinden kalkmaz."
         en: "The giant crumbles and falls on the summit as snow. Dağ Hanı does not get up."
       - who: yasli
+        face: 2
         tr: "Geçti. Doğrulabilirsin."
         en: "It's over. You can straighten up."
       - who: dag
@@ -133,7 +143,7 @@ scenes:
     title: { tr: "Ad", en: "The Name" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b3_kaya_tepe.jpg
+    bg: bg_karli_dag.jpg
     tint: '#565E66'
     lines:
       - tr: "Sabah, insanlar aşağı iner. Kız en arkada kalır."

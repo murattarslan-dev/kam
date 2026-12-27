@@ -91,7 +91,7 @@ scenes:
     title: { tr: "Kapanan kapı", en: "The Door Closes" }
     music: destansi
     ambience: ruzgar
-    bg: bg_b1_kapi.jpg
+    bg: bg_kapi_kapali.jpg
     tint: '#3A2E2A'
     lines:
       - tr: "Delikanlı iki elini kapının taşına dayar. İçindeki Kut ısınır, avuçlarından taşa akar."

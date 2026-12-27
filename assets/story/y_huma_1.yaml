@@ -24,15 +24,30 @@ cast:
   coban:
     tr: "Bir çoban"
     en: "A Shepherd"
+    portrait: portrait_humacoban_{face}.webp
+    size: 0.83
+    side: left
   bey:
     tr: "Bey"
     en: "The Bey"
+    portrait: portrait_humabey_{face}.webp
+    faces: 2
+    size: 1.19
+    side: right
   ebe:
     tr: "Ebe"
     en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: left
   ana:
     tr: "Genç ana"
     en: "The Young Mother"
+    portrait: portrait_gencana_{face}.webp
+    faces: 2
+    size: 0.93
+    side: right
 
 scenes:
   - id: gunesin_alti
@@ -156,6 +171,7 @@ scenes:
       - tr: "Kapılar birer birer açılır."
         en: "One by one, the doors open."
       - who: bey
+        face: 2
         tr: "Bir kıza... Hanlığı bir kıza verdi."
         en: "To a girl... It gave the khanate to a girl."
       - who: ebe
@@ -182,6 +198,7 @@ scenes:
         tr: "Bunları nereden buldun?"
         en: "Where did you get them?"
       - who: bey
+        face: 2
         tr: "Satın aldım. Satan insan değildi. Kendi soylarındandı."
         en: "I bought them. The seller was no man. He was one of their own kind."
       - tr: "İtbaraklar birbirine sokulup bozkıra yürür. Hiçbiri havlamaz."

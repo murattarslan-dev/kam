@@ -24,6 +24,10 @@ cast:
   oglan:
     tr: "Oğlan"
     en: "The Boy"
+    portrait: portrait_tepegozoglan_{face}.webp
+    faces: 3
+    size: 1.09
+    side: right
 
 scenes:
   - id: uyuyamayan_taslar
@@ -106,6 +110,7 @@ scenes:
       - tr: "Kimse konuşmaz."
         en: "No one speaks."
       - who: oglan
+        face: 3
         tr: "Kuşağı kırmızıydı."
         en: "His sash was red."
       - who: tepegoz
@@ -179,6 +184,7 @@ scenes:
         tr: "İlkini itler harcadı bu sabah. Atarsan batar."
         en: "The dogs used up the first one this morning. Shoot, and it will stick."
       - who: oglan
+        face: 3
         tr: "Biliyorum."
         en: "I know."
       - tr: "Dev elini kaldırmaz. Oğlanın kolu titrer. Güneş kayanın ucuna varır."
@@ -186,6 +192,7 @@ scenes:
       - tr: "Oğlan yayını indirir."
         en: "The boy lowers his bow."
       - who: oglan
+        face: 3
         tr: "Bağışlamadım."
         en: "I haven't forgiven you."
       - who: tepegoz

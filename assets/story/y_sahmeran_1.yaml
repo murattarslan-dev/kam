@@ -33,6 +33,9 @@ cast:
   atli:
     tr: "Atlı"
     en: "Rider"
+    portrait: portrait_atli_{face}.webp
+    size: 1.1
+    side: left
 
 scenes:
   - id: kosmayan

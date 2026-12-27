@@ -20,6 +20,10 @@ cast:
   karakam:
     tr: "Kara kam"
     en: "The Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
+    side: right
   golge:
     tr: "Demir gölge"
     en: "The Iron Shade"
@@ -56,11 +60,13 @@ scenes:
       - tr: "Buzun ortasında kara kam oturur. Zincirin ucu bileğindedir. Artık onu o tutmaz; zincir onu tutar."
         en: "In the middle of the ice sits the Black Shaman. The end of the chain is around his wrist. He is no longer holding it. It is holding him."
       - who: karakam
+        face: 3
         tr: "Çok at istedim. Hepsini istedim."
         en: "I wanted many horses. I wanted them all."
       - tr: "Buz çatırdar."
         en: "The ice cracks."
       - who: karakam
+        face: 3
         tr: "Buz kırılınca hepsi inecek. Ben de."
         en: "When the ice breaks they will all go down. So will I."
       - show: kambar
@@ -108,6 +114,7 @@ scenes:
       - tr: "Geride kara kam kalmıştır, dizlerinin üstünde. Bileğinde kızıl bir iz vardır. Kambar'ın boynundakinin aynısı."
         en: "The Black Shaman is left behind, on his knees. There is a red mark around his wrist, the same as the one on Kambar's neck."
       - who: karakam
+        face: 3
         tr: "Vur."
         en: "Strike."
       - show: kambar
@@ -123,7 +130,7 @@ scenes:
     title: { tr: "Sayım", en: "The Count" }
     music: sakin
     ambience: orman_sabah
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#5A5E4E'
     lines:
       - tr: "Sabah. Tepede bütün bozkırın yılkısı otlar. Kambar parmağıyla havaya çentik atar."

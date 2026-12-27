@@ -7,6 +7,7 @@ import 'package:kam/app/profile/story_avatars.dart';
 import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/story/chapter_script.dart';
 import 'package:kam/app/story/story_map_data.dart';
+import 'package:kam_core/kam_core.dart' show sideStoryDefs;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,24 +42,33 @@ void main() {
   test('hikayede portresi görünen her karakter listede', () {
     // Varsayılan avatar ve ele geçirilmiş haller bilerek yok.
     const left = {'delikanli', 'tarkan_erlik', 'aybuke_albasti'};
-    final first = <String, String>{};
-    for (final c in storyChapters) {
+    final seen = <String, List<String>>{};
+    for (final id in [
+      for (final c in storyChapters) c.id,
+      for (final d in sideStoryDefs)
+        for (var e = 0; e < d.written; e++) d.episodeId(e),
+    ]) {
       final s = ChapterScript.parse(
-        File('assets/story/${c.id}.yaml').readAsStringSync(),
+        File('assets/story/$id.yaml').readAsStringSync(),
       );
       for (final l in s.scenes.expand((sc) => sc.lines)) {
         final path = s.cast[l.portraitOf]?.portraitFor(1);
         final m = RegExp(r'story/portrait_(\w+)_1\.webp').firstMatch('$path');
-        if (m != null) first.putIfAbsent(m[1]!, () => c.id);
+        if (m != null) (seen[m[1]!] ??= []).add(id);
       }
     }
-    expect(
-      {for (final a in storyAvatars) a.id: a.chapter},
-      {
-        for (final e in first.entries)
-          if (!left.contains(e.key)) e.key: e.value,
-      },
-    );
+    seen.removeWhere((id, _) => left.contains(id));
+    expect({for (final a in storyAvatars) a.id}, seen.keys.toSet());
+    for (final a in storyAvatars) {
+      final at = seen[a.id]!;
+      // Ana hikayede ilk göründüğü bölüm; yan hikaye karakterinde (sıra
+      // oyuncuya göre değişir) göründüğü bölümlerden biri.
+      if (at.first.startsWith('y_')) {
+        expect(at, contains(a.chapter), reason: a.id);
+      } else {
+        expect(a.chapter, at.first, reason: a.id);
+      }
+    }
   });
 
   test('ölçüler ve arka planlar dosyalarla aynı', () async {

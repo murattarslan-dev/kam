@@ -21,6 +21,9 @@ cast:
   kadin:
     tr: "Kadın"
     en: "A Woman"
+    portrait: portrait_ekmekkadin_{face}.webp
+    size: 0.99
+    side: right
   yasli:
     tr: "Obanın yaşlısı"
     en: "The Clan Elder"

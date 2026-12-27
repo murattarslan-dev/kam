@@ -179,6 +179,8 @@ class _StoryPlayerState extends State<StoryPlayer>
     final id = _lineData.portraitOf;
     if (id == null) return;
     final member = _script.cast[id]!;
+    // Görünmeyen ses (portresi yok): sahnede kimse belirmez, adı kutudadır.
+    if (member.portrait == null) return;
     _stage[member.left] = id;
     StoryAvatar.markSeen(member.portraitFor(1));
     if (_lineData.face != null) _faces[id] = _lineData.face!;

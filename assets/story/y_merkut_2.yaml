@@ -25,9 +25,16 @@ cast:
   kari:
     tr: "Sakine"
     en: "Sakine"
+    portrait: portrait_sakine_{face}.webp
+    size: 0.97
+    side: left
   adam:
     tr: "Boş bakan adam"
     en: "The Empty-Eyed Man"
+    portrait: portrait_bosadam_{face}.webp
+    faces: 2
+    size: 1.07
+    side: right
   yanik:
     tr: "Yanık arçura"
     en: "The Scorched Archura"
@@ -92,7 +99,7 @@ scenes:
     title: { tr: "Fener", en: "The Lantern" }
     music: gergin
     ambience: gece_orman
-    bg: bg_p4_oba.jpg
+    bg: bg_gece_oba.jpg
     tint: '#1E1E26'
     lines:
       - tr: "Gece. Kadın taşları birer birer indirir. Merküt alçalır."
@@ -156,6 +163,7 @@ scenes:
       - tr: "Adam avucuna bakar. Parmaklarını tek tek açar. Avucunda bir ipin izi vardır."
         en: "The man looks at his fist. He opens his fingers one by one. Across his palm runs the mark of a rope."
       - who: adam
+        face: 2
         tr: "Dört kişiydik. Kuyuda bal bulduk. Oğlanı indirdik, testileri çektik."
         en: "There were four of us. We found honey in a well. We lowered the boy and pulled up the jars."
       - tr: "Susar."
@@ -164,10 +172,12 @@ scenes:
         tr: "Sonra?"
         en: "And then?"
       - who: adam
+        face: 2
         tr: "Son testi çıktı. İpi ötekiler kesti. Ben ucunu tutuyordum."
         en: "The last jar came up. The others cut the rope. I was holding the end of it."
       - tr: "Gözleri dolar. Bu kez boş değildir."
         en: "His eyes fill. This time they are not empty."
       - who: adam
+        face: 2
         tr: "Aşağıdan bir ses, kapağı kapatma, dedi. Oğlanın sesi değildi."
         en: "A voice from below said, don't close the lid. It was not the boy's voice."

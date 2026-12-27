@@ -19,6 +19,10 @@ cast:
   oglan:
     tr: "Oğlan"
     en: "The Boy"
+    portrait: portrait_abraoglan_{face}.webp
+    faces: 3
+    size: 0.8
+    side: left
   gomlek:
     tr: "Boş gömlek"
     en: "The Empty Skin"
@@ -37,7 +41,7 @@ scenes:
     title: { tr: "Açık kuyu", en: "The Open Well" }
     music: gizemli
     ambience: gece_orman
-    bg: bg_b3_pinar.jpg
+    bg: bg_kuyu.jpg
     tint: '#1E2A3A'
     lines:
       - tr: "Kuyunun başında bir ip bağlıdır. İp aşağı iner, çok aşağı. Yukarıda kimse yoktur."
@@ -59,7 +63,7 @@ scenes:
     title: { tr: "Kim o", en: "Who Goes There" }
     music: mutlu
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#162030'
     lines:
       - show: gomlek
@@ -88,7 +92,7 @@ scenes:
     title: { tr: "Karanlıktan çıkan", en: "Out of the Dark" }
     music: gergin
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#0E1626'
     lines:
       - show: it
@@ -115,7 +119,7 @@ scenes:
     title: { tr: "Sahip", en: "The Owner" }
     music: mutlu
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#1E2C3E'
     lines:
       - tr: "Son it de suya karışır. Oğlan kıyıda oturur, sırılsıklam. Külahı iki eliyle tutar."
@@ -123,6 +127,7 @@ scenes:
       - tr: "Direklerin arasındaki yassı deriye bakar."
         en: "He looks at the flattened skin between the pillars."
       - who: oglan
+        face: 2
         tr: "Üşümüştür."
         en: "It must be cold."
       - tr: "Kalkar, külahı gömleğin başına koyar, kulaklarına kadar çeker. Gömlek dolar, doğrulur."
@@ -131,6 +136,7 @@ scenes:
         tr: "Kim o?"
         en: "Who goes there?"
       - who: oglan
+        face: 2
         tr: "Arkadaşın."
         en: "Your friend."
       - tr: "Gömlek bunu da düşünür."
@@ -143,7 +149,7 @@ scenes:
     title: { tr: "Kırbaç", en: "The Whip" }
     music: gizemli
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_kuyu.jpg
     tint: '#2A3A48'
     lines:
       - tr: "Yukarıda, gün ışığında, oğlan saçlarını sıkar. Başı açıktır."

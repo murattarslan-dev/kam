@@ -66,7 +66,7 @@ scenes:
     title: { tr: "On iki akçe", en: "Twelve Coins" }
     music: gergin
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#1E1C24'
     lines:
       - show: tuccar
@@ -95,7 +95,7 @@ scenes:
     title: { tr: "Kaçan", en: "The One Who Runs" }
     music: gergin
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#1A161C'
     lines:
       - who: kardes
@@ -136,7 +136,7 @@ scenes:
     title: { tr: "Aman", en: "Mercy" }
     music: kederli
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#1E1A20'
     lines:
       - show: kardes

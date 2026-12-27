@@ -26,19 +26,29 @@ cast:
   demirci:
     tr: "Demirci"
     en: "The Blacksmith"
+    portrait: portrait_demirci_{face}.webp
+    faces: 3
+    size: 1.14
+    side: left
   balikci:
     tr: "Balıkçı"
     en: "Fisherman"
+    portrait: portrait_balikci_{face}.webp
+    size: 1.01
+    side: left
   kiz:
     tr: "Kız"
     en: "The Girl"
+    portrait: portrait_balikcikiz_{face}.webp
+    size: 0.84
+    side: right
 
 scenes:
   - id: han_cagirir
     title: { tr: "Han çağırır", en: "The Khan Calls" }
     music: gizemli
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gece.jpg
     tint: '#1A2430'
     lines:
       - show: kambar
@@ -73,7 +83,7 @@ scenes:
     title: { tr: "Kayık", en: "The Boat" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b2_firtina.jpg
+    bg: bg_gol_firtina.jpg
     tint: '#1A2030'
     lines:
       - fx: shake
@@ -108,7 +118,7 @@ scenes:
     title: { tr: "Kısrak", en: "The Mare" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b2_firtina.jpg
+    bg: bg_gol_firtina.jpg
     tint: '#1A2030'
     lines:
       - sfx: deprem
@@ -139,7 +149,7 @@ scenes:
     title: { tr: "Çekiç", en: "The Hammer" }
     music: kederli
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#1E2834'
     lines:
       - tr: "Fırtına diner. Kısrak yan yatar, soluk soluğa."
@@ -153,11 +163,13 @@ scenes:
         tr: "Sen."
         en: "You."
       - who: demirci
+        face: 3
         tr: "Ben."
         en: "Me."
       - tr: "Kimse kıpırdamaz. Demirci bir adım daha atar."
         en: "No one moves. The blacksmith takes another step."
       - who: demirci
+        face: 1
         tr: "Demiri bilirim. Bu kez bağlamaya gelmedim."
         en: "I know iron. This time I have not come to bind."
       - show: talay
@@ -176,7 +188,7 @@ scenes:
     title: { tr: "Bir parmak", en: "A Finger's Width" }
     music: sakin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#3A4650'
     lines:
       - tr: "Sabah. Su kıyıya usul usul vurur. Tay anasının altına girer. Kısrak onu baştan ayağa koklar, sonra bir daha koklar."
@@ -192,6 +204,7 @@ scenes:
       - tr: "Demirci bir süre düşünür."
         en: "The blacksmith thinks for a while."
       - who: demirci
+        face: 2
         tr: "Çapa."
         en: "Hoes."
       - tr: "Kayığın yanından küçük kız koşarak gelir, Talay Han'ın önünde durur. Avucuyla suya şap diye vurur. Küçük bir dalga kalkar, hanın bacağına çarpar, dağılır."

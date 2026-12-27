@@ -104,7 +104,7 @@ scenes:
     title: { tr: "Kurt ile it", en: "Wolf and Hound" }
     music: destansi
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#1E1C26'
     lines:
       - tr: "Gece. Yağmacı ordugâhı. Kardeş bir direğe bağlıdır. İki yağmacı ona taş atar, güler."
@@ -127,7 +127,7 @@ scenes:
     title: { tr: "Aman", en: "Mercy" }
     music: kederli
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#24202A'
     lines:
       - sfx: zincir_kirilma

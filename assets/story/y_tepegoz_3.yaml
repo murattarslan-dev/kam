@@ -20,14 +20,22 @@ cast:
   oglan:
     tr: "Oğlan"
     en: "The Boy"
+    portrait: portrait_tepegozoglan_{face}.webp
+    faces: 3
+    size: 1.09
+    side: right
   peri:
     tr: "Kuğu kadın"
     en: "The Swan Woman"
+    portrait: portrait_kuguperi_{face}.webp
+    faces: 2
+    size: 1.1
+    side: right
   reis:
     tr: "Avcıların başı"
     en: "The Head Hunter"
-    portrait: ../ui/heroes/hero_kambar_1.webp
-    cutout: true
+    portrait: portrait_avcibasi_{face}.webp
+    size: 1.18
     side: right
 
 scenes:
@@ -42,12 +50,14 @@ scenes:
         tr: "Tepegöz mağarasının önünde mırıldanır. Oğlan kayanın üstünde yayını temizler."
         en: "Tepegöz is muttering in front of his cave. On the rock the boy is cleaning his bow."
       - who: oglan
+        face: 2
         tr: "Orası öyle değil. Kırmızı gülüm, diyecek."
         en: "That's not how it goes. It's \"my red rose.\""
       - who: tepegoz
         tr: "Kırmızı gülüm."
         en: "My red rose."
       - who: oglan
+        face: 3
         tr: "Sonra susacaksın. Babam orada soluk alırdı."
         en: "Then you stop. My father used to take a breath there."
       - tr: "Dev soluk alır. İkisi de bir süre hiçbir şey söylemez."
@@ -77,6 +87,7 @@ scenes:
         tr: "Yosunu sen koydun."
         en: "You left the moss."
       - who: peri
+        face: 2
         tr: "Uyuyordun. Uyandırmaya kıyamadım."
         en: "You were asleep. I couldn't bring myself to wake you."
       - who: tepegoz
@@ -105,6 +116,7 @@ scenes:
       - tr: "Karanlıkta oğlanın sesi gelir."
         en: "The boy's voice comes out of the dark."
       - who: oglan
+        face: 3
         tr: "Ya bana vururlarsa?"
         en: "What if they hit me?"
       - who: tepegoz
@@ -124,6 +136,7 @@ scenes:
       - tr: "Kadın mağaradan çıkar. Okları birer birer çeker. Her birinde durur."
         en: "The woman comes out of the cave. She draws the arrows one by one, pausing at each."
       - who: peri
+        face: 2
         tr: "Sana yüzüğü taktığımda bir kere yeter sanmıştım."
         en: "When I put the ring on you, I thought once would be enough."
       - who: tepegoz

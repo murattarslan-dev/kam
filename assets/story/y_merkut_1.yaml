@@ -21,6 +21,10 @@ cast:
   selcen:
     tr: "Selcen"
     en: "Selcen"
+    portrait: portrait_selcen_{face}.webp
+    faces: 3
+    size: 1.06
+    side: right
 
 scenes:
   - id: yedi
@@ -96,11 +100,13 @@ scenes:
         tr: "Düşerken tutunmadı. Avucunu kapattı. Dokuz yıldır bunu düşünürüm."
         en: "He did not grab hold as he fell. He closed his hand. I have thought about that for nine years."
       - who: selcen
+        face: 3
         tr: "Ben dört yaşındaydım. Üç gün ateşim çıkmış, sonra soluğum durmuş. Ustam, ben onu yolda yakalarım demiş."
         en: "I was four. They say I burned with fever for three days, then my breath stopped. My master said, I'll catch her on the road."
       - tr: "Ellerine bakar."
         en: "She looks at her hands."
       - who: selcen
+        face: 3
         tr: "Uyandığımda yanımda yatıyordu. Eli elimdeydi. Zor açtılar."
         en: "When I woke, he was lying beside me. His hand was in mine. They could hardly open it."
       - sfx: tas_catlama
@@ -170,6 +176,7 @@ scenes:
         tr: "Bu kez eğmem."
         en: "This time I will not tilt it."
       - who: selcen
+        face: 2
         tr: "Koklamayacak mısın?"
         en: "Aren't you going to smell it?"
       - who: merkut

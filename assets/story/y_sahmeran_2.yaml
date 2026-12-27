@@ -21,16 +21,24 @@ cast:
   camasb:
     tr: "Camasb"
     en: "Jamasb"
+    portrait: portrait_camasb_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
   vezir:
     tr: "Vezir"
     en: "The Vizier"
+    portrait: portrait_vezir_{face}.webp
+    faces: 3
+    size: 1.07
+    side: right
 
 scenes:
   - id: kuyu
     title: { tr: "Kuyu", en: "The Well" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b3_pinar.jpg
+    bg: bg_kuyu.jpg
     tint: '#2A3228'
     lines:
       - tr: "Ormanın dibinde ağzı kapaklı bir kuyu. Delikanlı kapağı kaldırır, ip sarkıtır."
@@ -74,6 +82,7 @@ scenes:
         tr: "Bir kere daha böyle bir oğlan gelmişti. Yıllarca burada oturdu. Çıkarken, yerini söylemem, dedi."
         en: "Another boy like this came once. He sat here for years. When he left he said, I will not tell them where you are."
       - who: camasb
+        face: 2
         tr: "Söyledi mi?"
         en: "Did he tell?"
       - tr: "Şahmeran'ın sırtında eski, uzun bir iz vardır. Petekten akan bal onun kıyısında birikir."
@@ -86,7 +95,7 @@ scenes:
     title: { tr: "Kâse", en: "The Bowl" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b3_pinar.jpg
+    bg: bg_kuyu.jpg
     tint: '#26281E'
     lines:
       - sfx: at_nali
@@ -109,6 +118,7 @@ scenes:
         tr: "Doğrusunu söyledim."
         en: "I told you the truth."
       - who: vezir
+        face: 2
         tr: "Yılan doğru söylemez."
         en: "A snake does not tell the truth."
       - sfx: kanat_cirpma
@@ -120,7 +130,7 @@ scenes:
     title: { tr: "Bir yudum", en: "One Sip" }
     music: kederli
     ambience: ruzgar
-    bg: bg_b3_pinar.jpg
+    bg: bg_kuyu.jpg
     tint: '#2A2420'
     lines:
       - tr: "Kartallar yere iner, kalkamaz. Damarlarında ağır, soğuk bir şey yürür."
@@ -129,6 +139,7 @@ scenes:
         tr: "Kargaşada kâse vezirin eline geçmiştir. Göğsüne bastırır."
         en: "In the confusion the vizier has got hold of the bowl. He clutches it to his chest."
       - who: camasb
+        face: 2
         tr: "İçme! Doğru söylüyor!"
         en: "Don't drink it! She's telling the truth!"
       - tr: "Vezir oğlana bakar. Sonra kâseye. Beyine götürecek kadar su yoktur; bir yudum kalmıştır."
@@ -141,6 +152,7 @@ scenes:
         tr: "Üç günün var. İkinci su üç günde hazır olur."
         en: "You have three days. The second water takes three days to make."
       - who: vezir
+        face: 3
         tr: "Bana... verir misin?"
         en: "Would you... give it to me?"
       - tr: "Şahmeran cevap vermez. Atlılar veziri eyere kaldırır, götürür."
@@ -150,10 +162,11 @@ scenes:
     title: { tr: "Bal", en: "Honey" }
     music: sakin
     ambience: orman_sabah
-    bg: bg_b3_pinar.jpg
+    bg: bg_kuyu.jpg
     tint: '#4A4A30'
     lines:
       - who: camasb
+        face: 3
         tr: "Yerini söylemem."
         en: "I won't tell anyone where you are."
       - who: sahmeran
@@ -162,12 +175,14 @@ scenes:
       - tr: "Oğlan petekten bir parça koparır, onun eline koyar."
         en: "The boy breaks off a piece of the comb and puts it in her hand."
       - who: camasb
+        face: 3
         tr: "Söylemem."
         en: "I won't."
       - who: delikanli
         tr: "Bıçağın kınında yok."
         en: "Your knife isn't in its sheath."
       - who: camasb
+        face: 1
         tr: "Arkadaşlarımda. Önce balı sattılar, sonra Bayanay'ın ormanına gittiler. Bir günde kırk geyik vuracağız, diyorlardı."
         en: "My friends have it. First they sold the honey, then they went to Bayanay's forest. Forty deer in one day, they said."
       - show: sahmeran

@@ -34,6 +34,9 @@ cast:
   kadin:
     tr: "Göçteki kadın"
     en: "The Woman on the Road"
+    portrait: portrait_goctekikadin_{face}.webp
+    size: 0.98
+    side: right
   yek:
     tr: "Yek"
     en: "The Yek"

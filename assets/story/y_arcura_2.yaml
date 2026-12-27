@@ -26,9 +26,15 @@ cast:
   oduncu:
     tr: "Oduncu"
     en: "The Woodcutter"
+    portrait: portrait_oduncu_{face}.webp
+    size: 0.99
+    side: left
   aysulu:
     tr: "Aysulu"
     en: "Aysulu"
+    portrait: portrait_aysulu_{face}.webp
+    size: 0.8
+    side: right
   itbarak:
     tr: "Itbarak"
     en: "Itbarak"
@@ -117,7 +123,7 @@ scenes:
     title: { tr: "Oduncunun kapısı", en: "The Woodcutter's Door" }
     music: gergin
     ambience: gece_orman
-    bg: bg_p2_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#1A241E'
     lines:
       - show: itbarak
@@ -161,7 +167,7 @@ scenes:
     title: { tr: "Üçüncü kez", en: "The Third Time" }
     music: sakin
     ambience: gece_orman
-    bg: bg_b1_sasirtan_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#1E2A26'
     lines:
       - show: itbarak
@@ -197,7 +203,7 @@ scenes:
     title: { tr: "Birazcık", en: "A Little Bit" }
     music: sakin
     ambience: orman_sabah
-    bg: bg_p2_orman.jpg
+    bg: bg_orman_karsiz.jpg
     tint: '#3A4632'
     lines:
       - tr: "Şafak. Orman uyanır. Kapı açılır. Aysulu eşikte durur, elinde bir dilim ekmek."
