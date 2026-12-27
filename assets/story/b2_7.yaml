@@ -67,8 +67,8 @@ scenes:
     tint: '#1E3A2E'
     lines:
       - sfx: su_damlasi
-        tr: "Mağaranın derinliğinde, taşların arasında kara pullar parlar."
-        en: "Deep in the cave, black scales glint among the stones."
+        tr: "Mağaranın derinliğinde, taşların arasında sarı kara pullar parlar."
+        en: "Deep in the cave, yellow and black scales glint among the stones."
       - sfx: yilan_tislama
         show: sahmeran
         tr: "Şahmeran başını kaldırır."

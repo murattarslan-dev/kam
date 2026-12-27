@@ -1016,8 +1016,8 @@ class _StageFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = widthOf(context);
-    final maxH = MediaQuery.sizeOf(context).height * 0.4;
+    final w = widthOf(context) * member.size;
+    final maxH = MediaQuery.sizeOf(context).height * 0.4 * member.size;
     const dur = Duration(milliseconds: 280);
 
     if (!member.cutout) {

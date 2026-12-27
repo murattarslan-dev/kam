@@ -176,7 +176,7 @@ scenes:
     title: { tr: "Dere", en: "The Stream" }
     music: gizemli
     ambience: dere
-    bg: bg_b1_kuru_dere.jpg
+    bg: bg_p1_dere.jpg
     tint: '#3A3428'
     lines:
       - who: kadin

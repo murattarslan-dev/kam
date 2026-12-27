@@ -87,8 +87,8 @@ scenes:
         en: "The stars begin to go out from one corner of the sky."
       - show: yutpa
         sfx: yilan_tislama
-        tr: "Yeşil pullu bir gövde ağaca dolanır. Yutpa'nın boynunda eski savaşın izi durur."
-        en: "A green-scaled body winds itself around the tree. The mark of the old battle is still on Yutpa's neck."
+        tr: "Kızıl pullu bir gövde ağaca dolanır. Yutpa'nın boynunda eski savaşın izi durur."
+        en: "A red-scaled body winds itself around the tree. The mark of the old battle is still on Yutpa's neck."
       - who: yutpa
         tr: "Küçülmüşsün, kuş."
         en: "You have shrunk, bird."
