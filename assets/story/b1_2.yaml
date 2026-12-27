@@ -85,7 +85,7 @@ scenes:
     title: { tr: "Av", en: "The Hunt" }
     music: mutlu
     ambience: orman_sabah
-    bg: bg_p1_aciklik.jpg
+    bg: bg_orman_karsiz.jpg
     tint: '#3A3A30'
     lines:
       - show: tarkan

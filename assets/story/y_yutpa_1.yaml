@@ -32,13 +32,17 @@ cast:
   kiz:
     tr: "Küçük kız"
     en: "Little Girl"
+    portrait: portrait_yelbegenkiz_{face}.webp
+    faces: 3
+    size: 0.8
+    side: left
 
 scenes:
   - id: yuruyen_isik
     title: { tr: "Yürüyen ışık", en: "The Walking Light" }
     music: gizemli
     ambience: gece_orman
-    bg: bg_b2_kurak_bozkir.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#141A2A'
     lines:
       - tr: "Gece nöbeti. Bozkırın ortasında bir ışık yürür. Bir çalının ardına girer, oradan da görünür."
@@ -57,7 +61,7 @@ scenes:
     title: { tr: "Çıkmıyor", en: "It Won't Come Out" }
     music: mutlu
     ambience: ruzgar
-    bg: bg_b2_kurak_bozkir.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1E2436'
     lines:
       - show: abra
@@ -90,13 +94,14 @@ scenes:
     title: { tr: "Davul", en: "The Drum" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b2_kurak_bozkir.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1E2436'
     lines:
       - sfx: kam_davulu
         tr: "Kız eline geçen ilk kazana vurur. Yutpa hık der. Işık boğazında bir parmak yukarı sıçrar."
         en: "The girl hits the first cauldron she can find. Yutpa goes hic. The light in its throat jumps up by a finger."
       - who: kiz
+        face: 2
         tr: "Oluyor!"
         en: "It's working!"
       - sfx: kam_davulu
@@ -129,7 +134,7 @@ scenes:
     title: { tr: "Sarı parça", en: "The Yellow Sliver" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b2_kurak_bozkir.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#2A3048'
     lines:
       - show: yutpa
@@ -164,7 +169,7 @@ scenes:
     title: { tr: "Kapı", en: "The Gate" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b2_kurak_bozkir.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1A2032'
     lines:
       - tr: "Kız Yutpa'nın kuyruğuna yaslanıp uyumuştur. Yutpa kıpırdamaya korkar."

@@ -25,16 +25,22 @@ cast:
   oduncu:
     tr: "Oduncu"
     en: "The Woodcutter"
+    portrait: portrait_oduncu_{face}.webp
+    size: 0.99
+    side: right
   aysulu:
     tr: "Aysulu"
     en: "Aysulu"
+    portrait: portrait_aysulu_{face}.webp
+    size: 0.8
+    side: left
 
 scenes:
   - id: oduncu
     title: { tr: "Oduncu", en: "The Woodcutter" }
     music: gizemli
     ambience: gece_orman
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#3A3A30'
     lines:
       - tr: "Orman kıyısı, gece. Uzaktan bir adam bağırır."
@@ -68,7 +74,7 @@ scenes:
   - id: ayni_agac
     title: { tr: "Aynı ağaç", en: "The Same Tree" }
     music: gergin
-    bg: bg_b1_sasirtan_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#3A3A30'
     lines:
       - show: arcura
@@ -97,7 +103,7 @@ scenes:
   - id: bir_daha
     title: { tr: "Bir daha", en: "Again" }
     music: gergin
-    bg: bg_b1_sasirtan_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#3A3A30'
     lines:
       - show: kucuk
@@ -153,7 +159,7 @@ scenes:
     title: { tr: "Eve varınca", en: "Reaching Home" }
     music: sakin
     ambience: gece_orman
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_egri_orman_gece.jpg
     tint: '#3A3A30'
     lines:
       - show: kucuk

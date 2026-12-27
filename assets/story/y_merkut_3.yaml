@@ -20,6 +20,10 @@ cast:
   selcen:
     tr: "Selcen"
     en: "Selcen"
+    portrait: portrait_selcen_{face}.webp
+    faces: 3
+    size: 1.06
+    side: right
   ejder:
     tr: "Bulut ejderi"
     en: "The Cloud Dragon"
@@ -59,7 +63,7 @@ scenes:
     title: { tr: "Yedinci kat", en: "The Seventh Sky" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b2_firtina.jpg
+    bg: bg_gok_katlari.jpg
     tint: '#2A3850'
     lines:
       - tr: "Bedeni kayının dibinde titrer. Davul kendiliğinden vurur. Yukarıda, bulutların arasında, küçük bir ışık basamak basamak yükselir."
@@ -76,7 +80,7 @@ scenes:
     title: { tr: "Sekizinci kat", en: "The Eighth Sky" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b2_firtina.jpg
+    bg: bg_gok_katlari.jpg
     tint: '#1A2236'
     lines:
       - show: ejder
@@ -102,7 +106,7 @@ scenes:
     title: { tr: "Tutan", en: "The One Who Caught" }
     music: destansi
     ambience: ruzgar
-    bg: bg_b2_firtina.jpg
+    bg: bg_gok_katlari.jpg
     tint: '#3A4A62'
     lines:
       - tr: "Ejder yarılır. Yağmur bir anda boşalır. Yağmurla birlikte ışık da düşer, damlaların arasında bir damla gibi."
@@ -126,12 +130,14 @@ scenes:
       - tr: "Selcen gözlerini açar. Yağmur yüzüne vurur. Avucunu açar; içi boştur."
         en: "Selcen opens her eyes. Rain strikes her face. She opens her palm; there is nothing in it."
       - who: selcen
+        face: 3
         tr: "Düştüm."
         en: "I fell."
       - who: merkut
         tr: "Düştün."
         en: "You fell."
       - who: selcen
+        face: 2
         tr: "Tuttun mu?"
         en: "Did you catch me?"
       - show: merkut

@@ -20,14 +20,21 @@ cast:
   camasb:
     tr: "Camasb"
     en: "Jamasb"
+    portrait: portrait_camasb_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
   vezir:
     tr: "Vezir"
     en: "The Vizier"
+    portrait: portrait_vezir_{face}.webp
+    faces: 3
+    size: 1.07
+    side: right
   pehlivan:
     tr: "Beyin pehlivanı"
     en: "The Bey's Champion"
-    portrait: ../ui/heroes/hero_tepegoz_1.webp
-    cutout: true
+    portrait: portrait_pehlivan_{face}.webp
     side: right
 
 scenes:
@@ -41,6 +48,7 @@ scenes:
       - tr: "Bir taş kâsede su üç gündür durur. Şahmeran üstüne eğilir, pulunu gezdirir. Su bulanır, durulur."
         en: "For three days water has stood in a stone bowl. Shahmaran bends over it and passes a scale through it. The water clouds and clears."
       - who: camasb
+        face: 3
         tr: "Kimin için?"
         en: "Who is it for?"
       - who: sahmeran
@@ -67,11 +75,13 @@ scenes:
       - tr: "Vezir yaya gelir. İpek kuşağı yoktur. İki kolu da omzuna kadar karadır."
         en: "The vizier comes on foot. His silk sash is gone. Both arms are black to the shoulder."
       - who: vezir
+        face: 2
         tr: "Atlılarım kaçtı. Bulaşır sandılar."
         en: "My riders fled. They thought it was catching."
       - tr: "Mağaranın önünde dizlerinin üstüne düşer."
         en: "He falls to his knees before the cave."
       - who: vezir
+        face: 3
         tr: "Doğru söylemiştin."
         en: "You told me the truth."
       - show: sahmeran
@@ -81,6 +91,7 @@ scenes:
         tr: "Kuyuyu taşla dolduracaktın."
         en: "You were going to fill the well with stones."
       - who: vezir
+        face: 3
         tr: "Dolduracaktım."
         en: "I was."
 
@@ -125,6 +136,7 @@ scenes:
       - tr: "Şahmeran iki adamın arasında durur. Kâse elindedir. İkisi de ona bakar."
         en: "Shahmaran stands between the two men with the bowl in her hands. Both are looking at her."
       - who: vezir
+        face: 3
         tr: "Beyime ver."
         en: "Give it to my bey."
       - tr: "Şahmeran ona uzun uzun bakar."
@@ -137,6 +149,7 @@ scenes:
       - tr: "Beyin gözleri kapanır."
         en: "The bey's eyes close."
       - show: camasb
+        face: 3
         tr: "Camasb tahtasına bakar. Koşar, üç ot koparır, ezer, beyin diline koyar. Bekler."
         en: "Jamasb looks at his board. He runs, picks three herbs, crushes them and lays them on the bey's tongue. He waits."
       - tr: "Bey öksürür."

@@ -41,7 +41,7 @@ scenes:
     title: { tr: "Eşikte bekleyenler", en: "Those Waiting at the Threshold" }
     music: destansi
     ambience: ruzgar
-    bg: bg_b1_kapi.jpg
+    bg: bg_kapi_gunduz.jpg
     tint: '#4A3A2A'
     lines:
       - tr: "Delikanlı Tamag'ın son basamağını çıkar. Gün ışığı yüzüne vurur; gözlerini kısar."

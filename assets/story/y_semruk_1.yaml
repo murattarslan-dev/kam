@@ -30,7 +30,7 @@ scenes:
     title: { tr: "Üç ağız", en: "Three Mouths" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#2A2A34'
     lines:
       - sfx: civciv_cigligi
@@ -57,7 +57,7 @@ scenes:
     title: { tr: "Yol sıcaktı", en: "The Road Was Hot" }
     music: sessiz
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#2A2A34'
     lines:
       - tr: "Göğün ortasında kızıl bir çizgi belirir. Bir yıldız gibi kayar, ama sönmez. Ormanın üstünden geçer, ardında ince bir duman bırakır."
@@ -87,7 +87,7 @@ scenes:
     title: { tr: "Tamag'ın kokusu", en: "The Smell of Tamag" }
     music: gergin
     ambience: yok
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#2A2A34'
     lines:
       - tr: "Rüzgâr birden durur. Yavrular başlarını yuvanın dibine sokar."
@@ -140,7 +140,7 @@ scenes:
     title: { tr: "Yargı", en: "Judgment" }
     music: sessiz
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#2A2A34'
     lines:
       - show: merkut
@@ -176,7 +176,7 @@ scenes:
     title: { tr: "Yeni tüy", en: "A New Feather" }
     music: sakin
     ambience: ruzgar
-    bg: bg_b1_yuva.jpg
+    bg: bg_yuva_yaprakli.jpg
     tint: '#4A3A30'
     lines:
       - show: semruk

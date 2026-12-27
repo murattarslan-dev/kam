@@ -25,14 +25,21 @@ cast:
   ebe:
     tr: "Ebe"
     en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
   seyis:
     tr: "Seyisbaşı"
     en: "The Head Groom"
+    portrait: portrait_seyis_{face}.webp
+    size: 1.13
+    side: right
   at:
     tr: "Gece nöbetçisi"
     en: "The Night Guard"
-    portrait: ../ui/heroes/hero_kambar_1.webp
-    cutout: true
+    portrait: portrait_nobetci_{face}.webp
+    size: 1.14
     side: right
 
 scenes:
@@ -44,6 +51,7 @@ scenes:
     tint: '#3E362E'
     lines:
       - who: ebe
+        face: 3
         tr: "Şafakta gelecekler. Üç yüz atlı. Biz kırk çadırız, yarısı lohusa."
         en: "They'll come at dawn. Three hundred riders. We are forty yurts, and half of them have newborns."
       - tr: "Al Karısı eşikte oturur, bir beşiği ayağıyla sallar. Kırmızı ip başının üstündedir."
@@ -62,7 +70,7 @@ scenes:
     title: { tr: "İzin", en: "Asking" }
     music: sessiz
     ambience: gece_orman
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1E2030'
     lines:
       - show: tulpar
@@ -98,7 +106,7 @@ scenes:
     title: { tr: "Üç yüz at", en: "Three Hundred Horses" }
     music: gergin
     ambience: gece_orman
-    bg: bg_b1_kervan.jpg
+    bg: bg_gece_pazar.jpg
     tint: '#161826'
     lines:
       - tr: "Düşman ordugâhı. Üç yüz at bağlı durur. Atlılar uyur."

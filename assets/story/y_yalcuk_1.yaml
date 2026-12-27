@@ -32,6 +32,10 @@ cast:
   gebe:
     tr: "Gebe kadın"
     en: "The Expectant Mother"
+    portrait: portrait_gebe_{face}.webp
+    faces: 2
+    size: 0.9
+    side: right
   yasli:
     tr: "Obanın yaşlısı"
     en: "The Clan Elder"
@@ -150,6 +154,7 @@ scenes:
         tr: "Gebe kadın bir elinde kepçe, bir elinde kazan, en önde yürür. Ardında yaşlı bir davulla, çocuklar taşlarla, bir adam iki nalla gelir."
         en: "The expectant mother walks in front, a ladle in one hand, a cauldron in the other. Behind her come the elder with a drum, children with stones, a man with two horseshoes."
       - who: gebe
+        face: 2
         tr: "Bırak onu! Benim günüm onunla!"
         en: "Let her go! My day comes with her!"
       - sfx: kam_davulu

@@ -31,7 +31,7 @@ scenes:
     title: { tr: "Kum", en: "Sand" }
     music: gizemli
     ambience: ruzgar
-    bg: bg_p1_aciklik.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#3A3A30'
     lines:
       - show: tulpar
@@ -65,7 +65,7 @@ scenes:
     title: { tr: "Ne güzel bir at", en: "What a Beautiful Horse" }
     music: sessiz
     ambience: gece_orman
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1E2438'
     lines:
       - show: tulpar
@@ -98,7 +98,7 @@ scenes:
     title: { tr: "Bulut", en: "The Cloud" }
     music: gergin
     ambience: atlar
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#141A2C'
     lines:
       - show: tulpar
@@ -145,7 +145,7 @@ scenes:
     title: { tr: "Bakma", en: "Don't Look" }
     music: sakin
     ambience: gece_orman
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_ayli_bozkir.jpg
     tint: '#1E2438'
     lines:
       - tr: "Ay hâlâ bulutun ardındadır. İki at soluk soluğa durur."

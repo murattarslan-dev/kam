@@ -13,9 +13,16 @@ cast:
   avci:
     tr: "Yaşlı avcı"
     en: "The Old Hunter"
+    portrait: portrait_yasliavci_{face}.webp
+    faces: 2
+    size: 0.88
+    side: right
   torun:
     tr: "Torun"
     en: "The Grandson"
+    portrait: portrait_torun_{face}.webp
+    size: 0.8
+    side: left
   kurt:
     tr: "Kocamış kurt"
     en: "The Old Wolf"
@@ -134,6 +141,7 @@ scenes:
       - tr: "Yaşlı adam omzundaki kürke bakar. Çevresine. Hiç iz yoktur."
         en: "The old man looks at the fur on his shoulders. He looks around. There are no tracks."
       - who: avci
+        face: 2
         tr: "Dokunma. Sahibi var."
         en: "Leave it. It belongs to someone."
       - show: bayanay

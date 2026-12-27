@@ -38,6 +38,9 @@ cast:
   karakam:
     tr: "Kara kam"
     en: "Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
     side: left
 
 scenes:

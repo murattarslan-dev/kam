@@ -32,6 +32,10 @@ cast:
   kiz:
     tr: "Küçük kız"
     en: "Little Girl"
+    portrait: portrait_yelbegenkiz_{face}.webp
+    faces: 3
+    size: 0.8
+    side: right
   kuzgun:
     tr: "Kuzgun"
     en: "The Raven"
@@ -66,6 +70,7 @@ scenes:
         tr: "Sizi dinliyorlar."
         en: "They listen to you."
       - who: kiz
+        face: 3
         tr: "Masalın sonunu bilmiyorlar."
         en: "They don't know the end of the story."
 
@@ -73,7 +78,7 @@ scenes:
     title: { tr: "Sıra", en: "Whose Turn" }
     music: mutlu
     ambience: gece_orman
-    bg: bg_p4_oba.jpg
+    bg: bg_gece_oba.jpg
     tint: '#20222E'
     lines:
       - tr: "Gece. Uyanık başın gözleri kapanır, açılır, kapanır."
@@ -139,11 +144,13 @@ scenes:
       - tr: "Sabah. Ağılın önü kara tüy içindedir. Altı baş ayrı ayrı geğirir."
         en: "Morning. The ground before the fold is covered in black feathers. Six heads belch, one after the other."
       - who: kiz
+        face: 3
         tr: "Bir. İki."
         en: "One. Two."
       - tr: "Durur. Ağılı dolaşır."
         en: "She stops. She walks around the fold."
       - who: kiz
+        face: 3
         tr: "İki."
         en: "Two."
       - tr: "Herkes obur başa bakar. Obur baş ağzını sımsıkı kapatmıştır. Gözleri yaşlıdır."
@@ -159,6 +166,7 @@ scenes:
       - tr: "Kız kuzuyu alır, etekleriyle kurular."
         en: "The girl takes the lamb and dries it with her skirt."
       - who: kiz
+        face: 2
         tr: "Üç."
         en: "Three."
 

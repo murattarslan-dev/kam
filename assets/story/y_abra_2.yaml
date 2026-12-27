@@ -27,13 +27,17 @@ cast:
   oglan:
     tr: "Oğlan"
     en: "The Boy"
+    portrait: portrait_abraoglan_{face}.webp
+    faces: 3
+    size: 0.8
+    side: right
 
 scenes:
   - id: yukselen
     title: { tr: "Yükselen", en: "What Rises" }
     music: gizemli
     ambience: dere
-    bg: bg_b3_pinar.jpg
+    bg: bg_kuyu.jpg
     tint: '#243040'
     lines:
       - tr: "Oğlanın kuyusu taşmıştır. Su çadırların eteğine kadar gelir. Oğlan suyun içinde, dizlerine kadar, külahını arar."
@@ -58,7 +62,7 @@ scenes:
     title: { tr: "İniş", en: "The Way Down" }
     music: gizemli
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#141E2C'
     lines:
       - tr: "Delikanlı Abra'nın boynuna tutunur. Aşağı inerler. Işık bir iğne başı kadar kalır, sonra o da kalmaz."
@@ -80,7 +84,7 @@ scenes:
     title: { tr: "Kim o", en: "Who Goes There" }
     music: gergin
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#101826'
     lines:
       - show: gomlek
@@ -113,7 +117,7 @@ scenes:
     title: { tr: "Külah", en: "The Cap" }
     music: mutlu
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#1E2C3C'
     lines:
       - tr: "Girdap durulur. Gömlek kıyıya serilir, kıpırdamaz. Deniz bir adım çekilir."
@@ -150,7 +154,7 @@ scenes:
     title: { tr: "Tas", en: "The Bowl" }
     music: gizemli
     ambience: yok
-    bg: bg_b1_magara.jpg
+    bg: bg_yeralti_deniz.jpg
     tint: '#1A2636'
     lines:
       - tr: "Dönerken delikanlının ayağı bir şeye takılır. Direğin dibinde bir yığın tahta tas vardır. Hepsi yukarıdan, sularla gelmiştir. Hepsi doludur."

@@ -27,9 +27,16 @@ cast:
   ebe:
     tr: "Ebe"
     en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
   gelin:
     tr: "Gelin"
     en: "The Young Mother"
+    portrait: portrait_gelin_{face}.webp
+    size: 1.11
+    side: right
   yelbegen:
     tr: "Yelbeğen"
     en: "Yelbegen"
@@ -87,6 +94,7 @@ scenes:
         tr: "Kayayı ona sen kırdırdın!"
         en: "You made her break the rock!"
       - who: ebe
+        face: 3
         tr: "Bıçağı indir. Vurursan dağılır, yarın başka kapıda toplanır."
         en: "Put the knife down. Strike it and it scatters, and tomorrow it gathers at another door."
       - tr: "Ebe yakasından bir iğne çeker. Yetmiş yaşında bir kadından beklenmeyecek kadar hızlıdır. İğneyi karaltının yakasına saplar."
@@ -99,6 +107,7 @@ scenes:
         tr: "Çıkar onu."
         en: "Take it out."
       - who: ebe
+        face: 1
         tr: "Takan çıkarır. Şimdi git, su getir."
         en: "Whoever put it in takes it out. Now go and fetch water."
 
@@ -112,6 +121,7 @@ scenes:
       - tr: "Sabah. Oba halkı uzaktan bakar. Al Karısı elinde kovayla dereden gelir, ebenin önünde durur ve kovayı yere boşaltır."
         en: "Morning. The clan watches from a distance. Al Karısı comes up from the stream with a bucket, stops before the midwife and empties it on the ground."
       - who: ebe
+        face: 3
         tr: "Su getirme!"
         en: "Don't fetch water!"
       - tr: "Al Karısı döner. Akşama kadar getirir. Bütün kazanlar, tulumlar, bir çocuğun çizmesi suyla dolar."
@@ -120,6 +130,7 @@ scenes:
         tr: "Tersini mi yapıyor?"
         en: "She does the opposite?"
       - who: ebe
+        face: 3
         tr: "İğne ondan tersini duyar. Odun kırma, kızım!"
         en: "The needle makes her hear it backwards. Don't chop any wood, girl!"
       - sfx: saldiri_sopa
@@ -141,7 +152,7 @@ scenes:
     title: { tr: "Biten baş", en: "The Head That Grows Back" }
     music: gergin
     ambience: gece_orman
-    bg: bg_p4_gece_orman.jpg
+    bg: bg_gece_oba.jpg
     tint: '#161C2A'
     lines:
       - show: yelbegen
@@ -219,6 +230,7 @@ scenes:
       - tr: "Ebe iğneyi delikanlının avucuna koyar."
         en: "The midwife puts the needle in the young man's palm."
       - who: ebe
+        face: 2
         tr: "Sende dursun. Belli olmaz."
         en: "You keep it. One never knows."
       - show: alkarisi

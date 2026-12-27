@@ -19,22 +19,29 @@ cast:
   bey:
     tr: "Bey"
     en: "The Bey"
+    portrait: portrait_talaybey_{face}.webp
+    faces: 2
+    size: 1.2
+    side: left
   pehlivan:
     tr: "Kırbaççı"
     en: "The Flogger"
-    portrait: ../ui/heroes/hero_tepegoz_1.webp
-    cutout: true
+    portrait: portrait_kirbacci_{face}.webp
+    size: 1.11
     side: right
   cocuk:
     tr: "Beyin oğlu"
     en: "The Bey's Son"
+    portrait: portrait_beyoglu_{face}.webp
+    size: 1.04
+    side: right
 
 scenes:
   - id: yuz_kirbac
     title: { tr: "Yüz kırbaç", en: "A Hundred Lashes" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#2E3640'
     lines:
       - sfx: saldiri_sopa
@@ -47,11 +54,13 @@ scenes:
         tr: "Ne yaptı ki?"
         en: "What did it do?"
       - who: bey
+        face: 2
         tr: "Oğlumu aldı. Dün gece. Kayığı boş geldi."
         en: "It took my son. Last night. His boat came back empty."
       - tr: "Gözleri kupkurudur."
         en: "His eyes are bone dry."
       - who: bey
+        face: 2
         tr: "Altmış üç."
         en: "Sixty-three."
 
@@ -59,7 +68,7 @@ scenes:
     title: { tr: "İz", en: "Welts" }
     music: kederli
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#26323E'
     lines:
       - show: talay
@@ -84,7 +93,7 @@ scenes:
     title: { tr: "Geri dönen", en: "What Comes Back" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b2_firtina.jpg
+    bg: bg_gol_firtina.jpg
     tint: '#1E2A38'
     lines:
       - show: pehlivan
@@ -105,7 +114,7 @@ scenes:
     title: { tr: "Altmış dört", en: "Sixty-Four" }
     music: kederli
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gunduz.jpg
     tint: '#2E3A44'
     lines:
       - tr: "Kırbaççılar kaçar. Bey çivili kırbacı yerden alır. Kendisi vurur."
@@ -130,7 +139,7 @@ scenes:
     title: { tr: "Yağ", en: "Oil" }
     music: sakin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_gol_gece.jpg
     tint: '#3E4C52'
     lines:
       - tr: "Akşam. Bey bir çanak yağla Talay Han'ın arkasına oturur. Hiçbir şey söylemeden çizgileri birer birer yağlar. Altmış üçe kadar sayar."

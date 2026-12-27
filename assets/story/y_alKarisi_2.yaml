@@ -21,6 +21,10 @@ cast:
   ebe:
     tr: "Ebe"
     en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
   kara:
     tr: "Kara albastı"
     en: "The Black Albasti"
@@ -90,7 +94,7 @@ scenes:
     title: { tr: "Dere", en: "The Stream" }
     music: gergin
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#161E2A'
     lines:
       - show: kara
@@ -122,7 +126,7 @@ scenes:
     title: { tr: "Sıcak", en: "Warm" }
     music: kederli
     ambience: dere
-    bg: bg_b1_irmak.jpg
+    bg: bg_b3_irmak.jpg
     tint: '#202A32'
     lines:
       - tr: "Kara albastı bir avuç çamur olup dereye akar."
@@ -156,6 +160,7 @@ scenes:
       - tr: "Ebe alır. Bir süre sonra içeriden derin, uzun bir soluk sesi gelir. Sonra bir bebek ağlar."
         en: "The midwife takes it. After a while there comes a deep, long breath from inside. Then a baby cries."
       - who: ebe
+        face: 2
         tr: "Üşüdün. Gir, ocağa otur."
         en: "You're cold. Come in and sit by the fire."
       - who: alkarisi

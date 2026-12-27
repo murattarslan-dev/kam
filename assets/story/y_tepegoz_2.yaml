@@ -21,9 +21,16 @@ cast:
   oglan:
     tr: "Oğlan"
     en: "The Boy"
+    portrait: portrait_tepegozoglan_{face}.webp
+    faces: 3
+    size: 1.09
+    side: right
   coban:
     tr: "Koyuncu"
     en: "Shepherd"
+    portrait: portrait_koyuncu_{face}.webp
+    size: 0.93
+    side: right
   boyali:
     tr: "Boyalı göz"
     en: "The Painted Eye"
@@ -74,7 +81,7 @@ scenes:
     title: { tr: "Yanlış sayan", en: "The One Who Miscounts" }
     music: gizemli
     ambience: orman_sabah
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_yanik_orman.jpg
     tint: '#3E4436'
     lines:
       - tr: "Koyunların izi iki yana gider. Biri buraya gelir. Öteki, daha eskisi, yanık bir ormanın içine girer."
@@ -99,7 +106,7 @@ scenes:
     title: { tr: "Haraç", en: "Tribute" }
     music: gergin
     ambience: ruzgar
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_yanik_orman.jpg
     tint: '#2A2A28'
     lines:
       - show: tepegoz
@@ -128,7 +135,7 @@ scenes:
     title: { tr: "İki karış", en: "Two Spans" }
     music: kederli
     ambience: ruzgar
-    bg: bg_b1_sarp_yamac.jpg
+    bg: bg_yanik_orman.jpg
     tint: '#3A3A34'
     lines:
       - show: boyali

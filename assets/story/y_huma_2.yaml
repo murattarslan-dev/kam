@@ -20,12 +20,24 @@ cast:
   okcu:
     tr: "Okçu"
     en: "The Archer"
+    portrait: portrait_okcu_{face}.webp
+    faces: 3
+    size: 1.09
+    side: left
   ebe:
     tr: "Ebe"
     en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
   gelin:
     tr: "Genç ana"
     en: "Young Mother"
+    portrait: portrait_gencana_{face}.webp
+    faces: 2
+    size: 0.93
+    side: right
   kartal:
     tr: "Avcı kartal"
     en: "Hunting Eagle"
@@ -61,12 +73,14 @@ scenes:
       - tr: "Parmaklarını kaldırır."
         en: "He holds up his fingers."
       - who: okcu
+        face: 3
         tr: "Onu vuran kırk gün yaşar derler. İlk gün güldüm. Her sabah biri uyuşuyor."
         en: "They say whoever shoots it lives forty days. The first day I laughed. Every morning another one goes numb."
       - who: delikanli
         tr: "Yarın kırk."
         en: "Tomorrow is forty."
       - who: okcu
+        face: 1
         tr: "Yarın kırk."
         en: "Tomorrow is forty."
 
@@ -106,6 +120,7 @@ scenes:
       - tr: "İkindi. Otuz dokuzuncu kaşık. Okçu pınarın başında donakalır. Gökte iki kara leke döner."
         en: "Late afternoon. The thirty-ninth spoon. The archer freezes at the spring. Two black specks circle in the sky."
       - who: okcu
+        face: 3
         tr: "Onları da ben saldım. O gün, okla birlikte. Geri çağırmadım."
         en: "I loosed those too. That same day, with the arrow. I never called them back."
       - sfx: kanat_cirpma
@@ -117,6 +132,7 @@ scenes:
       - tr: "Kuş bağırmaz. Kartal bağırır. Kanadı bir an tutmaz, taş gibi alçalır, güçlükle doğrulur."
         en: "The bird does not cry out. The eagle does. For a moment its wing fails it; it falls like a stone and barely rights itself."
       - who: okcu
+        face: 3
         tr: "Ona değen eksilir. Söyledim size, söyledim!"
         en: "Whatever touches it is lessened. I told you, I told you!"
       - show: huma
@@ -147,6 +163,7 @@ scenes:
       - tr: "Karanlık iner. Bir baykuş öter. Okçu tek gözünü açar."
         en: "Darkness falls. An owl hoots. The archer opens one eye."
       - who: okcu
+        face: 2
         tr: "Hâlâ buradayım."
         en: "I am still here."
       - who: delikanli
@@ -161,6 +178,7 @@ scenes:
     tint: '#3A2E26'
     lines:
       - who: ebe
+        face: 3
         tr: "Bir kaşık eksik kaldı!"
         en: "We are one spoon short!"
       - tr: "Okçu eşikte durur. Kaşığı iki eliyle tutar. Parmaklarının ucu pembeleşmiştir."

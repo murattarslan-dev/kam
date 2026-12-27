@@ -27,7 +27,8 @@ cast:
   alkarisi:
     tr: "Al Karısı"
     en: "Al Karısı"
-    portrait: portrait_aybuke_albasti_{face}.webp  # Aybüke'nin içindeki Al Karısı: 1 soğuk, 2 zalim gülüş, 3 çırpınan (yeni portre gelene dek yer tutucu)
+    portrait: portrait_aybuke_albasti_{face}.webp  # Aybüke'nin içindeki Al Karısı: 1 soğuk, 2 zalim gülüş, 3 çırpınan
+    size: 0.91
     faces: 3
     side: left
 
@@ -36,7 +37,7 @@ scenes:
     title: { tr: "Hatırladın mı beni?", en: "Do You Remember Me?" }
     music: albasti
     ambience: ruzgar
-    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    bg: bg_kaya_paramparca.jpg
     tint: '#2E2A3A'
     lines:
       - who: delikanli
@@ -72,7 +73,7 @@ scenes:
     title: { tr: "Pişmanlığın öfkesi", en: "The Fury of Regret" }
     music: gergin
     ambience: ruzgar
-    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    bg: bg_kaya_paramparca.jpg
     tint: '#3A1E1E'
     lines:
       - tr: "Delikanlının içinde Kut bir ateş gibi kabarır. Öfkedir bu; kendine, Al Karısı'na, Şahmeran'ın mağarasında geçen her ana."
@@ -93,7 +94,7 @@ scenes:
     title: { tr: "Sökülen ruh", en: "The Spirit Torn Out" }
     music: sessiz
     ambience: yok
-    bg: [bg_b2_kirik_kaya.jpg, bg_b1_sarp_yamac.jpg]
+    bg: bg_kaya_paramparca.jpg
     tint: '#3A3A44'
     lines:
       - sfx: fisilti
