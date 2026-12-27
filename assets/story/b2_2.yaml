@@ -43,8 +43,8 @@ scenes:
         en: "While everyone sleeps, Aybüke sits by the fire."
       - sfx: fisilti
         show: babahayali
-        tr: "Ateşin öbür yanında, dumanın arasında bir adam belirir. İri yarı, ak sakallı, kaftanı yırtık."
-        en: "On the other side of the fire, in the smoke, a man appears. Broad-shouldered, white-bearded, his kaftan torn."
+        tr: "Ateşin öbür yanında, dumanın arasında bir adam belirir. İri yarı, kara sakalı kırlaşmış, solgun bir ışığın içinde."
+        en: "On the other side of the fire, in the smoke, a man appears. Broad-shouldered, his dark beard turning grey, wrapped in a pale light."
       - who: aybuke
         face: 3
         tr: "Baba?"

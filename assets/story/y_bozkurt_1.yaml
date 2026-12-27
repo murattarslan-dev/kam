@@ -29,6 +29,7 @@ cast:
     tr: "Baba"
     en: "Father"
     portrait: portrait_baba_{face}.webp
+    size: 1.25
     faces: 3
     side: right
   huma:

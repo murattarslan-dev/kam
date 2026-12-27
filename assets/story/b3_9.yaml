@@ -22,6 +22,7 @@ cast:
     tr: "Erlik"
     en: "Erlik"
     portrait: portrait_erlik_{face}.webp  # Birinci Sezon portresi
+    size: 1.7
     faces: 2
     side: left
   tarkan:

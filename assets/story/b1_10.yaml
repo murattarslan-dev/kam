@@ -15,6 +15,7 @@ cast:
     tr: "Baba"
     en: "Father"
     portrait: portrait_baba_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
+    size: 1.25
     faces: 3
     side: left
   alpertunga:

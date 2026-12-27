@@ -120,8 +120,8 @@ scenes:
         en: "Four. Hold me until four."
       - show: yutpa
         sfx: yilan_tislama
-        tr: "Geçidin üstündeki yıldızlar birer birer söner. Yeşil pullu bir baş kayaların arasından aşağı uzanır."
-        en: "One by one the stars above the pass go out. A green-scaled head reaches down between the rocks."
+        tr: "Geçidin üstündeki yıldızlar birer birer söner. Kızıl pullu bir baş kayaların arasından aşağı uzanır."
+        en: "One by one the stars above the pass go out. A red-scaled head reaches down between the rocks."
       - who: yutpa
         tr: "Yarısı kalmıştı."
         en: "I had left half."

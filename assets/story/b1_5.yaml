@@ -67,8 +67,8 @@ scenes:
     bg: bg_b1_yuva.jpg
     tint: '#3A3A30'
     lines:
-      - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine yeşil pullu, kanatlı bir ejderha sarılmıştır."
-        en: "At the top of a giant tree, inside a nest as big as a yurt, three chicks are trembling. A winged dragon with green scales is coiled around the trunk."
+      - tr: "Dev ağacın tepesinde, bir çadır büyüklüğündeki yuvanın içinde üç yavru kuş titrer. Ağacın gövdesine kızıl pullu, boynuzlu bir ejderha sarılmıştır."
+        en: "At the top of a giant tree, inside a nest as big as a yurt, three chicks are trembling. A horned dragon with red scales is coiled around the trunk."
       - show: yutpa
         sfx: ejderha_kukreme
         tr: "Yutpa’dır bu. Hiç doymayan, önüne çıkanı yutan ejderha."
@@ -119,8 +119,8 @@ scenes:
     bg: bg_b1_yuva.jpg
     tint: '#3A3A30'
     lines:
-      - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, kanatlarını açıp bulutların arasına kaçar."
-        en: "Wounded, Yutpa uncoils from the trunk, spreads its wings and flees into the clouds."
+      - tr: "Yutpa yaralı, ağacın gövdesinden çözülür, bulutların arasına süzülüp kaçar."
+        en: "Wounded, Yutpa uncoils from the trunk and flees into the clouds."
       - sfx: kanat_cirpma
         tr: "Gök kararır. Bir gölge vadinin üstünü örter."
         en: "The sky darkens. A shadow covers the valley."

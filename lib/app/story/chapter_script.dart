@@ -50,6 +50,7 @@ class ChapterScript {
         faces: (m['faces'] as int?) ?? 1,
         left: m['side'] != 'right',
         isCutout: m['cutout'] == true,
+        size: (m['size'] as num?)?.toDouble() ?? 1,
       );
     }
     final scenes = <StoryScene>[];
@@ -157,6 +158,7 @@ class CastMember {
     this.faces = 1,
     this.left = true,
     this.isCutout = false,
+    this.size = 1,
   }) : _portrait = portrait;
 
   final String id;
@@ -180,6 +182,10 @@ class CastMember {
 
   /// Sahnede solda mı (sağda değilse).
   final bool left;
+
+  /// Portrenin ortak boya oranı. Geniş duran ya da küçük çizilmiş kesikler
+  /// (saz taşıyan baba, boynuzlu Erlik) yanındakiyle aynı ölçekte dursun.
+  final double size;
 
   bool get cutout =>
       isCutout || hero != null || (_portrait?.contains('{face}') ?? false);
