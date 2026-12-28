@@ -21,6 +21,16 @@ void main() {
     builder: (_) => const SizedBox(),
   );
 
+  test('ilk oturum açılıştan başlar', () {
+    // debugReset çağrılmamış, taze kayıt.
+    final p = PlayLog.fresh(() => now);
+    pass(3);
+    p.didPush(route('hikaye'), null);
+    pass(4);
+    expect(p.payload()['age'], 7);
+    expect(p.payload()['active'], 7);
+  });
+
   test('ekranlar sırayla, süreleriyle; adsız pencere alttakine sayılır', () {
     final home = route('hikaye'), shop = route('pazar');
     log.didPush(home, null);
