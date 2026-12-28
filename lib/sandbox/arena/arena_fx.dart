@@ -237,10 +237,45 @@ class FloatText {
   final double t0;
   final bool big;
 
-  /// 1: hasar sayısıyla üst üste binmesin diye bir satır yukarıda.
+  /// 1: kısa ad; aynı kahramanın hasar sayılarının üstünde durur.
   final int lane;
 
-  static const life = 1.1;
+  static const life = 1.9;
+
+  /// Sonda sönme süresi.
+  static const fade = 0.4;
+
+  /// Satır yüksekliği (arena birimine oranla).
+  double get row => big
+      ? 0.065
+      : lane > 0
+      ? 0.042
+      : 0.052;
+
+  double opacity(double now) =>
+      ((t0 + life - now) / fade).clamp(0.0, 1.0).toDouble();
+}
+
+/// Aynı kahramanda art arda çıkan yazılar üst üste binmesin: her yazı,
+/// altına giren yenilerin satırı kadar yumuşakça yukarı itilir (arena
+/// birimine oranla).
+double floatLift(FloatText f, List<FloatText> all, double now) {
+  var lift = 0.0;
+  var after = false;
+  for (final g in all) {
+    if (identical(g, f)) {
+      after = true;
+      continue;
+    }
+    if (g.unitId != f.unitId) continue;
+    final below = g.lane < f.lane || (g.lane == f.lane && after);
+    final age = now - g.t0;
+    if (!below || age < 0) continue;
+    // Birlikte çıkanlar baştan ayrı durur; sonradan gelen eskisini iter.
+    final enter = g.t0 <= f.t0 ? 1.0 : (age / 0.12).clamp(0.0, 1.0);
+    lift += g.row * enter * g.opacity(now);
+  }
+  return lift;
 }
 
 class FxBanner {

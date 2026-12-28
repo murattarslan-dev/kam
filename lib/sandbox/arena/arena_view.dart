@@ -187,6 +187,11 @@ class ArenaView extends StatelessWidget {
           ),
         ),
         for (final u in units) ..._overlay(u, geo),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(painter: _TextPainter(fx, geo)),
+          ),
+        ),
         ..._speechBubble(geo),
       ],
     );
@@ -496,12 +501,6 @@ class _ArenaPainter extends CustomPainter {
     }
     for (final p in fx.projectiles) {
       _projectile(canvas, p, w);
-    }
-    for (final f in fx.floats) {
-      _float(canvas, f, w);
-    }
-    for (final b in fx.banners) {
-      _banner(canvas, b, size);
     }
   }
 
@@ -1100,39 +1099,78 @@ class _ArenaPainter extends CustomPainter {
     canvas.drawCircle(c, r * 0.55, Paint()..color = core);
   }
 
-  void _float(Canvas canvas, FloatText f, double w) {
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+/// Uçan sayılar ve mucize adı: can çubuklarının ve kahramanların önünde.
+class _TextPainter extends CustomPainter {
+  _TextPainter(this.fx, this.geo);
+
+  final ArenaFx fx;
+  final _Geo geo;
+
+  double get now => geo.now;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final f in fx.floats) {
+      _float(canvas, f, size);
+    }
+    for (final b in fx.banners) {
+      _banner(canvas, b, size);
+    }
+  }
+
+  void _float(Canvas canvas, FloatText f, Size size) {
     final t = now - f.t0;
     if (t < 0 || t > FloatText.life) return;
     final u = fx.units[f.unitId];
     if (u == null) return;
+    final w = geo.unit;
     final a = geo.anchor(u);
     final head = geo.headHeight(u);
-    final k = t / FloatText.life;
-    final alpha = k < 0.7 ? 1.0 : 1 - (k - 0.7) / 0.3;
+    final alpha = f.opacity(now);
     final pop = t < 0.12 ? 0.7 + 2.5 * t : 1.0;
-    final tp = TextPainter(
+    final fontSize =
+        (f.big
+            ? w * 0.065
+            : f.lane > 0
+            ? w * 0.036
+            : w * 0.05) *
+        pop;
+    TextPainter text(Paint paint) => TextPainter(
       text: TextSpan(
         text: f.text,
         style: TextStyle(
           fontFamily: KamFonts.title,
-          fontSize:
-              (f.big
-                  ? w * 0.065
-                  : f.lane > 0
-                  ? w * 0.036
-                  : w * 0.05) *
-              pop,
+          fontSize: fontSize,
           fontWeight: FontWeight.w900,
-          color: f.color.withValues(alpha: alpha),
-          shadows: [
-            Shadow(blurRadius: 4, color: Colors.black.withValues(alpha: alpha)),
-          ],
+          foreground: paint,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final y = a.dy - head * 0.75 - k * w * 0.1 - f.lane * w * 0.06;
-    tp.paint(canvas, Offset(a.dx - tp.width / 2, y - tp.height / 2));
+    // Zemin her renk olabilir: sayının çevresinde koyu kontur.
+    final outline = text(
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fontSize * 0.2
+        ..strokeJoin = StrokeJoin.round
+        ..color = Colors.black.withValues(alpha: 0.85 * alpha),
+    );
+    final fill = text(Paint()..color = f.color.withValues(alpha: alpha));
+    // Gövdenin önünde doğar, can çubuğunun altına dek yükselir.
+    final rise = 0.045 * Curves.easeOut.transform(t / FloatText.life);
+    final y = a.dy - head * 0.5 - (rise + floatLift(f, fx.floats, now)) * w;
+    double fit(double v, double extent, double max) =>
+        v.clamp(2.0, math.max(2.0, max - extent - 2)).toDouble();
+    final at = Offset(
+      fit(a.dx - fill.width / 2, fill.width, size.width),
+      fit(y - fill.height / 2, fill.height, size.height),
+    );
+    outline.paint(canvas, at);
+    fill.paint(canvas, at);
   }
 
   void _banner(Canvas canvas, FxBanner b, Size size) {
