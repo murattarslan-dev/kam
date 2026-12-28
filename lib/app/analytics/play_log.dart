@@ -64,7 +64,14 @@ class ChapterPlay {
 }
 
 class PlayLog extends NavigatorObserver {
-  PlayLog._();
+  PlayLog._() {
+    _restart();
+  }
+
+  @visibleForTesting
+  PlayLog.fresh(int Function() clock) : debugClock = clock {
+    _restart();
+  }
 
   static final PlayLog instance = PlayLog._();
 
@@ -89,8 +96,8 @@ class PlayLog extends NavigatorObserver {
   bool _sending = false;
   Timer? _timer;
 
-  late String _session = _uuid();
-  late int _started = _now();
+  late String _session;
+  late int _started;
   int _activeMs = 0;
 
   /// Açık yollar ve adları; en üstteki şu anki ekran.
