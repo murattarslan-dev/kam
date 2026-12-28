@@ -27,6 +27,7 @@ import 'hero_info_sheet.dart';
 import 'heroes.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
+import '../app/analytics/play_log.dart';
 
 enum Opponent { bot, hotseat }
 
@@ -343,6 +344,7 @@ class _SetupScreenState extends State<SetupScreen> {
       }
       await Navigator.of(context).push(
         MaterialPageRoute(
+          settings: const Seen('savas'),
           builder: (_) => BattleScreen(
             setup: room.setup,
             room: room,
@@ -375,6 +377,7 @@ class _SetupScreenState extends State<SetupScreen> {
     );
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const Seen('savas'),
         builder: (_) => BattleScreen(
           setup: setup,
           vsBot: _opponent == Opponent.bot,

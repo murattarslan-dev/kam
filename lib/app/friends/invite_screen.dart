@@ -23,6 +23,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'friends_screen.dart' show KamFieldFrame, KamSmallButton;
 import 'invite_service.dart';
+import '../analytics/play_log.dart';
 
 /// Arkadaş daveti (Murat 24 Ara): kodunu paylaş, davet kodu gir, sayılan
 /// arkadaş arttıkça basamak ödüllerini al.
@@ -32,9 +33,12 @@ class InviteScreen extends StatefulWidget {
   /// Testler: sunucudan okumak yerine gösterilecek bilgi.
   final InviteInfo? demo;
 
-  static Future<void> open(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const InviteScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const Seen('davet'),
+      builder: (_) => const InviteScreen(),
+    ),
+  );
 
   @override
   State<InviteScreen> createState() => _InviteScreenState();

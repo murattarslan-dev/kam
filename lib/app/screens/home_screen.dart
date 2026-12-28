@@ -49,6 +49,7 @@ import '../pvp/pvp_lobby.dart';
 import '../friends/dm_service.dart';
 import '../friends/friend_service.dart';
 import '../friends/friends_screen.dart';
+import '../analytics/play_log.dart';
 
 /// Ana kabuk: üst çubuk ve alt menü sabit, ortadaki içerik seçili sekmeye
 /// göre değişir. Hikaye sekmesi ana sayfanın kendisi (genç kam + Kök Börü +
@@ -85,10 +86,13 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _openCrystals() => setState(() {
-    _marketTab = MarketTab.crystals;
-    _tab = _Section.market;
-  });
+  void _openCrystals() {
+    PlayLog.instance.tab(context, MarketTab.crystals.seen);
+    setState(() {
+      _marketTab = MarketTab.crystals;
+      _tab = _Section.market;
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -124,22 +128,22 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Dokunulan bildirimin gösterdiği yer (sunucudaki push.ts `open`).
   void _openNotice(Map<String, dynamic> data) {
     if (!mounted) return;
-    void push(Widget screen) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void push(String seen, Widget screen) => Navigator.of(context).push(
+      MaterialPageRoute<void>(settings: Seen(seen), builder: (_) => screen),
+    );
     switch (data['open']) {
       case 'meydan':
         unawaited(PvpLobby.checkIncoming());
       case 'turnuva':
-        push(const EventsScreen());
+        push('etkinlikler', const EventsScreen());
       case 'arkadas':
-        push(const FriendsScreen());
+        push('arkadaslar', const FriendsScreen());
       case 'boy':
         unawaited(ObaScreen.open(context));
       case 'boy_sohbet':
         unawaited(ChatScreen.openOba(context));
       case 'posta':
-        push(const MailScreen());
+        push('posta', const MailScreen());
       case 'ozel':
         final peer = data['peer'];
         if (peer is! String || peer.isEmpty) return;
@@ -172,9 +176,12 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: icon,
         body: l.arenaIntro,
         action: _ArenaModes(
-          onRanked: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: (_) => const ArenaScreen())),
+          onRanked: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              settings: const Seen('arena/siralama'),
+              builder: (_) => const ArenaScreen(),
+            ),
+          ),
           onPractice: () => _openPractice(context),
         ),
       ),
@@ -184,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
       canPop: _tab == _Section.story,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
+        PlayLog.instance.tab(context, _Section.story.seen);
         setState(() => _tab = _Section.story);
       },
       child: Scaffold(
@@ -218,6 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (s) {
                       if (s == _tab) return;
                       Sfx.instance.play(SfxSound.sayfaGecis);
+                      PlayLog.instance.tab(context, s.seen);
                       setState(() {
                         _tab = s;
                         _marketTab = MarketTab.shelves;
@@ -327,7 +336,18 @@ class _StoryHome extends StatelessWidget {
   }
 }
 
-enum _Section { story, heroes, battle, market, inventory }
+enum _Section {
+  story('hikaye'),
+  heroes('kahramanlar'),
+  battle('arena'),
+  market('pazar'),
+  inventory('envanter');
+
+  const _Section(this.seen);
+
+  /// Ekran kaydındaki adı (analytics/play_log.dart).
+  final String seen;
+}
 
 /// Ana sayfanın açılır menüsü (Murat 22 Ara: kenar ikonları harita pinlerine
 /// karışıyordu): Etkinlikler, Sıralama, Posta, Arkadaşlar, Boy. Sohbet alt
@@ -353,21 +373,30 @@ enum _Side { events, ranking, mail, friends, oba, chat }
 
 void _openSide(BuildContext context, _Side side) {
   if (side == _Side.ranking) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const Seen('siralama'),
+        builder: (_) => const RankingScreen(),
+      ),
+    );
     return;
   }
   if (side == _Side.events) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const EventsScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const Seen('etkinlikler'),
+        builder: (_) => const EventsScreen(),
+      ),
+    );
     return;
   }
   if (side == _Side.friends) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const FriendsScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const Seen('arkadaslar'),
+        builder: (_) => const FriendsScreen(),
+      ),
+    );
     return;
   }
   if (side == _Side.oba) {
@@ -375,20 +404,27 @@ void _openSide(BuildContext context, _Side side) {
     return;
   }
   if (side == _Side.mail) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const MailScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const Seen('posta'),
+        builder: (_) => const MailScreen(),
+      ),
+    );
     return;
   }
   if (side == _Side.chat) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const Seen('sohbet'),
+        builder: (_) => const ChatScreen(),
+      ),
+    );
     return;
   }
   final (title, asset, icon) = _sideInfo(L.of(context), side);
   Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: const Seen('yakinda'),
       builder: (_) => ComingSoonScreen(title: title, asset: asset, icon: icon),
     ),
   );
@@ -404,6 +440,7 @@ Future<void> _openPractice(BuildContext context) async {
   try {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const Seen('takim_secimi'),
         builder: (_) => Theme(
           data: buildKamTheme(),
           child: const SetupScreen(practice: true),
@@ -422,9 +459,12 @@ void _openChapter(BuildContext context) {
     showChapterSheet(context, cur, done: false);
     return;
   }
-  Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const WorldsScreen()));
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const Seen('uc_dunya'),
+      builder: (_) => const WorldsScreen(),
+    ),
+  );
 }
 
 (String, UiAsset, IconData) _sectionInfo(L l, _Section s) => switch (s) {
@@ -460,9 +500,12 @@ class _TopBar extends StatelessWidget {
     // bronz şerit (~30 nokta): içerik deri bölgede durur.
     final barImage = UiAssets.instance.has(UiAsset.topBar);
     final resH = compact ? 22.0 : 24.0;
-    void openProfile() => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
+    void openProfile() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const Seen('profil'),
+        builder: (_) => const ProfileScreen(),
+      ),
+    );
     final content = Padding(
       padding: barImage
           ? EdgeInsets.fromLTRB(compact ? 34 : 40, 10, compact ? 34 : 40, 30)

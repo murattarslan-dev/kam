@@ -19,6 +19,7 @@ import '../oba/oba_service.dart';
 import '../profile/player_avatar.dart';
 import 'power_ranking.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// Ana sayfadaki Sıralama düğmesinin ekranı. Üstte kapsam (Murat 23 Ara):
 /// bütün kamlar, boylar arası, oyuncunun kendi boyu; altında ölçü (Güç ya da
@@ -33,9 +34,12 @@ class RankingScreen extends StatefulWidget {
   static Future<void> open(
     BuildContext context, {
     RankScope scope = RankScope.players,
-  }) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => RankingScreen(scope: scope)));
+  }) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const Seen('siralama'),
+      builder: (_) => RankingScreen(scope: scope),
+    ),
+  );
 
   @override
   State<RankingScreen> createState() => _RankingScreenState();

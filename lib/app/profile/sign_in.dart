@@ -10,6 +10,7 @@ import '../screens/splash_screen.dart';
 import '../server/game_server.dart';
 import '../session.dart';
 import '../widgets/parchment.dart';
+import '../analytics/play_log.dart';
 
 /// İlk açılıştaki "Hesabım var": telefon değiştiren oyuncu ilk bölümü
 /// beklemeden kendi oyununa girer. Girince açılış baştan çalışır; o hesap da
@@ -55,7 +56,10 @@ Future<void> signInToExisting(BuildContext context) async {
   // Hesap değişti ya da geçiş yarıda kaldı: açılış hesabı yeniden yükler.
   if (session.account?.playerId != before || !GameServer.instance.ready) {
     navigator.pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const SplashScreen()),
+      MaterialPageRoute<void>(
+        settings: const Seen('acilis'),
+        builder: (_) => const SplashScreen(),
+      ),
       (_) => false,
     );
   }

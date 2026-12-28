@@ -272,12 +272,15 @@ class GameServer extends ChangeNotifier {
 
   /// Hata kaydı ya da geri bildirim. Oyun eylemlerinin sırasına girmez,
   /// oyuncu verisini değiştirmez. true: ulaştı.
-  Future<bool> report(Map<String, Object?> args) async {
+  Future<bool> report(Map<String, Object?> args) => note('client_report', args);
+
+  /// Oyunu etkilemeyen kayıt ([report] ve analytics/play_log.dart).
+  Future<bool> note(String action, Map<String, Object?> args) async {
     try {
-      final body = await _backend?.send('client_report', args);
+      final body = await _backend?.send(action, args);
       return body != null && body['error'] == null;
     } catch (e) {
-      debugPrint('client_report: $e');
+      debugPrint('$action: $e');
       return false;
     }
   }

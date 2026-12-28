@@ -11,6 +11,7 @@ import '../widgets/glow_bar.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/nine_slice.dart';
 import 'home_screen.dart';
+import '../analytics/play_log.dart';
 
 /// Açılış: başlık, yükleme ve hesap. Hazır olunca ana sayfaya geçer. İlk
 /// bölümü bitirmemiş oyuncu ana sayfadan önce Önsöz'ün 1. bölümüne girer ve
@@ -67,6 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
     }
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
+        settings: const Seen('hikaye'),
         transitionDuration: const Duration(milliseconds: 700),
         pageBuilder: (_, _, _) => const HomeScreen(),
         transitionsBuilder: (_, anim, _, child) =>

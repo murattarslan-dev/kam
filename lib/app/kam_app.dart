@@ -8,6 +8,7 @@ import 'l10n/tx.dart';
 import 'screens/splash_screen.dart';
 import 'session.dart';
 import 'theme.dart';
+import 'analytics/play_log.dart';
 
 class KamApp extends StatelessWidget {
   const KamApp({super.key, required this.session});
@@ -23,6 +24,7 @@ class KamApp extends StatelessWidget {
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => L.of(context).appTitle,
           debugShowCheckedModeBanner: false,
+          navigatorObservers: [PlayLog.instance],
           theme: buildKamTheme(),
           locale: session.locale,
           supportedLocales: L.supportedLocales,

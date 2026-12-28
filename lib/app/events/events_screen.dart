@@ -11,6 +11,7 @@ import '../widgets/kam_widgets.dart';
 import 'event_service.dart';
 import 'tournament_screen.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// Ana sayfadaki Etkinlikler ekranı: süren ve yaklaşan etkinlikler.
 class EventsScreen extends StatefulWidget {
@@ -90,6 +91,7 @@ class _EventsScreenState extends State<EventsScreen> {
                 event: e,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
+                    settings: const Seen('turnuva'),
                     builder: (_) => TournamentScreen(event: e),
                   ),
                 ),

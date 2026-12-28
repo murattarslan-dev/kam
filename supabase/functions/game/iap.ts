@@ -60,7 +60,7 @@ export async function iapAction(
       // Daha önce verildi, cevap uygulamaya ulaşmamış: yalnız tüketilsin.
       return { state: st.data, rev: st.rev, result: { crystals: 0, already: true } };
     }
-    const rev = await saveState(tx, uid, out, st.rev);
+    const rev = await saveState(tx, uid, out, st, "iap_claim");
     return { state: out.state, rev, result: out.result };
   });
 }

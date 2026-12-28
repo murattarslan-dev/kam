@@ -21,6 +21,7 @@ import '../theme.dart';
 import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import '../analytics/play_log.dart';
 
 /// Arena sıralama savaşı (Murat 22 Ara): turnuva ligindeki gibi gücüne
 /// yakın 5 rakip önerilir; seçtiğine saldırırsın, takımını bot oynar.
@@ -121,6 +122,7 @@ class _ArenaScreenState extends State<ArenaScreen> {
       if (!mounted) return;
       final ids = await Navigator.of(context).push<List<String>>(
         MaterialPageRoute(
+          settings: const Seen('takim_secimi'),
           builder: (_) => SetupScreen(
             pvp: PvpPick.ranked,
             initial: _server.data.teams['arena'] ?? const [],
@@ -135,6 +137,7 @@ class _ArenaScreenState extends State<ArenaScreen> {
       if (room == null) return _error(reply.error);
       await Navigator.of(context).push<bool>(
         MaterialPageRoute(
+          settings: const Seen('savas'),
           builder: (_) => BattleScreen(
             setup: room.setup,
             room: room,

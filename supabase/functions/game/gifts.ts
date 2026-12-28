@@ -64,7 +64,7 @@ export async function redeemCode(
 
     const out = runCore(k, st.data, "prize_grant", { prize: g.prize }, now);
     if (out.error) throw new RuleError(out.error);
-    const rev = await saveState(tx, uid, out, st.rev);
+    const rev = await saveState(tx, uid, out, st, "code_redeem");
     return { state: out.state, rev, result: out.result };
   });
 }

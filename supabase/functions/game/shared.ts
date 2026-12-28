@@ -90,6 +90,63 @@ export function seed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
+/// Cevabı bekletmeyen iş (bildirim, kayıt); hatası oyunu etkilemez.
+export function later(work: Promise<unknown>) {
+  const safe = work.catch((e) => console.error("later", e));
+  // deno-lint-ignore no-explicit-any
+  (globalThis as any).EdgeRuntime?.waitUntil?.(safe);
+}
+
+const COINS = ["akce", "crystals", "ore", "shards"] as const;
+
+/// Oyuncunun kazandığı ve harcadığı; [source] eylemin adı. Gün başına bir
+/// satırda toplanır (daily_economy, Murat 28 Ara). Birini verip ötekini
+/// alan takas iki yana da yazılır.
+export async function logEconomy(
+  id: string,
+  source: string,
+  before: Json,
+  after: Json,
+) {
+  const d = economyDiff(before, after);
+  if (!d.some((n) => n > 0)) return;
+  await sql`insert into public.daily_economy as e
+      (player_id, day, source, times, akce_in, akce_out, crystals_in,
+       crystals_out, ore_in, ore_out, shards_in, shards_out)
+    values (${id}, (now() at time zone 'utc')::date, ${source}, 1, ${d[0]},
+            ${d[1]}, ${d[2]}, ${d[3]}, ${d[4]}, ${d[5]}, ${d[6]}, ${d[7]})
+    on conflict (player_id, day, source) do update set
+      times = e.times + 1,
+      akce_in = e.akce_in + excluded.akce_in,
+      akce_out = e.akce_out + excluded.akce_out,
+      crystals_in = e.crystals_in + excluded.crystals_in,
+      crystals_out = e.crystals_out + excluded.crystals_out,
+      ore_in = e.ore_in + excluded.ore_in,
+      ore_out = e.ore_out + excluded.ore_out,
+      shards_in = e.shards_in + excluded.shards_in,
+      shards_out = e.shards_out + excluded.shards_out`;
+}
+
+/// [akçe giren, çıkan, kristal giren, çıkan, maden..., parça...].
+function economyDiff(before: Json, after: Json): number[] {
+  const out: number[] = [];
+  for (const coin of COINS) {
+    const a = amounts(before?.[coin]), b = amounts(after?.[coin]);
+    let gain = 0, loss = 0;
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const n = Math.round((Number(b[k]) || 0) - (Number(a[k]) || 0));
+      if (n > 0) gain += n;
+      else loss -= n;
+    }
+    out.push(gain, loss);
+  }
+  return out;
+}
+
+/// Akçe ve kristal tek sayı, maden ve parça türüne göre sayılardır.
+const amounts = (v: Json): Json =>
+  typeof v === "object" && v !== null ? v : { "": v };
+
 /// Kurala takılan istek: işlem geri alınır, istemciye kod döner.
 export class RuleError extends Error {
   constructor(public code: string) {
@@ -126,16 +183,20 @@ export async function lockStates(
 }
 
 /// Yeni veriyi yazar ve savaş gücünü profile işler; yeni sürümü döndürür.
+/// [st] lockStates'ten gelen eski veri, [source] ekonomi kaydındaki adı.
 export async function saveState(
   tx: Tx,
   id: string,
   out: CoreOut,
-  rev: number,
+  st: { data: Json; rev: number },
+  source: string,
 ): Promise<number> {
+  const rev = st.rev;
   await tx`update public.player_state
            set data = ${tx.json(out.state)}, rev = ${rev + 1}, updated_at = now()
            where player_id = ${id}`;
   await syncProfile(tx, id, out.state, out.public?.war_power ?? 0);
+  later(logEconomy(id, source, st.data, out.state));
   return rev + 1;
 }
 

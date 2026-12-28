@@ -18,6 +18,7 @@ import 'hero_shards.dart';
 import 'hero_xp.dart';
 import 'trait_row.dart';
 import '../../sandbox/battle_hud.dart' show HeroFrameCard;
+import '../analytics/play_log.dart';
 
 /// Kahramanlar sekmesi (ana kabuğun içinde): takım süzgeci ve 18 kahramanın
 /// kart ızgarası. Karta basınca kahraman detay ekranı açılır; detayda sağa
@@ -340,6 +341,7 @@ class _HeroesTabState extends State<HeroesTab> {
                           Sfx.instance.play(SfxSound.kartSec);
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
+                              settings: const Seen('kahraman'),
                               builder: (_) =>
                                   HeroDetailScreen(heroes: known, initial: i),
                             ),
