@@ -3,8 +3,8 @@ anahtar kelimeler, kategori, yaş derecelendirmesi, içerik hakları, telif, üc
 fiyat, inceleme bilgisi ve sürüme bağlanan paket.
 
 Uygulamayı incelemeye ya da yayına GÖNDERMEZ. Sürüm onaylansa bile kendiliğinden
-yayınlanmaz (MANUAL). Gizlilik beyanı ve ülkeler burada yok: beyanın API'si
-bulunmuyor, ülkeleri store_status.py yalnız okur.
+yayınlanmaz (MANUAL). Gizlilik beyanı burada yok, API'si bulunmuyor. Fiyat ve
+ülkeler yalnız boşken yazılır; App Store Connect'te değiştirilen ezilmez.
 Kullanım: store_info.py PAKET_NO  (ör. 17)
 Ortam: APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_API_KEY.
 """
@@ -58,7 +58,11 @@ AGE = {
     "ageAssurance": False,
     "healthOrWellnessTopics": False,
     "unrestrictedWebAccess": False,
+    "sharedLocation": False,
+    "datingAndRelationships": False,
 }
+# Çin ve Vietnam oyunlar için yerel lisans istiyor, bizde yok.
+CLOSED = {"CHN", "VNM"}
 REVIEW_NOTES = """\
 No sign-in is needed: the game creates an anonymous account on first launch. \
 Linking Google or Apple is optional (Profile > Account).
@@ -88,7 +92,7 @@ failed = []
 def call(method, path, body=None, optional=False):
     """Apple reddederse durur; [optional] ise yazıp None döner, kalanlar sürer."""
     req = urllib.request.Request(
-        API + path,
+        (API + path).replace("v1/../", ""),
         method=method,
         data=json.dumps(body).encode() if body else None,
         headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
@@ -255,6 +259,36 @@ else:
         failed.append("fiyat")
     else:
         print("yazıldı: fiyat (ücretsiz)")
+
+if call("GET", f"apps/{app}/appAvailabilityV2", optional=True):
+    print("ülkeler zaten var, dokunulmadı")
+else:
+    places = [t["id"] for t in call("GET", "territories?limit=200")]
+    body = {
+        "data": {
+            "type": "appAvailabilities",
+            "attributes": {"availableInNewTerritories": True},
+            "relationships": {
+                "app": {"data": {"type": "apps", "id": app}},
+                "territoryAvailabilities": {
+                    "data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in places]
+                },
+            },
+        },
+        "included": [
+            {
+                "type": "territoryAvailabilities",
+                "id": f"${{{t}}}",
+                "attributes": {"available": t not in CLOSED},
+                "relationships": {"territory": {"data": {"type": "territories", "id": t}}},
+            }
+            for t in places
+        ],
+    }
+    if call("POST", "../v2/appAvailabilities", body, optional=True) is None:
+        failed.append("ülkeler")
+    else:
+        print(f"yazıldı: ülkeler ({len(places)}, kapalı {sorted(CLOSED)})")
 
 if failed:
     sys.exit("::error::Yazılamayanlar: " + ", ".join(failed))
