@@ -692,88 +692,105 @@ class _StoryPlayerState extends State<StoryPlayer>
                       // Kalabalık ganimet küçük ekranda kayar.
                       Center(
                         child: SingleChildScrollView(
-                          padding: EdgeInsets.only(
-                            top: MediaQuery.paddingOf(context).top + 56,
-                            bottom: MediaQuery.paddingOf(context).bottom + 16,
+                          padding: EdgeInsets.fromLTRB(
+                            12,
+                            MediaQuery.paddingOf(context).top + 56,
+                            12,
+                            MediaQuery.paddingOf(context).bottom + 16,
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                l.chapterComplete,
-                                style: const TextStyle(
-                                  fontFamily: KamFonts.title,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 24,
-                                  color: KamColors.gold,
+                          // Yazılar görselin üstünde değil koyu deri panelde
+                          // durur (testçi, 28 Ara: karlı zeminde okunmuyordu).
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: KamDialogBox(
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      l.chapterComplete,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontFamily: KamFonts.title,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 24,
+                                        color: KamColors.gold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    if (_saving)
+                                      const Padding(
+                                        padding: EdgeInsets.all(12),
+                                        child: SizedBox.square(
+                                          dimension: 28,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 3,
+                                            color: KamColors.gold,
+                                          ),
+                                        ),
+                                      ),
+                                    if (_reward case final r?) ...[
+                                      _ChapterLoot(
+                                        reward: r,
+                                        factor: _doubled ? 2 : 1,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      if (widget.onDouble != null &&
+                                          !_doubled &&
+                                          Ads.instance.ready) ...[
+                                        KamButton(
+                                          label: tx(
+                                            'Reklam izle, ikiye katla',
+                                            'Watch ad, double it',
+                                          ),
+                                          icon: Icons.ondemand_video,
+                                          onPressed: _doubling ? null : _double,
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
+                                    ],
+                                    if (_saveFailed) ...[
+                                      Text(
+                                        l.chapterLootFailed,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: KamColors.bone,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      KamButton(
+                                        label: l.chapterLootRetry,
+                                        icon: Icons.refresh_rounded,
+                                        onPressed: _save,
+                                      ),
+                                    ],
+                                    if (widget.hasNext &&
+                                        !_saving &&
+                                        !_saveFailed) ...[
+                                      KamButton(
+                                        label: l.storyNextChapter,
+                                        icon: Icons.arrow_forward_rounded,
+                                        onPressed: () => Navigator.of(
+                                          context,
+                                        ).pop(StoryEnd.next),
+                                      ),
+                                      const SizedBox(height: 12),
+                                    ],
+                                    if (!_saving && !_saveFailed)
+                                      Text(
+                                        widget.hasNext
+                                            ? l.storyBackToMap
+                                            : l.storyTapHint,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: KamColors.boneDim,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              if (_saving)
-                                const Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: SizedBox.square(
-                                    dimension: 28,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 3,
-                                      color: KamColors.gold,
-                                    ),
-                                  ),
-                                ),
-                              if (_reward case final r?) ...[
-                                _ChapterLoot(
-                                  reward: r,
-                                  factor: _doubled ? 2 : 1,
-                                ),
-                                const SizedBox(height: 16),
-                                if (widget.onDouble != null &&
-                                    !_doubled &&
-                                    Ads.instance.ready) ...[
-                                  KamButton(
-                                    label: tx(
-                                      'Reklam izle, ikiye katla',
-                                      'Watch ad, double it',
-                                    ),
-                                    icon: Icons.ondemand_video,
-                                    onPressed: _doubling ? null : _double,
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
-                              ],
-                              if (_saveFailed) ...[
-                                Text(
-                                  l.chapterLootFailed,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(color: KamColors.bone),
-                                ),
-                                const SizedBox(height: 12),
-                                KamButton(
-                                  label: l.chapterLootRetry,
-                                  icon: Icons.refresh_rounded,
-                                  onPressed: _save,
-                                ),
-                              ],
-                              if (widget.hasNext &&
-                                  !_saving &&
-                                  !_saveFailed) ...[
-                                KamButton(
-                                  label: l.storyNextChapter,
-                                  icon: Icons.arrow_forward_rounded,
-                                  onPressed: () =>
-                                      Navigator.of(context).pop(StoryEnd.next),
-                                ),
-                                const SizedBox(height: 12),
-                              ],
-                              if (!_saving && !_saveFailed)
-                                Text(
-                                  widget.hasNext
-                                      ? l.storyBackToMap
-                                      : l.storyTapHint,
-                                  style: const TextStyle(
-                                    color: KamColors.boneDim,
-                                  ),
-                                ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -868,48 +885,45 @@ class _ChapterLoot extends StatelessWidget {
       opened: reward.opened,
       gained: reward.loot.shards.keys,
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          factor > 1
+              ? '${kamUpper(context, l.chapterLoot)} ×$factor'
+              : kamUpper(context, l.chapterLoot),
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            letterSpacing: 1.5,
+            color: KamColors.bone,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (item, n) in lootItems(reward.loot))
+              RewardTile(item: item, amount: n * factor),
+          ],
+        ),
+        if (note != null) ...[
+          const SizedBox(height: 10),
           Text(
-            factor > 1
-                ? '${kamUpper(context, l.chapterLoot)} ×$factor'
-                : kamUpper(context, l.chapterLoot),
+            note,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: KamFonts.title,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
-              letterSpacing: 1.5,
-              color: KamColors.bone,
+              fontSize: 16,
+              color: KamColors.gold,
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (item, n) in lootItems(reward.loot))
-                RewardTile(item: item, amount: n * factor),
-            ],
-          ),
-          if (note != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              note,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: KamFonts.title,
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: KamColors.gold,
-              ),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
