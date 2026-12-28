@@ -49,6 +49,9 @@ AGE = {
     # Genel, boy ve özel sohbet.
     "messagingAndChat": True,
     "userGeneratedContent": True,
+    # Sohbet var ama beğenilen, paylaşılan bir gönderi akışı yok.
+    "socialMedia": False,
+    "socialMediaAgeRestricted": False,
     # iPhone sürümünde reklam yok (ad_backend_native.dart).
     "advertising": False,
     "parentalControls": False,
