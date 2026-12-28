@@ -594,6 +594,9 @@ class _StoryPlayerState extends State<StoryPlayer>
     final speaker = line.who == null ? null : _script.cast[line.who];
     final ritual = line.ritual != null && !_finished;
     final battle = line.battle != null && !_finished;
+    // Küçük telefonda bitiş paneli sıkışır: ganimet üç sütun kalsın, "Sonraki
+    // bölüm" kaydırmadan görünsün.
+    final narrow = MediaQuery.sizeOf(context).width < 360;
 
     return PopScope(
       canPop: _canClose,
@@ -693,9 +696,9 @@ class _StoryPlayerState extends State<StoryPlayer>
                       Center(
                         child: SingleChildScrollView(
                           padding: EdgeInsets.fromLTRB(
-                            12,
+                            narrow ? 8 : 12,
                             MediaQuery.paddingOf(context).top + 56,
-                            12,
+                            narrow ? 8 : 12,
                             MediaQuery.paddingOf(context).bottom + 16,
                           ),
                           // Yazılar görselin üstünde değil koyu deri panelde
@@ -703,6 +706,9 @@ class _StoryPlayerState extends State<StoryPlayer>
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 460),
                             child: KamDialogBox(
+                              padding: narrow
+                                  ? const EdgeInsets.fromLTRB(10, 14, 10, 10)
+                                  : const EdgeInsets.fromLTRB(18, 22, 18, 16),
                               child: SizedBox(
                                 width: double.infinity,
                                 child: Column(
