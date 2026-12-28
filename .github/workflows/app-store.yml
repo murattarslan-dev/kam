@@ -3,6 +3,7 @@ name: App Store
 # Yalnız elle çalıştırılır ve Mac kullanmaz. `durum` App Store Connect'i okur,
 # bir şey değiştirmez. `gorseller` ve `hepsi` mağaza sayfasının taslağını doldurur
 # (Murat görselleri onayladıktan sonra); uygulamayı yayına göndermez.
+# `bilgiler` yaş, kategori, anahtar kelime gibi alanları yazar ve paketi sürüme bağlar.
 # `harici-test` verilen paketi TestFlight'ın harici grubuna açar.
 on:
   workflow_dispatch:
@@ -15,9 +16,13 @@ on:
           - durum
           - gorseller
           - hepsi
+          - bilgiler
           - harici-test
       paket:
-        description: harici-test için paket numarası (ör. 15)
+        description: bilgiler ve harici-test için paket numarası (ör. 15)
+        default: ''
+      anahtar:
+        description: TestFlight bağlantısını şifreli basmak için açık anahtar (base64 PEM)
         default: ''
 
 concurrency: app-store
@@ -39,9 +44,11 @@ jobs:
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           IS: ${{ inputs.is }}
           PAKET: ${{ inputs.paket }}
+          ANAHTAR: ${{ inputs.anahtar }}
         run: |
           case "$IS" in
             gorseller|hepsi) python3 tool/ios/store_upload.py "$IS" ;;
+            bilgiler) python3 tool/ios/store_info.py "$PAKET" ;;
             harici-test) python3 tool/ios/store_beta.py "$PAKET" ;;
           esac
           python3 tool/ios/store_status.py
