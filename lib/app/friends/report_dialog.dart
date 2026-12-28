@@ -7,7 +7,7 @@ import 'friend_service.dart';
 import '../l10n/tx.dart';
 
 /// Şikâyet penceresi: neden seçilir, sunucuya kaydedilir. [where]: 'profil',
-/// 'genel', 'boy' ya da 'ozel'; mesaj şikâyetinde [messageId] verilir.
+/// 'genel', 'boy', 'ozel' ya da 'savas'; mesaj şikâyetinde [messageId] verilir.
 Future<void> showReportDialog(
   BuildContext context, {
   required String playerId,

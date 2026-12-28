@@ -6,24 +6,29 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../pvp/pvp_link.dart';
 import '../pvp/pvp_service.dart' show readBattleLog;
 
-/// Turnuva finalini izleme bağlantıları (Murat 20 Ara): canlı izleme ve
-/// tekrar oynatma. Bot hamleleri sunucuda (game işlevi) oynanır.
+/// Savaş izleme bağlantıları (Murat 20 Ara, turnuva finali; 28 Ara, profilden
+/// her oyuncu savaşı): canlı izleme ve tekrar
+/// oynatma. Bot hamleleri sunucuda (game işlevi) oynanır.
 
 SupabaseClient get _db => Supabase.instance.client;
 
 /// Canlı izleme: günlükteki hamleler baştan sessizce oynanır, yenileri
 /// yayından (ve yoklamayla günlükten) gelir.
 class SpectatorLink implements PvpLink {
-  SpectatorLink({required this.battleId, required this.history})
-    : _count = history.length;
+  SpectatorLink({
+    required this.battleId,
+    required this.history,
+    this.me = Side.a,
+  }) : _count = history.length;
 
   final String battleId;
 
   @override
   final List<(BattleAction, int)> history;
 
+  /// Altta gösterilen taraf (izlenen oyuncu).
   @override
-  Side get me => Side.a;
+  final Side me;
 
   @override
   String get rivalName => '';
@@ -36,6 +41,14 @@ class SpectatorLink implements PvpLink {
   void Function(BattleAction, int, int)? _onMove;
   RealtimeChannel? _channel;
   Timer? _poll;
+
+  /// Savaş sonuçlanmadan kapandı: oyuncu çıktı ya da uzun süredir hamle yok.
+  void Function()? onAbandoned;
+  DateTime _lastMove = DateTime.now();
+  bool _closed = false;
+
+  /// Yayın kaçarsa hamleler bu aralıkla günlükten çekilir.
+  static const _pollEvery = Duration(seconds: 8);
 
   static Future<SpectatorLink> open(String battleId) async {
     return SpectatorLink(
@@ -83,8 +96,36 @@ class SpectatorLink implements PvpLink {
             );
           },
         )
-        .subscribe();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) => _fetch());
+        .subscribe((status, _) {
+          // Bağlantı (yeniden) kurulunca kaçanlar günlükten çekilir.
+          if (status == RealtimeSubscribeStatus.subscribed) _fetch();
+        });
+    _poll = Timer.periodic(_pollEvery, (_) async {
+      await _fetch();
+      await _checkAbandoned();
+    });
+  }
+
+  Future<void> _checkAbandoned() async {
+    final quiet = DateTime.now().difference(_lastMove);
+    if (_closed || quiet < _pollEvery * 2) return;
+    try {
+      final row = await _db
+          .from('battles')
+          .select('status')
+          .eq('id', battleId)
+          .maybeSingle();
+      final status = row?['status'];
+      if (_closed) return;
+      if (status == 'bitti') {
+        _poll?.cancel();
+        await _fetch();
+        return;
+      }
+      if (status != 'suruyor' || quiet > const Duration(minutes: 3)) {
+        onAbandoned?.call();
+      }
+    } catch (_) {}
   }
 
   void _offer(int n, BattleAction a, int h) {
@@ -93,6 +134,7 @@ class SpectatorLink implements PvpLink {
     while (_pending.containsKey(_count + 1)) {
       final (action, hash) = _pending.remove(_count + 1)!;
       _count++;
+      _lastMove = DateTime.now();
       _onMove?.call(action, hash, _count);
     }
   }
@@ -105,6 +147,7 @@ class SpectatorLink implements PvpLink {
           .eq('battle_id', battleId)
           .gt('move_no', _count)
           .order('move_no', ascending: true);
+      if (_closed) return;
       for (final r in rows) {
         _offer(
           (r['move_no'] as num).toInt(),
@@ -126,6 +169,7 @@ class SpectatorLink implements PvpLink {
 
   @override
   void close() {
+    _closed = true;
     _poll?.cancel();
     final ch = _channel;
     if (ch != null) unawaited(_db.removeChannel(ch));

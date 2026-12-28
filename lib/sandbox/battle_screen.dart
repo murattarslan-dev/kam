@@ -8,8 +8,11 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../app/audio/music.dart';
 import '../app/audio/sfx.dart';
+import '../app/chat/battle_chat.dart';
+import '../app/events/tournament_links.dart' show SpectatorLink;
 import '../app/pvp/pvp_link.dart';
 import '../app/pvp/pvp_service.dart' show PvpMatch;
+import '../app/pvp/watch_battle.dart';
 
 import 'arena/arena_fx.dart';
 import 'arena/arena_view.dart';
@@ -26,6 +29,7 @@ import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/nine_slice.dart';
 import '../app/widgets/parchment.dart';
+import 'battle_chat_view.dart';
 import 'battle_cue_layer.dart';
 import 'battle_cues.dart';
 import 'status_info.dart';
@@ -37,6 +41,9 @@ import '../app/l10n/tx.dart';
 import '../app/analytics/play_log.dart';
 
 enum _Mode { none, attack, toz, miracle, swap }
+
+/// Günlük parşömeninin sekmeleri.
+enum _LogTab { chat, log, signs }
 
 /// Hikaye savaşında öğretici: bir karakter (Ö1'de baba) ilgili işaret ilk
 /// kez çıkınca genel "Yeni etki" balonu yerine kendi sözünü söyler.
@@ -103,13 +110,18 @@ class BattleScreen extends StatefulWidget {
     this.spectate = false,
     this.sideNames,
     this.room,
+    this.debugChat,
   });
+
+  /// Testte sunucusuz sohbet; oyunda ekran savaşınkini kendisi açar.
+  @visibleForTesting
+  final BattleChat? debugChat;
 
   /// Sunucudaki savaş (bot ve hikaye savaşları, Murat 20 Ara): hamleler
   /// sunucuya gider, bot sunucuda oynar; kurulum odanın kurulumudur.
   final BattleRoom? room;
 
-  /// İzleyici (turnuva maçları, Murat 20 Ara): hamle yapılamaz, hamleler
+  /// İzleyici (turnuva maçları, Murat 20 Ara; profilden, 28 Ara): hamle yapılamaz, hamleler
   /// yalnız bağlantıdan gelir, sonuç bildirilmez.
   final bool spectate;
 
@@ -224,6 +236,44 @@ class _BattleScreenState extends State<BattleScreen>
     return widget.practice || (_pvp != null && !_pvp!.rewards);
   }
 
+  /// İzlenebilen savaşın sohbeti: izleyenler ve savaşanlar yazar (Murat
+  /// 28 Ara). Hikaye, hazırlık ve tekrar oynatmada yok.
+  BattleChat? _chat;
+
+  String? get _chatBattle {
+    final room = _room;
+    return switch (_pvp) {
+      PvpMatch(:final battleId) || SpectatorLink(:final battleId) => battleId,
+      _
+          when room != null &&
+              WatchBattle.watchable(room.record.kind, room.record.meta) =>
+        room.id,
+      _ => null,
+    };
+  }
+
+  void _openChat() {
+    _chat?.close();
+    final id = _chatBattle;
+    _chat = widget.debugChat ?? (id == null ? null : BattleChat(id))
+      ?..start();
+  }
+
+  /// İzlenen savaş sonuçlanmadan kapandı.
+  Future<void> _onAbandoned() async {
+    if (!mounted || _s.isOver || _desync) return;
+    _desync = true;
+    await showParchmentDialog<void>(
+      context,
+      title: tx('Savaş yarıda kaldı', 'Battle cut short'),
+      message: tx(
+        'Oyuncu savaştan ayrıldı, izlenecek hamle kalmadı.',
+        'The player left the battle, there are no more moves to watch.',
+      ),
+    );
+    if (mounted) Navigator.of(context).pop(false);
+  }
+
   /// Günlükteki hamle sayısı (PvP).
   int _moves = 0;
   bool _desync = false;
@@ -252,6 +302,20 @@ class _BattleScreenState extends State<BattleScreen>
       if (mounted) setState(() {});
     };
     _room = widget.room;
+    _openChat();
+    if (_pvp case final SpectatorLink link) {
+      link.onAbandoned = _onAbandoned;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _snack(
+          tx(
+            'Tezahürat için sağ üstteki sohbeti aç',
+            'Open the chat at the top right to cheer',
+          ),
+          seconds: 4,
+        );
+      });
+    }
     _restart();
     _pvp?.onRejected = _resyncPvp;
     _pvp?.listen(_onRemote);
@@ -276,6 +340,7 @@ class _BattleScreenState extends State<BattleScreen>
     _siraTimer?.cancel();
     _fx.onCue = null;
     _cues.dispose();
+    _chat?.close();
     _pvp?.close();
     _room?.close(quit: !_s.isOver);
     arenaMe = Side.a;
@@ -609,6 +674,32 @@ class _BattleScreenState extends State<BattleScreen>
         ),
       );
     },
+  );
+
+  /// İzleyici sohbeti sol alt köşeden yukarı dizilir: burada kahraman da
+  /// kural bildirimi de yok. Hedef şeridi açılınca üstüne çıkar.
+  Widget _chatLayer(BattleChat chat) => Positioned.fill(
+    child: LayoutBuilder(
+      builder: (context, area) {
+        final stripOpen =
+            _targetUnit != null || (_showHeavy && area.maxHeight < _shortArena);
+        return Padding(
+          padding: EdgeInsets.only(bottom: stripOpen ? 96 : 8),
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: min(area.maxWidth * 0.62, 280),
+              ),
+              child: BattleChatPops(
+                chat,
+                max: area.maxHeight < _shortArena ? 2 : 3,
+              ),
+            ),
+          ),
+        );
+      },
+    ),
   );
 
   Widget _tipLayer() {
@@ -1115,6 +1206,7 @@ class _BattleScreenState extends State<BattleScreen>
     }
     setState(() {
       _room = next;
+      _openChat();
       _restart();
     });
   }
@@ -1624,6 +1716,8 @@ class _BattleScreenState extends State<BattleScreen>
 
   Widget _scaffold(Unit? sel) => Scaffold(
     backgroundColor: Hud.leatherDeep,
+    // Klavye yalnız sohbet sayfasında açılır; arkadaki arena sıkışmasın.
+    resizeToAvoidBottomInset: false,
     body: SafeArea(
       child: Column(
         children: [
@@ -1637,6 +1731,7 @@ class _BattleScreenState extends State<BattleScreen>
               children: [
                 _arena(),
                 _heavyLayer(),
+                if (_chat case final chat?) _chatLayer(chat),
                 _noteLayer(),
                 _cueLayer(),
                 _tipLayer(),
@@ -1964,6 +2059,15 @@ class _BattleScreenState extends State<BattleScreen>
     return targetable;
   }
 
+  /// İzleyicide sıradaki oyuncunun adı ("X OYNUYOR").
+  String? get _spectatedTurn {
+    final names = widget.sideNames;
+    final name = names == null ? null : names[_s.current];
+    if (!widget.spectate || name == null) return null;
+    final n = kamUpper(context, name);
+    return tx('$n OYNUYOR', '$n\'S TURN');
+  }
+
   Widget _arena() {
     final targetable = _targetable;
     if (!_fx.busy) _fx.sync();
@@ -1978,7 +2082,7 @@ class _BattleScreenState extends State<BattleScreen>
         ? tx('SAVAŞ BİTTİ', 'BATTLE OVER')
         : (myTurn
               ? tx('SIRA SENDE', 'YOUR TURN')
-              : tx('RAKİP OYNUYOR', 'RIVAL\'S TURN'));
+              : _spectatedTurn ?? tx('RAKİP OYNUYOR', 'RIVAL\'S TURN'));
     Widget pill(String text, {bool strong = false}) {
       final label = Text(
         text,
@@ -2050,7 +2154,9 @@ class _BattleScreenState extends State<BattleScreen>
               _tutMark(
                 TutAnchor.retreat,
                 HudSquare(
-                  tooltip: tx('Savaştan çekil', 'Retreat from battle'),
+                  tooltip: widget.spectate
+                      ? tx('İzlemeyi bırak', 'Stop watching')
+                      : tx('Savaştan çekil', 'Retreat from battle'),
                   onTap: _askRetreat,
                   child: _hudIcon(UiAsset.battleIconRetreat, Icons.flag),
                 ),
@@ -2143,7 +2249,9 @@ class _BattleScreenState extends State<BattleScreen>
               _tutMark(
                 TutAnchor.log,
                 HudSquare(
-                  tooltip: tx('Günlük', 'Log'),
+                  tooltip: _chat == null
+                      ? tx('Günlük', 'Log')
+                      : tx('Sohbet ve günlük', 'Chat and log'),
                   onTap: _openLog,
                   child: _hudIcon(UiAsset.battleIconLog, Icons.menu_book),
                 ),
@@ -2384,60 +2492,70 @@ class _BattleScreenState extends State<BattleScreen>
     );
   }
 
-  /// Günlük ve İşaretler sözlüğü aynı parşömende, üstte iki sekme.
-  void _openLog({bool glossary = false}) {
-    var showGlossary = glossary;
+  /// Günlük, İşaretler sözlüğü ve varsa savaşın sohbeti aynı parşömende,
+  /// üstte sekmeler. İzleyicide sohbet açılır.
+  void _openLog() {
+    final chat = _chat;
+    var page = chat != null && widget.spectate ? _LogTab.chat : _LogTab.log;
     showParchmentSheet<void>(
       context,
       maxHeightFactor: 0.7,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) {
-          Widget tab(String t, bool on, VoidCallback go) => Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: go,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: on ? KamColors.kilimRed : Colors.black26,
-                      width: on ? 2.5 : 1,
+          Widget tab(String t, _LogTab p) {
+            final on = page == p;
+            return Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => set(() => page = p),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: on ? KamColors.kilimRed : Colors.black26,
+                        width: on ? 2.5 : 1,
+                      ),
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      t,
+                      style: TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        color: on ? KamColors.kilimRed : KamColors.ink,
+                      ),
                     ),
                   ),
                 ),
-                child: Text(
-                  t,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Cinzel',
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
-                    color: on ? KamColors.kilimRed : KamColors.ink,
-                  ),
-                ),
               ),
-            ),
-          );
+            );
+          }
+
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
-                  tab(
-                    tx('GÜNLÜK', 'LOG'),
-                    !showGlossary,
-                    () => set(() => showGlossary = false),
-                  ),
-                  tab(
-                    tx('İŞARETLER', 'SIGNS'),
-                    showGlossary,
-                    () => set(() => showGlossary = true),
-                  ),
+                  if (chat != null) tab(tx('SOHBET', 'CHAT'), _LogTab.chat),
+                  tab(tx('GÜNLÜK', 'LOG'), _LogTab.log),
+                  tab(tx('İŞARETLER', 'SIGNS'), _LogTab.signs),
                 ],
               ),
               const SizedBox(height: 6),
-              Flexible(child: showGlossary ? const GlossaryView() : _logView()),
+              Flexible(
+                child: switch (page) {
+                  _LogTab.chat => BattleChatView(chat!),
+                  _LogTab.log => _logView(),
+                  _LogTab.signs => const GlossaryView(),
+                },
+              ),
             ],
           );
         },
@@ -2496,6 +2614,8 @@ class _BattleScreenState extends State<BattleScreen>
     if (!enabled) {
       hint = _s.isOver
           ? tx('Savaş bitti', 'Battle over')
+          : widget.spectate
+          ? tx('İzliyorsun', 'You are watching')
           : (_humanTurn ? '…' : tx('Rakip oynuyor…', 'Rival is playing…'));
     } else if (_mode == _Mode.swap) {
       hint = tx('Yerine geçecek yedeği seç.', 'Pick the reserve to bring in.');

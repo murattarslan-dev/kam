@@ -280,51 +280,55 @@ Future<T?> showParchmentSheet<T>(
     builder: (ctx) => GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.of(ctx).maybePop(),
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          // Parşömenin içine dokunmak kapatmaz ve ses vermez.
-          child: QuietTap(
-            child: GestureDetector(
-              onTap: () {},
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 520,
-                  maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                  child: Stack(
-                    children: [
-                      ParchmentBox(
-                        // Üst/alt pay kilim şeridini aşar; yazı şeride değmesin.
-                        padding: const EdgeInsets.fromLTRB(36, 40, 36, 42),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (title != null) ...[
-                              ParchmentTitle(title),
-                              const SizedBox(height: 4),
-                              const OrhunStrip(
-                                size: 12,
-                                color: KamColors.inkDim,
-                                opacity: 0.55,
-                              ),
-                              const SizedBox(height: 8),
+      // Yazı alanı olan sayfa klavyenin üstünde kalır.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+        child: SafeArea(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            // Parşömenin içine dokunmak kapatmaz ve ses vermez.
+            child: QuietTap(
+              child: GestureDetector(
+                onTap: () {},
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 520,
+                    maxHeight: MediaQuery.of(ctx).size.height * maxHeightFactor,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    child: Stack(
+                      children: [
+                        ParchmentBox(
+                          // Üst/alt pay kilim şeridini aşar; yazı şeride değmesin.
+                          padding: const EdgeInsets.fromLTRB(36, 40, 36, 42),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (title != null) ...[
+                                ParchmentTitle(title),
+                                const SizedBox(height: 4),
+                                const OrhunStrip(
+                                  size: 12,
+                                  color: KamColors.inkDim,
+                                  opacity: 0.55,
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              Flexible(child: builder(ctx)),
                             ],
-                            Flexible(child: builder(ctx)),
-                          ],
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        top: 10,
-                        right: 12,
-                        child: ParchmentCloseButton(
-                          onPressed: () => Navigator.of(ctx).maybePop(),
+                        Positioned(
+                          top: 10,
+                          right: 12,
+                          child: ParchmentCloseButton(
+                            onPressed: () => Navigator.of(ctx).maybePop(),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
