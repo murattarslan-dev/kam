@@ -710,6 +710,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                                   children: [
                                     Text(
                                       l.chapterComplete,
+                                      textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontFamily: KamFonts.title,
                                         fontWeight: FontWeight.w700,
@@ -781,6 +782,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                                         widget.hasNext
                                             ? l.storyBackToMap
                                             : l.storyTapHint,
+                                        textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           color: KamColors.boneDim,
                                         ),
