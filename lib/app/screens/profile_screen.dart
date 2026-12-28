@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:kam_account/kam_account.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,6 +22,7 @@ import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import '../pvp/pvp_lobby.dart';
 import '../pvp/pvp_service.dart';
+import '../pvp/watch_battle.dart';
 import 'settings_screen.dart';
 import 'splash_screen.dart';
 import '../profile/gifts.dart';
@@ -775,6 +778,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
             );
           },
         ),
+        _InBattleTag(playerId: widget.playerId),
         _ObaLine(playerId: widget.playerId, name: name),
         const SizedBox(height: 12),
         _FriendActions(playerId: widget.playerId, name: name),
@@ -866,6 +870,68 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Oyuncu şu an izlenebilir bir savaştaysa etiket; dokununca o savaş izlenir
+/// (Murat 28 Ara). Profil açık kaldıkça arada bir yeniden bakılır.
+class _InBattleTag extends StatefulWidget {
+  const _InBattleTag({required this.playerId});
+
+  final String playerId;
+
+  @override
+  State<_InBattleTag> createState() => _InBattleTagState();
+}
+
+class _InBattleTagState extends State<_InBattleTag> {
+  String? _battleId;
+  Timer? _timer;
+  bool _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _look();
+    _timer = Timer.periodic(const Duration(seconds: 20), (_) {
+      // Üstte başka ekran varken (ör. savaş izlenirken) sorulmaz.
+      if (ModalRoute.of(context)?.isCurrent ?? true) _look();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _look() async {
+    final id = await WatchBattle.find(widget.playerId);
+    if (mounted && id != _battleId) setState(() => _battleId = id);
+  }
+
+  Future<void> _watch(String id) async {
+    if (_opening) return;
+    _opening = true;
+    await WatchBattle.open(context, battleId: id, playerId: widget.playerId);
+    _opening = false;
+    if (mounted) await _look();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = _battleId;
+    if (id == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Center(
+        child: KamSmallButton(
+          label: tx('Şu an savaşta · İzle', 'In battle · Watch'),
+          icon: Icons.visibility,
+          onTap: () => _watch(id),
+        ),
+      ),
     );
   }
 }

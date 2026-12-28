@@ -233,7 +233,8 @@ class FriendService {
     }
   }
 
-  /// Şikâyet kaydı. [context]: 'profil', 'genel', 'boy' ya da 'ozel'.
+  /// Şikâyet kaydı. [context]: 'profil', 'genel', 'boy', 'ozel' ya da
+  /// 'savas' (izleyici sohbeti; kayıtta battle_chat_id ile durur).
   /// [messageId] verilirse mesajın metni sunucuda şikâyete kopyalanır.
   static Future<ReportResult> report({
     required String playerId,
@@ -248,8 +249,8 @@ class FriendService {
       await db.from('player_reports').insert({
         'reported': playerId,
         'reason': reason.code,
-        'context': context,
-        'message_id': ?messageId,
+        'context': context == 'savas' ? 'profil' : context,
+        context == 'savas' ? 'battle_chat_id' : 'message_id': ?messageId,
         if (note != null && note.trim().isNotEmpty)
           'note': note.trim().length > 300
               ? note.trim().substring(0, 300)
