@@ -24,6 +24,20 @@ def main(package):
             except PlayError as e:
                 failed = True
                 print(f"{name}: OKUNAMADI {e}")
+        # Testçi grubu olan kanallar. Adresler yazılmaz (günlük herkese açık);
+        # e-posta listelerini Play API'si göstermez.
+        try:
+            for t in call("GET", f"{path}/tracks").get("tracks", []):
+                if t["track"] == "production":
+                    continue
+                releases = [(r.get("versionCodes"), r["status"]) for r in t.get("releases", [])]
+                try:
+                    groups = len(call("GET", f"{path}/testers/{t['track']}").get("googleGroups", []))
+                except PlayError as e:
+                    groups = f"okunamadı ({e})"
+                print(f"kanal {t['track']}: sürümler {releases}, Google grubu: {groups}")
+        except PlayError as e:
+            print(f"kanallar: OKUNAMADI {e}")
         listing = {"language": "tr-TR", "title": "Kam: Kut'un Doğuşu"}
         steps = {
             "metin yazma": ("PATCH", "/listings/tr-TR", listing),
