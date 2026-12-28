@@ -7,6 +7,7 @@ kaydetmeden doğrular (validate) ve düzenlemeyi siler.
 
 import json
 import sys
+from urllib.parse import quote
 
 from upload import PlayError, call
 
@@ -32,7 +33,7 @@ def main(package):
                     continue
                 releases = [(r.get("versionCodes"), r["status"]) for r in t.get("releases", [])]
                 try:
-                    groups = len(call("GET", f"{path}/testers/{t['track']}").get("googleGroups", []))
+                    groups = len(call("GET", f"{path}/testers/{quote(t['track'])}").get("googleGroups", []))
                 except PlayError as e:
                     groups = f"okunamadı ({e})"
                 print(f"kanal {t['track']}: sürümler {releases}, Google grubu: {groups}")
