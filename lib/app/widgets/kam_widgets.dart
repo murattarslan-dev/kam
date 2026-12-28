@@ -336,6 +336,8 @@ class KamButton extends StatefulWidget {
     this.kind = KamButtonKind.primary,
     this.icon,
     this.asset,
+    this.trailing,
+    this.semanticLabel,
     this.busy = false,
   });
 
@@ -346,6 +348,12 @@ class KamButton extends StatefulWidget {
 
   /// Temalı simge görseli; pakette varsa [icon] yerine çizilir.
   final UiAsset? asset;
+
+  /// Yazının sağında duran ek (ör. düğmenin kazandıracağı ödül).
+  final Widget? trailing;
+
+  /// Ekran okuyucunun okuduğu metin; verilmezse [label].
+  final String? semanticLabel;
   final bool busy;
 
   @override
@@ -427,12 +435,14 @@ class _KamButtonState extends State<KamButton> {
             ),
           ),
         ),
+        if (widget.trailing case final trailing?)
+          Padding(padding: const EdgeInsets.only(left: 10), child: trailing),
       ],
     );
     return Semantics(
       button: true,
       enabled: _enabled,
-      label: widget.label,
+      label: widget.semanticLabel ?? widget.label,
       child: GestureDetector(
         onTapDown: _enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),

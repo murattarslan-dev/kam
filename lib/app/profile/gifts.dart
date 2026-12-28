@@ -105,6 +105,51 @@ String get linkRewardText => [
   if (linkPrize.akce > 0) '${kamNum(linkPrize.akce)} akçe',
 ].join(' + ');
 
+/// Hesap bağlama düğmesinin üzerindeki ödül: simge ve miktar.
+class LinkRewardTag extends StatelessWidget {
+  const LinkRewardTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(UiAsset asset, IconData icon, int amount) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SlotIcon(asset, icon, size: 20),
+        const SizedBox(width: 4),
+        Text(
+          '+${kamNum(amount)}',
+          style: const TextStyle(
+            fontFamily: KamFonts.title,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            color: KamColors.gold,
+          ),
+        ),
+      ],
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: KamColors.gold.withValues(alpha: 0.6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            if (linkPrize.crystals > 0)
+              item(UiAsset.iconCrystal, Icons.diamond, linkPrize.crystals),
+            if (linkPrize.akce > 0)
+              item(UiAsset.iconAkce, Icons.monetization_on, linkPrize.akce),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> _show(BuildContext context, String title, GameReply r) =>
     showPrizeFlow(
       context,
