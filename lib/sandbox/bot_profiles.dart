@@ -11,6 +11,7 @@ import '../app/theme.dart';
 import '../app/ui_assets.dart';
 import '../app/widgets/kam_widgets.dart';
 import '../app/l10n/tx.dart';
+import '../app/analytics/play_log.dart';
 
 String presetName(BotPreset p) => switch (p) {
   BotPreset.bilge => tx('Bilge', 'Sage'),
@@ -136,7 +137,10 @@ class BotChoice {
 /// Rakip kurma ekranı: hazır kişilikler, altı eksen, zorluk. Seçimi döndürür.
 Future<BotChoice?> showBotPicker(BuildContext context, BotChoice current) =>
     Navigator.of(context).push<BotChoice>(
-      MaterialPageRoute(builder: (_) => BotSetupScreen(current: current)),
+      MaterialPageRoute(
+        settings: const Seen('rakip_kurma'),
+        builder: (_) => BotSetupScreen(current: current),
+      ),
     );
 
 /// Bir eksen: sol uç ↔ sağ uç, ne işe yaradığı ve değeri.

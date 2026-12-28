@@ -22,6 +22,7 @@ import '../story/story_progress.dart';
 import 'boy_banners.dart';
 import 'oba_service.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// Oba ekranı (Murat 20 Ara). Obasızken: gelen davetler, bekleyen
 /// başvurular, oba arama ve "Oba kur". Obadayken: sancak ve ayarlar,
@@ -33,9 +34,12 @@ class ObaScreen extends StatefulWidget {
   /// Testler: arama yerine gösterilecek obalar.
   final List<Oba>? demoHits;
 
-  static Future<void> open(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const ObaScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const Seen('boy'),
+      builder: (_) => const ObaScreen(),
+    ),
+  );
 
   @override
   State<ObaScreen> createState() => _ObaScreenState();
@@ -674,7 +678,13 @@ class _ObaScreenState extends State<ObaScreen> {
             ),
           ],
           selected: _tab,
-          onChanged: (t) => setState(() => _tab = t),
+          onChanged: (t) {
+            PlayLog.instance.tab(
+              context,
+              t == _Tab.members ? 'boy' : 'boy/istekler',
+            );
+            setState(() => _tab = t);
+          },
         ),
         const SizedBox(height: 10),
       ],

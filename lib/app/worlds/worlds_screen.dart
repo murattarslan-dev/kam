@@ -25,6 +25,7 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import '../widgets/reward_tile.dart';
+import '../analytics/play_log.dart';
 
 String worldName(World w) => switch (w) {
   World.tamag => 'Tamag',
@@ -103,6 +104,7 @@ class _WorldsScreenState extends State<WorldsScreen> {
   Future<List<String>?> _pickTeam() async {
     final ids = await Navigator.of(context).push<List<String>>(
       MaterialPageRoute(
+        settings: const Seen('takim_secimi'),
         builder: (_) => SetupScreen(
           pvp: _w.remainingHp ? PvpPick.worldTired : PvpPick.world,
           allow: _w.allows,
@@ -156,6 +158,7 @@ class _WorldsScreenState extends State<WorldsScreen> {
     try {
       won = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
+          settings: const Seen('savas'),
           builder: (_) => BattleScreen(
             setup: room.setup,
             room: room,

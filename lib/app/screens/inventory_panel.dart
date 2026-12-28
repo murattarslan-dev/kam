@@ -24,6 +24,7 @@ import '../l10n/tx.dart';
 import '../research/research_screen.dart';
 import 'market_panel.dart' show chestAsset, chestName;
 import '../../sandbox/battle_hud.dart';
+import '../analytics/play_log.dart';
 
 /// Cevher ikonunun yolu (`assets/ui/icon_ore_<element>.webp`); yoksa null.
 String? oreIconPath(HeroElement e) {
@@ -113,6 +114,7 @@ class InventoryPanel extends StatelessWidget {
                     kind: KamButtonKind.secondary,
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
+                        settings: const Seen('hayat_agaci'),
                         builder: (_) => const ResearchScreen(),
                       ),
                     ),
@@ -174,6 +176,7 @@ class _ShardTile extends StatelessWidget {
             ? null
             : () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
+                  settings: const Seen('kahraman'),
                   builder: (_) => HeroDetailScreen(heroes: [hero]),
                 ),
               ),

@@ -7,7 +7,7 @@
 // parçaya ulaşan sahipsiz kahraman sonraki eylemde çekirdeğin normalize()
 // adımıyla açılır.
 
-import { Json, lockStates, RuleError, sql, Tx } from "./shared.ts";
+import { Json, later, lockStates, logEconomy, RuleError, sql, Tx } from "./shared.ts";
 
 export const SOCIAL_ACTIONS = new Set([
   "oba_create",
@@ -97,9 +97,10 @@ type InvChange = { player: string; kind: string; id: string; qty: number };
 
 /// Envanter değişikliklerini sırayla uygular (oyuncular kimlik sırasıyla
 /// kilitlenir). Eksiye düşen değişiklik OB007.
-async function invApply(tx: Tx, changes: InvChange[]) {
+async function invApply(tx: Tx, changes: InvChange[], source: string) {
   if (!changes.length) return;
   const states = await lockStates(tx, changes.map((c) => c.player));
+  const before = structuredClone(states);
   const touched = new Set<string>();
   for (const c of changes) {
     if (!invValid(c.kind, c.id)) throw new RuleError("OB008");
@@ -124,6 +125,7 @@ async function invApply(tx: Tx, changes: InvChange[]) {
     await tx`update public.player_state
              set data = ${tx.json(s.data)}, rev = rev + 1, updated_at = now()
              where player_id = ${p}`;
+    later(logEconomy(p, source, before.get(p)!.data, s.data));
   }
 }
 
@@ -190,7 +192,7 @@ async function refundOffers(tx: Tx, player: string) {
     kind: f.give_kind as string,
     id: f.give_id as string,
     qty: Number(f.give_qty),
-  })));
+  })), "oba_offer_cancel");
   if (offers.length) {
     await tx`update public.oba_offers set status = 'iptal', closed_at = now()
              where id in ${tx(offers.map((f) => f.id))}`;
@@ -331,7 +333,7 @@ async function run(
                                where lower(btrim(name)) = lower(${name})`;
       if (taken) throw new RuleError("OB004");
       if (await tagTaken(tx, tag, 0)) throw new RuleError("OB015");
-      await invApply(tx, [{ player: uid, kind: "akce", id: "", qty: -CREATE_COST }]);
+      await invApply(tx, [{ player: uid, kind: "akce", id: "", qty: -CREATE_COST }], action);
       let oba: number;
       try {
         const [o] = await tx.savepoint((sp) =>
@@ -591,7 +593,7 @@ async function run(
       const [{ n }] = await tx`select count(*)::int as n from public.oba_offers
                                where seller_id = ${uid} and status = 'acik'`;
       if (n >= MAX_OFFERS) throw new RuleError("OB009");
-      await invApply(tx, [{ player: uid, kind: gk, id: gid, qty: -gq }]);
+      await invApply(tx, [{ player: uid, kind: gk, id: gid, qty: -gq }], action);
       const [f] = await tx`insert into public.oba_offers
           (oba_id, seller_id, give_kind, give_id, give_qty, want_kind, want_id, want_qty)
         values (${me.oba_id}, ${uid}, ${gk}, ${gid}, ${gq}, ${wk}, ${wid}, ${wq})
@@ -614,7 +616,7 @@ async function run(
         kind: f.give_kind,
         id: f.give_id,
         qty: Number(f.give_qty),
-      }]);
+      }], action);
       await tx`update public.oba_offers set status = 'iptal', closed_at = now()
                where id = ${offer}`;
       return {};
@@ -632,7 +634,7 @@ async function run(
         { player: uid, kind: f.want_kind, id: f.want_id, qty: -wq },
         { player: f.seller_id, kind: f.want_kind, id: f.want_id, qty: wq },
         { player: uid, kind: f.give_kind, id: f.give_id, qty: Number(f.give_qty) },
-      ]);
+      ], action);
       await tx`update public.oba_offers set status = 'satildi', buyer_id = ${uid},
                  closed_at = now() where id = ${offer}`;
       await mailTo(tx, f.seller_id, Number(f.oba_id), "satis", uid, {

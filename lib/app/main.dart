@@ -19,10 +19,12 @@ import 'reports.dart';
 import 'session.dart';
 import 'story/story_progress.dart';
 import 'ui_assets.dart';
+import 'analytics/play_log.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Reports.install();
+  PlayLog.instance.install();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

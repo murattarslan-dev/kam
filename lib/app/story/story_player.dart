@@ -28,6 +28,7 @@ import '../../sandbox/setup_screen.dart';
 import 'bond_ritual.dart';
 import 'chapter_script.dart';
 import 'story_battles.dart';
+import '../analytics/play_log.dart';
 
 /// Oynatıcı nasıl kapandı.
 enum StoryEnd {
@@ -101,6 +102,7 @@ class StoryPlayer extends StatefulWidget {
     try {
       end = await Navigator.of(context).push<StoryEnd>(
         PageRouteBuilder<StoryEnd>(
+          settings: const Seen('bolum'),
           transitionDuration: const Duration(milliseconds: 500),
           pageBuilder: (_, _, _) => StoryPlayer(
             script: script,
@@ -191,12 +193,18 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   bool _inBattle = false;
 
+  late final ChapterPlay _play;
+
   /// Henüz açılmamış yarım savaş (bir kez kullanılır).
   late BattleRoom? _resume = widget.resume;
 
   @override
   void initState() {
     super.initState();
+    _play = PlayLog.instance.chapterStart(
+      widget.script.id,
+      replay: widget.onFinished == null,
+    );
     if (_resume case final room?) _jumpTo(room.record.story);
   }
 
@@ -284,6 +292,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     Ambience.instance.suspend();
     final won = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
+        settings: const Seen('savas'),
         builder: (_) => BattleScreen(
           setup: room.setup,
           room: room,
@@ -338,6 +347,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     final last = server.data.teams[storyTeamKey] ?? const <String>[];
     final ids = await Navigator.of(context).push<List<String>>(
       MaterialPageRoute(
+        settings: const Seen('takim_secimi'),
         builder: (_) => SetupScreen(
           pvp: PvpPick.story,
           story: roles,
@@ -415,6 +425,8 @@ class _StoryPlayerState extends State<StoryPlayer>
   void dispose() {
     _typer?.cancel();
     _autoTimer?.cancel();
+    // Bitmişse kaydı _finish kapatmıştır.
+    if (!_finished) PlayLog.instance.chapterEnd(_play, finished: false);
     _shake.dispose();
     _flash.dispose();
     super.dispose();
@@ -424,6 +436,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     _typer?.cancel();
     _autoTimer?.cancel();
     _shown = 0;
+    PlayLog.instance.chapterAt(_scene, _line);
     _updateStage();
     if (_lineData.sfx != null) Sfx.instance.play(_lineData.sfx!);
     switch (_lineData.fx) {
@@ -495,6 +508,7 @@ class _StoryPlayerState extends State<StoryPlayer>
   /// Geç: sahnenin sonuna atlar (son sahnede bölümü bitirir).
   void _skipScene() {
     if (_finished) return;
+    PlayLog.instance.chapterSkip(_scene);
     // Öğretici atlanmaz: sahnede ileride savaş ya da bağ dersi varsa Geç
     // oraya kadar gelir.
     final lines = _sceneData.lines;
@@ -521,6 +535,7 @@ class _StoryPlayerState extends State<StoryPlayer>
     _typer?.cancel();
     _autoTimer?.cancel();
     _finished = true;
+    PlayLog.instance.chapterEnd(_play, finished: true);
     unawaited(_save());
   }
 

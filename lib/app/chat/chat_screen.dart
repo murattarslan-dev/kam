@@ -29,9 +29,19 @@ import 'package:kam_core/kam_core.dart' show stickerBody, stickerOf;
 
 import 'stickers.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// Sohbetin sekmesi (Murat 20 Ara: bütün sohbetler tek ekranda).
-enum ChatTab { genel, oba, ozel }
+enum ChatTab {
+  genel('sohbet'),
+  oba('sohbet/boy'),
+  ozel('sohbet/ozel');
+
+  const ChatTab(this.seen);
+
+  /// Ekran kaydındaki adı (analytics/play_log.dart).
+  final String seen;
+}
 
 /// Sohbet ekranı (Murat 19-20 Ara): üstte Genel / Oba / Özel sekmeleri.
 /// Genel tüm oyuncuların kanalı, Oba yalnız obanın üyeleri, Özel
@@ -58,9 +68,13 @@ class ChatScreen extends StatefulWidget {
   final ChatTab? tab;
 
   /// Oba sohbetini açar.
-  static Future<void> openOba(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen(oba: true)));
+  static Future<void> openOba(BuildContext context) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const Seen('sohbet/boy'),
+          builder: (_) => const ChatScreen(oba: true),
+        ),
+      );
 
   /// Arkadaşla özel sohbeti açar.
   static Future<void> openDm(
@@ -69,6 +83,7 @@ class ChatScreen extends StatefulWidget {
     required String peerName,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: const Seen('sohbet/ozel'),
       builder: (_) => ChatScreen(peerId: peerId, peerName: peerName),
     ),
   );
@@ -121,6 +136,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _switch(ChatTab t) {
+    PlayLog.instance.tab(context, t.seen);
     setState(() {
       if (t != ChatTab.ozel) {
         _dm?.close();

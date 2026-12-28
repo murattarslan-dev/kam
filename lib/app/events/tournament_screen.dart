@@ -34,6 +34,7 @@ import 'tournament_links.dart';
 import '../pvp/pvp_link.dart';
 import '../pvp/pvp_service.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// Turnuva sayfası (puan ligi, Murat 20 Ara). Oyuncu bir takımla katılır;
 /// her bilet, puanı yakın bir katılımcının dijital kopyasına karşı bir
@@ -60,7 +61,17 @@ typedef TournamentDemo = ({
   TourOffers? offers,
 });
 
-enum _Tab { ranking, finals, rewards, rules }
+enum _Tab {
+  ranking('turnuva'),
+  finals('turnuva/final'),
+  rewards('turnuva/oduller'),
+  rules('turnuva/kurallar');
+
+  const _Tab(this.seen);
+
+  /// Ekran kaydındaki adı (analytics/play_log.dart).
+  final String seen;
+}
 
 class _TournamentScreenState extends State<TournamentScreen> {
   static const _teamKey = 'tournament';
@@ -164,6 +175,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     try {
       final ids = await Navigator.of(context).push<List<String>>(
         MaterialPageRoute(
+          settings: const Seen('takim_secimi'),
           builder: (_) =>
               SetupScreen(pvp: PvpPick.tournament, allow: _e.rules.allows),
         ),
@@ -280,6 +292,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     try {
       return await Navigator.of(context).push<bool>(
         MaterialPageRoute(
+          settings: const Seen('savas'),
           builder: (_) => BattleScreen(
             setup: room.setup,
             room: room,
@@ -566,6 +579,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
+          settings: const Seen('savas_izleme'),
           builder: (_) => BattleScreen(
             setup: setup,
             vsBot: false,
@@ -597,7 +611,10 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final right = <Widget>[
       KamTabs<_Tab>(
         selected: _tab,
-        onChanged: (t) => setState(() => _tab = t),
+        onChanged: (t) {
+          PlayLog.instance.tab(context, t.seen);
+          setState(() => _tab = t);
+        },
         tabs: [
           (
             _Tab.ranking,

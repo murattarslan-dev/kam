@@ -9,15 +9,19 @@ import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
 import 'notice_prefs.dart';
 import 'push_service.dart';
+import '../analytics/play_log.dart';
 
 /// Bildirim ayarları (Murat 24 Ara): telefon bildirimleri tür tür,
 /// sohbet rozetleri sohbet sohbet kapatılır.
 class NoticeSettingsScreen extends StatefulWidget {
   const NoticeSettingsScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const NoticeSettingsScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const Seen('bildirim_ayarlari'),
+      builder: (_) => const NoticeSettingsScreen(),
+    ),
+  );
 
   @override
   State<NoticeSettingsScreen> createState() => _NoticeSettingsScreenState();

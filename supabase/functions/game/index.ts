@@ -38,15 +38,18 @@ import { closePrize, lockPrize, tourTick } from "./prizes.ts";
 import { IAP_ACTIONS, iapAction } from "./iap.ts";
 import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites.ts";
 import { redeemCode } from "./gifts.ts";
+import { playLog } from "./play_log.ts";
 import { boyRanking } from "./ranking.ts";
 import { clientReport } from "./reports.ts";
-import { cronTick, later, PUSH_ACTIONS, pushAction, pushAfter, pushCheck } from "./push.ts";
+import { cronTick, PUSH_ACTIONS, pushAction, pushAfter, pushCheck } from "./push.ts";
 import { SOCIAL_ACTIONS, socialAction } from "./social.ts";
 import {
   broadcast,
   Json,
+  later,
   loadCore,
   lockStates,
+  logEconomy,
   Move,
   RuleError,
   runCore,
@@ -155,12 +158,13 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (action === "client_report") {
+  if (action === "client_report" || action === "play_log") {
     try {
-      return reply(200, { result: await clientReport(uid, args) });
+      const write = action === "play_log" ? playLog : clientReport;
+      return reply(200, { result: await write(uid, args) });
     } catch (e) {
       if (e instanceof RuleError) return reply(400, { error: e.code });
-      console.error("client_report", e);
+      console.error("game", action, e);
       return reply(500, { error: "server" });
     }
   }
@@ -208,7 +212,7 @@ Deno.serve(async (req) => {
             log: log.map((r) => r.move),
           }, now);
           if (out.error) console.error("arena_quit", out.error);
-          else await saveState(tx, uid, out, st.rev);
+          else await saveState(tx, uid, out, st, action);
           return { arena: { delta: -Number(arena.taken ?? 0) } };
         }
         const tour = b?.setup?.meta?.tour;
@@ -400,8 +404,18 @@ Deno.serve(async (req) => {
         }
         toBroadcast = { id: battle.id as string, moves, end };
       }
-      return { ...res, rev };
+      return { ...res, rev, before: unchanged ? null : row.data };
     });
+    if (out.before) {
+      const rec = args.record as Json;
+      const kind = rec?.meta?.arena ? "arena" : rec?.meta?.tour ? "turnuva" : rec?.kind;
+      later(logEconomy(
+        uid,
+        action === "battle_move" && kind ? `battle_move:${kind}` : action,
+        out.before,
+        out.state,
+      ));
+    }
     if (action === "state") await tourTick(k, now);
     if (toBroadcast) {
       const t = toBroadcast as { id: string; moves: Move[]; end: Record<string, unknown> | null };

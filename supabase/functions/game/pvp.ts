@@ -362,7 +362,7 @@ async function settle(
       console.error("battle_settle", id, r.error);
       continue;
     }
-    await saveState(tx, id, r, st.rev);
+    await saveState(tx, id, r, st, "pvp");
     out[side] = r.result;
   }
   return out;

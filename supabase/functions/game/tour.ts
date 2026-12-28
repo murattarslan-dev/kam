@@ -166,7 +166,7 @@ export async function tourAction(
       if (out.error) throw new RuleError(out.error);
       // İlk katılımda giriş ücreti düşülmüş olabilir: veri yazılır.
       if (first && Number(e.config?.entry?.fee_akce ?? 0) > 0) {
-        await saveState(tx, uid, out, st.rev);
+        await saveState(tx, uid, out, st, action);
       }
       await tx`insert into public.tournament_entries
                  (event_id, player_id, team, team_ids, fee_paid)
@@ -203,7 +203,7 @@ export async function tourAction(
         rules: e.config ?? {},
       }, now);
       if (out.error) throw new RuleError(out.error);
-      await saveState(tx, uid, out, st.rev);
+      await saveState(tx, uid, out, st, action);
       const offers = await newOffers(k, tx, e, en, uid, now);
       [en] = await tx`update public.tournament_entries
         set offers = ${tx.json(offers)}, refreshes = refreshes + 1

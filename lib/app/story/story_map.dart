@@ -20,6 +20,7 @@ import '../l10n/tx.dart';
 import '../widgets/parchment.dart';
 import '../widgets/reward_tile.dart';
 import '../screens/market_panel.dart' show TradeItemIcon, tradeItemName;
+import '../analytics/play_log.dart';
 
 /// Ana sayfanın hikaye haritası.
 ///
@@ -291,7 +292,10 @@ class _MapContent extends StatelessWidget {
           130,
           _TreePin(
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ResearchScreen()),
+              MaterialPageRoute<void>(
+                settings: const Seen('hayat_agaci'),
+                builder: (_) => const ResearchScreen(),
+              ),
             ),
           ),
         ),
@@ -1136,6 +1140,7 @@ Future<void> _sheet(
   Sfx.instance.play(SfxSound.parsomenAc);
   return showModalBottomSheet<void>(
     context: context,
+    routeSettings: const Seen('bolum_karti'),
     backgroundColor: Colors.transparent,
     builder: (sheet) => SafeArea(
       child: Padding(

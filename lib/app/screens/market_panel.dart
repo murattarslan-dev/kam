@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
+import '../analytics/play_log.dart';
 import '../ads/ads.dart';
 import '../ads/watch_ad.dart';
 import '../economy/chests.dart';
@@ -650,7 +651,17 @@ class _AmountBox extends StatelessWidget {
 }
 
 /// Kristal bölümü yalnız satış açıkken görünür ([CrystalStore.open]).
-enum MarketTab { shelves, oba, trade, crystals }
+enum MarketTab {
+  shelves('pazar'),
+  oba('pazar/boy'),
+  trade('pazar/takas'),
+  crystals('pazar/kristal');
+
+  const MarketTab(this.seen);
+
+  /// Ekran kaydındaki adı (analytics/play_log.dart).
+  final String seen;
+}
 
 /// Pazar: üstte terazi ve üç sekme, altında seçili bölüm.
 class MarketPanel extends StatefulWidget {
@@ -712,7 +723,10 @@ class _MarketPanelState extends State<MarketPanel> {
                         selected: t == tab,
                         semanticLabel: label(t),
                         padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-                        onTap: () => setState(() => _tab = t),
+                        onTap: () {
+                          PlayLog.instance.tab(context, t.seen);
+                          setState(() => _tab = t);
+                        },
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(

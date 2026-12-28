@@ -17,6 +17,7 @@ import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'pvp_service.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// PvP akışları (Murat 19 Ara): arkadaşın profilinden dostluk maçı
 /// (ganimetsiz), profilden meydan okuma (ganimetli; rakip çevrimdışıysa ya da reddederse
@@ -63,6 +64,7 @@ class PvpLobby {
     var full = maxed;
     final ids = await Navigator.of(context).push<List<String>>(
       MaterialPageRoute(
+        settings: const Seen('takim_secimi'),
         builder: (_) => SetupScreen(
           pvp: mode,
           maxed: maxed,
@@ -138,6 +140,7 @@ class PvpLobby {
     if (!context.mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const Seen('savas'),
         builder: (_) => BattleScreen(setup: battle, vsBot: false, pvp: match),
       ),
     );
@@ -378,6 +381,7 @@ class PvpLobby {
     }
     await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const Seen('savas'),
         builder: (_) => BattleScreen(
           setup: room.setup,
           room: room,

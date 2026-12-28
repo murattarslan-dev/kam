@@ -22,6 +22,7 @@ import '../widgets/nine_slice.dart';
 import '../widgets/parchment.dart';
 import '../widgets/reward_tile.dart';
 import 'market_panel.dart';
+import '../analytics/play_log.dart';
 
 /// Bir [kind] sandığı açar ve açılış ekranını gösterir. Sandık yoksa
 /// hiçbir şey yapmaz.
@@ -29,6 +30,7 @@ Future<void> openChestFlow(BuildContext context, ChestKind kind) async {
   final reward = await Chests.instance.open(kind);
   if (reward == null || !context.mounted) return;
   await showGeneralDialog<void>(
+    routeSettings: const Seen('odul_acilisi'),
     context: context,
     barrierDismissible: false,
     barrierColor: const Color(0xE6080503),
@@ -47,6 +49,7 @@ Future<void> showPrizeFlow(
   TourPrize? prize,
   Set<String> opened = const {},
 }) => showGeneralDialog<void>(
+  routeSettings: const Seen('odul_acilisi'),
   context: context,
   barrierDismissible: false,
   barrierColor: const Color(0xE6080503),

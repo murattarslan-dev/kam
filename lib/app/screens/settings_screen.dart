@@ -15,6 +15,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'credits_screen.dart';
+import '../analytics/play_log.dart';
 
 /// Ayarlar (profilin sağ üstündeki çarktan açılır): ses, görüntü, dil, hakkında.
 class SettingsScreen extends StatelessWidget {
@@ -126,6 +127,7 @@ class SettingsScreen extends StatelessWidget {
                 label: l.licenses,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
+                    settings: const Seen('lisanslar'),
                     builder: (_) => const LicensesScreen(),
                   ),
                 ),
@@ -137,6 +139,7 @@ class SettingsScreen extends StatelessWidget {
                 label: tx('Emeği geçenler', 'Credits'),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
+                    settings: const Seen('emegi_gecenler'),
                     builder: (_) => const CreditsScreen(),
                   ),
                 ),

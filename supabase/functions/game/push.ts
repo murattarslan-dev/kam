@@ -8,7 +8,7 @@
 // etkilenmez. Zamanlı bildirimler push_queue'da bekler, pg_cron dakikada bir
 // zamanı geleni bu işleve bildirir (cron_tick).
 
-import { Core, Json, RuleError, sql, Tx } from "./shared.ts";
+import { Core, Json, later, RuleError, sql, Tx } from "./shared.ts";
 
 export const PUSH_ACTIONS = new Set([
   "push_register",
@@ -201,12 +201,6 @@ async function checkAccount(): Promise<Json> {
 }
 
 /// Yanıtı bekletmeden arka planda çalıştırır; hata oyunu etkilemez.
-export function later(work: Promise<unknown>) {
-  const safe = work.catch((e) => console.error("push", e));
-  // deno-lint-ignore no-explicit-any
-  (globalThis as any).EdgeRuntime?.waitUntil?.(safe);
-}
-
 /// Sıklık sınırı: bu oyuncuya bu anahtarla son [seconds] içinde bildirim
 /// gittiyse false. [ref] verilirse aynı kayıt ikinci kez bildirilmez.
 async function allow(

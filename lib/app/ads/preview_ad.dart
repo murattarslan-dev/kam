@@ -12,6 +12,7 @@ import '../l10n/tx.dart';
 import '../theme.dart';
 import '../widgets/kam_widgets.dart';
 import 'ad_backend_api.dart';
+import '../analytics/play_log.dart';
 
 class PreviewAds implements AdBackend {
   final _rng = Random();
@@ -32,6 +33,7 @@ class PreviewAds implements AdBackend {
     _last = hero.id;
     final earned = await Navigator.of(context, rootNavigator: true).push<bool>(
       PageRouteBuilder<bool>(
+        settings: const Seen('reklam'),
         pageBuilder: (_, _, _) => PreviewAdScreen(
           hero: hero,
           background: PreviewAdScreen

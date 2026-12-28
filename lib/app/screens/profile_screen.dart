@@ -27,6 +27,7 @@ import '../profile/player_avatar.dart';
 import '../profile/sign_in.dart';
 import '../server/game_server.dart';
 import '../l10n/tx.dart';
+import '../analytics/play_log.dart';
 
 /// Profil: kam kimliği (avatar, ad, mertebe, seviye), mertebe yolu, kayıtlar
 /// ve hesap. Ayarlar sağ üstteki çarktan açılır. Geniş ekranda (açık Fold,
@@ -42,9 +43,12 @@ class ProfileScreen extends StatelessWidget {
       asset: UiAsset.iconSettings,
       icon: Icons.settings,
       tooltip: l.settingsTitle,
-      onPressed: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const Seen('ayarlar'),
+          builder: (_) => const SettingsScreen(),
+        ),
+      ),
     );
     return LayoutBuilder(
       builder: (context, box) {
@@ -699,6 +703,7 @@ class PlayerProfileScreen extends StatefulWidget {
     String? name,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: const Seen('oyuncu_profili'),
       builder: (_) => playerId == PvpService.myId
           ? const ProfileScreen()
           : PlayerProfileScreen(playerId: playerId, name: name),
@@ -1539,7 +1544,10 @@ class _AccountPanelState extends State<_AccountPanel> {
     try {
       await session.deleteAccount();
       navigator.pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const SplashScreen()),
+        MaterialPageRoute<void>(
+          settings: const Seen('acilis'),
+          builder: (_) => const SplashScreen(),
+        ),
         (_) => false,
       );
     } catch (e) {

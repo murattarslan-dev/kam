@@ -34,6 +34,7 @@ import 'battle_tutorial.dart';
 import 'heroes.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
+import '../app/analytics/play_log.dart';
 
 enum _Mode { none, attack, toz, miracle, swap }
 
@@ -1666,11 +1667,14 @@ class _BattleScreenState extends State<BattleScreen>
     while (_tut < steps.length && (steps[_tut].skipIf?.call(_s) ?? false)) {
       _tut++;
     }
+    if (steps.isNotEmpty) PlayLog.instance.tutorialAt(_tut);
     return _tut < steps.length ? steps[_tut] : null;
   }
 
   void _tutOnAction(BattleAction a) {
-    if (_tutStep?.wait case TutAction(:final test) when test(a)) _tut++;
+    if (_tutStep?.wait case TutAction(:final test) when test(a)) {
+      _tut++;
+    }
   }
 
   /// Öğretici bir kahramanla hamle beklerken seçim düşmüşse geri getirir:
