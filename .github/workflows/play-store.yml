@@ -11,7 +11,7 @@ on:
         default: internal
         options:
           - internal
-          - alpha
+          - kapali-test
           - yalniz-derle
   pull_request:
     paths:
@@ -131,4 +131,12 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
           HEDEF: ${{ inputs.hedef }}
-        run: python3 tool/play/upload.py com.murattarslan.kam aab/app-release.aab "$HEDEF"
+        # Kapalı test iki kanaldır: e-posta listesi alpha'da, Google grubu
+        # "Tester Community"de. Paket ikisine birden gider.
+        run: |
+          if [ "$HEDEF" = kapali-test ]; then
+            set -- alpha "Tester Community"
+          else
+            set -- "$HEDEF"
+          fi
+          python3 tool/play/upload.py com.murattarslan.kam aab/app-release.aab "$@"

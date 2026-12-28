@@ -14,7 +14,7 @@ Betik Play API'sini açar, `play-upload` hizmet hesabını ve GitHub bağlantıs
 2. "Google Play sürümü" iş akışını `yalniz-derle` ile çalıştır, `test-apk` sürümündeki `kam.aab` dosyasını dahili teste elle yükle.
 3. "Kullanıcılar ve izinler" sayfasından hizmet hesabını, bu uygulamada test kanallarına sürüm yayınlama izniyle davet et.
 
-Sonraki sürümlerde iş akışını `internal` (dahili test) ya da `alpha` (kapalı test) ile çalıştırmak yeter.
+Sonraki sürümlerde iş akışını `internal` (dahili test) ya da `kapali-test` (iki kapalı kanal: alpha ve Tester Community) ile çalıştırmak yeter.
 
 ## 2. Google ile giriş
 
