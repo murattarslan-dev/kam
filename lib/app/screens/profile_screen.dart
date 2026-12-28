@@ -1579,11 +1579,21 @@ class _AccountPanelState extends State<_AccountPanel> {
           ],
         );
       }
-      return KamButton(
-        label: linkLabel,
-        icon: icon,
-        busy: _busy == p,
-        onPressed: available && _busy == null ? () => _link(p) : null,
+      return ListenableBuilder(
+        listenable: GameServer.instance,
+        builder: (context, _) {
+          final game = GameServer.instance;
+          final reward =
+              linked.isEmpty && game.ready && !game.data.linkRewarded;
+          return KamButton(
+            label: linkLabel,
+            icon: icon,
+            trailing: reward ? const LinkRewardTag() : null,
+            semanticLabel: reward ? '$linkLabel, $linkRewardText' : null,
+            busy: _busy == p,
+            onPressed: available && _busy == null ? () => _link(p) : null,
+          );
+        },
       );
     }
 
@@ -1615,25 +1625,6 @@ class _AccountPanelState extends State<_AccountPanel> {
           ListenableBuilder(
             listenable: GameServer.instance,
             builder: (context, _) {
-              final game = GameServer.instance;
-              if (linked.isEmpty && game.ready && !game.data.linkRewarded) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    context.tx(
-                      'Hesabını bağla, $linkRewardText kazan.',
-                      'Link your account and get $linkRewardText.',
-                    ),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: KamFonts.title,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: KamColors.gold,
-                    ),
-                  ),
-                );
-              }
               // Ödülden önce bağlamış ya da ödülü alırken bağlantısı kopmuş.
               if (!linkRewardWaiting(linked: linked.isNotEmpty)) {
                 return const SizedBox.shrink();

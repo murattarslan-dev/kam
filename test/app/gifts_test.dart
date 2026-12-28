@@ -13,6 +13,7 @@ import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/session.dart';
 import 'package:kam/app/theme.dart';
 import 'package:kam/app/ui_assets.dart';
+import 'package:kam/app/widgets/kam_widgets.dart';
 import 'package:kam_account/kam_account.dart';
 import 'package:kam_core/kam_core.dart';
 
@@ -207,15 +208,23 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('misafire bağlama ödülü söylenir', (tester) async {
+  testWidgets('misafire bağlama ödülü düğmede gösterilir', (tester) async {
     await open(tester, linked: false);
-    final hint = find.textContaining('Hesabını bağla');
+    final button = find.text('GOOGLE İLE BAĞLA');
     await tester.scrollUntilVisible(
-      hint,
+      button,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(hint, findsOneWidget);
+    await tester.ensureVisible(button);
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.widgetWithText(KamButton, 'GOOGLE İLE BAĞLA'),
+        matching: find.text('+${linkPrize.crystals}'),
+      ),
+      findsOneWidget,
+    );
     await shot(tester, 'misafir');
     await close(tester);
   });
@@ -224,7 +233,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await open(tester, linked: false);
     await tester.scrollUntilVisible(
-      find.textContaining('Hesabını bağla'),
+      find.text('GOOGLE İLE BAĞLA'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
