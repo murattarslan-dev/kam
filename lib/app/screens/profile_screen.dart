@@ -26,6 +26,7 @@ import '../pvp/watch_battle.dart';
 import 'settings_screen.dart';
 import 'splash_screen.dart';
 import '../profile/gifts.dart';
+import '../profile/looks.dart';
 import '../profile/player_avatar.dart';
 import '../profile/sign_in.dart';
 import '../server/game_server.dart';
@@ -163,6 +164,16 @@ class _Identity extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         _NamePlate(name: session.displayName),
+        PlayerTitle(
+          playerId: session.account?.playerId,
+          width: 220,
+          padding: const EdgeInsets.only(top: 6),
+        ),
+        const SizedBox(height: 8),
+        KamSmallButton(
+          label: tx('Çerçeve ve unvan', 'Frame and title'),
+          onTap: () => showLookPicker(context, session.displayName),
+        ),
       ],
     );
   }
@@ -752,6 +763,13 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
         ),
         const SizedBox(height: 6),
         Center(child: _NamePlate(name: name, editable: false)),
+        Center(
+          child: PlayerTitle(
+            playerId: widget.playerId,
+            width: 220,
+            padding: const EdgeInsets.only(top: 6),
+          ),
+        ),
         const SizedBox(height: 8),
         ValueListenableBuilder<Set<String>>(
           valueListenable: PvpService.online,

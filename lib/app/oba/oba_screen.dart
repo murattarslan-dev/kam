@@ -1532,7 +1532,7 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: BoySancakView(b, size: 56),
+                      child: BoySancakView(b, size: 68),
                     ),
                   ),
                 ),

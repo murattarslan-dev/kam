@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart' show LookKind;
 import 'package:kam_engine/kam_engine.dart' show Team;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../server/game_server.dart';
 import '../heroes/hero_catalog.dart';
 import '../heroes/hero_progress.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -11,6 +13,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
+import 'looks.dart';
 import 'portrait_crops.dart';
 import 'story_avatars.dart';
 
@@ -31,6 +34,49 @@ class PlayerAvatars {
   /// Bilinmeyen oyuncular haritada yok; [ensure] ile çekilir.
   static final known = ValueNotifier<Map<String, String?>>(const {});
   static final _pending = <String>{};
+
+  /// Oyuncuların taktığı çerçeve ve unvan (profiles.frame, profiles.title).
+  static final _looks = ValueNotifier<Map<String, PlayerLook>>(const {});
+  static final Listenable looksChanged = Listenable.merge([
+    _looks,
+    GameServer.instance,
+  ]);
+
+  /// Kendi görünüşü oyuncu verisinden, başkasınınki profilinden.
+  static PlayerLook lookOf(String? id) {
+    if (id == null) return noLook;
+    if (id == _me) {
+      final worn = GameServer.instance.data.worn;
+      return (frame: worn[LookKind.frame], title: worn[LookKind.title]);
+    }
+    return _looks.value[id] ?? noLook;
+  }
+
+  static PlayerLook _lookIn(Map<String, dynamic> row) =>
+      (frame: row['frame'] as String?, title: row['title'] as String?);
+
+  /// Testler: oturum açmadan görünüş verir.
+  @visibleForTesting
+  static void debugLook(String id, PlayerLook look, {bool me = false}) {
+    if (me) _me = id;
+    _looks.value = {..._looks.value, id: look};
+  }
+
+  /// [key] resmiyle avatar; [frame] çerçeve kimliği.
+  static Widget avatar(
+    String? key, {
+    required String name,
+    required double size,
+    String? frame,
+  }) => KamAvatar(
+    name: name,
+    size: size,
+    portrait: path(key),
+    crop: crop(key),
+    portraitAspect: aspect(key),
+    background: background(key),
+    frame: lookPath(frame, LookKind.frame),
+  );
   static Timer? _batch;
 
   static String? get myId => _me;
@@ -54,6 +100,9 @@ class PlayerAvatars {
             final r = p.newRecord;
             final id = r['id'] as String?;
             if (id == null || !r.containsKey('avatar')) return;
+            if (_looks.value[id] != _lookIn(r)) {
+              _looks.value = {..._looks.value, id: _lookIn(r)};
+            }
             final key = r['avatar'] as String?;
             final map = known.value;
             if (map.containsKey(id) && map[id] == key) return;
@@ -129,10 +178,16 @@ class PlayerAvatars {
     _pending.clear();
     if (db == null || ids.isEmpty) return;
     try {
-      final rows = await db
-          .from('profiles')
-          .select('id, avatar')
-          .inFilter('id', ids);
+      Future<List<Map<String, dynamic>>> read(String columns) =>
+          db.from('profiles').select(columns).inFilter('id', ids);
+      List<Map<String, dynamic>> rows;
+      try {
+        rows = await read('id, avatar, frame, title');
+      } on PostgrestException catch (e) {
+        // Görünüş sütunları henüz yoksa yalnız resim.
+        if (e.code != '42703') rethrow;
+        rows = await read('id, avatar');
+      }
       final next = Map<String, String?>.of(known.value);
       for (final id in ids) {
         next[id] = null;
@@ -141,6 +196,10 @@ class PlayerAvatars {
         next[r['id'] as String] = r['avatar'] as String?;
       }
       known.value = next;
+      _looks.value = {
+        ..._looks.value,
+        for (final r in rows) r['id'] as String: _lookIn(r),
+      };
     } catch (e) {
       debugPrint('Profil resmi alınamadı: $e');
     }
@@ -214,19 +273,24 @@ class _PlayerAvatarState extends State<PlayerAvatar> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<Map<String, String?>>(
-        valueListenable: PlayerAvatars.known,
-        builder: (_, map, _) => KamAvatar(
-          name: widget.name,
-          size: widget.size,
-          portrait: PlayerAvatars.path(map[widget.playerId]),
-          crop: PlayerAvatars.crop(map[widget.playerId]),
-          portraitAspect: PlayerAvatars.aspect(map[widget.playerId]),
-          background: PlayerAvatars.background(map[widget.playerId]),
-        ),
-      );
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      PlayerAvatars.known,
+      PlayerAvatars.looksChanged,
+    ]),
+    builder: (_, _) => PlayerAvatars.avatar(
+      PlayerAvatars.known.value[widget.playerId],
+      name: widget.name,
+      size: widget.size,
+      frame: PlayerAvatars.lookOf(widget.playerId).frame,
+    ),
+  );
 }
+
+/// Takılı çerçeve ve unvanın kimlikleri.
+typedef PlayerLook = ({String? frame, String? title});
+
+const PlayerLook noLook = (frame: null, title: null);
 
 /// Kendi profil resmini seçme penceresi.
 Future<void> showAvatarPicker(BuildContext context, String name) {

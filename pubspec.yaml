@@ -86,6 +86,7 @@ flutter:
     - assets/ui/
     - assets/ui/credits/
     - assets/ui/heroes/
+    - assets/ui/look/
     - assets/battle/
     - assets/models/
     - assets/audio/music/
