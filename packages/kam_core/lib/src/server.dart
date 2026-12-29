@@ -165,6 +165,11 @@ Map<String, Object?> _apply(
       return {'opened': d.trade(give, take, _i(a, 'amount')).toList()};
     case 'shelf_buy':
       return {'opened': d.buyShelf(_s(a, 'offer'), now).toList()};
+    case 'shelf_refresh':
+      d.refreshShelves(now);
+      return {};
+    case 'pouch_buy':
+      return {'opened': d.buyPouch(_hero(a), now).toList()};
     case 'chest_open':
       final k = ChestKind.values.asNameMap()[_s(a, 'kind')];
       if (k == null) throw const GameRuleError('bad_args');

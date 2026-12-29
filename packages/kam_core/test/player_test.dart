@@ -572,6 +572,61 @@ void main() {
       d.buyShelf('ore0', next);
     });
 
+    test('raf yenileme: 20 kristal, günde 1, sandık hakkı değişmez', () {
+      final t = DateTime.utc(2026, 12, 29, 9).millisecondsSinceEpoch;
+      final d = PlayerData()
+        ..akce = 100000
+        ..crystals = 200;
+      final before = d.shelfOffers(t);
+      d
+        ..buyShelf('hero', t)
+        ..buyShelf('chestValuable', t)
+        ..refreshShelves(t);
+      expect(d.crystals, 200 - 100 - 20);
+      final after = d.shelfOffers(t);
+      ShelfOffer of(List<ShelfOffer> l, String id) =>
+          l.firstWhere((o) => o.id == id);
+      for (final id in ['hero', 'ore0', 'ore1', 'oreHero']) {
+        final old = {for (final o in before) o.item};
+        expect(old, isNot(contains(of(after, id).item)), reason: id);
+      }
+      expect(d.shelfLeft(of(after, 'hero'), t), 5);
+      expect(d.shelfLeft(of(after, 'chestValuable'), t), 0);
+      d.buyShelf('hero', t);
+      expect(d.shardsOf(of(after, 'hero').item.heroId!), 1);
+      expect(() => d.refreshShelves(t), throwsA(isA<GameRuleError>()));
+      // Kayıttan dönünce de aynı raflar; ertesi gün hak geri gelir.
+      final again = PlayerData.fromJson(d.toJson());
+      expect(of(again.shelfOffers(t), 'hero').item, of(after, 'hero').item);
+      expect(d.shelfRefreshLeft(t + 86400000), 1);
+    });
+
+    test('parça kesesi: haftada 1, siluet kahramana verilmez', () {
+      final t = DateTime.utc(2026, 12, 29, 9).millisecondsSinceEpoch;
+      final d = PlayerData()
+        ..crystals = 400
+        ..storyDone = 5
+        ..storyLooted = 5
+        ..setManualOpen(true);
+      final known = coreHeroes.firstWhere((h) => d.revealed(h.id));
+      final hidden = coreHeroes.firstWhere((h) => !d.revealed(h.id));
+      expect(() => d.buyPouch(hidden, t), throwsA(isA<GameRuleError>()));
+      d.buyPouch(known, t);
+      expect(d.shardsOf(known.id), ShelfRules.pouchShardsOf(known));
+      expect(d.crystals, 250);
+      final again = PlayerData.fromJson(d.toJson());
+      expect(() => again.buyPouch(known, t), throwsA(isA<GameRuleError>()));
+      again.buyPouch(known, t + 7 * 86400000);
+      expect(again.crystals, 100);
+      expect(
+        () => again.buyPouch(known, t + 14 * 86400000),
+        throwsA(isA<GameRuleError>()),
+      );
+      for (final h in coreHeroes) {
+        expect(ShelfRules.pouchShardsOf(h), h.role == Role.onder ? 5 : 10);
+      }
+    });
+
     test('kural hatası veriyi değiştirmez', () {
       final out = handleAction(
         state: {'akce': 10},

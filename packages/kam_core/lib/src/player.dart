@@ -116,6 +116,9 @@ class PlayerData {
   int shelfDay = 0;
   final Map<String, int> shelfBought = {};
 
+  /// Parça kesesinin alındığı son hafta (ShelfRules.weekOf).
+  int pouchWeek = 0;
+
   /// Arena sıralama savaşı: günlük haklar ve rakip listesi.
   ArenaState arena = ArenaState();
 
@@ -198,6 +201,7 @@ class PlayerData {
     final shelf = j['shelf'] as Map? ?? const {};
     d.shelfDay = i(shelf['day']);
     d.shelfBought.addAll(ints(shelf['bought']));
+    d.pouchWeek = i(shelf['pouch']);
     d.arena = ArenaState.fromJson(
       (j['arena'] as Map?)?.cast<String, Object?>(),
     );
@@ -255,7 +259,7 @@ class PlayerData {
       'side': side,
     },
     'research': research.toList()..sort(),
-    'shelf': {'day': shelfDay, 'bought': shelfBought},
+    'shelf': {'day': shelfDay, 'bought': shelfBought, 'pouch': pouchWeek},
     'arena': arena.toJson(),
     'teams': teams,
     'settings': settings,
@@ -840,13 +844,50 @@ class PlayerData {
 
   Set<String> buyShelf(String offerId, int now) {
     _rollShelfDay(now);
-    final offers = ShelfRules.offersFor(shelfDay);
-    final o = offers.where((o) => o.id == offerId).firstOrNull;
+    final o = shelfOffers(now).where((o) => o.id == offerId).firstOrNull;
     _need(o != null, 'bad_offer');
     _need(shelfLeft(o!, now) > 0, 'sold_out');
     final opened = exchange(o.price, o.priceAmount, o.item, o.amount);
     shelfBought[o.id] = (shelfBought[o.id] ?? 0) + 1;
     return opened;
+  }
+
+  static const _refresh = 'refresh';
+
+  /// Bugün kristalle yapılmış raf yenilemesi.
+  int _refreshed(int now) =>
+      ShelfRules.dayOf(now) == shelfDay ? (shelfBought[_refresh] ?? 0) : 0;
+
+  int shelfRefreshLeft(int now) =>
+      max(0, EconomyRules.shelfRefreshPerDay - _refreshed(now));
+
+  /// Oyuncunun şu anki rafları.
+  List<ShelfOffer> shelfOffers(int now) =>
+      ShelfRules.offersFor(ShelfRules.dayOf(now), refresh: _refreshed(now));
+
+  /// Rafları kristalle yeniler: kahraman, cevher ve takas rafları değişir,
+  /// günlük hakları baştan başlar. Sandıkların hakkı değişmez.
+  void refreshShelves(int now) {
+    _rollShelfDay(now);
+    _need(shelfRefreshLeft(now) > 0, 'sold_out');
+    _need(crystals >= EconomyRules.crystalShelfRefresh, 'not_enough');
+    crystals -= EconomyRules.crystalShelfRefresh;
+    for (final o in shelfOffers(now)) {
+      if (ShelfRules.rotates(o.id)) shelfBought.remove(o.id);
+    }
+    shelfBought[_refresh] = (shelfBought[_refresh] ?? 0) + 1;
+  }
+
+  bool pouchAvailable(int now) => pouchWeek != ShelfRules.weekOf(now);
+
+  /// Parça kesesi: tanınan bir kahramandan parça, haftada bir, kristalle.
+  Set<String> buyPouch(HeroDef h, int now) {
+    _need(revealed(h.id), 'bad_hero');
+    _need(pouchAvailable(now), 'sold_out');
+    _need(crystals >= EconomyRules.crystalPouch, 'not_enough');
+    crystals -= EconomyRules.crystalPouch;
+    pouchWeek = ShelfRules.weekOf(now);
+    return addShards({h.id: ShelfRules.pouchShardsOf(h)});
   }
 
   static const _adChest = 'adChest';

@@ -185,6 +185,21 @@ abstract final class ShelfRules {
     return t.year * 10000 + t.month * 100 + t.day;
   }
 
+  /// Haftanın kimliği: Türkiye saatiyle o haftanın pazartesisi (yyyymmdd).
+  static int weekOf(int nowMs) {
+    final t = localOf(nowMs);
+    final m = DateTime.utc(t.year, t.month, t.day - (t.weekday - 1));
+    return m.year * 10000 + m.month * 100 + m.day;
+  }
+
+  /// Haftada bir kez satılan parça kesesinin verdiği parça.
+  static int pouchShardsOf(HeroDef h) => h.role == Role.onder
+      ? EconomyRules.pouchOnderShards
+      : EconomyRules.pouchShards;
+
+  /// Kristalle yenilenince değişen raflar (sandıklar değişmez).
+  static bool rotates(String offerId) => !offerId.startsWith('chest');
+
   /// Sonraki yenilemeye kalan süre.
   static Duration untilRefresh(int nowMs) {
     final t = localOf(nowMs);
@@ -193,12 +208,14 @@ abstract final class ShelfRules {
   }
 
   /// Günün rafları (her gün değişen karışım; sunucu ve istemci aynı).
-  static List<ShelfOffer> offersFor(int day) {
+  /// [refresh]: kristalle kaçıncı yenileme (0 ya da 1); yenilenen raflarda
+  /// günün önceki malları bir daha çıkmaz.
+  static List<ShelfOffer> offersFor(int day, {int refresh = 0}) {
     final rng = Random(day);
     final heroes = [...coreHeroes]..shuffle(rng);
     final els = [...HeroElement.values]..shuffle(rng);
-    final dayHero = heroes[0];
-    final oreHero = heroes[1];
+    final dayHero = heroes[2 * refresh];
+    final oreHero = heroes[2 * refresh + 1];
     int shardPrice(HeroDef h) => h.role == Role.onder
         ? EconomyRules.tradeOnderShardValue
         : EconomyRules.marketShardPrice;
@@ -231,7 +248,7 @@ abstract final class ShelfRules {
         limit: EconomyRules.marketDailyShards,
       ),
       // İki cevher akçeyle.
-      for (final (i, e) in [els[0], els[1]].indexed)
+      for (final (i, e) in [els[3 * refresh], els[3 * refresh + 1]].indexed)
         ShelfOffer(
           id: 'ore$i',
           item: TradeItem.ore(e),
@@ -256,7 +273,7 @@ abstract final class ShelfRules {
         id: 'sell',
         item: const TradeItem.akce(),
         amount: EconomyRules.shelfOreBundlePrice,
-        price: TradeItem.ore(els[2]),
+        price: TradeItem.ore(els[3 * refresh + 2]),
         priceAmount: EconomyRules.shelfOreBundle,
         limit: EconomyRules.shelfOreLimit,
       ),

@@ -7,6 +7,8 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:kam_core/kam_core.dart'
+    show EconomyRules, ShelfRules, coreHeroById;
 import 'package:kam_engine/kam_engine.dart';
 
 import '../analytics/play_log.dart';
@@ -780,6 +782,97 @@ class _ShelvesViewState extends State<_ShelvesView> {
     if (ok) await openChestFlow(context, ChestKind.daily);
   }
 
+  void _note(String text, {bool warn = false}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(parchmentSnack(text, warn: warn));
+  }
+
+  /// Kristal harcamadan önce sorar; yetmiyorsa söyler.
+  Future<bool> _confirmCrystals(int price, String title, String text) async {
+    if (Wallet.instance.crystals < price) {
+      _note(
+        tx(
+          'Yeterli kristalin yok ($price gerekli).',
+          'Not enough crystals ($price needed).',
+        ),
+        warn: true,
+      );
+      return false;
+    }
+    final ok = await showParchmentDialog<bool>(
+      context,
+      title: title,
+      message: text,
+      actions: [
+        ParchmentAction(tx('Vazgeç', 'Cancel'), false),
+        ParchmentAction(tx('Onayla', 'Confirm'), true, primary: true),
+      ],
+    );
+    return ok == true && mounted;
+  }
+
+  Future<void> _refresh() async {
+    if (_busy != null) return;
+    const price = EconomyRules.crystalShelfRefresh;
+    final ok = await _confirmCrystals(
+      price,
+      tx('Rafları yenile', 'Refresh the shelves'),
+      tx(
+        '$price kristale günün kahramanı, cevherler ve takas rafları değişsin '
+            'mi? Sandıklar aynı kalır.',
+        'Change today\'s hero, ores and exchange shelves for $price crystals? '
+            'Chests stay the same.',
+      ),
+    );
+    if (!ok || _busy != null) return;
+    setState(() => _busy = 'refresh');
+    final r = await Shelves.instance.refresh();
+    if (!mounted) return;
+    setState(() => _busy = null);
+    _note(switch (r) {
+      ShelfResult.ok => tx('Raflar yenilendi.', 'Shelves refreshed.'),
+      ShelfResult.soldOut => L.of(context).marketSoldOut,
+      ShelfResult.notEnough => L.of(context).marketNotEnough,
+    }, warn: r != ShelfResult.ok);
+  }
+
+  Future<void> _pouch() async {
+    if (_busy != null) return;
+    final l = L.of(context);
+    final id = await showParchmentSheet<String>(
+      context,
+      title: tx('Hangi kahraman?', 'Which hero?'),
+      builder: (_) => const _PouchPicker(),
+    );
+    if (id == null || !mounted) return;
+    final hero = coreHeroById[id]!;
+    final n = ShelfRules.pouchShardsOf(hero);
+    const price = EconomyRules.crystalPouch;
+    final name = TradeItem.shard(id).hero?.name(l) ?? id;
+    final ok = await _confirmCrystals(
+      price,
+      tx('Parça kesesi', 'Shard pouch'),
+      tx(
+        '$price kristale $n parça: $name. Bu hafta başka kese alamazsın.',
+        '$n shards for $price crystals: $name. '
+            'You cannot buy another pouch this week.',
+      ),
+    );
+    if (!ok || _busy != null) return;
+    setState(() => _busy = 'pouch');
+    final opened = <String>{};
+    final r = await Shelves.instance.buyPouch(id, opened: opened);
+    if (!mounted) return;
+    setState(() => _busy = null);
+    _note(switch (r) {
+      ShelfResult.ok =>
+        heroUnlockNote(l, opened: opened, gained: [id]) ?? l.marketBought,
+      ShelfResult.soldOut => l.marketSoldOut,
+      ShelfResult.notEnough => l.marketNotEnough,
+    }, warn: r != ShelfResult.ok);
+  }
+
   Future<void> _buy(ShelfOffer o) async {
     final l = L.of(context);
     setState(() => _busy = o.id);
@@ -849,6 +942,20 @@ class _ShelvesViewState extends State<_ShelvesView> {
                         : null,
                   ),
                 ),
+              if (Shelves.instance.canRefresh)
+                Center(
+                  child: _CrystalButton(
+                    label: tx('Rafları yenile', 'Refresh shelves'),
+                    price: EconomyRules.crystalShelfRefresh,
+                    onTap: _busy == null ? _refresh : null,
+                  ),
+                ),
+              const SizedBox(height: 14),
+              SectionTitle(tx('Haftalık', 'Weekly')),
+              _PouchCard(
+                available: Shelves.instance.pouchAvailable,
+                onTap: _busy == null ? _pouch : null,
+              ),
             ],
           ),
         ),
@@ -1004,22 +1111,185 @@ class _ShelfCard extends StatelessWidget {
           ),
       ],
     );
-    return UiAssets.instance.has(UiAsset.battlePanel)
-        ? NineSlice(
-            UiAsset.battlePanel,
-            scale: 8,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 14, 12),
-              child: content,
-            ),
-          )
-        : DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xE61B140F),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: KamColors.bronze),
-            ),
-            child: Padding(padding: const EdgeInsets.all(10), child: content),
-          );
+    return _ShelfFrame(child: content);
+  }
+}
+
+/// Raf kartının çerçevesi.
+class _ShelfFrame extends StatelessWidget {
+  const _ShelfFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      UiAssets.instance.has(UiAsset.battlePanel)
+      ? NineSlice(
+          UiAsset.battlePanel,
+          scale: 8,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 12),
+            child: child,
+          ),
+        )
+      : DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xE61B140F),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: KamColors.bronze),
+          ),
+          child: Padding(padding: const EdgeInsets.all(10), child: child),
+        );
+}
+
+/// Kristal bedelli düğme: (varsa) yazı, bedel ve kristal ikonu.
+class _CrystalButton extends StatelessWidget {
+  const _CrystalButton({required this.price, this.label, this.onTap});
+
+  final String? label;
+  final int price;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final afford = Wallet.instance.crystals >= price;
+    const style = TextStyle(
+      fontFamily: KamFonts.title,
+      fontWeight: FontWeight.w700,
+      fontSize: 15,
+      color: KamColors.bone,
+    );
+    return KamFrame(
+      onTap: onTap,
+      semanticLabel:
+          '${label ?? tx('Satın al', 'Buy')} $price ${L.of(context).resCrystal}',
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label != null) ...[
+            Flexible(child: Text(label!, style: style.copyWith(fontSize: 13))),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            kamNum(price),
+            style: afford
+                ? style
+                : style.copyWith(color: const Color(0xFFE5534B)),
+          ),
+          const SizedBox(width: 4),
+          const TradeItemIcon(TradeItem.crystal(), size: 22),
+        ],
+      ),
+    );
+  }
+}
+
+/// Parça kesesi (Murat 29 Ara): seçilen kahramandan parça, haftada bir.
+class _PouchCard extends StatelessWidget {
+  const _PouchCard({required this.available, required this.onTap});
+
+  final bool available;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => _ShelfFrame(
+    child: Row(
+      children: [
+        const SlotIcon(UiAsset.iconShard, Icons.extension, size: 46),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tx('Parça kesesi', 'Shard pouch'),
+                style: const TextStyle(
+                  fontFamily: KamFonts.title,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: KamColors.bone,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                available
+                    ? tx(
+                        'Seçtiğin kahramandan ${EconomyRules.pouchShards} '
+                            'parça (Önder ${EconomyRules.pouchOnderShards}). '
+                            'Haftada 1.',
+                        '${EconomyRules.pouchShards} shards of a hero you '
+                            'pick (Leader ${EconomyRules.pouchOnderShards}). '
+                            'Once a week.',
+                      )
+                    : tx(
+                        'Bu haftanın kesesi alındı. Pazartesi yenilenir.',
+                        'This week\'s pouch is taken. Back on Monday.',
+                      ),
+                style: const TextStyle(fontSize: 11, color: KamColors.boneDim),
+              ),
+            ],
+          ),
+        ),
+        if (available) ...[
+          const SizedBox(width: 6),
+          _CrystalButton(price: EconomyRules.crystalPouch, onTap: onTap),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Kesenin kahramanı: yalnız tanınan kahramanlar.
+class _PouchPicker extends StatelessWidget {
+  const _PouchPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return SingleChildScrollView(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 10,
+        children: [
+          for (final h in heroCatalog)
+            if (Shelves.instance.pouchAllows(h.id))
+              Semantics(
+                button: true,
+                label: h.name(l),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.of(context).pop(h.id),
+                  child: SizedBox(
+                    width: 84,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TradeItemIcon(TradeItem.shard(h.id), size: 52),
+                        const SizedBox(height: 3),
+                        Text(
+                          h.name(l),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          '+${ShelfRules.pouchShardsOf(h.def)}',
+                          style: const TextStyle(
+                            fontFamily: KamFonts.title,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
   }
 }
