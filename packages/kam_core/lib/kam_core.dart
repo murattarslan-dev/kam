@@ -10,6 +10,7 @@ export 'src/battle_stats.dart';
 export 'src/chests.dart';
 export 'src/crystals.dart';
 export 'src/economy_rules.dart';
+export 'src/looks.dart';
 export 'src/loot.dart';
 export 'src/invites.dart';
 export 'src/market.dart';

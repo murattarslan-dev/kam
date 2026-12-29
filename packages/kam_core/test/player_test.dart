@@ -357,6 +357,30 @@ void main() {
     expect(d.hpOf('bozkurt', m, t), m);
   });
 
+  test('görünüş: alınca takılır, etkinlik çerçevesi satılmaz', () {
+    final bad = throwsA(isA<GameRuleError>());
+    final d = PlayerData()..crystals = 150;
+    d.buyLook('frame_geyik');
+    d.buyLook('title_kurt');
+    expect(d.crystals, 10);
+    expect(d.worn, {
+      LookKind.frame: 'frame_geyik',
+      LookKind.title: 'title_kurt',
+    });
+    expect(() => d.buyLook('frame_geyik'), bad);
+    expect(() => d.buyLook('frame_kece'), bad);
+    d.crystals = 1000;
+    expect(() => d.buyLook('frame_tamag'), bad);
+    expect(() => d.wearLook(LookKind.frame, 'frame_kece'), bad);
+    expect(() => d.wearLook(LookKind.frame, 'title_kurt'), bad);
+    d.wearLook(LookKind.title, null);
+    final back = PlayerData.fromJson(
+      jsonDecode(jsonEncode(d.toJson())) as Map<String, Object?>,
+    );
+    expect(back.looks, {'frame_geyik', 'title_kurt'});
+    expect(back.worn, {LookKind.frame: 'frame_geyik'});
+  });
+
   test('savaş sonu: XP, kam, uyum, can ve ganimet sunucuda', () {
     final d = PlayerData()..granted.add('bozkurt');
     final r = d.applyBattle(

@@ -509,10 +509,15 @@ class KamAvatar extends StatelessWidget {
     this.crop = (0.5, 0.5, 1.0),
     this.portraitAspect = 1.0,
     this.background,
+    this.frame,
   });
 
   final String name;
   final double size;
+
+  /// Seçili çerçevenin yolu; null ise oyunun bronz çerçevesi. Bu görsellerin
+  /// deliği enin %53'ü, süsleri [size]'ın biraz dışına taşar.
+  final String? frame;
 
   /// Seçili profil resminin paketteki yolu (kahraman portresi).
   final String? portrait;
@@ -572,9 +577,18 @@ class KamAvatar extends StatelessWidget {
       dimension: size,
       child: Stack(
         alignment: Alignment.center,
+        clipBehavior: Clip.none,
         children: [
           face,
-          if (framed)
+          if (frame case final frame?)
+            Positioned(
+              left: -size * 0.13,
+              top: -size * 0.13,
+              width: size * 1.26,
+              height: size * 1.26,
+              child: Image.asset(frame),
+            )
+          else if (framed)
             Image.asset(UiAsset.avatarFrame.path, width: size, height: size)
           else
             Container(

@@ -17,6 +17,7 @@ import 'package:kam_engine/kam_engine.dart';
 import 'arena.dart';
 import 'chests.dart';
 import 'economy_rules.dart';
+import 'looks.dart';
 import 'loot.dart';
 import 'market.dart';
 import 'progress_rules.dart';
@@ -132,6 +133,10 @@ class PlayerData {
   /// Kazanılmış/alınmış çıkartma setleri (varsayılan setler yazılmaz).
   final Set<String> stickers = {};
 
+  /// Sahip olunan çerçeve ve unvanlar ([Look.id]) ve takılı olanlar.
+  final Set<String> looks = {};
+  final Map<LookKind, String> worn = {};
+
   /// Ödülü alınmış davet basamakları (bkz. invites.dart).
   final Set<int> inviteClaimed = {};
 
@@ -213,6 +218,15 @@ class PlayerData {
       for (final s in j['stickers'] as List? ?? [])
         if (stickerSetById.containsKey('$s')) '$s',
     ]);
+    final look = j['look'] as Map? ?? const {};
+    d.looks.addAll([
+      for (final s in look['owned'] as List? ?? [])
+        if (lookById.containsKey('$s')) '$s',
+    ]);
+    for (final k in LookKind.values) {
+      final id = look[k.name];
+      if (id is String && d.looks.contains(id)) d.worn[k] = id;
+    }
     d.inviteClaimed.addAll([
       for (final n in j['invites'] as List? ?? []) (n as num).toInt(),
     ]);
@@ -266,6 +280,10 @@ class PlayerData {
     'teams': teams,
     'settings': settings,
     'stickers': stickers.toList()..sort(),
+    'look': {
+      'owned': looks.toList()..sort(),
+      for (final e in worn.entries) e.key.name: e.value,
+    },
     'invites': inviteClaimed.toList()..sort(),
     'worlds': {'week': worldWeek, 'floors': worldFloors, 'best': worldBest},
   };
@@ -1080,6 +1098,27 @@ class PlayerData {
     final set = stickerSetById[id];
     _need(set != null && set.unlock != StickerUnlock.varsayilan, 'bad_sticker');
     return stickers.add(id);
+  }
+
+  /// Kristalle çerçeve ya da unvan alır ve takar.
+  void buyLook(String id) {
+    final look = lookById[id];
+    _need(look != null && look.price > 0, 'bad_look');
+    _need(!looks.contains(id), 'owned');
+    _need(crystals >= look!.price, 'not_enough');
+    crystals -= look.price;
+    looks.add(id);
+    worn[look.kind] = id;
+  }
+
+  /// Takar; [id] null ise sade görünüşe döner.
+  void wearLook(LookKind kind, String? id) {
+    if (id == null) {
+      worn.remove(kind);
+      return;
+    }
+    _need(looks.contains(id) && lookById[id]?.kind == kind, 'bad_look');
+    worn[kind] = id;
   }
 
   void setTeam(String kind, List<String> ids) {

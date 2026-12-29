@@ -13,6 +13,7 @@ import 'battle_session.dart';
 import 'chests.dart';
 import 'crystals.dart';
 import 'invites.dart';
+import 'looks.dart';
 import 'market.dart';
 import 'player.dart';
 import 'tournament.dart';
@@ -210,6 +211,14 @@ Map<String, Object?> _apply(
       return {};
     case 'sticker_buy':
       d.buyStickerSet(_s(a, 'set'));
+      return {};
+    case 'look_buy':
+      d.buyLook(_s(a, 'look'));
+      return {};
+    case 'look_wear':
+      final kind = LookKind.values.asNameMap()[_s(a, 'kind')];
+      if (kind == null) throw const GameRuleError('bad_args');
+      d.wearLook(kind, a['look'] as String?);
       return {};
     case 'iap_grant':
       // Sunucu içi: imzası doğrulanmış satın alma (Edge iap.ts).

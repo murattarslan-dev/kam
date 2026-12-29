@@ -10,6 +10,7 @@ import '../friends/report_dialog.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../oba/oba_screen.dart';
 import '../oba/oba_service.dart';
+import '../profile/looks.dart';
 import '../profile/player_avatar.dart';
 import '../screens/profile_screen.dart' show PlayerProfileScreen;
 import '../theme.dart';
@@ -816,6 +817,11 @@ class _MessageRow extends StatelessWidget {
       time,
       style: const TextStyle(fontSize: 11, color: KamColors.boneDim),
     );
+    final title = PlayerTitle(
+      playerId: m.playerId,
+      width: 150,
+      padding: const EdgeInsets.only(top: 2, bottom: 3),
+    );
     // Çıkartma balonsuz, büyükçe çizilir; ad ve saat üstünde.
     final sticker = stickerOf(m.body);
     final bubble = sticker != null
@@ -835,6 +841,7 @@ class _MessageRow extends StatelessWidget {
                         : [nameText, const SizedBox(width: 8), timeText],
                   ),
                 ),
+              if (showName) title,
               StickerImage(sticker),
             ],
           )
@@ -853,6 +860,7 @@ class _MessageRow extends StatelessWidget {
                         ? [timeText, const SizedBox(width: 8), nameText]
                         : [nameText, const SizedBox(width: 8), timeText],
                   ),
+                if (showName) title,
                 SelectableText(
                   m.body,
                   textAlign: mine ? TextAlign.right : TextAlign.left,
