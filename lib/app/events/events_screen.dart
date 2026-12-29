@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_tabs.dart';
 import '../widgets/kam_widgets.dart';
+import 'boss_screen.dart';
 import 'event_service.dart';
 import 'tournament_screen.dart';
 import '../l10n/tx.dart';
@@ -51,7 +52,9 @@ class _EventsScreenState extends State<EventsScreen> {
 
   Future<void> _load() async {
     final list = await EventService.fetchEvents();
-    if (mounted) setState(() => _events = list);
+    final all = [...list, if (!bossGateEvent.ended) bossGateEvent]
+      ..sort((a, b) => a.endsAt.compareTo(b.endsAt));
+    if (mounted) setState(() => _events = all);
   }
 
   @override
@@ -91,8 +94,12 @@ class _EventsScreenState extends State<EventsScreen> {
                 event: e,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    settings: const Seen('turnuva'),
-                    builder: (_) => TournamentScreen(event: e),
+                    settings: Seen(
+                      e.kind == 'boss' ? 'erlik_kapisi' : 'turnuva',
+                    ),
+                    builder: (_) => e.kind == 'boss'
+                        ? const BossGateScreen()
+                        : TournamentScreen(event: e),
                   ),
                 ),
               ),
@@ -105,6 +112,7 @@ class _EventsScreenState extends State<EventsScreen> {
 /// Etkinlik adı (sunucudaki kimlikten).
 String eventTitle(KamEvent e) => switch (e.id) {
   'yeni_yil_2027' => tx('Yeni Yıl Turnuvası', 'New Year Tournament'),
+  'erlik_2027' => tx('Erlik\'in Kapısı', 'Erlik\'s Gate'),
   _ =>
     e.kind == 'turnuva' ? tx('Turnuva', 'Tournament') : tx('Etkinlik', 'Event'),
 };
@@ -117,6 +125,12 @@ String eventBlurb(KamEvent e) => switch (e.id) {
     'Nardugan is here: after the longest night the sun is born again. '
         'Kams test their strength at the last feast of the year. Build your team, '
         'beat your rivals\' copies, climb the rankings.',
+  ),
+  'erlik_2027' => tx(
+    'Kışın en karanlık günlerinde Tamag\'ın kapısı aralandı. Her gün üç kez '
+        'Erlik Han\'ın karşısına çık, kapıyı bütün oyuncularla birlikte yık.',
+    'In the darkest days of winter the gate of Tamag has opened. Face Erlik '
+        'Khan three times a day and bring the gate down with every player.',
   ),
   _ => '',
 };
@@ -159,6 +173,29 @@ String eventTimeText(KamEvent e) {
   );
 }
 
+/// Etkinliğin afişi (2,33:1).
+class EventArt extends StatelessWidget {
+  const EventArt(this.event, {super.key});
+
+  final KamEvent event;
+
+  @override
+  Widget build(BuildContext context) => event.kind == 'boss'
+      ? Image.asset(
+          'assets/story/bg_b1_tamag_yarik.jpg',
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, 0.3),
+        )
+      : const AssetOr(
+          UiAsset.eventNewYear,
+          width: double.infinity,
+          height: double.infinity,
+          fallback: Center(
+            child: SlotIcon(UiAsset.chestEvent, Icons.emoji_events, size: 72),
+          ),
+        );
+}
+
 /// Etkinlik kartı: üstte afişin tamamı, altında ad, süre, kısa anlatı ve
 /// temalı GİR düğmesi. Her genişlikte aynı düzen; afiş genişliğe uyar.
 class EventCard extends StatelessWidget {
@@ -181,18 +218,7 @@ class EventCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: AspectRatio(
                 aspectRatio: 1600 / 686,
-                child: AssetOr(
-                  UiAsset.eventNewYear,
-                  width: double.infinity,
-                  height: double.infinity,
-                  fallback: const Center(
-                    child: SlotIcon(
-                      UiAsset.chestEvent,
-                      Icons.emoji_events,
-                      size: 72,
-                    ),
-                  ),
-                ),
+                child: EventArt(event),
               ),
             ),
             const SizedBox(height: 10),

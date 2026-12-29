@@ -318,7 +318,7 @@ class _WorldsScreenState extends State<WorldsScreen> {
                 style: const TextStyle(fontSize: 13, color: KamColors.ember),
               ),
               const SizedBox(height: 10),
-              _Chips([for (final u in foes) (u.def.id, u.ownedTier)]),
+              HeroChips([for (final u in foes) (u.def.id, u.ownedTier)]),
               const SizedBox(height: 14),
               SectionTitle(tx('TAKIMIN', 'YOUR TEAM')),
               if (team.isEmpty)
@@ -328,7 +328,7 @@ class _WorldsScreenState extends State<WorldsScreen> {
                   style: const TextStyle(color: KamColors.bone),
                 )
               else
-                _Chips([
+                HeroChips([
                   for (final id in team) (id, _d.ownedTier(id)),
                 ], hp: _w.remainingHp ? _hpOf : null),
               const SizedBox(height: 14),
@@ -380,8 +380,8 @@ class _WorldsScreenState extends State<WorldsScreen> {
 }
 
 /// Kahraman yüzleri tek sırada; [hp] verilirse altında can çubuğu.
-class _Chips extends StatelessWidget {
-  const _Chips(this.heroes, {this.hp});
+class HeroChips extends StatelessWidget {
+  const HeroChips(this.heroes, {this.hp});
 
   final List<(String, int)> heroes;
   final double Function(String id)? hp;

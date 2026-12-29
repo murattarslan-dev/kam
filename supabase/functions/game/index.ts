@@ -14,7 +14,8 @@
 // hamleleri battle_moves'a yazar ve `battle:<id>` odasından yayınlar.
 // Hamleyi gönderen cihaz aynı hamleleri REST cevabında da alır.
 //
-// Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te.
+// Arena sıralama savaşı arena.ts'te, turnuva ödülleri prizes.ts'te, ortak
+// boss etkinliği events.ts'te.
 // Arkadaş daveti invites.ts'te.
 // Kristal satın alma iap.ts'te, hediye kodları gifts.ts'te, boy sıralaması ranking.ts'te.
 // Oba, arkadaşlık, engelleme ve özel sohbet işlemleri social.ts'te,
@@ -34,6 +35,7 @@ import {
   arenaSettle,
   arenaStake,
 } from "./arena.ts";
+import { eventBoard, eventGate, eventTick, syncEvent } from "./events.ts";
 import { closePrize, lockPrize, tourTick } from "./prizes.ts";
 import { IAP_ACTIONS, iapAction } from "./iap.ts";
 import { INVITE_ACTIONS, hasInviter, inviteAction, inviteCount } from "./invites.ts";
@@ -87,6 +89,7 @@ const INTERNAL_ACTIONS = new Set([
   "arena_quit",
   "battle_auto",
   "battle_settle",
+  "event_gate",
   "iap_grant",
   "prize_grant",
   "pvp_side",
@@ -142,6 +145,7 @@ Deno.serve(async (req) => {
   delete args.invited;
   delete args.hasInviter;
   delete args.linked;
+  delete args.gate;
   if (action === "link_reward") {
     args.linked = (userData.user.identities ?? []).some((i) =>
       i.provider === "google" || i.provider === "apple"
@@ -169,9 +173,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (action === "boy_ranking") {
+  if (action === "boy_ranking" || action === "event_board") {
     try {
-      return reply(200, { result: await boyRanking(uid, args), now });
+      const result = action === "event_board"
+        ? await eventBoard(k, uid, now)
+        : await boyRanking(uid, args);
+      return reply(200, { result, now });
     } catch (e) {
       console.error("game", action, e);
       return reply(500, { error: "server" });
@@ -297,6 +304,7 @@ Deno.serve(async (req) => {
         : null;
       if (prizeMail) args.prize = prizeMail.data.prize;
       if (action === "invite_claim") args.invited = await inviteCount(tx, uid);
+      if (action === "event_quarter") args.gate = (await eventGate(tx, k, now)).gate;
       if (action === "invite_gift") args.hasInviter = await hasInviter(tx, uid);
       let tourInfo: Json = null;
       let finalLeg: Json = null;
@@ -326,13 +334,15 @@ Deno.serve(async (req) => {
       if (res.error && tourInfo) throw new RuleError(res.error);
       let rev = row.rev as number;
       const unchanged = res.error || action === "state" ||
-        (action === "battle_start" && !arenaStart) ||
-        (action === "battle_move" && !res.result?.rewards && !res.result?.hp);
+        (!res.result?.save &&
+          ((action === "battle_start" && !arenaStart) ||
+            (action === "battle_move" && !res.result?.rewards && !res.result?.hp)));
       if (!unchanged) {
         rev += 1;
         await tx`update public.player_state
                  set data = ${tx.json(res.state)}, rev = ${rev}, updated_at = now()
                  where player_id = ${uid}`;
+        await syncEvent(tx, k, uid, row.data, res.state, now);
       }
       await syncProfile(tx, uid, res.state, res.public?.war_power ?? 0);
 
@@ -416,7 +426,10 @@ Deno.serve(async (req) => {
         out.state,
       ));
     }
-    if (action === "state") await tourTick(k, now);
+    if (action === "state") {
+      await tourTick(k, now);
+      await eventTick(k, now);
+    }
     if (toBroadcast) {
       const t = toBroadcast as { id: string; moves: Move[]; end: Record<string, unknown> | null };
       await broadcast(t.id, t.moves, t.end);

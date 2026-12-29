@@ -10,6 +10,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import 'arena.dart';
 import 'battle_session.dart';
+import 'boss_event.dart';
 import 'chests.dart';
 import 'crystals.dart';
 import 'invites.dart';
@@ -35,6 +36,7 @@ const _edgeActions = {
   'arena_quit',
   'battle_auto',
   'battle_settle',
+  'event_gate',
   'iap_grant',
   'prize_grant',
   'pvp_move',
@@ -65,6 +67,7 @@ ActionOutcome handleAction({
 
   final data = read();
   final opened = data.normalize();
+  data.rollEvent(now);
   try {
     final result = _apply(data, action, args, now, Random(seed));
     if (opened.isNotEmpty) {
@@ -72,7 +75,9 @@ ActionOutcome handleAction({
     }
     return ActionOutcome(data, result);
   } on GameRuleError catch (e) {
-    final fresh = read()..normalize();
+    final fresh = read()
+      ..normalize()
+      ..rollEvent(now);
     return ActionOutcome(fresh, {}, error: e.code);
   }
 }
@@ -163,9 +168,13 @@ Map<String, Object?> _apply(
       final give = TradeItem.parse(a['give'] as String?);
       final take = TradeItem.parse(a['take'] as String?);
       if (give == null || take == null) throw const GameRuleError('bad_args');
-      return {'opened': d.trade(give, take, _i(a, 'amount')).toList()};
+      final opened = d.trade(give, take, _i(a, 'amount'));
+      d.countTask(EventTask.market, now);
+      return {'opened': opened.toList()};
     case 'shelf_buy':
-      return {'opened': d.buyShelf(_s(a, 'offer'), now).toList()};
+      final opened = d.buyShelf(_s(a, 'offer'), now);
+      d.countTask(EventTask.market, now);
+      return {'opened': opened.toList()};
     case 'shelf_refresh':
       d.refreshShelves(now);
       return {};
@@ -183,7 +192,9 @@ Map<String, Object?> _apply(
     case 'chest_open':
       final k = ChestKind.values.asNameMap()[_s(a, 'kind')];
       if (k == null) throw const GameRuleError('bad_args');
-      return d.openChest(k, rng).toJson();
+      final reward = d.openChest(k, rng);
+      d.countTask(EventTask.chest, now);
+      return reward.toJson();
     case 'chest_ad':
       d.takeAdChest(now);
       return {};
@@ -238,6 +249,8 @@ Map<String, Object?> _apply(
       return {
         'record': rec.toJson(),
         'seed': rec.setup().seed,
+        // Savaş hakkı harcandı: Edge işlevi veriyi yazar.
+        if (rec.boss != null) 'save': true,
         'moves': [for (final m in open.moves) m.toJson()],
       };
     case 'battle_move':
@@ -264,6 +277,21 @@ Map<String, Object?> _apply(
         if (o != null) 'winner': o.winner?.name,
         if (o != null) 'reason': o.reason.name,
       };
+      if (rec.boss case final b?) {
+        final more = d.addBossPoints(
+          b,
+          b.pointsOf(rec.setup(), [
+            ...log,
+            for (final m in out.moves) m.action,
+          ]),
+          now,
+        );
+        if (more > 0) result['save'] = true;
+        result['boss'] = {'points': d.event.run, 'total': d.event.points};
+      } else if (o != null && erlikGate.active(now)) {
+        d.countTask(EventTask.battle, now);
+        result['save'] = true;
+      }
       final tour = rec.meta['tour'];
       if (o != null && tour is Map && tour['health'] == 'remaining') {
         // Kalan canla turnuva: yalnız can işlenir (ganimet yok).
@@ -297,6 +325,29 @@ Map<String, Object?> _apply(
       final w = World.values.asNameMap()[_s(a, 'world')];
       if (w == null) throw const GameRuleError('bad_args');
       return d.skipWorld(w, now, rng);
+    case 'event_task':
+      d.claimTask(_s(a, 'task'), now);
+      return {};
+    case 'event_buy':
+      d.buyGood(_s(a, 'good'), now);
+      return {};
+    case 'event_quarter':
+      // gate Edge işlevinden gelir (istemcininki yok sayılır).
+      return {
+        'prize': d.claimQuarter(_i(a, 'quarter'), _i(a, 'gate')).toJson(),
+      };
+    case 'event_gate':
+      // Sunucu içi: ortak toplamdan kapının durumu ve sıralama ödülleri.
+      return {
+        'event': erlikGate.id,
+        'ended': erlikGate.ended(now),
+        'gate': (BossRules.gateOpen(_i(a, 'total'), _i(a, 'players')) * 1000)
+            .floor(),
+        'prizes': [
+          for (var r = 1; BossRules.rankPrize(r) != null; r++)
+            BossRules.rankPrize(r)!.toJson(),
+        ],
+      };
     case 'arena_offers':
       d.ensureArenaOffers(_candidates(a), now, rng);
       return {};
@@ -456,6 +507,7 @@ Map<String, Object?> _apply(
         for (final m in a['log'] as List? ?? const [])
           decodeAction(Map<String, Object?>.from(m as Map)),
       ];
+      d.countTask(EventTask.battle, now);
       return settleBattle(
         d,
         rec,
