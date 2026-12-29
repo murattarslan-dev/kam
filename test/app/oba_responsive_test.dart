@@ -11,6 +11,7 @@ import 'package:kam/app/chat/chat_screen.dart';
 import 'package:kam/app/chat/chat_service.dart';
 import 'package:kam/app/economy/market.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
+import 'package:kam/app/oba/boy_banners.dart';
 import 'package:kam/app/oba/oba_market.dart';
 import 'package:kam/app/oba/oba_screen.dart';
 import 'package:kam/app/oba/oba_service.dart';
@@ -385,8 +386,9 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.textContaining('BOY ADI'), findsOneWidget);
       expect(find.textContaining('KISA AD'), findsOneWidget);
-      expect(find.text('Kayı'), findsOneWidget);
-      expect(find.text('Kınık'), findsOneWidget);
+      // Sancakların altında ad yazmaz (Murat 29 Ara).
+      expect(find.text('Kayı'), findsNothing);
+      expect(find.byType(BoySancakView), findsAtLeastNWidgets(24));
       if (shots != null) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 300)),

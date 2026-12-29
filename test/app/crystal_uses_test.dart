@@ -45,7 +45,7 @@ void main() {
         GameServer.instance.debugClock = () => t;
         await GameServer.instance.debugUseLocal(
           state: {
-            'crystals': 200,
+            'crystals': 1200,
             'story': {'done': 5, 'loot': 5},
           },
           clock: () => t,
@@ -106,38 +106,64 @@ void main() {
       await settle();
       final before = Shelves.instance.today;
       final refresh = find.text(tx('Rafları yenile', 'Refresh shelves'));
-      await tester.dragUntilVisible(
-        refresh,
-        find.byType(ListView).first,
-        const Offset(0, -120),
-      );
-      await tester.drag(find.byType(ListView).first, const Offset(0, -600));
-      await settle();
       await shot('raflar');
       await tester.tap(refresh);
       await settle();
       await shot('onay');
       await tester.tap(find.text(tx('ONAYLA', 'CONFIRM')));
       await settle();
-      expect(Wallet.instance.crystals, 180);
+      expect(Wallet.instance.crystals, 1180);
       expect(Shelves.instance.today[2].item, isNot(before[2].item));
-      expect(refresh, findsNothing);
+      expect(refresh, findsOneWidget);
 
       // Bildirim kartın üstünden kalksın.
       await tester.pump(const Duration(seconds: 6));
       await tester.pump(const Duration(seconds: 1));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await settle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await settle();
+      await shot('keseler');
+      final kind = Shelves.instance.pouches.last;
       await tester.tap(find.text('150').last);
       await settle();
       await shot('secim');
-      final pick = find.text('+10').first;
+      final pick = find.textContaining(RegExp(r'^\+\d+$')).first;
       await tester.ensureVisible(pick);
       await tester.tap(pick);
       await settle();
       await tester.tap(find.text(tx('ONAYLA', 'CONFIRM')));
       await settle();
-      expect(Wallet.instance.crystals, 30);
-      expect(Shelves.instance.pouchAvailable, isFalse);
+      expect(Wallet.instance.crystals, 1030);
+      expect(Shelves.instance.pouchSold(kind), isTrue);
       await shot('sonra');
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 1));
+
+      // Mağaza: günün kahramanı ve tecrübe.
+      await tester.tap(find.text(tx('Mağaza', 'Store')));
+      await settle();
+      await shot('magaza');
+      expect(Shelves.instance.shopHeroes, isNotEmpty);
+      await tester.tap(find.text('240').first);
+      await settle();
+      await tester.tap(find.text(tx('ONAYLA', 'CONFIRM')));
+      await settle();
+      expect(Wallet.instance.crystals, 790);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await settle();
+      await tester.tap(find.text('160'));
+      await settle();
+      await shot('tecrube');
+      await tester.tap(find.byIcon(Icons.arrow_right_alt).first);
+      await settle();
+      await shot('tecrube_onay');
+      await tester.tap(find.text(tx('ONAYLA', 'CONFIRM')));
+      await settle();
+      expect(Wallet.instance.crystals, 630);
+      await shot('magaza_sonra');
       // Bildirimin sayacı bitsin.
       await tester.pump(const Duration(seconds: 6));
       await tester.pump(const Duration(seconds: 1));

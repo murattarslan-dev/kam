@@ -9,10 +9,12 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:kam_core/kam_core.dart';
+import 'package:kam_engine/kam_engine.dart' show HeroDef;
 
 import '../server/game_server.dart';
 
-export 'package:kam_core/kam_core.dart' show ShelfOffer, ShelfResult;
+export 'package:kam_core/kam_core.dart'
+    show PouchKind, ShelfOffer, ShelfResult, XpPack;
 
 /// Günlük raflar: liste ortak kuraldan (her gün değişen karışım), alınan
 /// adetler ve satın alma sunucuda. Türkiye saatiyle gece yarısı yenilenir.
@@ -29,23 +31,44 @@ class Shelves extends ChangeNotifier {
 
   List<ShelfOffer> get today => _s.data.shelfOffers(_s.now());
 
-  /// Bugün kristalle yenileme hakkı kaldı mı.
-  bool get canRefresh => _s.data.shelfRefreshLeft(_s.now()) > 0;
+  /// Raftaki parça keseleri.
+  List<PouchKind> get pouches => _s.data.shelfPouches(_s.now());
 
-  /// Bu haftanın parça kesesi duruyor mu.
-  bool get pouchAvailable => _s.data.pouchAvailable(_s.now());
+  bool pouchSold(PouchKind k) => _s.data.pouchSold(k, _s.now());
 
   /// Kesede seçilebilen kahraman mı (siluet olanlar seçilemez).
-  bool pouchAllows(String heroId) => _s.data.revealed(heroId);
+  bool pouchAllows(PouchKind k, String heroId) =>
+      _s.data.pouchHeroes(k).any((h) => h.id == heroId);
 
   Future<ShelfResult> refresh() async =>
       _result(await _s.call('shelf_refresh'));
 
-  Future<ShelfResult> buyPouch(String heroId, {Set<String>? opened}) async {
-    final r = await _s.call('pouch_buy', {'hero': heroId});
+  Future<ShelfResult> buyPouch(
+    PouchKind k,
+    String heroId, {
+    Set<String>? opened,
+  }) async {
+    final r = await _s.call('pouch_buy', {'pouch': k.name, 'hero': heroId});
     if (r.ok) opened?.addAll(r.opened);
     return _result(r);
   }
+
+  /// Kristal Mağazası açık mı (sunucu söyler).
+  bool get shopOpen => _s.data.shopOpen;
+
+  /// Mağazada günün kahramanları.
+  List<HeroDef> get shopHeroes => _s.data.shopHeroes(_s.now());
+
+  bool shopSold(HeroDef h) => _s.data.shopSold(h, _s.now());
+
+  Future<ShelfResult> buyShopPack(HeroDef h, {Set<String>? opened}) async {
+    final r = await _s.call('shop_hero', {'hero': h.id});
+    if (r.ok) opened?.addAll(r.opened);
+    return _result(r);
+  }
+
+  Future<ShelfResult> buyXp(XpPack p, String heroId) async =>
+      _result(await _s.call('shop_xp', {'pack': p.name, 'hero': heroId}));
 
   static ShelfResult _result(GameReply r) => r.ok
       ? ShelfResult.ok

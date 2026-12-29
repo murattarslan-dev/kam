@@ -169,7 +169,16 @@ Map<String, Object?> _apply(
       d.refreshShelves(now);
       return {};
     case 'pouch_buy':
-      return {'opened': d.buyPouch(_hero(a), now).toList()};
+      final k = PouchKind.values.asNameMap()[_s(a, 'pouch')];
+      if (k == null) throw const GameRuleError('bad_args');
+      return {'opened': d.buyPouch(k, _hero(a), now).toList()};
+    case 'shop_hero':
+      return {'opened': d.buyShopPack(_hero(a), now).toList()};
+    case 'shop_xp':
+      final p = XpPack.values.asNameMap()[_s(a, 'pack')];
+      if (p == null) throw const GameRuleError('bad_args');
+      d.buyXp(p, _hero(a));
+      return {};
     case 'chest_open':
       final k = ChestKind.values.asNameMap()[_s(a, 'kind')];
       if (k == null) throw const GameRuleError('bad_args');

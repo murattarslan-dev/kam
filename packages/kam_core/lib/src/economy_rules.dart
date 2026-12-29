@@ -137,13 +137,29 @@ abstract final class EconomyRules {
   static const crystalValuableChest = 100;
 
   /// Parça kesesi (Murat 29 Ara; eski 300 kristallik kahraman paketinin
-  /// yerine): seçilen bir kahramandan parça, haftada 1. Kahramanı açmak
-  /// yine hikaye şartı ister.
+  /// yerine): kesenin kapsamından seçilen bir kahramanın parçası. Raflara
+  /// rastgele [shelfPouches] kese gelir; takım ve sınıf keseleri daha dar
+  /// seçim karşılığında biraz daha fazla parça verir. Kahramanı açmak yine
+  /// hikaye şartı ister.
   static const crystalPouch = 150;
+  static const shelfPouches = 3;
   static const pouchShards = 10;
   static const pouchOnderShards = 5;
+  static const groupPouchShards = 12;
+  static const groupPouchOnderShards = 6;
 
-  /// Rafları yenileme (Murat 29 Ara): günün kahramanı ve cevherleri değişir.
+  /// Rafları yenileme (Murat 29 Ara): kahraman, cevherler ve keseler değişir;
+  /// kristal yettiği sürece sınırsız.
   static const crystalShelfRefresh = 20;
-  static const shelfRefreshPerDay = 1;
+
+  /// Kristal Mağazası (Murat 29 Ara, DENEME): "güç satılmaz" kuralına
+  /// bilerek aykırı. false yapılıp master'a alınınca sunucu satışı reddeder ve
+  /// sekme kurulu uygulamalarda da kaybolur; yeni paket gerekmez.
+  static const crystalShopOpen = true;
+
+  /// Günün üç kahramanının parça paketi: günde birer kez.
+  static const shopHeroes = 3;
+  static const shopPackPrice = 240;
+  static const shopPackShards = 20;
+  static const shopPackOnderShards = 10;
 }

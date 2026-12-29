@@ -1518,7 +1518,7 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
                     onTap: () => setState(() => _banner = b.id),
                     child: Container(
                       width: 64,
-                      padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
                         color: b.id == _banner
@@ -1531,23 +1531,8 @@ class _ObaFormDialogState extends State<_ObaFormDialog> {
                           width: 2,
                         ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          BoySancakView(b, size: 52),
-                          Text(
-                            b.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: b.id == _banner
-                                  ? KamColors.gold
-                                  : KamColors.boneDim,
-                            ),
-                          ),
-                        ],
-                      ),
+                      alignment: Alignment.center,
+                      child: BoySancakView(b, size: 56),
                     ),
                   ),
                 ),

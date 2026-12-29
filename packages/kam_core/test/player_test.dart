@@ -572,7 +572,7 @@ void main() {
       d.buyShelf('ore0', next);
     });
 
-    test('raf yenileme: 20 kristal, günde 1, sandık hakkı değişmez', () {
+    test('raf yenileme: 20 kristal, sınırsız, sandık hakkı değişmez', () {
       final t = DateTime.utc(2026, 12, 29, 9).millisecondsSinceEpoch;
       final d = PlayerData()
         ..akce = 100000
@@ -594,37 +594,121 @@ void main() {
       expect(d.shelfLeft(of(after, 'chestValuable'), t), 0);
       d.buyShelf('hero', t);
       expect(d.shardsOf(of(after, 'hero').item.heroId!), 1);
-      expect(() => d.refreshShelves(t), throwsA(isA<GameRuleError>()));
-      // Kayıttan dönünce de aynı raflar; ertesi gün hak geri gelir.
+      // Kayıttan dönünce de aynı raflar.
       final again = PlayerData.fromJson(d.toJson());
       expect(of(again.shelfOffers(t), 'hero').item, of(after, 'hero').item);
-      expect(d.shelfRefreshLeft(t + 86400000), 1);
+      // Kristal bitene kadar yenilenir; kahraman hemen ardından yinelenmez.
+      var last = of(after, 'hero').item;
+      while (d.crystals >= 20) {
+        d.refreshShelves(t);
+        final now = of(d.shelfOffers(t), 'hero').item;
+        expect(now, isNot(last));
+        last = now;
+      }
+      expect(() => d.refreshShelves(t), throwsA(isA<GameRuleError>()));
+      // Çok yenilemede de raflar kurulur, art arda aynı kahraman gelmez.
+      final day = ShelfRules.dayOf(t);
+      Set<TradeItem> shards(int r) => {
+        for (final o in ShelfRules.offersFor(day, refresh: r))
+          if (o.item.kind == TradeKind.shard) o.item,
+      };
+      for (var r = 1; r < 60; r++) {
+        expect(shards(r), hasLength(2));
+        expect(shards(r).intersection(shards(r - 1)), isEmpty, reason: '$r');
+      }
     });
 
-    test('parça kesesi: haftada 1, siluet kahramana verilmez', () {
+    test('parça keseleri: rastgele üç, takım ve sınıf, siluet yok', () {
       final t = DateTime.utc(2026, 12, 29, 9).millisecondsSinceEpoch;
       final d = PlayerData()
-        ..crystals = 400
+        ..crystals = 100000
         ..storyDone = 5
         ..storyLooted = 5
         ..setManualOpen(true);
-      final known = coreHeroes.firstWhere((h) => d.revealed(h.id));
-      final hidden = coreHeroes.firstWhere((h) => !d.revealed(h.id));
-      expect(() => d.buyPouch(hidden, t), throwsA(isA<GameRuleError>()));
-      d.buyPouch(known, t);
-      expect(d.shardsOf(known.id), ShelfRules.pouchShardsOf(known));
-      expect(d.crystals, 250);
-      final again = PlayerData.fromJson(d.toJson());
-      expect(() => again.buyPouch(known, t), throwsA(isA<GameRuleError>()));
-      again.buyPouch(known, t + 7 * 86400000);
-      expect(again.crystals, 100);
-      expect(
-        () => again.buyPouch(known, t + 14 * 86400000),
-        throwsA(isA<GameRuleError>()),
-      );
-      for (final h in coreHeroes) {
-        expect(ShelfRules.pouchShardsOf(h), h.role == Role.onder ? 5 : 10);
+      final seen = <PouchKind>{};
+      for (var r = 0; r < 40; r++) {
+        final shelf = d.shelfPouches(t);
+        expect(shelf.toSet(), hasLength(3));
+        for (final k in shelf) {
+          seen.add(k);
+          for (final h in d.pouchHeroes(k)) {
+            expect(d.revealed(h.id), isTrue);
+            expect(k.team == null || h.team == k.team, isTrue);
+            expect(k.role == null || h.role == k.role, isTrue);
+          }
+        }
+        d.refreshShelves(t);
       }
+      for (final k in PouchKind.values) {
+        expect(seen.contains(k), d.pouchHeroes(k).isNotEmpty, reason: k.name);
+      }
+
+      final k = d.shelfPouches(t).first;
+      final h = d.pouchHeroes(k).first;
+      final had = d.shardsOf(h.id), money = d.crystals;
+      final hidden = coreHeroes.firstWhere((h) => !d.revealed(h.id));
+      final off = PouchKind.values.firstWhere(
+        (k) => !d.shelfPouches(t).contains(k),
+      );
+      final bad = throwsA(isA<GameRuleError>());
+      expect(() => d.buyPouch(k, hidden, t), bad);
+      expect(() => d.buyPouch(off, h, t), bad);
+      d.buyPouch(k, h, t);
+      expect(d.shardsOf(h.id), had + k.shardsOf(h));
+      expect(d.crystals, money - 150);
+      final again = PlayerData.fromJson(d.toJson());
+      expect(again.pouchSold(k, t), isTrue);
+      expect(() => again.buyPouch(k, h, t), bad);
+      again.refreshShelves(t);
+      expect(PouchKind.values.any((k) => again.pouchSold(k, t)), isFalse);
+      for (final h in coreHeroes) {
+        final lead = h.role == Role.onder;
+        expect(PouchKind.any.shardsOf(h), lead ? 5 : 10);
+        expect(PouchKind.gok.shardsOf(h), lead ? 6 : 12);
+      }
+    });
+
+    test('kristal mağazası: günün üç kahramanı ve tecrübe', () {
+      final t = DateTime.utc(2026, 12, 29, 9).millisecondsSinceEpoch;
+      final d = PlayerData()
+        ..crystals = 1000
+        ..granted.addAll([for (final h in coreHeroes) h.id])
+        ..setManualOpen(true);
+      final seen = <String>{};
+      for (var i = 0; i < coreHeroes.length ~/ 3; i++) {
+        final day = d.shopHeroes(t + i * 86400000);
+        expect(day, hasLength(3));
+        seen.addAll([for (final h in day) h.id]);
+      }
+      expect(seen, hasLength(coreHeroes.length));
+
+      final bad = throwsA(isA<GameRuleError>());
+      final h = d.shopHeroes(t).first;
+      final had = d.shardsOf(h.id);
+      d.buyShopPack(h, t);
+      expect(d.shardsOf(h.id), had + ShelfRules.shopShardsOf(h));
+      expect(d.crystals, 760);
+      expect(() => d.buyShopPack(h, t), bad);
+      d.refreshShelves(t);
+      expect(() => d.buyShopPack(h, t), bad);
+      expect(() => d.buyShopPack(d.shopHeroes(t + 86400000).first, t), bad);
+
+      d.buyXp(XpPack.small, h);
+      expect(d.xpOf(h.id), 10000);
+      expect(d.levelOf(h.id), 2);
+      expect(d.crystals, 700);
+      d.xp[h.id] = xpForLevel(50) - 1;
+      d.buyXp(XpPack.small, h);
+      expect(d.xpOf(h.id), xpForLevel(50));
+      expect(() => d.buyXp(XpPack.small, h), bad);
+      // Sekmeyi sunucunun yazdığı bayrak açar.
+      expect(PlayerData.fromJson(const {}).shopOpen, isFalse);
+      expect(
+        PlayerData.fromJson(d.toJson()).shopOpen,
+        EconomyRules.crystalShopOpen,
+      );
+      // Hiç kahramanı tanımayan yeni oyuncuda da çökmez.
+      expect(PlayerData().shopHeroes(t).length, lessThanOrEqualTo(3));
     });
 
     test('kural hatası veriyi değiştirmez', () {
