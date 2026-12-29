@@ -17,6 +17,7 @@ import 'package:kam_engine/kam_engine.dart';
 import 'arena.dart';
 import 'chests.dart';
 import 'economy_rules.dart';
+import 'boss_event.dart';
 import 'looks.dart';
 import 'loot.dart';
 import 'market.dart';
@@ -146,6 +147,9 @@ class PlayerData {
   final Map<String, int> worldFloors = {};
   final Map<String, int> worldBest = {};
 
+  /// Süren etkinlikteki durum (bkz. boss_event.dart).
+  final EventState event = EventState();
+
   // ---------------------------------------------------------------------
   // JSON
 
@@ -234,6 +238,7 @@ class PlayerData {
     d.worldWeek = i(worlds['week']);
     d.worldFloors.addAll(ints(worlds['floors']));
     d.worldBest.addAll(ints(worlds['best']));
+    if (j['event'] case final Map e) d.event.read(e);
     d.settings.addAll({
       for (final e in (j['settings'] as Map? ?? const {}).entries)
         '${e.key}': e.value,
@@ -286,6 +291,7 @@ class PlayerData {
     },
     'invites': inviteClaimed.toList()..sort(),
     'worlds': {'week': worldWeek, 'floors': worldFloors, 'best': worldBest},
+    if (event.id.isNotEmpty) 'event': event.toJson(),
   };
 
   static HeroElement? _element(String name) {

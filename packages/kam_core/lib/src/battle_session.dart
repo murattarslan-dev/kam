@@ -11,6 +11,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import 'arena.dart';
 import 'battle_stats.dart';
+import 'boss_event.dart';
 import 'market.dart';
 import 'player.dart';
 import 'progress_rules.dart';
@@ -98,6 +99,7 @@ class BattleRecord {
     this.rules = 1,
     this.lineup,
     this.world,
+    this.boss,
     this.setupJson,
     this.team = const [],
     required this.humans,
@@ -125,6 +127,9 @@ class BattleRecord {
 
   /// Üç Dünya bölümü: rakip (boss dahil) JSON'a yazılmaz, bölümden kurulur.
   final WorldRun? world;
+
+  /// Etkinliğin ortak boss'u.
+  final BossRun? boss;
   final Map<String, Object?>? setupJson;
 
   /// Hikayede oyuncunun kendi kahramanları (savaş açılırkenki gelişim).
@@ -161,6 +166,7 @@ class BattleRecord {
         miracles: w.miracles,
       );
     }
+    if (boss case final b?) return b.setup(team);
     return decodeSetup(setupJson!, heroById: coreHeroOf, tozById: coreTozOf);
   }
 
@@ -170,6 +176,7 @@ class BattleRecord {
     if (rules > 1) 'rules': rules,
     if (lineup != null) 'lineup': lineup!.toJson(),
     if (world != null) 'world': world!.toJson(),
+    if (boss != null) 'boss': boss!.toJson(),
     if (setupJson != null) 'setup': setupJson,
     if (team.isNotEmpty) 'team': [for (final u in team) encodeUnit(u)],
     'humans': [for (final s in humans) s.name],
@@ -190,6 +197,9 @@ class BattleRecord {
       lineup: StoryLineup.fromJson(j['lineup']),
       world: j['world'] is Map
           ? WorldRun.fromJson(Map<String, Object?>.from(j['world'] as Map))
+          : null,
+      boss: j['boss'] is Map
+          ? BossRun.fromJson(Map<String, Object?>.from(j['boss'] as Map))
           : null,
       setupJson: (j['setup'] as Map?)?.cast<String, Object?>(),
       team: [
@@ -289,6 +299,9 @@ BattleRecord startBattle(
       botSide: Side.b,
       bot: BotPreset.values[floor % BotPreset.values.length].personality,
     );
+  }
+  if (kind == 'boss') {
+    return d.startBoss(args['level'], args['team'], now, rng);
   }
   if (kind == 'copy') {
     // Dijital kopya (ganimetsiz): rakibin kayıtlı PvP takımı, sunucudaki

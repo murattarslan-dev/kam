@@ -45,6 +45,7 @@ enum PvpPick {
   world,
   worldTired,
   story,
+  boss,
 }
 
 class SetupScreen extends StatefulWidget {
@@ -564,6 +565,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       PvpPick.worldTired => tx('ÜÇ DÜNYA', 'THREE WORLDS'),
                       PvpPick.ranked => tx('SIRALAMA SAVAŞI', 'RANKED BATTLE'),
                       PvpPick.story => tx('HİKAYE SAVAŞI', 'STORY BATTLE'),
+                      PvpPick.boss => tx('ERLİK\'İN KAPISI', 'ERLIK\'S GATE'),
                       PvpPick.none =>
                         widget.practice
                             ? tx('HAZIRLIK MAÇI', 'PRACTICE MATCH')
@@ -597,7 +599,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       'Turnuva takımın · kopyan da bununla savaşır, herkes tam canla',
                       'Your tournament team · your copy fights with it too, everyone at full health',
                     ),
-                    PvpPick.world || PvpPick.story => tx(
+                    PvpPick.world || PvpPick.story || PvpPick.boss => tx(
                       'Takımını kur · herkes tam canla',
                       'Build your team · everyone at full health',
                     ),
