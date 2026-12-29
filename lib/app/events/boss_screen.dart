@@ -800,58 +800,43 @@ class _BossGateScreenState extends State<BossGateScreen> {
   );
 }
 
-/// Kapının yıkılan payı; çeyreklerde çentik.
+/// Kapının yıkılan payı: oyunun kemik uçlu çubuğu, çeyreklerde ulaşınca
+/// yanan bronz madalyonlar.
 class _GateBar extends StatelessWidget {
   const _GateBar(this.open);
 
   final double open;
 
+  static const _height = 38.0;
+  static const _mark = 13.0;
+
   @override
-  Widget build(BuildContext context) => Container(
-    height: 20,
-    decoration: BoxDecoration(
-      color: const Color(0xFF120B08),
-      border: Border.all(color: KamColors.bronze, width: 1.5),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(3),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: open,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF5E130C), Color(0xFFC4391B)],
+  Widget build(BuildContext context) => SizedBox(
+    height: _height,
+    child: LayoutBuilder(
+      builder: (context, box) {
+        // KamBar'ın oyuğu: yanlarda 13, üstte 9,5, altta 12 (36 noktada).
+        const k = _height / 36;
+        const side = 13 * k;
+        const middle = (9.5 * k + _height - 12 * k) / 2;
+        final inner = box.maxWidth - 2 * side;
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: KamBar(value: open, height: _height),
+            ),
+            for (var q = 1; q < BossRules.quarters; q++)
+              Positioned(
+                left: side + inner * q / BossRules.quarters - _mark / 2,
+                top: middle - _mark / 2,
+                child: KamMedallion(
+                  size: _mark,
+                  lit: open * BossRules.quarters >= q,
                 ),
               ),
-            ),
-          ),
-          Row(
-            children: [
-              for (var q = 1; q <= BossRules.quarters; q++)
-                Expanded(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: q == BossRules.quarters
-                          ? null
-                          : const Border(
-                              right: BorderSide(
-                                color: KamColors.bronze,
-                                width: 1.5,
-                              ),
-                            ),
-                    ),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     ),
   );
 }

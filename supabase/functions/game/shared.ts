@@ -81,9 +81,13 @@ export const PROLOGUE_CHAPTERS = 4;
 /// Savaş gücünü ve Önsöz'ün bitip bitmediğini herkesin okuduğu profile işler.
 export async function syncProfile(tx: Tx, id: string, state: Json, power: number) {
   const done = Number(state?.story?.done ?? 0) >= PROLOGUE_CHAPTERS;
-  await tx`update public.profiles set war_power = ${power}, prologue_done = ${done}
+  const frame = state?.look?.frame ?? null, title = state?.look?.title ?? null;
+  await tx`update public.profiles set war_power = ${power}, prologue_done = ${done},
+             frame = ${frame}, title = ${title}
            where id = ${id} and (war_power is distinct from ${power}
-             or prologue_done is distinct from ${done})`;
+             or prologue_done is distinct from ${done}
+             or frame is distinct from ${frame}
+             or title is distinct from ${title})`;
 }
 
 export function seed(): number {
