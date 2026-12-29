@@ -78,7 +78,8 @@ class _MailScreenState extends State<MailScreen> {
     }
     await showPrizeFlow(
       context,
-      title: tx('Turnuva ödülü', 'Tournament reward'),
+      // Elle yazılan postada kendi başlığı; turnuva ödülünde genel ad.
+      title: m.note('title') ?? tx('Turnuva ödülü', 'Tournament reward'),
       // Alınmış ödülde yalnız yarım kalan parça seçimi kalır.
       prize: m.claimed ? null : m.prize,
     );
