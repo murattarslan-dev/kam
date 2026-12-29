@@ -116,8 +116,9 @@ class PlayerData {
   int shelfDay = 0;
   final Map<String, int> shelfBought = {};
 
-  /// Parça kesesinin alındığı son hafta (ShelfRules.weekOf).
-  int pouchWeek = 0;
+  /// Sunucu Kristal Mağazası'nı açık tutuyor mu; istemci sekmeyi buna göre
+  /// gösterir. Değeri kaydedilmez, her yanıtta sunucunun kuralı yazılır.
+  bool shopOpen = false;
 
   /// Arena sıralama savaşı: günlük haklar ve rakip listesi.
   ArenaState arena = ArenaState();
@@ -201,7 +202,7 @@ class PlayerData {
     final shelf = j['shelf'] as Map? ?? const {};
     d.shelfDay = i(shelf['day']);
     d.shelfBought.addAll(ints(shelf['bought']));
-    d.pouchWeek = i(shelf['pouch']);
+    d.shopOpen = j['shop'] == true;
     d.arena = ArenaState.fromJson(
       (j['arena'] as Map?)?.cast<String, Object?>(),
     );
@@ -259,7 +260,8 @@ class PlayerData {
       'side': side,
     },
     'research': research.toList()..sort(),
-    'shelf': {'day': shelfDay, 'bought': shelfBought, 'pouch': pouchWeek},
+    'shelf': {'day': shelfDay, 'bought': shelfBought},
+    if (EconomyRules.crystalShopOpen) 'shop': true,
     'arena': arena.toJson(),
     'teams': teams,
     'settings': settings,
@@ -858,36 +860,96 @@ class PlayerData {
   int _refreshed(int now) =>
       ShelfRules.dayOf(now) == shelfDay ? (shelfBought[_refresh] ?? 0) : 0;
 
-  int shelfRefreshLeft(int now) =>
-      max(0, EconomyRules.shelfRefreshPerDay - _refreshed(now));
-
   /// Oyuncunun şu anki rafları.
   List<ShelfOffer> shelfOffers(int now) =>
       ShelfRules.offersFor(ShelfRules.dayOf(now), refresh: _refreshed(now));
 
-  /// Rafları kristalle yeniler: kahraman, cevher ve takas rafları değişir,
-  /// günlük hakları baştan başlar. Sandıkların hakkı değişmez.
+  /// Rafları kristalle yeniler: kahraman, cevher, takas ve kese rafları
+  /// değişir, hakları baştan başlar. Sandıkların hakkı değişmez. Sınırı yok.
   void refreshShelves(int now) {
     _rollShelfDay(now);
-    _need(shelfRefreshLeft(now) > 0, 'sold_out');
     _need(crystals >= EconomyRules.crystalShelfRefresh, 'not_enough');
     crystals -= EconomyRules.crystalShelfRefresh;
     for (final o in shelfOffers(now)) {
       if (ShelfRules.rotates(o.id)) shelfBought.remove(o.id);
     }
+    for (final k in PouchKind.values) {
+      shelfBought.remove(_pouchKey(k));
+    }
     shelfBought[_refresh] = (shelfBought[_refresh] ?? 0) + 1;
   }
 
-  bool pouchAvailable(int now) => pouchWeek != ShelfRules.weekOf(now);
+  static String _pouchKey(PouchKind k) => 'pouch_${k.name}';
 
-  /// Parça kesesi: tanınan bir kahramandan parça, haftada bir, kristalle.
-  Set<String> buyPouch(HeroDef h, int now) {
-    _need(revealed(h.id), 'bad_hero');
-    _need(pouchAvailable(now), 'sold_out');
+  /// Raftaki keseler: karışık sıradan, içinde tanınan kahraman olan ilk
+  /// birkaçı.
+  List<PouchKind> shelfPouches(int now) =>
+      ShelfRules.pouchOrder(ShelfRules.dayOf(now), refresh: _refreshed(now))
+          .where((k) => pouchHeroes(k).isNotEmpty)
+          .take(EconomyRules.shelfPouches)
+          .toList();
+
+  /// Keseden seçilebilen kahramanlar (siluet olanlar çıkmaz).
+  Iterable<HeroDef> pouchHeroes(PouchKind k) =>
+      coreHeroes.where((h) => k.allows(h) && revealed(h.id));
+
+  /// Raftaki her kese bir kez alınır; yenilenince yenileri gelir.
+  bool pouchSold(PouchKind k, int now) =>
+      ShelfRules.dayOf(now) == shelfDay && (shelfBought[_pouchKey(k)] ?? 0) > 0;
+
+  Set<String> buyPouch(PouchKind k, HeroDef h, int now) {
+    _rollShelfDay(now);
+    _need(shelfPouches(now).contains(k), 'bad_offer');
+    _need(k.allows(h) && revealed(h.id), 'bad_hero');
+    _need(!pouchSold(k, now), 'sold_out');
     _need(crystals >= EconomyRules.crystalPouch, 'not_enough');
     crystals -= EconomyRules.crystalPouch;
-    pouchWeek = ShelfRules.weekOf(now);
-    return addShards({h.id: ShelfRules.pouchShardsOf(h)});
+    shelfBought[_pouchKey(k)] = 1;
+    return addShards({h.id: k.shardsOf(h)});
+  }
+
+  static final List<HeroDef> _shopOrder = [...coreHeroes]..shuffle(Random(29));
+
+  /// Mağazada günün kahramanları: tanınanlar her gün üçer kayar, hepsi
+  /// sırayla gelir.
+  List<HeroDef> shopHeroes(int now) {
+    final known = [
+      for (final h in _shopOrder)
+        if (revealed(h.id)) h,
+    ];
+    const n = EconomyRules.shopHeroes;
+    final from = known.isEmpty ? 0 : ShelfRules.dayNumber(now) * n;
+    return [
+      for (var i = 0; i < min(n, known.length); i++)
+        known[(from + i) % known.length],
+    ];
+  }
+
+  static String _shopKey(HeroDef h) => 'shop_${h.id}';
+
+  bool shopSold(HeroDef h, int now) =>
+      ShelfRules.dayOf(now) == shelfDay && (shelfBought[_shopKey(h)] ?? 0) > 0;
+
+  /// Günün kahramanının parça paketi: kahraman başına günde bir.
+  Set<String> buyShopPack(HeroDef h, int now) {
+    _need(EconomyRules.crystalShopOpen, 'closed');
+    _rollShelfDay(now);
+    _need(shopHeroes(now).contains(h), 'bad_offer');
+    _need(!shopSold(h, now), 'sold_out');
+    _need(crystals >= EconomyRules.shopPackPrice, 'not_enough');
+    crystals -= EconomyRules.shopPackPrice;
+    shelfBought[_shopKey(h)] = 1;
+    return addShards({h.id: ShelfRules.shopShardsOf(h)});
+  }
+
+  /// Kahraman tecrübesi: sahip olunan, son seviyede olmayan kahramana.
+  void buyXp(XpPack p, HeroDef h) {
+    _need(EconomyRules.crystalShopOpen, 'closed');
+    _need(owns(h.id), 'bad_hero');
+    _need(levelOf(h.id) < XpRules.maxLevel, 'max_level');
+    _need(crystals >= p.price, 'not_enough');
+    crystals -= p.price;
+    xp[h.id] = min(xpOf(h.id) + p.xp, xpForLevel(XpRules.maxLevel));
   }
 
   static const _adChest = 'adChest';

@@ -172,6 +172,46 @@ class ShelfOffer {
 
 enum ShelfResult { ok, soldOut, notEnough }
 
+/// Raftaki parça keseleri: genel, takım ve sınıf (Murat 29 Ara).
+enum PouchKind {
+  any(),
+  gok(team: Team.gok),
+  yer(team: Team.yer),
+  yeralti(team: Team.yeralti),
+  onder(role: Role.onder),
+  vurucu(role: Role.vurucu),
+  kalkan(role: Role.kalkan),
+  yardimci(role: Role.yardimci);
+
+  const PouchKind({this.team, this.role});
+
+  final Team? team;
+  final Role? role;
+
+  bool allows(HeroDef h) =>
+      (team == null || h.team == team) && (role == null || h.role == role);
+
+  /// Bu keseden çıkan parça sayısı.
+  int shardsOf(HeroDef h) => switch ((this == any, h.role == Role.onder)) {
+    (true, true) => EconomyRules.pouchOnderShards,
+    (true, false) => EconomyRules.pouchShards,
+    (false, true) => EconomyRules.groupPouchOnderShards,
+    (false, false) => EconomyRules.groupPouchShards,
+  };
+}
+
+/// Kristal Mağazası'nın kahraman tecrübesi paketleri (Murat 29 Ara, deneme).
+enum XpPack {
+  small(10000, 40),
+  medium(50000, 160),
+  large(200000, 500);
+
+  const XpPack(this.xp, this.price);
+
+  final int xp;
+  final int price;
+}
+
 abstract final class ShelfRules {
   /// Raflar Türkiye saatiyle gece yarısı yenilenir (UTC+3, yaz saati yok).
   static const utcOffset = Duration(hours: 3);
@@ -192,10 +232,46 @@ abstract final class ShelfRules {
     return m.year * 10000 + m.month * 100 + m.day;
   }
 
-  /// Haftada bir kez satılan parça kesesinin verdiği parça.
-  static int pouchShardsOf(HeroDef h) => h.role == Role.onder
-      ? EconomyRules.pouchOnderShards
-      : EconomyRules.pouchShards;
+  /// Günün sıra sayısı (mağazanın kahramanları her gün üçer kayar).
+  static int dayNumber(int nowMs) =>
+      localOf(nowMs).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+
+  /// Mağaza paketinin verdiği parça.
+  static int shopShardsOf(HeroDef h) => h.role == Role.onder
+      ? EconomyRules.shopPackOnderShards
+      : EconomyRules.shopPackShards;
+
+  /// Kese çeşitlerinin o yenilemedeki karışık sırası; raf bundan baştan alır.
+  static List<PouchKind> pouchOrder(int day, {int refresh = 0}) =>
+      [...PouchKind.values]..shuffle(Random(1000000000 + _seed(day, refresh)));
+
+  /// Tohum 2^31'in altında kalır (web ve VM aynı sonucu versin).
+  static int _seed(int day, int n) => (day % 1000000) * 1000 + n % 1000;
+
+  /// [refresh] sırasındaki iki kahraman (günün kahramanı, cevherle satılan).
+  /// Herkes bir kez çıkmadan kimse yinelenmez; yeni turun ilk ikisi de önceki
+  /// turun son ikisinden farklıdır.
+  static (HeroDef, HeroDef) _heroesOf(int day, int refresh) {
+    final per = coreHeroes.length ~/ 2;
+    var order = [...coreHeroes]..shuffle(Random(day));
+    for (var e = 1; e <= refresh ~/ per; e++) {
+      final last = order.sublist(2 * per - 2);
+      final next = [...coreHeroes]..shuffle(Random(_seed(day, e)));
+      order = [...next.where((h) => !last.contains(h)), ...last];
+    }
+    final i = 2 * (refresh % per);
+    return (order[i], order[i + 1]);
+  }
+
+  /// [refresh] sırasındaki üç element; ikişerli turlarda altısı da çıkar.
+  static List<HeroElement> _elementsOf(int day, int refresh) {
+    final e = refresh ~/ 2;
+    final rng = Random(e == 0 ? day : _seed(day, e));
+    // İlk tur, günün kahraman karışımıyla aynı zardan sürer (eski raflar).
+    if (e == 0) [...coreHeroes].shuffle(rng);
+    final els = [...HeroElement.values]..shuffle(rng);
+    return els.sublist(3 * (refresh % 2), 3 * (refresh % 2) + 3);
+  }
 
   /// Kristalle yenilenince değişen raflar (sandıklar değişmez).
   static bool rotates(String offerId) => !offerId.startsWith('chest');
@@ -208,14 +284,10 @@ abstract final class ShelfRules {
   }
 
   /// Günün rafları (her gün değişen karışım; sunucu ve istemci aynı).
-  /// [refresh]: kristalle kaçıncı yenileme (0 ya da 1); yenilenen raflarda
-  /// günün önceki malları bir daha çıkmaz.
+  /// [refresh]: o gün kristalle kaçıncı yenileme (sınırsız).
   static List<ShelfOffer> offersFor(int day, {int refresh = 0}) {
-    final rng = Random(day);
-    final heroes = [...coreHeroes]..shuffle(rng);
-    final els = [...HeroElement.values]..shuffle(rng);
-    final dayHero = heroes[2 * refresh];
-    final oreHero = heroes[2 * refresh + 1];
+    final (dayHero, oreHero) = _heroesOf(day, refresh);
+    final els = _elementsOf(day, refresh);
     int shardPrice(HeroDef h) => h.role == Role.onder
         ? EconomyRules.tradeOnderShardValue
         : EconomyRules.marketShardPrice;
@@ -248,7 +320,7 @@ abstract final class ShelfRules {
         limit: EconomyRules.marketDailyShards,
       ),
       // İki cevher akçeyle.
-      for (final (i, e) in [els[3 * refresh], els[3 * refresh + 1]].indexed)
+      for (final (i, e) in els.take(2).indexed)
         ShelfOffer(
           id: 'ore$i',
           item: TradeItem.ore(e),
@@ -273,7 +345,7 @@ abstract final class ShelfRules {
         id: 'sell',
         item: const TradeItem.akce(),
         amount: EconomyRules.shelfOreBundlePrice,
-        price: TradeItem.ore(els[3 * refresh + 2]),
+        price: TradeItem.ore(els[2]),
         priceAmount: EconomyRules.shelfOreBundle,
         limit: EconomyRules.shelfOreLimit,
       ),
