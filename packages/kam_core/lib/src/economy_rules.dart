@@ -135,5 +135,15 @@ abstract final class EconomyRules {
 
   /// Kristal fiyatları (taslak; satış açılınca kesinleşir).
   static const crystalValuableChest = 100;
-  static const crystalHeroPack = 300;
+
+  /// Parça kesesi (Murat 29 Ara; eski 300 kristallik kahraman paketinin
+  /// yerine): seçilen bir kahramandan parça, haftada 1. Kahramanı açmak
+  /// yine hikaye şartı ister.
+  static const crystalPouch = 150;
+  static const pouchShards = 10;
+  static const pouchOnderShards = 5;
+
+  /// Rafları yenileme (Murat 29 Ara): günün kahramanı ve cevherleri değişir.
+  static const crystalShelfRefresh = 20;
+  static const shelfRefreshPerDay = 1;
 }

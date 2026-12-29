@@ -62,11 +62,7 @@ abstract final class WorldRules {
       : ChestKind.daily;
 
   /// Haftanın kimliği: Türkiye saatiyle o haftanın pazartesisi (yyyymmdd).
-  static int weekOf(int nowMs) {
-    final t = ShelfRules.localOf(nowMs);
-    final m = DateTime.utc(t.year, t.month, t.day - (t.weekday - 1));
-    return m.year * 10000 + m.month * 100 + m.day;
-  }
+  static int weekOf(int nowMs) => ShelfRules.weekOf(nowMs);
 
   /// Haftanın bitmesine kalan süre.
   static Duration untilReset(int nowMs) {

@@ -27,9 +27,31 @@ class Shelves extends ChangeNotifier {
 
   static Duration untilRefresh() => ShelfRules.untilRefresh(_s.now());
 
-  static List<ShelfOffer> offersFor(int day) => ShelfRules.offersFor(day);
+  List<ShelfOffer> get today => _s.data.shelfOffers(_s.now());
 
-  List<ShelfOffer> get today => offersFor(ShelfRules.dayOf(_s.now()));
+  /// Bugün kristalle yenileme hakkı kaldı mı.
+  bool get canRefresh => _s.data.shelfRefreshLeft(_s.now()) > 0;
+
+  /// Bu haftanın parça kesesi duruyor mu.
+  bool get pouchAvailable => _s.data.pouchAvailable(_s.now());
+
+  /// Kesede seçilebilen kahraman mı (siluet olanlar seçilemez).
+  bool pouchAllows(String heroId) => _s.data.revealed(heroId);
+
+  Future<ShelfResult> refresh() async =>
+      _result(await _s.call('shelf_refresh'));
+
+  Future<ShelfResult> buyPouch(String heroId, {Set<String>? opened}) async {
+    final r = await _s.call('pouch_buy', {'hero': heroId});
+    if (r.ok) opened?.addAll(r.opened);
+    return _result(r);
+  }
+
+  static ShelfResult _result(GameReply r) => r.ok
+      ? ShelfResult.ok
+      : r.error == 'sold_out'
+      ? ShelfResult.soldOut
+      : ShelfResult.notEnough;
 
   int leftOf(ShelfOffer o) => _s.data.shelfLeft(o, _s.now());
 
