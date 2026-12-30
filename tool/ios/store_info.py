@@ -68,7 +68,9 @@ No sign-in is needed: the game creates an anonymous account on first launch. \
 Linking Google or Apple is optional (Profile > Account).
 Account deletion: Profile > Account.
 Chat: messages are filtered, and players can report and block each other.
-This iOS version has no ads and no in-app purchases.
+This iOS version has no ads. The only in-app purchases are four consumable \
+crystal packs: Market tab > Crystals, after the first prologue chapter. Contents \
+and odds of chests bought with crystals are shown on the chest before purchase.
 An internet connection is required. The prologue starts right away; chat, clans \
 and rankings open once the prologue is finished."""
 

@@ -1,6 +1,6 @@
 /// Kristal paketleri (Murat 22 Ara: gerçek parayla yalnız kristal satılır).
 ///
-/// [CrystalPack.id] Google Play'deki ürün kimliğidir (tüketilebilir, bir
+/// [CrystalPack.id] Google Play ve App Store'daki ürün kimliğidir (tüketilebilir, bir
 /// kerelik ürün). Fiyat burada durmaz: mağaza oyuncunun para biriminde
 /// verir. Kristali sunucu, satın almanın imzasını doğruladıktan sonra ekler
 /// (supabase/functions/game/iap.ts → `iap_grant`).

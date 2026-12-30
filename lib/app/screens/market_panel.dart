@@ -809,9 +809,11 @@ class _ShelvesViewState extends State<_ShelvesView> {
       tx('Rafları yenile', 'Refresh the shelves'),
       tx(
         '$price kristale kahraman, cevher, takas ve kese rafları değişsin mi? '
-            'Sandıklar aynı kalır.',
+            'Sandıklar aynı kalır. Yeni gelenler rastgeledir; bir raftaki '
+            'her çeşidin gelme olasılığı eşittir.',
         'Change the hero, ore, exchange and pouch shelves for $price '
-            'crystals? Chests stay the same.',
+            'crystals? Chests stay the same. New offers are random, and every '
+            'kind on a shelf is equally likely.',
       ),
     );
     if (!ok || _busy != null) return;

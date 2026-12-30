@@ -88,10 +88,11 @@ class CrystalShopView extends StatelessWidget {
               Text(
                 tx(
                   'Kristalle kadronun canını doldurabilir, değerli sandık ve '
-                      'çıkartma seti alabilirsin. Ödeme Google Play üzerinden '
-                      'yapılır.',
+                      'çıkartma seti alabilirsin. Ödeme ${store.storeName} '
+                      'üzerinden yapılır.',
                   'Use crystals to heal your squad, buy valuable chests and '
-                      'sticker sets. Payment is handled by Google Play.',
+                      'sticker sets. Payment is handled by '
+                      '${store.storeName}.',
                 ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
@@ -230,7 +231,7 @@ String _pct(double v) {
   return tx('%${s.replaceAll('.', ',')}', '$s%');
 }
 
-/// Sandıktan ne, hangi olasılıkla çıkar (Google Play kuralı: rastgele içerik
+/// Sandıktan ne, hangi olasılıkla çıkar (Google Play ve App Store kuralı: rastgele içerik
 /// satın almadan önce açıkça gösterilir). Oranlar çekilişin kendi
 /// kuralından hesaplanır.
 Future<void> showChestOdds(BuildContext context, ChestKind kind) {

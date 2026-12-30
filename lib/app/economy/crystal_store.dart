@@ -2,8 +2,8 @@
 ///
 /// Satış ancak mağazada ürünler açıksa ve sunucu satışı açtıysa görünür;
 /// ikisinden biri yoksa [offers] boştur ve arayüz Kristal sekmesini hiç
-/// göstermez. Kristali sunucu verir: Play'in imzalı kaydı `iap_claim` ile
-/// gider, sunucu doğrular ve ekler, sonra satın alma Play'de kapatılır.
+/// göstermez. Kristali sunucu verir: mağazanın imzalı kaydı `iap_claim` ile
+/// gider, sunucu doğrular ve ekler, sonra satın alma mağazada kapatılır.
 /// Arada bağlantı koparsa ya da gecikmeli ödeme uygulama kapalıyken
 /// onaylanırsa kayıt, uygulama açılınca veya öne gelince yeniden gönderilir.
 library;
@@ -63,6 +63,10 @@ class CrystalStore extends ChangeNotifier {
 
   List<CrystalOffer> get offers => _offers;
 
+  /// Ödemeyi alan mağazanın adı.
+  String get storeName =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 'App Store' : 'Google Play';
+
   bool get open => _offers.isNotEmpty;
 
   /// Ödeme ekranı açık ya da kristali bekleyen paket.
@@ -98,7 +102,9 @@ class CrystalStore extends ChangeNotifier {
       _sub = b.events.listen(_onEvent, onError: (_) => _setBuying(null));
       final list = await b.products(crystalPackById.keys.toSet());
       if (list.isEmpty) return;
-      final status = await GameServer.instance.call('iap_status');
+      final status = await GameServer.instance.call('iap_status', {
+        'store': b.store,
+      });
       if (status.result['open'] != true || _account != account) return;
       final price = {for (final p in list) p.id: p.price};
       _offers = [
@@ -163,6 +169,7 @@ class CrystalStore extends ChangeNotifier {
 
   Future<void> _claim(StoreEvent e) async {
     final r = await GameServer.instance.call('iap_claim', {
+      'store': _billing!.store,
       'data': e.data,
       'signature': e.signature,
     });
@@ -171,10 +178,19 @@ class CrystalStore extends ChangeNotifier {
       debugPrint('Kristal verilemedi: ${r.error}');
       // Bu telefonda başka oyun hesabıyla alınmış: o hesap açılınca gelir.
       if (r.error != 'other_account') _news.add((CrystalNews.failed, 0));
+      // Parası geri verilmiş alım ya da sınırı aşan ücretsiz TestFlight
+      // denemesi hiç kristal vermez; her açılışta yeniden sorulmasın.
+      if (const {'refunded', 'sandbox_limit'}.contains(r.error)) {
+        await _close(e);
+      }
       return;
     }
     final n = (r.result['crystals'] as num?)?.toInt() ?? 0;
     if (n > 0) _news.add((CrystalNews.received, n));
+    await _close(e);
+  }
+
+  Future<void> _close(StoreEvent e) async {
     try {
       await _billing!.consume(e);
     } catch (err) {

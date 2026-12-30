@@ -6,9 +6,14 @@
 // kayıt ikinci kez kristal vermez. Uygulama, cevap gelince satın almayı
 // Play'de tüketir; cevap gelmezse sonraki açılışta yeniden yollar.
 //
+// iPhone'da kayıt Apple'ın imzaladığı JWS'tir (iap_apple.ts). TestFlight ve
+// App Store incelemesi "Sandbox" kaydı yollar: para alınmaz, kristal yine
+// verilir. Herkes TestFlight'a girebildiği için bu alımların günlük sınırı var.
+//
 // Play'de 3 gün içinde tüketilmeyen satın alma kendiliğinden iade edilir;
 // bu yüzden reddedilen kayıtta oyuncunun parası yanmaz.
 
+import { readAppleTransaction } from "./iap_apple.ts";
 import { verifyPlaySignature } from "./iap_verify.ts";
 import { Core, Json, lockStates, RuleError, runCore, saveState, sql } from "./shared.ts";
 
@@ -19,18 +24,22 @@ const PLAY_KEY =
 
 const PACKAGE = "com.murattarslan.kam";
 
+/// Ücretsiz App Store deneme alımı, oyuncu başına 24 saatte.
+const SANDBOX_PER_DAY = 5;
+
+interface Purchase {
+  store: "google" | "apple";
+  product: string;
+  quantity: number;
+  /// purchases.receipt_id: tekil.
+  receipt: string;
+  sandbox: boolean;
+}
+
 export const IAP_ACTIONS = new Set(["iap_status", "iap_claim"]);
 
-export async function iapAction(
-  k: Core,
-  uid: string,
-  action: string,
-  a: Json,
-  now: number,
-): Promise<Json> {
-  if (action === "iap_status") return { result: { open: PLAY_KEY !== "" } };
+async function readPlay(uid: string, a: Json): Promise<Purchase> {
   if (!PLAY_KEY) throw new RuleError("iap_closed");
-
   const data = typeof a.data === "string" ? a.data : "";
   const signature = typeof a.signature === "string" ? a.signature : "";
   if (!data || data.length > 4000 || !signature) throw new RuleError("bad_args");
@@ -42,23 +51,71 @@ export async function iapAction(
   // 0: ödendi. Bekleyen (nakit vb.) satın alma ödenince yeniden gelir.
   if (p.purchaseState !== 0) throw new RuleError("pending");
   if (p.obfuscatedAccountId !== uid) throw new RuleError("other_account");
-  const quantity = Math.max(1, Number(p.quantity ?? 1));
+  return {
+    store: "google",
+    product: p.productId,
+    quantity: Math.max(1, Number(p.quantity ?? 1)),
+    receipt: p.purchaseToken,
+    sandbox: false,
+  };
+}
+
+async function readApple(uid: string, a: Json): Promise<Purchase> {
+  const jws = typeof a.data === "string" ? a.data : "";
+  // Üç sertifika başlıkta geldiği için Play kaydından uzundur.
+  if (!jws || jws.length > 20000) throw new RuleError("bad_args");
+  const t = await readAppleTransaction(jws);
+  if (!t) throw new RuleError("bad_signature");
+  const sandbox = t.environment === "Sandbox";
+  if (
+    t.bundleId !== PACKAGE || !t.transactionId || t.type !== "Consumable" ||
+    (!sandbox && t.environment !== "Production")
+  ) throw new RuleError("bad_purchase");
+  // Apple parayı geri vermiş.
+  if (t.revocationDate) throw new RuleError("refunded");
+  if (t.appAccountToken?.toLowerCase() !== uid) throw new RuleError("other_account");
+  return {
+    store: "apple",
+    product: t.productId,
+    quantity: Math.max(1, Number(t.quantity ?? 1)),
+    receipt: (sandbox ? "sandbox:" : "") + t.transactionId,
+    sandbox,
+  };
+}
+
+export async function iapAction(
+  k: Core,
+  uid: string,
+  action: string,
+  a: Json,
+  now: number,
+): Promise<Json> {
+  const apple = a.store === "apple";
+  if (action === "iap_status") return { result: { open: apple || PLAY_KEY !== "" } };
+  const p = apple ? await readApple(uid, a) : await readPlay(uid, a);
 
   return await sql.begin(async (tx) => {
     const st = (await lockStates(tx, [uid])).get(uid)!;
     const out = runCore(k, st.data, "iap_grant", {
-      product: p.productId,
-      quantity,
+      product: p.product,
+      quantity: p.quantity,
     }, now);
     if (out.error) throw new RuleError(out.error);
     // Satır eklenince purchases_mail tetikleyicisi alındı postasını yazar.
     const added = await tx`insert into public.purchases
         (player_id, store, product_id, receipt_id)
-      values (${uid}, 'google', ${p.productId}, ${p.purchaseToken})
+      values (${uid}, ${p.store}, ${p.product}, ${p.receipt})
       on conflict (receipt_id) do nothing returning id`;
     if (!added.length) {
       // Daha önce verildi, cevap uygulamaya ulaşmamış: yalnız tüketilsin.
       return { state: st.data, rev: st.rev, result: { crystals: 0, already: true } };
+    }
+    if (p.sandbox) {
+      const [{ n }] = await tx`select count(*)::int as n from public.purchases
+        where player_id = ${uid} and receipt_id like 'sandbox:%'
+          and created_at > now() - interval '1 day'`;
+      // Hata satırı da geri alır; uygulama kaydı kapatır.
+      if (n > SANDBOX_PER_DAY) throw new RuleError("sandbox_limit");
     }
     const rev = await saveState(tx, uid, out, st, "iap_claim");
     return { state: out.state, rev, result: out.result };
