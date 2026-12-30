@@ -1,5 +1,6 @@
 /// Kritik zamanlama halkası (Murat 30 Ara): kritik vuruş hemen inmez.
-/// Hedefin üstünde halka büyüyüp küçülür; oyuncu dokunduğu andaki genişliği
+/// Hedefin üstünde nişangah (dört kenarından merkeze çizgi uzanan halka,
+/// Murat 30 Ara) büyüyüp küçülür; oyuncu dokunduğu andaki genişliği
 /// çarpanı verir (en geniş ×1,5, en dar ×2,5). Hiç dokunmazsa ×1,5.
 library;
 
@@ -112,8 +113,8 @@ class _CritRingState extends State<CritRing> with TickerProviderStateMixin {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: tx(
-      'Kritik vuruş: halka daralınca dokun',
-      'Critical hit: tap when the ring is tight',
+      'Kritik vuruş: nişangah daralınca dokun',
+      'Critical hit: tap when the crosshair is tight',
     ),
     onTap: _tap,
     child: Listener(
@@ -135,7 +136,10 @@ class _CritRingState extends State<CritRing> with TickerProviderStateMixin {
               hold: _hold.value,
               result: r,
               title: tx('KRİTİK!', 'CRITICAL!'),
-              hint: tx('Halka daralınca dokun', 'Tap when the ring is tight'),
+              hint: tx(
+                'Nişangah daralınca dokun',
+                'Tap when the crosshair is tight',
+              ),
             ),
           );
         },
@@ -181,6 +185,30 @@ class _RingPainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: center, radius: radius * 2.4)),
     );
 
+    // Dört yönün çizgisi: [from] ve [to] merkeze uzaklık.
+    void ticks(double from, double to, Color c, double w) {
+      for (final d in const [
+        Offset(0, -1),
+        Offset(1, 0),
+        Offset(0, 1),
+        Offset(-1, 0),
+      ]) {
+        for (final (extra, color) in [
+          (2.5, Colors.black.withValues(alpha: 0.55 * c.a)),
+          (0.0, c),
+        ]) {
+          canvas.drawLine(
+            center + d * from,
+            center + d * to,
+            Paint()
+              ..strokeWidth = w + extra
+              ..strokeCap = StrokeCap.round
+              ..color = color,
+          );
+        }
+      }
+    }
+
     // Sabit hedef aralığı: ×1,5 dış çember, ×2,5 iç çember.
     final inner = radius * _tight;
     final band = Path()
@@ -208,7 +236,7 @@ class _RingPainter extends CustomPainter {
     }
 
     circle(radius, _wideColor.withValues(alpha: 0.75), 1.5);
-    canvas.drawCircle(center, inner, Paint()..color = const Color(0x55FF5A2A));
+    canvas.drawCircle(center, inner, Paint()..color = const Color(0x40FF5A2A));
     circle(inner, const Color(0xFFFF6A3A), 2.5);
 
     // Hareketli halka.
@@ -223,7 +251,15 @@ class _RingPainter extends CustomPainter {
         ..color = color.withValues(alpha: 0.3)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
-    circle(r, color, 5);
+    circle(r, color, 4);
+    // Çizgiler halkanın biraz dışından başlar, merkeze yaklaşır ama değmez.
+    ticks(r * 1.16, r * 0.45, color, 3.5);
+    canvas.drawCircle(
+      center,
+      4.5,
+      Paint()..color = Colors.black.withValues(alpha: 0.55),
+    );
+    canvas.drawCircle(center, 3, Paint()..color = const Color(0xFFFF6A3A));
     if (result != null) {
       canvas.drawCircle(
         center,
