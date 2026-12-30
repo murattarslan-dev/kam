@@ -15,6 +15,7 @@ import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
 import '../widgets/parchment.dart';
 import 'credits_screen.dart';
+import 'splash_screen.dart';
 import '../analytics/play_log.dart';
 
 /// Ayarlar (profilin sağ üstündeki çarktan açılır): ses, görüntü, dil, hakkında.
@@ -159,6 +160,8 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 20),
+        const _DeleteAccount(),
       ],
     );
   }
@@ -200,6 +203,75 @@ Future<void> _sendFeedback(BuildContext context) async {
             'Could not send it. Try again shortly.',
           ),
     warn: !ok,
+  );
+}
+
+/// Hesap silme, sayfanın en altında sönük bir satır (Murat 30 Ara: göz önünde
+/// durmasın). KALDIRMA ve adını değiştirme: App Store ve Google Play, hesabın
+/// oyunun içinden silinebilmesini zorunlu tutuyor. Yolu değişirse
+/// site/hesap-silme/index.html de güncellenir.
+class _DeleteAccount extends StatefulWidget {
+  const _DeleteAccount();
+
+  @override
+  State<_DeleteAccount> createState() => _DeleteAccountState();
+}
+
+class _DeleteAccountState extends State<_DeleteAccount> {
+  bool _deleting = false;
+
+  Future<void> _delete() async {
+    final session = AppScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final failed = context.tx(
+      'Hesap silinemedi. İnternetini kontrol edip yeniden dene.',
+      "Your account couldn't be deleted. Check your connection and try again.",
+    );
+    final sure = await showParchmentDialog<bool>(
+      context,
+      title: context.tx('Hesabını sil', 'Delete account'),
+      message: context.tx(
+        'Kahramanların, ilerlemen, mesajların ve arkadaşların kalıcı olarak '
+            'silinir. Bu işlem geri alınamaz.',
+        'Your heroes, progress, messages and friends will be permanently '
+            'deleted. This cannot be undone.',
+      ),
+      actions: [
+        ParchmentAction(L.of(context).cancel, false, primary: true),
+        ParchmentAction(context.tx('Hesabı sil', 'Delete'), true),
+      ],
+    );
+    if (sure != true || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await session.deleteAccount();
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          settings: const Seen('acilis'),
+          builder: (_) => const SplashScreen(),
+        ),
+        (_) => false,
+      );
+    } catch (e) {
+      debugPrint('Hesap silme hatası: $e');
+      messenger.showSnackBar(parchmentSnack(failed));
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: TextButton(
+      onPressed: _deleting ? null : _delete,
+      style: TextButton.styleFrom(foregroundColor: KamColors.boneDim),
+      child: Text(
+        _deleting
+            ? context.tx('Siliniyor...', 'Deleting...')
+            : context.tx('Hesabı sil', 'Delete account'),
+        style: const TextStyle(fontSize: 13),
+      ),
+    ),
   );
 }
 
