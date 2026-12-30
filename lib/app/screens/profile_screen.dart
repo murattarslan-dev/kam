@@ -24,7 +24,6 @@ import '../pvp/pvp_lobby.dart';
 import '../pvp/pvp_service.dart';
 import '../pvp/watch_battle.dart';
 import 'settings_screen.dart';
-import 'splash_screen.dart';
 import '../profile/gifts.dart';
 import '../profile/looks.dart';
 import '../profile/player_avatar.dart';
@@ -1562,7 +1561,6 @@ class _AccountPanel extends StatefulWidget {
 
 class _AccountPanelState extends State<_AccountPanel> {
   LinkProvider? _busy;
-  bool _deleting = false;
   bool _claiming = false;
 
   static final _privacyUrl = Uri.parse(
@@ -1598,46 +1596,6 @@ class _AccountPanelState extends State<_AccountPanel> {
       await claimLinkReward(context);
     } finally {
       if (mounted) setState(() => _claiming = false);
-    }
-  }
-
-  Future<void> _delete() async {
-    final session = AppScope.read(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    final failed = context.tx(
-      'Hesap silinemedi. İnternetini kontrol edip yeniden dene.',
-      "Your account couldn't be deleted. Check your connection and try again.",
-    );
-    final sure = await showParchmentDialog<bool>(
-      context,
-      title: context.tx('Hesabını sil', 'Delete account'),
-      message: context.tx(
-        'Kahramanların, ilerlemen, mesajların ve arkadaşların kalıcı olarak '
-            'silinir. Bu işlem geri alınamaz.',
-        'Your heroes, progress, messages and friends will be permanently '
-            'deleted. This cannot be undone.',
-      ),
-      actions: [
-        ParchmentAction(L.of(context).cancel, false, primary: true),
-        ParchmentAction(context.tx('Hesabı sil', 'Delete'), true),
-      ],
-    );
-    if (sure != true || !mounted) return;
-    setState(() => _deleting = true);
-    try {
-      await session.deleteAccount();
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          settings: const Seen('acilis'),
-          builder: (_) => const SplashScreen(),
-        ),
-        (_) => false,
-      );
-    } catch (e) {
-      debugPrint('Hesap silme hatası: $e');
-      messenger.showSnackBar(parchmentSnack(failed));
-      if (mounted) setState(() => _deleting = false);
     }
   }
 
@@ -1758,29 +1716,14 @@ class _AccountPanelState extends State<_AccountPanel> {
             ),
           ],
           const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              TextButton(
-                onPressed: () => launchUrl(
-                  _privacyUrl,
-                  mode: LaunchMode.externalApplication,
-                ),
-                style: TextButton.styleFrom(foregroundColor: KamColors.boneDim),
-                child: Text(
-                  context.tx('Gizlilik politikası', 'Privacy policy'),
-                ),
-              ),
-              TextButton(
-                onPressed: _deleting || _busy != null ? null : _delete,
-                style: TextButton.styleFrom(foregroundColor: KamColors.boneDim),
-                child: Text(
-                  _deleting
-                      ? context.tx('Siliniyor...', 'Deleting...')
-                      : context.tx('Hesabı sil', 'Delete account'),
-                ),
-              ),
-            ],
+          // Hesap silme Ayarlar'ın en altında (settings_screen.dart).
+          Center(
+            child: TextButton(
+              onPressed: () =>
+                  launchUrl(_privacyUrl, mode: LaunchMode.externalApplication),
+              style: TextButton.styleFrom(foregroundColor: KamColors.boneDim),
+              child: Text(context.tx('Gizlilik politikası', 'Privacy policy')),
+            ),
           ),
         ],
       ),

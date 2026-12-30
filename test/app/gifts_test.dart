@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kam/app/audio/sfx.dart';
 import 'package:kam/app/l10n/gen/app_localizations.dart';
 import 'package:kam/app/screens/profile_screen.dart';
+import 'package:kam/app/screens/settings_screen.dart';
 import 'package:kam/app/server/game_server.dart';
 import 'package:kam/app/session.dart';
 import 'package:kam/app/theme.dart';
@@ -92,7 +93,11 @@ void main() {
     }
   });
 
-  Future<void> open(WidgetTester tester, {required bool linked}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    required bool linked,
+    Widget home = const ProfileScreen(),
+  }) async {
     tester.view.physicalSize = const Size(824, 2012);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -109,7 +114,7 @@ void main() {
             locale: const Locale('tr'),
             localizationsDelegates: L.localizationsDelegates,
             supportedLocales: L.supportedLocales,
-            home: const ProfileScreen(),
+            home: home,
           ),
         ),
       ),
@@ -240,5 +245,33 @@ void main() {
     expect(find.text('KOD GİR'), findsNothing);
     await close(tester);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('hesap silme profilde değil, ayarların en altında', (
+    tester,
+  ) async {
+    await open(tester, linked: true);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Gizlilik politikası'), findsOneWidget);
+    expect(find.text('Hesabı sil'), findsNothing);
+    await shot(tester, 'profil_alt');
+    await close(tester);
+
+    await open(tester, linked: true, home: const SettingsScreen());
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Hesabı sil').hitTestable(), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+    await tester.pump(const Duration(seconds: 1));
+    final delete = find.text('Hesabı sil');
+    expect(delete.hitTestable(), findsOneWidget);
+    await shot(tester, 'ayarlar_alt');
+
+    // Tek dokunuş silmez, önce sorar.
+    await tester.tap(delete);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Bu işlem geri alınamaz.'), findsOneWidget);
+    await shot(tester, 'onay');
+    await close(tester);
   });
 }
