@@ -101,14 +101,25 @@ class PvpLobby {
   // --------------------------------------------------------- savaş başı
 
   /// İki taraf hazır: "Sırayı rakibe ver" penceresi (10 sn), sonra savaş.
+  /// Pencereyi yalnız savaşın başlaması (ya da iptali) kapatır; "Tamam",
+  /// geri tuşu ya da dışına dokunmak oyuncuyu savaşın dışında bırakırdı.
   static Future<void> ready(BuildContext context, String battleId) async {
     final row = await showParchmentDialog<Map<String, dynamic>>(
       context,
       barrierDismissible: false,
       title: tx('Rakip hazır', 'Rival ready'),
       content: _GentlemanPanel(battleId: battleId),
+      actions: const [],
     );
-    if (row == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (row == null) {
+      _snack(
+        context,
+        tx('Savaş iptal edildi.', 'The battle was cancelled.'),
+        warn: true,
+      );
+      return;
+    }
     await play(context, row);
   }
 
@@ -643,10 +654,7 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
       setState(() => _left = (_left - 1).clamp(0, 10));
       if (_left == 0) {
         final setup = await PvpService.begin(widget.battleId);
-        if (setup != null) {
-          final row = await PvpService.fetchBattle(widget.battleId);
-          if (row != null) _finish(row);
-        }
+        await _refresh(started: setup != null);
       }
     });
     PvpService.fetchBattle(widget.battleId).then((row) async {
@@ -663,9 +671,23 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
 
   void _check(Map<String, dynamic> row) {
     if (row['phase'] == 'savas') _finish(row);
+    // Rakip son anda vazgeçti: savaş hiç başlamayacak.
+    if (row['status'] == 'iptal') _finish(null);
   }
 
-  void _finish(Map<String, dynamic> row) {
+  /// Satırı sunucudan okur. Bağlantı yoksa pencere açık kalır; süre bitince
+  /// saniyede bir yeniden denenir.
+  Future<void> _refresh({bool started = false}) async {
+    try {
+      final row = await PvpService.fetchBattle(widget.battleId);
+      if (row == null) return;
+      started ? _finish(row) : _check(row);
+    } catch (e) {
+      debugPrint('PvP: savaş satırı okunamadı: $e');
+    }
+  }
+
+  void _finish(Map<String, dynamic>? row) {
     if (_done || !mounted) return;
     _done = true;
     Navigator.of(context).pop(row);
@@ -675,8 +697,7 @@ class _GentlemanPanelState extends State<_GentlemanPanel> {
     if (_pressed) return;
     setState(() => _pressed = true);
     await PvpService.giveTurn(widget.battleId);
-    final row = await PvpService.fetchBattle(widget.battleId);
-    if (row != null) _check(row);
+    await _refresh();
   }
 
   @override
