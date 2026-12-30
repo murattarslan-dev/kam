@@ -551,6 +551,11 @@ String unitName(BattleState s, String id) {
   );
 }
 
+/// Halkada tutturulan kritik çarpanı: " ×2,3"; halkasız kritikte boş.
+String critTimes(int? percent) => percent == null
+    ? ''
+    : ' ×${(percent / 100).toStringAsFixed(1).replaceAll('.', tx(',', '.'))}';
+
 String? eventText(BattleState s, BattleEvent e) => switch (e) {
   SiraStarted(:final side, :final sira, :final round) => tx(
     '— Tur $round, sıra $sira: ${side == arenaMe ? 'Sen' : 'Rakip'} —',
@@ -564,11 +569,11 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
           )
         : tx(
             '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
-                '${kamNum(d.amount)}${d.crit ? ' KRİTİK' : ''}'
+                '${kamNum(d.amount)}${d.crit ? ' KRİTİK${critTimes(d.critPercent)}' : ''}'
                 '${d.redirected ? ' (öfke körlüğü, dostuna!)' : ''}'
                 '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
             '${unitName(s, d.sourceId)} › ${unitName(s, d.targetId)}: '
-                '${kamNum(d.amount)}${d.crit ? ' CRIT' : ''}'
+                '${kamNum(d.amount)}${d.crit ? ' CRIT${critTimes(d.critPercent)}' : ''}'
                 '${d.redirected ? ' (blind rage, hit an ally!)' : ''}'
                 '${d.cause == null ? '' : ' [${sourceName(d.cause!)}]'}',
           ),

@@ -77,6 +77,12 @@ abstract final class Rules {
   static const baseMissChance = 0.03;
   static const critMultiplier = 1.5;
 
+  /// Zamanlama halkası (Murat 30 Ara): oyuncunun kritiğinin çarpanı, yüzde
+  /// olarak. Halka en genişken dokununca en az, en darken en çok; dokunmazsa
+  /// (ve botta) [critMultiplier].
+  static const critRingMin = 150;
+  static const critRingMax = 250;
+
   static const elementStrong = 1.5;
   static const elementWeak = 0.5;
   static const elementFeedBonus = 0.20;

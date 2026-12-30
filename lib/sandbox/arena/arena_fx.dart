@@ -918,7 +918,7 @@ class ArenaFx {
     floats.add(
       FloatText(
         t.id,
-        '−${kamNum(d.amount)}${d.crit ? '!' : ''}',
+        '−${kamNum(d.amount)}${d.crit ? '!${critTimes(d.critPercent)}' : ''}',
         d.crit ? const Color(0xFFFFB13B) : const Color(0xFFFF5A4A),
         now,
         big: d.crit,

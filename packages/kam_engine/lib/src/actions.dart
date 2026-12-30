@@ -17,6 +17,7 @@ class Attack extends BattleAction {
     required this.attackerId,
     required this.targetId,
     this.power = false,
+    this.critPercent,
   });
 
   final String attackerId;
@@ -24,7 +25,32 @@ class Attack extends BattleAction {
 
   /// Güçlü vuruş: Kut harcar, daha sert vurur (BattleSetup.tactics).
   final bool power;
+
+  /// Bu hamledeki kritiklerin halkada tutturulan çarpanı, yüzde olarak
+  /// (Rules.critRingMin-critRingMax). Kritik çıkmazsa işlemez.
+  final int? critPercent;
 }
+
+/// Hamlenin halkada tutturulan çarpanla aynısı (saldırı ve Töz dışında
+/// değişmez).
+BattleAction withCritPercent(BattleAction action, int percent) =>
+    switch (action) {
+      Attack a => Attack(
+        a.side,
+        attackerId: a.attackerId,
+        targetId: a.targetId,
+        power: a.power,
+        critPercent: percent,
+      ),
+      UseToz t => UseToz(
+        t.side,
+        unitId: t.unitId,
+        index: t.index,
+        targetId: t.targetId,
+        critPercent: percent,
+      ),
+      _ => action,
+    };
 
 /// Siper: kahraman saldırı hakkını ve Kut'u harcar, rakibin sonraki
 /// sırasında daha az hasar alır (BattleSetup.tactics).
@@ -40,6 +66,7 @@ class UseToz extends BattleAction {
     required this.unitId,
     required this.index,
     this.targetId,
+    this.critPercent,
   });
 
   final String unitId;
@@ -47,6 +74,9 @@ class UseToz extends BattleAction {
   /// 1 ya da 2 (kahramanın kendi Töz'leri), 3 takılı Töz.
   final int index;
   final String? targetId;
+
+  /// [Attack.critPercent] ile aynı; çok vuruşlu Töz'de hepsine işler.
+  final int? critPercent;
 }
 
 class Evolve extends BattleAction {
@@ -200,6 +230,7 @@ class DamageDealt extends BattleEvent {
     required this.miss,
     this.redirected = false,
     this.cause,
+    this.critPercent,
   });
 
   final String sourceId;
@@ -213,6 +244,9 @@ class DamageDealt extends BattleEvent {
 
   /// Töz ya da mucize kimliği; düz saldırıda null.
   final String? cause;
+
+  /// Zamanlama halkasında tutturulan çarpan (yüzde); halkasız kritikte null.
+  final int? critPercent;
 }
 
 class UnitDied extends BattleEvent {
