@@ -892,13 +892,18 @@ class _ArenaPainter extends CustomPainter {
       }
     }
     if (burning) {
-      final left = lit ? 1.0 : ((u.burnUntil - now) / 0.5).clamp(0.0, 1.0);
-      for (var i = 0; i < 6; i++) {
-        final cyc = (now / 0.55 + i / 6) % 1.0;
-        final n = (now / 0.55 + i / 6).floor();
-        final x = a.dx + (rnd(i, n) - 0.5) * w * 0.1;
+      // Vuruşta gür; süren yanıkta gövdeyi örtmeyen küçük, seyrek diller.
+      final flare = ((u.burnUntil - now) / 0.5).clamp(0.0, 1.0);
+      final left = lit ? math.max(0.9, flare) : flare;
+      final small = lit ? 0.55 + 0.45 * flare : 1.0;
+      final wide = lit ? 0.15 - 0.05 * flare : 0.1;
+      final tongues = lit ? 10 : 6;
+      for (var i = 0; i < tongues; i++) {
+        final cyc = (now / 0.55 + i / tongues) % 1.0;
+        final n = (now / 0.55 + i / tongues).floor();
+        final x = a.dx + (rnd(i, n) - 0.5) * w * wide;
         final y = a.dy - head * (0.1 + rnd(i + 7, n) * 0.5) - cyc * w * 0.06;
-        final r = w * 0.02 * (1 - cyc * 0.7);
+        final r = w * 0.02 * small * (1 - cyc * 0.7);
         final c = Color.lerp(
           const Color(0xFFFFF0A0),
           const Color(0xFFFF3A0A),
