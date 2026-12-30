@@ -12,6 +12,7 @@ import 'package:kam_engine/kam_engine.dart';
 
 import '../../app/theme.dart';
 import '../badges.dart';
+import '../../app/heroes/hero_catalog.dart' show isBurn;
 import '../status_info.dart';
 import '../texts.dart';
 import 'arena_fx.dart';
@@ -162,7 +163,7 @@ class ArenaView extends StatelessWidget {
       if (v.fallen) continue;
       final real = battle.state.unitById(v.id);
       if (real == null) continue;
-      final c = auraColor([for (final st in real.statuses) st.kind]);
+      final c = auraColor(real.statuses);
       if (c != null) auras[v.id] = c;
     }
     final w = arenaUnit(size);
@@ -296,7 +297,10 @@ class ArenaView extends StatelessWidget {
                             if (ruleOnArena(r.rule))
                               (ruleIcon(r.rule), ruleColor(r.rule)),
                           for (final st in real.statuses)
-                            (statusIcon(st.kind), statusColor(st.kind)),
+                            (
+                              statusIcon(st.kind, source: st.source),
+                              statusColor(st.kind, source: st.source),
+                            ),
                         ].take(5))
                           Icon(
                             icon,
@@ -379,10 +383,11 @@ class ArenaView extends StatelessWidget {
   }
 }
 
-/// Kalıcı etkinin neon rengi: en önemli etki seçilir (zehir > lanet >
+/// Kalıcı etkinin neon rengi: en önemli etki seçilir (yanık > zehir > lanet >
 /// yenilenme > güç > koruma > bağ); yoksa null.
-Color? auraColor(List<StatusKind> kinds) {
-  bool has(Iterable<StatusKind> ks) => kinds.any(ks.contains);
+Color? auraColor(List<Status> statuses) {
+  bool has(Iterable<StatusKind> ks) => statuses.any((s) => ks.contains(s.kind));
+  if (statuses.any((s) => isBurn(s.kind, s.source))) return FxColors.fire;
   if (has(const [StatusKind.poison])) return FxColors.poison;
   if (has(const [
     StatusKind.cursed,
@@ -835,7 +840,9 @@ class _ArenaPainter extends CustomPainter {
     final a = geo.anchor(u);
     final head = geo.headHeight(u);
     final aura = auras[u.id];
-    final burning = now < u.burnUntil;
+    // Yanık sürdükçe alev sönmez; ateşli vuruşta kısa süre kalır.
+    final lit = aura == FxColors.fire;
+    final burning = lit || now < u.burnUntil;
     if (aura == null && !burning) return;
     final seed = u.phase * 13;
     double rnd(int i, int k) {
@@ -885,7 +892,7 @@ class _ArenaPainter extends CustomPainter {
       }
     }
     if (burning) {
-      final left = ((u.burnUntil - now) / 0.5).clamp(0.0, 1.0);
+      final left = lit ? 1.0 : ((u.burnUntil - now) / 0.5).clamp(0.0, 1.0);
       for (var i = 0; i < 6; i++) {
         final cyc = (now / 0.55 + i / 6) % 1.0;
         final n = (now / 0.55 + i / 6).floor();

@@ -323,6 +323,13 @@ String _num(double v) {
 int _pct(double v) => (v * 100).round();
 
 /// Töz'ün etkileri, motor verisinden.
+/// Yanık bırakan Töz ve boss yetenekleri. Motorda yanık da zehirle aynı
+/// etkidir ([StatusKind.poison]: her sıra başı canın bir oranı); oyuncuya
+/// ateş olarak gösterilir ve anlatılır, kural değişmez.
+bool isBurn(StatusKind? kind, String? source) =>
+    kind == StatusKind.poison &&
+    const {'alevKanat', 'karaKazan'}.contains(source);
+
 String tozDescription(L l, TozDef t) => [
   for (final e in t.effects)
     switch (e) {
@@ -367,6 +374,10 @@ String tozDescription(L l, TozDef t) => [
         _mult(l, x.lowMultiplier),
       ),
       TozMultiHit h => l.effMultiHit(h.hits, _mult(l, h.multiplier)),
+      TozPoison p when isBurn(StatusKind.poison, t.id) => l.effBurn(
+        p.sira,
+        _pct(p.percent),
+      ),
       TozPoison p => l.effPoison(p.sira, _pct(p.percent)),
       TozAllyHeal h => l.effAllyHeal(_pct(h.percent)),
       TozAllyGuard g => l.effAllyGuard(g.enemySira, _pct(g.reduction)),

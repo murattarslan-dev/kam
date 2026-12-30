@@ -975,6 +975,11 @@ class LEn extends L {
   }
 
   @override
+  String effBurn(int sira, int pct) {
+    return 'Sets the enemy on fire: for $sira turns it takes burn damage equal to $pct% of its health at the start of each of its turns.';
+  }
+
+  @override
   String effPoison(int sira, int pct) {
     return 'Poisons the chosen enemy: for $sira turns it loses $pct% of its health at the start of each of its turns.';
   }

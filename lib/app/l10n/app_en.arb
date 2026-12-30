@@ -281,6 +281,7 @@
   "passiveOtlarinDili": "Tongue of Herbs",
   "heroSahmeran": "Shahmaran",
   "passiveHealLowest": "At the start of each of its turns, the most wounded ally heals {pct}% of its health.",
+  "effBurn": "Sets the enemy on fire: for {sira} turns it takes burn damage equal to {pct}% of its health at the start of each of its turns.",
   "effPoison": "Poisons the chosen enemy: for {sira} turns it loses {pct}% of its health at the start of each of its turns.",
   "effAllyHeal": "The chosen ally heals {pct}% of its health.",
   "effAllyGuard": "For the enemy's next {sira} turns that ally takes {pct}% less damage.",

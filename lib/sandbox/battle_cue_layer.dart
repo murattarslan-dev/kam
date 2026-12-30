@@ -264,7 +264,10 @@ List<_Badge> _badgesOf(Battle battle, Unit unit) {
         activeRuleText(battle.state, unit, r),
       ),
     for (final st in unit.statuses)
-      (glyph: (size) => statusGlyph(st.kind, size: size), row: statusRow(st)),
+      (
+        glyph: (size) => statusGlyph(st.kind, size: size, source: st.source),
+        row: statusRow(st),
+      ),
   ];
 }
 

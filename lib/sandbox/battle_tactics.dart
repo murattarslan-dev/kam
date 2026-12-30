@@ -19,16 +19,26 @@ const _alarm = Color(0xFFE0604A);
 /// Kuyruktaki ipucu: genel etki balonu ya da öğreticinin sözü.
 class BattleTip {
   const BattleTip(this.kind, [this.coach])
-    : title = null,
+    : source = null,
+      title = null,
+      text = null,
+      icon = null;
+
+  /// Etkinin ilk görüş ipucu; [source] yanığı zehirden ayırır.
+  const BattleTip.status(this.kind, this.source)
+    : coach = null,
+      title = null,
       text = null,
       icon = null;
 
   /// Bir kuralın ilk görüş ipucu.
   const BattleTip.rule(this.title, this.text, this.icon)
     : kind = null,
+      source = null,
       coach = null;
 
   final StatusKind? kind;
+  final String? source;
   final String? coach;
   final String? title;
   final String? text;
