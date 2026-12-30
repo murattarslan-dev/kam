@@ -754,9 +754,9 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
   ),
   RetreatDenied r => tx(
     '${r.side == arenaMe ? 'Sen' : 'Rakip'} töreye aykırı saldırdı; '
-        'töre bu sefer göz yumdu, savaş sürüyor',
+        'töre göz yumdu, savaş sürüyor',
     '${r.side == arenaMe ? 'You' : 'The rival'} attacked against the töre; '
-        'this time the töre looked away and the battle goes on',
+        'the töre looked away and the battle goes on',
   ),
   BattleEnded b => outcomeText(b.outcome),
 };
