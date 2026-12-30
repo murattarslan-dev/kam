@@ -18,7 +18,8 @@ class StoreEvent {
 
   final StoreEventKind kind;
 
-  /// Play'in imzalı kaydı ve imzası; sunucu bunları doğrular.
+  /// Mağazanın imzalı kaydı ve imzası; sunucu bunları doğrular. Apple'da imza
+  /// kaydın içindedir, [signature] boş kalır.
   final String data;
   final String signature;
 
@@ -27,6 +28,9 @@ class StoreEvent {
 }
 
 abstract class Billing {
+  /// Sunucunun beklediği mağaza adı: google ya da apple.
+  String get store;
+
   Stream<StoreEvent> get events;
 
   /// Mağazada satışta olan ürünler; mağaza yoksa boş.

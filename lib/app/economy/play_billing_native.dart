@@ -5,15 +5,21 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
+import 'apple_billing.dart';
 import 'billing.dart';
 
-/// Şimdilik yalnız Android (iOS sürümü ayrı planlanacak).
-Billing? createBilling() =>
-    defaultTargetPlatform == TargetPlatform.android ? PlayBilling() : null;
+Billing? createBilling() => switch (defaultTargetPlatform) {
+  TargetPlatform.android => PlayBilling(),
+  TargetPlatform.iOS => AppleBilling(),
+  _ => null,
+};
 
 class PlayBilling implements Billing {
   final InAppPurchase _iap = InAppPurchase.instance;
   final Map<String, ProductDetails> _details = {};
+
+  @override
+  String get store => 'google';
 
   @override
   late final Stream<StoreEvent> events = _iap.purchaseStream

@@ -36,6 +36,9 @@ class FakeBilling implements Billing {
   bool sells = true;
 
   @override
+  String get store => 'apple';
+
+  @override
   Stream<StoreEvent> get events => events_.stream;
   @override
   Future<List<StoreProduct>> products(Set<String> ids) async => [
@@ -73,6 +76,8 @@ class FakeServer implements GameBackend {
     }
     if (action == 'iap_claim') {
       if (down) throw const SocketException('yok');
+      expect(a['store'], 'apple');
+      if (a['data'] == 'iade') return {'error': 'refunded'};
       if (a['signature'] != 'ok') return {'error': 'bad_signature'};
       final fresh = seen.add('${a['data']}');
       final out = handleAction(
@@ -211,6 +216,17 @@ void main() {
     await settle();
     expect(GameServer.instance.data.crystals, 100);
     expect(billing.consumed, ['a']);
+  });
+
+  test('parası geri verilmiş alım kristal vermez ama kapatılır', () async {
+    await begin();
+    await store.start('u', billing: billing);
+    billing.events_.add(
+      const StoreEvent(StoreEventKind.paid, data: 'iade', signature: 'ok'),
+    );
+    await settle();
+    expect(GameServer.instance.data.crystals, 0);
+    expect(billing.consumed, ['iade']);
   });
 
   test('imzasız ya da bekleyen satın alma kristal vermez', () async {
