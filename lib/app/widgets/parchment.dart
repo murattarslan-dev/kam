@@ -116,13 +116,14 @@ class ParchmentAction {
   final bool primary;
 }
 
-/// Ekranın ortasında parşömen diyalog. [actions] boşsa yalnız "Tamam".
+/// Ekranın ortasında parşömen diyalog. [actions] verilmezse yalnız "Tamam";
+/// boş liste düğmesizdir (içerik kendi kapanır, ör. PvP savaş başı).
 Future<T?> showParchmentDialog<T>(
   BuildContext context, {
   String? title,
   String? message,
   Widget? content,
-  List<ParchmentAction> actions = const [],
+  List<ParchmentAction>? actions,
   bool barrierDismissible = true,
 }) {
   return showDialog<T>(
@@ -137,9 +138,8 @@ Future<T?> showParchmentDialog<T>(
         content: content,
         actions: [
           for (final a
-              in actions.isEmpty
-                  ? [ParchmentAction(tx('Tamam', 'OK'), null, primary: true)]
-                  : actions)
+              in actions ??
+                  [ParchmentAction(tx('Tamam', 'OK'), null, primary: true)])
             a.primary
                 ? KamButton(
                     label: a.label,
