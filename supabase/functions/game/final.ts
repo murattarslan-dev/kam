@@ -326,6 +326,7 @@ export async function finalJoin(
   e: Json,
   uid: string,
   now: number,
+  ring = false,
 ): Promise<Json> {
   await finalSync(k, tx, e, now);
   const m = await myLeg(tx, e, uid);
@@ -341,7 +342,9 @@ export async function finalJoin(
   if (bt?.status === "suruyor" && (bt.setup?.bot || bt.setup?.meta?.final)) {
     throw new RuleError("bot_playing");
   }
-  const side = await finalSide(k, tx, e, uid, now);
+  const side = { ...(await finalSide(k, tx, e, uid, now)) };
+  // Uygulama kritik halkasını biliyor (pvp.ts sideFor ile aynı).
+  if (ring) side.ring = true;
   if (!bt || bt.status !== "suruyor") {
     const setup = {
       v: 1,

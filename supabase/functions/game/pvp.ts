@@ -32,10 +32,13 @@ async function sideFor(
   full: boolean,
   now: number,
   maxed = false,
+  ring: unknown = false,
 ): Promise<{ side: Json; v: number }> {
   const st = (await lockStates(tx, [uid])).get(uid)!;
   const out = runCore(k, st.data, "pvp_side", { team, full, maxed }, now);
   if (out.error) throw new RuleError(out.error);
+  // Uygulama kritik halkasını biliyor; iki taraf da bilmiyorsa halka kapalı.
+  if (ring === true) out.result.side.ring = true;
   return out.result;
 }
 
@@ -135,7 +138,7 @@ export async function pvpAction(
   const result = await sql.begin(async (tx) => {
     switch (action) {
       case "pvp_room": {
-        const side = await sideFor(k, tx, uid, args.team, true, now);
+        const side = await sideFor(k, tx, uid, args.team, true, now, false, args.ring);
         let code = "";
         for (;;) {
           code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
@@ -163,7 +166,7 @@ export async function pvpAction(
         if (call && !(await reachable(tx, target))) throw new RuleError("unreachable");
         // Tam gelişmişte rakip takımını o an kurar: süre uzun.
         const ttl = (maxed ? 120 : 30) + (call ? 90 : 0);
-        const side = await sideFor(k, tx, uid, args.team, !pvp, now, maxed);
+        const side = await sideFor(k, tx, uid, args.team, !pvp, now, maxed, args.ring);
         const id = await invite(
           tx,
           pvp ? "pvp" : "dostluk",
@@ -185,7 +188,7 @@ export async function pvpAction(
         if (!b) throw new RuleError("not_found");
         if (b.player_a === uid) throw new RuleError("own");
         if (await isBlocked(tx, uid, b.player_a)) throw new RuleError("blocked");
-        const side = await sideFor(k, tx, uid, args.team, true, now);
+        const side = await sideFor(k, tx, uid, args.team, true, now, false, args.ring);
         await closeInvites(tx, uid);
         await ready(tx, b, uid, side.side);
         return { id: b.id };
@@ -201,7 +204,7 @@ export async function pvpAction(
           return { ok: false };
         }
         const side = await sideFor(k, tx, uid, args.team, b.kind !== "pvp", now,
-          b.kind === "dostluk" && b.setup?.maxed === true);
+          b.kind === "dostluk" && b.setup?.maxed === true, args.ring);
         await closeInvites(tx, uid);
         await ready(tx, b, uid, side.side);
         return { ok: true };

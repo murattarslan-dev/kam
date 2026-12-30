@@ -53,7 +53,12 @@ class SideSetup {
     required this.field,
     this.bench = const [],
     this.miracles = const {},
+    this.critRing = false,
   });
+
+  /// Oyuncunun uygulaması kritik halkasını biliyor mu; yalnız insan rakipli
+  /// savaşta bakılır ([BattleSetup.critRing]).
+  final bool critRing;
 
   /// En fazla 3.
   final List<UnitSetup> field;
@@ -81,6 +86,10 @@ class BattleSetup {
     this.tactics = false,
     this.heavySide,
   });
+
+  /// Kritikte zamanlama halkası açık mı. İnsan rakipte iki uygulama da
+  /// halkayı bilmeli: eski paket çarpanı okumaz, savaş iki cihazda ayrışırdı.
+  bool get critRing => !mode.hasHumanOpponent || (a.critRing && b.critRing);
 
   final BattleMode mode;
   final int seed;

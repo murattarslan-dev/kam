@@ -183,7 +183,7 @@ export async function tourAction(
       return {};
     }
     if (action === "tour_final_join") {
-      return await finalJoin(k, tx, e, uid, now);
+      return await finalJoin(k, tx, e, uid, now, args.ring === true);
     }
     leagueOpen(e, now);
     let en = await lockEntry(tx, e.id, uid);

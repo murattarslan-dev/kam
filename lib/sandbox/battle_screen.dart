@@ -31,6 +31,7 @@ import '../app/widgets/nine_slice.dart';
 import '../app/widgets/parchment.dart';
 import 'battle_chat_view.dart';
 import 'battle_cue_layer.dart';
+import 'crit_ring.dart';
 import 'battle_cues.dart';
 import 'status_info.dart';
 import 'battle_tactics.dart';
@@ -412,6 +413,7 @@ class _BattleScreenState extends State<BattleScreen>
           : _freshSetup(),
     );
     _restarts++;
+    _crit = null;
     _moves = 0;
     _hashAt.clear();
     _roomPending.clear();
@@ -770,6 +772,8 @@ class _BattleScreenState extends State<BattleScreen>
   }) {
     // Savaş sunucudan yeniden kurulurken yapılan hamle kaybolurdu.
     if (_resyncing) return false;
+    if (_crit != null) return false;
+    if (!fromBot && !remote && _openCritRing(action)) return true;
     // Hamle yapan oyuncu açık ipucunu okumuş sayılır.
     if (!fromBot && _tip != null) setState(_nextTip);
     final res = _battle.apply(action);
@@ -820,6 +824,62 @@ class _BattleScreenState extends State<BattleScreen>
     _checkEnd();
     _maybeRunBot();
     return true;
+  }
+
+  /// Zamanlama halkası açık: kritik vuracak hamle ve hedefi (Murat 30 Ara).
+  /// Hamle halka bitince uygulanır; o ana dek başka hamle yapılamaz.
+  ({BattleAction action, String targetId})? _crit;
+
+  /// [action] kritik vuracaksa halkayı açar.
+  bool _openCritRing(BattleAction action) {
+    final done = switch (action) {
+      Attack(:final critPercent) ||
+      UseToz(:final critPercent) => critPercent != null,
+      _ => true,
+    };
+    if (done) return false;
+    final target = _battle.critTargetOf(action);
+    if (target == null) return false;
+    setState(() => _crit = (action: action, targetId: target));
+    return true;
+  }
+
+  void _onCritRing(int percent) {
+    final crit = _crit;
+    if (!mounted || crit == null) return;
+    setState(() => _crit = null);
+    _apply(withCritPercent(crit.action, percent));
+  }
+
+  /// Halka bütün ekranı kaplar: nereye dokunulsa sayılır, başka düğmeye
+  /// basılamaz. Kart görünümünde alanın ortasında açılır.
+  Widget _critLayer(String targetId) {
+    final root = _tutStackKey.currentContext?.findRenderObject();
+    final box = _tutKeys[TutAnchor.arena]!.currentContext?.findRenderObject();
+    var center = MediaQuery.sizeOf(context).center(Offset.zero);
+    var radius = 80.0;
+    if (root is RenderBox && box is RenderBox && root.hasSize && box.hasSize) {
+      final area = box.localToGlobal(Offset.zero, ancestor: root) & box.size;
+      center = area.center;
+      final r = _cardView ? null : arenaUnitBounds(_fx, area.size, targetId);
+      if (r != null) {
+        // Sınırın üstündeki can çubuğu payı gövdeye sayılmaz.
+        center =
+            area.topLeft + Offset(r.center.dx, (r.top + 32 + r.bottom) / 2);
+        radius = (r.width * 0.8).clamp(64.0, 120.0);
+      }
+    }
+    return Positioned.fill(
+      child: Material(
+        type: MaterialType.transparency,
+        child: CritRing(
+          key: ObjectKey(_crit),
+          center: center,
+          radius: radius,
+          onDone: _onCritRing,
+        ),
+      ),
+    );
   }
 
   /// Rakibin hamlesi geldi (PvP). Özet uyuşmazsa savaş günlükten kurulur.
@@ -886,8 +946,8 @@ class _BattleScreenState extends State<BattleScreen>
       });
       return;
     }
-    // Vuruşlar oynarken ve çekilme sorusu beklerken süre durur.
-    if (_fx.busy || _s.pendingRetreat != null) return;
+    // Vuruşlar oynarken, kritik halkasında ve çekilme sorusunda süre durur.
+    if (_fx.busy || _crit != null || _s.pendingRetreat != null) return;
     setState(() => _siraLeft -= 1);
     if (_siraLeft == 10) HapticFeedback.selectionClick();
     if (_siraLeft > 0) return;
@@ -971,7 +1031,7 @@ class _BattleScreenState extends State<BattleScreen>
       Navigator.of(context).pop(_s.outcome?.winner == _me);
       return;
     }
-    if (_s.pendingRetreat != null) return;
+    if (_s.pendingRetreat != null || _crit != null) return;
     if (!_humanTurn || _fx.busy) {
       _snack(
         tx('Çekilmek için sıranı bekle.', 'Wait for your turn to retreat.'),
@@ -1312,6 +1372,7 @@ class _BattleScreenState extends State<BattleScreen>
     }
     setState(() {
       _battle = battle;
+      _crit = null;
       _moves = _hashAt.length;
       _rivalWait = 0;
       _roomPending.removeWhere((n, _) => n <= _moves);
@@ -1709,6 +1770,7 @@ class _BattleScreenState extends State<BattleScreen>
         children: [
           _scaffold(sel),
           if (widget.coach?.tutorial.isNotEmpty ?? false) _tutLayer(),
+          if (_crit case final c?) _critLayer(c.targetId),
         ],
       ),
     );
@@ -1829,7 +1891,11 @@ class _BattleScreenState extends State<BattleScreen>
       valueListenable: _clock,
       builder: (context, t, _) {
         final st = _tutStep;
-        if (st == null || !_humanTurn || _fx.busy || _s.isOver) {
+        if (st == null ||
+            !_humanTurn ||
+            _fx.busy ||
+            _crit != null ||
+            _s.isOver) {
           return const SizedBox.shrink();
         }
         return Positioned.fill(

@@ -22,6 +22,7 @@ class Battle {
     this.kutBonuses,
     this.tactics,
     this.heavySide,
+    this.critRing,
   );
 
   /// Kurulumdan savaşı başlatır; ilk sıra açılmış olarak döner.
@@ -51,6 +52,7 @@ class Battle {
       setup.kutBonuses,
       setup.tactics,
       setup.heavySide,
+      setup.critRing,
     );
     battle.openingEvents = battle._startSira();
     return battle;
@@ -89,6 +91,38 @@ class Battle {
 
   /// Ağır darbe hazırlayan taraf (BattleSetup.heavySide).
   final Side? heavySide;
+
+  /// Kritikte zamanlama halkası açık mı (BattleSetup.critRing).
+  final bool critRing;
+
+  /// Uygulanan hamlenin halka çarpanı; yalnız hamleyi yapanın düşmana inen
+  /// kritiklerine işler.
+  int? _critPercent;
+
+  /// [action] düşmana kritik vuracak mı: ilk kritiği yiyecek düşmanın
+  /// kimliği, yoksa null. Savaşı değiştirmez; arayüz hamleyi uygulamadan
+  /// önce zamanlama halkasını bununla açar.
+  String? critTargetOf(BattleAction action) {
+    if (!critRing || (action is! Attack && action is! UseToz)) return null;
+    final trial = Battle._(
+      state.copy(),
+      scenario,
+      gentleman,
+      miracleRoundLock,
+      toreExempt,
+      kutBonuses,
+      tactics,
+      heavySide,
+      critRing,
+    );
+    final foes = {for (final u in state.sideOf(action.side.other).units) u.id};
+    for (final e in trial.apply(action).events) {
+      if (e is DamageDealt && e.crit && foes.contains(e.targetId)) {
+        return e.targetId;
+      }
+    }
+    return null;
+  }
 
   /// [id] mucizesinin kullanılabileceği ilk tur.
   int miracleOpensAtRound(MiracleId id) =>
@@ -198,6 +232,13 @@ class Battle {
       return const ActionResult.rejected(Rejection(RejectionCode.notYourTurn));
     }
     _events = [];
+    _critPercent = !critRing
+        ? null
+        : switch (action) {
+            Attack(:final critPercent) || UseToz(:final critPercent) =>
+              critPercent?.clamp(Rules.critRingMin, Rules.critRingMax),
+            _ => null,
+          };
     final rejection = switch (action) {
       Attack a => _attack(a),
       Guard g => _guard(g),
@@ -212,6 +253,7 @@ class Battle {
       Retreat r => _retreat(r),
       RetreatAnswer r => _answerRetreat(r),
     };
+    _critPercent = null;
     if (rejection != null) return ActionResult.rejected(rejection);
     if (action is! SiraTimeout && action is! RetreatAnswer) {
       state.sideOf(action.side).consecutiveTimeouts = 0;
@@ -1593,12 +1635,15 @@ class Battle {
       attacker.statuses.remove(sure);
       if (sure.value > 1) attacker.statuses.add(sure.withValue(sure.value - 1));
     }
+    final timed = crit && target.side != attacker.side ? _critPercent : null;
+    final critMultiplier = timed == null ? Rules.critMultiplier : timed / 100;
     var amount = damageOf(
       attacker,
       target,
       multiplier: multiplier,
       ignoreDefense: ignoreDefense,
       crit: crit,
+      critMultiplier: critMultiplier,
     );
     final told = target.side == attacker.side
         ? const <RuleTriggered>[]
@@ -1625,6 +1670,7 @@ class Battle {
         miss: false,
         redirected: redirected,
         cause: cause,
+        critPercent: timed,
       ),
     );
     _events.addAll(told);
@@ -1645,6 +1691,7 @@ class Battle {
         multiplier: multiplier,
         ignoreDefense: ignoreDefense,
         crit: crit,
+        critMultiplier: critMultiplier,
       );
     }
     if (target.hp == 0) {
@@ -1907,6 +1954,7 @@ class Battle {
     required double multiplier,
     required bool ignoreDefense,
     required bool crit,
+    required double critMultiplier,
   }) {
     Status? best;
     for (final s in target.statuses) {
@@ -1922,6 +1970,7 @@ class Battle {
         multiplier: multiplier,
         ignoreDefense: ignoreDefense,
         crit: crit,
+        critMultiplier: critMultiplier,
         applyReduction: false,
       );
       final prevented = raw - amount;
@@ -2043,6 +2092,7 @@ class Battle {
     double multiplier = 1,
     bool ignoreDefense = false,
     bool crit = false,
+    double critMultiplier = Rules.critMultiplier,
     bool applyReduction = true,
     List<DamageFactor>? trace,
   }) {
@@ -2081,7 +2131,7 @@ class Battle {
       trace?.add(DamageFactor(DamageFactorKind.element, element));
     }
     if (crit) {
-      dmg *= 1 + (Rules.critMultiplier - 1) * (1 - critDampenOf(target));
+      dmg *= 1 + (critMultiplier - 1) * (1 - critDampenOf(target));
     }
     for (final s in target.statuses) {
       if (s.kind == StatusKind.marked && s.sourceSide == attacker.side) {

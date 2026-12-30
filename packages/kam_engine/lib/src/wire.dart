@@ -9,6 +9,7 @@ library;
 import 'actions.dart';
 import 'miracles.dart';
 import 'model.dart';
+import 'rules.dart';
 import 'setup.dart';
 import 'state.dart';
 
@@ -35,6 +36,7 @@ WireJson encodeAction(BattleAction a) => switch (a) {
     'u': a.attackerId,
     'x': a.targetId,
     if (a.power) 'p': true,
+    if (a.critPercent != null) 'c': a.critPercent,
   },
   Guard() => {'t': 'guard', 's': a.side.name, 'u': a.unitId},
   UseToz() => {
@@ -43,6 +45,7 @@ WireJson encodeAction(BattleAction a) => switch (a) {
     'u': a.unitId,
     'i': a.index,
     if (a.targetId != null) 'x': a.targetId,
+    if (a.critPercent != null) 'c': a.critPercent,
   },
   Evolve() => {'t': 'evolve', 's': a.side.name, 'u': a.unitId},
   Swap() => {
@@ -80,6 +83,7 @@ BattleAction decodeAction(WireJson j) {
       attackerId: str('u'),
       targetId: str('x'),
       power: j['p'] == true,
+      critPercent: _critPercent(j['c']),
     ),
     'guard' => Guard(side, unitId: str('u')),
     'toz' => UseToz(
@@ -87,6 +91,7 @@ BattleAction decodeAction(WireJson j) {
       unitId: str('u'),
       index: _req<num>(j, 'i').toInt(),
       targetId: j['x'] as String?,
+      critPercent: _critPercent(j['c']),
     ),
     'evolve' => Evolve(side, unitId: str('u')),
     'swap' => Swap(side, fieldUnitId: str('u'), benchUnitId: str('b')),
@@ -107,6 +112,18 @@ BattleAction decodeAction(WireJson j) {
     'retreatAnswer' => RetreatAnswer(side, allow: _req<bool>(j, 'ok')),
     _ => throw WireFormatException('Bilinmeyen hamle: $t'),
   };
+}
+
+/// Halka çarpanı istemciden gelir: sınır dışı değer hamleyi geçersiz kılar.
+int? _critPercent(Object? v) {
+  if (v == null) return null;
+  if (v is! num ||
+      v != v.roundToDouble() ||
+      v < Rules.critRingMin ||
+      v > Rules.critRingMax) {
+    throw WireFormatException('Geçersiz kritik çarpanı: $v');
+  }
+  return v.toInt();
 }
 
 // ----------------------------------------------------------------- kurulum
@@ -168,6 +185,7 @@ WireJson encodeSide(SideSetup s) => {
   'field': [for (final u in s.field) encodeUnit(u)],
   'bench': [for (final u in s.bench) encodeUnit(u)],
   'miracles': [for (final m in s.miracles) m.name]..sort(),
+  if (s.critRing) 'ring': true,
 };
 
 SideSetup decodeSide(
@@ -190,6 +208,7 @@ SideSetup decodeSide(
       for (final m in _req<List>(j, 'miracles'))
         _enum(MiracleId.values, m as String),
     },
+    critRing: j['ring'] == true,
   );
 }
 

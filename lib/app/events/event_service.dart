@@ -575,6 +575,7 @@ class EventService {
   static Future<(String, String)> finalJoin(String eventId) async {
     final r = await GameServer.instance.call('tour_final_join', {
       'event': eventId,
+      'ring': true,
     });
     if (!r.ok) throw TournamentError(_gameCode(r.error!));
     final m = Map<String, dynamic>.from(r.result as Map);

@@ -80,7 +80,8 @@ class PvpService {
     String action,
     Map<String, Object?> args,
   ) async {
-    final r = await GameServer.instance.call(action, args);
+    // Bu uygulama kritik halkasını biliyor; rakibinki de biliyorsa açılır.
+    final r = await GameServer.instance.call(action, {...args, 'ring': true});
     if (!r.ok) throw PvpError.fromCode(r.error!);
     return r.result;
   }
