@@ -61,6 +61,7 @@ abstract final class Rules {
 
   /// Çekilene izin vermeyip saldırmayı seçen cezaya bu olasılıkla uğrar
   /// (Murat 17 Ara); olasılık paylaşılan tohumdan çekilir, iki cihazda aynı.
+  /// Gizli kural: olasılık hiçbir oyuncu metninde geçmez (Murat 30 Ara).
   static const retreatDenyPunishChance = 0.35;
 
   /// Çekilene izin veren (bağışlayan) taraf, bağışlamadan sonraki bu süre

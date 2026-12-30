@@ -1024,6 +1024,7 @@ class _BattleScreenState extends State<BattleScreen>
   }
 
   /// Tek cihazda iki oyuncu: telefon rakibe verilir, rakip cevaplar.
+  /// Cezanın olasılığı gizlidir, metinde geçmez (Murat 30 Ara).
   Future<void> _askRetreatAnswer(Side answerer) async {
     final allow = await showParchmentDialog<bool>(
       context,
@@ -1032,12 +1033,10 @@ class _BattleScreenState extends State<BattleScreen>
       message: tx(
         'Töre saldırmana müsaade etmez.\n\n'
             'İzin verirsen savaşı sen kazanırsın. Yine de saldırırsan '
-            'töre seni %35 ihtimalle cezalandırır: yalnız en canlı '
-            'kahramanınla, %3 canla kalırsın.',
+            'töreyi çiğnemiş olursun; bunun bir bedeli olabilir.',
         'The töre does not allow you to attack.\n\n'
             'If you let them go, you win the battle. If you attack anyway, '
-            'the töre punishes you with a 35% chance: you are left with only your '
-            'healthiest hero, at 3% health.',
+            'you break the töre, and that may come at a price.',
       ),
       actions: [
         ParchmentAction(tx('Yine de saldır', 'Attack anyway'), false),
