@@ -34,6 +34,7 @@ import 'battle_cue_layer.dart';
 import 'crit_ring.dart';
 import 'battle_cues.dart';
 import 'status_info.dart';
+import '../app/heroes/hero_catalog.dart' show isBurn;
 import 'battle_tactics.dart';
 import 'battle_tutorial.dart';
 import 'heroes.dart';
@@ -522,17 +523,17 @@ class _BattleScreenState extends State<BattleScreen>
       }
       if (sound && e is StatusApplied && _tutStep != null) {
         // Öğretici sürerken işaretleri öğretici anlatır.
-        SeenStatuses.markSeen(e.kind);
+        SeenStatuses.markSeen(e.kind, source: e.source);
         _coachSaid.add(e.kind);
       } else if (sound && e is StatusApplied) {
         final said = _coachStatus(e);
         if (said != null) {
-          SeenStatuses.markSeen(e.kind);
+          SeenStatuses.markSeen(e.kind, source: e.source);
           _tips.add(BattleTip(e.kind, said));
         } else if (e.source != Battle.guardSource &&
             // Siper'i oyuncu kendi yapar, düğmesi zaten anlatır.
-            SeenStatuses.markSeen(e.kind)) {
-          _tips.add(BattleTip(e.kind));
+            SeenStatuses.markSeen(e.kind, source: e.source)) {
+          _tips.add(BattleTip.status(e.kind, e.source));
         }
       }
     }
@@ -553,6 +554,8 @@ class _BattleScreenState extends State<BattleScreen>
 
   /// Öğreticinin bu etki için sözü (bir kez); yoksa null.
   String? _coachStatus(StatusApplied e) {
+    // Zehir sözü yanık için söylenmez.
+    if (isBurn(e.kind, e.source)) return null;
     final line = widget.coach?.statusLines[e.kind];
     if (line == null || _coachSaid.contains(e.kind)) return null;
     final side = _s.unitById(e.unitId)?.side;
@@ -733,13 +736,13 @@ class _BattleScreenState extends State<BattleScreen>
             nextLabel: tx('TAMAM', 'OK'),
           )
         : CoachSpeech(
-            key: ValueKey('tip-${k!.name}'),
+            key: ValueKey('tip-${k!.name}-${tip.source}'),
             speaker: tx(
-              'Yeni etki · ${statusName(k)}',
-              'New effect · ${statusName(k)}',
+              'Yeni etki · ${statusName(k, source: tip.source)}',
+              'New effect · ${statusName(k, source: tip.source)}',
             ),
-            face: Center(child: statusGlyph(k, size: 32)),
-            text: statusDesc(k),
+            face: Center(child: statusGlyph(k, size: 32, source: tip.source)),
+            text: statusDesc(k, source: tip.source),
             onNext: () => setState(_nextTip),
             nextLabel: tx('TAMAM', 'OK'),
           );

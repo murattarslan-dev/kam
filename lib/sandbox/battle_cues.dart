@@ -670,7 +670,7 @@ List<DamageLine> damageLines(List<DamageFactor> trace) {
     if (f.rule case final r?) return ruleTitle(r);
     final src = f.source;
     final by = src == null || sourceName(src) == src ? null : sourceName(src);
-    final what = statusName(f.status!);
+    final what = statusName(f.status!, source: src);
     return by == null ? what : '$by · $what';
   }
 

@@ -14,7 +14,9 @@ import 'battle_cues.dart';
 import 'texts.dart';
 import '../app/l10n/tx.dart';
 
-IconData statusIcon(StatusKind k) => switch (k) {
+/// [source] verilirse yanık zehirden ayrılır ([isBurn]).
+IconData statusIcon(StatusKind k, {String? source}) => switch (k) {
+  _ when isBurn(k, source) => Icons.local_fire_department,
   StatusKind.attackBuff => Icons.arrow_upward,
   StatusKind.damageReduction => Icons.shield,
   StatusKind.rooted => Icons.grass,
@@ -40,7 +42,8 @@ IconData statusIcon(StatusKind k) => switch (k) {
   StatusKind.regen => Icons.nightlight_round,
 };
 
-Color statusColor(StatusKind k) => switch (k) {
+Color statusColor(StatusKind k, {String? source}) => switch (k) {
+  _ when isBurn(k, source) => const Color(0xFFFF8A3D),
   StatusKind.rooted => Colors.brown.shade200,
   StatusKind.poison => Colors.lightGreenAccent,
   _ => Colors.lightBlueAccent,
@@ -60,7 +63,8 @@ bool statusIsBad(StatusKind k) => switch (k) {
   _ => false,
 };
 
-String statusName(StatusKind k) => switch (k) {
+String statusName(StatusKind k, {String? source}) => switch (k) {
+  _ when isBurn(k, source) => tx('Yanık', 'Burn'),
   StatusKind.attackBuff => tx('Saldırı artışı', 'Attack up'),
   StatusKind.damageReduction => tx('Hasar azaltma', 'Damage reduction'),
   StatusKind.rooted => tx('Kök', 'Root'),
@@ -86,7 +90,11 @@ String statusName(StatusKind k) => switch (k) {
   StatusKind.regen => tx('Ay ışığı', 'Moonlight'),
 };
 
-String statusDesc(StatusKind k) => switch (k) {
+String statusDesc(StatusKind k, {String? source}) => switch (k) {
+  _ when isBurn(k, source) => tx(
+    'Alevler içinde: her sıra canının bir yüzdesini kaybeder.',
+    'On fire: it loses a percentage of its health every turn.',
+  ),
   StatusKind.attackBuff => tx('Saldırısı artar.', 'Its attack rises.'),
   StatusKind.damageReduction => tx(
     'Aldığı hasar azalır.',
@@ -110,8 +118,8 @@ String statusDesc(StatusKind k) => switch (k) {
   ),
   StatusKind.defenseBuff => tx('Savunması artar.', 'Its defense rises.'),
   StatusKind.poison => tx(
-    'Her sıra canının bir yüzdesini kaybeder (zehir, yanık).',
-    'Loses a percentage of its health every turn (poison, burn).',
+    'Her sıra canının bir yüzdesini kaybeder.',
+    'Loses a percentage of its health every turn.',
   ),
   StatusKind.confused => tx(
     'Sonraki ilk saldırısı kendi dostuna gider.',
@@ -274,18 +282,19 @@ Widget badgeGlyph(IconData icon, Color color, Color edge, {double size = 26}) =>
       child: Icon(icon, size: size * 0.6, color: color),
     );
 
-Widget statusGlyph(StatusKind k, {double size = 26}) => badgeGlyph(
-  statusIcon(k),
-  statusColor(k),
-  statusIsBad(k) ? const Color(0xFFD9442F) : const Color(0xFF6CC24A),
-  size: size,
-);
+Widget statusGlyph(StatusKind k, {double size = 26, String? source}) =>
+    badgeGlyph(
+      statusIcon(k, source: source),
+      statusColor(k, source: source),
+      statusIsBad(k) ? const Color(0xFFD9442F) : const Color(0xFF6CC24A),
+      size: size,
+    );
 
 /// Etkinin satırı: adı, ne yaptığı, kaynağı, miktarı ve kalan süresi.
 Widget statusRow(Status st) => infoRow(
-  statusGlyph(st.kind),
-  statusName(st.kind),
-  statusDesc(st.kind),
+  statusGlyph(st.kind, source: st.source),
+  statusName(st.kind, source: st.source),
+  statusDesc(st.kind, source: st.source),
   note:
       '${sourceName(st.source)}'
       '${_statusAmount(st)}'
@@ -347,7 +356,12 @@ class GlossaryView extends StatelessWidget {
           infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
         head(tx('KÖTÜ ETKİLER', 'BAD EFFECTS')),
         for (final k in bad)
-          infoRow(statusGlyph(k), statusName(k), statusDesc(k)),
+          for (final src in [null, if (k == StatusKind.poison) 'alevKanat'])
+            infoRow(
+              statusGlyph(k, source: src),
+              statusName(k, source: src),
+              statusDesc(k, source: src),
+            ),
         head(
           tx(
             'ELEMENTLER · can çubuğunun solunda',
@@ -428,12 +442,8 @@ class SeenStatuses {
   }
 
   /// Yeni görüldüyse true döner ve kaydeder. Yüklenmediyse ipucu verilmez.
-  static bool markSeen(StatusKind k) {
-    final s = _seen;
-    if (s == null || !s.add(k.name)) return false;
-    GameServer.instance.saveSetting(_key, [...s]);
-    return true;
-  }
+  static bool markSeen(StatusKind k, {String? source}) =>
+      markSeenKey(isBurn(k, source) ? 'burn' : k.name);
 
   /// Etki dışındaki ilk görüş ipuçları (ör. Kut hamleleri).
   static bool markSeenKey(String key) {

@@ -746,6 +746,17 @@
       }
     }
   },
+  "effBurn": "Düşman alev alır: {sira} sıra boyunca her sırasının başında canının %{pct}'i kadar yanık hasarı alır.",
+  "@effBurn": {
+    "placeholders": {
+      "sira": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "effPoison": "Seçilen düşman zehirlenir: {sira} sıra boyunca her sırasının başında canının %{pct}'i kadar hasar alır.",
   "@effPoison": {
     "placeholders": {

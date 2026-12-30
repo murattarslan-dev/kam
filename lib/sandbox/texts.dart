@@ -8,6 +8,7 @@ import '../app/heroes/hero_catalog.dart'
     show
         HeroEntry,
         elementLabel,
+        isBurn,
         passiveLabel,
         roleLabel,
         teamLabel,
@@ -401,7 +402,7 @@ String _tozDescTr(TozDef t) {
         parts.add('Düşmana art arda ${h.hits} kez ×${h.multiplier} hasar');
       case TozPoison p:
         parts.add(
-          'Düşman ${p.sira} sıra boyunca her sırası başında canının %${(p.percent * 100).round()}\'i kadar zehir hasarı alır',
+          'Düşman ${p.sira} sıra boyunca her sırası başında canının %${(p.percent * 100).round()}\'i kadar ${isBurn(StatusKind.poison, t.id) ? 'yanık' : 'zehir'} hasarı alır',
         );
       case TozAllyHeal h:
         parts.add('Seçilen dost %${(h.percent * 100).round()} iyileşir');
@@ -641,6 +642,10 @@ String? eventText(BattleState s, BattleEvent e) => switch (e) {
     StatusKind.defenseBuff => tx(
       '${unitName(s, st.unitId)} savunma artışı',
       '${unitName(s, st.unitId)} defense up',
+    ),
+    StatusKind.poison when isBurn(st.kind, st.source) => tx(
+      '${unitName(s, st.unitId)} alev aldı',
+      '${unitName(s, st.unitId)} is burning',
     ),
     StatusKind.poison => tx(
       '${unitName(s, st.unitId)} zehirlendi',

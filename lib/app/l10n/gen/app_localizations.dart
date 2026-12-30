@@ -1783,6 +1783,12 @@ abstract class L {
   /// **'Her sırasının başında canı en düşük dostu, canının %{pct}\'i kadar iyileşir.'**
   String passiveHealLowest(int pct);
 
+  /// No description provided for @effBurn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşman alev alır: {sira} sıra boyunca her sırasının başında canının %{pct}\'i kadar yanık hasarı alır.'**
+  String effBurn(int sira, int pct);
+
   /// No description provided for @effPoison.
   ///
   /// In tr, this message translates to:

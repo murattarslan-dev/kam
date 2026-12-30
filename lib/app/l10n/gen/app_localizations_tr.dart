@@ -975,6 +975,11 @@ class LTr extends L {
   }
 
   @override
+  String effBurn(int sira, int pct) {
+    return 'Düşman alev alır: $sira sıra boyunca her sırasının başında canının %$pct\'i kadar yanık hasarı alır.';
+  }
+
+  @override
   String effPoison(int sira, int pct) {
     return 'Seçilen düşman zehirlenir: $sira sıra boyunca her sırasının başında canının %$pct\'i kadar hasar alır.';
   }

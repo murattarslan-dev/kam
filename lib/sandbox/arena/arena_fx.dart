@@ -18,6 +18,7 @@ import 'package:kam_engine/kam_engine.dart';
 import '../../app/audio/hero_sfx.dart';
 import '../../app/audio/sfx.dart';
 import '../../app/theme.dart';
+import '../../app/heroes/hero_catalog.dart' show isBurn;
 import '../status_info.dart';
 import '../texts.dart';
 import 'sprites.dart';
@@ -116,8 +117,8 @@ class ViewUnit {
   Offset _knock = Offset.zero;
   double _knockT0 = -10;
 
-  /// Yanma: ateşle vurulan kahramanın üstünde bir süre alev kalır
-  /// (motorda yanma etkisi yok; yalnız görüntü).
+  /// Yanma: ateşle vurulan kahramanın üstünde bir süre alev kalır (yalnız
+  /// görüntü). Süren yanıkta (isBurn) alevi auraColor sürdürür.
   double burnUntil = -10;
 
   void knock(Offset dir, double now) {
@@ -645,6 +646,14 @@ class ArenaFx {
         d.cause == Battle.heavyCause;
     bool isBurst(BattleEvent e) =>
         e is HpLost || e is UnitHealed || (e is DamageDealt && !isStrike(e));
+    // Yakan Töz'ün kendi vuruşu, sonraki sıralarda işleyen yanığından ayrılır.
+    final casts = <String>{};
+    final strikes = Set<BattleEvent>.identity();
+    for (final e in events) {
+      if (e is TozUsed) casts.add(e.tozId);
+      if (e is SiraStarted) casts.clear();
+      if (e is DamageDealt && casts.contains(e.cause)) strikes.add(e);
+    }
     var i = 0;
     while (i < events.length) {
       final e = events[i];
@@ -656,7 +665,7 @@ class ArenaFx {
         while (i < events.length && isBurst(events[i])) {
           group.add(events[i++]);
         }
-        out.add(() => _burst(group));
+        out.add(() => _burst(group, strikes));
       } else if (e is UnitDied) {
         final ids = <String>[];
         while (i < events.length && events[i] is UnitDied) {
@@ -928,7 +937,8 @@ class ArenaFx {
 
   /// Ateşle vurulan kahraman bir süre yanar: alev dilleri ve turuncu neon.
   void _ignite(ViewUnit t) {
-    Sfx.instance.play(SfxSound.yanma);
+    // Vuruş ve hemen ardından konan yanık sesi üst üste çalmasın.
+    if (now > t.burnUntil - 1.6) Sfx.instance.play(SfxSound.yanma);
     t
       ..burnUntil = now + 2.2
       ..flashGlow(FxColors.fire, now, 0.7);
@@ -964,7 +974,7 @@ class ArenaFx {
         attackStyle(src.heroId) == AttackStyle.fire;
   }
 
-  Future<void> _burst(List<BattleEvent> group) async {
+  Future<void> _burst(List<BattleEvent> group, Set<BattleEvent> strikes) async {
     SfxSound? sound;
     var healed = false;
     var poisoned = false;
@@ -973,7 +983,21 @@ class ArenaFx {
         case DamageDealt d:
           final t = units[d.targetId];
           if (t == null) continue;
-          if (!d.miss && _isPoison(d)) {
+          final strike = strikes.contains(d);
+          if (!d.miss && !strike && isBurn(StatusKind.poison, d.cause)) {
+            // Yanık işledi: alev, turuncu neon ve sayı.
+            t
+              ..hp = math.max(0, t.hp - d.amount)
+              ..hitT0 = now
+              ..hitColor = FxColors.fire
+              ..setMotion('darbe', now);
+            _ignite(t);
+            floats.add(
+              FloatText(t.id, '−${kamNum(d.amount)}', FxColors.fire, now),
+            );
+            continue;
+          }
+          if (!d.miss && !strike && _isPoison(d)) {
             // Zehir tıkırtısı: yeşil kabarcıklar ve neon.
             poisoned = true;
             t
@@ -1076,13 +1100,17 @@ class ArenaFx {
     await _wait(0.6);
   }
 
-  /// Etki konuldu: zehir yeşil, olumsuzlar mor, olumlular mavi bir dalga.
+  /// Etki konuldu: yanık alev, zehir yeşil, olumsuzlar mor, olumlular mavi bir dalga.
   Future<void> _status(StatusApplied st) async {
     final u = units[st.unitId];
-    if (st.kind == StatusKind.poison) _poisonCauses.add(st.source);
+    final burn = isBurn(st.kind, st.source);
+    if (st.kind == StatusKind.poison && !burn) _poisonCauses.add(st.source);
     if (u == null) return;
     final Color c;
     switch (st.kind) {
+      case _ when burn:
+        c = FxColors.fire;
+        _ignite(u);
       case StatusKind.poison:
         c = FxColors.poison;
         Sfx.instance.play(SfxSound.zehir);
@@ -1107,7 +1135,7 @@ class ArenaFx {
     }
     u.flashGlow(c, now, 0.6);
     _ringAt(u, c, size: 0.16, life: 0.5);
-    label(st.unitId, statusName(st.kind), c);
+    label(st.unitId, statusName(st.kind, source: st.source), c);
     await _wait(0.12);
   }
 
