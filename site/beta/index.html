@@ -5,69 +5,119 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Betaya katıl · Kam: Kut'un Doğuşu</title>
   <meta name="description" content="Kam: Kut'un Doğuşu betasına Android ya da iPhone'dan ücretsiz katıl.">
-  <meta name="theme-color" content="#150D08">
+  <meta name="theme-color" content="#120D09">
   <meta property="og:title" content="Kam: Kut'un Doğuşu betasına katıl">
   <meta property="og:description" content="Android ve iPhone için ücretsiz beta. Türk mitolojisinin yaratıklarıyla sıra tabanlı savaş.">
+  <meta property="og:image" content="https://kam.murattarslan.com/statik/beta-onizleme.jpg">
   <link rel="icon" href="../statik/ikon.png" type="image/png">
   <link rel="stylesheet" href="../statik/stil.css">
+  <script>
+    // Telefona ve dile uyan yol açık gelir. Betik çalışmazsa hepsi görünür.
+    (function () {
+      var ua = navigator.userAgent, d = document.documentElement;
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      d.dataset.telefon = ios ? 'iphone' : 'android';
+      d.dataset.dil = d.lang = /^(tr|az)/i.test(navigator.language || 'tr') ? 'tr' : 'en';
+    })();
+  </script>
 </head>
 <body class="katil">
-  <header><a href="../">KAM</a></header>
   <main>
-    <h1>Betaya katıl</h1>
-    <p>Kam: Kut'un Doğuşu'nu herkesten önce, ücretsiz oyna.</p>
-    <p><a href="#english">English</a></p>
+    <p class="kimlik"><a href="../">Kam: Kut'un Doğuşu</a></p>
+    <h1><span class="tr">Betaya katıl</span><span class="en" lang="en">Join the beta</span></h1>
+    <p class="ozet"><span class="tr">Oyunu herkesten önce, ücretsiz oyna.</span><span class="en" lang="en">Play the game early and for free.</span></p>
 
-    <p class="uyari" id="uygulama-ici" hidden>Bu sayfa bir uygulamanın içinde açıldı. Bağlantılar çalışmazsa sağ üstteki menüden <strong>tarayıcıda aç</strong>'ı seç.</p>
-
-    <div id="telefonlar">
-      <section id="android">
-        <h2 lang="en">Android</h2>
-        <p>Üç adımda da telefonundaki Play Store'da kullandığın Google hesabıyla gir.</p>
-        <ol>
-          <li><strong>Test grubuna katıl.</strong> Açılan sayfada "Gruba katıl"a dokun.
-            <a class="dugme" href="https://groups.google.com/g/kam-beta">1. Gruba katıl</a></li>
-          <li><strong>Testçi ol.</strong> Açılan sayfada testçi olmayı onayla.
-            <a class="dugme" href="https://play.google.com/apps/testing/com.murattarslan.kam">2. Testçi ol</a></li>
-          <li><strong>Oyunu indir.</strong>
-            <a class="dugme" href="https://play.google.com/store/apps/details?id=com.murattarslan.kam">3. Google Play'den indir</a></li>
+    <div class="panel">
+      <div class="sekmeler" data-ayar="telefon" role="group" aria-label="Telefon / Phone" hidden>
+        <button type="button" value="android" lang="en">Android</button>
+        <button type="button" value="iphone" lang="en">iPhone</button>
+      </div>
+      <div id="uygulama-ici" hidden>
+        <p class="tr not">Bağlantılar açılmazsa sağ üstteki menüden <strong>tarayıcıda aç</strong>'ı seç.</p><p class="en not" lang="en">If the links do not open, choose <strong>open in browser</strong> from the menu at the top right.</p>
+      </div>
+      <section id="android" aria-label="Android">
+        <p class="tr">Üç adımda da telefonundaki Play Store'da kullandığın Google hesabıyla gir.</p><p class="en" lang="en">In all three steps, use the Google account you use in the Play Store.</p>
+        <ol class="adimlar">
+          <li>
+            <h3><span class="tr">Test grubuna katıl</span><span class="en" lang="en">Join the test group</span></h3>
+            <p class="tr">Açılan sayfada "Gruba katıl"a dokun.</p><p class="en" lang="en">On the page that opens, tap "Join group".</p>
+            <a class="dugme" href="https://groups.google.com/g/kam-beta"><span class="tr">Gruba katıl</span><span class="en" lang="en">Join group</span></a>
+          </li>
+          <li>
+            <h3><span class="tr">Testçi ol</span><span class="en" lang="en">Become a tester</span></h3>
+            <p class="tr">Açılan sayfada testçi olmayı onayla.</p><p class="en" lang="en">On the page that opens, confirm that you want to be a tester.</p>
+            <a class="dugme" href="https://play.google.com/apps/testing/com.murattarslan.kam"><span class="tr">Testçi ol</span><span class="en" lang="en">Become a tester</span></a>
+          </li>
+          <li>
+            <h3><span class="tr">Oyunu indir</span><span class="en" lang="en">Get the game</span></h3>
+            <p class="tr">Oyun Google Play'den iner.</p><p class="en" lang="en">The game downloads from Google Play.</p>
+            <a class="dugme" href="https://play.google.com/store/apps/details?id=com.murattarslan.kam"><span class="tr">Oyunu indir</span><span class="en" lang="en">Download</span></a>
+          </li>
         </ol>
-        <p>Google "uygulama bulunamadı" derse gruba katıldığın hesapta olduğuna bak ve birkaç dakika sonra yeniden dene.</p>
+        <p class="tr not">Google "uygulama bulunamadı" derse gruba katıldığın hesapta olduğuna bak ve birkaç dakika sonra yeniden dene.</p><p class="en not" lang="en">If Google says the app was not found, check that you are using the account that joined the group and try again in a few minutes.</p>
       </section>
-
-      <section id="iphone">
-        <h2><span lang="en">iPhone</span> ve <span lang="en">iPad</span></h2>
-        <ol>
-          <li><strong>TestFlight'ı kur.</strong> Apple'ın ücretsiz test uygulaması.
-            <a class="dugme" href="https://apps.apple.com/app/testflight/id899247664">1. TestFlight'ı indir</a></li>
-          <li><strong>Betaya katıl.</strong> TestFlight'ta "Kabul Et"e, sonra "Yükle"ye dokun.
-            <a class="dugme" href="https://testflight.apple.com/join/6kuRRrAf">2. Betaya katıl</a></li>
+      <section id="iphone" aria-label="iPhone, iPad">
+        <ol class="adimlar">
+          <li>
+            <h3><span class="tr"><span lang="en">TestFlight</span>'ı kur</span><span class="en" lang="en">Install TestFlight</span></h3>
+            <p class="tr">Apple'ın ücretsiz test uygulaması.</p><p class="en" lang="en">Apple's free app for testing.</p>
+            <a class="dugme" href="https://apps.apple.com/app/testflight/id899247664"><span class="tr"><span lang="en">TestFlight</span>'ı indir</span><span class="en" lang="en">Get TestFlight</span></a>
+          </li>
+          <li>
+            <h3><span class="tr">Betaya katıl</span><span class="en" lang="en">Join the beta</span></h3>
+            <p class="tr">TestFlight'ta önce "Kabul Et"e, sonra "Yükle"ye dokun.</p><p class="en" lang="en">In TestFlight, tap "Accept", then "Install".</p>
+            <a class="dugme" href="https://testflight.apple.com/join/6kuRRrAf"><span class="tr">Betaya katıl</span><span class="en" lang="en">Join the beta</span></a>
+          </li>
         </ol>
+        <p class="tr not">iPad'de de aynı adımlarla oynanır.</p><p class="en not" lang="en">The same steps work on iPad.</p>
       </section>
     </div>
 
-    <h2>Adın oyunda yazsın</h2>
-    <p>Gözüne çarpan hatayı ya da aklına gelen fikri oyunun içinden <strong>Ayarlar &gt; Geri bildirim gönder</strong> ile yaz. Oyunu iyileştiren geri bildirimlerin sahipleri oyundaki <strong>Emeği geçenler</strong> sayfasına eklenebilir.</p>
+    <div class="panel">
+      <h2><span class="tr">Adın oyunda yazsın</span><span class="en" lang="en">Join the credits</span></h2>
+      <div class="mesajli">
+        <img src="../statik/ikon-mesaj.webp" width="144" height="144" alt="">
+        <div>
+          <p class="tr">Bulduğun hatayı ya da aklına gelen fikri oyunda <strong>Ayarlar &gt; Geri bildirim gönder</strong> ile yaz. Oyunu iyileştiren geri bildirimlerin sahipleri <strong>Emeği geçenler</strong> sayfasına eklenebilir.</p><p class="en" lang="en">Send bugs and ideas from <strong>Settings &gt; Send feedback</strong> in the game. Players whose feedback improves the game may be added to its credits.</p>
+        </div>
+      </div>
+    </div>
 
-    <div lang="en" id="english">
-      <h2>Join the beta</h2>
-      <p>Play Kam: Kut'un Doğuşu early and for free.</p>
-      <p><strong>Android:</strong> use the Google account you use in the Play Store. First <a href="https://groups.google.com/g/kam-beta">join the test group</a>, then <a href="https://play.google.com/apps/testing/com.murattarslan.kam">become a tester</a>, then <a href="https://play.google.com/store/apps/details?id=com.murattarslan.kam">download the game</a>. If Google says the app was not found, check the account and try again in a few minutes.</p>
-      <p><strong>iPhone and iPad:</strong> install <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a>, then <a href="https://testflight.apple.com/join/6kuRRrAf">join the beta</a>.</p>
-      <p>Send bugs and ideas from <strong>Settings &gt; Send feedback</strong> in the game. Players whose feedback improves the game may be added to its credits.</p>
+    <div class="panel" id="dil" hidden>
+      <div class="sekmeler" data-ayar="dil" role="group" aria-label="Dil / Language">
+        <button type="button" value="tr">Türkçe</button>
+        <button type="button" value="en" lang="en">English</button>
+      </div>
     </div>
   </main>
   <footer>
     <a href="../gizlilik/">Gizlilik</a>
     <a href="../hesap-silme/">Hesap silme</a>
-    <a href="https://www.murattarslan.com">Murat Arslan</a>
   </footer>
   <script>
-    // Telefona uyan yol öne gelir; öbürü altında durur (betik çalışmazsa ikisi de görünür).
-    var ua = navigator.userAgent;
-    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    if (ios) document.getElementById('telefonlar').prepend(document.getElementById('iphone'));
-    if (/Instagram|FBAN|FBAV|Twitter/.test(ua)) document.getElementById('uygulama-ici').hidden = false;
+    (function () {
+      var d = document.documentElement;
+      if (location.hash === '#english') d.dataset.dil = d.lang = 'en';
+      function ciz() {
+        document.querySelectorAll('.sekmeler').forEach(function (s) {
+          s.hidden = false;
+          s.querySelectorAll('button').forEach(function (b) {
+            b.setAttribute('aria-pressed', d.dataset[s.dataset.ayar] === b.value);
+          });
+        });
+      }
+      document.querySelectorAll('.sekmeler button').forEach(function (b) {
+        b.onclick = function () {
+          var ayar = b.parentNode.dataset.ayar;
+          d.dataset[ayar] = b.value;
+          if (ayar === 'dil') d.lang = b.value;
+          ciz();
+        };
+      });
+      document.getElementById('dil').hidden = false;
+      document.getElementById('uygulama-ici').hidden = !/Instagram|FBAN|FBAV|Twitter/.test(navigator.userAgent);
+      ciz();
+    })();
   </script>
 </body>
 </html>

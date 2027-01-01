@@ -42,7 +42,38 @@ footer a { color: #B9AC92; padding: .4rem 0; }
   .ana footer { max-width: 60rem; }
 }
 
-/* Betaya katılma sayfası */
-.dugme { display: block; width: fit-content; max-width: 100%; margin: .6rem 0 1.25rem; padding: .7rem 1.2rem; border: 1px solid #E6C27C; border-radius: 10px; background: #6B3A16; color: #FFF1D2; font-weight: 700; text-decoration: none; }
-.katil .uyari { border: 1px solid #8A6330; border-radius: 10px; padding: .8rem 1rem; }
-.katil #english { margin-top: 3rem; border-top: 1px solid #6B4A22; }
+/* Oyunun köz düğmesi (KamButton): uçlar sabit, orta esner */
+.dugme { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 24rem; height: 56px; padding: 0 46px; border-image: url(dugme.webp) 0 220 fill / 0 51px; color: #EFE3C8; font: 700 15px/1.2 Cinzel, serif; letter-spacing: .08em; text-transform: uppercase; text-align: center; text-decoration: none; }
+.beta .dugme { margin: 1.25rem 0 1.5rem; }
+.dugme:active { border-image-source: url(dugme-basili.webp); }
+
+/* Betaya katılma sayfası: oyunun ana sayfa görseli, deri paneller, sekmeler */
+.katil { background: #120D09; }
+.katil main { position: relative; max-width: 34rem; padding: 2.25rem .75rem 0; }
+.katil main::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; aspect-ratio: 1080 / 1920; background: linear-gradient(#120D0999, #120D0900 25% 70%, #120D09 96%), url(beta.webp) top / 100%; }
+@media (min-width: 35rem) { .katil main::before { mask: linear-gradient(90deg, #0000, #000 18% 82%, #0000); } }
+.kimlik { margin: 0; text-align: center; text-shadow: 0 2px 12px #0A0502, 0 0 3px #0A0502; }
+.kimlik a { color: #E6C27C; font: 800 1.15rem Cinzel, serif; letter-spacing: .06em; text-decoration: none; }
+.katil h1 { margin: .35rem 0 0; font-size: clamp(2.3rem, 11.5vw, 3.4rem); line-height: 1.1; text-align: center; text-shadow: 0 3px 14px #0A0502, 0 0 3px #0A0502; }
+.ozet { margin: .5rem 0 min(74vw, 25rem); text-align: center; text-shadow: 0 1px 8px #0A0502, 0 0 3px #0A0502; }
+.panel { margin: 0 0 .9rem; padding: 2.4rem 1.6rem 1.6rem; border-image: url(panel.webp) 130 112 114 fill / 26px 22.4px 22.8px; }
+.panel h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; font-size: 1.05rem; letter-spacing: .12em; text-transform: uppercase; text-align: center; color: #D9B26A; }
+.panel h2::before, .panel h2::after { content: ""; flex: 1; min-width: .75rem; height: 1px; background: #A87A3D; }
+.panel p { margin: 0 0 1rem; }
+.panel > :last-child, .panel section > :last-child { margin-bottom: 0; }
+.sekmeler { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+.sekmeler[hidden] { display: none; }
+.sekmeler button { flex: 1; min-height: 48px; padding: 8px; border: 0; border-image: url(sekme.webp) 58 62 fill / 12.6px 13.5px; background: none; color: #B9AC92; font: 700 14px Cinzel, serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.sekmeler button[aria-pressed=true] { border-image-source: url(sekme-secili.webp); color: #D9B26A; }
+.sekmeler button:focus-visible { outline: 2px solid #F0A066; outline-offset: 2px; }
+.adimlar { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: adim; }
+.adimlar li { margin: 0 0 1.4rem; counter-increment: adim; }
+.adimlar h3 { display: flex; align-items: center; gap: .7rem; margin: 0; font-size: 1.1rem; color: #EFE3C8; }
+.adimlar h3::before { content: counter(adim); flex: none; width: 2rem; height: 2rem; border: 2px solid #A87A3D; border-radius: 50%; background: radial-gradient(#9C4416, #3A1A0A); color: #EFE3C8; font-size: 1rem; line-height: calc(2rem - 4px); text-align: center; }
+.adimlar p { margin: .35rem 0 .7rem; }
+.adimlar .dugme { max-width: none; }
+.not { color: #B9AC92; font-size: .95rem; }
+.mesajli { display: flex; gap: .9rem; align-items: flex-start; }
+.mesajli img { flex: none; width: 3rem; }
+.katil footer { max-width: 34rem; margin-top: 0; justify-content: center; }
+[data-dil=tr] .en, [data-dil=en] .tr, [data-telefon=android] #iphone, [data-telefon=iphone] #android { display: none; }
