@@ -24,6 +24,13 @@ cast:
     portrait: portrait_tarkan_{face}.webp  # 1 gülen, 2 dalgın, 3 sert
     faces: 3
     side: left
+  # Delikanlı "Erlik." diyene kadar içindekinin kim olduğu söylenmez (Murat 1 Oca).
+  baskaTarkan:
+    tr: "Tarkan"
+    en: "Tarkan"
+    portrait: portrait_tarkan_erlik_{face}.webp
+    faces: 3
+    side: left
   erlikTarkan:
     tr: "Tarkan (Erlik)"
     en: "Tarkan (Erlik)"
@@ -52,7 +59,7 @@ scenes:
         en: "Tarkan!"
       - tr: "Atlı geçidin ağzında atından iner. Delikanlı sevinçle ona doğru yürür. Sonra durur."
         en: "At the mouth of the pass the rider dismounts. The young man walks toward him joyfully. Then he stops."
-      - show: erlikTarkan
+      - show: baskaTarkan
         face: 1
         tr: "Tarkan'ın gözleri onun gözleri değildir. Derin, karanlık, çok eski bir şey bakmaktadır o gözlerden."
         en: "Tarkan's eyes are not his eyes. Something deep, dark and very old is looking out of them."
@@ -63,11 +70,11 @@ scenes:
     bg: [bg_b3_vadi_agzi.jpg, bg_b1_sarp_yamac.jpg]
     tint: '#2A1E2A'
     lines:
-      - who: erlikTarkan
+      - who: baskaTarkan
         face: 1
         tr: "Kartal Ana'yı soracaksın. Söyleyeyim. Babanızın baş kamını, sizi kucağında büyüten o kadını ben öldürdüm."
         en: "You will ask about Mother Eagle. Let me tell you. Your father's head shaman, the woman who raised you in her arms: I killed her."
-      - who: erlikTarkan
+      - who: baskaTarkan
         face: 2
         tr: "Son anında bana baktı. O gözlerdeki korkuyu görmeliydin. Titriyordu. Kaçmak istedi, kaçamadı. Ne güzeldi."
         en: "In her last moment she looked at me. You should have seen the fear in those eyes. She was trembling. She wanted to run, and could not. How beautiful it was."
@@ -82,7 +89,7 @@ scenes:
         face: 2
         tr: "Sen Tarkan değilsin."
         en: "You are not Tarkan."
-      - who: erlikTarkan
+      - who: baskaTarkan
         face: 1
         tr: "Sen benim yurduma izinsiz girdin, kam. Ben de kendime izinsiz bir yurt buldum. İçi sıcak. Andın kokuyor."
         en: "You entered my realm uninvited, shaman. So I found myself a home uninvited. It is warm inside. It smells of your oath."
