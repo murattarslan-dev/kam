@@ -1,5 +1,5 @@
--- Ücretsiz deneme alımı izni (Murat 1 Ocak 2027). TestFlight'ta Apple para
--- almaz; satın alma ekranı iPhone'da yalnız buradaki oyunculara açılır.
+-- Kristal satışı izni (Murat 1 Ocak 2027). TestFlight'ta Apple para almaz;
+-- betada satış ekranı yalnız buradaki oyunculara açılır (Android ve iPhone).
 -- Yalnız game işlevi okur (iap.ts).
 --
 -- Açmak için:

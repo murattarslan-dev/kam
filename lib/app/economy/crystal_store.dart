@@ -1,6 +1,6 @@
 /// Kristal satışı (Murat 22 Ara: gerçek parayla yalnız kristal).
 ///
-/// Satış ancak mağazada ürünler açıksa ve sunucu satışı açtıysa görünür;
+/// Satış ancak mağazada ürünler açıksa ve sunucu satışı bu oyuncuya açtıysa görünür;
 /// ikisinden biri yoksa [offers] boştur ve arayüz Kristal sekmesini hiç
 /// göstermez. Kristali sunucu verir: mağazanın imzalı kaydı `iap_claim` ile
 /// gider, sunucu doğrular ve ekler, sonra satın alma mağazada kapatılır.
@@ -105,13 +105,16 @@ class CrystalStore extends ChangeNotifier {
       final status = await GameServer.instance.call('iap_status', {
         'store': b.store,
       });
-      if (status.result['open'] != true || _account != account) return;
-      final price = {for (final p in list) p.id: p.price};
-      _offers = [
-        for (final p in crystalPacks)
-          if (price[p.id] case final v?) CrystalOffer(p, v),
-      ];
-      notifyListeners();
+      if (_account != account) return;
+      if (status.result['open'] == true) {
+        final price = {for (final p in list) p.id: p.price};
+        _offers = [
+          for (final p in crystalPacks)
+            if (price[p.id] case final v?) CrystalOffer(p, v),
+        ];
+        notifyListeners();
+      }
+      // Satış kapansa da önceden ödenmiş alımın kristali gelsin.
       _life ??= AppLifecycleListener(onResume: _recheck);
       await b.recheck();
     } catch (e) {
