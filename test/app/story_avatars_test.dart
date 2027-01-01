@@ -71,6 +71,23 @@ void main() {
     }
   });
 
+  test('3.6: Tarkan’ın içindekini delikanlıdan önce hiçbir şey söylemez', () {
+    final s = ChapterScript.parse(
+      File('assets/story/b3_6.yaml').readAsStringSync(),
+    );
+    final lines = s.scenes.expand((sc) => sc.lines).toList();
+    final reveal = lines.indexWhere((l) => l.text?.tr == 'Erlik.');
+    expect(lines[reveal].who, 'delikanli');
+    for (final l in lines.take(reveal)) {
+      final name = s.cast[l.portraitOf]?.name;
+      expect(
+        '${name?.tr} ${name?.en} ${l.text?.tr} ${l.text?.en}',
+        isNot(contains('Erlik')),
+      );
+    }
+    expect(s.cast[lines[reveal + 1].who]!.name.tr, 'Tarkan (Erlik)');
+  });
+
   test('ölçüler ve arka planlar dosyalarla aynı', () async {
     for (final a in storyAvatars) {
       final image = await decodeImageFromList(
