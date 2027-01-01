@@ -144,6 +144,8 @@ scenes:
       - show: yutpa
         tr: "Yutpa dilini bir yalağın içine sokmuş yatar. Su cızırdar."
         en: "Yutpa lies with its tongue in a trough. The water sizzles."
+      - tr: "Dilini sudan çekmeden konuşur."
+        en: "It speaks without taking its tongue out of the water."
       - who: yutpa
         tr: "Boğajıma kaday geydi."
         en: "Ik got ath far ath my throat."
