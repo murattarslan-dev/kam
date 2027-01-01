@@ -2,7 +2,8 @@ name: Google Play mağaza metinleri
 
 # Elle, master'dan. `denetle` yalnız erişimi sınar, hiçbir şey kaydetmez;
 # `yaz` tool/play/listing altındaki metin ve görselleri mağazaya yazar;
-# `dahiliye-koy` yüklenmiş bir paketi dahili teste koyar (surum_kodu).
+# `dahiliye-koy` yüklenmiş bir paketi dahili teste koyar (surum_kodu);
+# `grup-ekle` beta sayfasının Google grubunu Tester Community kanalına ekler.
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +15,7 @@ on:
           - denetle
           - yaz
           - dahiliye-koy
+          - grup-ekle
       surum_kodu:
         description: dahiliye-koy için sürüm kodu
         type: string
@@ -51,3 +53,8 @@ jobs:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
           SURUM_KODU: ${{ inputs.surum_kodu }}
         run: python3 tool/play/promote.py com.murattarslan.kam "$SURUM_KODU" internal
+      - name: Test grubunu ekle
+        if: inputs.islem == 'grup-ekle'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 tool/play/group.py com.murattarslan.kam "Tester Community" kam-beta@googlegroups.com
