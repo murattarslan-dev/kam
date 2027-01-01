@@ -57,4 +57,4 @@ jobs:
         if: inputs.islem == 'grup-ekle'
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: python3 tool/play/group.py com.murattarslan.kam "Tester Community" kam-kutun-dogusu@googlegroups.com
+        run: python3 tool/play/group.py com.murattarslan.kam "Tester Community" kam-beta@googlegroups.com
