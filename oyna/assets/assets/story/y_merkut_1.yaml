@@ -1,0 +1,217 @@
+# Merküt yan hikayesi 1 · Sekizinci vuruş
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). "Sen hiç birini
+# taşıdın mı" sorusu y_semruk_1'de soruldu.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_merkut_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  merkut:
+    tr: "Merküt"
+    en: "Merküt"
+    portrait: ../ui/heroes/hero_merkut_3.webp
+    cutout: true
+    side: left
+  selcen:
+    tr: "Selcen"
+    en: "Selcen"
+    portrait: portrait_selcen_{face}.webp
+    faces: 3
+    size: 1.06
+    side: right
+
+scenes:
+  - id: yedi
+    title: { tr: "Yedi", en: "Seven" }
+    music: sessiz
+    ambience: gece_orman
+    bg: bg_b3_tepe.jpg
+    tint: '#1E2430'
+    lines:
+      - sfx: kam_davulu
+        tr: "Gece, çıplak bir tepe. Uzaktan bir davul yedi kere vurur, susar. Bir süre sonra yeniden başlar. Yedi kere vurur, susar."
+        en: "Night, a bare hill. Far off a drum beats seven times and stops. After a while it begins again. It beats seven times and stops."
+      - show: delikanli
+        tr: "Delikanlı sese çıkar. Tepede taş yığılı bir mezar vardır. Başında bir kız oturur; davul kollarına büyük gelir. Derisinde bir kartal resmi vardır, bir kanadı silinmiştir."
+        en: "The young man climbs toward the sound. On the hill is a grave heaped with stones. A girl sits beside it with a drum too big for her arms. An eagle is painted on its skin; one wing has worn away."
+      - who: delikanli
+        tr: "Kime çalıyorsun?"
+        en: "Who are you playing for?"
+      - who: selcen
+        tr: "Ustama. Göğe çıkıyordu. Dokuz yıl oldu, varamadı."
+        en: "My master. He was climbing to the sky. It has been nine years and he has not arrived."
+      - who: delikanli
+        tr: "Nereden biliyorsun?"
+        en: "How do you know?"
+      - who: selcen
+        tr: "Varan kamın davulu susar. Bu susmuyor."
+        en: "When a kam arrives, his drum falls silent. This one won't."
+      - tr: "Elini davulun üstünden çeker. Deri kendi kendine, incecik titrer."
+        en: "She lifts her hand from the drum. The skin goes on trembling, very faintly, by itself."
+      - who: delikanli
+        tr: "Neden yedide duruyorsun?"
+        en: "Why do you stop at seven?"
+      - who: selcen
+        tr: "Sekizincide düştü."
+        en: "He fell on the eighth."
+
+  - id: bir_kez
+    title: { tr: "Bir kez", en: "Once" }
+    music: gizemli
+    ambience: yok
+    bg: bg_b3_tepe.jpg
+    tint: '#1E2430'
+    lines:
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Rüzgâr kesilir. Mezarın üstündeki taşlardan biri kımıldar. Taş değildir. Merküt başını kanadının altından çıkarır."
+        en: "The wind drops. One of the stones on the grave stirs. It is not a stone. Merküt lifts its head from under its wing."
+      - who: selcen
+        tr: "Her yeni ayda gelir. Dinler, gider."
+        en: "It comes at every new moon. It listens and leaves."
+      - who: merkut
+        tr: "Bana bir soru sormuştun, kam. Sen hiç birini taşıdın mı, demiştin."
+        en: "You asked me a question once, kam. Have you ever carried anyone, you said."
+      - tr: "Davuldaki kartala bakar. Silik kanadına."
+        en: "It looks at the eagle on the drum. At the faded wing."
+      - who: merkut
+        tr: "Bir kez."
+        en: "Once."
+      - tr: "Kimse konuşmaz."
+        en: "No one speaks."
+      - who: merkut
+        tr: "Bu davulun sesiyle geldi, sırtıma oturdu. Yolun yarısında avucundan bir koku yükseldi. Aşağının kokusu. Ne taşıdığını sormadım."
+        en: "He came on the sound of this drum and sat on my back. Halfway up, a smell rose from his closed hand. The smell of below. I did not ask what he was carrying."
+      - who: delikanli
+        tr: "Ne yaptın?"
+        en: "What did you do?"
+      - who: merkut
+        tr: "Kanadımı eğdim."
+        en: "I tilted my wing."
+      - tr: "Selcen'in tokmağı dizine düşer."
+        en: "The drumstick drops into Selcen's lap."
+      - who: merkut
+        tr: "Düşerken tutunmadı. Avucunu kapattı. Dokuz yıldır bunu düşünürüm."
+        en: "He did not grab hold as he fell. He closed his hand. I have thought about that for nine years."
+      - who: selcen
+        face: 3
+        tr: "Ben dört yaşındaydım. Üç gün ateşim çıkmış, sonra soluğum durmuş. Ustam, ben onu yolda yakalarım demiş."
+        en: "I was four. They say I burned with fever for three days, then my breath stopped. My master said, I'll catch her on the road."
+      - tr: "Ellerine bakar."
+        en: "She looks at her hands."
+      - who: selcen
+        face: 3
+        tr: "Uyandığımda yanımda yatıyordu. Eli elimdeydi. Zor açtılar."
+        en: "When I woke, he was lying beside me. His hand was in mine. They could hardly open it."
+      - sfx: tas_catlama
+        tr: "Merküt'ün pençesi taşa gömülür."
+        en: "Merküt's talons sink into the stone."
+
+  - id: sekiz
+    title: { tr: "Sekiz", en: "Eight" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b3_tepe.jpg
+    tint: '#1A1E2C'
+    lines:
+      - tr: "Selcen tokmağı yerden alır."
+        en: "Selcen picks up the drumstick."
+      - who: merkut
+        tr: "Vurma. Yol iki yana birden açılır. Aşağıdakiler de duyar."
+        en: "Don't. The road opens both ways at once. Those below will hear it too."
+      - who: selcen
+        tr: "Biliyorum."
+        en: "I know."
+      - sfx: kam_davulu
+        fx: shake
+        tr: "Sekizinci kez vurur."
+        en: "She strikes the eighth beat."
+      - sfx: bozkurt_uluma
+        tr: "Tepenin eteğinden ulumalar yükselir. Karanlıkta gözler yanar, davulun sesine doğru tırmanır."
+        en: "Howls rise from the foot of the hill. Eyes burn in the dark, climbing toward the sound of the drum."
+      - who: delikanli
+        face: 3
+        tr: "Kaç vuruş kaldı?"
+        en: "How many beats are left?"
+      - who: selcen
+        tr: "Bir. Ama bu kol onu kaldırmaz. Hiç kaldırmadı."
+        en: "One. But this arm won't lift for it. It never has."
+      - show: merkut
+        sfx: kanat_cirpma
+        tr: "Merküt kanatlarını açar. Delikanlı onun gideceğini sanır. Merküt havalanır, tepenin üstünde döner ve bağırır."
+        en: "Merküt opens its wings. The young man thinks it is leaving. Merküt takes to the air, circles above the hill and cries out."
+      - sfx: guc
+        fx: flash
+        tr: "Davul kendiliğinden gümbürder. Selcen'in kolu doğrulur. Delikanlının yaratıkları başlarını kaldırır; pençeleri toprağı söker."
+        en: "The drum booms by itself. Selcen's arm straightens. The young man's creatures raise their heads; their claws tear at the earth."
+      - battle: y_davul
+
+  - id: dokuz
+    title: { tr: "Dokuz", en: "Nine" }
+    music: sessiz
+    ambience: yok
+    bg: bg_b3_tepe.jpg
+    tint: '#1E2430'
+    lines:
+      - sfx: kam_davulu
+        tr: "Selcen dokuzuncu kez vurur."
+        en: "Selcen strikes the ninth beat."
+      - tr: "Taşların arasından avuç içi kadar bir ışık çıkar. Selcen'in çevresinde bir kez döner. Saçına değer, orada durur."
+        en: "A light no bigger than a palm comes out from between the stones. It circles Selcen once. It touches her hair and stays there."
+      - show: merkut
+        tr: "Merküt mezarın önüne iner. Kanadını yere kadar indirir."
+        en: "Merküt lands before the grave. It lowers its wing to the ground."
+      - who: merkut
+        tr: "Bin."
+        en: "Climb on."
+      - tr: "Işık kımıldamaz."
+        en: "The light does not move."
+      - who: merkut
+        tr: "Bu kez eğmem."
+        en: "This time I will not tilt it."
+      - who: selcen
+        face: 2
+        tr: "Koklamayacak mısın?"
+        en: "Aren't you going to smell it?"
+      - who: merkut
+        tr: "Kokladım. Hasta bir çocuk kokuyor."
+        en: "I have. It smells of a sick child."
+      - sfx: kanat_cirpma
+        tr: "Işık kanada geçer. Merküt ağır ağır yükselir. Kanadı bir kez bile eğilmez."
+        en: "The light crosses onto the wing. Slowly Merküt rises. Its wing does not tilt, not even once."
+      - tr: "Davulun derisi durur."
+        en: "The skin of the drum goes still."
+
+  - id: sicak_yol
+    title: { tr: "Sıcak yol", en: "The Hot Road" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_tepe.jpg
+    tint: '#3A3A44'
+    lines:
+      - show: merkut
+        tr: "Şafak. Selcen davula sarılmış uyur. Merküt mezarın yanına iner. Kanadının ucunda bir tüy kömür olmuştur."
+        en: "Dawn. Selcen sleeps with her arms around the drum. Merküt lands beside the grave. One feather at the tip of its wing has turned to charcoal."
+      - who: delikanli
+        tr: "Yol sıcak mıydı?"
+        en: "Was the road hot?"
+      - who: merkut
+        tr: "Sıcaktı."
+        en: "It was."
+      - tr: "Gagasıyla yanık tüyü düzeltmeye çalışır. Tüy dağılır."
+        en: "It tries to smooth the burnt feather with its beak. The feather crumbles."
+      - who: merkut
+        tr: "Gökten bakan her şeyi görür, kam. Senin atını da gördüm. Üç gecedir bozkırda koşuyor."
+        en: "Whoever looks from the sky sees everything, kam. I saw your horse too. It has been running across the steppe for three nights."
+      - who: delikanli
+        tr: "Tulpar geceleri uyur."
+        en: "Tulpar sleeps at night."
+      - who: merkut
+        tr: "Tulpar uyuyor. Sırtındaki uyumuyor."
+        en: "Tulpar is asleep. What rides him is not."

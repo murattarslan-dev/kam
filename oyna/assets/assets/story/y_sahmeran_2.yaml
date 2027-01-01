@@ -1,0 +1,193 @@
+# Şahmeran yan hikayesi 2 · İlk su
+#
+# Töz: İlk Su. Camasb ile bal kuyusu: arkadaşları bırakır, Şahmeran
+# besler; vezir suyunu ister. İlk su öldürür, ikincisi iyileştirir.
+# İkinci su 3. bölümdedir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_sahmeran_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  sahmeran:
+    tr: "Şahmeran"
+    en: "Shahmaran"
+    hero: sahmeran  # oyuncunun kademesiyle
+    side: left
+  camasb:
+    tr: "Camasb"
+    en: "Jamasb"
+    portrait: portrait_camasb_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
+  vezir:
+    tr: "Vezir"
+    en: "The Vizier"
+    portrait: portrait_vezir_{face}.webp
+    faces: 3
+    size: 1.07
+    side: right
+
+scenes:
+  - id: kuyu
+    title: { tr: "Kuyu", en: "The Well" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_kuyu.jpg
+    tint: '#2A3228'
+    lines:
+      - tr: "Ormanın dibinde ağzı kapaklı bir kuyu. Delikanlı kapağı kaldırır, ip sarkıtır."
+        en: "Deep in the forest, a well with a lid. The young man lifts it and lowers a rope."
+      - who: delikanli
+        tr: "Tut!"
+        en: "Take hold!"
+      - tr: "İp gerilmez. Aşağıdan bir oğlanın sesi gelir. Gülmektedir."
+        en: "The rope does not go taut. A boy's voice rises from below. He is laughing."
+      - who: camasb
+        tr: "Dur, daha bitmedi! Sonra ne olmuş?"
+        en: "Wait, she hasn't finished! What happened then?"
+      - show: sahmeran
+        sfx: yilan_tislama
+        tr: "Kuyunun dibinde, sarı bir ışıkta Şahmeran yatar. Kuyruğunun halkasında bir oğlan oturur. Dizinde bir petek vardır."
+        en: "At the bottom of the well, in a yellow light, lies Shahmaran. A boy sits in the coil of her tail with a honeycomb on his knee."
+      - who: sahmeran
+        tr: "Sonra, dedi yılan, yukarıdan ip sarkıtan biri geldi."
+        en: "Then, said the snake, someone came and lowered a rope from above."
+
+  - id: soz
+    title: { tr: "Söz", en: "The Promise" }
+    music: sakin
+    ambience: yok
+    bg: bg_b2_sahmeran_magara.jpg
+    tint: '#2A3020'
+    lines:
+      - who: camasb
+        tr: "Üç gün bağırdım. Sonra duvarda iğne deliği kadar bir ışık gördüm. Bıçağımla kazıdım."
+        en: "I shouted for three days. Then I saw a light in the wall, small as the eye of a needle. I dug at it with my knife."
+      - who: delikanli
+        face: 2
+        tr: "Korkmadın mı?"
+        en: "Weren't you afraid?"
+      - who: camasb
+        tr: "Korktum. O da korktu."
+        en: "I was. So was she."
+      - tr: "Şahmeran başını çevirir."
+        en: "Shahmaran turns her head away."
+      - who: sahmeran
+        tr: "Bir kere daha böyle bir oğlan gelmişti. Yıllarca burada oturdu. Çıkarken, yerini söylemem, dedi."
+        en: "Another boy like this came once. He sat here for years. When he left he said, I will not tell them where you are."
+      - who: camasb
+        face: 2
+        tr: "Söyledi mi?"
+        en: "Did he tell?"
+      - tr: "Şahmeran'ın sırtında eski, uzun bir iz vardır. Petekten akan bal onun kıyısında birikir."
+        en: "Along Shahmaran's back runs a long, old scar. Honey from the comb gathers at its edge."
+      - who: sahmeran
+        tr: "Çok dövdüler."
+        en: "They beat him badly."
+
+  - id: kase
+    title: { tr: "Kâse", en: "The Bowl" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_kuyu.jpg
+    tint: '#26281E'
+    lines:
+      - sfx: at_nali
+        tr: "Yukarıda atlar durur. Kuyunun ağzına bir gölge düşer. Dört arkadaştan ikisinin getirdiği adam, ipek kuşaklı bir vezirdir."
+        en: "Horses stop above. A shadow falls over the mouth of the well. The man brought by two of the four friends is a vizier with a silk sash."
+      - who: vezir
+        tr: "Beyim hasta. Kitap der ki, yılanların şahının suyunu içen dirilir. Çık, yoksa kuyuyu taşla doldururum."
+        en: "My bey is ill. The book says that whoever drinks the water of the queen of snakes will rise again. Come up, or I will fill the well with stones."
+      - tr: "Şahmeran oğlanı kuyruğuyla sarar, yukarı çıkarır. Bir kâseye su koyar, pulunu içinde gezdirir. Su kararır, sonra durulur."
+        en: "Shahmaran wraps the boy in her tail and lifts him out. She pours water into a bowl and passes a scale through it. The water darkens, then clears."
+      - who: sahmeran
+        tr: "Bu ilk su. Bunu içen ölür. İkincisi iyileştirir."
+        en: "This is the first water. Whoever drinks it dies. The second heals."
+      - tr: "Vezir güler."
+        en: "The vizier laughs."
+      - who: vezir
+        tr: "Demek ilki iyileştiriyor."
+        en: "So the first one heals."
+      - who: sahmeran
+        tr: "Doğrusunu söyledim."
+        en: "I told you the truth."
+      - who: vezir
+        face: 2
+        tr: "Yılan doğru söylemez."
+        en: "A snake does not tell the truth."
+      - sfx: kanat_cirpma
+        tr: "Koluna vurur. İki yılan kartalı havalanır."
+        en: "He slaps his arm. Two snake-eagles take wing."
+      - battle: y_ilksu
+
+  - id: yudum
+    title: { tr: "Bir yudum", en: "One Sip" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_kuyu.jpg
+    tint: '#2A2420'
+    lines:
+      - tr: "Kartallar yere iner, kalkamaz. Damarlarında ağır, soğuk bir şey yürür."
+        en: "The eagles come down and cannot rise. Something heavy and cold is moving through their veins."
+      - show: sahmeran
+        tr: "Kargaşada kâse vezirin eline geçmiştir. Göğsüne bastırır."
+        en: "In the confusion the vizier has got hold of the bowl. He clutches it to his chest."
+      - who: camasb
+        face: 2
+        tr: "İçme! Doğru söylüyor!"
+        en: "Don't drink it! She's telling the truth!"
+      - tr: "Vezir oğlana bakar. Sonra kâseye. Beyine götürecek kadar su yoktur; bir yudum kalmıştır."
+        en: "The vizier looks at the boy. Then at the bowl. There is not enough to carry to his bey; one sip is left."
+      - tr: "İçer."
+        en: "He drinks."
+      - tr: "Parmak uçları kararmaya başlar. Yüzündeki gülüş yavaş yavaş söner."
+        en: "His fingertips begin to darken. The smile slowly fades from his face."
+      - who: sahmeran
+        tr: "Üç günün var. İkinci su üç günde hazır olur."
+        en: "You have three days. The second water takes three days to make."
+      - who: vezir
+        face: 3
+        tr: "Bana... verir misin?"
+        en: "Would you... give it to me?"
+      - tr: "Şahmeran cevap vermez. Atlılar veziri eyere kaldırır, götürür."
+        en: "Shahmaran does not answer. The riders lift the vizier into his saddle and take him away."
+
+  - id: bal
+    title: { tr: "Bal", en: "Honey" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_kuyu.jpg
+    tint: '#4A4A30'
+    lines:
+      - who: camasb
+        face: 3
+        tr: "Yerini söylemem."
+        en: "I won't tell anyone where you are."
+      - who: sahmeran
+        tr: "Döverlerse söyle."
+        en: "If they beat you, tell them."
+      - tr: "Oğlan petekten bir parça koparır, onun eline koyar."
+        en: "The boy breaks off a piece of the comb and puts it in her hand."
+      - who: camasb
+        face: 3
+        tr: "Söylemem."
+        en: "I won't."
+      - who: delikanli
+        tr: "Bıçağın kınında yok."
+        en: "Your knife isn't in its sheath."
+      - who: camasb
+        face: 1
+        tr: "Arkadaşlarımda. Önce balı sattılar, sonra Bayanay'ın ormanına gittiler. Bir günde kırk geyik vuracağız, diyorlardı."
+        en: "My friends have it. First they sold the honey, then they went to Bayanay's forest. Forty deer in one day, they said."
+      - show: sahmeran
+        tr: "Şahmeran başını ormana çevirir. Dilini bir kez çıkarır, havayı tadar."
+        en: "Shahmaran turns her head toward the forest. Once, she puts out her tongue and tastes the air."
+      - who: sahmeran
+        tr: "Bir şey vurmuşlar. Ölmemiş."
+        en: "They have hit something. It isn't dead."

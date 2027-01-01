@@ -1,0 +1,167 @@
+# Abra yan hikayesi 3 · Külahın sahibi
+#
+# Töz: Dip Akıntısı. Kapıda külahlı boş gömlek nöbettedir (y_abra_2).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_abra_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  abra:
+    tr: "Abra"
+    en: "Abra"
+    hero: abra  # oyuncunun kademesiyle
+    side: left
+  oglan:
+    tr: "Oğlan"
+    en: "The Boy"
+    portrait: portrait_abraoglan_{face}.webp
+    faces: 3
+    size: 0.8
+    side: left
+  gomlek:
+    tr: "Boş gömlek"
+    en: "The Empty Skin"
+    portrait: ../ui/heroes/hero_abra_2.webp
+    cutout: true
+    side: right
+  it:
+    tr: "Eşik iti"
+    en: "The Threshold Hound"
+    portrait: ../ui/heroes/hero_itbarak_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: aciklik
+    title: { tr: "Açık kuyu", en: "The Open Well" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_kuyu.jpg
+    tint: '#1E2A3A'
+    lines:
+      - tr: "Kuyunun başında bir ip bağlıdır. İp aşağı iner, çok aşağı. Yukarıda kimse yoktur."
+        en: "A rope is tied at the well. It goes down, a long way down. There is no one at the top."
+      - tr: "Taşın üstüne kömürle eğri büğrü yazılmıştır: Külahımı alıp geliyorum."
+        en: "On the stone, in crooked charcoal letters: Gone to get my cap."
+      - who: delikanli
+        face: 3
+        tr: "Ona nerede olduğunu kim söyledi?"
+        en: "Who told him where it was?"
+      - show: abra
+        tr: "Abra başını çevirir."
+        en: "Abra looks away."
+      - who: abra
+        tr: "Sordu."
+        en: "He asked."
+
+  - id: kim_o
+    title: { tr: "Kim o", en: "Who Goes There" }
+    music: mutlu
+    ambience: yok
+    bg: bg_yeralti_deniz.jpg
+    tint: '#162030'
+    lines:
+      - show: gomlek
+        tr: "Yeraltı denizinin kıyısı. Boş gömlek iki direğin arasında oturur, külahı başında."
+        en: "The shore of the sea below. The empty skin sits between the two pillars with the cap on its head."
+      - who: gomlek
+        tr: "Kim o?"
+        en: "Who goes there?"
+      - who: oglan
+        tr: "Benim. O külahın sahibi."
+        en: "Me. That's my cap."
+      - tr: "Gömlek düşünür. Uzun uzun."
+        en: "The skin considers this for a long time."
+      - who: gomlek
+        tr: "Külahın sahibi benim."
+        en: "It's my cap."
+      - who: oglan
+        tr: "Akşama kadar takarım, sabah getiririm."
+        en: "I'll wear it till evening and bring it back in the morning."
+      - tr: "Gömlek başını eğer. Oğlan külahı alır. Boş göz yuvaları kararır, gömlek yavaşça söner."
+        en: "The skin bows its head. The boy takes the cap. The empty sockets darken and slowly the skin goes flat."
+      - tr: "Kapıda bekçi kalmamıştır."
+        en: "There is no guard at the gate."
+
+  - id: karanlik
+    title: { tr: "Karanlıktan çıkan", en: "Out of the Dark" }
+    music: gergin
+    ambience: yok
+    bg: bg_yeralti_deniz.jpg
+    tint: '#0E1626'
+    lines:
+      - show: it
+        sfx: bozkurt_hirlama
+        tr: "Kara suyun ötesinden gözler yaklaşır. Aşağının itleri kıyıya çıkar."
+        en: "Eyes approach across the black water. The hounds of the world below come ashore."
+      - who: it
+        tr: "Kapı açık. Bir de canlı var."
+        en: "The gate is open. And there's a live one."
+      - tr: "Abra ile delikanlı yetişir. İtler oğlanı yakasından kapar, geriye, karanlığa çekilir. Öndekiler dövüşür, arkadakiler oğlanı tutar."
+        en: "Abra and the young man arrive. The hounds seize the boy by the collar and pull back into the dark. The ones in front fight; the ones behind hold the boy."
+      - who: it
+        tr: "Gelip alın."
+        en: "Come and get him."
+      - show: abra
+        tr: "Abra gitmez. Başını suya sokar. Denizin dibi, usulca, geriye doğru akmaya başlar."
+        en: "Abra does not go. It puts its head in the water. Softly, the bottom of the sea begins to flow backward."
+      - who: abra
+        tr: "Ben beklerim. Sen gelirsin."
+        en: "I wait. You come."
+      - battle: y_dip
+
+  - id: sahip
+    title: { tr: "Sahip", en: "The Owner" }
+    music: mutlu
+    ambience: yok
+    bg: bg_yeralti_deniz.jpg
+    tint: '#1E2C3E'
+    lines:
+      - tr: "Son it de suya karışır. Oğlan kıyıda oturur, sırılsıklam. Külahı iki eliyle tutar."
+        en: "The last hound melts into the water. The boy sits on the shore, soaked to the skin, holding his cap in both hands."
+      - tr: "Direklerin arasındaki yassı deriye bakar."
+        en: "He looks at the flattened skin between the pillars."
+      - who: oglan
+        face: 2
+        tr: "Üşümüştür."
+        en: "It must be cold."
+      - tr: "Kalkar, külahı gömleğin başına koyar, kulaklarına kadar çeker. Gömlek dolar, doğrulur."
+        en: "He gets up, sets the cap on the skin's head and pulls it down over its ears. The skin fills and rises."
+      - who: gomlek
+        tr: "Kim o?"
+        en: "Who goes there?"
+      - who: oglan
+        face: 2
+        tr: "Arkadaşın."
+        en: "Your friend."
+      - tr: "Gömlek bunu da düşünür."
+        en: "The skin considers this too."
+      - who: gomlek
+        tr: "Geç."
+        en: "Pass."
+
+  - id: kirbac
+    title: { tr: "Kırbaç", en: "The Whip" }
+    music: gizemli
+    ambience: dere
+    bg: bg_kuyu.jpg
+    tint: '#2A3A48'
+    lines:
+      - tr: "Yukarıda, gün ışığında, oğlan saçlarını sıkar. Başı açıktır."
+        en: "Up in the daylight the boy wrings out his hair. His head is bare."
+      - show: abra
+        tr: "Abra kuyruğunun ucunu onun başına koyar. Bir süre öyle otururlar."
+        en: "Abra rests the tip of its tail on his head. They sit like that for a while."
+      - tr: "Uzaktan, gölün oradan, bir şaklama gelir. Bir daha. Bir daha."
+        en: "From the direction of the lake comes a crack. Then another. And another."
+      - who: delikanli
+        tr: "Ne o?"
+        en: "What is that?"
+      - who: abra
+        tr: "Biri suyu dövüyor."
+        en: "Someone is beating the water."

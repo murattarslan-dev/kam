@@ -1,0 +1,196 @@
+# Itbarak yan hikayesi 2 · Zincir
+#
+# Töz: Diş Geçirme. Sürüyü satan kardeş y_huma_1'de ve 3.4'te sezdirildi;
+# bağışlanan genç itbarak y_itbarak_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_itbarak_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_2.webp
+    cutout: true
+    side: left
+  kardes:
+    tr: "Kardeş"
+    en: "The Brother"
+    portrait: ../ui/heroes/hero_itbarak_3.webp
+    cutout: true
+    side: right
+  genc:
+    tr: "Genç itbarak"
+    en: "Young Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: right
+  tuccar:
+    tr: "Yağmacı"
+    en: "Raider"
+    portrait: portrait_yagmaci_{face}.webp
+    faces: 3
+    side: right
+
+scenes:
+  - id: demir
+    title: { tr: "Demir", en: "Iron" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_kervan.jpg
+    tint: '#3A3428'
+    lines:
+      - show: itbarak
+        tr: "Itbarak burnunu toprağa sürer, durur. Tırnağıyla kazır. Bir halka çıkar. Kazar, bir halka daha. On iki halka yan yana gömülüdür."
+        en: "Itbarak runs its nose along the ground and stops. It digs with a claw. A collar comes up. It digs, and there is another. Twelve collars are buried side by side."
+      - who: delikanli
+        tr: "Kırdıklarımız mı?"
+        en: "The ones we broke?"
+      - who: itbarak
+        tr: "Bunlar kırılmamış. Yeni."
+        en: "These aren't broken. They are new."
+      - tr: "En küçüğünü alır. Bir yavrunun boynuna göredir."
+        en: "It picks up the smallest. It is made for the neck of a pup."
+      - tr: "İçinde birkaç tüy kalmıştır. Itbarak koklar, kulakları yatar."
+        en: "A few hairs are caught inside. Itbarak sniffs them and its ears go flat."
+      - who: itbarak
+        tr: "Bunu yalayarak büyüttüler. Ben de o memeden emdim."
+        en: "I know that milk. I drank from it too."
+
+  - id: on_iki_akce
+    title: { tr: "On iki akçe", en: "Twelve Coins" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#1E1C24'
+    lines:
+      - show: tuccar
+        tr: "Gece. Bir dere yatağında meşaleler. Zincire dizilmiş yavrular, gençler. Bir yağmacı dişlerine bakar, geçer."
+        en: "Night. Torches in a dry riverbed. Pups and yearlings strung along a chain. A raider checks their teeth and moves on."
+      - who: tuccar
+        tr: "Bunun dişi sağlam. On iki akçe. Şu sıska, sekiz."
+        en: "This one has good teeth. Twelve coins. That skinny one, eight."
+      - show: kardes
+        tr: "Akçeleri iri bir itbarak sayar. Boynunda halka yoktur."
+        en: "A huge itbarak counts the coins. There is no collar on its neck."
+      - who: kardes
+        tr: "Sıska değil o. Aç. Onu da on iki yaz."
+        en: "It isn't skinny. It's hungry. Write twelve for that one too."
+      - show: genc
+        tr: "Zincirin ucunda genç bir itbarak başını kaldırır. Karanlıktaki topal ayak sesini duymuştur."
+        en: "At the end of the chain a young itbarak raises its head. It has heard a limping step in the dark."
+      - who: genc
+        tr: "Boynumu ısırmayan..."
+        en: "The one who didn't bite my neck..."
+      - show: itbarak
+        tr: "Itbarak ışığa çıkar. Bir sağlam basış, bir sürtme."
+        en: "Itbarak steps into the light. One sound step, one drag."
+
+  - id: kacan
+    title: { tr: "Kaçan", en: "The One Who Runs" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#1A161C'
+    lines:
+      - who: kardes
+        tr: "Kış uzundu. Hepsi ölecekti. Birini verdim, ötekiler doydu."
+        en: "The winter was long. They would all have died. I gave one and the rest were fed."
+      - who: itbarak
+        tr: "Sonra?"
+        en: "And then?"
+      - who: kardes
+        tr: "Sonra kış hep uzun oldu."
+        en: "Then every winter was long."
+      - tr: "Yavrulardan biri inler. Kardeş ona bakmaz."
+        en: "One of the pups whimpers. The brother does not look at it."
+      - who: itbarak
+        tr: "Zincirin ucunda sen yoksun."
+        en: "You are not on the chain."
+      - who: kardes
+        tr: "Sürünün başı satılmaz."
+        en: "The head of the pack is not for sale."
+      - show: itbarak
+        tr: "Itbarak bir adım daha atar. Kardeşin gözü derenin karanlık ucuna kayar. Kuyruğu bacaklarının arasına girer."
+        en: "Itbarak takes another step. The brother's eyes slide to the dark end of the riverbed. Its tail goes between its legs."
+      - who: delikanli
+        face: 3
+        tr: "Yine kaçacak!"
+        en: "It's going to run again!"
+      - sfx: saldiri_isirik
+        tr: "Kardeş sıçrar. Havada durur. Itbarak'ın dişleri art bacağına geçmiştir."
+        en: "The brother leaps. It stops in mid-air. Itbarak's teeth are in its hind leg."
+      - tr: "Topal ayağını toprağa saplar. Kımıldamaz."
+        en: "It plants its lame foot in the ground and does not budge."
+      - who: itbarak
+        tr: "Bu gece kalıyorsun."
+        en: "Tonight you are staying."
+      - battle: y_zincir
+
+  - id: aman
+    title: { tr: "Aman", en: "Mercy" }
+    music: kederli
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#1E1A20'
+    lines:
+      - show: kardes
+        tr: "Yağmacılar kaçmıştır. Kardeş sırtüstü yatar. Itbarak'ın dişleri boğazının üstündedir. Bütün sürü bakar."
+        en: "The raiders have fled. The brother lies on its back. Itbarak's teeth are at its throat. The whole pack is watching."
+      - who: itbarak
+        tr: "Söyle."
+        en: "Say it."
+      - who: kardes
+        tr: "İt aman dilemez."
+        en: "A hound does not beg for mercy."
+      - tr: "Uzun bir an."
+        en: "A long moment."
+      - show: itbarak
+        tr: "Itbarak ağzını açar, geri çekilir."
+        en: "Itbarak opens its jaws and steps back."
+      - who: itbarak
+        tr: "Dilemesen de."
+        en: "Even if you don't."
+      - tr: "Kardeş kalkar. Kimse yolunu kesmez. Kimse yüzüne de bakmaz. Dere yatağının ucuna kadar yürür. Bu kez koşmaz; koşmasını isteyen kimse yoktur."
+        en: "The brother gets up. No one blocks its way. No one looks it in the face either. It walks to the end of the riverbed. It does not run this time; there is no one to run from."
+
+  - id: yuruyus
+    title: { tr: "Yürüyüş", en: "The Walk" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b1_kervan.jpg
+    tint: '#4A4434'
+    lines:
+      - sfx: zincir_kirilma
+        tr: "Şafak. Delikanlı son halkayı söker. Yavrular boyunlarını silkeler."
+        en: "Dawn. The young man takes off the last collar. The pups shake their necks."
+      - who: genc
+        tr: "Şimdi başımız kim?"
+        en: "Who leads us now?"
+      - show: itbarak
+        tr: "Itbarak cevap vermez. Yola düşer. Bir sağlam basış, bir sürtme."
+        en: "Itbarak does not answer. It takes to the road. One sound step, one drag."
+      - tr: "Ardına bakmaz. Bakmasına gerek yoktur; sesi duyar."
+        en: "It does not look back. It does not need to; it can hear them."
+      - tr: "En küçük yavru onun hemen arkasındadır. Ön ayağı sapasağlamdır. Yine de bir basar, bir sürter. Yanındaki ona bakar, o da öyle yürür."
+        en: "The smallest pup is right behind it. There is nothing wrong with its foot. Still, it takes one step and drags the next. The one beside it looks and begins to walk the same way."
+      - who: delikanli
+        tr: "Yürümek böyle sanıyorlar."
+        en: "They think that's how walking is done."
+      - who: itbarak
+        tr: "Tez öğrenirler."
+        en: "They'll learn soon enough."
+      - sfx: bozkurt_uluma
+        tr: "Çok uzaktan bir uluma gelir. Yavruların hepsi yere yatar."
+        en: "From very far away comes a howl. Every one of the pups drops flat."
+      - who: genc
+        tr: "O kim?"
+        en: "Who is that?"
+      - who: itbarak
+        tr: "Beni bir kere yerde görmüştü."
+        en: "Someone who once saw me on the ground."

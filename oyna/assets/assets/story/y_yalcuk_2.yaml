@@ -1,0 +1,177 @@
+# Yalçuk yan hikayesi 2 · Hilal
+#
+# Töz: Hilal Boynuz. İnanış: yeni aya eğilip dilek dilenir. Küsen dağ,
+# saçısı unutulmuş bir dağ iyesidir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yalcuk_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yalcuk:
+    tr: "Yalçuk"
+    en: "Yalchuk"
+    hero: yalcuk  # oyuncunun kademesiyle
+    side: left
+  ana:
+    tr: "Yaşlı ana"
+    en: "The Old Mother"
+    portrait: portrait_yaliana_{face}.webp
+    faces: 2
+    size: 0.93
+    side: left
+  dag:
+    tr: "Küsen dağ"
+    en: "The Sulking Mountain"
+    portrait: ../ui/heroes/hero_dagHani_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: dilek
+    title: { tr: "Dilek", en: "The Wish" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#1E2638'
+    lines:
+      - tr: "Yeni ayın ilk gecesi. Yaşlı bir kadın kapalı bir kayanın önünde eğilir, avucunu göğe açar."
+        en: "The first night of the new moon. An old woman bows before a wall of rock and opens her palm to the sky."
+      - who: ana
+        tr: "Ay gördüm, Allı gördüm. Oğlum taşın içinde."
+        en: "I have seen the moon, I have seen her red. My son is inside the stone."
+      - show: yalcuk
+        tr: "Yalçuk kayanın üstünde oturur. İncelmiştir; bir üflesen sönecek gibidir. Yalnız boynuzları parlar."
+        en: "Yalchuk is sitting on the rock. She has grown so thin that a breath might put her out. Only her horns shine."
+      - who: yalcuk
+        tr: "On bir aydır aynı dilek."
+        en: "The same wish for eleven months."
+      - who: ana
+        tr: "Duyuyor muydun?"
+        en: "You heard me?"
+      - who: yalcuk
+        tr: "Hepsini duyarım. Yetişemem."
+        en: "I hear them all. I can't reach them all."
+
+  - id: kusen
+    title: { tr: "Küsen", en: "The One Who Sulks" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#26262E'
+    lines:
+      - who: delikanli
+        tr: "Burada bir mağara mı vardı?"
+        en: "Was there a cave here?"
+      - who: ana
+        tr: "Oğlum sürüyü yağmurdan oraya sokardı. Her girişte bir taş bırakırdı. O gün acelesi vardı."
+        en: "My son used to shelter the flock there from the rain. He left a stone every time he went in. That day he was in a hurry."
+      - tr: "Kulağını kayaya dayar. Delikanlı da dayar. Çok derinden, bir çan sesi gelir. Koyun çanı."
+        en: "She lays her ear against the rock. So does the young man. From very deep comes the sound of a bell. A sheep's bell."
+      - show: dag
+        sfx: tas_catlama
+        tr: "Kayanın ortasında iki göz açılır."
+        en: "Two eyes open in the middle of the rock."
+      - who: dag
+        tr: "Taş yok, kapı yok."
+        en: "No stone, no door."
+      - tr: "Kadın eteğindeki taşları döker. On bir ayın taşı."
+        en: "The woman empties her skirt. Eleven months of stones."
+      - who: ana
+        face: 2
+        tr: "Hepsi burada!"
+        en: "They're all here!"
+      - who: dag
+        tr: "Geç."
+        en: "Too late."
+
+  - id: en_ince
+    title: { tr: "En ince", en: "At My Thinnest" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#1A2032'
+    lines:
+      - who: delikanli
+        tr: "Dağ Hanı olsa konuşurdu."
+        en: "Dağ Hanı could have talked to it."
+      - who: yalcuk
+        tr: "Bununla konuşulmaz. Kabuğu kalın."
+        en: "There's no talking to this one. Its shell is thick."
+      - tr: "Parmağını boynuzunun ucunda gezdirir. Parmağından bir damla ışık düşer; değdiği taş ikiye ayrılır."
+        en: "She runs a finger along the tip of her horn. A drop of light falls from it; the pebble it touches splits in two."
+      - who: delikanli
+        face: 2
+        tr: "Dolunken daha güçlü sanıyordum seni."
+        en: "I thought you were strongest when you were full."
+      - who: yalcuk
+        tr: "Dolunken herkes bakar. Hilalken keserim."
+        en: "When I'm full, everyone looks. When I'm a crescent, I cut."
+      - show: dag
+        sfx: deprem
+        fx: shake
+        tr: "Kaya yerinden doğrulur. Yamaç onunla birlikte kalkar."
+        en: "The rock heaves itself up, and the slope rises with it."
+      - battle: y_hilal
+
+  - id: can
+    title: { tr: "Çan", en: "The Bell" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A44'
+    lines:
+      - sfx: tas_kapi
+        fx: flash
+        tr: "Kabuğun ortasında hilal biçiminde bir yarık açılır. İçeriden önce bir koyun çıkar. Sonra kırk koyun."
+        en: "A crack in the shape of a crescent opens in the middle of the shell. First a sheep comes out. Then forty sheep."
+      - tr: "En arkada, sakalı göğsüne inmiş bir çoban gözlerini kısar. Hilale bakar."
+        en: "Last of all comes a shepherd whose beard reaches his chest, squinting. He looks at the crescent."
+      - who: ana
+        tr: "Zayıflamışsın."
+        en: "You're thin."
+      - tr: "Oğul eğilir, yerden bir taş alır, yarığın dibine koyar."
+        en: "Her son bends down, picks up a stone and lays it at the foot of the crack."
+      - show: dag
+        tr: "Kaya uzun süre taşa bakar."
+        en: "The rock looks at the stone for a long time."
+      - who: dag
+        tr: "Ben de saymıştım. On bir ay. Her gece çaldı o çanı."
+        en: "I counted too. Eleven months. He rang that bell every night."
+      - who: delikanli
+        tr: "Neden bırakmadın?"
+        en: "Why didn't you let him go?"
+      - who: dag
+        tr: "Susardı."
+        en: "It would have gone quiet."
+
+  - id: tuz
+    title: { tr: "Tuz", en: "Salt" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#2A3440'
+    lines:
+      - tr: "Kadın eteğindeki taşları birer birer dizer. Oğlu yanında durur."
+        en: "The woman lays out her stones one by one. Her son stands beside her."
+      - who: ana
+        tr: "Her ay geliriz. Çanı da getiririz."
+        en: "We will come every month. We'll bring the bell too."
+      - show: yalcuk
+        tr: "Yalçuk boynuzunu yarıktan çeker. Ucu ıslaktır. Yarığın dibinden incecik bir su yürür, koyunların ayağına varır. Koyunlar eğilir, koklar, geri çekilir."
+        en: "Yalchuk draws her horn out of the crack. The tip is wet. A thread of water runs out and reaches the feet of the sheep. The sheep lower their heads, sniff and back away."
+      - tr: "Delikanlı parmağını batırır, tadar."
+        en: "The young man dips in a finger and tastes it."
+      - who: delikanli
+        face: 2
+        tr: "Tuzlu."
+        en: "It's salt."
+      - who: yalcuk
+        tr: "Deniz buradan üç aylık yol."
+        en: "The sea is three months' journey from here."
+      - tr: "Su, gözlerinin önünde bir parmak daha yükselir."
+        en: "Before their eyes the water rises by another finger."

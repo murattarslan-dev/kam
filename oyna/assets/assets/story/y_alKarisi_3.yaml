@@ -1,0 +1,180 @@
+# Al Karısı yan hikayesi 3 · Binebilir miyim
+#
+# Töz: Gece Binişi. Kum, örgü ve kırmızı ip y_tulpar_2'dendir: Tulpar'ı
+# geceleri koşturan oydu. İnanış: al karısı ata biner, yelesini örer.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_alKarisi_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  alkarisi:
+    tr: "Al Karısı"
+    en: "Al Karısı"
+    hero: alKarisi  # oyuncunun kademesiyle
+    side: left
+  tulpar:
+    tr: "Tulpar"
+    en: "Tulpar"
+    hero: tulpar  # oyuncunun kademesiyle
+    side: left
+  ebe:
+    tr: "Ebe"
+    en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
+  seyis:
+    tr: "Seyisbaşı"
+    en: "The Head Groom"
+    portrait: portrait_seyis_{face}.webp
+    size: 1.13
+    side: right
+  at:
+    tr: "Gece nöbetçisi"
+    en: "The Night Guard"
+    portrait: portrait_nobetci_{face}.webp
+    size: 1.14
+    side: right
+
+scenes:
+  - id: mizraklar
+    title: { tr: "Mızraklar", en: "The Spears" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_p4_oba.jpg
+    tint: '#3E362E'
+    lines:
+      - who: ebe
+        face: 3
+        tr: "Şafakta gelecekler. Üç yüz atlı. Biz kırk çadırız, yarısı lohusa."
+        en: "They'll come at dawn. Three hundred riders. We are forty yurts, and half of them have newborns."
+      - tr: "Al Karısı eşikte oturur, bir beşiği ayağıyla sallar. Kırmızı ip başının üstündedir."
+        en: "Al Karısı is sitting on the threshold, rocking a cradle with her foot. The red thread hangs above her head."
+      - who: delikanli
+        tr: "Durduramayız onları. Atları çok hızlı."
+        en: "We can't stop them. Their horses are too fast."
+      - show: alkarisi
+        tr: "Al Karısı'nın ayağı durur."
+        en: "Al Karısı's foot stops."
+      - who: alkarisi
+        tr: "Dinlenmiş at hızlıdır."
+        en: "A rested horse is fast."
+
+  - id: izin
+    title: { tr: "İzin", en: "Asking" }
+    music: sessiz
+    ambience: gece_orman
+    bg: bg_ayli_bozkir.jpg
+    tint: '#1E2030'
+    lines:
+      - show: tulpar
+        tr: "Gece. Tulpar otlar. Al Karısı on adım ötede durur. Tulpar'ın bütün gövdesi titremeye başlar."
+        en: "Night. Tulpar is grazing. Al Karısı stands ten paces off. Tulpar's whole body begins to tremble."
+      - who: tulpar
+        tr: "Bu ağırlığı bilirim."
+        en: "I know this weight."
+      - who: alkarisi
+        tr: "Kızıl kum. Yedi örgü. Bendim."
+        en: "Red sand. Seven braids. That was me."
+      - tr: "Tulpar'ın kulakları yatar."
+        en: "Tulpar's ears go flat."
+      - who: alkarisi
+        tr: "Bir kez de sorayım dedim."
+        en: "I thought that once, I would ask."
+      - tr: "Uzun bir sessizlik."
+        en: "A long silence."
+      - who: alkarisi
+        tr: "Binebilir miyim?"
+        en: "May I ride?"
+      - show: tulpar
+        tr: "Tulpar geri çekilir. Bir adım. Sonra durur. Ağır ağır diz çöker."
+        en: "Tulpar backs away. One step. Then he stops. Slowly he kneels."
+      - who: tulpar
+        tr: "Örmeyeceksin."
+        en: "No braiding."
+      - who: alkarisi
+        tr: "Örmeyeceğim."
+        en: "No braiding."
+
+  - id: uc_yuz
+    title: { tr: "Üç yüz at", en: "Three Hundred Horses" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#161826'
+    lines:
+      - tr: "Düşman ordugâhı. Üç yüz at bağlı durur. Atlılar uyur."
+        en: "The enemy camp. Three hundred horses stand tethered. The riders are asleep."
+      - who: seyis
+        tr: "Kim var orada?"
+        en: "Who's there?"
+      - tr: "Bir atın sırtı çöker. Gözleri ağarır, ipini koparır, koşar. Döner gelir. Bir sonrakinin sırtı çöker."
+        en: "A horse's back sags. Its eyes turn white; it snaps its rope and runs. It comes back. The next one's back sags."
+      - show: alkarisi
+        tr: "Al Karısı'nın saçı arkasında uçar. İlk kez hiçbirini öldürene kadar koşturmaz. Her birini sayar, yerine bağlar."
+        en: "Al Karısı's hair streams out behind her. For once she rides none of them to death. She counts each one and ties it back in its place."
+      - show: at
+        sfx: kisneme
+        tr: "En öndeki üç nöbetçi uyanıktır. Atlarından inmemişlerdir. Mızraklarını çevirirler."
+        en: "The three guards at the front are awake. They have not dismounted. They turn their spears around."
+      - battle: y_binis
+
+  - id: yuruyen_ordu
+    title: { tr: "Yürüyen ordu", en: "The Army on Foot" }
+    music: mutlu
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#5A4E3C'
+    lines:
+      - tr: "Şafak. Üç yüz atlı hücum borusunu çalar. Üç yüz at bir adım atar."
+        en: "Dawn. Three hundred riders sound the charge. Three hundred horses take one step."
+      - tr: "İkinci adımda hepsi birden yere yatar, uyur."
+        en: "At the second they all lie down and go to sleep."
+      - sfx: kahkaha
+        tr: "Kırk çadırın önünde bir çocuk gülmeye başlar. Sonra bir kadın. Üç yüz adam, eyerleri sırtlarında, yürüyerek eve döner."
+        en: "Before the forty yurts a child starts to laugh. Then a woman. Three hundred men walk home with their saddles on their backs."
+      - who: ebe
+        tr: "Çizmelerin kum dolmuş."
+        en: "Your boots are full of sand."
+      - show: alkarisi
+        tr: "Al Karısı eşikte oturur, ayaklarını silkeler. Kızıl bir kum dökülür."
+        en: "Al Karısı sits on the threshold and shakes out her feet. Red sand pours out."
+
+  - id: orgu
+    title: { tr: "Örgü", en: "The Braid" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#5A4C40'
+    lines:
+      - tr: "Kapıda küçük bir kız durur. Saçları dağınıktır. Elinde kırmızı bir ip vardır."
+        en: "A little girl stands at the door. Her hair is a tangle. In her hand is a length of red thread."
+      - tr: "Al Karısı ipe bakar. Geri çekilir. Kız ipi uzatmaya devam eder."
+        en: "Al Karısı looks at the thread. She draws back. The girl goes on holding it out."
+      - show: ebe
+        tr: "Ebe sesini çıkarmaz."
+        en: "The midwife says nothing."
+      - show: alkarisi
+        tr: "Al Karısı ipi alır. Parmakları yanmaz. Kızın saçını üçe ayırır; sabırla, sıkı sıkı örer."
+        en: "Al Karısı takes the thread. It does not burn her fingers. She divides the girl's hair in three and braids it, patiently, tightly."
+      - who: alkarisi
+        tr: "Oldu."
+        en: "There."
+      - tr: "Kız koşarken örgüsü sırtında sallanır. Yolda yayan bir delikanlı görür, durur. Omzunda balta, gözleri bozkırdadır."
+        en: "The braid bounces on her back as she runs. On the road she sees a youth on foot and stops. There is an axe on his shoulder and his eyes are on the steppe."
+      - tr: "Yabancı kıza bir şey sorar."
+        en: "The stranger asks her something."
+      - who: delikanli
+        tr: "Ne istedi?"
+        en: "What did he want?"
+      - tr: "Kız omzunu silker."
+        en: "The girl shrugs."
+      - who: ebe
+        tr: "Yedi başlı bir şey arıyormuş. Birini istiyormuş, düğün için."
+        en: "He's looking for something with seven heads. He wants one of them, for a wedding."

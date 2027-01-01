@@ -1,0 +1,148 @@
+# Kambar yan hikayesi 3 · Yılkı
+#
+# Töz: Yılkı Akını. İnanış: Kambar Ata at piridir, en zayıf tayı korur.
+# Boz tay, kısrak, muskalı aygır, örgülü atlar önceki bölümlerdendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_kambar_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  karakam:
+    tr: "Kara kam"
+    en: "The Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
+    side: right
+  golge:
+    tr: "Demir gölge"
+    en: "The Iron Shade"
+    portrait: ../ui/heroes/hero_arcura_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: buz
+    title: { tr: "Buz", en: "The Ice" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_p1_nehir.jpg
+    tint: '#4A5662'
+    lines:
+      - tr: "Kuzey. Ay ışığında uçsuz bucaksız bir buz. Bozkırın bütün atları üstündedir. Kımıldamazlar."
+        en: "The north. An endless sheet of ice in the moonlight. Every horse on the steppe is standing on it. They do not move."
+      - show: kambar
+        tr: "Kambar buza diz çöker, kulağını dayar."
+        en: "Kambar kneels on the ice and puts his ear to it."
+      - who: kambar
+        tr: "Aşağıdan çekiliyorlar."
+        en: "They're being pulled from below."
+      - tr: "Buzun altında, ta dipte, halka halka bir zincir ışıldar. Bir gölün dibinden bir ırmağa, ırmaktan buraya uzanmıştır."
+        en: "Beneath the ice, far down, a chain gleams link by link. It has crept from the bottom of a lake into a river, and from the river here."
+
+  - id: yedi_vurus
+    title: { tr: "Son halka", en: "The Last Link" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_p1_nehir.jpg
+    tint: '#38424E'
+    lines:
+      - tr: "Buzun ortasında kara kam oturur. Zincirin ucu bileğindedir. Artık onu o tutmaz; zincir onu tutar."
+        en: "In the middle of the ice sits the Black Shaman. The end of the chain is around his wrist. He is no longer holding it. It is holding him."
+      - who: karakam
+        face: 3
+        tr: "Çok at istedim. Hepsini istedim."
+        en: "I wanted many horses. I wanted them all."
+      - tr: "Buz çatırdar."
+        en: "The ice cracks."
+      - who: karakam
+        face: 3
+        tr: "Buz kırılınca hepsi inecek. Ben de."
+        en: "When the ice breaks they will all go down. So will I."
+      - show: kambar
+        tr: "Kambar atların arasından geçer. Hepsi önüne bakar. En arkada, bacakları titreyen, daha yeni doğmuş bir tay vardır."
+        en: "Kambar walks among the horses. All of them stare straight ahead. At the very back is a newborn foal, its legs shaking."
+      - tr: "Onun önünde durur."
+        en: "He stops in front of it."
+      - who: kambar
+        tr: "Sen başla."
+        en: "You begin."
+
+  - id: akin
+    title: { tr: "Akın", en: "The Stampede" }
+    music: destansi
+    ambience: ruzgar
+    bg: bg_p1_nehir.jpg
+    tint: '#2E3844'
+    lines:
+      - tr: "Tay kişner. İncecik."
+        en: "The foal neighs. A tiny sound."
+      - sfx: kisneme
+        tr: "Kıyıdan biri cevap verir: boz bir tay. Sonra ak bir kısrak, gölden. Sonra yaraları kapanmış kara bir aygır. Gökten iki kanat sesi iner."
+        en: "Someone answers from the shore: a grey colt. Then a white mare, from the lake. Then a black stallion whose wounds have healed. From the sky comes the beat of two pairs of wings."
+      - show: golge
+        sfx: zincir_kirilma
+        tr: "Zincir buzdan çıkar, demirden gölgeler olur. Atların önüne dikilir."
+        en: "The chain rises out of the ice and becomes shades of iron. They stand before the horses."
+      - show: kambar
+        tr: "Kambar kuruğunu yere bırakır. Kimsenin boynuna kemend atmaz."
+        en: "Kambar lays his lasso on the ground. He throws it around no one's neck."
+      - who: kambar
+        tr: "Hadi."
+        en: "Go."
+      - battle: y_yilki
+
+  - id: kalk
+    title: { tr: "Kalk", en: "Get Up" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_p1_nehir.jpg
+    tint: '#4E5A66'
+    lines:
+      - tr: "Bin toynak buzun üstünden geçer. Buz kırılmaz. Halkalar un ufak olur."
+        en: "A thousand hooves cross the ice. The ice holds. The links are ground to powder."
+      - tr: "Geride kara kam kalmıştır, dizlerinin üstünde. Bileğinde kızıl bir iz vardır. Kambar'ın boynundakinin aynısı."
+        en: "The Black Shaman is left behind, on his knees. There is a red mark around his wrist, the same as the one on Kambar's neck."
+      - who: karakam
+        face: 3
+        tr: "Vur."
+        en: "Strike."
+      - show: kambar
+        tr: "Kambar ona yaklaşır. Elini uzatmaz, bekler."
+        en: "Kambar comes up to him. He does not hold out a hand. He waits."
+      - who: kambar
+        tr: "Bir ayağını kaldır. Bas. Sonra ötekini."
+        en: "Lift one foot. Put it down. Then the other."
+      - tr: "Kara kam bir ayağının üstüne kalkar. Düşer. Bir daha kalkar."
+        en: "The Black Shaman gets up on one foot. He falls. He gets up again."
+
+  - id: yirmi
+    title: { tr: "Sayım", en: "The Count" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b3_irmak.jpg
+    tint: '#5A5E4E'
+    lines:
+      - tr: "Sabah. Tepede bütün bozkırın yılkısı otlar. Kambar parmağıyla havaya çentik atar."
+        en: "Morning. The herds of the whole steppe are grazing on the hill. Kambar notches the air with his finger."
+      - who: delikanli
+        tr: "Kaç tane?"
+        en: "How many?"
+      - who: kambar
+        tr: "Saymıyorum artık."
+        en: "I've stopped counting."
+      - tr: "En zayıf tay gelir, başını onun boynuna dayar. Tam zincir izinin üstüne."
+        en: "The weakest foal comes and lays its head against his neck, right over the mark of the chain."
+      - show: kambar
+        tr: "Kambar'ın boynu bir an ürperir. Sonra ürpermez."
+        en: "For a moment Kambar's neck shivers. Then it does not."

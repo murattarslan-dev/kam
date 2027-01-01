@@ -1,0 +1,107 @@
+# İkinci Sezon 6 · Kutlu Dağ
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_6
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: yanan_oba
+    title: { tr: "Yanan oba", en: "The Burning Clan" }
+    music: gergin
+    ambience: yangin
+    bg: [bg_b2_yanan_oba.jpg, bg_p4_oba.jpg]
+    tint: '#5A1E10'
+    lines:
+      - tr: "Uzaktan alevler görünür. Bir oba yanmaktadır."
+        en: "Flames appear in the distance. A clan is burning."
+      - show: yelbegen
+        tr: "Çadırların arasında yedi başlı bir gölge dolaşır."
+        en: "A seven-headed shadow prowls among the tents."
+      - who: aybuke
+        face: 3
+        tr: "Yine o! Kapıdaki gibi bir Yelbeğen daha!"
+        en: "Him again! Another Yelbegen, like the one at the door!"
+      - battle: b2_yelbegen_oba
+      - tr: "Savaştan sonra oba halkı yanan çadırların başında toplanır. Kimse konuşmaz."
+        en: "After the battle the clan's people gather around the burning tents. No one speaks."
+  - id: deli_dumrul
+    title: { tr: "Deli Dumrul", en: "Deli Dumrul" }
+    music: kederli
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A2238'
+    lines:
+      - tr: "O gece ateşin başında Aybüke uzun süre susar. Sonra delikanlıya döner."
+        en: "That night by the fire Aybüke is silent for a long time. Then she turns to the young man."
+      - who: aybuke
+        face: 2
+        tr: "Tamag'ın kapısında bir köprü varmış, öyle mi? Bir yiğit bekliyormuş."
+        en: "They say there's a bridge at the door of Tamag? That a hero waits there."
+      - who: delikanli
+        face: 2
+        tr: "Deli Dumrul. Kuru bir derenin üstüne köprü kurmuş. Can alıcıya meydan okumuş."
+        en: "Deli Dumrul. He built a bridge over a dry stream. He defied the taker of souls."
+      - who: delikanli
+        face: 2
+        tr: "Yerine bir can bulursa kurtulacakmış. Anası vermemiş, babası vermemiş. Karısı hiç düşünmeden vermiş."
+        en: "He would be spared if he found a life to give in his place. His mother refused, his father refused. His wife gave hers without a second thought."
+      - tr: "Aybüke ateşe bir dal atar."
+        en: "Aybüke tosses a branch into the fire."
+      - who: aybuke
+        face: 2
+        tr: "Ben olsam sana canımı verirdim."
+        en: "If it were me, I'd give you my life."
+      - tr: "Sesi o kadar sakindir ki delikanlı ne diyeceğini bilemez."
+        en: "Her voice is so calm that the young man doesn't know what to say."
+  - id: kutlu_dag_kayasi
+    title: { tr: "Kutlu Dağ kayası", en: "The Rock of Kutlu Dağ" }
+    music: gizemli
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A2238'
+    lines:
+      - sfx: fisilti
+        who: aybuke
+        face: 2
+        tr: "Babam yine geldi dün gece. Bir yer söyledi. Güneyde, obaların ortasında bir kaya varmış."
+        en: "My father came again last night. He named a place. In the south, in the middle of the clans, there's a rock."
+      - who: delikanli
+        face: 1
+        tr: "Kutlu Dağ kayası. Herkes bilir. Obaların bereketini o tutarmış."
+        en: "The rock of Kutlu Dağ. Everyone knows it. They say it holds the abundance of the clans."
+      - who: aybuke
+        face: 2
+        tr: "Bereketi değil. Babamı. O kaya bir kara büyü rünüymüş. Babamın Kut'u onun altında kalmış. Kaya kırılırsa babam özgür kalacak."
+        en: "Not abundance. My father. That rock is a rune of black magic. My father's Kut is trapped beneath it. If the rock breaks, my father will be free."
+      - who: delikanli
+        face: 2
+        tr: "Aybüke... Bunu sana kim söyledi? Gerçekten baban mı?"
+        en: "Aybüke... Who told you this? Was it really your father?"
+      - who: aybuke
+        face: 1
+        tr: "Babamın sesini tanımam mı sanıyorsun?"
+        en: "Do you think I wouldn't know my own father's voice?"
+      - sfx: albasti
+        tr: "Aybüke'nin gözleri ateşi yansıtır. Ama ateşten daha soğuk bir şey yansıtır."
+        en: "Aybüke's eyes reflect the fire. But they reflect something colder than fire, too."

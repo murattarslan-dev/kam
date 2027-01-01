@@ -1,0 +1,173 @@
+# Yutpa yan hikayesi 2 · Muska
+#
+# Töz: Bir Lokma. Kara kam zincirini gölde yitirmişti (y_kambar_2); şimdi
+# muskayla bağlar.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yutpa_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    hero: yutpa  # oyuncunun kademesiyle
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  karakam:
+    tr: "Kara kam"
+    en: "The Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
+    side: left
+  aygir:
+    tr: "Muskalı aygır"
+    en: "The Charmed Stallion"
+    portrait: ../ui/heroes/hero_kambar_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: dokuz_kese
+    title: { tr: "Dokuz kese", en: "Nine Pouches" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#24202A'
+    lines:
+      - tr: "Pazar yeri, gece. Kara kamın tezgâhında deri keseler asılıdır. Biri vurulmamak için, biri yorulmamak için, biri korkmamak için."
+        en: "The market at night. Leather pouches hang from the Black Shaman's stall. One so you won't be struck, one so you won't tire, one so you won't fear."
+      - who: karakam
+        tr: "Demir suya düştü. Deri düşmez."
+        en: "Iron sank in the water. Leather floats."
+      - show: aygir
+        tr: "Tezgâhın ardında kara bir aygır durur. Yelesinde, boynunda, bileklerinde keseler vardır. Hiç kıpırdamaz. Gözünü de kırpmaz."
+        en: "Behind the stall stands a black stallion with pouches in its mane, at its neck, around its ankles. It does not stir. It does not even blink."
+      - show: kambar
+        tr: "Kambar kalabalığın arkasındadır. Aygıra bakar."
+        en: "Kambar is at the back of the crowd. He is looking at the stallion."
+      - who: kambar
+        tr: "Zincirliyken en azından canım yanardı."
+        en: "When I was chained, at least it hurt."
+
+  - id: tadimlik
+    title: { tr: "Tadımlık", en: "Just a Taste" }
+    music: mutlu
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#2A2430'
+    lines:
+      - show: yutpa
+        tr: "Yutpa başını iki çadırın arasından uzatır. Havayı koklar."
+        en: "Yutpa pushes its head between two tents and sniffs the air."
+      - who: yutpa
+        tr: "Ne güzel kokuyor. Deri, tuz, biraz da korku."
+        en: "How good it smells. Leather, salt and a little fear."
+      - who: delikanli
+        tr: "Aygırı yemeyeceksin."
+        en: "You are not eating the stallion."
+      - who: yutpa
+        tr: "Aygır demedim."
+        en: "I didn't say the stallion."
+      - tr: "Uzanır, tezgâhın ucundan bir kese alır. Çiğner. İki kez."
+        en: "It reaches out and takes a pouch from the end of the stall. It chews. Twice."
+      - sfx: yanma
+        tr: "Kesenin sahibi, uzakta bir adam, birden yere oturur. Ağlamaya başlar. Yıllardır ağlamamıştır."
+        en: "The owner of the pouch, a man some way off, suddenly sits down on the ground. He begins to weep. He has not wept in years."
+      - who: yutpa
+        tr: "Cıvık."
+        en: "Mushy."
+
+  - id: sus
+    title: { tr: "Süs", en: "Ornaments" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#1C1822'
+    lines:
+      - who: karakam
+        face: 2
+        tr: "Dokunma onlara!"
+        en: "Don't touch those!"
+      - tr: "Parmağını şıklatır. Aygır döner. Keselerin düğümleri birer birer kızarır."
+        en: "He snaps his fingers. The stallion turns. One by one the knots on the pouches begin to glow."
+      - show: kambar
+        tr: "Kambar'ın kemendi aygırın boynuna iner, kayar, düşer. Bir daha atar. Düşer."
+        en: "Kambar's lasso drops around the stallion's neck, slips and falls. He throws again. It falls."
+      - who: karakam
+        face: 1
+        tr: "Vuramazsın. Yoramazsın. Korkutamazsın."
+        en: "You can't strike it. You can't tire it. You can't frighten it."
+      - show: yutpa
+        tr: "Yutpa dilini dişlerinde gezdirir, keseleri sayar."
+        en: "Yutpa runs its tongue over its teeth and counts the pouches."
+      - who: yutpa
+        tr: "Ben hiçbirini yapmayacağım."
+        en: "I am not going to do any of that."
+      - battle: y_muska
+
+  - id: ciplak
+    title: { tr: "Çıplak", en: "Bare" }
+    music: kederli
+    ambience: gece_orman
+    bg: bg_gece_pazar.jpg
+    tint: '#2A2228'
+    lines:
+      - show: aygir
+        tr: "Son kese de gider. Aygır titrer. Önce bir bacağı, sonra hepsi. Gözünü kırpar. Yaraları şimdi kanamaya başlar; hepsi eskidir."
+        en: "The last pouch goes. The stallion trembles, first one leg, then all of them. It blinks. Only now do its wounds begin to bleed; every one of them is old."
+      - tr: "Yere çöker. Yutpa'nın ağzının tam önüne."
+        en: "It sinks to the ground, right in front of Yutpa's mouth."
+      - tr: "Herkes bakar. Yutpa aygıra bakar. Salyası toprağa damlar."
+        en: "Everyone is watching. Yutpa looks at the stallion. Drool drips onto the earth."
+      - who: yutpa
+        tr: "Çok yakına düştü."
+        en: "It fell very close."
+      - who: delikanli
+        tr: "Yutpa."
+        en: "Yutpa."
+      - tr: "Yutpa başını eğer. Dişleri aygırın boynuna değer, orada kalan bir ipi yakalar, koparır. Geri çekilir."
+        en: "Yutpa lowers its head. Its teeth touch the stallion's neck, catch the last cord there and snap it. It draws back."
+      - who: yutpa
+        tr: "Doydum."
+        en: "I'm full."
+      - sfx: dev_bogurme
+        tr: "Karnı uzun uzun guruldar."
+        en: "Its stomach gives a long, loud rumble."
+
+  - id: sac
+    title: { tr: "Saç", en: "Hair" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_gece_pazar.jpg
+    tint: '#2A2630'
+    lines:
+      - tr: "Kara kam kaçmıştır. Kambar aygırın yaralarını yıkar."
+        en: "The Black Shaman has fled. Kambar washes the stallion's wounds."
+      - who: kambar
+        tr: "Kalkmak zorunda değilsin. Yat."
+        en: "You don't have to get up. Lie down."
+      - show: yutpa
+        tr: "Yutpa öksürür. Bir daha öksürür. Ağzından uzun, ince bir şey sarkar."
+        en: "Yutpa coughs. It coughs again. Something long and thin hangs from its mouth."
+      - who: yutpa
+        tr: "Bu inmiyor."
+        en: "This won't go down."
+      - tr: "Delikanlı çeker. Çektikçe gelir. Kadın saçıdır; ucunda kırmızı bir ip vardır. Saç sıcaktır."
+        en: "The young man pulls. The more he pulls, the more there is. It is a woman's hair with a red thread at the end. The hair is warm."
+      - who: delikanli
+        face: 3
+        tr: "Bunu taşıyan kadın yaşıyor."
+        en: "The woman this came from is alive."
+      - who: yutpa
+        tr: "Onu iyileştirsin diye değil, bulsun diye dikmiş. Tadından belli."
+        en: "He didn't sew it to heal her. He sewed it so something could find her. You can taste it."

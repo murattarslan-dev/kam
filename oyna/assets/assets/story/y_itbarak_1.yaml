@@ -1,0 +1,204 @@
+# Itbarak yan hikayesi 1 · Aman
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_itbarak_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: left
+  kardes:
+    tr: "Kardeş"
+    en: "The Brother"
+    portrait: ../ui/heroes/hero_itbarak_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: ayak_sesi
+    title: { tr: "Ayak sesi", en: "Footsteps" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_p4_gece_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: delikanli
+        tr: "Delikanlı durur. Ardındaki ayak sesi bir adım geç durur."
+        en: "The young man stops. The footsteps behind him stop one step later."
+      - tr: "Yürür. Bir sağlam basış, bir sürtme. Bir sağlam basış, bir sürtme."
+        en: "He walks. One firm step, one drag. One firm step, one drag."
+      - who: delikanli
+        face: 3
+        tr: "Çık."
+        en: "Come out."
+      - show: itbarak
+        tr: "Ağaçların arasından bir itbarak çıkar. Bir ayağı eski bir yaradan topaldır. Böğründe taze bir yara vardır; geldiği yol kan içindedir. On adım ötede durur, burnunu havaya kaldırır."
+        en: "An itbarak comes out from among the trees. One foot is lame from an old wound. There is a fresh wound in his side, and blood all along the way he came. He stops ten paces off and lifts his nose to the air."
+      - who: itbarak
+        tr: "Koku aynı. Ses başka."
+        en: "The smell is the same. The voice is different."
+      - who: delikanli
+        tr: "Kimin kokusu?"
+        en: "Whose smell?"
+      - who: itbarak
+        tr: "Ağıldaki adamın. \"Bırak onu\" diyen."
+        en: "The man at the fold. The one who said, \"Leave it.\""
+      - show: delikanli
+        face: 2
+        tr: "Delikanlının eli bıçağındadır. Yavaşça iner."
+        en: "The young man's hand is on his knife. Slowly, it drops."
+      - who: itbarak
+        tr: "O nerede?"
+        en: "Where is he?"
+      - who: delikanli
+        tr: "Öldü."
+        en: "He died."
+      - show: itbarak
+        tr: "Itbarak başını eğer. Kulakları düşer."
+        en: "Itbarak bows his head. His ears droop."
+      - who: itbarak
+        tr: "Geç kaldım."
+        en: "I came too late."
+
+  - id: iki_kisi
+    title: { tr: "İki kişi", en: "Two Who Know" }
+    music: kederli
+    bg: bg_p4_gece_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: itbarak
+        tr: "Itbarak bir ağacın dibine çöker, yarasını yalar. Delikanlı babasının yaptığı gibi ot ezer, uzatır."
+        en: "Itbarak sinks down at the foot of a tree and licks his wound. The young man crushes herbs the way his father used to and holds them out."
+      - who: itbarak
+        tr: "O geceden sonra sürü beni istemedi. İt aman dilemez, dediler."
+        en: "After that night the pack wouldn't have me. A dog does not beg for mercy, they said."
+      - who: delikanli
+        face: 2
+        tr: "Bunca yıl yalnız mı yürüdün?"
+        en: "You walked alone all these years?"
+      - who: itbarak
+        tr: "Topal it yalnız yürümeyi tez öğrenir."
+        en: "A lame dog is quick to learn to walk alone."
+      - who: delikanli
+        tr: "Şimdi niye geldin?"
+        en: "Why have you come now?"
+      - who: itbarak
+        tr: "O gece ağıldan biri kaçtı. Kardeşim. Sürünün başı şimdi o. Yavrulara o geceyi anlatıyor; kaçtığını anlatmıyor."
+        en: "One of us ran from the fold that night. My brother. He leads the pack now. He tells the pups about that night; he doesn't tell them that he ran."
+      - who: itbarak
+        tr: "Bilen iki kişi var. Biri o adamdı. Biri ben."
+        en: "Two know of it. One was that man. The other is me."
+
+  - id: kardes
+    title: { tr: "Kardeş", en: "The Brother" }
+    music: gergin
+    bg: bg_p4_gece_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: kardes
+        fx: shake
+        sfx: bozkurt_hirlama
+        tr: "Dallar çatırdar. Karanlıkta gözler yanar. En iri itbarak öne çıkar; yerdeki kana bakar."
+        en: "Branches crack. Eyes burn in the dark. The largest itbarak steps forward and looks at the blood on the ground."
+      - who: kardes
+        tr: "İzini silmeyi hiç öğrenemedin."
+        en: "You never did learn to hide your trail."
+      - show: kardes
+        tr: "Burnunu kaldırır, delikanlıyı koklar."
+        en: "He lifts his nose and smells the young man."
+      - who: kardes
+        tr: "Demek adam ölmüş. Yavrusu kalmış."
+        en: "So the man is dead. His pup is left."
+      - who: itbarak
+        tr: "Kimseye bir şey demedim, kardeş."
+        en: "I told no one, brother."
+      - who: kardes
+        tr: "Demen gerekmiyor. Topallıyorsun. Gören soruyor."
+        en: "You don't have to. You limp. Whoever sees it asks."
+      - show: itbarak
+        tr: "Itbarak yaralı böğrüyle doğrulur, delikanlının önüne geçer."
+        en: "Itbarak rises with his wounded side and steps in front of the young man."
+      - who: kardes
+        tr: "Yalnız itin dişi yarım geçer. Unuttun mu?"
+        en: "A lone dog's teeth sink only halfway. Have you forgotten?"
+      - show: delikanli
+        face: 3
+        tr: "Delikanlı Itbarak'ın yanına gelir. Yaratıkları da arkasından."
+        en: "The young man comes to stand at Itbarak's side. His creatures come with him."
+      - who: delikanli
+        tr: "Yalnız değil."
+        en: "He is not alone."
+      - who: itbarak
+        tr: "Bu sefer kaçmak yok."
+        en: "No running this time."
+      - battle: y_kardes
+
+  - id: dis
+    title: { tr: "Diş", en: "The Tooth" }
+    music: sessiz
+    bg: bg_p4_gece_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: kardes
+        tr: "Kardeş kuyruğunu kıstırır, karanlığa dalar. Sürüsü bunu görür."
+        en: "The brother tucks his tail and plunges into the dark. His pack sees it."
+      - tr: "Yerde genç bir itbarak kalmıştır. Kalkamaz. Titreyerek boynunu uzatır."
+        en: "A young itbarak is left on the ground. It cannot get up. Trembling, it bares its neck."
+      - show: itbarak
+        tr: "Itbarak'ın dişleri o boynun üstünde durur."
+        en: "Itbarak's teeth hover over that neck."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı bir şey söylemez. Bekler."
+        en: "The young man says nothing. He waits."
+      - show: itbarak
+        tr: "Itbarak'ın soluğu gencin tüylerini oynatır. Bir an, bir an daha. Sonra geri çekilir."
+        en: "Itbarak's breath stirs the young one's fur. A moment, and another. Then he draws back."
+      - who: itbarak
+        tr: "Aman dileyene diş geçirilmez."
+        en: "No tooth is sunk into one who begs for mercy."
+      - show: itbarak
+        tr: "Dönüp delikanlıya bakar."
+        en: "He turns and looks at the young man."
+      - who: itbarak
+        tr: "Böyle mi demişti?"
+        en: "Is that how he said it?"
+      - who: delikanli
+        face: 1
+        tr: "Böyle demişti."
+        en: "That is how he said it."
+      - tr: "Genç itbarak ormana kaçar. Ağaçların arasında bir kez durur, geriye bakar."
+        en: "The young itbarak runs into the forest. Among the trees it stops once and looks back."
+
+  - id: yan_yana
+    title: { tr: "Yan yana", en: "Side by Side" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: delikanli
+        tr: "Şafak söker. Delikanlı elini uzatır, dokunmaz. Itbarak uzun süre kıpırdamaz. Sonra başını eğer."
+        en: "Dawn breaks. The young man holds out his hand but does not touch. For a long time Itbarak does not move. Then he bows his head."
+      - show: itbarak
+        tr: "Delikanlı onun kalbini duyar. Bir sağlam vuruş, bir gecikme. Bir sağlam vuruş, bir gecikme."
+        en: "The young man hears his heart. One firm beat, one late. One firm beat, one late."
+      - who: delikanli
+        tr: "Bir borcun yok bana."
+        en: "You owe me nothing."
+      - who: itbarak
+        tr: "Biliyorum."
+        en: "I know."
+      - show: itbarak
+        tr: "Delikanlı yola düşer. Ardından bir sağlam basış, bir sürtme gelir. Bu kez ayak sesi arkada kalmaz; hızlanır, yanına varır, orada yürür."
+        en: "The young man takes to the road. Behind him comes one firm step, one drag. This time the footsteps do not stay behind; they quicken, reach his side, and walk there."

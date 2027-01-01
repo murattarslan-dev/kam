@@ -1,0 +1,229 @@
+# Tepegöz yan hikayesi 1 · İlk ok
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_tepegoz_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  tepegoz:
+    tr: "Tepegöz"
+    en: "Tepegöz"
+    hero: tepegoz  # oyuncunun kademesiyle
+    side: left
+  oglan:
+    tr: "Oğlan"
+    en: "The Boy"
+    portrait: portrait_tepegozoglan_{face}.webp
+    faces: 3
+    size: 1.09
+    side: right
+
+scenes:
+  - id: uyuyamayan_taslar
+    title: { tr: "Uyuyamayan taşlar", en: "The Sleepless Stones" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: dagiyesi
+        tr: "Kayalık geçitte akşam olur. Dağ iyesi kulağını yere dayar. Uzun süre öyle kalır."
+        en: "Evening falls on the rocky pass. Mountain Spirit lays an ear to the ground. It stays that way for a long time."
+      - who: dagiyesi
+        tr: "Taşlar uyuyamıyor."
+        en: "The stones cannot sleep."
+      - who: delikanli
+        tr: "Neden?"
+        en: "Why?"
+      - who: dagiyesi
+        tr: "Biri inliyor. Büyük biri."
+        en: "Someone is groaning. Someone big."
+      - show: delikanli
+        face: 2
+        sfx: dev_bogurme
+        tr: "Yukarıdan bir ses iner. Delikanlı bu sesi bilir. Dağların arasında uzaklaşmasını uzun süre dinlemiştir."
+        en: "A sound comes down from above. The young man knows it. He once listened for a long time as it faded among the mountains."
+
+  - id: ikincisi_batar
+    title: { tr: "İkincisi batar", en: "The Second One Sticks" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tepegoz
+        tr: "Bir kaya oyuğunun dibinde Tepegöz oturur. Tek gözü kabuk bağlamış, yarı kapalıdır. Karşı kayanın üstünde bir oğlan yayını germiş, onun göğsüne bakar."
+        en: "At the back of a hollow in the rock sits Tepegöz. His one eye is scabbed over, half shut. On the rock across from him a boy has drawn his bow and is looking at the giant's chest."
+      - sfx: iska
+        fx: flash
+        tr: "Ok gider. Devin parmağındaki ince yüzük parlar. Ok göğsüne varır, orada gücünü yitirir, bir çöp gibi yere düşer."
+        en: "The arrow flies. The thin ring on the giant's finger gleams. The arrow reaches his chest, loses its strength there and drops to the ground like a twig."
+      - tr: "Oğlan yayını omzuna asar."
+        en: "The boy slings his bow over his shoulder."
+      - who: delikanli
+        tr: "Bir ok daha atmayacak mısın?"
+        en: "Won't you shoot another?"
+      - who: oglan
+        tr: "İkincisi batar."
+        en: "The second one sticks."
+      - show: tepegoz
+        tr: "Devin göğsünde kırık ok sapları vardır. Hepsi başkalarının ikinci oklarıdır."
+        en: "There are broken arrow shafts in the giant's chest. All of them are other people's second arrows."
+      - who: oglan
+        tr: "Ben her sabah gelirim. İlkini atar, dönerim."
+        en: "I come every morning. I shoot the first one and go home."
+
+  - id: kirmizi_kusak
+    title: { tr: "Kırmızı kuşak", en: "The Red Sash" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tepegoz
+        tr: "Tepegöz burnunu havaya kaldırır."
+        en: "Tepegöz lifts his nose to the air."
+      - who: tepegoz
+        tr: "Bu kokuyu bilirim. Şişin kızardığı gün oradaydın. Bitirmeye mi geldin?"
+        en: "I know this scent. You were there the day the spit glowed red. Have you come to finish it?"
+      - who: delikanli
+        face: 2
+        tr: "Hayır."
+        en: "No."
+      - who: oglan
+        tr: "Babamı yedin sen."
+        en: "You ate my father."
+      - who: tepegoz
+        tr: "Hangisiydi?"
+        en: "Which one was he?"
+      - tr: "Kimse konuşmaz."
+        en: "No one speaks."
+      - who: oglan
+        face: 3
+        tr: "Kuşağı kırmızıydı."
+        en: "His sash was red."
+      - who: tepegoz
+        tr: "Türkü söylüyordu. Yolda gelirken. Susmadı hiç."
+        en: "He was singing. All along the road. He never stopped."
+      - tr: "Oğlan yayını sıkar. Germez."
+        en: "The boy grips his bow. He does not draw it."
+      - who: delikanli
+        tr: "Yüzük neden yalnız ilkini tutuyor?"
+        en: "Why does the ring stop only the first one?"
+      - who: tepegoz
+        tr: "Anam üstüme bir kere eğildi. Yüzüğü taktı, alnımdan öptü, gitti. Bir kere. Yüzük de bir kere tutar."
+        en: "My mother bent over me once. She put on the ring, kissed my forehead and left. Once. The ring holds once, too."
+      - who: delikanli
+        tr: "Parmağına küçük gelmedi mi?"
+        en: "Did it not grow too small for your finger?"
+      - who: tepegoz
+        tr: "Ben büyüdüm, o da büyüdü."
+        en: "I grew, and it grew with me."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı bir şey sormak ister. Sormaz."
+        en: "The young man wants to ask something. He does not."
+
+  - id: ilk_dis
+    title: { tr: "İlk diş", en: "The First Fang" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_magara.jpg
+    tint: '#2A2A34'
+    lines:
+      - sfx: bozkurt_hirlama
+        tr: "Gece karanlığında gözler yanar. Üç itbarak kan kokusuna gelmiştir. Ama deve bakmazlar; oğlana bakarlar."
+        en: "Eyes burn in the dark of night. Three itbaraks have come to the smell of blood. But they are not looking at the giant; they are looking at the boy."
+      - show: tepegoz
+        sfx: deprem
+        fx: shake
+        tr: "Tepegöz doğrulur. Başı oyuğun tavanına değer, taşlar dökülür. Oğlanı elinin tersiyle arkasına iter."
+        en: "Tepegöz rises. His head strikes the roof of the hollow and stones rain down. With the back of his hand he pushes the boy behind him."
+      - who: tepegoz
+        tr: "Sen de mi insan eti seversin, it oğlu? Sıraya gir."
+        en: "So you like the taste of men too, son of a dog? Get in line."
+      - who: oglan
+        tr: "Görmüyorsun bile!"
+        en: "You can't even see!"
+      - who: tepegoz
+        tr: "Görmem gerekmez. İlki bana gelsin, yeter."
+        en: "I don't need to see. Let the first one come to me; that is enough."
+      - sfx: iska
+        fx: flash
+        tr: "En öndeki itbarak atılır. Yüzük parlar. Dişler devin koluna değer, taşa değmiş gibi kayar. Yüzüğün ışığı söner."
+        en: "The foremost itbarak leaps. The ring gleams. Its fangs touch the giant's arm and slide off as if they had met stone. The light of the ring goes out."
+      - sfx: saldiri_isirik
+        tr: "İkinci itbarak atılır. O dişler geçer."
+        en: "The second itbarak leaps. Those fangs go in."
+      - battle: y_oguz
+
+  - id: ilkini_itler_harcadi
+    title: { tr: "İlkini itler harcadı", en: "The Dogs Used Up the First" }
+    music: sessiz
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#4A3A30'
+    lines:
+      - show: tepegoz
+        tr: "Şafakta Tepegöz oturur. Kolları diş izi içindedir. Oğlanın üstünde bir çizik yoktur."
+        en: "At dawn Tepegöz sits down. His arms are covered in bite marks. There is not a scratch on the boy."
+      - tr: "Oğlan yerden kendi okunu alır. Yayına koyar, gerer."
+        en: "The boy picks his own arrow up from the ground. He sets it to the bow and draws."
+      - who: tepegoz
+        tr: "İlkini itler harcadı bu sabah. Atarsan batar."
+        en: "The dogs used up the first one this morning. Shoot, and it will stick."
+      - who: oglan
+        face: 3
+        tr: "Biliyorum."
+        en: "I know."
+      - tr: "Dev elini kaldırmaz. Oğlanın kolu titrer. Güneş kayanın ucuna varır."
+        en: "The giant does not raise his hand. The boy's arm trembles. The sun reaches the edge of the rock."
+      - tr: "Oğlan yayını indirir."
+        en: "The boy lowers his bow."
+      - who: oglan
+        face: 3
+        tr: "Bağışlamadım."
+        en: "I haven't forgiven you."
+      - who: tepegoz
+        tr: "Bağışlama."
+        en: "Don't."
+      - tr: "Oğlan okunu yere, devin ayağının dibine saplar. Patikadan aşağı iner. Aşağıda bir yerde, ince bir sesle bir türkü başlar."
+        en: "The boy plants his arrow in the ground at the giant's feet. He goes down the path. Somewhere below, in a thin voice, a song begins."
+      - show: tepegoz
+        tr: "Tepegöz başını o yana çevirir. Türküyü bilir. Söylemez."
+        en: "Tepegöz turns his head that way. He knows the song. He does not sing it."
+
+  - id: yosun
+    title: { tr: "Yosun", en: "Moss" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b1_magara.jpg
+    tint: '#4A3A30'
+    lines:
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı devin gözüne eğilir. Kabuğun üstünde taze bir yosun vardır. Islaktır. Bu kayalıkta su yoktur."
+        en: "The young man leans toward the giant's eye. On the scab lies fresh moss. It is wet. There is no water among these rocks."
+      - who: delikanli
+        tr: "Bunu kim koydu?"
+        en: "Who put this here?"
+      - who: tepegoz
+        tr: "Uyuyordum. Uyanınca buldum. Pınar kokuyor."
+        en: "I was asleep. I found it when I woke. It smells of a spring."
+      - tr: "Yosunun altından ince, uzun bir tüy çıkar. Bir kuğu tüyü."
+        en: "From under the moss comes a long, slender feather. A swan's feather."
+      - show: tepegoz
+        fx: flash
+        tr: "Tepegöz onu iki parmağıyla tutar. Yüzük bir an parlar. Oysa kimse ona vurmamıştır."
+        en: "Tepegöz holds it between two fingers. For a moment the ring gleams. Yet no one has struck him."

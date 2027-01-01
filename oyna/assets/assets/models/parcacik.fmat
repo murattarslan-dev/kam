@@ -1,0 +1,90 @@
+// Alev, duman, toz, kırıntı ve damla taneleri: hepsi tek örgüde, kameraya
+// dönük kareler. Köşe rengi: r ömrün payı, g türü, b tohumu.
+// Türler: 0 alev, 1 duman, 2 toz, 3 kırıntı, 4 is (Al Karısı), 5 su damlası,
+// 6 zehir damlası, 7 altın köz.
+material {
+  name: "Parcacik",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  render_order: 6,
+}
+
+fragment {
+  vec3 Dogrusal(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(0.04045, c));
+  }
+
+  float r21(vec2 p) {
+    return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5);
+  }
+
+  float Gurultu2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(r21(i), r21(i + vec2(1.0, 0.0)), f.x),
+               mix(r21(i + vec2(0.0, 1.0)), r21(i + 1.0), f.x), f.y);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec2 q = GetUV0();
+    vec4 v = GetVertexColor();
+    float u = v.r;
+    float tur = v.g;
+    float w = v.b;
+    float r = length(q);
+    vec3 c = vec3(1.0);
+    float a = 0.0;
+    if (tur > 6.5) {
+      if (r > 1.0) discard;
+      c = vec3(1.0, 0.71, 0.18);
+      a = 1.0 - u;
+    } else if (tur > 4.5) {
+      if (r > 1.0) discard;
+      vec3 n = vec3(q.x, -q.y, sqrt(max(1.0 - r * r, 0.0)));
+      float p = pow(max(dot(n, normalize(vec3(-0.45, 0.7, 0.55))), 0.0), 16.0);
+      c = tur > 5.5 ? mix(vec3(0.02, 0.32, 0.14), vec3(0.4, 1.0, 0.5),
+                          pow(1.0 - n.z, 1.6) * 0.8) + p * 0.7
+                    : vec3(0.75, 0.93, 0.98) * (0.82 + 0.18 * n.y) + p * 0.3;
+      a = (tur > 5.5 ? 0.85 : 0.95) * (1.0 - smoothstep(0.65, 1.0, u));
+    } else if (tur > 2.5 && tur < 3.5) {
+      float e = w * 6.28 + u * 9.0;
+      q = mat2(cos(e), -sin(e), sin(e), cos(e)) * q;
+      if (abs(q.y) > 0.28 + 0.2 * w || abs(q.x) > 0.9) discard;
+      c = mix(vec3(0.34, 0.23, 0.13), vec3(0.36, 0.36, 0.16), step(0.75, w)) *
+          (0.8 + 0.5 * q.y);
+      a = 1.0 - smoothstep(0.75, 1.0, u);
+    } else {
+      float s = Gurultu2(q * 2.2 + w * 40.0 + vec2(0.0, u * 3.0)) * 0.65 +
+                Gurultu2(q * 5.0 + w * 90.0) * 0.35;
+      float k = smoothstep(1.0, 0.25, r + (s - 0.5) * 0.9);
+      if (tur < 0.5) {
+        c = mix(vec3(1.0, 0.96, 0.7), vec3(1.0, 0.66, 0.16),
+                smoothstep(0.0, 0.3, u + r * 0.25));
+        c = mix(c, vec3(0.95, 0.26, 0.04), smoothstep(0.28, 0.65, u + r * 0.2));
+        c = mix(c, vec3(0.3, 0.07, 0.03), smoothstep(0.62, 1.0, u)) * 1.1;
+        a = k * smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.55, 1.0, u)) *
+            0.85;
+      } else if (tur < 1.5) {
+        c = mix(vec3(0.2, 0.17, 0.16), vec3(0.46, 0.42, 0.4), s);
+        a = k * 0.62 * smoothstep(0.0, 0.12, u) *
+            (1.0 - smoothstep(0.45, 1.0, u));
+      } else if (tur < 2.5) {
+        c = mix(vec3(0.42, 0.33, 0.22), vec3(0.74, 0.63, 0.46), s);
+        a = k * 0.6 * smoothstep(0.0, 0.1, u) *
+            (1.0 - smoothstep(0.35, 1.0, u));
+      } else {
+        c = mix(vec3(0.1, 0.075, 0.075), vec3(0.3, 0.25, 0.25),
+                s * 0.7 - 0.3 * q.y);
+        c += vec3(0.17, 0.03, 0.015) * (1.0 - u) *
+             (1.0 - smoothstep(0.0, 0.45, u));
+        a = k * 0.42 * smoothstep(0.0, 0.18, u) *
+            (1.0 - smoothstep(0.45, 1.0, u));
+      }
+    }
+    material.base_color = vec4(Dogrusal(c), a);
+  }
+}

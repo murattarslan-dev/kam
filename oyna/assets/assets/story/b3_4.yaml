@@ -1,0 +1,95 @@
+# Üçüncü Sezon 4 · Yağmacılar
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_4
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  yagmaci:
+    tr: "Yağmacı başı"
+    en: "The Raider Chief"
+    portrait: portrait_yagmaci_{face}.webp  # 1 küçümseyen, 2 bağıran, 3 tehdit eden (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+  dagHani:
+    tr: "Dağ Hanı"
+    en: "Mountain Khan"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+
+scenes:
+  - id: arkadan_gelen_toz
+    title: { tr: "Arkadan gelen toz", en: "Dust from Behind" }
+    music: gergin
+    ambience: atlar
+    bg: [bg_b1_kervan.jpg]
+    tint: '#5A3A2A'
+    lines:
+      - tr: "Bir öğle kervanın arkasında toz bulutu kalkar. Atlılar gelir; başlarında kara kalpaklı, iri bir adam."
+        en: "One noon a cloud of dust rises behind the caravan. Riders come; at their head, a big man in a black kalpak."
+      - tr: "Atlıların önünde zincirli itbaraklar koşar. Boyunlarındaki demir halkalar kan içindedir."
+        en: "Chained itbaraks run ahead of the riders. The iron rings around their necks are soaked in blood."
+      - who: yagmaci
+        face: 1
+        tr: "Kervanınızda bir kız var. Asi beyin kızı. Bey onu ister. Verin, gerisine dokunmayız."
+        en: "There is a girl in your caravan. The rebel bey's daughter. The bey wants her. Hand her over and we won't touch the rest."
+      - tr: "Aybüke yerinden kalkar. Delikanlı kolundan tutar."
+        en: "Aybüke rises. The young man takes her by the arm."
+      - who: delikanli
+        face: 3
+        tr: "Bu kervandan kimse verilmez."
+        en: "No one from this caravan will be handed over."
+      - who: yagmaci
+        face: 1
+        tr: "Sen de yaratıklarını sürüyorsun, kam. Senin zincirin görünmüyor, o kadar."
+        en: "You drive your creatures too, shaman. Your chain just cannot be seen, that is all."
+  - id: zincir
+    title: { tr: "Zincir", en: "The Chain" }
+    music: gergin
+    bg: [bg_b1_kervan.jpg]
+    tint: '#5A3A2A'
+    lines:
+      - tr: "Delikanlı itbarakların gözlerine bakar. Kalplerini duyar: korku, açlık, demirin acısı."
+        en: "The young man looks into the itbaraks' eyes. He hears their hearts: fear, hunger, the pain of iron."
+      - who: delikanli
+        face: 3
+        tr: "Benim zincirim yok. Onlar benimle kalmayı seçti."
+        en: "I have no chain. They chose to stay with me."
+      - battle: b3_yagmaci
+  - id: kirilan_halkalar
+    title: { tr: "Kırılan halkalar", en: "Broken Rings" }
+    music: kederli
+    bg: [bg_b1_kervan.jpg]
+    tint: '#4A3A2A'
+    lines:
+      - sfx: zincir_kirilma
+        show: dagHani
+        tr: "Savaştan sonra delikanlı yere yığılan itbarakların yanına diz çöker. Dağ Hanı demir halkaları birer birer kırar."
+        en: "After the battle the young man kneels beside the fallen itbaraks. Mountain Khan breaks the iron rings one by one."
+      - tr: "İtbaraklar delikanlıya bakar, sonra bozkıra doğru kaçar. Hiçbiri geri dönmez."
+        en: "The itbaraks look at the young man, then flee into the steppe. None of them look back."
+      - tr: "Yağmacı başı atını çevirir."
+        en: "The raider chief turns his horse."
+      - who: yagmaci
+        face: 3
+        tr: "Bey bunu duyacak, asi kızı. Kardeşini de duyacak. Bir gün ikinizi de bulacak."
+        en: "The bey will hear of this, rebel girl. He will hear of your brother too. One day he will find you both."
+      - tr: "Atlılar uzaklaşır. Aybüke uzun süre arkalarından bakar."
+        en: "The riders ride off. Aybüke watches them for a long time."
+      - who: aybuke
+        face: 2
+        tr: "Tarkan nerede şimdi... Ne zamandır hiç haber yok."
+        en: "Where is Tarkan now... There has been no word for so long."

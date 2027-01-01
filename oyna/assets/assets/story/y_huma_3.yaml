@@ -1,0 +1,162 @@
+# Hüma yan hikayesi 3 · Kurultay
+#
+# Töz: Başa Konan Gölge. İnanış: gölgesi düşen han olur; han ak keçeyle
+# havaya kaldırılır.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_huma_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    hero: huma  # oyuncunun kademesiyle
+    side: left
+  bey1:
+    tr: "Büyük kardeş"
+    en: "The Elder Brother"
+    portrait: portrait_buyukkardes_{face}.webp
+    size: 1.15
+    side: right
+  bey2:
+    tr: "Küçük kardeş"
+    en: "The Younger Brother"
+    portrait: portrait_kucukkardes_{face}.webp
+    size: 1.12
+    side: right
+  kuyucu:
+    tr: "Kuyucu kadın"
+    en: "The Well-Digger"
+    portrait: portrait_kuyucu_{face}.webp
+    faces: 2
+    size: 0.92
+    side: right
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.webp
+    faces: 3
+    side: left
+
+scenes:
+  - id: iki_tug
+    title: { tr: "İki tuğ", en: "Two Banners" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#3E3A34'
+    lines:
+      - tr: "Ovada bütün boylar toplanmıştır. Ortada ak bir keçe serilidir. Kimse üstüne basmaz."
+        en: "All the clans have gathered on the plain. In the middle a white felt is spread. No one steps on it."
+      - who: yasli
+        tr: "Hanımız öldü. İki oğlu var, tek keçe. Kuş kimin üstünden geçerse onu kaldıracağız."
+        en: "Our khan is dead. He has two sons and there is one felt. Whoever the bird passes over, we will raise."
+      - show: bey1
+        tr: "İki kardeş keçenin iki yanında kollarını açmış bekler. Birbirlerinin gölgesine basarlar."
+        en: "The two brothers wait on either side of the felt with their arms spread. Each is standing on the other's shadow."
+      - tr: "Delikanlı kalabalığa karışır. Hüma çok yukarıda, bir nokta kadardır."
+        en: "The young man slips into the crowd. Hüma is very high up, no more than a dot."
+
+  - id: camur
+    title: { tr: "Çamur", en: "Mud" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#36322E'
+    lines:
+      - tr: "Kalabalığın ucunda toprağın içinden bir kadın çıkar. Dizlerine kadar çamurdur. Elinde bir kova vardır."
+        en: "At the edge of the crowd a woman climbs out of the ground, mud to her knees, with a bucket in her hand."
+      - who: kuyucu
+        tr: "Su çıktı! Kim getirecek hayvanları?"
+        en: "I've struck water! Who'll bring the animals?"
+      - tr: "Kimse dönüp bakmaz. Herkesin başı göktedir."
+        en: "No one turns around. Everyone is looking at the sky."
+      - show: huma
+        tr: "Hüma alçalır. Büyük kardeşin üstünden geçmez. Küçüğün de. Kadın kovayı başının üstüne kaldırmış, gözünü güneşten korumaktadır. Gölge kovanın üstüne düşer."
+        en: "Hüma comes down. It does not pass over the elder brother. Nor the younger. The woman has lifted the bucket over her head to keep off the sun. The shadow falls on the bucket."
+      - tr: "Bütün ova susar."
+        en: "The whole plain goes silent."
+      - who: kuyucu
+        face: 2
+        tr: "Ne var?"
+        en: "What?"
+
+  - id: kece
+    title: { tr: "Ak keçe", en: "The White Felt" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#2E2828'
+    lines:
+      - show: bey1
+        tr: "Büyük kardeş kılıcını çeker. Küçüğü de çeker. Yıllardır ilk kez aynı yana bakarlar."
+        en: "The elder brother draws his sword. So does the younger. For the first time in years they are looking the same way."
+      - who: bey1
+        tr: "Kovaya düştü o!"
+        en: "It fell on the bucket!"
+      - who: bey2
+        tr: "Kovayı alan alır!"
+        en: "Then whoever takes the bucket takes it all!"
+      - tr: "Kadın kovayı göğsüne bastırır. İçinde bütün oba için bir günlük su vardır."
+        en: "The woman hugs the bucket to her chest. There is a day's water in it for the whole camp."
+      - show: huma
+        tr: "Hüma delikanlının omzuna inmez. Yaratıklarının üstünde açar kanadını. Gölgesi birinin başına konar, orada durur."
+        en: "Hüma does not land on the young man's shoulder. It spreads its wings over his creatures. Its shadow settles on the head of one of them and stays there."
+      - who: delikanli
+        tr: "Bir vuruş yeter. İkincisi de cabası."
+        en: "One blow will do. The second is a gift."
+      - battle: y_kurultay
+
+  - id: kaldirin
+    title: { tr: "Kaldırın", en: "Raise Her" }
+    music: destansi
+    ambience: yok
+    bg: bg_b2_bereketsiz_oba.jpg
+    tint: '#4A4434'
+    lines:
+      - tr: "İki kardeş yerdedir. Yaşlı, ak keçenin bir ucunu tutar. Başka üç kişi öteki uçları tutar."
+        en: "The two brothers are on the ground. The elder takes one corner of the white felt. Three others take the rest."
+      - who: yasli
+        tr: "Çık, kızım."
+        en: "Step up, my girl."
+      - who: kuyucu
+        face: 2
+        tr: "Çizmem çamur."
+        en: "My boots are muddy."
+      - who: yasli
+        tr: "Çık."
+        en: "Step up."
+      - tr: "Kadın kovayı bırakmadan keçeye çıkar. Onu havaya kaldırırlar. Bir kez. İki kez. Üçüncüde yukarıdan bütün ovayı görür."
+        en: "Still holding the bucket, the woman steps onto the felt. They lift her into the air. Once. Twice. The third time she sees the whole plain from above."
+      - who: kuyucu
+        face: 1
+        tr: "Şu iki kardeşi kuyuya getirin!"
+        en: "Bring those two brothers to the well!"
+      - tr: "Kalabalık uğuldar."
+        en: "A murmur runs through the crowd."
+      - who: kuyucu
+        tr: "Biri ip çeksin, biri kova."
+        en: "One can pull the rope and the other the bucket."
+
+  - id: dokuzuncu
+    title: { tr: "Dokuzuncu kat", en: "The Ninth Sky" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#303A4A'
+    lines:
+      - show: huma
+        tr: "Akşam. Hüma delikanlının omzuna döner. Başını kanadının altına sokmaz. Göğe bakar."
+        en: "Evening. Hüma returns to the young man's shoulder. It does not tuck its head under its wing. It is looking at the sky."
+      - sfx: kam_davulu
+        tr: "Çok uzaktan bir davul gelir. Delikanlı sayar. Yedi, sekiz, dokuz. Durmaz. Yeniden başlar."
+        en: "From far away comes a drum. The young man counts. Seven, eight, nine. It does not stop. It begins again."
+      - who: delikanli
+        face: 2
+        tr: "Selcen. Kendisi çıkıyor bu sefer."
+        en: "Selcen. This time she's the one going up."

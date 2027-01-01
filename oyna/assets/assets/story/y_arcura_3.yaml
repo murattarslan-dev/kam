@@ -1,0 +1,165 @@
+# Arçura yan hikayesi 3 · Kök
+#
+# Töz: Gıdıklama. İnanış: arçura yakaladığını gıdıklar; parmaklarını yarık
+# kütüğe sıkıştıran kurtulur. Çukur ve kahkaha y_bozkurt_2'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_arcura_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura  # oyuncunun kademesiyle
+    side: left
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+  yasli:
+    tr: "Yaşlı arçura"
+    en: "The Old Archura"
+    portrait: ../ui/heroes/hero_arcura_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: gulen
+    title: { tr: "Gülen", en: "The One Who Laughed" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#22281E'
+    lines:
+      - show: bozkurt
+        sfx: bozkurt_hirlama
+        tr: "Gökbörü Arçura'yı bir ağaca sıkıştırmıştır. Dişleri görünür."
+        en: "Gökbörü has Archura backed against a tree, its teeth showing."
+      - who: bozkurt
+        tr: "O çukurun başında gülen sendin."
+        en: "You were the one laughing at the edge of that pit."
+      - who: arcura
+        tr: "Bendim."
+        en: "I was."
+      - who: delikanli
+        tr: "Arçura?"
+        en: "Archura?"
+      - who: arcura
+        tr: "Küçüktüm. Ot boyundaydım."
+        en: "I was little. No taller than the grass."
+      - who: bozkurt
+        tr: "Ben ölüyordum. Sen gülüyordun."
+        en: "I was dying. You were laughing."
+      - tr: "Arçura kendi parmaklarına bakar. Biri ötekilerden kısadır."
+        en: "Archura looks at its fingers. One is shorter than the rest."
+
+  - id: ayni_cukur
+    title: { tr: "Aynı çukur", en: "The Same Pit" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#1C221A'
+    lines:
+      - sfx: deprem
+        fx: shake
+        tr: "Toprak açılır. Delikanlı ile kurt bir çukurun dibine düşer. Kurt çukuru tanır."
+        en: "The ground opens. The young man and the wolf drop to the bottom of a pit. The wolf knows the pit."
+      - show: yasli
+        tr: "Yukarıda yaşlı ağaçlar gözlerini açar. Kökler iner, kaburgalara dolanır."
+        en: "Above, old trees open their eyes. Roots come down and wind around their ribs."
+      - who: yasli
+        tr: "Yanan kabuğumu unutmadım, kurt. Adam nerede?"
+        en: "I have not forgotten my burning bark, wolf. Where is the man?"
+      - who: delikanli
+        tr: "Öldü."
+        en: "He's dead."
+      - who: yasli
+        tr: "Sen onun kokusundasın."
+        en: "You have his smell."
+      - tr: "Kök delikanlının göğsünde sıkılır. Soluğu kesilir."
+        en: "The root tightens on the young man's chest. His breath stops."
+
+  - id: gidik
+    title: { tr: "Gıdık", en: "The Tickle" }
+    music: mutlu
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#262E20'
+    lines:
+      - show: arcura
+        tr: "Çukurun kıyısına Arçura çömelir. Kökün toprağa girdiği yeri bulur. Üç parmağını uzatır."
+        en: "Archura squats at the edge of the pit. It finds the place where the root enters the earth and stretches out three fingers."
+      - tr: "Gıdıklar."
+        en: "It tickles."
+      - sfx: kahkaha
+        tr: "Kök titrer. Yaşlı ağacın dalları sallanır. Yukarıdan kocaman, istemsiz bir kahkaha kopar."
+        en: "The root quivers. The old tree's branches shake. From above comes an enormous, helpless laugh."
+      - who: yasli
+        tr: "Yap... yapma!"
+        en: "St... stop it!"
+      - tr: "Kök gevşer. Delikanlı soluk alır. Kurdun gözleri büyür."
+        en: "The root goes slack. The young man breathes. The wolf's eyes grow wide."
+      - who: bozkurt
+        tr: "O gün de kökler birden gevşemişti."
+        en: "That day too, the roots let go all at once."
+      - who: arcura
+        tr: "Ben de o yüzden gülüyordum. Gıdıklayan da gıdıklanır."
+        en: "That's why I was laughing. Whoever tickles gets tickled."
+      - battle: y_gidik
+
+  - id: parmak
+    title: { tr: "Parmak", en: "The Finger" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#3E4A32'
+    lines:
+      - tr: "Yaşlı arçura yere oturmuş, gülmekten ağlar. Yıllardır ilk kez dallarından kuş havalanmaz; kuşlar gelir, konar."
+        en: "The old archura sits on the ground, crying with laughter. For the first time in years no birds flee its branches; they come and settle there."
+      - show: bozkurt
+        tr: "Gökbörü Arçura'nın kısa parmağına bakar."
+        en: "Gökbörü looks at Archura's short finger."
+      - who: bozkurt
+        tr: "Buna ne oldu?"
+        en: "What happened to that?"
+      - who: arcura
+        tr: "O gün kıstırdılar. Yarık kütüğe. Kurdu kaçırdın, dediler."
+        en: "They wedged it that day. In a split log. You let the wolf go, they said."
+      - tr: "Kimse konuşmaz."
+        en: "No one speaks."
+      - tr: "Kurt başını eğer, o parmağı bir kez yalar."
+        en: "The wolf bows its head and licks the finger, once."
+      - who: arcura
+        tr: "Yapma. Gıdıklanıyorum."
+        en: "Don't. That tickles."
+
+  - id: topal
+    title: { tr: "Topal ses", en: "The Limping Step" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A221E'
+    lines:
+      - tr: "Gece, kamp ateşi. Arçura, delikanlı, kurt. Kurt ilk kez arkasını ormana dönüp yatmıştır."
+        en: "Night, the campfire. Archura, the young man, the wolf. For the first time the wolf has lain down with its back to the forest."
+      - tr: "Bir sağlam basış, bir sürtme."
+        en: "One sound step, one drag."
+      - show: bozkurt
+        tr: "Kurdun ensesi kabarır."
+        en: "The hair rises on the wolf's neck."
+      - who: bozkurt
+        tr: "O ağıldan beri bir türlü yaklaşmıyor."
+        en: "Ever since the fold, it keeps its distance."
+      - who: delikanli
+        tr: "Senden korkuyor."
+        en: "It's afraid of you."
+      - who: bozkurt
+        tr: "Hayır. Bir şey istiyor da isteyemiyor."
+        en: "No. It wants to ask for something, and cannot."

@@ -1,0 +1,81 @@
+# Üçüncü Sezon 1 · Göç
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  ozan:
+    tr: "Ozan"
+    en: "The Bard"
+    portrait: portrait_ozan_{face}.webp  # 1 anlatan, 2 bilen gülüş, 3 hüzünlü (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.webp  # 1 yorgun, 2 korkmuş, 3 minnettar
+    faces: 3
+    side: left
+
+scenes:
+  - id: ozanin_turkusu
+    title: { tr: "Ozanın türküsü", en: "The Bard's Song" }
+    music: kederli
+    ambience: ocak
+    bg: [bg_b2_bereketsiz_oba.jpg]
+    tint: '#2A2230'
+    lines:
+      - tr: "Kuru bir ateşin çevresinde oba halkı toplanmıştır. Kimse konuşmaz; yalnızca ozan kopuzunun telini çeker."
+        en: "The clan has gathered around a meagre fire. No one speaks; only the bard plucks the string of his kopuz."
+      - who: ozan
+        face: 1
+        tr: "Dört yanı dağdır, derler. Irmakları kurumaz, otları at boyunu aşar. Oraya bir ek eken bin alır."
+        en: "Mountains on all four sides, they say. Its rivers never dry, its grass grows taller than a horse. Sow one seed there and you reap a thousand."
+      - who: yasli
+        face: 1
+        tr: "Ergenekon... Dedemin dedesi anlatırdı. Masaldır o."
+        en: "Ergenekon... My grandfather's grandfather used to tell of it. It is a tale."
+      - who: ozan
+        face: 2
+        tr: "Masal da bir yerden çıkar, ağa."
+        en: "Even a tale comes from somewhere, elder."
+      - tr: "Aybüke delikanlıya bakar. Delikanlı ateşe bakar."
+        en: "Aybüke looks at the young man. The young man looks at the fire."
+      - who: delikanli
+        face: 2
+        tr: "Söz verdim. Bereketli bir toprak bulacağım dedim. Masalsa masala gideriz."
+        en: "I gave my word. I said I would find a fertile land. If it is a tale, then we go to the tale."
+  - id: kervan
+    title: { tr: "Kervan", en: "The Caravan" }
+    music: destansi
+    ambience: atlar
+    bg: [bg_b1_kervan.jpg]
+    tint: '#5A4A30'
+    lines:
+      - sfx: kervan
+        tr: "Sabah kervan yola çıkar. Yaşlılar arabalarda, çocuklar annelerinin kucağında, sürüler arkada."
+        en: "In the morning the caravan sets out. The old ride in the carts, the children in their mothers' arms, the herds behind."
+      - tr: "Delikanlı ve yaratıkları kervanın önünde yürür. Halk yaratıklara çekinerek bakar; bir çocuk Kambar'a dokunmak için elini uzatır, annesi onu geri çeker."
+        en: "The young man and his creatures walk at the head of the caravan. The people eye the creatures warily; a child reaches out to touch Kambar, and his mother pulls him back."
+      - who: aybuke
+        face: 2
+        tr: "Sana korkuyla bakıyorlar."
+        en: "They look at you with fear."
+      - who: delikanli
+        face: 1
+        tr: "İnsan bilmediğinden korkar, derdi babam. O yüzden herkesten sakladı. Ben saklamayacağım."
+        en: "People fear what they don't know, my father used to say. So he hid it from everyone. I won't."

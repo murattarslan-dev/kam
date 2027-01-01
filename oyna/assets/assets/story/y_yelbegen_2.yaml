@@ -1,0 +1,199 @@
+# Yelbeğen yan hikayesi 2 · Nöbet
+#
+# Töz: Yedi Ağız. Uyanık baş ile küçük kız y_yelbegen_1'dendir. İnanış:
+# başlardan biri hep uyanıktır.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yelbegen_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    hero: yelbegen  # oyuncunun kademesiyle
+    side: left
+  uyanik:
+    tr: "Uyanık baş"
+    en: "The Wakeful Head"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+  obur:
+    tr: "Obur baş"
+    en: "The Greedy Head"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: left
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+    portrait: portrait_yelbegenkiz_{face}.webp
+    faces: 3
+    size: 0.8
+    side: right
+  kuzgun:
+    tr: "Kuzgun"
+    en: "The Raven"
+    portrait: ../ui/heroes/hero_merkut_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: koku
+    title: { tr: "Koku", en: "The Smell" }
+    music: mutlu
+    ambience: ruzgar
+    bg: bg_p4_oba.jpg
+    tint: '#34343A'
+    lines:
+      - show: yelbegen
+        tr: "Yelbeğen obanın kıyısında durur. Yedi burun havadadır."
+        en: "Yelbegen stands at the edge of the camp, seven noses in the air."
+      - who: yelbegen
+        tr: "Ciğer! Hayır, süt! Hayır, koyun! Ben ilk kokladım!"
+        en: "Liver! No, milk! No, sheep! I smelled it first!"
+      - show: kiz
+        tr: "Küçük kız ağılın kapısında oturur. Elini kaldırır."
+        en: "The little girl is sitting at the gate of the sheepfold. She raises her hand."
+      - who: kiz
+        tr: "Sessiz olun. Kuzular yeni uyudu."
+        en: "Be quiet. The lambs have only just gone to sleep."
+      - tr: "Yedi baş birden susar."
+        en: "All seven heads fall silent."
+      - who: delikanli
+        face: 2
+        tr: "Sizi dinliyorlar."
+        en: "They listen to you."
+      - who: kiz
+        face: 3
+        tr: "Masalın sonunu bilmiyorlar."
+        en: "They don't know the end of the story."
+
+  - id: sira
+    title: { tr: "Sıra", en: "Whose Turn" }
+    music: mutlu
+    ambience: gece_orman
+    bg: bg_gece_oba.jpg
+    tint: '#20222E'
+    lines:
+      - tr: "Gece. Uyanık başın gözleri kapanır, açılır, kapanır."
+        en: "Night. The wakeful head's eyes close, open and close again."
+      - who: kiz
+        tr: "Sen ne zamandır uyumadın?"
+        en: "How long since you slept?"
+      - who: uyanik
+        tr: "Boynuma demir vurulalı."
+        en: "Since they put iron on my neck."
+      - who: kiz
+        tr: "Uyu. Başkası beklesin."
+        en: "Then sleep. Let another one keep watch."
+      - tr: "Altı baş birbirine bakar. Kız en iri olanı gösterir."
+        en: "The six heads look at each other. The girl points to the biggest."
+      - who: kiz
+        tr: "Sen."
+        en: "You."
+      - who: obur
+        tr: "Ben mi? Ağılın yanında mı?"
+        en: "Me? Next to the sheepfold?"
+      - who: kiz
+        tr: "Üç kuzu var. Sabah sayacağım."
+        en: "There are three lambs. I'll count them in the morning."
+      - tr: "Uyanık baş toprağa iner. Yıllardır ilk kez horlar."
+        en: "The wakeful head sinks to the ground. For the first time in years it snores."
+
+  - id: uc_kuzu
+    title: { tr: "Üç kuzu", en: "Three Lambs" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p1_agil.jpg
+    tint: '#161A26'
+    lines:
+      - tr: "Obur baş ağılın içine bakar. Bir kuzu uykusunda ona yaslanır. Yünü ılıktır. Obur baş yutkunur, ağzını açar."
+        en: "The greedy head looks into the fold. In its sleep a lamb leans against it. Its wool is warm. The greedy head swallows and opens its mouth."
+      - sfx: kanat_cirpma
+        tr: "Yıldızlar kararır. Kapkara kanatlar ağılın üstüne iner."
+        en: "The stars go dark. Black wings come down over the fold."
+      - show: kuzgun
+        tr: "Kuzgunlar kör eden kuşlardır. Önce göze inerler."
+        en: "These are the ravens that blind. They go for the eyes first."
+      - who: kuzgun
+        tr: "Uyuyan altı baş. On iki göz. Kuzular da üstüne."
+        en: "Six sleeping heads. Twelve eyes. And lambs besides."
+      - who: obur
+        tr: "Üç kuzu. Sayılı onlar!"
+        en: "Three lambs. They're counted!"
+      - tr: "Bir kuzgun obur başın gözüne iner. Yandaki ağız uykusunda açılır, kapanır. Kuzgunun kuyruğu artık yoktur."
+        en: "A raven dives at the greedy head's eye. The mouth beside it opens in its sleep and shuts. The raven no longer has a tail."
+      - who: obur
+        tr: "Uyanın! Yemek kendisi geliyor!"
+        en: "Wake up! Dinner is delivering itself!"
+      - battle: y_nobet
+
+  - id: sayim
+    title: { tr: "Sayım", en: "The Count" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p1_agil.jpg
+    tint: '#4A4636'
+    lines:
+      - tr: "Sabah. Ağılın önü kara tüy içindedir. Altı baş ayrı ayrı geğirir."
+        en: "Morning. The ground before the fold is covered in black feathers. Six heads belch, one after the other."
+      - who: kiz
+        face: 3
+        tr: "Bir. İki."
+        en: "One. Two."
+      - tr: "Durur. Ağılı dolaşır."
+        en: "She stops. She walks around the fold."
+      - who: kiz
+        face: 3
+        tr: "İki."
+        en: "Two."
+      - tr: "Herkes obur başa bakar. Obur baş ağzını sımsıkı kapatmıştır. Gözleri yaşlıdır."
+        en: "Everyone looks at the greedy head. Its mouth is clamped shut. Its eyes are watering."
+      - who: delikanli
+        tr: "Aç ağzını."
+        en: "Open your mouth."
+      - tr: "Obur baş ağır ağır açar. Dilinin üstünde, salya içinde, üçüncü kuzu durur. Meler."
+        en: "Slowly the greedy head opens. On its tongue, covered in drool, stands the third lamb. It bleats."
+      - who: obur
+        tr: "Gözüne iniyorlardı. Başka yer bulamadım."
+        en: "They were going for its eyes. I couldn't think of anywhere else."
+      - tr: "Kız kuzuyu alır, etekleriyle kurular."
+        en: "The girl takes the lamb and dries it with her skirt."
+      - who: kiz
+        face: 2
+        tr: "Üç."
+        en: "Three."
+
+  - id: ses
+    title: { tr: "Ses", en: "The Voice" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#4A4438'
+    lines:
+      - show: uyanik
+        tr: "Uyanık baş gerinerek uyanır."
+        en: "The wakeful head wakes and stretches."
+      - who: uyanik
+        tr: "Ne kaçırdım?"
+        en: "What did I miss?"
+      - tr: "Altı baş birden anlatmaya başlar."
+        en: "Six heads start telling it all at once."
+      - show: yelbegen
+        tr: "Yelbeğen bir an durur. Yedi baş birden aynı yana döner."
+        en: "Yelbegen stops for a moment. All seven heads turn the same way."
+      - sfx: bozkurt_uluma
+        tr: "Tepelerin ardından bir uluma gelir, uzar, geri döner."
+        en: "From beyond the hills comes a howl; it stretches out and comes back."
+      - who: delikanli
+        tr: "Gökbörü."
+        en: "Gökbörü."
+      - who: uyanik
+        tr: "Bu av uluması değil. Birini anıyor."
+        en: "That isn't a hunting howl. He is remembering someone."

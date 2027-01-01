@@ -1,0 +1,208 @@
+# Bozkurt yan hikayesi 1 · Kaf Dağı
+#
+# Pasif: Dişine Kan Değen. "Kök Börü'nün anıları" taslağının ilk anısı.
+# Ergenekon'dan çıktıktan sonra ateş başında anlatılır; savaş anıdadır,
+# delikanlı orada yoktur.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_bozkurt_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+  genckurt:
+    tr: "Genç kurt"
+    en: "Young Wolf"
+    portrait: ../ui/heroes/hero_bozkurt_1.webp
+    cutout: true
+    side: left
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.webp
+    size: 1.25
+    faces: 3
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    portrait: ../ui/heroes/hero_huma_1.webp
+    cutout: true
+    side: right
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: kan
+    title: { tr: "Kan", en: "Blood" }
+    music: sessiz
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A221E'
+    lines:
+      - show: bozkurt
+        tr: "Ayaz. Ateş az ısıtır, çok tüter. Gökbörü ateşin öbür yanında yatar. Yırtık kulağı ara sıra seğirir."
+        en: "Frost. The fire smokes more than it warms. Gökbörü lies on the other side of it. Now and then its torn ear twitches."
+      - show: delikanli
+        tr: "Delikanlı kurdun ağzına bakar. Bir süredir bakmaktadır."
+        en: "The young man is looking at the wolf's mouth. He has been looking for some time."
+      - who: delikanli
+        tr: "Kurdun dişine kan değecek, demişti. O gün, babam kılıcını çekince değdi sandım."
+        en: "The wolf's fang will taste blood, she said. I thought it was that day, when my father drew his sword."
+      - who: bozkurt
+        tr: "O gün değmedi."
+        en: "It was not that day."
+      - who: delikanli
+        tr: "Ne zaman?"
+        en: "When, then?"
+      - who: bozkurt
+        tr: "Baban daha kimsenin babası değildi."
+        en: "Your father was not yet anyone's father."
+
+  - id: ak_tuy
+    title: { tr: "Ak tüy", en: "The White Feather" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#3E4A54'
+    lines:
+      - show: genckurt
+        tr: "Yıllar önce. Karlı bir yamaç. Adsız, genç bir kurt kayaların arasından bir adamı izler."
+        en: "Years ago. A snowy slope. A young wolf without a name watches a man from among the rocks."
+      - show: baba
+        tr: "Adam yalnızdır. Kılıcı kınından hiç çıkmamıştır. Elinde ak bir tüy vardır; onu bulduğu yerden beri yukarı tırmanır."
+        en: "The man is alone. His sword has never left its sheath. In his hand is a white feather; he has been climbing ever since he found it."
+      - tr: "Buzda kayar, bir uçurumun kıyısında bir elle asılı kalır. Kurt bekler. Düşecektir."
+        en: "He slips on the ice and hangs by one hand from the edge of a cliff. The wolf waits. He is going to fall."
+      - tr: "Adam kendini çeker, üstünü silkeler, yukarı bakar. Tırmanır."
+        en: "The man pulls himself up, brushes off the snow and looks upward. He climbs."
+      - show: genckurt
+        tr: "Kurt peşinden gider. Neden gittiğini bilmez."
+        en: "The wolf goes after him. It does not know why."
+
+  - id: yuva
+    title: { tr: "Yuva", en: "The Nest" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#46525E'
+    lines:
+      - show: huma
+        sfx: kanat_cirpma
+        tr: "Kaf Dağı'nın doruğu. Kayaya yapışmış bir yuva. İçinde ak bir kuş oturur, kanatlarını yuvanın üstüne kapatır."
+        en: "The summit of Mount Kaf. A nest clings to the rock. A white bird sits in it and closes its wings over the nest."
+      - who: huma
+        tr: "Gölgem kimin başına düşerse han olur derler. Sen de mi han olmaya geldin?"
+        en: "They say whoever my shadow falls on becomes khan. Have you come to be khan too?"
+      - who: baba
+        face: 1
+        tr: "Hayır. Tüyünü düşürmüşsün."
+        en: "No. You dropped your feather."
+      - tr: "Tüyü yuvanın kenarına koyar, oturur."
+        en: "He lays the feather on the edge of the nest and sits down."
+      - tr: "Üç gün oturur. Bir şey istemez. Hüma üç gün gözünü ondan ayırmaz."
+        en: "He sits for three days. He asks for nothing. For three days Hüma does not take its eyes off him."
+      - sfx: bozkurt_uluma
+        tr: "Dördüncü gece buzun üstünden ulumalar gelir."
+        en: "On the fourth night howls come up from across the ice."
+      - show: itbarak
+        tr: "Bir itbarak sürüsü doruğa tırmanır. Yuvanın kokusunu almıştır."
+        en: "A pack of itbaraks is climbing to the summit. They have caught the scent of the nest."
+      - who: itbarak
+        tr: "Yumurta."
+        en: "Egg."
+      - tr: "Hüma ilk kez kanadını kaldırır. Altında tek bir yumurta vardır."
+        en: "For the first time Hüma lifts a wing. Beneath it lies a single egg."
+      - who: baba
+        face: 3
+        tr: "Bağ ister misin?"
+        en: "Will you have a bond?"
+      - who: huma
+        tr: "İsterim."
+        en: "I will."
+
+  - id: buz
+    title: { tr: "Buz", en: "The Ice" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#2A3440'
+    lines:
+      - tr: "Hüma'nın kanatları sürünün önünü keser. Arkasını kesemez. Dişler tüylerine varır."
+        en: "Hüma's wings hold off the front of the pack, but not the rear. Teeth reach its feathers."
+      - show: baba
+        tr: "Adam yerinden kımıldamaz. Kamlar vurmaz, bağı tutar. Dizleri titrer."
+        en: "The man does not move from his place. Kams do not strike; they hold the bond. His knees are shaking."
+      - show: genckurt
+        tr: "Kurt kayanın ardındadır. Bu onun işi değildir. Kimsenin soluğunu almamıştır, kimseye borcu yoktur."
+        en: "The wolf is behind the rock. This is none of its business. It has taken no one's breath and owes no one anything."
+      - sfx: saldiri_isirik
+        fx: shake
+        tr: "Sonra kendini buzun ortasında bulur. İlk itbarağın gırtlağı dişlerinin arasındadır."
+        en: "Then it finds itself in the middle of the ice, the first itbarak's throat between its teeth."
+      - tr: "Ağzına kan dolar. Kan onu durdurmaz. Sürer."
+        en: "Its mouth fills with blood. The blood does not stop it. It drives it on."
+      - battle: y_kaf
+
+  - id: gitmeyen
+    title: { tr: "Gitmeyen", en: "The One Who Did Not Leave" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#5A6470'
+    lines:
+      - tr: "Sabah buzun üstünde ayakta itbarak kalmamıştır."
+        en: "By morning no itbarak is left standing on the ice."
+      - show: baba
+        tr: "Adam kurda döner. Elini uzatır, dokunmaz. Kurt ona bakar. Döner, gider."
+        en: "The man turns to the wolf. He holds out his hand but does not touch. The wolf looks at him. It turns and leaves."
+      - show: genckurt
+        tr: "Yamacın dönemecinde durur. Kar yağar, izlerini örter. Kurt yine de gitmez."
+        en: "At the bend of the slope it stops. Snow falls and covers its tracks. Still the wolf does not go."
+
+  - id: omuz
+    title: { tr: "Omuz", en: "The Shoulder" }
+    music: sessiz
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A221E'
+    lines:
+      - show: bozkurt
+        tr: "Ateş çökmüştür."
+        en: "The fire has sunk low."
+      - who: delikanli
+        tr: "O gece mi bağ kurdunuz?"
+        en: "Was that the night you bonded?"
+      - who: bozkurt
+        tr: "Hayır. Yabaniydim. Adım bile yoktu."
+        en: "No. I was wild. I did not even have a name."
+      - who: delikanli
+        tr: "Yumurtaya ne oldu?"
+        en: "What happened to the egg?"
+      - tr: "Gökbörü başını kaldırır. Delikanlının omzuna bakar."
+        en: "Gökbörü raises its head. It looks at the young man's shoulder."
+      - show: huma
+        tr: "Hüma başını kanadının altına sokar."
+        en: "Hüma tucks its head under its wing."
+      - tr: "Kimse bir şey demez."
+        en: "No one says anything."
+      - show: bozkurt
+        sfx: bozkurt_hirlama
+        tr: "Birden kurdun ensesindeki tüyler kalkar. Ateşin ışığının bittiği yerde bir ayak sesi durmuştur. Bir sağlam basış, bir sürtme."
+        en: "Suddenly the hair rises on the wolf's neck. Where the firelight ends, a footstep has stopped. One sound step, one drag."
+      - who: bozkurt
+        tr: "Bu kokuyu o ağılda bırakmıştım."
+        en: "I left that smell behind at the fold."

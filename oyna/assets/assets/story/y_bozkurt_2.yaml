@@ -1,0 +1,181 @@
+# Bozkurt yan hikayesi 2 · Ad
+#
+# Töz: Uluma. "Kök Börü'nün anıları" taslağının ikinci anısı. Savaş
+# anıdadır, delikanlı orada yoktur.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_bozkurt_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  bozkurt:
+    tr: "Gökbörü"
+    en: "Gökbörü"
+    portrait: ../ui/heroes/hero_bozkurt_3.webp
+    cutout: true
+    side: left
+  genckurt:
+    tr: "Genç kurt"
+    en: "Young Wolf"
+    portrait: ../ui/heroes/hero_bozkurt_1.webp
+    cutout: true
+    side: left
+  baba:
+    tr: "Baba"
+    en: "Father"
+    portrait: portrait_baba_{face}.webp
+    size: 1.25
+    faces: 3
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    portrait: ../ui/heroes/hero_huma_1.webp
+    cutout: true
+    side: right
+  arcura:
+    tr: "Yaşlı arçura"
+    en: "The Old Archura"
+    portrait: ../ui/heroes/hero_arcura_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: yanlis_agac
+    title: { tr: "Yarım uluma", en: "Half a Howl" }
+    music: sessiz
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2A221E'
+    lines:
+      - show: bozkurt
+        tr: "Gökbörü tepeden iner, ateşin başına yatar."
+        en: "Gökbörü comes down from the hill and lies by the fire."
+      - who: delikanli
+        tr: "Yuğda da böyle ulumuştun."
+        en: "You howled like that at the funeral too."
+      - who: bozkurt
+        tr: "O ulumayı bana baban öğretti."
+        en: "Your father taught me that howl."
+      - who: delikanli
+        face: 2
+        tr: "Babam uluyamazdı ki."
+        en: "My father couldn't howl."
+      - tr: "Kurdun ağzının kenarı kıvrılır."
+        en: "The corner of the wolf's mouth curls."
+      - who: bozkurt
+        tr: "Denedi."
+        en: "He tried."
+
+  - id: cukur
+    title: { tr: "Çukur", en: "The Pit" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#1E2620'
+    lines:
+      - show: genckurt
+        tr: "Yıllar önce, bir güz. Adsız kurt bir geyiğin ardından ormanın derinine girer. Ağaçların yosunu saç gibi sarkar."
+        en: "Years ago, one autumn. The nameless wolf follows a deer deep into the forest. Moss hangs from the trees like hair."
+      - tr: "Geyik durur. Kurt durur. Bir ağaç gözlerini açar."
+        en: "The deer stops. The wolf stops. A tree opens its eyes."
+      - show: arcura
+        sfx: deprem
+        tr: "Üç ağaç birden kapanır. Kurt bir çukurun dibindedir. Isırır; ağzına odun gelir. Odun kanamaz."
+        en: "Three trees close in at once. The wolf is at the bottom of a pit. It bites; its mouth fills with wood. Wood does not bleed."
+      - who: arcura
+        tr: "Bu yabani. Arayanı olmaz."
+        en: "This one's wild. No one will come looking."
+      - tr: "Kökler kaburgalarını sıkar. Kurt artık debelenmez."
+        en: "Roots tighten around its ribs. The wolf no longer struggles."
+
+  - id: arayan
+    title: { tr: "Arayan", en: "The One Who Came Looking" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#22261E'
+    lines:
+      - show: huma
+        fx: flash
+        tr: "Yaprakların arasından bir ak ateş iner. Ardından biri dikenlere takılarak, düşerek, kalkarak koşar."
+        en: "White fire comes down through the leaves. Behind it someone is running, tangled in thorns, falling, getting up."
+      - who: baba
+        face: 3
+        tr: "Kaf Dağı'ndaki! O bu!"
+        en: "The one from Mount Kaf! It's him!"
+      - show: arcura
+        tr: "Ateş yosunları sarar. Ağaçlar geri çekilmez; yanan kabuğun altından yeşil yeniden sürer."
+        en: "The fire takes the moss. The trees do not fall back; beneath the burning bark, green sprouts again."
+      - tr: "Adam çukurun kıyısına varır, kurda bakar. Elinde silah yoktur. Başını kaldırır ve ulur."
+        en: "The man reaches the edge of the pit and looks at the wolf. He has no weapon in his hand. He lifts his head and howls."
+      - tr: "Çatlak, kötü, gülünç bir ulumadır."
+        en: "It is a cracked, terrible, laughable howl."
+      - show: genckurt
+        tr: "Kurdun kulağı kalkar."
+        en: "The wolf's ear lifts."
+      - tr: "Bir ayağının üstüne kalkar. Sonra ötekinin. Başını geriye atar."
+        en: "It gets up on one leg. Then on the other. It throws back its head."
+      - sfx: bozkurt_uluma
+        fx: shake
+        tr: "Bu kez doğrusunu gösterir."
+        en: "This time it shows him how it's done."
+      - battle: y_uluma
+
+  - id: avuc
+    title: { tr: "Avuç", en: "The Open Hand" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b1_sasirtan_orman.jpg
+    tint: '#3A4632'
+    lines:
+      - tr: "Sabah. Kurt yaralarını yalamaz; kapanmıştır. Adamın önünde durur. Bu kez dönüp gitmez."
+        en: "Morning. The wolf does not lick its wounds; they have closed. It stands before the man. This time it does not turn and leave."
+      - show: baba
+        tr: "Adam diz çöker, avucunu açar."
+        en: "The man kneels and opens his hand."
+      - who: baba
+        face: 1
+        tr: "Bağ ister misin?"
+        en: "Will you have a bond?"
+      - show: genckurt
+        tr: "Kurt başını avucun içine koyar. Bütün ağırlığıyla."
+        en: "The wolf lays its head in the palm, with its whole weight."
+      - tr: "Adam eğilir, kulağına bir ad fısıldar."
+        en: "The man bends and whispers a name in its ear."
+      - tr: "Kurdun kuyruğu bir kez yere vurur."
+        en: "The wolf's tail thumps the ground once."
+
+  - id: iki_uluma
+    title: { tr: "İki uluma", en: "Two Howls" }
+    music: sakin
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#2E241E'
+    lines:
+      - who: delikanli
+        tr: "Nasıl uluyordu?"
+        en: "How did he howl?"
+      - who: bozkurt
+        tr: "Kötü."
+        en: "Badly."
+      - tr: "Delikanlı başını kaldırır. Dener. Sesi ortasından çatlar."
+        en: "The young man lifts his head. He tries. His voice cracks in the middle."
+      - show: bozkurt
+        tr: "Gökbörü uzun süre ona bakar."
+        en: "Gökbörü looks at him for a long time."
+      - who: bozkurt
+        tr: "Aynı onunki."
+        en: "Exactly like his."
+      - tr: "Bu kez ikisi birden ulur."
+        en: "This time they both howl."
+      - sfx: kahkaha
+        tr: "Ormanın kıyısından ince, uzun bir kahkaha karşılık verir. Kurdun kulağı o yana döner."
+        en: "From the edge of the forest a thin, long laugh answers. The wolf's ear turns that way."
+      - who: bozkurt
+        tr: "O çukurdaki ağaçların en küçüğü hiç vurmamıştı. Bir kenarda durup gülüyordu."
+        en: "The smallest of the trees around that pit never struck me. It stood to one side and laughed."

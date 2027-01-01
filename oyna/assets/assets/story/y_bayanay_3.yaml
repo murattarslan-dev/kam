@@ -1,0 +1,153 @@
+# Bayanay yan hikayesi 3 · Son ok
+#
+# Töz: Son Ok. Yaşlı avcı y_bayanay_1'dendir. Delikanlı bu bölümde yoktur.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_bayanay_3
+cast:
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    hero: bayanay  # oyuncunun kademesiyle
+    side: left
+  avci:
+    tr: "Yaşlı avcı"
+    en: "The Old Hunter"
+    portrait: portrait_yasliavci_{face}.webp
+    faces: 2
+    size: 0.88
+    side: right
+  torun:
+    tr: "Torun"
+    en: "The Grandson"
+    portrait: portrait_torun_{face}.webp
+    size: 0.8
+    side: left
+  kurt:
+    tr: "Kocamış kurt"
+    en: "The Old Wolf"
+    portrait: ../ui/heroes/hero_bozkurt_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: son_av
+    title: { tr: "Son av", en: "The Last Hunt" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_p2_orman.jpg
+    tint: '#4A5254'
+    lines:
+      - tr: "İlk kar. Yaşlı avcı kütüğün üstüne payı koyar. Bu kez bütün bir but. Elleri yayı geremeyecek kadar titrer."
+        en: "First snow. The old hunter lays the share on the log. This time it is a whole haunch. His hands shake too much to draw a bow."
+      - who: avci
+        tr: "Bu sonuncu, ana. Bundan sonra oğlan getirecek."
+        en: "This is the last one, mother. From now on the boy will bring it."
+      - tr: "Yanında yayı boyundan büyük bir çocuk durur."
+        en: "Beside him stands a child whose bow is taller than he is."
+      - who: torun
+        tr: "Kime söylüyorsun, dede?"
+        en: "Who are you talking to, Grandpa?"
+      - who: avci
+        tr: "Bilmem. Hiç görmedim."
+        en: "I don't know. I've never seen her."
+      - show: bayanay
+        tr: "Bayanay üç adım ötededir."
+        en: "Bayanay is three steps away."
+
+  - id: kurt
+    title: { tr: "Kurt", en: "The Wolf" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_p2_sis.jpg
+    tint: '#3E464C'
+    lines:
+      - show: kurt
+        tr: "Kütüğün ardındaki karda bir kurt yatar. Tüyleri aktır, dişlerinin yarısı yoktur. Kaburgaları sayılır."
+        en: "In the snow behind the log lies a wolf. Its coat is white, half its teeth are gone and its ribs can be counted."
+      - tr: "Buta bakar. Uzanmaz."
+        en: "It looks at the haunch. It does not reach for it."
+      - who: bayanay
+        tr: "Al."
+        en: "Take it."
+      - who: kurt
+        tr: "Ben kırk kış avladım. Önüme konanı yemedim."
+        en: "I have hunted for forty winters. I never ate what was set before me."
+      - tr: "Ayağa kalkar. Bacakları titrer."
+        en: "It gets to its feet. Its legs are shaking."
+      - who: kurt
+        tr: "Sürü beni beklemedi. Doğrusu da bu. Ama böyle karda, uykuda..."
+        en: "The pack did not wait for me. That is as it should be. But like this, in the snow, in my sleep..."
+      - tr: "Bayanay'ın sadağına bakar. İçinde tek bir ok vardır."
+        en: "It looks at Bayanay's quiver. There is a single arrow in it."
+
+  - id: istek
+    title: { tr: "İstek", en: "The Request" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_p2_sis.jpg
+    tint: '#343C42'
+    lines:
+      - who: bayanay
+        tr: "Bu okla avlanmam."
+        en: "I don't hunt with this arrow."
+      - who: kurt
+        tr: "Biliyorum. Onun için sana geldim."
+        en: "I know. That is why I came to you."
+      - tr: "Kurt başını eğer, dişlerini gösterir. Bir an için yeniden gençtir."
+        en: "The wolf lowers its head and bares its teeth. For a moment it is young again."
+      - who: kurt
+        tr: "Yalnız kolay olmasın."
+        en: "Only don't make it easy."
+      - tr: "Bayanay yayını eline alır. Oku sadağında bırakır."
+        en: "Bayanay takes up her bow. She leaves the arrow in the quiver."
+      - who: bayanay
+        tr: "Olmayacak."
+        en: "It won't be."
+      - battle: y_sonok
+
+  - id: kar
+    title: { tr: "Kar", en: "Snow" }
+    music: sessiz
+    ambience: ruzgar
+    bg: bg_p2_sis.jpg
+    tint: '#4A545C'
+    lines:
+      - tr: "Ok acıtmaz. Kurt karın üstüne oturur, sonra uzanır. Bayanay yanına çömelir."
+        en: "The arrow does not hurt. The wolf sits down in the snow, then lies back. Bayanay crouches beside it."
+      - who: kurt
+        tr: "İyi avdı."
+        en: "That was a good hunt."
+      - who: bayanay
+        tr: "İyi avdı."
+        en: "It was a good hunt."
+      - tr: "Eliyle gözlerini kapatır. Kar yağar. Bir süre sonra orada yalnız kar vardır."
+        en: "She closes its eyes with her hand. Snow falls. After a while there is only snow there."
+      - tr: "Kütüğün başında dede de oturduğu yerde uyuyakalmıştır. Göğsü iner, kalkar. Bayanay kürkünü onun omzuna örter."
+        en: "By the log the grandfather too has fallen asleep where he sat. His chest rises and falls. Bayanay lays her fur over his shoulders."
+
+  - id: filiz
+    title: { tr: "Filiz", en: "The Shoot" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p2_orman.jpg
+    tint: '#545C54'
+    lines:
+      - tr: "Sabah. Çocuk karda bir filiz bulur. Dümdüz, kalem gibi. Koparmak ister, durur."
+        en: "Morning. The child finds a shoot in the snow, straight as a reed. He is about to pick it and stops."
+      - who: torun
+        tr: "Dede, bu senin mi?"
+        en: "Grandpa, is this yours?"
+      - tr: "Yaşlı adam omzundaki kürke bakar. Çevresine. Hiç iz yoktur."
+        en: "The old man looks at the fur on his shoulders. He looks around. There are no tracks."
+      - who: avci
+        face: 2
+        tr: "Dokunma. Sahibi var."
+        en: "Leave it. It belongs to someone."
+      - show: bayanay
+        tr: "Bayanay ağaçların arasından bakar. Sadağı boştur. İlk kez aceleyle doldurmaz."
+        en: "Bayanay watches from among the trees. Her quiver is empty. For once she is in no hurry to fill it."
+      - sfx: tas_catlama
+        fx: shake
+        tr: "Çok uzakta, dağın eridiği yerde, toprak bir kez iç çeker. Kuşlar havalanır. Yalnız biri yere doğru uçar: ateş renginde, kocaman bir kuş."
+        en: "Far away, where the mountain melted, the earth gives a single sigh. The birds take wing. Only one flies downward: an enormous bird the color of fire."

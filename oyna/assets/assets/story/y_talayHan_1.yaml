@@ -1,0 +1,225 @@
+# Talay Han yan hikayesi 1 · İnen dalga
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). İlk demir
+# y_kambar_1'de, ikincisi y_kambar_2'de göle girdi; demirci y_kambar_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_talayHan_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  talay:
+    tr: "Talay Han"
+    en: "Talay Khan"
+    portrait: ../ui/heroes/hero_talayHan_2.webp
+    cutout: true
+    side: right
+  demirci:
+    tr: "Demirci"
+    en: "The Blacksmith"
+    portrait: portrait_demirci_{face}.webp
+    faces: 3
+    size: 1.14
+    side: left
+  balikci:
+    tr: "Balıkçı"
+    en: "Fisherman"
+    portrait: portrait_balikci_{face}.webp
+    size: 1.01
+    side: left
+  kiz:
+    tr: "Kız"
+    en: "The Girl"
+    portrait: portrait_balikcikiz_{face}.webp
+    size: 0.84
+    side: right
+
+scenes:
+  - id: han_cagirir
+    title: { tr: "Han çağırır", en: "The Khan Calls" }
+    music: gizemli
+    ambience: dere
+    bg: bg_gol_gece.jpg
+    tint: '#1A2430'
+    lines:
+      - show: kambar
+        tr: "Gece, göl kıyısı. Rüzgâr yok, ama su çalkalanır. Boz tay üç gecedir kıyıdan ayrılmaz. Kambar da ayrılmaz."
+        en: "Night, the lakeshore. There is no wind, yet the water churns. For three nights the grey colt has not left the shore. Neither has Kambar."
+      - show: talay
+        sfx: su_damlasi
+        tr: "Su açılır. Talay Han çıkar. Sakalındaki yosun kopuk kopuktur, kaftanı omzundan yırtılmıştır. Göğsünde bir toynak izi vardır."
+        en: "The water opens. Talay Khan steps out. The weed in his beard hangs in shreds, his robe is torn at the shoulder. There is a hoofprint on his chest."
+      - tr: "Taya bakar, sonra Kambar'a."
+        en: "He looks at the colt, then at Kambar."
+      - who: talay
+        tr: "Gölüme iki kere demir attınız."
+        en: "Twice you have thrown iron into my lake."
+      - who: kambar
+        tr: "Birini ben attım."
+        en: "One of them was mine."
+      - who: talay
+        tr: "Onu yuttum. İkincisi uzundu."
+        en: "That one I swallowed. The second was long."
+      - who: talay
+        tr: "Anası ona dolandı. Beni tanımıyor."
+        en: "Its mother is tangled in it. She does not know me."
+      - show: talay
+        tr: "Kıyıda durur. Suyun dışına bir adım atar, bir daha atar. Ayaklarının altında çakıllar kurur."
+        en: "He stops at the shore. He takes a step out of the water, then another. The pebbles dry under his feet."
+      - who: talay
+        tr: "İnsanların sözünü çok dinledim. Bir kere daha dinleyeceğim. Bana yardım edin."
+        en: "I have listened to the word of men many times. I will listen once more. Help me."
+
+  - id: kayik
+    title: { tr: "Kayık", en: "The Boat" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_gol_firtina.jpg
+    tint: '#1A2030'
+    lines:
+      - fx: shake
+        tr: "Fırtına. Gölün ortasında bir kayık savrulur. İçinde bir balıkçı ile küçük kızı vardır. Balıkçı kürek çeker; kayık olduğu yerde döner."
+        en: "A storm. In the middle of the lake a boat is tossed about. In it are a fisherman and his little daughter. The fisherman rows; the boat turns in place."
+      - sfx: kisneme
+        tr: "Dalgaların arasından ak bir kısrak başı çıkar, batar. Her battığında göl biraz daha yükselir."
+        en: "The head of a white mare rises between the waves and goes under. Each time it sinks, the lake climbs a little higher."
+      - tr: "Bir dalga kalkar. Bir ağaç boyu, sonra iki."
+        en: "A wave rises. As tall as a tree, then two."
+      - who: balikci
+        tr: "Gözlerini kapat, kızım!"
+        en: "Close your eyes, my girl!"
+      - show: talay
+        tr: "Talay Han suyun üstünde yürür. Elini kaldırır."
+        en: "Talay Khan walks across the water. He raises his hand."
+      - show: kambar
+        tr: "Kambar geri çekilir. Bu eli bilir; o gece obanın üstüne dalgayı kaldıran eldir."
+        en: "Kambar draws back. He knows this hand; it is the one that raised the wave over the clan that night."
+      - show: talay
+        tr: "Talay Han avucunu yere çevirir."
+        en: "Talay Khan turns his palm to the ground."
+      - tr: "Dalga iner. İnerken küçülür, küçülür. Kayığa vardığında kızın ayak bileğine kadardır."
+        en: "The wave comes down. As it falls it shrinks and shrinks. By the time it reaches the boat it comes up to the girl's ankles."
+      - tr: "Kız bir gözünü açar. Suya bakar."
+        en: "The girl opens one eye. She looks at the water."
+      - who: kiz
+        tr: "Bu muydu?"
+        en: "Was that it?"
+
+  - id: kisrak
+    title: { tr: "Kısrak", en: "The Mare" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_gol_firtina.jpg
+    tint: '#1A2030'
+    lines:
+      - sfx: deprem
+        fx: shake
+        tr: "Kısrak kıyıya vurur. Yelesinden köpük akar. Kara zincir ayağından boynuna dolanmıştır. Çırpındıkça sıkılır."
+        en: "The mare crashes ashore. Foam runs from her mane. The black chain is wound from her leg to her neck. The more she struggles, the tighter it gets."
+      - who: kambar
+        tr: "Bu bir su tulparı."
+        en: "She is a tulpar of the water."
+      - tr: "Tay ona koşar. Kısrak onu görmez, şahlanır. Toynakları tayın üstünde kalkar."
+        en: "The colt runs to her. The mare does not see it. She rears; her hooves rise above the colt."
+      - show: talay
+        sfx: darbe
+        tr: "Talay Han araya girer. Toynaklar omzuna iner. Kemik sesi gelmez; suya vurulmuş gibi bir ses gelir."
+        en: "Talay Khan steps between them. The hooves come down on his shoulder. There is no sound of bone, only a sound like water being struck."
+      - who: talay
+        tr: "Vursun. Alışığım."
+        en: "Let her strike. I am used to it."
+      - who: kambar
+        tr: "Hepimize vuracak."
+        en: "She will strike all of us."
+      - who: talay
+        tr: "Vursun. Size varana kadar iner."
+        en: "Let her. It will have gone down by the time it reaches you."
+      - battle: y_kisrak
+
+  - id: cekic
+    title: { tr: "Çekiç", en: "The Hammer" }
+    music: kederli
+    ambience: dere
+    bg: bg_gol_gunduz.jpg
+    tint: '#1E2834'
+    lines:
+      - tr: "Fırtına diner. Kısrak yan yatar, soluk soluğa."
+        en: "The storm dies down. The mare lies on her side, panting."
+      - show: kambar
+        tr: "Kambar zincire uzanır. Avuçlarında eski yanıkların izi vardır. Zincir kımıldamaz; suda iyice sıkılmıştır."
+        en: "Kambar reaches for the chain. There are old burns on his palms. The chain does not give; the water has drawn it tight."
+      - tr: "Kıyıdan biri suya girer. Obanın demircisidir. Elinde çekiç ve keski vardır. Talay Han'ı görünce durur. Su dizlerine çıkmıştır."
+        en: "Someone wades in from the shore. It is the clan's blacksmith, with a hammer and a chisel in his hands. He stops when he sees Talay Khan. The water is up to his knees."
+      - who: talay
+        tr: "Sen."
+        en: "You."
+      - who: demirci
+        face: 3
+        tr: "Ben."
+        en: "Me."
+      - tr: "Kimse kıpırdamaz. Demirci bir adım daha atar."
+        en: "No one moves. The blacksmith takes another step."
+      - who: demirci
+        face: 1
+        tr: "Demiri bilirim. Bu kez bağlamaya gelmedim."
+        en: "I know iron. This time I have not come to bind."
+      - show: talay
+        tr: "Talay Han kenara çekilir."
+        en: "Talay Khan steps aside."
+      - sfx: capa
+        tr: "Demirci keskiyi halkaya dayar, vurur. Bir halka düşer. Kısrak her vuruşta titrer. Demirci her vuruştan önce elini onun boynuna koyar, bekler, sonra vurur."
+        en: "The blacksmith sets the chisel to a link and strikes. One link falls. The mare trembles at every blow. Before each one the blacksmith lays his hand on her neck, waits, then strikes."
+      - tr: "Şafağa kadar vurur."
+        en: "He strikes until dawn."
+      - sfx: zincir_kirilma
+        tr: "Son halka düşer. Kısrak başını kaldırır. İlk gördüğü tay olur."
+        en: "The last link falls. The mare raises her head. The first thing she sees is the colt."
+
+  - id: bir_parmak
+    title: { tr: "Bir parmak", en: "A Finger's Width" }
+    music: sakin
+    ambience: dere
+    bg: bg_gol_gunduz.jpg
+    tint: '#3A4650'
+    lines:
+      - tr: "Sabah. Su kıyıya usul usul vurur. Tay anasının altına girer. Kısrak onu baştan ayağa koklar, sonra bir daha koklar."
+        en: "Morning. The water laps softly at the shore. The colt slips under its mother. The mare smells it from head to hoof, then smells it all over again."
+      - tr: "Demirci halkaları önlüğüne toplar. Hepsini. Talay Han'a gösterir."
+        en: "The blacksmith gathers the links into his apron. Every one. He shows them to Talay Khan."
+      - who: demirci
+        tr: "Bunlar suya girmeyecek bir daha."
+        en: "These will never go into the water again."
+      - who: talay
+        tr: "Ne yapacaksın onları?"
+        en: "What will you make of them?"
+      - tr: "Demirci bir süre düşünür."
+        en: "The blacksmith thinks for a while."
+      - who: demirci
+        face: 2
+        tr: "Çapa."
+        en: "Hoes."
+      - tr: "Kayığın yanından küçük kız koşarak gelir, Talay Han'ın önünde durur. Avucuyla suya şap diye vurur. Küçük bir dalga kalkar, hanın bacağına çarpar, dağılır."
+        en: "The little girl comes running from the boat and stops in front of Talay Khan. She slaps the water with her palm. A small wave rises, bumps against the khan's leg and breaks."
+      - show: talay
+        tr: "Talay Han sendeler. Suya oturur. Kız güler."
+        en: "Talay Khan staggers. He sits down in the water. The girl laughs."
+      - tr: "Han da gülecek gibi olur. Sonra kıyıdaki taşa bakar. Taşın üstünde ıslak bir çizgi vardır. Su o çizginin bir parmak altındadır."
+        en: "The khan is about to laugh too. Then he looks at the rock on the shore. There is a wet line on it. The water is a finger's width below that line."
+      - who: delikanli
+        tr: "Fırtınadan mı?"
+        en: "From the storm?"
+      - show: talay
+        tr: "Talay Han kulağını suya eğer. Dipten, çok uzaktan, yutkunmaya benzer bir ses gelir."
+        en: "Talay Khan bends his ear to the water. From the bottom, from very far away, comes a sound like swallowing."
+      - who: talay
+        tr: "Hayır. Biri içiyor."
+        en: "No. Someone is drinking."

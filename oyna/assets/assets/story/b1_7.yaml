@@ -1,0 +1,136 @@
+# Birinci Sezon 7 · Kuru dere
+#
+# Metin "Kam – Birinci Sezon Senaryosu" belgesinden (Murat onayı 20 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar gelene dek
+
+id: b1_7
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  itbarak:
+    tr: "Itbarak"
+    en: "Itbarak"
+    portrait: ../ui/heroes/hero_itbarak_1.webp
+    cutout: true
+    side: left
+  dumrul:
+    tr: "Deli Dumrul"
+    en: "Deli Dumrul"
+    portrait: portrait_dumrul_{face}.webp  # 1 sakin, 2 gülen, 3 sert
+    faces: 3
+    side: left
+
+scenes:
+  - id: basamaklar
+    title: { tr: "Basamaklar", en: "The steps" }
+    music: gizemli
+    ambience: tamag
+    bg: bg_b1_basamak.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Basamaklar bitmez. Yukarıdaki ışık önce bir kapı, sonra bir pencere, sonra bir yıldız kadar kalır, sonra o da söner."
+        en: "The steps never end. The light above shrinks to a door, then a window, then a star, and then it too goes out."
+      - sfx: su_damlasi
+        tr: "Bir yerlerde su damlar. Her damla uzun uzun yankılanır."
+        en: "Somewhere water drips. Every drop echoes on and on."
+      - show: dagiyesi
+        tr: "Dağ iyesi delikanlının önüne geçer. Taşın, toprağın altında en rahat yürüyen odur."
+        en: "The Mountain Spirit steps ahead of the young man. Under stone and earth, no one walks more easily than he does."
+
+  - id: esik_bekcileri
+    title: { tr: "Eşik bekçileri", en: "Guardians of the threshold" }
+    music: gergin
+    bg: bg_b1_esik.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Basamakların dibinde kemikten bir kemer vardır. Kemerin altında üç gölge kıpırdar."
+        en: "At the bottom of the steps stands an arch of bone. Three shadows stir beneath it."
+      - show: itbarak
+        sfx: bozkurt_hirlama
+        tr: "Gövdeleri insan, başları köpek. Itbaraklar; Tamag’ın eşiğini bekleyenler."
+        en: "Human bodies, dog heads. Itbaraks; the ones who guard the threshold of Tamag."
+      - who: itbarak
+        tr: "Yaşayan kokusu! Sıcak kan kokusu!"
+        en: "The smell of the living! The smell of warm blood!"
+      - who: delikanli
+        face: 3
+        tr: "Babamı almaya geldim. Yolumdan çekilin."
+        en: "I have come for my father. Get out of my way."
+      - who: itbarak
+        tr: "Buradan inen çok. Çıkan yok."
+        en: "Many come down here. None go back up."
+      - battle: b1_esik
+
+  - id: kopru
+    title: { tr: "Köprü", en: "The bridge" }
+    music: sakin
+    ambience: tamag
+    bg: bg_b1_kopru.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Yolun ilk kavşağında kuru bir dere vardır. İçinden tek damla su akmayan derenin üstüne bir köprü kurulmuştur."
+        en: "At the first fork of the road lies a dry stream. A bridge has been built over the stream, in which not a single drop of water flows."
+      - show: dumrul
+        tr: "Köprünün başında iri yarı, sakallı bir yiğidin ruhu bekler. Adı Deli Dumrul’dur."
+        en: "At the head of the bridge waits the spirit of a huge, bearded warrior. His name is Deli Dumrul."
+      - who: dumrul
+        tr: "Bu köprüden geçenden otuz üç akçe alırım. Geçmeyenden döverek kırk akçe alırım."
+        en: "From those who cross this bridge I take thirty-three coins. From those who don't, I beat forty out of them."
+      - who: dumrul
+        tr: "Yaşayan biri buraya kadar inmişse, bedelini de bilir."
+        en: "If a living man has come this far down, he knows the price as well."
+      - sfx: akce
+        tr: "Delikanlı akçeyi verir. Dumrul paraları avucunda tartar, sonra onu süzer."
+        en: "The young man pays the coins. Dumrul weighs them in his palm, then looks him over."
+      - who: delikanli
+        face: 1
+        tr: "Kuru dereye köprü kurmuşsun. Senin hikâyen ne?"
+        en: "You've built a bridge over a dry stream. What is your story?"
+      - who: dumrul
+        face: 2
+        tr: "Hikâyem mi? Bunu soran olmayalı çok oldu. Buradan geçen akçesini verir, tek söz etmeden giderdi."
+        en: "My story? It's been a long time since anyone asked. Those who passed here would pay their coins and leave without a word."
+      - who: dumrul
+        face: 1
+        tr: "Ben de bir zamanlar senin gibi gözü kara biriydim. Can alıcıya meydan okudum."
+        en: "Once I was reckless like you. I challenged the taker of souls."
+      - who: dumrul
+        tr: "Erlik’in can alıcısı geldi, beni bir solukta yere serdi. Yalvardım. Yerime bir can bulursam kurtulacaktım."
+        en: "Erlik's soul-taker came and struck me down in a single breath. I begged. If I found a life to give in my place, I would be spared."
+      - who: dumrul
+        tr: "Anam vermedi, babam vermedi. Karım hiç düşünmeden verdi. Ben de ikimizin birlikte yaşamasını diledim. Dileğim kabul oldu."
+        en: "My mother would not give hers, nor my father. My wife gave hers without a second thought. So I wished that the two of us might live together. My wish was granted."
+      - tr: "Bir süre susar."
+        en: "He falls silent for a while."
+      - who: dumrul
+        tr: "İnsan kimin onun için canını vereceğini bilmez, yiğit. Bilse şaşardı. Geç bakalım."
+        en: "A man never knows who would give their life for him, brave one. If he knew, he would be amazed. Go on, cross."
+      - tr: "Delikanlı köprüden geçer."
+        en: "The young man crosses the bridge."
+
+  - id: ayna_dunya
+    title: { tr: "Ayna dünya", en: "The mirror world" }
+    music: tamag
+    ambience: tamag
+    bg: bg_b1_tamag.jpg
+    tint: '#4A5058'
+    lines:
+      - tr: "Tamag, çocukken dinlediği masallardaki gibi bir yer değildir. Kazanlar kaynamaz, ateşler yanmaz."
+        en: "Tamag is not like the tales he heard as a child. No cauldrons boil, no fires burn."
+      - tr: "Burası güneşi olmayan, soğuk, sessiz bir dünyadır; yukarıdaki dünyanın bir aynası gibi. Aynı dağlar, aynı ırmaklar, aynı çadırlar vardır, ama renkleri solmuş, sesleri kısılmıştır."
+        en: "It is a cold, silent world without a sun; like a mirror of the world above. The same mountains, the same rivers, the same yurts are here, but their colours have faded and their sounds are muffled."
+      - tr: "Ölüler burada yaşar. Acı çekmezler; yalnızca beklerler."
+        en: "The dead live here. They do not suffer; they only wait."
+      - show: delikanli
+        face: 2
+        tr: "Delikanlı bir çadırın önünde oturan yaşlı bir kadının yanından geçer. Kadın başını kaldırmaz. Elindeki iği döndürür; iğde yün yoktur."
+        en: "The young man passes an old woman sitting in front of a yurt. She does not raise her head. She turns the spindle in her hand; there is no wool on the spindle."

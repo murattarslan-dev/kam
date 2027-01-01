@@ -1,0 +1,258 @@
+# Şahmeran yan hikayesi 1 · En ağır olan
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara).
+# 2.7'nin bittiği anda başlar; delikanlı sahnede yoktur (Kutlu Dağ'a
+# koşmuştur), bu yüzden savaşta da yalnız Şahmeran ile Dağ iyesi vardır.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_sahmeran_1
+cast:
+  sahmeran:
+    tr: "Şahmeran"
+    en: "Shahmaran"
+    portrait: ../ui/heroes/hero_sahmeran_3.webp
+    cutout: true
+    side: left
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: right
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    portrait: ../ui/heroes/hero_bayanay_1.webp
+    cutout: true
+    side: right
+  coban:
+    tr: "Çoban"
+    en: "Shepherd"
+    portrait: portrait_obayaslisi_{face}.webp  # 2.7'deki çoban
+    faces: 3
+    side: right
+  atli:
+    tr: "Atlı"
+    en: "Rider"
+    portrait: portrait_atli_{face}.webp
+    size: 1.1
+    side: left
+
+scenes:
+  - id: kosmayan
+    title: { tr: "Koşmayan", en: "The One Who Did Not Run" }
+    music: sessiz
+    ambience: yok
+    bg: bg_b2_sahmeran_magara.jpg
+    tint: '#1E3A2E'
+    lines:
+      - tr: "Delikanlının ayak sesleri mağaranın ağzına varır, dışarı çıkar, duyulmaz olur."
+        en: "The young man's footsteps reach the mouth of the cave, pass outside and fade away."
+      - show: sahmeran
+        sfx: su_damlasi
+        tr: "Şahmeran başını taşa koyar. Pullarının arasından ince bir kan sızar."
+        en: "Shahmaran lays her head on the stone. A thin line of blood seeps from between her scales."
+      - tr: "Karanlıkta biri daha soluk alır."
+        en: "In the dark, someone else is breathing."
+      - who: sahmeran
+        tr: "Sen neden koşmadın?"
+        en: "Why did you not run?"
+      - show: dagiyesi
+        tr: "Dağ iyesi duvarın dibinde oturur. Omzunda iki diş izi vardır. İzlerin çevresindeki taş kararmıştır."
+        en: "Mountain Spirit sits at the foot of the wall. There are two fang marks on its shoulder. The stone around them has turned black."
+      - who: dagiyesi
+        tr: "Bacaklarım tutmuyor."
+        en: "My legs will not hold me."
+      - who: sahmeran
+        tr: "Ona söylemedin."
+        en: "You did not tell him."
+      - who: dagiyesi
+        tr: "Söylesem dururdu."
+        en: "He would have stopped."
+
+  - id: otlarin_dili
+    title: { tr: "Otların dili", en: "The Tongue of Herbs" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: sahmeran
+        tr: "Şahmeran sürünerek dışarı çıkar. Kayaların dibinde bir avuç ot biter. Üstlerine eğilir, uzun uzun dinler."
+        en: "Shahmaran drags herself outside. A handful of herbs grows at the foot of the rocks. She bends over them and listens for a long time."
+      - tr: "Birini geçer. Birini daha geçer. Üçüncüsünü koparır."
+        en: "She passes one by. She passes another. She plucks the third."
+      - who: dagiyesi
+        tr: "Neden o?"
+        en: "Why that one?"
+      - who: sahmeran
+        tr: "Seni soran o."
+        en: "It is the one that asked for you."
+      - show: dagiyesi
+        sfx: iyilesme
+        tr: "Otu ağzında ezer, Dağ iyesinin omzuna bastırır. Karalık ağır ağır geri çekilir. Altından boz taş çıkar."
+        en: "She crushes the herb in her mouth and presses it to Mountain Spirit's shoulder. Slowly the blackness draws back. Grey stone shows beneath it."
+      - who: dagiyesi
+        tr: "Sen de kanıyorsun."
+        en: "You are bleeding too."
+      - who: sahmeran
+        tr: "Önce en ağır olan."
+        en: "The heaviest first."
+      - who: dagiyesi
+        tr: "Taşta da öyle."
+        en: "It is the same with stones."
+      - show: dagiyesi
+        tr: "Bir süre konuşmazlar. Dağ iyesi omzuna bakar."
+        en: "For a while they do not speak. Mountain Spirit looks at its shoulder."
+      - who: dagiyesi
+        tr: "Babasının kolu da böyle kararmış."
+        en: "His father's arm turned black like this, they say."
+      - show: sahmeran
+        tr: "Şahmeran'ın eli otun üstünde durur."
+        en: "Shahmaran's hand goes still on the herb."
+      - who: dagiyesi
+        tr: "Bu ot o zaman da var mıydı?"
+        en: "Did this herb grow then too?"
+      - who: sahmeran
+        tr: "Vardı."
+        en: "It did."
+      - who: dagiyesi
+        tr: "Kimse gelip istemedi mi?"
+        en: "Did no one come to ask for it?"
+      - who: sahmeran
+        tr: "İstemedi."
+        en: "No one."
+      - who: dagiyesi
+        tr: "Oğlan küçüktü."
+        en: "The boy was small."
+      - show: sahmeran
+        tr: "Şahmeran cevap vermez."
+        en: "Shahmaran does not answer."
+
+  - id: kan_izi
+    title: { tr: "Kan izi", en: "The Trail of Blood" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#1E2430'
+    lines:
+      - sfx: saldiri_tas
+        tr: "Gece çöker. Bir ok gelir, ikisinin arasındaki taşa saplanır."
+        en: "Night falls. An arrow flies in and buries itself in the stone between them."
+      - show: bayanay
+        tr: "Bayanay kayaların üstündedir. Arkasında, kucağında bir kuzuyla çoban durur."
+        en: "Bayanay stands on the rocks above. Behind her is the shepherd, a lamb in his arms."
+      - who: bayanay
+        tr: "Çobanlar ateşime yağ döktü. Sürüyü ürküten bir yılan varmış."
+        en: "The shepherds poured fat on my fire. They say a serpent is frightening the flocks."
+      - who: coban
+        face: 3
+        tr: "O işte. Sabah gördüm. O."
+        en: "That's her. I saw her this morning. That's her."
+      - who: bayanay
+        tr: "Kanını yarım gün izledim. Yaralı av bekletilmez."
+        en: "I have followed your blood for half a day. Wounded prey is not kept waiting."
+      - show: dagiyesi
+        tr: "Dağ iyesi duvara tutunur. Kalkar, bir dizinin üstüne düşer. Yine kalkar."
+        en: "Mountain Spirit holds on to the wall. It rises and falls to one knee. It rises again."
+      - who: bayanay
+        tr: "Seni o soktu. Hâlâ önünde mi duruyorsun?"
+        en: "She is the one who bit you. And still you stand in front of her?"
+      - who: dagiyesi
+        tr: "Burası kaya."
+        en: "This is rock."
+      - show: sahmeran
+        tr: "Bayanay ikinci oku kirişe koyar. Şahmeran Dağ iyesinin yanına süzülür, elini omzundaki ota bastırır."
+        en: "Bayanay sets a second arrow to the string. Shahmaran glides to Mountain Spirit's side and presses her hand to the herb on its shoulder."
+      - battle: y_iz
+
+  - id: son_ok
+    title: { tr: "Son ok", en: "The Last Arrow" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#1E2430'
+    lines:
+      - show: bayanay
+        tr: "Bayanay'ın sadağında tek ok kalmıştır. Dağ iyesine bakar. Omzundaki iz kapanmıştır."
+        en: "One arrow is left in Bayanay's quiver. She looks at Mountain Spirit. The mark on its shoulder has closed."
+      - who: bayanay
+        tr: "Vurdukça yaran kapandı."
+        en: "The more I struck, the more your wound closed."
+      - who: dagiyesi
+        tr: "Ben yapmadım."
+        en: "It was not my doing."
+      - show: sahmeran
+        tr: "Bayanay Şahmeran'a döner. Kan, pullarından hâlâ damlar."
+        en: "Bayanay turns to Shahmaran. Blood still drips from her scales."
+      - who: bayanay
+        tr: "Kendine hiç sürmedin."
+        en: "You put none on yourself."
+      - who: sahmeran
+        tr: "Ot bitti."
+        en: "The herb is gone."
+      - show: bayanay
+        tr: "Bayanay oku sadağına geri koyar."
+        en: "Bayanay puts the arrow back in her quiver."
+      - who: bayanay
+        tr: "Avcı, yara saran elin peşine düşmez."
+        en: "A hunter does not hunt the hand that binds a wound."
+      - show: coban
+        face: 3
+        tr: "Kayaların arasında kaybolur. Çoban olduğu yerde kalır. Kaçmak ister, ama kucağındaki kuzu kıpırdamaz; bacağı şişmiştir."
+        en: "She vanishes among the rocks. The shepherd stays where he is. He wants to run, but the lamb in his arms does not stir; its leg is swollen."
+      - show: sahmeran
+        sfx: iyilesme
+        tr: "Şahmeran elini uzatır. Çoban gözlerini yumar. El ona değmez, kuzunun bacağında durur. Avucunda bir tutam ezilmiş ot vardır."
+        en: "Shahmaran reaches out. The shepherd shuts his eyes. The hand does not touch him; it comes to rest on the lamb's leg. In the palm is a pinch of crushed herb."
+      - who: coban
+        face: 2
+        tr: "Hani bitmişti?"
+        en: "Didn't you say it was gone?"
+
+  - id: gormedim
+    title: { tr: "Görmedim", en: "I Saw No One" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: sahmeran
+        tr: "Şafakta Şahmeran mağaranın ağzında doğrulur, başını güneye çevirir."
+        en: "At dawn Shahmaran rises at the mouth of the cave and turns her head to the south."
+      - who: dagiyesi
+        tr: "Yetişecek mi?"
+        en: "Will he get there in time?"
+      - who: sahmeran
+        tr: "Hayır."
+        en: "No."
+      - who: dagiyesi
+        tr: "Ona söylemedin."
+        en: "You did not tell him."
+      - who: sahmeran
+        tr: "Söylesem dururdu."
+        en: "He would have stopped."
+      - show: dagiyesi
+        tr: "Kayaların arasından güneye süzülür. Geçtiği yerde ince bir kan izi kalır. Dağ iyesi bir avuç toprak alır, izin üstüne serper."
+        en: "She glides south between the rocks. Where she passes, a thin trail of blood remains. Mountain Spirit takes a handful of earth and scatters it over the trail."
+      - tr: "Güneye giden yolun başında durur. Sonra başını kaldırır, karlı doruğa çıkan patikaya sapar."
+        en: "It stops at the head of the road south. Then it raises its head and turns onto the path that climbs to the snowy peak."
+      - sfx: at_nali
+        tr: "Gün ağarınca obadan üç atlı gelir."
+        en: "When the day brightens, three riders come from the clan."
+      - who: atli
+        tr: "Yılan kadın buradaymış. Gördün mü?"
+        en: "They say the serpent woman is here. Have you seen her?"
+      - show: coban
+        face: 2
+        tr: "Kuzu çobanın kucağından atlar, sekmeden koşar."
+        en: "The lamb leaps from the shepherd's arms and runs without a limp."
+      - who: coban
+        face: 1
+        tr: "Görmedim."
+        en: "I saw no one."
+      - show: coban
+        face: 2
+        tr: "Atlılar uzaklaşır. Çoban avucunu açar. Avucunun ortasında küçük, kara bir pul parlar. Silmeye çalışır. Çıkmaz."
+        en: "The riders move off. The shepherd opens his hand. In the middle of his palm gleams a small black scale. He tries to rub it away. It does not come off."
+      - tr: "Avucunu kapatır."
+        en: "He closes his hand."

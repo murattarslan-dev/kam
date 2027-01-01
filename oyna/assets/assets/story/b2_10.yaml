@@ -1,0 +1,106 @@
+# İkinci Sezon 10 · Budama
+#
+# Metin "Kam – İkinci Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b2_10
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  huma:
+    tr: "Hüma"
+    en: "Hüma"
+    hero: huma  # oyuncunun kademesiyle
+    side: left
+  ulgen:
+    tr: "Yaşlı adam"
+    en: "The Old Man"
+    portrait: portrait_ulgen_{face}.webp  # Ülgen, bahçıvan kılığında: 1 tatlı gülüş, 2 dinleyen, 3 öğreten (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+
+scenes:
+  - id: sessiz_yol
+    title: { tr: "Sessiz yol", en: "The Silent Road" }
+    music: kederli
+    ambience: ruzgar
+    bg: [bg_b2_kurak_bozkir.jpg, bg_b1_kuru_dere.jpg]
+    tint: '#6A5A3A'
+    lines:
+      - tr: "Günlerce yürürler. Aybüke bir kez bile konuşmaz. Delikanlı da konuşmaz."
+        en: "They walk for days. Aybüke does not speak once. Neither does the young man."
+      - tr: "Geçtikleri her obada aynı manzara: kuruyan pınarlar, sararan otlar, eşyalarını toplayan insanlar."
+        en: "In every clan they pass, the same sight: springs running dry, grass turning yellow, people packing up their belongings."
+      - show: huma
+        tr: "Bir gece delikanlı tek başına yürümeye çıkar. Hüma omzundadır."
+        en: "One night the young man goes walking alone. Hüma is on his shoulder."
+  - id: bahce
+    title: { tr: "Bahçe", en: "The Garden" }
+    music: ulgen
+    ambience: orman_sabah
+    bg: [bg_b2_ulgen_bahce.jpg, bg_p1_aciklik.jpg]
+    tint: '#5A6A3A'
+    lines:
+      - sfx: budama
+        tr: "Sabah yolu, kurak toprağın ortasında yemyeşil kalmış küçük bir bahçeye düşer. Yaşlı bir adam meyve ağaçlarını budamaktadır."
+        en: "In the morning his road leads to a small garden that has stayed lush and green amid the parched land. An old man is pruning the fruit trees."
+      - sfx: kanat_cirpma
+        tr: "Hüma omuzdan kalkar, ağacın en üst dalına konar."
+        en: "Hüma lifts from his shoulder and settles on the highest branch of the tree."
+      - who: delikanli
+        face: 3
+        tr: "Bereket gitti. Kaya kırıldı. Sen hâlâ ağaç mı budarsın? İnanmıyor musun?"
+        en: "The abundance is gone. The rock is broken. And you're still pruning trees? Don't you believe it?"
+      - who: ulgen
+        face: 1
+        tr: "İnanıyorum. Kış sert geçecekse ne yaparsın, oğul? Odun mu biriktirirsin, yoksa o an ısınmak için ateşe bir odun daha mı atarsın?"
+        en: "I believe it. If a hard winter is coming, what do you do, son? Do you store up firewood, or throw one more log on the fire to keep warm right now?"
+      - sfx: budama
+        tr: "Delikanlı cevap vermez. Yaşlı adam bir dalı daha keser."
+        en: "The young man doesn't answer. The old man cuts another branch."
+      - who: ulgen
+        face: 3
+        tr: "Kuru dal ağacın suyunu çalar. Zaten az olan su öbür dallara yetmez."
+        en: "A dry branch steals the tree's water. And water that is already scarce won't reach the other branches."
+      - who: ulgen
+        face: 3
+        tr: "Fazla dallardan kurtulunca ağacın kökleri büyür, toprağın derinlerinden beslenir. Bir kuru dalın yerine iki sağlam dal verir."
+        en: "Once it is rid of the extra branches, the tree's roots grow and drink from deep in the earth. In place of one dry branch, it puts out two strong ones."
+      - tr: "Bıçağı delikanlıya uzatır."
+        en: "He holds out the knife to the young man."
+      - who: ulgen
+        face: 1
+        tr: "Sen de baban gibi iyisin. Herkes hata yapar. Önemli olan, o hatadan ders alıp güçlenmek. Kurumuş dallarını taşırsan meyve veremezsin."
+        en: "You are good, like your father. Everyone makes mistakes. What matters is to learn from them and grow stronger. If you carry your dried-up branches, you cannot bear fruit."
+      - tr: "Delikanlı bıçağı aldığında yaşlı adam yoktur. Bahçe de yoktur. Elinde yalnızca bıçak, içinde yeni bir hafiflik kalır. Hüma omzuna geri konar."
+        en: "When the young man takes the knife, the old man is gone. So is the garden. All that remains is the knife in his hand and a new lightness inside him. Hüma settles back on his shoulder."
+      - tr: "O zaman anlar: karşısında duran Ülgen'di."
+        en: "Then he understands: the one who stood before him was Ülgen."
+  - id: soz
+    title: { tr: "Söz", en: "The Promise" }
+    music: destansi
+    ambience: ruzgar
+    bg: [bg_b2_bereketsiz_oba.jpg, bg_p4_oba.jpg]
+    tint: '#5A4A3A'
+    lines:
+      - tr: "Delikanlı obaya döner. İnsanlar arabalarını yüklemektedir; nereye gideceklerini bilmeden."
+        en: "The young man returns to the clan. People are loading their carts, without knowing where they will go."
+      - tr: "Aybüke çadırın önünde oturur. Delikanlı yanına diz çöker."
+        en: "Aybüke sits in front of the tent. The young man kneels beside her."
+      - who: delikanli
+        face: 2
+        tr: "Kayayı birlikte kırdık, Aybüke. Ben de oradaydım; başka bir yerde. Ama bu insanları bereketli bir toprağa birlikte götürebiliriz."
+        en: "We broke the rock together, Aybüke. I was there too, just somewhere else. But together we can lead these people to fertile land."
+      - tr: "Aybüke uzun uzun bakar. Sonra başını sallar."
+        en: "Aybüke looks at him for a long time. Then she nods."
+      - tr: "Delikanlı oba halkına döner."
+        en: "The young man turns to the people of the clan."
+      - who: delikanli
+        face: 1
+        tr: "Bereketli bir toprak bulacağım. Sizi oraya götüreceğim. Söz."
+        en: "I will find fertile land. I will lead you there. I promise."

@@ -1,0 +1,198 @@
+# Kambar yan hikayesi 2 · İki ucu olan
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). Kara kam ve zinciri
+# 1.3'ten, göle atılan halka ve boz tay y_kambar_1'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_kambar_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  karakam:
+    tr: "Kara kam"
+    en: "Black Shaman"
+    portrait: portrait_karakam_{face}.webp
+    faces: 3
+    size: 1.1
+    side: right
+  yelbegen:
+    tr: "Yelbeğen"
+    en: "Yelbegen"
+    portrait: ../ui/heroes/hero_yelbegen_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: yedi
+    title: { tr: "Yedi", en: "Seven" }
+    music: gizemli
+    ambience: atlar
+    bg: bg_b3_irmak.jpg
+    tint: '#3A3428'
+    lines:
+      - show: kambar
+        tr: "Akşam, yılkının otladığı tepe. Kambar parmağıyla havaya çentik atar. Bir, iki, üç. Yedide durur."
+        en: "Evening, the hill where the herd grazes. Kambar marks notches in the air with a finger. One, two, three. He stops at seven."
+      - tr: "Bir daha sayar. Yine yedide durur."
+        en: "He counts again. He stops at seven again."
+      - who: delikanli
+        tr: "Sudan gelen tay?"
+        en: "The colt from the water?"
+      - show: kambar
+        tr: "Kambar yere eğilir. Küçük toynak izleri göle doğru gider. Yanında bir insan izi vardır. İki adımda bir durmuş, eğilmiş, bir şey toplamış gibi."
+        en: "Kambar bends to the ground. Small hoofprints lead toward the lake. Beside them is a human trail, of someone who stopped every two steps, bent down and picked something up."
+      - tr: "Kambar'ın eli boynuna gider."
+        en: "Kambar's hand goes to his neck."
+      - who: kambar
+        tr: "Bu yürüyüşü bilirim."
+        en: "I know this walk."
+
+  - id: yem
+    title: { tr: "Yem", en: "The Bait" }
+    music: gergin
+    ambience: dere
+    bg: bg_gol_gece.jpg
+    tint: '#1A2430'
+    lines:
+      - tr: "Gece, göl kıyısı. Boz tay kıyıda bir kazığa bağlıdır. Suya doğru kişner, susar, yine kişner."
+        en: "Night, the lakeshore. The grey colt is tied to a stake by the water. It neighs toward the lake, falls silent, neighs again."
+      - tr: "Bir taşın üstünde kara kam oturur. Kucağında bir zincir vardır."
+        en: "The black shaman sits on a rock. There is a chain in his lap."
+      - who: karakam
+        sfx: kisneme
+        tr: "Bağır yavrum. Anan duysun. O çıkar, ardından hepsi çıkar."
+        en: "Cry, little one. Let your mother hear you. She will come out, and all the others after her."
+      - who: karakam
+        tr: "Sen de mi geldin, eski hayvanım?"
+        en: "So you have come too, my old beast?"
+      - sfx: zincir_kirilma
+        tr: "Zinciri bir kere sallar."
+        en: "He shakes the chain once."
+      - show: kambar
+        tr: "Kambar'ın ön ayakları kendiliğinden bükülür. Dizleri çamura değer. Delikanlı ona atılır."
+        en: "Kambar's forelegs fold by themselves. His knees touch the mud. The young man rushes to him."
+      - who: kambar
+        tr: "Dur."
+        en: "Stop."
+      - tr: "Ona dokunmadan bekler. Kambar bir ayağını kaldırır, basar. Sonra ötekini."
+        en: "He waits without touching him. Kambar lifts one foot and plants it. Then the other."
+      - who: kambar
+        tr: "Ben kalkarım."
+        en: "I will get up myself."
+      - who: karakam
+        tr: "Halkaları tek tek topladım. Biri eksik çıktı. Zincir kısa kaldı, artık senin boynuna yetmez."
+        en: "I gathered the links one by one. One was missing. The chain came out short; it will not go around your neck anymore."
+      - tr: "Arkasındaki karanlık soluk alır. Yedi yerden."
+        en: "The darkness behind him breathes. From seven places."
+      - who: karakam
+        tr: "Onun birine yetti."
+        en: "It was enough for one of these."
+
+  - id: kemendin_ucu
+    title: { tr: "Kemendin ucu", en: "The End of the Lasso" }
+    music: gergin
+    ambience: dere
+    bg: bg_gol_gece.jpg
+    tint: '#141C28'
+    lines:
+      - show: yelbegen
+        sfx: ejderha_kukreme
+        fx: shake
+        tr: "Yelbeğen ışığa çıkar. Zincir bir boynundadır; o baş yere eğiktir. Öteki altısı tayın kokusunu alır."
+        en: "Yelbegen steps into the light. The chain is around one of its necks; that head is bowed to the ground. The other six catch the scent of the colt."
+      - who: karakam
+        face: 2
+        tr: "Dur!"
+        en: "Stop!"
+      - tr: "Bir baş durur. Altısı durmaz."
+        en: "One head stops. Six do not."
+      - tr: "Tay ipini gerer. Kazık kımıldamaz."
+        en: "The colt strains at its rope. The stake does not budge."
+      - show: kambar
+        sfx: iska
+        tr: "Kambar'ın kemendi havada ıslık çalar, Yelbeğen'in boynuna iner. Kambar ucunu kendi koluna dolar ve çeker."
+        en: "Kambar's lasso whistles through the air and drops over Yelbegen's neck. Kambar winds the other end around his own arm and pulls."
+      - who: kambar
+        tr: "Buraya bak."
+        en: "Look here."
+      - tr: "Yedi baş birden ona döner."
+        en: "All seven heads turn to him."
+      - who: karakam
+        face: 3
+        tr: "Sen de zincir attın işte."
+        en: "There, you have thrown a chain too."
+      - who: kambar
+        tr: "Benimkinin iki ucu var."
+        en: "Mine has two ends."
+      - show: kambar
+        tr: "Kolundaki ipi bir kez daha dolar."
+        en: "He winds the rope around his arm once more."
+      - who: kambar
+        tr: "Biri bende."
+        en: "One of them is on me."
+      - battle: y_kemend
+
+  - id: kisa_zincir
+    title: { tr: "Kısa zincir", en: "The Short Chain" }
+    music: sessiz
+    ambience: dere
+    bg: bg_gol_gece.jpg
+    tint: '#1A2430'
+    lines:
+      - show: yelbegen
+        tr: "Yelbeğen geri geri gider. Zincir hâlâ boynundadır, ucu kara kamın elindedir. Kara kam bırakmaz."
+        en: "Yelbegen backs away. The chain is still around its neck, the end of it in the black shaman's hands. He does not let go."
+      - who: delikanli
+        face: 3
+        tr: "Bırak onu!"
+        en: "Let go of it!"
+      - tr: "Kara kam zincire iki eliyle asılır. Topukları çamurda iki uzun iz açar. Suyun kıyısında elleri boşalır."
+        en: "The black shaman hangs on with both hands. His heels cut two long furrows in the mud. At the edge of the water his hands come up empty."
+      - sfx: su_damlasi
+        tr: "Yelbeğen göle girer. Zincir ardından kayar, halka halka, sonuna kadar. Su kapanır."
+        en: "Yelbegen enters the lake. The chain slides after it, link by link, to the very end. The water closes."
+      - tr: "Kara kam avucuna bakar. Avuçları kan içindedir. Koşar, karanlığa karışır."
+        en: "The black shaman looks at his palms. They are covered in blood. He runs and vanishes into the dark."
+      - show: kambar
+        tr: "Kambar kolundaki kemendi çözer. İp etine geçmiştir."
+        en: "Kambar unwinds the lasso from his arm. The rope has bitten into his flesh."
+      - tr: "Tayın yanına gider, boynundaki ipi çıkarır. Tay kaçmaz. Alnını onun kanayan koluna dayar."
+        en: "He goes to the colt and takes the rope from its neck. The colt does not run. It rests its forehead against his bleeding arm."
+
+  - id: demir_kokusu
+    title: { tr: "Demir kokusu", en: "The Smell of Iron" }
+    music: kederli
+    ambience: yok
+    bg: bg_gol_gunduz.jpg
+    tint: '#3A3E44'
+    lines:
+      - tr: "Şafak. Tay kıyıya iner. Suya doğru kişner."
+        en: "Dawn. The colt goes down to the shore. It neighs toward the water."
+      - tr: "Bekler."
+        en: "It waits."
+      - who: delikanli
+        tr: "Anası gelmez mi?"
+        en: "Won't its mother come?"
+      - who: kambar
+        tr: "Her çağırdığında gelirdi."
+        en: "She came every time it called."
+      - sfx: kisneme
+        tr: "Tay bir daha kişner. Göl dümdüzdür. Tek bir halka bile oluşmaz."
+        en: "The colt neighs again. The lake lies flat. Not a single ripple forms."
+      - tr: "Tay burnunu suya değdirir, geri çeker."
+        en: "The colt touches its nose to the water and pulls back."
+      - show: kambar
+        tr: "Kambar çömelir, suyu avuçlar, koklar. Avucundakini hemen yere döker."
+        en: "Kambar crouches, cups the water and smells it. He pours it out on the ground at once."
+      - who: kambar
+        tr: "Demir."
+        en: "Iron."

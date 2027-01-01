@@ -1,0 +1,92 @@
+// Talay Han'ın dalgası. Köşe renginin r'si dalganın o yerdeki yüksekliği (0..1);
+// uv: enine -1..1 ve kesit boyunca 0..1.
+material {
+  name: "Dalga",
+  shading_model: unlit,
+  blending: alpha,
+  depth_write: true,
+  culling: none,
+  render_order: 3,
+  parameters: [
+    { name: "zaman", type: float, default: 0.0 },
+    { name: "guc", type: float, default: 1.0 },
+    { name: "balina", type: float, default: -9.0 },
+    { name: "kirilma", type: float, default: 0.0 },
+  ],
+}
+
+fragment {
+  float r21(vec2 p) {
+    return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5);
+  }
+
+  float Gurultu2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(r21(i), r21(i + vec2(1.0, 0.0)), f.x),
+               mix(r21(i + vec2(0.0, 1.0)), r21(i + 1.0), f.x), f.y);
+  }
+
+  // Suyun içinden geçen balinanın gölgesi: gövde, kuyruk, yan yüzgeç.
+  float Balina(vec2 p) {
+    float x = p.x;
+    float y = p.y + 0.03 * sin(x * 2.4 - material_params.zaman * 2.0);
+    float g = x < 0.0
+                  ? mix(0.035, 0.2, pow(clamp(1.0 + x, 0.0, 1.0), 0.8))
+                  : 0.2 * sqrt(max(1.0 - x * x * 1.9, 0.0));
+    float a = smoothstep(0.02, -0.02, abs(y) - g) * step(-1.0, x) *
+              step(x, 0.73);
+    float k = smoothstep(0.02, -0.02,
+                         abs(abs(y) * 0.9 - (-0.86 - x) * 0.8) - 0.05) *
+              step(-1.22, x) * step(x, -0.9);
+    float f = smoothstep(0.02, -0.02,
+                         abs(y + 0.2 + (0.25 - x) * 0.55) -
+                             0.045 * (1.0 - abs(x - 0.05) * 3.0)) *
+              step(-0.2, x) * step(x, 0.3);
+    return max(a, max(k, f));
+  }
+
+  void Surface(inout MaterialInputs material) {
+    float h = GetVertexColor().r;
+    if (GetWorldPosition().y < -0.01 || h < 0.012) discard;
+    float t = material_params.zaman;
+    float kir = material_params.kirilma;
+    vec2 u = GetUV0();
+    vec3 n = GetWorldNormal();
+    if (n.y < -0.2) n = -n;
+    float l = dot(n, normalize(vec3(-0.45, 0.75, 0.5))) * 0.5 + 0.5;
+    float tel = Gurultu2(vec2(
+        u.x * 11.0 + 1.5 * Gurultu2(vec2(u.x * 5.0, h * 3.0)), h * 2.6 - t * 1.6));
+    float ince = Gurultu2(vec2(u.x * 24.0, h * 7.0 - t * 2.6));
+    vec3 c = mix(vec3(0.004, 0.045, 0.085), vec3(0.012, 0.17, 0.24),
+                 smoothstep(0.05, 0.7, h));
+    c = mix(c, vec3(0.06, 0.46, 0.50), smoothstep(0.55, 1.0, h) * 0.85);
+    c *= mix(0.62, 1.35, smoothstep(0.25, 0.85, l));
+    c += vec3(0.03, 0.15, 0.17) * smoothstep(0.58, 0.74, tel) * (0.4 + 0.6 * h);
+    c = mix(c, vec3(0.002, 0.02, 0.04),
+            0.9 * Balina(vec2((u.x - material_params.balina) * 1.75,
+                              (h - 0.47) * 2.0)) * smoothstep(0.1, 0.3, h));
+    float tepe = smoothstep(0.36 - 0.16 * kir, 0.53, u.y);
+    float kop = smoothstep(0.74, 0.84,
+                           ince * 0.38 + tel * 0.44 + (0.36 + 0.12 * kir) * tepe +
+                               0.40 * smoothstep(0.16, 0.0, h));
+    kop = max(kop, 0.55 * smoothstep(0.70, 0.74,
+                                     Gurultu2(vec2(u.x * 34.0, h * 9.0 - t * 3.0)) *
+                                             0.6 + tel * 0.42) *
+                       (0.35 + 0.65 * kir));
+    // Kıvrılan ucundaki beyaz köpük şeridi: alt kenarı lif lif sarkar.
+    float sac = Gurultu2(vec2(u.x * 19.0 + t * 0.7, t * 1.3));
+    float sark = Gurultu2(vec2(u.x * 46.0, t * 2.1));
+    float uc = u.y - 0.52;
+    float serit = smoothstep(-0.035 - 0.05 * sac - 0.05 * sark, -0.02, uc) *
+                  smoothstep(0.075 + 0.05 * sark, 0.045, uc) *
+                  smoothstep(0.2, 0.5, h);
+    serit *= 0.82 + 0.18 * Gurultu2(vec2(u.x * 60.0, u.y * 50.0 - t * 4.0));
+    c = mix(c, vec3(0.74, 0.92, 0.95) * mix(0.75, 1.1, l), kop * 0.92);
+    c = mix(c, vec3(0.93, 0.98, 1.0) * mix(0.82, 1.08, l), serit);
+    kop = max(kop, serit);
+    float a = mix(0.86, 0.97, max(kop, 1.0 - h)) * smoothstep(0.012, 0.05, h);
+    material.base_color = vec4(c, a * material_params.guc);
+  }
+}

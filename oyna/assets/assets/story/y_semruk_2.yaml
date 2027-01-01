@@ -1,0 +1,184 @@
+# Semruk yan hikayesi 2 · Dört lokma
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). Tüy y_semruk_1'in
+# sonunda verildi; Yutpa'nın yarası 1.5'tendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_semruk_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  semruk:
+    tr: "Semruk"
+    en: "Semruk"
+    portrait: ../ui/heroes/hero_semruk_2.webp
+    cutout: true
+    side: left
+  yutpa:
+    tr: "Yutpa"
+    en: "Yutpa"
+    portrait: ../ui/heroes/hero_yutpa_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: isinan_tuy
+    title: { tr: "Isınan tüy", en: "The Warming Feather" }
+    music: sessiz
+    ambience: ocak
+    bg: bg_yuva_yaprakli.jpg
+    tint: '#2A2A34'
+    lines:
+      - show: delikanli
+        tr: "Gece, kamp ateşi. Delikanlının heybesinden ince bir duman çıkar. Semruk'un verdiği tüy kendi kendine ısınmıştır."
+        en: "Night, by the campfire. A thin smoke rises from the young man's saddlebag. The feather Semruk gave him has grown warm by itself."
+      - show: semruk
+        tr: "Dev ağaca tırmanır. Semruk yuvadadır. Kanatları yeniden bütün yuvayı örter, ama vadiyi örtmez."
+        en: "He climbs the giant tree. Semruk is in the nest. Its wings cover the whole nest again, but not the valley."
+      - who: delikanli
+        tr: "Yakmadım."
+        en: "I didn't burn it."
+      - who: semruk
+        tr: "Biliyorum. Ben de çağırmadım."
+        en: "I know. And I didn't call."
+      - tr: "İkisi birden yuvanın dibine bakar. En küçük yavru başını kardeşinin kanadının altına sokar."
+        en: "Both of them look to the bottom of the nest. The smallest chick tucks its head under its brother's wing."
+
+  - id: usuyen
+    title: { tr: "Üşüyen", en: "The Cold One" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_yuva_yaprakli.jpg
+    tint: '#2E2A2A'
+    lines:
+      - sfx: kanat_cirpma
+        tr: "İki yavru kanat çırpar. Her çırpışta tüylerinin ucundan kıvılcım saçılır. Biri hapşırır, dalın ucu tutuşur; Semruk kanadıyla söndürür."
+        en: "Two of the chicks beat their wings. At every beat sparks fly from the tips of their feathers. One sneezes and the end of the branch catches fire; Semruk puts it out with a wing."
+      - tr: "En küçüğü de çırpar. Hiçbir şey olmaz. Bir daha çırpar. Biraz duman çıkar."
+        en: "The smallest beats its wings too. Nothing happens. It tries again. A little smoke comes out."
+      - show: delikanli
+        tr: "Titremeye başlar. Delikanlı onu kaftanının içine alır."
+        en: "It begins to shiver. The young man takes it inside his coat."
+      - who: delikanli
+        tr: "Ateşi yok mu?"
+        en: "Has it no fire?"
+      - who: semruk
+        tr: "Var. Korkuyor."
+        en: "It has. It is afraid."
+      - who: delikanli
+        tr: "Ateşten mi?"
+        en: "Of fire?"
+      - who: semruk
+        tr: "Yuvaya yanarak düştüğüm gece en önde o duruyordu."
+        en: "The night I fell burning into the nest, it was standing closest."
+
+  - id: tadi_yok
+    title: { tr: "Tadı yok", en: "No Taste" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_yuva_yaprakli.jpg
+    tint: '#1A1C28'
+    lines:
+      - tr: "Yıldızlar gökyüzünün bir köşesinden sönmeye başlar."
+        en: "The stars begin to go out from one corner of the sky."
+      - show: yutpa
+        sfx: yilan_tislama
+        tr: "Kızıl pullu bir gövde ağaca dolanır. Yutpa'nın boynunda eski savaşın izi durur."
+        en: "A red-scaled body winds itself around the tree. The mark of the old battle is still on Yutpa's neck."
+      - who: yutpa
+        tr: "Küçülmüşsün, kuş."
+        en: "You have shrunk, bird."
+      - tr: "Yavruları sayar. Dilini dişlerinde gezdirir."
+        en: "It counts the chicks. It runs its tongue over its teeth."
+      - who: yutpa
+        tr: "Üç, bir de sen. Dört lokma."
+        en: "Three, and you. Four mouthfuls."
+      - show: semruk
+        sfx: koruk
+        fx: flash
+        tr: "Semruk yuvanın kenarına çıkar. Bir kanadını açar. Kanat uçtan köke tutuşur."
+        en: "Semruk steps to the edge of the nest. It spreads one wing. The wing catches fire from tip to root."
+      - who: semruk
+        tr: "Benden başla."
+        en: "Start with me."
+      - sfx: saldiri_ates
+        tr: "Yanan kanadı Yutpa'nın ağzına savurur. Bir tutam alev içeri düşer. Yutpa çenesini kapatır, yutar. Yutpa her şeyi yutar."
+        en: "It swings the burning wing into Yutpa's mouth. A tuft of flame falls in. Yutpa shuts its jaws and swallows. Yutpa swallows everything."
+      - tr: "Bekler."
+        en: "It waits."
+      - who: yutpa
+        tr: "Tadı yok."
+        en: "No taste."
+      - show: yutpa
+        tr: "Burnundan ince bir duman çıkar. Sonra dişlerinin arasından. Yutpa kendi karnına bakar."
+        en: "A thin smoke comes from its nostrils. Then from between its teeth. Yutpa looks down at its own belly."
+      - who: semruk
+        tr: "Çiğneyecektin."
+        en: "You should have chewed."
+      - battle: y_lokma
+
+  - id: ilk_kivilcim
+    title: { tr: "İlk kıvılcım", en: "The First Spark" }
+    music: sessiz
+    ambience: ruzgar
+    bg: bg_yuva_yaprakli.jpg
+    tint: '#1A1C28'
+    lines:
+      - show: yutpa
+        tr: "Yutpa son gücüyle başını yuvaya uzatır. Ağzı açıktır. Önünde yalnız en küçük yavru kalmıştır."
+        en: "With the last of its strength Yutpa stretches its head toward the nest. Its mouth is open. Only the smallest chick is left in front of it."
+      - tr: "Yavru kaçmaz. Gözlerini yumar, kanadını açar."
+        en: "The chick does not run. It shuts its eyes and opens its wing."
+      - tr: "Kanadının ucunda tek bir kıvılcım yanar. Mum kadar."
+        en: "At the tip of the wing a single spark lights. No bigger than a candle."
+      - tr: "Yutpa durur. Karnından bir gurultu gelir. Kıvılcıma bakar, geri çekilir."
+        en: "Yutpa stops. A rumble comes from its belly. It looks at the spark and draws back."
+      - who: yutpa
+        tr: "Yeter! Su! Su nerede?"
+        en: "Enough! Water! Where is water?"
+      - tr: "Ağaçtan çözülür, havalanır. Ardında upuzun bir duman izi bırakır."
+        en: "It uncoils from the tree and takes to the air, leaving a long trail of smoke behind."
+      - who: delikanli
+        tr: "Nereye gidiyor?"
+        en: "Where is it going?"
+      - who: semruk
+        tr: "Denize."
+        en: "To the sea."
+      - who: delikanli
+        tr: "Deniz onu söndürür mü?"
+        en: "Will the sea put it out?"
+      - show: semruk
+        tr: "Semruk dumanın gittiği yana bakar."
+        en: "Semruk looks the way the smoke has gone."
+      - who: semruk
+        tr: "Ben denize acırım."
+        en: "It is the sea I pity."
+
+  - id: tirnak_kadar
+    title: { tr: "Tırnak kadar", en: "No Bigger Than a Fingernail" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_yuva_yaprakli.jpg
+    tint: '#3A3430'
+    lines:
+      - tr: "Şafak. En küçük yavru yanan kanadına bakar. Acımasını bekler. Bir süre daha bekler."
+        en: "Dawn. The smallest chick looks at its burning wing. It waits for the pain. It waits a while longer."
+      - tr: "Sonra kanadını burnuna yaklaştırır, ısınır."
+        en: "Then it brings the wing close to its beak and warms itself."
+      - tr: "Tüy yanar, biter, kül olur. Altından yenisi çıkar. Yavru gözlerini kocaman açar, annesine gösterir."
+        en: "The feather burns down and turns to ash. A new one comes up beneath it. The chick opens its eyes wide and shows its mother."
+      - who: semruk
+        tr: "Gördüm."
+        en: "I saw."
+      - show: semruk
+        tr: "Semruk yorgun başını yuvanın kenarına koyar. Yavru onun kanadının altına girmez. Üstüne yatar, ısıtsın diye."
+        en: "Semruk rests its tired head on the edge of the nest. The chick does not crawl under its wing. It lies on top, to keep it warm."
+      - show: delikanli
+        tr: "Delikanlı ağaçtan iner. Heybesinde şimdi iki tüy vardır. Biri avucu kadar, biri tırnağı kadar."
+        en: "The young man climbs down the tree. There are two feathers in his saddlebag now. One is the size of his palm, one the size of his fingernail."
+      - tr: "Küçük olan daha sıcaktır."
+        en: "The small one is warmer."

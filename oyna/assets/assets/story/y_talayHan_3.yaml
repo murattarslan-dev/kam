@@ -1,0 +1,154 @@
+# Talay Han yan hikayesi 3 · Kırbaç
+#
+# Töz: Kabaran Deniz. Oğlu suda kalan bey gölü kırbaçlatır.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_talayHan_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  talay:
+    tr: "Talay Han"
+    en: "Talay Khan"
+    hero: talayHan  # oyuncunun kademesiyle
+    side: left
+  bey:
+    tr: "Bey"
+    en: "The Bey"
+    portrait: portrait_talaybey_{face}.webp
+    faces: 2
+    size: 1.2
+    side: left
+  pehlivan:
+    tr: "Kırbaççı"
+    en: "The Flogger"
+    portrait: portrait_kirbacci_{face}.webp
+    size: 1.11
+    side: right
+  cocuk:
+    tr: "Beyin oğlu"
+    en: "The Bey's Son"
+    portrait: portrait_beyoglu_{face}.webp
+    size: 1.04
+    side: right
+
+scenes:
+  - id: yuz_kirbac
+    title: { tr: "Yüz kırbaç", en: "A Hundred Lashes" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_gol_gunduz.jpg
+    tint: '#2E3640'
+    lines:
+      - sfx: saldiri_sopa
+        tr: "Göl kıyısı. Dört adam sıraya girmiş, suyu kırbaçlar. Arkalarında bir bey sayar."
+        en: "The lakeshore. Four men stand in a row, whipping the water. Behind them a bey keeps count."
+      - who: bey
+        tr: "Altmış bir. Altmış iki."
+        en: "Sixty-one. Sixty-two."
+      - who: delikanli
+        tr: "Ne yaptı ki?"
+        en: "What did it do?"
+      - who: bey
+        face: 2
+        tr: "Oğlumu aldı. Dün gece. Kayığı boş geldi."
+        en: "It took my son. Last night. His boat came back empty."
+      - tr: "Gözleri kupkurudur."
+        en: "His eyes are bone dry."
+      - who: bey
+        face: 2
+        tr: "Altmış üç."
+        en: "Sixty-three."
+
+  - id: iz
+    title: { tr: "İz", en: "Welts" }
+    music: kederli
+    ambience: dere
+    bg: bg_gol_gunduz.jpg
+    tint: '#26323E'
+    lines:
+      - show: talay
+        tr: "Talay Han suyun içinde diz çökmüştür. Sırtında altmış üç kızıl çizgi vardır."
+        en: "Talay Khan is kneeling in the water. There are sixty-three red lines across his back."
+      - who: delikanli
+        face: 3
+        tr: "Durdursana!"
+        en: "Make them stop!"
+      - who: talay
+        tr: "Vursun. Başka vuracak yeri yok."
+        en: "Let him. He has nowhere else to strike."
+      - tr: "Bey daha kalın bir kırbaç ister. Çivili olanı."
+        en: "The bey calls for a heavier whip. The one with nails."
+      - tr: "Talay Han arkasına bakar. Sırtının gölgesinde, sazların arasında, küçük bir oğlan yatar. Suyun üstünde tutulur, uyutulur. Dudakları mordur."
+        en: "Talay Khan looks behind him. In the shadow of his back, among the reeds, lies a small boy, held up on the water, rocked in sleep. His lips are blue."
+      - who: talay
+        tr: "Daha ısınmadı. Dalga olmasın diye kımıldamıyorum."
+        en: "He isn't warm yet. I'm keeping still so there will be no waves."
+
+  - id: geri
+    title: { tr: "Geri dönen", en: "What Comes Back" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_gol_firtina.jpg
+    tint: '#1E2A38'
+    lines:
+      - show: pehlivan
+        tr: "Çivili kırbaç kalkar. İneceği yerde çocuk vardır."
+        en: "The nailed whip goes up. Where it will land, there is a child."
+      - show: talay
+        tr: "Talay Han ayağa kalkar. Göl onunla kalkar. Kıyıda herkes ilk kez onun boyunu görür."
+        en: "Talay Khan stands. The lake stands with him. For the first time everyone on the shore sees how tall he is."
+      - sfx: vurus
+        tr: "Kırbaç suya değer. Aynı anda, vuranın sırtında kızıl bir çizgi açılır."
+        en: "The whip touches the water. At the same instant a red line opens across the back of the man who swung it."
+      - who: talay
+        tr: "Bundan sonrası size."
+        en: "From here on, they are yours."
+      - battle: y_kirbac
+
+  - id: altmis_dort
+    title: { tr: "Altmış dört", en: "Sixty-Four" }
+    music: kederli
+    ambience: dere
+    bg: bg_gol_gunduz.jpg
+    tint: '#2E3A44'
+    lines:
+      - tr: "Kırbaççılar kaçar. Bey çivili kırbacı yerden alır. Kendisi vurur."
+        en: "The floggers flee. The bey picks the nailed whip up off the ground. He strikes the blow himself."
+      - tr: "Sırtında bir çizgi açılır. Bir daha vurur. Bir daha. Kendi canı yandıkça daha hızlı vurur."
+        en: "A line opens on his own back. He strikes again. And again. The more it hurts him, the faster he strikes."
+      - show: talay
+        tr: "Talay Han kırbacı havada tutar."
+        en: "Talay Khan catches the whip in the air."
+      - who: talay
+        tr: "Yeter. Uyandıracaksın."
+        en: "Enough. You'll wake him."
+      - tr: "Sazları aralar."
+        en: "He parts the reeds."
+      - who: cocuk
+        tr: "Baba, sırtına ne oldu?"
+        en: "Father, what happened to your back?"
+      - tr: "Kırbaç suya düşer. Bey de."
+        en: "The whip falls into the water. So does the bey."
+
+  - id: yag
+    title: { tr: "Yağ", en: "Oil" }
+    music: sakin
+    ambience: dere
+    bg: bg_gol_gece.jpg
+    tint: '#3E4C52'
+    lines:
+      - tr: "Akşam. Bey bir çanak yağla Talay Han'ın arkasına oturur. Hiçbir şey söylemeden çizgileri birer birer yağlar. Altmış üçe kadar sayar."
+        en: "Evening. The bey sits down behind Talay Khan with a bowl of oil. Without a word he oils the welts one by one. He counts to sixty-three."
+      - tr: "Oğlu suda taş sektirir. Güneş göle vurur. Birden suyun üstünden bir gölge geçer."
+        en: "His son skips stones. The sun lies on the lake. All at once a shadow passes over the water."
+      - who: cocuk
+        tr: "Güneşin kıyısından biri ısırmış!"
+        en: "Somebody took a bite out of the sun!"
+      - who: delikanli
+        tr: "Yutpa..."
+        en: "Yutpa..."

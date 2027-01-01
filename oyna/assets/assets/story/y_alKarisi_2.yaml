@@ -1,0 +1,176 @@
+# Al Karısı yan hikayesi 2 · Suya varmadan
+#
+# Töz: Ciğer Çalma. İnanış: al karısı lohusanın ciğerini çalar, suya
+# değdirirse kadın ölür; yetişilip geri alınırsa kurtulur. Kara albastı
+# inanışta sarıdan ayrı, daha beteridir. Saç y_yutpa_2'dendir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_alKarisi_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  alkarisi:
+    tr: "Al Karısı"
+    en: "Al Karısı"
+    hero: alKarisi  # oyuncunun kademesiyle
+    side: left
+  ebe:
+    tr: "Ebe"
+    en: "The Midwife"
+    portrait: portrait_ebe_{face}.webp
+    faces: 3
+    size: 0.95
+    side: right
+  kara:
+    tr: "Kara albastı"
+    en: "The Black Albasti"
+    portrait: ../ui/heroes/hero_alKarisi_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: avuc_ici
+    title: { tr: "Kırk gün dolmadan", en: "Before the Forty Days" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p4_oba.jpg
+    tint: '#1E1820'
+    lines:
+      - tr: "Delikanlı sıcak saçı avucunda tutar. Saç bir yöne çeker, o da yürür. Uzakta bir çadırda ağıt başlar."
+        en: "The young man holds the warm hair in his palm. It pulls one way and he walks. In a yurt far off a lament begins."
+      - show: alkarisi
+        tr: "Çadırın dışında Al Karısı durur. Eşiğe basmaz. Kapıda kırmızı ip vardır."
+        en: "Al Karısı is standing outside the yurt. She has not set foot on the threshold. There is red thread on the door."
+      - who: delikanli
+        face: 3
+        tr: "Söz vermiştin!"
+        en: "You gave your word!"
+      - who: alkarisi
+        tr: "Girmedim."
+        en: "I did not go in."
+      - tr: "Ellerini gösterir. Boştur. Titrer."
+        en: "She shows her hands. They are empty. They are shaking."
+      - who: alkarisi
+        tr: "Benden önce biri girdi."
+        en: "Someone went in before me."
+
+  - id: iz_su
+    title: { tr: "Islak iz", en: "Wet Footprints" }
+    music: gizemli
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#241C1E'
+    lines:
+      - who: ebe
+        tr: "Ciğerini almış. Soluğu duruyor, içi boş."
+        en: "It took her liver. She still breathes, but there is nothing inside her."
+      - tr: "Yatakta bir kadın bembeyaz yatar. Göğsünde yara yoktur. Toprakta ıslak ayak izleri vardır; topukları öndedir."
+        en: "A woman lies in the bed, white as chalk. There is no wound on her chest. There are wet footprints on the earth, heels first."
+      - who: delikanli
+        tr: "Ne kadar vaktimiz var?"
+        en: "How long do we have?"
+      - who: ebe
+        tr: "Çalan onu suda yıkar. Suya değdi mi biter."
+        en: "The thief washes it in water. Once it touches water, it's over."
+      - tr: "Dere yarım günlük yoldur. İzler daha kurumamıştır."
+        en: "The stream is half a day away. The footprints are not yet dry."
+      - show: alkarisi
+        tr: "Al Karısı eşikten içeri bakar. Hiç kimse ona bakmaz."
+        en: "Al Karısı looks in from the threshold. No one looks at her."
+      - who: alkarisi
+        tr: "Kestirmeyi bilirim."
+        en: "I know the short way."
+      - tr: "Ebe başını kaldırır."
+        en: "The midwife raises her head."
+      - who: ebe
+        tr: "Bilirsin tabii."
+        en: "Of course you do."
+
+  - id: dere
+    title: { tr: "Dere", en: "The Stream" }
+    music: gergin
+    ambience: dere
+    bg: bg_b3_irmak.jpg
+    tint: '#161E2A'
+    lines:
+      - show: kara
+        sfx: albasti
+        tr: "Dere kıyısı. Uzun, kapkara bir kadın suya eğilmiştir. Avucunda koyu kızıl bir şey atar, bir kalp gibi."
+        en: "The bank of the stream. A tall woman, black as pitch, is bending over the water. Something dark red is beating in her palm like a heart."
+      - who: kara
+        tr: "Sarı kardeşim. Gel, yarısı senin."
+        en: "My yellow sister. Come, half is yours."
+      - show: alkarisi
+        tr: "Al Karısı'nın burnu havaya kalkar. Yutkunur."
+        en: "Al Karısı lifts her nose to the air. She swallows."
+      - who: kara
+        tr: "Aç kalmışsın. İnsan kokuyorsun."
+        en: "You've been starving. You smell of people."
+      - tr: "Al Karısı yaklaşır. Delikanlı bıçağına davranır, durur."
+        en: "Al Karısı comes closer. The young man reaches for his knife, then stops."
+      - tr: "Al Karısı elini kara kadının göğsüne koyar. Usulca, okşar gibi. El içeri girer."
+        en: "Al Karısı puts her hand on the black woman's chest, gently, as if stroking it. The hand goes in."
+      - who: kara
+        tr: "Ne yapıyorsun?"
+        en: "What are you doing?"
+      - who: alkarisi
+        tr: "Senden öğrendiğimi."
+        en: "What you taught me."
+      - battle: y_ciger
+
+  - id: sicak
+    title: { tr: "Sıcak", en: "Warm" }
+    music: kederli
+    ambience: dere
+    bg: bg_b3_irmak.jpg
+    tint: '#202A32'
+    lines:
+      - tr: "Kara albastı bir avuç çamur olup dereye akar."
+        en: "The Black Albasti turns to a handful of mud and runs into the stream."
+      - show: alkarisi
+        tr: "Al Karısı kıyıda diz çöker. Ciğer avucundadır. Sıcaktır. Parmaklarına ilk kez kan yürür."
+        en: "Al Karısı kneels on the bank. The liver is in her palm. It is warm. For the first time blood comes into her fingers."
+      - tr: "Su, dizinin bir karış ötesindedir."
+        en: "The water is a span from her knee."
+      - tr: "Delikanlı bir şey demez."
+        en: "The young man says nothing."
+      - who: alkarisi
+        tr: "Söyle. Yapma, de."
+        en: "Say it. Say don't."
+      - who: delikanli
+        tr: "İğne yakanda değil artık. Dersem tersini yapmazsın."
+        en: "The needle isn't in your collar anymore. If I say it, you won't do the opposite."
+      - tr: "Uzun bir an. Al Karısı ciğeri saçlarına sarar, göğsüne bastırır, kalkar ve koşar."
+        en: "A long moment. Al Karısı wraps the liver in her hair, presses it to her chest, stands up and runs."
+
+  - id: esik
+    title: { tr: "Eşik", en: "The Threshold" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_p4_oba.jpg
+    tint: '#443A34'
+    lines:
+      - show: alkarisi
+        tr: "Şafak. Al Karısı eşikte durur. Ellerini ipin altından uzatır. İçeri girmez."
+        en: "Dawn. Al Karısı stops at the threshold. She reaches her hands in beneath the thread. She does not go in."
+      - tr: "Ebe alır. Bir süre sonra içeriden derin, uzun bir soluk sesi gelir. Sonra bir bebek ağlar."
+        en: "The midwife takes it. After a while there comes a deep, long breath from inside. Then a baby cries."
+      - who: ebe
+        face: 2
+        tr: "Üşüdün. Gir, ocağa otur."
+        en: "You're cold. Come in and sit by the fire."
+      - who: alkarisi
+        tr: "İp var."
+        en: "There's the thread."
+      - tr: "Ebe ipi tutar, bir karış yukarı kaldırır."
+        en: "The midwife takes the thread and lifts it by a span."
+      - tr: "Al Karısı eğilir, altından geçer."
+        en: "Al Karısı bows her head and passes under it."
+      - show: delikanli
+        sfx: ejderha_kukreme
+        tr: "Dışarıda köpekler havlar. Ciğerin kokusu rüzgârla obadan bozkıra gitmiştir. Uzaktan yedi ses birden tartışır."
+        en: "Outside, the dogs begin to bark. The wind has carried the smell of the liver from the camp to the steppe. Far away, seven voices are arguing at once."

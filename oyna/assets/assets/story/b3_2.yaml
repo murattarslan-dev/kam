@@ -1,0 +1,112 @@
+# Üçüncü Sezon 2 · Susuzluk
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  aybuke:
+    tr: "Aybüke"
+    en: "Aybüke"
+    portrait: portrait_aybuke_{face}.webp  # 1 gülümseyen, 2 hüzünlü, 3 korkmuş
+    faces: 3
+    side: left
+  yasli:
+    tr: "Obanın yaşlısı"
+    en: "The Clan Elder"
+    portrait: portrait_obayaslisi_{face}.webp  # 1 yorgun, 2 korkmuş, 3 minnettar
+    faces: 3
+    side: left
+  kadin:
+    tr: "Kadın"
+    en: "A Woman"
+  dagHani:
+    tr: "Dağ Hanı"
+    en: "Mountain Khan"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  abra:
+    tr: "Abra"
+    en: "Abra"
+    portrait: ../ui/heroes/hero_abra_1.webp
+    cutout: true
+    side: left
+
+scenes:
+  - id: son_tulum
+    title: { tr: "Son tulum", en: "The Last Waterskin" }
+    music: kederli
+    ambience: ruzgar
+    bg: [bg_b2_kurak_bozkir.jpg]
+    tint: '#6A5A3A'
+    lines:
+      - tr: "Günler geçer. Tulumlar birer birer boşalır. Hayvanlar yürürken tökezler."
+        en: "Days pass. The waterskins empty one by one. The animals stumble as they walk."
+      - sfx: su_damlasi
+        tr: "Bir kadın son tulumu çocuğunun ağzına dayar. Tek damla düşer."
+        en: "A woman presses the last waterskin to her child's lips. A single drop falls."
+      - who: yasli
+        face: 1
+        tr: "Ozanın dediği yerde ırmaklar kurumuyormuş. Biz o ırmaklara varamadan kuruyacağız."
+        en: "In the bard's land, the rivers never dry. We will dry up before we reach them."
+      - show: dagHani
+        tr: "Dağ Hanı burnunu yere eğer, taşları koklar, kuzeyi gösterir."
+        en: "Mountain Khan lowers his head to the ground, smells the stones, and points north."
+      - who: delikanli
+        face: 1
+        tr: "Su var. Dağ Hanı duyuyor."
+        en: "There is water. Mountain Khan can hear it."
+  - id: dibe_cekilen_su
+    title: { tr: "Dibe çekilen su", en: "Water Pulled Down" }
+    music: gergin
+    ambience: ruzgar
+    bg: [bg_b3_pinar.jpg, bg_b2_kayali_bozkir.jpg]
+    tint: '#5A4A3A'
+    lines:
+      - tr: "Kayaların arasında bir pınar yatağı vardır; ama içi boştur. Dibinden, çok derinden, suyun uğultusu gelir."
+        en: "Among the rocks lies a spring bed, but it is empty. From its depths, far below, comes the murmur of water."
+      - show: abra
+        tr: "Delikanlı pınarın kıyısına diz çöker. Karanlıkta iki göz parlar."
+        en: "The young man kneels at the edge of the spring. Two eyes gleam in the dark."
+      - who: abra
+        tr: "Benim suyum. Bereket gidince herkes suyuma koştu. Ben de dibe çektim."
+        en: "My water. When the abundance left, everyone ran to my water. So I pulled it down."
+      - who: delikanli
+        face: 1
+        tr: "Arkamda yüz kişi var. Çocuklar, yaşlılar."
+        en: "There are a hundred people behind me. Children, old folk."
+      - who: abra
+        tr: "Arkamda da kuruyan bir dünya var, kam. Herkes alır, kimse vermez."
+        en: "Behind me lies a world drying up, shaman. Everyone takes, no one gives."
+      - battle: b3_abra
+  - id: su_kabi
+    title: { tr: "Su kabı", en: "The Cup" }
+    music: sakin
+    ambience: dere
+    bg: [bg_b3_pinar.jpg, bg_b2_kayali_bozkir.jpg]
+    tint: '#4A5A5A'
+    lines:
+      - tr: "Abra yenik düşer, pınarın dibine çekilir. Delikanlı peşinden gitmez."
+        en: "Abra is beaten and sinks to the bottom of the spring. The young man does not follow."
+      - tr: "Kervanın en küçük çocuğu kuru pınarın kıyısına gelir, elindeki tahta kabı uzatır. Bekler."
+        en: "The youngest child of the caravan comes to the edge of the dry spring and holds out his wooden cup. He waits."
+      - sfx: su_damlasi
+        tr: "Uzun bir sessizlik. Sonra pınarın dibinden su kabarır, kabı doldurur, taşar."
+        en: "A long silence. Then water wells up from the bottom of the spring, fills the cup and overflows."
+      - tr: "Halk koşar. Hayvanlar suya eğilir."
+        en: "The people run. The animals bend to the water."
+      - show: abra
+        tr: "Abra karanlık sudan başını çıkarır, delikanlıya bakar."
+        en: "Abra raises its head from the dark water and looks at the young man."
+      - who: abra
+        tr: "Kabı uzatan o çocuktu, sen değil. Ama sen de vurmadın. Senin gittiğin yere su lazım olacak."
+        en: "It was the child who held out the cup, not you. But you did not strike either. Where you are going, water will be needed."
+      - tr: "Abra pınardan çıkar, delikanlının yanına kıvrılır. Halk ona korkuyla bakar; sonra bir kadın ona bir avuç tuz uzatır."
+        en: "Abra rises from the spring and coils at the young man's side. The people stare at it in fear; then a woman holds out a handful of salt to it."

@@ -1,0 +1,199 @@
+# Tulpar yan hikayesi 2 · Gece binen
+#
+# Metin "Yan hikayeler" belgesinden (Murat onayı 26 Ara). Gece binen Al
+# Karısı'dır; 2.9'dan önce açılabildiği için adı söylenmez, görünmez.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_tulpar_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  tulpar:
+    tr: "Tulpar"
+    en: "Tulpar"
+    hero: tulpar  # oyuncunun kademesiyle
+    side: right
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  fisilti:
+    tr: "Fısıltı"
+    en: "A Whisper"
+
+scenes:
+  - id: kum
+    title: { tr: "Kum", en: "Sand" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b3_irmak.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: tulpar
+        tr: "Sabah, bozkır. Tulpar ayakta titrer. Böğürleri köpük içindedir. Yelesinde bir örgü değil, yedi örgü vardır."
+        en: "Morning on the steppe. Tulpar stands trembling. His flanks are covered in foam. In his mane there is not one braid but seven."
+      - who: delikanli
+        tr: "Gece nereye gittin?"
+        en: "Where did you go last night?"
+      - who: tulpar
+        tr: "Hiçbir yere. Uyuyordum."
+        en: "Nowhere. I was asleep."
+      - show: kambar
+        tr: "Kambar onun ön ayağını kaldırır, toynağının içini parmağıyla kazır. Avucuna kızıl bir kum dökülür."
+        en: "Kambar lifts his foreleg and scrapes the inside of the hoof with a finger. Red sand spills into his palm."
+      - who: kambar
+        tr: "Bu kumun olduğu yer buraya üç günlük yol."
+        en: "The place this sand comes from is three days' ride from here."
+      - show: tulpar
+        tr: "Tulpar kuma bakar."
+        en: "Tulpar looks at the sand."
+      - who: tulpar
+        tr: "Rüyamda koşuyordum."
+        en: "I was running in my dream."
+      - who: kambar
+        tr: "Kimin için?"
+        en: "For whom?"
+      - tr: "Tulpar cevap vermez. Kulakları düşer."
+        en: "Tulpar does not answer. His ears droop."
+
+  - id: guzel_at
+    title: { tr: "Ne güzel bir at", en: "What a Beautiful Horse" }
+    music: sessiz
+    ambience: gece_orman
+    bg: bg_ayli_bozkir.jpg
+    tint: '#1E2438'
+    lines:
+      - show: tulpar
+        tr: "Gece. Ay ışığı. Delikanlı otların arasına yatmış bekler. Tulpar uyur."
+        en: "Night. Moonlight. The young man lies waiting in the grass. Tulpar is asleep."
+      - tr: "Otlar basılır. Biri yürür gibi. Kimse yoktur."
+        en: "The grass is pressed down, as if someone were walking. No one is there."
+      - tr: "Tulpar'ın yelesi kendi kendine havalanır, üçe ayrılır. Biri ötekinin üstünden geçer. Sonra öbürü. Örgü sabırla, sıkı sıkı iner."
+        en: "Tulpar's mane lifts by itself and parts into three. One strand passes over another. Then the next. The braid works its way down, patient and tight."
+      - who: fisilti
+        sfx: fisilti
+        tr: "Ne güzel bir at. Benim olsun mu?"
+        en: "What a beautiful horse. Will you be mine?"
+      - show: tulpar
+        sfx: kisneme
+        tr: "Tulpar gözlerini açar. Gözleri bembeyazdır. Sırtı bir ağırlıkla çöker ve koşmaya başlar."
+        en: "Tulpar opens his eyes. They are pure white. His back sags under a weight, and he begins to run."
+      - who: delikanli
+        face: 3
+        tr: "Tulpar!"
+        en: "Tulpar!"
+      - show: kambar
+        tr: "Tulpar dönmez. Kambar delikanlının yanında diz çöker. Sırtına hiç kimse binmemiştir; ne zincirliyken, ne sonra."
+        en: "Tulpar does not turn. Kambar kneels beside the young man. No one has ever ridden him; not when he was in chains, not since."
+      - who: kambar
+        tr: "Bir kereliğine."
+        en: "Just this once."
+
+  - id: bulut
+    title: { tr: "Bulut", en: "The Cloud" }
+    music: gergin
+    ambience: atlar
+    bg: bg_ayli_bozkir.jpg
+    tint: '#141A2C'
+    lines:
+      - show: tulpar
+        sfx: at_nali
+        tr: "Ay altında Tulpar koşar. İki yanında iki at daha vardır. Kaburgaları sayılır, yeleleri uçlarına kadar örülüdür. Bastıkları yerde kan kalır."
+        en: "Tulpar runs under the moon. Two more horses run on either side of him. Their ribs show; their manes are braided to the ends. They leave blood where they step."
+      - who: kambar
+        tr: "Bunlar tulpar."
+        en: "Those are tulpars."
+      - who: delikanli
+        tr: "Kanatları nerede?"
+        en: "Where are their wings?"
+      - who: kambar
+        tr: "Unutmuşlar."
+        en: "They have forgotten."
+      - who: fisilti
+        sfx: fisilti
+        tr: "Daha hızlı."
+        en: "Faster."
+      - tr: "Bir bulut ayın önüne geçer. Bozkır kararır."
+        en: "A cloud passes before the moon. The steppe goes dark."
+      - sfx: kanat_cirpma
+        tr: "Karanlıkta bir kanat sesi duyulur. Bir kere."
+        en: "In the dark there is the sound of a wing. Once."
+      - tr: "Otlara bir şey düşer. Hafif, kuru bir ses."
+        en: "Something drops into the grass. A light, dry sound."
+      - who: fisilti
+        tr: "Nereye gitti? Az önce altımdaydı."
+        en: "Where did he go? He was under me a moment ago."
+      - tr: "Yukarıdan, hiçbir şeyin görünmediği yerden Tulpar'ın sesi gelir. Uykudan yeni uyanmış gibidir."
+        en: "From above, where nothing can be seen, comes Tulpar's voice. He sounds as if he has just woken up."
+      - who: tulpar
+        tr: "Karanlıkta beni ben bile göremem."
+        en: "In the dark, not even I can see me."
+      - who: fisilti
+        tr: "Getirin onu bana."
+        en: "Bring him to me."
+      - sfx: kisneme
+        tr: "İki örgülü at başını göğe kaldırır."
+        en: "The two braided horses raise their heads to the sky."
+      - battle: y_orgu
+
+  - id: bakma
+    title: { tr: "Bakma", en: "Don't Look" }
+    music: sakin
+    ambience: gece_orman
+    bg: bg_ayli_bozkir.jpg
+    tint: '#1E2438'
+    lines:
+      - tr: "Ay hâlâ bulutun ardındadır. İki at soluk soluğa durur."
+        en: "The moon is still behind the cloud. The two horses stand panting."
+      - show: tulpar
+        tr: "Tulpar birinin yanına gider, örgüsünü dişleriyle çözmeye başlar. Ötekini delikanlı babasının bıçağıyla keser."
+        en: "Tulpar goes to one of them and begins to undo its braid with his teeth. The young man cuts the other's with his father's knife."
+      - tr: "Atlardan biri başını çevirir, sırtına bakar."
+        en: "One of the horses turns its head to look at its back."
+      - who: tulpar
+        tr: "Bakma. Bakınca açılmaz."
+        en: "Don't look. They won't open if you look."
+      - sfx: at_nali
+        tr: "At önüne döner. İkisi karanlığa yürür. Önce ayak sesleri duyulur. Bir, iki, üç, dört, beş."
+        en: "The horse faces forward. The two walk into the dark. At first their hoofbeats can be heard. One, two, three, four, five."
+      - tr: "Sonra ses kesilir."
+        en: "Then the sound stops."
+      - who: delikanli
+        tr: "Düştüler mi?"
+        en: "Did they fall?"
+      - show: tulpar
+        tr: "Tulpar başını göğe kaldırır, dinler."
+        en: "Tulpar lifts his head to the sky and listens."
+      - who: tulpar
+        tr: "Hayır."
+        en: "No."
+
+  - id: kirmizi_ip
+    title: { tr: "Kırmızı ip", en: "The Red Thread" }
+    music: gizemli
+    ambience: ocak
+    bg: bg_b1_kamp_atesi.jpg
+    tint: '#3A2A24'
+    lines:
+      - show: tulpar
+        tr: "Sabah, kamp ateşi. Tulpar yan yatmış, uyur. Yelesi dağınıktır. Uykusunda ayakları kıpırdamaz."
+        en: "Morning, by the campfire. Tulpar lies asleep on his side. His mane is loose. His legs do not move in his sleep."
+      - show: kambar
+        tr: "Kambar başında durur. Belini ovalar."
+        en: "Kambar stands over him, rubbing his own back."
+      - who: kambar
+        tr: "Ağırmışsın."
+        en: "You are heavier than you look."
+      - show: delikanli
+        tr: "Delikanlı kestiği örgüleri dizinin üstünde açar. Her birinin içinden ince, kırmızı bir ip çıkar."
+        en: "The young man opens the braids he has cut across his knee. From each one comes a thin red thread."
+      - tr: "İpi ateşe atar."
+        en: "He throws the thread into the fire."
+      - sfx: yanma
+        tr: "İp yanmaz. Kıvrılır, közün en sıcak yerini bulur ve oraya sokulur."
+        en: "The thread does not burn. It curls, finds the hottest part of the embers and nestles there."

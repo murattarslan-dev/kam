@@ -1,0 +1,226 @@
+# Dağ iyesi yan hikayesi 1 · Sınır taşı
+#
+# Metin "Yan hikayeler: beş ilk bölüm" belgesinden (Murat onayı 24 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_dagHani_1
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  dagiyesi:
+    tr: "Dağ iyesi"
+    en: "Mountain Spirit"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  bayanay:
+    tr: "Bayanay"
+    en: "Bayanay"
+    portrait: ../ui/heroes/hero_bayanay_1.webp
+    cutout: true
+    side: right
+  arcura:
+    tr: "Arçura"
+    en: "Archura"
+    hero: arcura  # oyuncunun kademesiyle
+    side: left
+
+scenes:
+  - id: gecit
+    title: { tr: "Geçit", en: "The Pass" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b3_vadi_agzi.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: dagiyesi
+        tr: "Dağ iyesi yolun ortasında durur. Bir adım daha atmaz."
+        en: "Mountain Spirit stops in the middle of the road. It will not take another step."
+      - who: delikanli
+        tr: "Ne oldu?"
+        en: "What is it?"
+      - show: dagiyesi
+        tr: "Dağ iyesi eğilir, çamurun içinden yumruk kadar bir taş çıkarır. Üfler, tozunu alır, avucunda tutar. Sonra bir tane daha."
+        en: "Mountain Spirit bends down and pulls a fist-sized stone from the mud. It blows the dirt away and holds the stone in its palm. Then it picks up another."
+      - tr: "Geçidin iki yanına yüzlerce taş saçılmıştır. Ortada, kazılmış bir çukur."
+        en: "Hundreds of stones lie scattered on both sides of the pass. In the middle, someone has dug a pit."
+      - tr: "Delikanlı bu yığınları bilir. Geçitten geçen her yolcu bir taş bırakır, yolu açık olsun diye. Bu yığını biri dağıtmıştır."
+        en: "The young man knows these cairns. Every traveler who crosses a pass leaves a stone, so that the road ahead stays open. Someone has torn this one apart."
+      - who: delikanli
+        face: 3
+        tr: "Altında akçe aramışlar."
+        en: "They were looking for coins underneath."
+      - who: dagiyesi
+        tr: "Akçe yok. Taş var."
+        en: "No coins. Stones."
+      - show: delikanli
+        face: 2
+        tr: "Sesi, kayanın kayaya sürtünmesi gibidir. Dağ iyesi kolay kolay konuşmaz; delikanlı başını kaldırıp ona bakar."
+        en: "Its voice is rock grinding against rock. Mountain Spirit seldom speaks; the young man raises his head and looks at it."
+
+  - id: kimin_tasi
+    title: { tr: "Kimin taşı", en: "Whose Stone" }
+    bg: bg_b3_vadi_agzi.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: delikanli
+        tr: "Delikanlı bir taş alıp ötekilerin üstüne koyar. Taş yuvarlanır, düşer."
+        en: "The young man takes a stone and sets it on top of the others. It rolls off and falls."
+      - who: dagiyesi
+        tr: "Ağır olan alta."
+        en: "Heavy ones go below."
+      - show: dagiyesi
+        tr: "Yan yana çalışırlar. Dağ iyesi her taşı eline alır, bir an tutar, sonra yerine koyar."
+        en: "They work side by side. Mountain Spirit picks up each stone, holds it a moment, then sets it in its place."
+      - who: dagiyesi
+        tr: "Bu bir çobanın. Kızı olmuştu."
+        en: "This one is a shepherd's. A daughter had been born to him."
+      - who: dagiyesi
+        tr: "Bu bir kadının. Oğlu seferdeydi. Her ay gelir, bir taş koyardı."
+        en: "This one is a woman's. Her son was away at war. She came every month and left a stone."
+      - who: delikanli
+        face: 2
+        tr: "Oğlu döndü mü?"
+        en: "Did her son come back?"
+      - show: dagiyesi
+        tr: "Dağ iyesi taşı elinde uzun tutar."
+        en: "Mountain Spirit holds the stone for a long time."
+      - who: dagiyesi
+        tr: "Kırk taş koydu."
+        en: "She left forty stones."
+      - show: dagiyesi
+        tr: "Taşı en alta, en sağlam yere yerleştirir."
+        en: "It sets the stone at the very bottom, where it will hold best."
+      - show: dagiyesi
+        tr: "Bir taşı yığına koymaz. Delikanlının avucuna bırakır."
+        en: "One stone it does not set on the cairn. It leaves it in the young man's palm."
+      - who: dagiyesi
+        tr: "Yolcu taşı. Cebinde dursun. Ben durdukça o da seni tutar."
+        en: "A wayfarer's stone. Keep it in your pocket. As long as I stand, it will hold for you too."
+
+  - id: cukur
+    title: { tr: "Çukur", en: "The Pit" }
+    music: gergin
+    bg: bg_b3_vadi_agzi.jpg
+    tint: '#3A3A30'
+    lines:
+      - sfx: saldiri_tas
+        tr: "Ormandan yaralı bir maral fırlar, çukurun üstünden atlar, kayalara tırmanır. Ardından bir ok gelir, taşa çarpıp kırılır."
+        en: "A wounded doe bursts from the forest, leaps over the pit and climbs into the rocks. An arrow flies after her, strikes a stone and snaps."
+      - show: bayanay
+        tr: "Ağaçların arasından Bayanay çıkar."
+        en: "Bayanay steps out from among the trees."
+      - who: bayanay
+        tr: "Çekil, kam. O maral benim."
+        en: "Step aside, kam. That doe is mine."
+      - who: dagiyesi
+        tr: "Kayaya bastı."
+        en: "She set foot on rock."
+      - who: bayanay
+        tr: "Ormanın avı benim, dağın avı senin. Hep böyleydi. Sınır neredeydi, göster."
+        en: "The forest's game is mine, the mountain's is yours. It was always so. Where was the border? Show me."
+      - who: dagiyesi
+        tr: "Burada."
+        en: "Here."
+      - who: bayanay
+        tr: "Ben burada bir çukur görüyorum."
+        en: "I see a pit here."
+      - show: arcura
+        tr: "Yayını gerer. Arçura bir ağacın arkasına siner, ot boyuna küçülür."
+        en: "She draws her bow. Archura crouches behind a tree and shrinks to the height of the grass."
+      - who: arcura
+        tr: "Ben ormandanım. Ona el kaldıramam. Dağa da kaldıramam. Ben yokum."
+        en: "I am of the forest. I can't raise a hand against her. Nor against the mountain. I'm not here."
+      - show: dagiyesi
+        fx: shake
+        tr: "Dağ iyesi çukurun önüne geçer, ayaklarını yere basar."
+        en: "Mountain Spirit steps in front of the pit and plants its feet."
+      - show: bayanay
+        sfx: saldiri_tas
+        tr: "Bayanay kirişi bırakır. Ok delikanlının böğrünü bulur, cebindeki taşa değer, yana sıyrılır."
+        en: "Bayanay lets the string go. The arrow finds the young man's side, strikes the stone in his pocket and glances off."
+      - who: bayanay
+        tr: "Demek dağ seni de tutuyor."
+        en: "So the mountain holds for you as well."
+      - battle: y_bayanay
+
+  - id: bir_tas_daha
+    title: { tr: "Bir taş daha", en: "One More Stone" }
+    music: sakin
+    bg: bg_b3_vadi_agzi.jpg
+    tint: '#3A3A30'
+    lines:
+      - show: bayanay
+        tr: "Bayanay'ın sadağı boşalmıştır. Dağ iyesi hâlâ aynı yerdedir."
+        en: "Bayanay's quiver is empty. Mountain Spirit is still standing where it stood."
+      - who: bayanay
+        tr: "Vurdum, vurdum, yine oradasın."
+        en: "I shot and shot, and you are still there."
+      - who: dagiyesi
+        tr: "Dağ nereye gitsin?"
+        en: "Where would a mountain go?"
+      - show: bayanay
+        tr: "Bayanay bir süre ona bakar. Sonra eğilir, yerden bir taş alır, yığının üstüne bırakır."
+        en: "Bayanay looks at it for a while. Then she bends down, takes a stone from the ground and leaves it on the cairn."
+      - who: bayanay
+        tr: "Bu da benim. Sınırı bir daha sorarsam bunu gösterirsin."
+        en: "This one is mine. If I ask about the border again, show me this."
+      - tr: "Yukarıda, kayaların arasında maral durmuş onları izler."
+        en: "High up among the rocks, the doe has stopped to watch them."
+      - who: bayanay
+        tr: "Kışın ormana inerse benimdir."
+        en: "If she comes down to the forest in winter, she is mine."
+      - who: dagiyesi
+        tr: "İnerse."
+        en: "If she comes."
+      - show: arcura
+        tr: "Bayanay ağaçların arasında kaybolur. Arçura saklandığı yerden çıkar."
+        en: "Bayanay vanishes among the trees. Archura comes out of hiding."
+      - who: arcura
+        tr: "Kim kazandı?"
+        en: "Who won?"
+
+  - id: eksik_tas
+    title: { tr: "Eksik taş", en: "The Missing Stone" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#3A3A30'
+    lines:
+      - tr: "Sabah olur. Son taşlar da yerine konur. Ama yığının dibinde bir oyuk kalmıştır. Hangi taşı koysalar dolmaz."
+        en: "Morning comes. The last stones are set in place. But a hollow remains at the foot of the cairn. No stone they try will fill it."
+      - show: dagiyesi
+        tr: "Dağ iyesi elini oyuğa sokar. Eli oraya tam oturur."
+        en: "Mountain Spirit puts its hand into the hollow. It fits exactly."
+      - who: dagiyesi
+        tr: "Bir taş eksik."
+        en: "One stone is missing."
+      - who: delikanli
+        tr: "Hangisi?"
+        en: "Which one?"
+      - who: dagiyesi
+        tr: "Benimki."
+        en: "Mine."
+      - show: dagiyesi
+        tr: "Başını kaldırır. Bulutların arasında, çok uzakta, karlı bir doruk görünüp kaybolur."
+        en: "It raises its head. Far away among the clouds, a snowy peak appears and is gone."
+      - who: dagiyesi
+        tr: "Babanla beni bulduğunuz gün yolumu şaşırmıştım. Yukarıdan geliyordum. Kayamla birlikte yuvarlandık."
+        en: "The day you and your father found me, I had lost my way. I was coming from up there. My rock and I rolled down together."
+      - who: delikanli
+        face: 2
+        tr: "Hangi dağdan? Adı ne?"
+        en: "From which mountain? What is its name?"
+      - show: dagiyesi
+        tr: "Dağ iyesi parmağını ağzına götürür."
+        en: "Mountain Spirit puts a finger to its lips."
+      - who: dagiyesi
+        tr: "Adı anılmaz."
+        en: "Its name is not spoken."
+      - show: delikanli
+        face: 1
+        tr: "Delikanlı cebindeki taşı çıkarır, yığının tepesine koyar. Taş bu kez düşmez."
+        en: "The young man takes the stone from his pocket and sets it on top of the cairn. This time it does not fall."

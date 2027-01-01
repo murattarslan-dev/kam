@@ -1,0 +1,163 @@
+# Talay Han yan hikayesi 2 · Med
+#
+# Töz: Gelgit. İnanış: denizciler suya saçı döker. Deniz, y_abra_2'de açık
+# kalan kapıdan çekilmişti; geri gelmesi için han kendinden verir.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_talayHan_2
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  talay:
+    tr: "Talay Han"
+    en: "Talay Khan"
+    hero: talayHan  # oyuncunun kademesiyle
+    side: left
+  kambar:
+    tr: "Kambar"
+    en: "Kambar"
+    hero: kambar  # oyuncunun kademesiyle
+    side: left
+  reis:
+    tr: "Reis"
+    en: "The Skipper"
+    portrait: portrait_reis_{face}.webp
+    faces: 2
+    size: 0.95
+    side: right
+  dev:
+    tr: "Fener devi"
+    en: "The Lantern Giant"
+    portrait: ../ui/heroes/hero_tepegoz_2.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: kuru_liman
+    title: { tr: "Kuru liman", en: "The Dry Harbor" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b2_kurak_bozkir.jpg
+    tint: '#3E3A30'
+    lines:
+      - tr: "On yedi kayık kumun üstünde yan yatar. Deniz, gözün gördüğü yerde ince bir çizgidir."
+        en: "Seventeen boats lie on their sides in the sand. The sea is a thin line at the edge of sight."
+      - tr: "Yaşlı bir reis her sabahki gibi iskelenin ucuna yürür. Tahta tasından süt döker. Süt kuma düşer, emilir."
+        en: "An old skipper walks to the end of the jetty, as he does every morning. He pours milk from a wooden bowl. It falls on the sand and sinks in."
+      - who: reis
+        tr: "Yolumuz açık olsun, han."
+        en: "Safe road, khan."
+      - show: talay
+        tr: "Talay Han iskelenin altında oturur. Boyu reisin beline gelir. Sakalı kurumuştur."
+        en: "Talay Khan is sitting under the jetty. He comes up to the skipper's waist. His beard has dried out."
+      - who: talay
+        tr: "Yol yok ki açık olsun."
+        en: "There is no road to be safe on."
+      - who: delikanli
+        tr: "Kapı kapandı. Neden dönmüyor?"
+        en: "The gate is shut. Why isn't it coming back?"
+      - who: talay
+        tr: "Su kendiliğinden gelmez. Çağırmak lazım. Çağıran da benim."
+        en: "Water does not come by itself. Someone has to call it. That someone is me."
+
+  - id: fener
+    title: { tr: "Fener", en: "The Lantern" }
+    music: gizemli
+    ambience: gece_orman
+    bg: bg_ayli_bozkir.jpg
+    tint: '#1E1C28'
+    lines:
+      - tr: "Gece. Uzakta, eski deniz dibinin ortasında bir ateş yanar. Bir fener gibi, yukarıda."
+        en: "Night. Far off, in the middle of the old seabed, a fire is burning. High up, like a lighthouse."
+      - who: reis
+        face: 2
+        tr: "Oğlum! Kayıkla açıktaydı deniz çekilirken. Ateşi o yaktı!"
+        en: "My son! He was out in his boat when the sea drew back. He lit that fire!"
+      - tr: "Kum üstünde yürürler. Ateşin çevresinde kayıklar vardır. Kırk kayık. Hepsi kırık, hepsi boş."
+        en: "They walk across the sand. There are boats around the fire. Forty boats. All broken, all empty."
+      - show: dev
+        tr: "Ateşi bir dev tutar. Tek gözü alevin üstünde parlar."
+        en: "A giant is holding the fire. His single eye gleams above the flame."
+      - who: dev
+        tr: "Eskiden kayalara düşürürdüm. Şimdi yürüyerek geliyorlar."
+        en: "I used to lure them onto the rocks. Now they come on foot."
+      - tr: "Devin arkasında, bir ağın içinde, genç bir adam kıpırdar."
+        en: "Behind the giant, inside a net, a young man stirs."
+
+  - id: veren
+    title: { tr: "Veren", en: "The Giver" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_ayli_bozkir.jpg
+    tint: '#1A1A28'
+    lines:
+      - show: kambar
+        tr: "Kambar öne atılır. Devin yumruğu onu kuma gömer. Kalkar, bir daha gömülür."
+        en: "Kambar charges. The giant's fist drives him into the sand. He gets up and is driven down again."
+      - show: talay
+        tr: "Talay Han elini onun sırtına koyar. Hanın avucundan su yürür. Kambar'ın ezilen kaburgaları doğrulur."
+        en: "Talay Khan lays a hand on his back. Water runs from the khan's palm. Kambar's crushed ribs straighten."
+      - tr: "Hanın boyu bir karış kısalır."
+        en: "The khan grows shorter by a span."
+      - who: kambar
+        tr: "Bana verme. Sende az kaldı."
+        en: "Don't give it to me. You haven't much left."
+      - who: talay
+        tr: "Deniz böyledir. Bir kıyıdan çekilmeden öbürüne varamaz."
+        en: "That is how the sea is. It cannot reach one shore without leaving another."
+      - battle: y_med
+
+  - id: tasan
+    title: { tr: "Taşan", en: "Brimming Over" }
+    music: destansi
+    ambience: dere
+    bg: bg_gol_gece.jpg
+    tint: '#2A3A4C'
+    lines:
+      - tr: "Dev yıkılır. Ateşi kuma düşer, ama sönmez."
+        en: "The giant falls. His fire drops onto the sand but does not go out."
+      - tr: "Reis oğlunu ağdan çıkarır. Sonra Talay Han'ı arar. Han kuma oturmuştur. Bir çocuk kadar kalmıştır."
+        en: "The skipper cuts his son out of the net. Then he looks for Talay Khan. The khan is sitting on the sand. He is no bigger than a child."
+      - tr: "Reis tasını çıkarır. Süt bitmiştir. Matarasının dibindeki suyu döker, iki eliyle uzatır."
+        en: "The skipper takes out his bowl. The milk is gone. He pours in the last of the water from his flask and holds it out in both hands."
+      - who: reis
+        tr: "Bu sefer kuma dökmeyeyim."
+        en: "Let me not pour it on the sand this time."
+      - show: talay
+        sfx: su_damlasi
+        tr: "Han içer. Tası geri verir. Tas doludur."
+        en: "The khan drinks. He gives the bowl back. It is full."
+      - tr: "Bir daha içer. Tas taşar. Reisin elleri ıslanır. Ayakları ıslanır. Arkalarında kum koyulaşır, parlar, kıpırdar."
+        en: "He drinks again. The bowl spills over. The skipper's hands are wet. His feet are wet. Behind them the sand darkens, gleams and begins to move."
+      - who: reis
+        face: 2
+        tr: "Koşun!"
+        en: "Run!"
+
+  - id: sonmeyen
+    title: { tr: "Sönmeyen", en: "What Won't Go Out" }
+    music: sakin
+    ambience: dere
+    bg: bg_gol_gunduz.jpg
+    tint: '#34464E'
+    lines:
+      - tr: "Sabah. On yedi kayık birer birer doğrulur."
+        en: "Morning. One by one the seventeen boats right themselves."
+      - show: talay
+        tr: "Talay Han dizine kadar suda durur. Boyu yerine gelmiştir. Elinde devin ateşini tutar. Suya sokar, çıkarır. Yanmaya devam eder."
+        en: "Talay Khan stands knee-deep in the water. He is his old height again. He holds the giant's fire in his hand. He dips it in the water and takes it out. It goes on burning."
+      - who: delikanli
+        tr: "Bunu ona kim verdi?"
+        en: "Who gave him this?"
+      - tr: "Ateşin içinde, közün ortasında, küçük bir deri kese vardır. Üstüne dokuz düğüm atılmıştır."
+        en: "In the heart of the fire, among the embers, is a small leather pouch tied with nine knots."
+      - show: kambar
+        tr: "Kambar keseyi görünce geri çekilir. Eli boynuna gider."
+        en: "When Kambar sees the pouch he steps back. His hand goes to his neck."
+      - who: kambar
+        tr: "Muska. Bunu diken eli bilirim."
+        en: "A charm. I know the hand that sewed it."

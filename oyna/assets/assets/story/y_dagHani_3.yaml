@@ -1,0 +1,168 @@
+# Dağ Hanı yan hikayesi 3 · Çatı
+#
+# Töz: Dağın Sığınağı. y_dagHani_2'deki söz: "Ya biz bir daha geçersek?"
+# "Dağ nereye gitsin?"
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_dagHani_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  dag:
+    tr: "Dağ Hanı"
+    en: "Dağ Hanı"
+    hero: dagHani  # oyuncunun kademesiyle
+    side: left
+  yasli:
+    tr: "Yaşlı kadın"
+    en: "The Old Woman"
+    portrait: portrait_yaslikadin_{face}.webp
+    faces: 3
+    size: 1.11
+    side: right
+  kiz:
+    tr: "Küçük kız"
+    en: "Little Girl"
+    portrait: portrait_daghanikiz_{face}.webp
+    faces: 3
+    size: 0.85
+    side: right
+  dev:
+    tr: "Boran devi"
+    en: "The Blizzard Giant"
+    portrait: ../ui/heroes/hero_tepegoz_3.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: donus
+    title: { tr: "Dönüş", en: "The Way Back" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#46525E'
+    lines:
+      - tr: "Aynı karlı omuz, aynı dar patika. Kırk kadar insan tek sıra tırmanır. Bu kez ters yöne giderler."
+        en: "The same snowy shoulder, the same narrow path. Some forty people climb in single file. This time they are going the other way."
+      - who: yasli
+        tr: "Ulu, geçiyoruz. Eve dönüyoruz bu sefer."
+        en: "Great one, we are passing. We are going home this time."
+      - tr: "Dağ cevap vermez. Yamaçtaki oyuk boştur. Kız yukarı bakar."
+        en: "The mountain does not answer. The hollow in the slope is empty. The girl looks up."
+      - who: kiz
+        tr: "Yok."
+        en: "He isn't there."
+      - who: yasli
+        tr: "Vardır."
+        en: "He is."
+      - tr: "Gök bir anda kararır. İlk taş patikanın ucunu götürür."
+        en: "The sky darkens all at once. The first boulder takes away the end of the path."
+
+  - id: taslar
+    title: { tr: "Taşların haberi", en: "What the Stones Say" }
+    music: gizemli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#343A42'
+    lines:
+      - show: dag
+        tr: "Üç vadi ötede Dağ Hanı durur. Ayağının altındaki çakıl titremektedir."
+        en: "Three valleys away Dağ Hanı stops. The gravel beneath his feet is trembling."
+      - who: delikanli
+        tr: "Ne diyorlar?"
+        en: "What are they saying?"
+      - who: dag
+        tr: "Kırk ayak. Hafif basıyorlar. Tanıdım."
+        en: "Forty pairs of feet. They tread lightly. I know them."
+      - tr: "Bir adım atar. Bir daha. Dağ Hanı koşar. Delikanlı onun koştuğunu hiç görmemiştir."
+        en: "He takes a step. Then another. Dağ Hanı runs. The young man has never seen him run."
+
+  - id: cati
+    title: { tr: "Çatı", en: "The Roof" }
+    music: gergin
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#2A323C'
+    lines:
+      - show: dev
+        sfx: deprem
+        fx: shake
+        tr: "Doruğun üstünde kardan ve taştan bir dev durur. Avucunda bir ev büyüklüğünde kaya vardır."
+        en: "On the summit stands a giant of snow and stone. In its palm is a rock the size of a house."
+      - who: dev
+        tr: "Sahibi gitmiş. Artık benim."
+        en: "Its owner has gone. It is mine now."
+      - tr: "Kaya düşer. İnsanlar yere kapanır."
+        en: "The rock falls. The people throw themselves to the ground."
+      - tr: "Ses gelir, ama taş gelmez."
+        en: "The sound comes, but not the stone."
+      - show: dag
+        tr: "Dağ Hanı patikanın üstünde iki büklüm durur. Elleri bir yamaçta, ayakları ötekindedir. Kaya sırtında ikiye bölünmüştür."
+        en: "Dağ Hanı is bent double above the path, his hands on one slope and his feet on the other. The rock has split in two across his back."
+      - tr: "Kız altından yukarı bakar."
+        en: "From beneath him the girl looks up."
+      - who: kiz
+        face: 3
+        tr: "Geç kaldın."
+        en: "You're late."
+      - who: dag
+        tr: "Uzaktaydım."
+        en: "I was far away."
+      - tr: "İkinci kaya kalkar."
+        en: "The second rock goes up."
+      - battle: y_cati
+
+  - id: ekmek
+    title: { tr: "Ekmek", en: "Bread" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#4A5058'
+    lines:
+      - tr: "Dev dağılır, doruğa kar olarak yağar. Dağ Hanı yerinden kalkmaz."
+        en: "The giant crumbles and falls on the summit as snow. Dağ Hanı does not get up."
+      - who: yasli
+        face: 2
+        tr: "Geçti. Doğrulabilirsin."
+        en: "It's over. You can straighten up."
+      - who: dag
+        tr: "Uyuyan var."
+        en: "Someone's asleep."
+      - tr: "Altında, omzunun gölgesinde bir bebek uyur."
+        en: "Beneath him, in the shadow of his shoulder, a baby is sleeping."
+      - tr: "Halk ateş yakar, orada, onun altında. Ekmek pişirirler. Kız bir parçayı onun ağzına uzatır. Boyu yetmez, taş taş üstüne koyar."
+        en: "The people light a fire there, beneath him, and bake bread. The girl holds a piece up to his mouth. She is not tall enough, so she piles stone on stone."
+      - tr: "Delikanlı sabaha kadar onun titreyen kollarına bakar. Kimseye bir şey demez."
+        en: "Until morning the young man watches those trembling arms. He says nothing to anyone."
+
+  - id: ad
+    title: { tr: "Ad", en: "The Name" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_karli_dag.jpg
+    tint: '#565E66'
+    lines:
+      - tr: "Sabah, insanlar aşağı iner. Kız en arkada kalır."
+        en: "In the morning the people go down. The girl stays behind."
+      - who: kiz
+        tr: "Adını kardeşime söyledim. Kulağına. Bir kere."
+        en: "I told my little brother your name. In his ear. Once."
+      - show: dag
+        tr: "Dağ Hanı doğrulur. Sırtından taşlar dökülür. Doruğa bakar, sonra yola."
+        en: "Dağ Hanı straightens. Stones fall from his back. He looks at the summit, then at the road."
+      - who: delikanli
+        tr: "Kal istersen."
+        en: "Stay, if you want to."
+      - who: dag
+        tr: "Çağırınca duyuyorum. Yetişiyorum da."
+        en: "I hear when they call. And I get here in time."
+      - tr: "Yola düşer. Aşağıdaki vadiden bir mırıltı gelir. Kalın, kısık, sözlerini unutmuş bir ses bir türkü dener."
+        en: "He takes to the road. From the valley below comes a mutter. A thick, hoarse voice is trying out a song and has forgotten the words."
+      - who: delikanli
+        face: 2
+        tr: "Bu Tepegöz."
+        en: "That's Tepegöz."

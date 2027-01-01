@@ -1,0 +1,82 @@
+# Üçüncü Sezon 7 · Kayra
+#
+# Metin "Kam – Üçüncü Sezon Senaryosu" belgesinden (Murat onayı 21 Ara).
+# Biçim: p1.yaml'ın başındaki açıklama. Yeni arka planlar ve portreler
+# gelene dek listedeki ikinci (var olan) görsel / yer tutucu görünür.
+
+id: b3_7
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp  # 1 sakin, 2 dalgın, 3 öfkeli
+    faces: 3
+    side: right
+  kayra:
+    tr: "İhtiyar"
+    en: "The Old Man"
+    portrait: portrait_kayra_{face}.webp  # Kayra, çapalayan ihtiyar: 1 dinleyen, 2 soran, 3 cesaret veren (yeni portre gelene dek yer tutucu)
+    faces: 3
+    side: left
+
+scenes:
+  - id: uykusuz_gece
+    title: { tr: "Uykusuz gece", en: "A Sleepless Night" }
+    music: kederli
+    ambience: gece_orman
+    bg: [bg_b3_kapali_vadi.jpg, bg_b1_kamp_atesi.jpg]
+    tint: '#1E2230'
+    lines:
+      - tr: "Halk ateşlerin başında ağlar. Kimse delikanlıya bir şey demez; demeleri gerekmez."
+        en: "The people weep by their fires. No one says anything to the young man; they do not need to."
+      - tr: "Delikanlı tek başına yürür. Andaşını koruyamamıştı. Aybüke'yi koruyamamıştı. Şimdi bu insanları da bir kapanın içine getirmişti."
+        en: "The young man walks alone. He had failed to protect his sworn brother. He had failed to protect Aybüke. Now he had led these people into a trap as well."
+      - tr: "Yürür, yürür. Vadinin bir köşesinde küçük bir bahçeye varır. Bir ihtiyar elinde çapayla toprağı kazımaktadır."
+        en: "He walks and walks. In a corner of the valley he comes upon a small garden. An old man is working the soil with a hoe."
+  - id: capa
+    title: { tr: "Çapa", en: "The Hoe" }
+    music: kayra
+    ambience: gece_orman
+    bg: [bg_b3_kayra_bahce.jpg, bg_b2_ulgen_bahce.jpg]
+    tint: '#2A3A2A'
+    lines:
+      - tr: "Delikanlı ona her şeyi anlatır."
+        en: "The young man tells him everything."
+      - who: delikanli
+        face: 2
+        tr: "Töre andaşımı korumamı emrediyor. Ama ona el kaldıramıyorum. Kaldırırsam ihanet etmiş olurum."
+        en: "The töre commands me to protect my sworn brother. But I cannot raise my hand against him. If I do, I betray him."
+      - who: delikanli
+        face: 2
+        tr: "Aybüke'yi de koruyamadım. Kayayı o kırdı, ben başka yerdeydim."
+        en: "I could not protect Aybüke either. She broke the rock while I was somewhere else."
+      - who: kayra
+        face: 1
+        tr: "Bak."
+        en: "Look."
+      - sfx: capa
+        tr: "İhtiyar çapasını toprağa vurur."
+        en: "The old man strikes the ground with his hoe."
+      - who: kayra
+        face: 2
+        tr: "Toprağı kazıyorum. Yarıyorum, deşiyorum. Toprağı incitmekten korksaydım tek başak bitmezdi. Korkmadım, kazdım; o da bana buğday verdi. Bu ihanet mi?"
+        en: "I dig the soil. I split it, I tear it open. Had I feared hurting the soil, not a single ear of wheat would grow. I did not fear; I dug, and it gave me wheat. Is that betrayal?"
+  - id: kilim
+    title: { tr: "Kilim", en: "The Kilim" }
+    bg: [bg_b3_kayra_bahce.jpg, bg_b2_ulgen_bahce.jpg]
+    tint: '#2A3A2A'
+    lines:
+      - tr: "İhtiyar çadırının önüne asılı kilimi gösterir."
+        en: "The old man points to the kilim hanging in front of his tent."
+      - who: kayra
+        face: 2
+        tr: "Şu kilimi görüyor musun? Yıpranır diye korkup ona hiç dokunmasaydım, toz onu içinden çürütürdü. Arada bir çırpıp tozunu alırım. Bu ihanet mi?"
+        en: "Do you see that kilim? Had I never touched it for fear of wearing it out, the dust would have rotted it from within. Now and then I beat the dust out of it. Is that betrayal?"
+      - tr: "Delikanlı susar."
+        en: "The young man is silent."
+      - who: kayra
+        face: 3
+        tr: "Sen ona vurmaktan korkmuyorsun, oğul. Onu kaybetmekten korkuyorsun. O yüzden kaçıyorsun. Ama kaçtıkça korku büyür, peşinden gelir. Korkunun üstüne yürümeden andaşını kurtaramazsın. Onu kurtarmanın tek yolu onunla yüzleşmek."
+        en: "You are not afraid of striking him, son. You are afraid of losing him. That is why you run. But the more you run, the more the fear grows, and it follows you. You cannot save your sworn brother without walking straight at your fear. The only way to save him is to face him."
+      - tr: "Delikanlı başını kaldırdığında ihtiyar da, bahçe de yoktur."
+        en: "When the young man looks up, the old man is gone, and so is the garden."

@@ -1,0 +1,158 @@
+# Yalçuk yan hikayesi 3 · Bir soluk
+#
+# Töz: Ay Işığı. İnanış: Ay ile Güneş (Koyaş) eştir, yalnız tutulmada
+# kavuşurlar.
+# Biçim: p1.yaml'ın başındaki açıklama.
+
+id: y_yalcuk_3
+cast:
+  delikanli:
+    tr: "Delikanlı"
+    en: "The Youth"
+    portrait: portrait_delikanli_{face}.webp
+    faces: 3
+    side: right
+  yalcuk:
+    tr: "Yalçuk"
+    en: "Yalchuk"
+    hero: yalcuk  # oyuncunun kademesiyle
+    side: left
+  emci:
+    tr: "Emçi"
+    en: "The Healer"
+    portrait: portrait_emci_{face}.webp
+    faces: 3
+    side: left
+  yarali:
+    tr: "Yaralı kız"
+    en: "The Wounded Girl"
+    portrait: portrait_yaralikiz_{face}.webp
+    size: 1.12
+    side: right
+  humma:
+    tr: "Kara humma"
+    en: "The Black Fever"
+    portrait: ../ui/heroes/hero_alKarisi_1.webp
+    cutout: true
+    side: right
+
+scenes:
+  - id: gec_kalan
+    title: { tr: "Geç kalan", en: "Too Late" }
+    music: kederli
+    ambience: ruzgar
+    bg: bg_b2_kayali_bozkir.jpg
+    tint: '#4A4E5E'
+    lines:
+      - show: yalcuk
+        tr: "Yalçuk gün ortasında bir kayanın üstünde oturur. Neredeyse görünmez."
+        en: "Yalchuk is sitting on a rock in broad daylight. She can hardly be seen."
+      - who: yalcuk
+        tr: "Tutulunca yan yana geliriz. Bir soluk kadar. Koştum."
+        en: "When there's an eclipse we come side by side. For the space of a breath. I ran."
+      - who: delikanli
+        tr: "Kiminle?"
+        en: "Who do?"
+      - tr: "Yalçuk güneşe bakar. Gözlerini kısmaz."
+        en: "Yalchuk looks at the sun. She does not squint."
+      - who: yalcuk
+        tr: "Eşim. Koyaş. Ben kalkarken o yatar."
+        en: "My husband. Koyash. When I rise, he goes to bed."
+      - who: delikanli
+        tr: "En son ne zaman?"
+        en: "When was the last time?"
+      - who: yalcuk
+        tr: "Babanın babası çocuktu."
+        en: "Your father's father was a child."
+
+  - id: alaca
+    title: { tr: "Alaca", en: "The Meeting Hour" }
+    music: sakin
+    ambience: ruzgar
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#5A4452'
+    lines:
+      - who: yalcuk
+        tr: "Bu gece dolunayım. Sabaha karşı, o doğmadan, ben batmadan, bir an var. Ufkun iki ucundan birbirimizi görürüz."
+        en: "Tonight I'm full. Just before morning, before he rises and before I set, there is a moment. We can see each other from the two ends of the sky."
+      - tr: "Saçlarını düzeltir. Boynuzlarını yıldızlara siler."
+        en: "She straightens her hair. She polishes her horns on the stars."
+      - sfx: oksuruk
+        tr: "Aşağıdan, tek bir çadırdan, çok sayıda öksürük gelir."
+        en: "From a single yurt below comes the sound of many people coughing."
+
+  - id: humma
+    title: { tr: "Humma", en: "The Fever" }
+    music: gergin
+    ambience: gece_orman
+    bg: bg_p1_cadir.jpg
+    tint: '#1E1C2A'
+    lines:
+      - tr: "Uzun çadırda otuz kişi yan yana yatar. Hepsi okla yaralanmıştır. Hepsinin yarası ateşlenmiştir."
+        en: "Thirty people lie side by side in the long yurt. All of them have arrow wounds. All the wounds are burning."
+      - show: emci
+        tr: "Emçinin elinde son bir çanak ot kalmıştır."
+        en: "The healer has one last bowl of herbs."
+      - who: emci
+        face: 2
+        tr: "Bu gece dayanırlarsa yaşarlar. Dayanamazlar."
+        en: "If they last the night, they'll live. They won't last the night."
+      - show: humma
+        sfx: fisilti
+        tr: "Yataktan yatağa bir gölge geçer. Üstüne eğildiği kişi titremeye başlar."
+        en: "A shadow moves from bed to bed. Whoever it bends over begins to shiver."
+      - tr: "Emçi keçeyi kapatmaya davranır. Bir ışık onun elini durdurur."
+        en: "The healer reaches to close the felt. A light stops his hand."
+      - show: yalcuk
+        tr: "Yalçuk içeri girer. Çadır gümüş gibi olur. Yaralı bir kızın alnındaki ter kurur."
+        en: "Yalchuk comes in. The yurt turns to silver. The sweat dries on a wounded girl's forehead."
+      - who: yalcuk
+        tr: "Açık bırak."
+        en: "Leave it open."
+      - battle: y_ayisigi
+
+  - id: safak
+    title: { tr: "Şafak", en: "Dawn" }
+    music: kederli
+    ambience: ocak
+    bg: bg_p1_cadir.jpg
+    tint: '#3A3444'
+    lines:
+      - show: yalcuk
+        tr: "Doğuda gök ağarır. Yalçuk başını o yana çevirir. Yaralı kız elini tutmaktadır."
+        en: "The sky pales in the east. Yalchuk turns her head. The wounded girl is holding her hand."
+      - who: yarali
+        tr: "Gidecek misin?"
+        en: "Are you going?"
+      - tr: "Otuz kişi soluk alır. Işık çekildikçe solukları hızlanır, geldikçe yavaşlar."
+        en: "Thirty people are breathing. When the light draws back their breath quickens; when it returns, it slows."
+      - who: yalcuk
+        tr: "Birazdan."
+        en: "In a little while."
+      - tr: "Gitmez. Dışarıda ufkun iki ucu birden kızarır, bir an bekler, sonra biri söner."
+        en: "She does not go. Outside, both ends of the sky redden together, wait for a moment, and then one of them goes dark."
+
+  - id: bekleyen
+    title: { tr: "Bekleyen", en: "The One Who Waited" }
+    music: sakin
+    ambience: orman_sabah
+    bg: bg_b3_kaya_tepe.jpg
+    tint: '#6A5A4A'
+    lines:
+      - tr: "Sabah. Otuz kişi uyur. Yalçuk dışarı çıkar, incecik, yorgun. Tan çoktan sökmüş olmalıdır."
+        en: "Morning. Thirty people are asleep. Yalchuk comes out, thin and tired. The sun should have risen long ago."
+      - tr: "Sökmemiştir. Ufkun ucunda güneş, kaşına kadar, durmuş bekler."
+        en: "It has not. At the edge of the world the sun has stopped, showing no more than its brow, and is waiting."
+      - show: yalcuk
+        tr: "Bir soluk. İki soluk."
+        en: "One breath. Two."
+      - tr: "Horozlar ötmeye başlar, vazgeçer."
+        en: "The roosters start to crow and think better of it."
+      - tr: "Yalçuk güler. Delikanlı onun güldüğünü hiç duymamıştır."
+        en: "Yalchuk laughs. The young man has never heard her laugh."
+      - who: yalcuk
+        tr: "Çiftçiler kızacak."
+        en: "The farmers will be angry."
+      - sfx: at_nali
+        tr: "Güneş yükselir. Işığında, uzak bir obanın önünde sıra sıra mızrak parlar. Yüzlerce at eyerlenmektedir."
+        en: "The sun rises. In its light, row upon row of spears glitters before a distant camp. Hundreds of horses are being saddled."
