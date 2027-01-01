@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Betaya katıl · Kam: Kut'un Doğuşu</title>
+  <meta name="description" content="Kam: Kut'un Doğuşu betasına Android ya da iPhone'dan ücretsiz katıl.">
+  <meta name="theme-color" content="#150D08">
+  <meta property="og:title" content="Kam: Kut'un Doğuşu betasına katıl">
+  <meta property="og:description" content="Android ve iPhone için ücretsiz beta. Türk mitolojisinin yaratıklarıyla sıra tabanlı savaş.">
+  <link rel="icon" href="../statik/ikon.png" type="image/png">
+  <link rel="stylesheet" href="../statik/stil.css">
+</head>
+<body class="katil">
+  <header><a href="../">KAM</a></header>
+  <main>
+    <h1>Betaya katıl</h1>
+    <p>Kam: Kut'un Doğuşu'nu herkesten önce, ücretsiz oyna.</p>
+    <p><a href="#english">English</a></p>
+
+    <p class="uyari" id="uygulama-ici" hidden>Bu sayfa bir uygulamanın içinde açıldı. Bağlantılar çalışmazsa sağ üstteki menüden <strong>tarayıcıda aç</strong>'ı seç.</p>
+
+    <div id="telefonlar">
+      <section id="android">
+        <h2 lang="en">Android</h2>
+        <p>Üç adımda da telefonundaki Play Store'da kullandığın Google hesabıyla gir.</p>
+        <ol>
+          <li><strong>Test grubuna katıl.</strong> Açılan sayfada "Gruba katıl"a dokun.
+            <a class="dugme" href="https://groups.google.com/g/kam-kutun-dogusu">1. Gruba katıl</a></li>
+          <li><strong>Testçi ol.</strong> Açılan sayfada testçi olmayı onayla.
+            <a class="dugme" href="https://play.google.com/apps/testing/com.murattarslan.kam">2. Testçi ol</a></li>
+          <li><strong>Oyunu indir.</strong>
+            <a class="dugme" href="https://play.google.com/store/apps/details?id=com.murattarslan.kam">3. Google Play'den indir</a></li>
+        </ol>
+        <p>Google "uygulama bulunamadı" derse gruba katıldığın hesapta olduğuna bak ve birkaç dakika sonra yeniden dene.</p>
+      </section>
+
+      <section id="iphone">
+        <h2><span lang="en">iPhone</span> ve <span lang="en">iPad</span></h2>
+        <ol>
+          <li><strong>TestFlight'ı kur.</strong> Apple'ın ücretsiz test uygulaması.
+            <a class="dugme" href="https://apps.apple.com/app/testflight/id899247664">1. TestFlight'ı indir</a></li>
+          <li><strong>Betaya katıl.</strong> TestFlight'ta "Kabul Et"e, sonra "Yükle"ye dokun.
+            <a class="dugme" href="https://testflight.apple.com/join/6kuRRrAf">2. Betaya katıl</a></li>
+        </ol>
+      </section>
+    </div>
+
+    <h2>Adın oyunda yazsın</h2>
+    <p>Gözüne çarpan hatayı ya da aklına gelen fikri oyunun içinden <strong>Ayarlar &gt; Geri bildirim gönder</strong> ile yaz. Oyunu iyileştiren geri bildirimlerin sahipleri oyundaki <strong>Emeği geçenler</strong> sayfasına eklenebilir.</p>
+
+    <div lang="en" id="english">
+      <h2>Join the beta</h2>
+      <p>Play Kam: Kut'un Doğuşu early and for free.</p>
+      <p><strong>Android:</strong> use the Google account you use in the Play Store. First <a href="https://groups.google.com/g/kam-kutun-dogusu">join the test group</a>, then <a href="https://play.google.com/apps/testing/com.murattarslan.kam">become a tester</a>, then <a href="https://play.google.com/store/apps/details?id=com.murattarslan.kam">download the game</a>. If Google says the app was not found, check the account and try again in a few minutes.</p>
+      <p><strong>iPhone and iPad:</strong> install <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a>, then <a href="https://testflight.apple.com/join/6kuRRrAf">join the beta</a>.</p>
+      <p>Send bugs and ideas from <strong>Settings &gt; Send feedback</strong> in the game. Players whose feedback improves the game may be added to its credits.</p>
+    </div>
+  </main>
+  <footer>
+    <a href="../gizlilik/">Gizlilik</a>
+    <a href="../hesap-silme/">Hesap silme</a>
+    <a href="https://www.murattarslan.com">Murat Arslan</a>
+  </footer>
+  <script>
+    // Telefona uyan yol öne gelir; öbürü altında durur (betik çalışmazsa ikisi de görünür).
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) document.getElementById('telefonlar').prepend(document.getElementById('iphone'));
+    if (/Instagram|FBAN|FBAV|Twitter/.test(ua)) document.getElementById('uygulama-ici').hidden = false;
+  </script>
+</body>
+</html>

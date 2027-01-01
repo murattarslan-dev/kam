@@ -41,3 +41,8 @@ footer a { color: #B9AC92; padding: .4rem 0; }
   .takimlar { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   .ana footer { max-width: 60rem; }
 }
+
+/* Betaya katılma sayfası */
+.dugme { display: block; width: fit-content; max-width: 100%; margin: .6rem 0 1.25rem; padding: .7rem 1.2rem; border: 1px solid #E6C27C; border-radius: 10px; background: #6B3A16; color: #FFF1D2; font-weight: 700; text-decoration: none; }
+.katil .uyari { border: 1px solid #8A6330; border-radius: 10px; padding: .8rem 1rem; }
+.katil #english { margin-top: 3rem; border-top: 1px solid #6B4A22; }
