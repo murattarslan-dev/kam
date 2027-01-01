@@ -7,13 +7,15 @@
 // Play'de tüketir; cevap gelmezse sonraki açılışta yeniden yollar.
 //
 // iPhone'da kayıt Apple'ın imzaladığı JWS'tir (iap_apple.ts). TestFlight ve
-// App Store incelemesi "Sandbox" kaydı yollar: para alınmaz. Herkes
-// TestFlight'a girebildiği için ekran da kristal de yalnız iap_access
-// tablosundaki oyunculara açıktır (Murat 1 Ocak), onlarda da günlük sınır var.
-// Parası alınmış kayıt (Production) izne bakılmadan kristal verir.
+// App Store incelemesi "Sandbox" kaydı yollar: para alınmaz.
 //
-// App Store'a çıkarken: iap_status iPhone'da herkese açılmalı, inceleme
-// ekibinin Sandbox alımı da kristal verebilmeli.
+// Betada satış ekranını, Android'de de iPhone'da da, yalnız iap_access
+// tablosundaki oyuncular görür (Murat 1 Ocak). Ücretsiz Sandbox alımı izinsiz
+// oyuncuya kristal vermez, izinlide günlük sınırı vardır. Parası alınmış kayıt
+// (Play, App Store Production) izne bakılmadan kristal verir.
+//
+// Oyun mağazalarda herkese açılırken: iap_status herkese açılmalı, Apple'ın
+// inceleme ekibinin Sandbox alımı da kristal verebilmeli.
 //
 // Play'de 3 gün içinde tüketilmeyen satın alma kendiliğinden iade edilir;
 // bu yüzden reddedilen kayıtta oyuncunun parası yanmaz.
@@ -88,7 +90,7 @@ async function readApple(uid: string, a: Json): Promise<Purchase> {
   };
 }
 
-/// Oyuncu ücretsiz deneme alımı yapabilir mi?
+/// Satış bu oyuncuya açık mı?
 async function hasAccess(db: typeof sql | Tx, uid: string): Promise<boolean> {
   const rows = await db`select 1 from public.iap_access where player_id = ${uid}`;
   return rows.length > 0;
@@ -103,7 +105,8 @@ export async function iapAction(
 ): Promise<Json> {
   const apple = a.store === "apple";
   if (action === "iap_status") {
-    return { result: { open: apple ? await hasAccess(sql, uid) : PLAY_KEY !== "" } };
+    const ready = apple || PLAY_KEY !== "";
+    return { result: { open: ready && await hasAccess(sql, uid) } };
   }
   const p = apple ? await readApple(uid, a) : await readPlay(uid, a);
 

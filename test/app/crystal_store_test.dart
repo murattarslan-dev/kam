@@ -161,6 +161,16 @@ void main() {
     expect(store.open, isFalse);
   });
 
+  test('satış kapalıyken de önceden ödenmiş alımın kristali gelir', () async {
+    await begin(saleOpen: false);
+    billing.open.add(paid);
+    await store.start('u', billing: billing);
+    await settle();
+    expect(store.open, isFalse);
+    expect(server.state.crystals, 100);
+    expect(billing.consumed, ['a']);
+  });
+
   test('her paket mağazadaki kendi fiyatını alır', () async {
     await begin();
     await store.start('u', billing: billing);
