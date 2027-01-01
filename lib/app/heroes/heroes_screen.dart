@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:kam_engine/kam_engine.dart';
 
@@ -5,6 +7,7 @@ import '../audio/sfx.dart';
 import '../economy/economy_rules.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../l10n/tx.dart';
+import '../server/game_server.dart';
 import '../theme.dart';
 import '../ui_assets.dart';
 import '../widgets/kam_widgets.dart';
@@ -36,8 +39,12 @@ enum HeroSort { team, name, power, level, hp, attack, defense, role, element }
 class _HeroesTabState extends State<HeroesTab> {
   Team? _team;
 
-  /// Sekmeler arasında gidip gelince seçim korunsun.
-  static HeroSort _sort = HeroSort.team;
+  static const _sortKey = 'heroSort';
+
+  /// Oyuncunun son seçimi; hiç seçmediyse güçlüden zayıfa (Murat 1 Ocak).
+  HeroSort get _sort =>
+      HeroSort.values.asNameMap()[GameServer.instance.setting(_sortKey)] ??
+      HeroSort.power;
 
   String _sortLabel(L l, HeroSort s) => switch (s) {
     HeroSort.team => l.sortTeam,
@@ -150,7 +157,9 @@ class _HeroesTabState extends State<HeroesTab> {
         ],
       ),
     );
-    if (picked != null && mounted) setState(() => _sort = picked);
+    if (picked == null || picked == _sort) return;
+    unawaited(GameServer.instance.saveSetting(_sortKey, picked.name));
+    if (mounted) setState(() {});
   }
 
   Widget _filter(L l, Team? t) {

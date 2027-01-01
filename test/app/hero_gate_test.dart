@@ -93,6 +93,49 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('sıralama güce göre başlar, son seçim saklanır', (tester) async {
+    Future<void> serve([Map<String, Object?> settings = const {}]) =>
+        GameServer.instance.debugUseLocal(
+          state: {
+            'story': {'done': 40, 'loot': 40},
+            'unlocked': [for (final h in heroCatalog) h.id],
+            'xp': {'kambar': 100000},
+            'settings': settings,
+          },
+        );
+    List<int> powers() => [
+      for (final t in tester.widgetList<Text>(
+        find.textContaining(RegExp(r'^Güç [\d.]+$')),
+      ))
+        int.parse(t.data!.replaceAll(RegExp(r'\D'), '')),
+    ];
+
+    await serve();
+    await open(tester, const HeroesTab());
+    final shown = powers();
+    expect(shown.length, greaterThan(5));
+    expect(shown, [...shown]..sort((a, b) => b.compareTo(a)));
+    expect(shown.toSet().length, greaterThan(1));
+
+    await tester.tap(find.textContaining('Sırala: '));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Seviye').last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Sırala: Seviye'), findsOneWidget);
+    final saved = GameServer.instance.data.toJson()['settings'] as Map;
+    expect(saved['heroSort'], 'level');
+
+    // Oyun kapanıp açılınca: veri yeniden sunucudan okunur.
+    await tester.pumpWidget(const SizedBox());
+    await serve(Map<String, Object?>.from(saved));
+    await open(tester, const HeroesTab());
+    expect(find.text('Sırala: Seviye'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 6));
+  });
+
   testWidgets('hazır kahraman listede rozetli, detayda oyuncu açar', (
     tester,
   ) async {
